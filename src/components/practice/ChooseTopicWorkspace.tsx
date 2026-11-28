@@ -663,7 +663,12 @@ const ALL_TOPICS: Topic[] = [
 export function ChooseTopicWorkspace() {
   const [selectedArea, setSelectedArea] = useState<string>("system-design");
   const [searchQuery, setSearchQuery] = useState("");
-  const [selectedStatus, setSelectedStatus] = useState<string>("all");
+  // "?status=starred" (My Plan → Bookmarks) opens the list on starred topics.
+  const [selectedStatus, setSelectedStatus] = useState<string>(() =>
+    typeof window !== "undefined" && new URLSearchParams(window.location.search).get("status") === "starred"
+      ? "starred"
+      : "all",
+  );
   const [selectedDifficulty, setSelectedDifficulty] = useState<string>("all");
   const [selectedPriority, setSelectedPriority] = useState<string>("all");
   const [selectedTime, setSelectedTime] = useState<string>("all");

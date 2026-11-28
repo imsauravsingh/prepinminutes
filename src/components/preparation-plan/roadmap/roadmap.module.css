@@ -1,0 +1,249 @@
+/* My Plan roadmap: scenery motion and the layered snail (body + shell). */
+
+/* ---------- Snail ---------- */
+.snail {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: var(--snail-w, 120px);
+  aspect-ratio: 900 / 675;
+  pointer-events: none;
+  will-change: transform;
+  z-index: 5;
+}
+
+.snailFlip {
+  width: 100%;
+  height: 100%;
+  transform-origin: 50% 90%;
+  transition: transform 260ms ease;
+}
+
+.snailInner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-origin: 70% 95%;
+}
+
+.snailInner img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  user-select: none;
+}
+
+.shadow {
+  position: absolute;
+  left: 14%;
+  right: 14%;
+  bottom: 2%;
+  height: 10%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(64, 38, 25, 0.28), transparent);
+}
+
+/* Moving: the body stretches and contracts like a crawl, the shell rocks on top. */
+.moving .body {
+  animation: crawl var(--crawl, 0.7s) ease-in-out infinite;
+  transform-origin: 85% 95%;
+}
+.moving .shell {
+  animation: shellRock var(--crawl, 0.7s) ease-in-out infinite;
+  transform-origin: 40% 85%;
+}
+
+/* Resting: slow breathing, and a quick squash "blink" every few seconds. */
+.resting .snailInner {
+  animation: breathe 3.2s ease-in-out infinite, squashBlink 5.5s ease-in-out infinite;
+}
+
+/* Arrived at the goal: happy hops. */
+.celebrating .snailInner {
+  animation: hop 0.9s cubic-bezier(0.3, 0.7, 0.4, 1) 3;
+}
+
+@keyframes crawl {
+  0%,
+  100% {
+    transform: scaleX(1) scaleY(1);
+  }
+  50% {
+    transform: scaleX(1.06) scaleY(0.95);
+  }
+}
+
+@keyframes shellRock {
+  0%,
+  100% {
+    transform: rotate(0deg) translateY(0);
+  }
+  50% {
+    transform: rotate(-3deg) translateY(1.5%);
+  }
+}
+
+@keyframes breathe {
+  0%,
+  100% {
+    transform: scaleY(1);
+  }
+  50% {
+    transform: scaleY(1.025);
+  }
+}
+
+@keyframes squashBlink {
+  0%,
+  90%,
+  100% {
+    scale: 1 1;
+  }
+  93% {
+    scale: 1.04 0.93;
+  }
+  96% {
+    scale: 0.98 1.03;
+  }
+}
+
+@keyframes hop {
+  0%,
+  100% {
+    transform: translateY(0) scale(1, 1);
+  }
+  15% {
+    transform: translateY(0) scale(1.08, 0.9);
+  }
+  45% {
+    transform: translateY(-28%) scale(0.95, 1.06);
+  }
+  75% {
+    transform: translateY(0) scale(1.06, 0.94);
+  }
+}
+
+/* Sparkles behind a snail that's ahead of schedule. */
+.sparkle {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #f6c445;
+  box-shadow: 0 0 8px #f6c445;
+  animation: sparkleFade 1.1s ease-out forwards;
+  pointer-events: none;
+  z-index: 4;
+}
+
+@keyframes sparkleFade {
+  from {
+    opacity: 1;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(0.2) translateY(-14px);
+  }
+}
+
+/* ---------- Scenery ---------- */
+.cloud {
+  animation: drift 26s ease-in-out infinite alternate;
+}
+.cloudSlow {
+  animation: drift 34s ease-in-out infinite alternate-reverse;
+}
+@keyframes drift {
+  from {
+    transform: translateX(-6%);
+  }
+  to {
+    transform: translateX(6%);
+  }
+}
+
+.sway {
+  transform-origin: 50% 100%;
+  animation: sway 6s ease-in-out infinite;
+}
+.swaySlow {
+  transform-origin: 50% 100%;
+  animation: sway 8s ease-in-out infinite reverse;
+}
+@keyframes sway {
+  0%,
+  100% {
+    transform: rotate(-1.2deg);
+  }
+  50% {
+    transform: rotate(1.2deg);
+  }
+}
+
+.flagWave {
+  transform-origin: 18% 100%;
+  animation: flagWave 2.6s ease-in-out infinite;
+}
+@keyframes flagWave {
+  0%,
+  100% {
+    transform: skewY(0deg) rotate(0deg);
+  }
+  50% {
+    transform: skewY(-2deg) rotate(1deg);
+  }
+}
+
+/* Current week marker pulse. */
+.pulse {
+  animation: pulse 2s ease-out infinite;
+}
+@keyframes pulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(255, 108, 71, 0.45);
+  }
+  70% {
+    box-shadow: 0 0 0 14px rgba(255, 108, 71, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(255, 108, 71, 0);
+  }
+}
+
+/* Confetti at the goal. */
+.confetti {
+  position: absolute;
+  width: 8px;
+  height: 12px;
+  border-radius: 2px;
+  animation: confetti 1.8s ease-out forwards;
+  pointer-events: none;
+  z-index: 6;
+}
+@keyframes confetti {
+  from {
+    opacity: 1;
+    transform: translate(0, 0) rotate(0deg);
+  }
+  to {
+    opacity: 0;
+    transform: translate(var(--dx), var(--dy)) rotate(var(--rot));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cloud,
+  .cloudSlow,
+  .sway,
+  .swaySlow,
+  .flagWave,
+  .pulse,
+  .moving .body,
+  .moving .shell,
+  .resting .snailInner,
+  .celebrating .snailInner {
+    animation: none;
+  }
+}

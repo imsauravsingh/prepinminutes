@@ -197,6 +197,18 @@
   box-shadow: 0 6px 14px rgba(255, 108, 71, 0.32);
 }
 
+/* Small laptops: the full menu, the logo text and the account button don't all fit. */
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .navItem {
+    gap: 5px;
+    padding: 8px 10px;
+    font-size: 13px;
+  }
+  .brandName {
+    display: none;
+  }
+}
+
 /* ---------- Account menu ---------- */
 
 .account {
