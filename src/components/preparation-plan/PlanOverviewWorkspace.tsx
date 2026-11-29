@@ -6,7 +6,6 @@ import {
   AlertTriangle,
   ArrowRight,
   BadgeCheck,
-  Bookmark,
   CalendarCheck2,
   CalendarDays,
   Check,
@@ -17,19 +16,19 @@ import {
   Mic,
   PencilLine,
   Play,
-  Settings,
   Sparkles,
   Target,
 } from "lucide-react";
 import { joinNames } from "@/hooks/useCompanyFocus";
 import { usePlanOverview, type PlanOverview, type PlanWeek, type WeekTopic } from "@/hooks/usePlanOverview";
 import { WeekDrawer } from "@/components/preparation-plan/WeekDrawer";
-import { RoadmapScene, type Pace } from "@/components/preparation-plan/roadmap/RoadmapScene";
+import { PlanMenu } from "@/components/preparation-plan/PlanMenu";
+import { RoadmapScene, type PageInfo } from "@/components/preparation-plan/roadmap/RoadmapScene";
 
 /**
- * My Plan: the candidate's time-boxed roadmap as a little journey. A snail crawls
- * along a road of weeks to where the candidate really is (speed follows their
- * pace); the right side shows the selected week's plan. By Domain shows how the
+ * My Plan: the candidate's time-boxed roadmap as a little journey: a road of
+ * weeks, 4 (one month) per page, each week ✓ once its topics are done; the
+ * right side shows the selected week's plan. By Domain shows how the
  * time is split across areas. Same numbers as the area pages (lib/prepPlan).
  */
 
@@ -63,6 +62,7 @@ const enter = (ms: number) => ({ "--enter-delay": `${ms}ms` }) as React.CSSPrope
 export function PlanOverviewWorkspace() {
   const { loading, overview: o } = usePlanOverview();
   const [view, setView] = useState<"week" | "domain">("week");
+  const [pageInfo, setPageInfo] = useState<PageInfo | null>(null);
   const [selected, setSelected] = useState<number | null>(null);
   const [drawerWeek, setDrawerWeek] = useState<number | null>(null);
   const [showArt, setShowArt] = useState(true);
@@ -85,7 +85,7 @@ export function PlanOverviewWorkspace() {
     );
   }
 
-  const { currentIndex, pace, progressInWeek, allDone, weakAreas, color, tag } = derived;
+  const { currentIndex, allDone, weakAreas, color, tag } = derived;
   const selectedIndex = selected ?? (currentIndex >= 0 ? currentIndex : o.weeks.length ? o.weeks.length - 1 : 0);
   const week = o.weeks[selectedIndex] ?? null;
   const donePct = o.mustTotal ? Math.round((o.mustDone / o.mustTotal) * 100) : 0;
@@ -93,7 +93,7 @@ export function PlanOverviewWorkspace() {
 
   return (
     <div className="mx-auto grid w-full max-w-[1600px] grid-cols-1 gap-5 xl:grid-cols-[210px_minmax(0,1fr)]">
-      <PlanMenu />
+      <PlanMenu active="plan" onActiveClick={() => window.scrollTo({ top: 0, behavior: "smooth" })} />
       <div className="flex min-w-0 flex-col gap-5">
         {/* Header */}
         <section className="rise-in relative overflow-hidden rounded-3xl border border-[#f6e2d6] bg-gradient-to-br from-[#fff1e8] via-[#fffaf6] to-[#fdf2ea] p-4 sm:p-5">
@@ -174,6 +174,16 @@ export function PlanOverviewWorkspace() {
               <div>
                 <h2 className="font-display text-[22px] font-extrabold text-ink">Your Weekly Roadmap</h2>
                 <p className={sub}>Follow the path, track your progress, and stay on target.</p>
+                {view === "week" && pageInfo && pageInfo.pageCount > 1 && (
+                  <p className="mt-2 flex items-center gap-2 text-[13px] font-bold text-ink">
+                    <span className="rounded-full bg-[#fff1ea] px-3 py-1 text-brand">
+                      Month {pageInfo.page + 1} of {pageInfo.pageCount}
+                    </span>
+                    {pageInfo.isHome && (
+                      <span className="rounded-full bg-emerald-50 px-2.5 py-1 text-[12px] text-emerald-600">This month</span>
+                    )}
+                  </p>
+                )}
               </div>
               <div
                 role="tablist"
@@ -209,11 +219,9 @@ export function PlanOverviewWorkspace() {
               o.weeks.length ? (
                 <RoadmapScene
                   weeks={o.weeks}
-                  currentIndex={currentIndex}
                   selectedIndex={selectedIndex}
                   onSelect={setSelected}
-                  progressInWeek={progressInWeek}
-                  pace={pace}
+                  onPageInfo={setPageInfo}
                   allDone={allDone}
                 />
               ) : (
@@ -285,61 +293,10 @@ export function PlanOverviewWorkspace() {
   );
 }
 
-const PLAN_MENU = [
-  { label: "My Plan", href: null, icon: CalendarDays },
-  { label: "All Topics", href: "/practice/topics", icon: Layers },
-  { label: "Bookmarks", href: "/practice/topics?status=starred", icon: Bookmark },
-  { label: "Plan Settings", href: "/dashboard?setup=true", icon: Settings },
-] as const;
-
-/** My Plan's own menu: a glassy column on wide screens, a glassy row of pills above the page on smaller ones. */
-function PlanMenu() {
-  const item = "flex items-center gap-2.5 rounded-full px-4 py-2.5 text-[14px] font-semibold transition-colors";
-  return (
-    <nav aria-label="My Plan menu" className="xl:sticky xl:top-[92px] xl:self-start">
-      <ul className="flex gap-1.5 overflow-x-auto rounded-[22px] border border-white/70 bg-white/55 p-2 shadow-[0_12px_30px_rgba(64,38,25,0.1)] backdrop-blur-xl xl:flex-col xl:overflow-visible xl:rounded-[26px] xl:p-3">
-        {PLAN_MENU.map((m) => (
-          <li key={m.label} className="shrink-0">
-            {m.href ? (
-              <Link href={m.href} className={`${item} text-ink hover:bg-white/85`}>
-                <m.icon className="size-[18px] text-ink-muted" aria-hidden="true" />
-                {m.label}
-              </Link>
-            ) : (
-              <button
-                type="button"
-                aria-current="page"
-                onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
-                className={`${item} w-full bg-brand text-white shadow-[0_6px_14px_rgba(255,108,71,0.32)]`}
-              >
-                <m.icon className="size-[18px]" aria-hidden="true" />
-                {m.label}
-              </button>
-            )}
-          </li>
-        ))}
-      </ul>
-    </nav>
-  );
-}
-
-/** Values the page derives from the plan: where the snail is, how fast, weak areas, colours. */
+/** Values the page derives from the plan: current week, weak areas, colours. */
 function derive(o: PlanOverview) {
   const allDone = o.mustTotal > 0 && o.mustDone >= o.mustTotal;
   const currentIndex = o.currentWeek ? o.currentWeek.index : allDone ? o.weeks.length - 1 : -1;
-  const cw = o.currentWeek;
-  const progressInWeek = cw && cw.topics.length ? cw.done / cw.topics.length : 0;
-
-  // Pace: how much of this week is done versus how much of the week has passed.
-  let pace: Pace = "on-track";
-  if (cw) {
-    const daysLeftInWeek = cw.days.length || 1;
-    const weekLen = cw.daysLabel.includes("–") ? 7 : 1;
-    const expected = Math.max(0, Math.min(1, (weekLen - daysLeftInWeek) / weekLen));
-    if (o.overByMinutes > 0 || progressInWeek < expected - 0.35) pace = "behind";
-    else if (progressInWeek >= expected + 0.2 && progressInWeek > 0) pace = "ahead";
-  }
-  if (allDone) pace = "ahead";
 
   const weak = new Map<string, number>();
   for (const a of o.areas)
@@ -358,7 +315,7 @@ function derive(o: PlanOverview) {
   const color = (slug: string) => AREA_COLORS[idx(slug) % AREA_COLORS.length];
   const tag = (slug: string) => TAG_COLORS[idx(slug) % TAG_COLORS.length];
 
-  return { allDone, currentIndex, progressInWeek, pace, weakAreas, color, tag };
+  return { allDone, currentIndex, weakAreas, color, tag };
 }
 
 function Stat({ icon: Icon, value, label }: { icon: typeof Clock; value: string; label: string }) {
