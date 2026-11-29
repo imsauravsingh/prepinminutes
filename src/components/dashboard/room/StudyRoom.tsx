@@ -11,13 +11,14 @@ import {
   ClipboardCheck,
   Home,
   LogOut,
-  Sparkles,
+  Settings2,
   SquarePen,
   Target,
   UserCog,
   type LucideIcon,
 } from "lucide-react";
 import { useAppAuth } from "@/components/providers/AuthProvider";
+import { useSetupStatus } from "@/hooks/useSetupStatus";
 import { BrandMark } from "@/components/BrandMark";
 import { toTitleCase } from "@/lib/format";
 import styles from "./StudyRoom.module.css";
@@ -128,10 +129,10 @@ export function AccountMenu({ phase, showDashboardLink = false }: { phase: RoomP
 
 /**
  * The candidate's study room: the dashboard without a sidebar, with a floating
- * glass dock instead. Menus follow the journey phase:
- * - setup: just the brand, a status pill and the account menu (no distractions);
- * - prepare: all learning menus, as a top dock on desktop and a thumb-friendly
- *   tab bar on phones.
+ * glass dock instead: all learning menus, as a top dock on desktop and a
+ * thumb-friendly tab bar on phones. The menus are always shown, also while
+ * setting up; until the first-time setup is done, every learning page (all but
+ * the dashboard itself) shows "Set up your plan first" with a link to setup.
  */
 export function StudyRoom({
   phase,
@@ -144,6 +145,9 @@ export function StudyRoom({
   stickyDock?: boolean;
 }) {
   const pathname = usePathname() ?? "/dashboard";
+  // The dashboard is where setup happens; every other page needs it done first.
+  const needsSetupCheck = pathname !== "/dashboard";
+  const setup = useSetupStatus(needsSetupCheck);
 
   // Like the home page: the dock's glass bar only appears once the page scrolls.
   const [scrolled, setScrolled] = useState(false);
@@ -163,54 +167,78 @@ export function StudyRoom({
             <span className={styles.brandName}>PrepInMinutes</span>
           </Link>
 
-          {phase === "prepare" ? (
-            <nav aria-label="Study menu" className={styles.nav}>
-              {PREP_NAV.map((item) => {
-                const active = item.match(pathname);
-                return (
-                  <Link
-                    key={item.href}
-                    href={item.href}
-                    aria-current={active ? "page" : undefined}
-                    className={`${styles.navItem} ${active ? styles.navActive : ""}`}
-                  >
-                    <item.icon className="size-4" aria-hidden="true" />
-                    {item.label}
-                  </Link>
-                );
-              })}
-            </nav>
-          ) : (
-            <span className={styles.status}>
-              <Sparkles className="size-4" aria-hidden="true" />
-              Setting up your study room
-            </span>
-          )}
+          <nav aria-label="Study menu" className={styles.nav}>
+            {PREP_NAV.map((item) => {
+              const active = item.match(pathname);
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  aria-current={active ? "page" : undefined}
+                  className={`${styles.navItem} ${active ? styles.navActive : ""}`}
+                >
+                  <item.icon className="size-4" aria-hidden="true" />
+                  {item.label}
+                </Link>
+              );
+            })}
+          </nav>
 
           <AccountMenu phase={phase} />
         </div>
       </header>
 
-      <main className={`${styles.content} ${phase === "prepare" ? styles.contentWithTabs : ""}`}>{children}</main>
+      <main className={`${styles.content} ${styles.contentWithTabs}`}>
+        {setup === "needed" ? <SetUpFirst /> : setup === "checking" ? <RoomLoading /> : children}
+      </main>
 
-      {phase === "prepare" && (
-        <nav aria-label="Study menu" className={styles.tabbar}>
-          {PREP_NAV.map((item) => {
-            const active = item.match(pathname);
-            return (
-              <Link
-                key={item.href}
-                href={item.href}
-                aria-current={active ? "page" : undefined}
-                className={`${styles.tab} ${active ? styles.tabActive : ""}`}
-              >
-                <item.icon className="size-5" aria-hidden="true" />
-                <span>{item.short}</span>
-              </Link>
-            );
-          })}
-        </nav>
-      )}
+      <nav aria-label="Study menu" className={styles.tabbar}>
+        {PREP_NAV.map((item) => {
+          const active = item.match(pathname);
+          return (
+            <Link
+              key={item.href}
+              href={item.href}
+              aria-current={active ? "page" : undefined}
+              className={`${styles.tab} ${active ? styles.tabActive : ""}`}
+            >
+              <item.icon className="size-5" aria-hidden="true" />
+              <span>{item.short}</span>
+            </Link>
+          );
+        })}
+      </nav>
+    </div>
+  );
+}
+
+/** Shown on learning pages until the candidate has finished the first-time setup. */
+function SetUpFirst() {
+  return (
+    <section className="mx-auto mt-6 flex w-full max-w-[560px] flex-col items-center gap-4 rounded-3xl border border-[#f6e2d6] bg-gradient-to-br from-[#fff1e8] via-[#fffaf6] to-[#fdf2ea] px-6 py-10 text-center shadow-[0_8px_24px_rgba(64,38,25,0.06)] sm:px-10">
+      <span className="grid size-14 place-items-center rounded-2xl bg-white text-brand shadow-sm">
+        <Settings2 className="size-7" aria-hidden="true" />
+      </span>
+      <h1 className="font-display text-[24px] font-extrabold leading-tight text-ink sm:text-[28px]">Set up your plan first</h1>
+      <p className="max-w-[420px] text-[15px] text-ink-muted">
+        Tell us your target role, timeline and companies. It takes about 2 minutes, and then we&rsquo;ll build a plan that
+        shows you what to prepare first.
+      </p>
+      <Link
+        href="/dashboard?setup=true"
+        className="inline-flex items-center gap-2 rounded-full bg-brand px-6 py-3 text-[15px] font-bold text-white shadow-[0_8px_18px_rgba(255,108,71,0.35)] transition-transform hover:scale-[1.03]"
+      >
+        Set up my plan
+      </Link>
+    </section>
+  );
+}
+
+/** Brief placeholder while we check whether setup is done (only on a first visit in this browser). */
+function RoomLoading() {
+  return (
+    <div className="flex flex-1 items-center justify-center py-24 text-sm text-ink-muted" role="status">
+      Loading your study room…
     </div>
   );
 }

@@ -119,43 +119,7 @@
   }
 }
 
-/* Setup phase: a calm status pill instead of menus. */
-.status {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  border-radius: 999px;
-  padding: 7px 14px;
-  font-size: 13px;
-  font-weight: 600;
-  color: #c24a2c;
-  background: rgba(255, 240, 236, 0.75);
-  border: 1px solid rgba(255, 108, 71, 0.25);
-}
-
-@media (max-width: 479px) {
-  .status {
-    display: none;
-  }
-}
-
-.status svg {
-  animation: sparkle 2.4s ease-in-out infinite;
-}
-
-@keyframes sparkle {
-  0%,
-  100% {
-    transform: scale(1) rotate(0deg);
-    opacity: 0.85;
-  }
-  50% {
-    transform: scale(1.18) rotate(12deg);
-    opacity: 1;
-  }
-}
-
-/* Prepare phase: learning menus in the dock (desktop). */
+/* Learning menus in the dock (desktop). */
 .nav {
   display: none;
   align-items: center;
@@ -471,8 +435,7 @@
 @media (prefers-reduced-motion: reduce) {
   .dock,
   .railNav,
-  .accountPanel,
-  .status svg {
+  .accountPanel {
     animation: none;
   }
 }
