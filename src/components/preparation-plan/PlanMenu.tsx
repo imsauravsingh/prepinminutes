@@ -8,7 +8,7 @@ export type PlanMenuKey = "plan" | "topics" | "bookmarks";
 const ITEMS: { key: PlanMenuKey | "settings"; label: string; href: string; icon: LucideIcon }[] = [
   { key: "plan", label: "My Plan", href: "/preparation-plan", icon: CalendarDays },
   { key: "topics", label: "All Topics", href: "/preparation-plan/topics", icon: Layers },
-  { key: "bookmarks", label: "Bookmarks", href: "/preparation-plan/topics?status=starred", icon: Bookmark },
+  { key: "bookmarks", label: "Bookmarks", href: "/preparation-plan/bookmarks", icon: Bookmark },
   { key: "settings", label: "Plan Settings", href: "/dashboard?setup=true", icon: Settings },
 ];
 
@@ -32,7 +32,12 @@ export function PlanMenu({ active, onActiveClick }: { active: PlanMenuKey; onAct
                   {m.label}
                 </button>
               ) : (
-                <Link href={m.href} aria-current={on ? "page" : undefined} className={cls} onClick={on ? onActiveClick : undefined}>
+                <Link
+                  href={m.href}
+                  aria-current={on ? "page" : undefined}
+                  className={cls}
+                  onClick={on ? onActiveClick : undefined}
+                >
                   {icon}
                   {m.label}
                 </Link>

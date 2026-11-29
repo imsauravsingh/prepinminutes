@@ -4,10 +4,12 @@ import { useMemo, useState } from "react";
 import Link from "next/link";
 import {
   AlertTriangle,
-  ArrowRight,
   BadgeCheck,
   CalendarCheck2,
   CalendarDays,
+  ChevronRight,
+  LayoutGrid,
+  RotateCcw,
   Check,
   Clock,
   FileText,
@@ -20,16 +22,17 @@ import {
   Target,
 } from "lucide-react";
 import { joinNames } from "@/hooks/useCompanyFocus";
-import { usePlanOverview, type PlanOverview, type PlanWeek, type WeekTopic } from "@/hooks/usePlanOverview";
+import { usePlanOverview, type PlanArea, type PlanOverview, type PlanWeek, type WeekTopic } from "@/hooks/usePlanOverview";
 import { WeekDrawer } from "@/components/preparation-plan/WeekDrawer";
 import { PlanMenu } from "@/components/preparation-plan/PlanMenu";
+import { AREA_ICONS } from "@/components/preparation-plan/areaIcons";
 import { RoadmapScene, type PageInfo } from "@/components/preparation-plan/roadmap/RoadmapScene";
 
 /**
  * My Plan: the candidate's time-boxed roadmap as a little journey: a road of
  * weeks, 4 (one month) per page, each week ✓ once its topics are done; the
- * right side shows the selected week's plan. By Domain shows how the
- * time is split across areas. Same numbers as the area pages (lib/prepPlan).
+ * right side shows the selected week's plan. By Domain lists the areas with
+ * their progress; the right side then shows the selected area's topics. Same numbers as the area pages (lib/prepPlan).
  */
 
 const card = "rounded-3xl border border-[#f0e8de] bg-white shadow-[0_8px_24px_rgba(64,38,25,0.06)]";
@@ -66,6 +69,7 @@ export function PlanOverviewWorkspace() {
   const [selected, setSelected] = useState<number | null>(null);
   const [drawerWeek, setDrawerWeek] = useState<number | null>(null);
   const [showArt, setShowArt] = useState(true);
+  const [areaSlug, setAreaSlug] = useState<string | null>(null);
 
   const derived = useMemo(() => (o ? derive(o) : null), [o]);
 
@@ -90,6 +94,7 @@ export function PlanOverviewWorkspace() {
   const week = o.weeks[selectedIndex] ?? null;
   const donePct = o.mustTotal ? Math.round((o.mustDone / o.mustTotal) * 100) : 0;
   const studyLeft = o.totalMinutes;
+  const area = o.areas.find((a) => a.slug === areaSlug) ?? o.areas[0] ?? null;
 
   return (
     <div className="mx-auto grid w-full max-w-[1600px] grid-cols-1 gap-5 xl:grid-cols-[210px_minmax(0,1fr)]">
@@ -133,11 +138,7 @@ export function PlanOverviewWorkspace() {
                   value={o.daysRemaining !== null ? `${o.daysRemaining} Days Left` : "—"}
                   label="Until interview"
                 />
-                <Stat
-                  icon={Clock}
-                  value={studyLeft !== null ? `${fmtHours(studyLeft)}` : "—"}
-                  label="Study time remaining"
-                />
+                <Stat icon={Clock} value={studyLeft !== null ? `${fmtHours(studyLeft)}` : "—"} label="Study time remaining" />
                 <Stat icon={Target} value={`${o.mustDone} / ${o.mustTotal}`} label="Must-do topics done" />
               </div>
               <Link
@@ -152,8 +153,8 @@ export function PlanOverviewWorkspace() {
           {o.overByMinutes > 0 && (
             <p className="mt-3 flex items-start gap-2 text-[13px] text-[#b45309]">
               <AlertTriangle className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-              Your must-do topics need {fmtHours(o.overByMinutes)} more than your study time. Add hours in setup or
-              follow the weeks in order.
+              Your must-do topics need {fmtHours(o.overByMinutes)} more than your study time. Add hours in setup or follow the
+              weeks in order.
             </p>
           )}
           {!o.hasTimeline && (
@@ -170,10 +171,17 @@ export function PlanOverviewWorkspace() {
         <div className="grid grid-cols-1 gap-5 xl:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)] xl:items-start">
           {/* Roadmap */}
           <section className={`rise-in ${card} flex min-w-0 flex-col gap-4 p-4 sm:p-6`} style={enter(80)}>
-            <div className="flex flex-wrap items-start justify-between gap-3">
-              <div>
-                <h2 className="font-display text-[22px] font-extrabold text-ink">Your Weekly Roadmap</h2>
-                <p className={sub}>Follow the path, track your progress, and stay on target.</p>
+            {/* Title on the left, By Week / By Domain fixed on the right (never wraps below) */}
+            <div className="flex items-start justify-between gap-3">
+              <div className="min-w-0 flex-1">
+                <h2 className="font-display text-[22px] font-extrabold text-ink">
+                  {view === "week" ? "Your Weekly Roadmap" : "Explore by Domain"}
+                </h2>
+                <p className={sub}>
+                  {view === "week"
+                    ? "Follow the path, track your progress, and stay on target."
+                    : "Track progress, cover key topics, and focus on the areas that matter most for your interview."}
+                </p>
                 {view === "week" && pageInfo && pageInfo.pageCount > 1 && (
                   <p className="mt-2 flex items-center gap-2 text-[13px] font-bold text-ink">
                     <span className="rounded-full bg-[#fff1ea] px-3 py-1 text-brand">
@@ -188,7 +196,7 @@ export function PlanOverviewWorkspace() {
               <div
                 role="tablist"
                 aria-label="Plan view"
-                className="flex rounded-full border border-[#ede6db] bg-white p-1"
+                className="flex shrink-0 rounded-full border border-[#ede6db] bg-white p-1"
               >
                 {(
                   [
@@ -203,12 +211,14 @@ export function PlanOverviewWorkspace() {
                     aria-selected={view === k}
                     onClick={() => setView(k)}
                     className={`inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-[13.5px] font-semibold transition-colors ${
-                      view === k
-                        ? "bg-brand text-white shadow-[0_6px_14px_rgba(255,108,71,0.3)]"
-                        : "text-ink hover:bg-[#f6f1ea]"
+                      view === k ? "bg-brand text-white shadow-[0_6px_14px_rgba(255,108,71,0.3)]" : "text-ink hover:bg-[#f6f1ea]"
                     }`}
                   >
-                    {k === "week" && <CalendarDays className="size-4" aria-hidden="true" />}
+                    {k === "week" ? (
+                      <CalendarDays className="size-4" aria-hidden="true" />
+                    ) : (
+                      <LayoutGrid className="size-4" aria-hidden="true" />
+                    )}
                     {label}
                   </button>
                 ))}
@@ -228,7 +238,7 @@ export function PlanOverviewWorkspace() {
                 <p className={sub}>Add your timeline in setup to see your weeks.</p>
               )
             ) : (
-              <DomainView o={o} color={color} />
+              <DomainList areas={o.areas} selected={area?.slug ?? null} onSelect={setAreaSlug} />
             )}
 
             {/* Progress strip */}
@@ -249,9 +259,7 @@ export function PlanOverviewWorkspace() {
               </div>
               <MiniStat
                 icon={Target}
-                title={
-                  weakAreas.length ? `${weakAreas.length} Weak Area${weakAreas.length === 1 ? "" : "s"}` : "Weak Areas"
-                }
+                title={weakAreas.length ? `${weakAreas.length} Weak Area${weakAreas.length === 1 ? "" : "s"}` : "Weak Areas"}
                 text={weakAreas.length ? weakAreas.join(", ") : "Shown once you have practice scores"}
               />
               <MiniStat
@@ -268,8 +276,10 @@ export function PlanOverviewWorkspace() {
             </div>
           </section>
 
-          {/* Selected week */}
-          {week ? (
+          {/* Right side: the selected area (By Domain) or the selected week */}
+          {view === "domain" && area ? (
+            <DomainPanel key={area.slug} area={area} />
+          ) : week ? (
             <WeekPanel
               key={week.index}
               week={week}
@@ -300,8 +310,7 @@ function derive(o: PlanOverview) {
 
   const weak = new Map<string, number>();
   for (const a of o.areas)
-    for (const t of a.ranked)
-      if (t.score !== null && t.score < 70) weak.set(a.name, Math.min(weak.get(a.name) ?? 100, t.score));
+    for (const t of a.ranked) if (t.score !== null && t.score < 70) weak.set(a.name, Math.min(weak.get(a.name) ?? 100, t.score));
   const weakAreas = [...weak.entries()]
     .sort((x, y) => x[1] - y[1])
     .slice(0, 3)
@@ -323,9 +332,7 @@ function Stat({ icon: Icon, value, label }: { icon: typeof Clock; value: string;
     <div className="flex min-w-0 items-center gap-2.5 px-3 py-2 sm:py-0">
       <Icon className="size-6 shrink-0 text-brand" aria-hidden="true" />
       <div className="min-w-0">
-        <p className="truncate font-display text-[15px] font-extrabold leading-tight text-ink sm:text-[17px]">
-          {value}
-        </p>
+        <p className="truncate font-display text-[15px] font-extrabold leading-tight text-ink sm:text-[17px]">{value}</p>
         <p className="truncate text-[11.5px] text-ink-muted sm:text-[12.5px]">{label}</p>
       </div>
     </div>
@@ -419,9 +426,7 @@ function WeekPanel({
           <h3 className="font-display text-[17px] font-extrabold text-ink">
             {isCurrent ? "This Week's Plan" : `Week ${w.number} Plan`}
           </h3>
-          <span className="rounded-full bg-[#fff1d6] px-2.5 py-0.5 text-[12px] font-semibold text-[#b7791f]">
-            Must Do
-          </span>
+          <span className="rounded-full bg-[#fff1d6] px-2.5 py-0.5 text-[12px] font-semibold text-[#b7791f]">Must Do</span>
         </div>
         {w.topics.length ? (
           <ul className="max-h-[320px] overflow-y-auto">
@@ -429,10 +434,7 @@ function WeekPanel({
               const [bg, fg] = tag(t.areaSlug);
               const tDone = t.status === "done";
               return (
-                <li
-                  key={t.slug}
-                  className="flex items-center gap-3 border-b border-[#f6f1eb] px-4 py-2.5 last:border-b-0"
-                >
+                <li key={t.slug} className="flex items-center gap-3 border-b border-[#f6f1eb] px-4 py-2.5 last:border-b-0">
                   {tDone ? (
                     <span
                       className="flex size-5 shrink-0 items-center justify-center rounded-md bg-emerald-500"
@@ -531,58 +533,205 @@ function WeekStat({ icon: Icon, value, label }: { icon: typeof Clock; value: str
   );
 }
 
-function DomainView({ o, color }: { o: PlanOverview; color: (slug: string) => string }) {
+/** Must-do numbers for an area: what the plan asks for and how much is done. */
+function areaNumbers(a: PlanArea) {
+  const must = a.ranked.filter((t) => t.bucket === "must");
+  const done = must.filter((t) => t.status === "done").length;
+  const minutes = must.reduce((m, t) => m + t.durationMin, 0);
+  return { must, done, minutes, pct: must.length ? Math.round((done / must.length) * 100) : 0 };
+}
+
+/** By Domain, left side: one row per area with its must-do progress; clicking shows it on the right. */
+function DomainList({
+  areas,
+  selected,
+  onSelect,
+}: {
+  areas: PlanArea[];
+  selected: string | null;
+  onSelect: (slug: string) => void;
+}) {
   return (
-    <div>
-      <p className={sub}>
-        {o.companies.length
-          ? `Time split from your plan, blended with how ${joinNames(o.companies)} interview.`
-          : "Time split from your plan and role."}
-      </p>
-      <div className="mt-3 flex h-3.5 gap-0.5 overflow-hidden rounded-full" aria-hidden="true">
-        {o.areas.map((a) => (
-          <div key={a.slug} style={{ width: `${a.sharePct}%`, background: color(a.slug) }} />
+    <ul className="flex flex-col gap-2.5">
+      {areas.map((a, i) => {
+        const n = areaNumbers(a);
+        const Icon = AREA_ICONS[a.slug] ?? Layers;
+        const on = selected ? selected === a.slug : i === 0;
+        return (
+          <li key={a.slug}>
+            <button
+              type="button"
+              onClick={() => onSelect(a.slug)}
+              aria-pressed={on}
+              className={`group flex w-full cursor-pointer items-center gap-4 rounded-2xl border px-4 py-3 text-left transition-all hover:-translate-y-0.5 hover:shadow-md ${
+                on ? "border-brand bg-[#fff8f4] shadow-[0_6px_18px_rgba(255,108,71,0.12)]" : "border-[#f0e8de] bg-white"
+              }`}
+            >
+              <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-[#fff1ea] text-brand">
+                <Icon className="size-5" aria-hidden="true" />
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block truncate font-display text-[16px] font-extrabold text-ink">{a.name}</span>
+                <span className="block text-[13px] text-ink-muted">
+                  {n.must.length} Topics <span className="mx-1 text-[#e2d9cf]">|</span> ~{fmtHours(n.minutes)}
+                </span>
+              </span>
+              <span className="hidden w-40 sm:block">
+                <span className="block h-2 overflow-hidden rounded-full bg-[#eceae6]">
+                  <span className="block h-full rounded-full bg-emerald-500" style={{ width: `${n.pct}%` }} />
+                </span>
+              </span>
+              <span className="w-11 text-right text-[14px] font-bold text-ink">{n.pct}%</span>
+              <ChevronRight
+                className={`size-5 shrink-0 transition-transform group-hover:translate-x-0.5 ${on ? "text-brand" : "text-ink-muted"}`}
+                aria-hidden="true"
+              />
+            </button>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
+/** By Domain, right side: the selected area's numbers, its must-do topics, and topics worth revising. */
+function DomainPanel({ area }: { area: PlanArea }) {
+  const [tab, setTab] = useState<"topics" | "revise">("topics");
+  const n = areaNumbers(area);
+  const Icon = AREA_ICONS[area.slug] ?? Layers;
+  // Worth revising: finished topics whose practice score is under 70.
+  const revise = area.ranked.filter((t) => t.status === "done" && t.score !== null && t.score < 70);
+  const list = tab === "topics" ? n.must : revise;
+  const SHOW = 6;
+  const allHref = `/preparation-plan/topics?area=${encodeURIComponent(area.slug)}`;
+
+  return (
+    <section className={`rise-in ${card} flex min-w-0 flex-col gap-4 p-4 sm:p-6`} style={enter(140)}>
+      <div className="flex items-start justify-between gap-3">
+        <div className="flex items-center gap-3">
+          <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-[#fff1ea] text-brand">
+            <Icon className="size-5" aria-hidden="true" />
+          </span>
+          <h2 className="font-display text-[22px] font-extrabold leading-tight text-ink">{area.name}</h2>
+        </div>
+        <span className="shrink-0 rounded-full bg-emerald-50 px-3 py-1 text-[13px] font-bold text-emerald-600">
+          {n.pct}% Completed
+        </span>
+      </div>
+      {area.description && <p className="text-[14px] text-ink-muted">{area.description}</p>}
+
+      <div className="grid grid-cols-2 gap-2 rounded-2xl border border-[#f3ede5] bg-[#fcfaf7] p-3 sm:grid-cols-4">
+        <WeekStat icon={Layers} value={String(n.must.length)} label="Topics" />
+        <WeekStat icon={Clock} value={`~${fmtHours(n.minutes)}`} label="Total time" />
+        <WeekStat icon={BadgeCheck} value={String(n.done)} label="Completed" />
+        <WeekStat icon={Target} value={String(n.must.length - n.done)} label="Remaining" />
+      </div>
+
+      <div role="tablist" aria-label={`${area.name} lists`} className="flex border-b border-[#f0e8de]">
+        {(
+          [
+            ["topics", Layers, `Topics (${n.must.length})`],
+            ["revise", RotateCcw, `Revise (${revise.length})`],
+          ] as const
+        ).map(([k, TabIcon, label]) => (
+          <button
+            key={k}
+            type="button"
+            role="tab"
+            aria-selected={tab === k}
+            onClick={() => setTab(k)}
+            className={`-mb-px flex flex-1 cursor-pointer items-center justify-center gap-2 border-b-2 px-3 py-2.5 text-[14px] font-bold transition-colors ${
+              tab === k ? "border-brand text-brand" : "border-transparent text-ink-muted hover:text-ink"
+            }`}
+          >
+            <TabIcon className="size-4" aria-hidden="true" />
+            {label}
+          </button>
         ))}
       </div>
-      <ul className="mt-4 flex flex-col gap-2">
-        {o.areas.map((a) => {
-          const pct = a.counts.must ? Math.round((a.mustDone / a.counts.must) * 100) : 0;
-          return (
-            <li key={a.slug}>
-              <Link
-                href={`/prepare/${a.slug}`}
-                className="group flex items-center gap-4 rounded-2xl border border-[#f3ede5] px-4 py-3 hover:border-brand/40 hover:bg-[#fffaf6]"
-              >
+
+      {list.length === 0 ? (
+        <p className="rounded-2xl border border-dashed border-[#ece4da] px-4 py-6 text-center text-[13.5px] text-ink-muted">
+          {tab === "topics"
+            ? "No must-do topics in this area for your plan."
+            : "Nothing to revise yet. Topics you finish with a practice score under 70% show up here."}
+        </p>
+      ) : (
+        <ul className="flex flex-col divide-y divide-[#f3ede5] rounded-2xl border border-[#f3ede5]">
+          {list.slice(0, SHOW).map((t) => {
+            const done = t.status === "done";
+            return (
+              <li key={t.slug} className="flex items-center gap-3 px-3 py-2.5">
                 <span
-                  className="size-3 shrink-0 rounded-full"
-                  style={{ background: color(a.slug) }}
-                  aria-hidden="true"
-                />
-                <span className="min-w-0 flex-1">
-                  <span className="block text-[15px] font-bold text-ink">{a.name}</span>
-                  <span className="block text-[12.5px] text-ink-muted">
-                    {a.sharePct}% of your time{a.minutes !== null ? ` · ${fmtHours(a.minutes)}` : ""} ·{" "}
-                    {a.counts.skip + a.counts.maybe} skipped
+                  className={`grid size-5 shrink-0 place-items-center rounded-md border-2 ${
+                    done ? "border-emerald-500 bg-emerald-500 text-white" : "border-[#d9d2c9]"
+                  }`}
+                  aria-label={done ? "Done" : "Not done"}
+                >
+                  {done && <Check className="size-3.5" strokeWidth={3.5} aria-hidden="true" />}
+                </span>
+                <span className="min-w-0 flex-1 truncate text-[14px] font-semibold text-ink">{t.title}</span>
+                {tab === "revise" ? (
+                  <span className="shrink-0 rounded-md bg-[#fdecec] px-2 py-0.5 text-[12px] font-semibold text-[#b91c1c]">
+                    Score {t.score}%
                   </span>
-                </span>
-                <span className="hidden w-32 sm:block">
-                  <span className="block h-1.5 overflow-hidden rounded-full bg-[#eceae6]">
-                    <span className="block h-full rounded-full bg-emerald-500" style={{ width: `${pct}%` }} />
+                ) : t.companies?.length ? (
+                  <span className="hidden shrink-0 rounded-md bg-[#f2ecff] px-2 py-0.5 text-[12px] font-semibold text-[#6d3fd1] sm:inline">
+                    {t.companies[0]}
                   </span>
+                ) : (
+                  <span className="hidden shrink-0 rounded-md bg-[#fff1e3] px-2 py-0.5 text-[12px] font-semibold text-[#c2570c] sm:inline">
+                    Must Do
+                  </span>
+                )}
+                <span className="flex w-16 shrink-0 items-center justify-end gap-1 text-[13px] text-ink-muted">
+                  <Clock className="size-3.5" aria-hidden="true" />
+                  {t.durationMin}m
                 </span>
-                <span className="w-16 text-right text-[13px] font-bold text-ink">
-                  {a.mustDone} / {a.counts.must}
-                </span>
-                <ArrowRight
-                  className="size-4 text-ink-muted transition-transform group-hover:translate-x-0.5"
-                  aria-hidden="true"
-                />
+                <Link
+                  href={t.href}
+                  aria-label={`Practice ${t.title}`}
+                  className="grid size-8 shrink-0 place-items-center rounded-full bg-white text-brand shadow-[0_4px_12px_rgba(64,38,25,0.12)] transition-transform hover:scale-110"
+                >
+                  <Play className="size-3.5 fill-current" aria-hidden="true" />
+                </Link>
+              </li>
+            );
+          })}
+          {list.length > SHOW && (
+            <li className="px-3 py-2.5 text-center text-[13px]">
+              <Link href={allHref} className="font-bold text-brand hover:underline">
+                + {list.length - SHOW} more in All Topics
               </Link>
             </li>
-          );
-        })}
-      </ul>
-    </div>
+          )}
+        </ul>
+      )}
+
+      <div className="mt-auto grid grid-cols-1 gap-3 sm:grid-cols-2">
+        {area.next ? (
+          <Link
+            href={area.next.href}
+            className="inline-flex items-center justify-center gap-2 rounded-full bg-brand px-5 py-3 text-[15px] font-bold text-white shadow-[0_8px_18px_rgba(255,108,71,0.35)] transition-transform hover:scale-[1.02]"
+          >
+            <Play className="size-4 fill-current" aria-hidden="true" />
+            Continue Learning
+          </Link>
+        ) : (
+          <span className="inline-flex items-center justify-center gap-2 rounded-full bg-emerald-50 px-5 py-3 text-[15px] font-bold text-emerald-600">
+            <Check className="size-4" strokeWidth={3} aria-hidden="true" />
+            All must-do topics done
+          </span>
+        )}
+        <Link
+          href={allHref}
+          className="inline-flex items-center justify-center gap-2 rounded-full border border-[#ece4da] bg-white px-5 py-3 text-[15px] font-bold text-ink transition-colors hover:bg-[#fbf6f1]"
+        >
+          <FileText className="size-4" aria-hidden="true" />
+          View All Topics
+        </Link>
+      </div>
+    </section>
   );
 }
 

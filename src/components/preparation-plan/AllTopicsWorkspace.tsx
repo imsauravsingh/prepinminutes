@@ -4,8 +4,6 @@ import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import {
   BarChart3,
-  Binary,
-  Boxes,
   Check,
   ChevronDown,
   ChevronLeft,
@@ -15,20 +13,13 @@ import {
   CircleCheck,
   CirclePlay,
   Clock,
-  Cloud,
-  Cpu,
-  Database,
   Filter,
   LayoutGrid,
   Layers,
   List,
   Play,
   Search,
-  Server,
-  Smartphone,
-  Star,
-  Users,
-  Layout,
+  Bookmark,
   X,
   type LucideIcon,
 } from "lucide-react";
@@ -36,34 +27,26 @@ import { usePlanOverview } from "@/hooks/usePlanOverview";
 import { getStoredCandidateOverlays, setStoredCandidateOverlay } from "@/hooks/useCurriculum";
 import type { AreaTopic, Bucket, TopicStatus } from "@/lib/prepPlan";
 import { PlanMenu } from "@/components/preparation-plan/PlanMenu";
+import { AREA_ICONS } from "@/components/preparation-plan/areaIcons";
 
 /**
  * All Topics: every topic in the candidate's plan areas, with their real status
  * and score from the database, and what the plan says about each one
  * (Must Do / If Time / Optional). Filters, search, sort, list or grid, and paging.
- * Starred topics are kept in this browser (as on Practice) until saving them is approved.
+ * Bookmarks are kept in this browser (as on Practice) until saving them is approved.
+ * The Bookmarks page is the same list in "bookmarks" mode: only saved topics,
+ * with Domain / Status / Tag filters.
  */
 
 type Row = AreaTopic & { areaSlug: string; areaName: string; rank: number };
 type Level = "Easy" | "Medium" | "Hard";
 type StatusFilter = "all" | TopicStatus | "starred";
+type TagFilter = "all" | Bucket | "company";
 type SortKey = "recommended" | "short" | "easy" | "hard" | "az";
 
 const card = "rounded-3xl border border-[#f0e8de] bg-white shadow-[0_8px_24px_rgba(64,38,25,0.06)]";
 const MAX_MIN = 120;
 
-const AREA_ICONS: Record<string, LucideIcon> = {
-  "system-design": Layers,
-  "ai-system-design": Cpu,
-  "low-level-design": Boxes,
-  dsa: Binary,
-  "backend-engineering": Server,
-  "frontend-engineering": Layout,
-  "cloud-devops": Cloud,
-  "behavioral-leadership": Users,
-  "data-engineering": Database,
-  "mobile-engineering": Smartphone,
-};
 
 const BUCKET: Record<Bucket, { label: string; cls: string }> = {
   must: { label: "Must Do", cls: "bg-[#fff1e3] text-[#c2570c]" },
@@ -79,15 +62,17 @@ function levelOf(d: string): Level {
 }
 const LEVEL_RANK: Record<Level, number> = { Easy: 0, Medium: 1, Hard: 2 };
 
-export function AllTopicsWorkspace() {
+const param = (k: string) => (typeof window === "undefined" ? null : new URLSearchParams(window.location.search).get(k));
+
+export function AllTopicsWorkspace({ mode = "all" }: { mode?: "all" | "bookmarks" }) {
+  const bm = mode === "bookmarks";
   const { loading, overview: o } = usePlanOverview();
 
-  // Filters
-  const [areas, setAreas] = useState<string[]>([]);
+  // Filters (?area=slug opens on one domain, e.g. from My Plan → By Domain)
+  const [areas, setAreas] = useState<string[]>(() => (param("area") ? [param("area")!] : []));
+  const [tag, setTag] = useState<TagFilter>("all");
   const [level, setLevel] = useState<"all" | Level>("all");
-  const [status, setStatus] = useState<StatusFilter>(() =>
-    typeof window !== "undefined" && new URLSearchParams(window.location.search).get("status") === "starred" ? "starred" : "all",
-  );
+  const [status, setStatus] = useState<StatusFilter>(() => (!bm && param("status") === "starred" ? "starred" : "all"));
   const [time, setTime] = useState<[number, number]>([0, MAX_MIN]);
   const [query, setQuery] = useState("");
   const [sort, setSort] = useState<SortKey>("recommended");
@@ -114,19 +99,24 @@ export function AllTopicsWorkspace() {
     });
   };
 
-  const rows: Row[] = useMemo(() => {
+  const allRows: Row[] = useMemo(() => {
     if (!o) return [];
     return o.areas.flatMap((a) => a.ranked.map((t, i) => ({ ...t, areaSlug: a.slug, areaName: a.name, rank: i })));
   }, [o]);
+  // Bookmarks page: only saved topics.
+  const rows = useMemo(() => (bm ? allRows.filter((r) => starred.has(r.slug)) : allRows), [bm, allRows, starred]);
 
   const areaStats = useMemo(
     () =>
-      (o?.areas ?? []).map((a) => {
-        const total = a.ranked.length;
-        const done = a.ranked.filter((t) => t.status === "done").length;
-        return { slug: a.slug, name: a.name, total, done, pct: total ? Math.round((done / total) * 100) : 0 };
-      }),
-    [o],
+      (o?.areas ?? [])
+        .map((a) => {
+          const list = rows.filter((r) => r.areaSlug === a.slug);
+          const total = list.length;
+          const done = list.filter((t) => t.status === "done").length;
+          return { slug: a.slug, name: a.name, total, done, pct: total ? Math.round((done / total) * 100) : 0 };
+        })
+        .filter((a) => !bm || a.total > 0),
+    [o, rows, bm],
   );
 
   const totals = useMemo(() => {
@@ -141,6 +131,7 @@ export function AllTopicsWorkspace() {
       if (areas.length && !areas.includes(r.areaSlug)) return false;
       if (level !== "all" && levelOf(r.difficulty) !== level) return false;
       if (status === "starred" ? !starred.has(r.slug) : status !== "all" && r.status !== status) return false;
+      if (tag === "company" ? !r.companies?.length : tag !== "all" && r.bucket !== tag) return false;
       if (r.durationMin < time[0] || (time[1] < MAX_MIN && r.durationMin > time[1])) return false;
       if (q && !`${r.title} ${r.category} ${r.areaName}`.toLowerCase().includes(q)) return false;
       return true;
@@ -154,7 +145,7 @@ export function AllTopicsWorkspace() {
       az: (a, b) => a.title.localeCompare(b.title),
     };
     return [...list].sort(by[sort]);
-  }, [rows, areas, level, status, starred, time, query, sort]);
+  }, [rows, areas, level, status, starred, tag, time, query, sort]);
 
   const pageCount = Math.max(1, Math.ceil(filtered.length / perPage));
   const safePage = Math.min(page, pageCount - 1);
@@ -165,18 +156,30 @@ export function AllTopicsWorkspace() {
     setAreas([]);
     setLevel("all");
     setStatus("all");
+    setTag("all");
     setTime([0, MAX_MIN]);
     setQuery("");
     reset();
   };
-  const filterCount = areas.length + (level !== "all" ? 1 : 0) + (status !== "all" ? 1 : 0) + (time[0] > 0 || time[1] < MAX_MIN ? 1 : 0);
+  const filterCount =
+    areas.length +
+    (level !== "all" ? 1 : 0) +
+    (status !== "all" ? 1 : 0) +
+    (tag !== "all" ? 1 : 0) +
+    (time[0] > 0 || time[1] < MAX_MIN ? 1 : 0);
 
   const onlyArea = areas.length === 1 ? areaStats.find((a) => a.slug === areas[0]) : null;
-  const heading = status === "starred" ? "Bookmarked Topics" : onlyArea ? `${onlyArea.name} Topics` : "All Topics";
+  const heading = bm
+    ? "Your Bookmarks"
+    : status === "starred"
+      ? "Bookmarked Topics"
+      : onlyArea
+        ? `${onlyArea.name} Topics`
+        : "All Topics";
 
   return (
     <div className="mx-auto grid w-full max-w-[1600px] grid-cols-1 gap-5 xl:grid-cols-[210px_minmax(0,1fr)]">
-      <PlanMenu active={status === "starred" ? "bookmarks" : "topics"} />
+      <PlanMenu active={bm ? "bookmarks" : "topics"} />
 
       <div className="flex min-w-0 flex-col gap-5">
         {/* Header */}
@@ -184,15 +187,30 @@ export function AllTopicsWorkspace() {
           <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
             <div className="flex items-center gap-4">
               <span className="grid size-14 shrink-0 place-items-center rounded-2xl bg-white text-brand shadow-sm">
-                <Layers className="size-8" strokeWidth={2.2} aria-hidden="true" />
+                {bm ? (
+                  <Bookmark className="size-8" strokeWidth={2.2} aria-hidden="true" />
+                ) : (
+                  <Layers className="size-8" strokeWidth={2.2} aria-hidden="true" />
+                )}
               </span>
               <div>
-                <h1 className="font-display text-[26px] font-extrabold leading-tight text-ink sm:text-[30px]">All Topics</h1>
-                <p className="text-[14px] text-ink-muted sm:text-[15px]">Explore, learn, and practice every topic in your interview plan.</p>
+                <h1 className="font-display text-[26px] font-extrabold leading-tight text-ink sm:text-[30px]">
+                  {bm ? "Bookmarks" : "All Topics"}
+                </h1>
+                <p className="text-[14px] text-ink-muted sm:text-[15px]">
+                  {bm
+                    ? "Your saved topics, for quick access."
+                    : "Explore, learn, and practice every topic in your interview plan."}
+                </p>
               </div>
             </div>
             <div className="grid grid-cols-2 gap-y-2 rounded-2xl border border-[#f0e8de] bg-white px-2 py-2.5 shadow-sm sm:grid-cols-4 sm:divide-x sm:divide-[#f0e8de]">
-              <Stat icon={Layers} tone="text-brand" value={totals.total} label="Total Topics" />
+              <Stat
+                icon={bm ? Bookmark : Layers}
+                tone="text-brand"
+                value={totals.total}
+                label={bm ? "Bookmarked" : "Total Topics"}
+              />
               <Stat icon={CircleCheck} tone="text-emerald-500" value={totals.done} label="Completed" />
               <Stat icon={CirclePlay} tone="text-brand" value={totals.inProg} label="In Progress" />
               <Stat icon={Circle} tone="text-ink-muted" value={totals.notStarted} label="Not Started" />
@@ -213,9 +231,16 @@ export function AllTopicsWorkspace() {
                 <Filter className="size-[18px]" aria-hidden="true" />
                 Filters
                 {filterCount > 0 && <span className="rounded-full bg-brand px-2 text-[12px] text-white">{filterCount}</span>}
-                <ChevronDown className={`size-4 transition-transform lg:hidden ${filtersOpen ? "rotate-180" : ""}`} aria-hidden="true" />
+                <ChevronDown
+                  className={`size-4 transition-transform lg:hidden ${filtersOpen ? "rotate-180" : ""}`}
+                  aria-hidden="true"
+                />
               </button>
-              <button type="button" onClick={clearAll} className="cursor-pointer text-[14px] font-bold text-brand hover:underline">
+              <button
+                type="button"
+                onClick={clearAll}
+                className="cursor-pointer text-[14px] font-bold text-brand hover:underline"
+              >
                 Clear All
               </button>
             </div>
@@ -244,21 +269,23 @@ export function AllTopicsWorkspace() {
                 </div>
               </FilterGroup>
 
-              <FilterGroup title="Difficulty">
-                <Chips
-                  value={level}
-                  options={[
-                    ["all", "All"],
-                    ["Easy", "Easy"],
-                    ["Medium", "Medium"],
-                    ["Hard", "Hard"],
-                  ]}
-                  onChange={(v) => {
-                    setLevel(v as "all" | Level);
-                    reset();
-                  }}
-                />
-              </FilterGroup>
+              {!bm && (
+                <FilterGroup title="Difficulty">
+                  <Chips
+                    value={level}
+                    options={[
+                      ["all", "All"],
+                      ["Easy", "Easy"],
+                      ["Medium", "Medium"],
+                      ["Hard", "Hard"],
+                    ]}
+                    onChange={(v) => {
+                      setLevel(v as "all" | Level);
+                      reset();
+                    }}
+                  />
+                </FilterGroup>
+              )}
 
               <FilterGroup title="Status">
                 <Chips
@@ -268,7 +295,7 @@ export function AllTopicsWorkspace() {
                     ["not-started", "Not Started"],
                     ["in-progress", "In Progress"],
                     ["done", "Completed"],
-                    ["starred", "Bookmarked"],
+                    ...(bm ? [] : ([["starred", "Bookmarked"]] as [string, string][])),
                   ]}
                   onChange={(v) => {
                     setStatus(v as StatusFilter);
@@ -277,15 +304,34 @@ export function AllTopicsWorkspace() {
                 />
               </FilterGroup>
 
-              <FilterGroup title="Time">
-                <TimeRange
-                  value={time}
+              <FilterGroup title="Tag">
+                <Chips
+                  value={tag}
+                  options={[
+                    ["all", "All"],
+                    ["must", "Must Do"],
+                    ["maybe", "If Time"],
+                    ["skip", "Optional"],
+                    ["company", "Company"],
+                  ]}
                   onChange={(v) => {
-                    setTime(v);
+                    setTag(v as TagFilter);
                     reset();
                   }}
                 />
               </FilterGroup>
+
+              {!bm && (
+                <FilterGroup title="Time">
+                  <TimeRange
+                    value={time}
+                    onChange={(v) => {
+                      setTime(v);
+                      reset();
+                    }}
+                  />
+                </FilterGroup>
+              )}
             </div>
           </aside>
 
@@ -300,17 +346,30 @@ export function AllTopicsWorkspace() {
                     setQuery(e.target.value);
                     reset();
                   }}
-                  placeholder="Search topics (e.g., caching, binary search, REST API...)"
+                  placeholder={
+                    bm
+                      ? "Search your bookmarks (e.g., caching, two pointers...)"
+                      : "Search topics (e.g., caching, binary search, REST API...)"
+                  }
                   className="min-w-0 flex-1 bg-transparent text-[14px] text-ink outline-none placeholder:text-ink-muted"
                   aria-label="Search topics"
                 />
                 {query && (
-                  <button type="button" onClick={() => setQuery("")} aria-label="Clear search" className="cursor-pointer text-ink-muted hover:text-ink">
+                  <button
+                    type="button"
+                    onClick={() => setQuery("")}
+                    aria-label="Clear search"
+                    className="cursor-pointer text-ink-muted hover:text-ink"
+                  >
                     <X className="size-4" />
                   </button>
                 )}
               </label>
-              <div className="flex shrink-0 self-end rounded-full border border-[#ece4da] bg-white p-1 sm:self-auto" role="group" aria-label="View">
+              <div
+                className="flex shrink-0 self-end rounded-full border border-[#ece4da] bg-white p-1 sm:self-auto"
+                role="group"
+                aria-label="View"
+              >
                 {(
                   [
                     ["list", List, "List"],
@@ -333,36 +392,38 @@ export function AllTopicsWorkspace() {
               </div>
             </div>
 
-            {/* Domain cards */}
-            <div className="-mx-1 flex snap-x gap-3 overflow-x-auto px-1 pb-1">
-              {areaStats.map((a) => {
-                const Icon = AREA_ICONS[a.slug] ?? BarChart3;
-                const on = areas.length === 1 && areas[0] === a.slug;
-                return (
-                  <button
-                    key={a.slug}
-                    type="button"
-                    aria-pressed={on}
-                    onClick={() => {
-                      setAreas(on ? [] : [a.slug]);
-                      reset();
-                    }}
-                    className={`flex w-[168px] shrink-0 snap-start cursor-pointer flex-col gap-1 rounded-2xl border bg-white p-3.5 text-left transition-all hover:-translate-y-0.5 hover:shadow-md ${
-                      on ? "border-brand bg-[#fff8f4] ring-1 ring-brand" : "border-[#f0e8de]"
-                    }`}
-                  >
-                    <Icon className="size-6 text-brand" aria-hidden="true" />
-                    <span className="mt-1 truncate font-display text-[15px] font-extrabold text-ink">{a.name}</span>
-                    <span className="text-[13px] text-ink-muted">
-                      {a.total} Topics • {a.pct}%
-                    </span>
-                    <span className="mt-1.5 h-2 overflow-hidden rounded-full bg-[#ece8e3]">
-                      <span className="block h-full rounded-full bg-emerald-500" style={{ width: `${a.pct}%` }} />
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
+            {/* Domain cards (All Topics only) */}
+            {!bm && (
+              <div className="-mx-1 flex snap-x gap-3 overflow-x-auto px-1 pb-1">
+                {areaStats.map((a) => {
+                  const Icon = AREA_ICONS[a.slug] ?? BarChart3;
+                  const on = areas.length === 1 && areas[0] === a.slug;
+                  return (
+                    <button
+                      key={a.slug}
+                      type="button"
+                      aria-pressed={on}
+                      onClick={() => {
+                        setAreas(on ? [] : [a.slug]);
+                        reset();
+                      }}
+                      className={`flex w-[168px] shrink-0 snap-start cursor-pointer flex-col gap-1 rounded-2xl border bg-white p-3.5 text-left transition-all hover:-translate-y-0.5 hover:shadow-md ${
+                        on ? "border-brand bg-[#fff8f4] ring-1 ring-brand" : "border-[#f0e8de]"
+                      }`}
+                    >
+                      <Icon className="size-6 text-brand" aria-hidden="true" />
+                      <span className="mt-1 truncate font-display text-[15px] font-extrabold text-ink">{a.name}</span>
+                      <span className="text-[13px] text-ink-muted">
+                        {a.total} Topics • {a.pct}%
+                      </span>
+                      <span className="mt-1.5 h-2 overflow-hidden rounded-full bg-[#ece8e3]">
+                        <span className="block h-full rounded-full bg-emerald-500" style={{ width: `${a.pct}%` }} />
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            )}
 
             <div className="flex flex-wrap items-center justify-between gap-3">
               <h2 className="flex items-center gap-2 font-display text-[19px] font-extrabold text-ink">
@@ -391,23 +452,51 @@ export function AllTopicsWorkspace() {
                   <div key={i} className="h-[68px] animate-pulse rounded-2xl bg-[#f6f1eb]" />
                 ))}
               </div>
+            ) : bm && rows.length === 0 ? (
+              <div className="flex flex-col items-center gap-2 rounded-2xl border border-dashed border-[#ece4da] py-12 text-center">
+                <Bookmark className="size-8 text-brand" aria-hidden="true" />
+                <p className="font-display text-[17px] font-extrabold text-ink">No bookmarks yet</p>
+                <p className="max-w-sm text-[14px] text-ink-muted">
+                  Tap the bookmark icon on any topic to save it here for quick access.
+                </p>
+                <Link href="/preparation-plan/topics" className="mt-1 text-[14px] font-bold text-brand hover:underline">
+                  Browse All Topics
+                </Link>
+              </div>
             ) : shown.length === 0 ? (
               <div className="flex flex-col items-center gap-2 rounded-2xl border border-dashed border-[#ece4da] py-12 text-center">
                 <p className="font-display text-[17px] font-extrabold text-ink">No topics match these filters</p>
-                <button type="button" onClick={clearAll} className="cursor-pointer text-[14px] font-bold text-brand hover:underline">
+                <button
+                  type="button"
+                  onClick={clearAll}
+                  className="cursor-pointer text-[14px] font-bold text-brand hover:underline"
+                >
                   Clear all filters
                 </button>
               </div>
             ) : view === "list" ? (
               <ul className="flex flex-col divide-y divide-[#f3ede5] rounded-2xl border border-[#f3ede5]">
                 {shown.map((t, i) => (
-                  <TopicRow key={`${t.areaSlug}-${t.slug}`} t={t} n={safePage * perPage + i + 1} starred={starred.has(t.slug)} onStar={() => toggleStar(t.slug)} />
+                  <TopicRow
+                    key={`${t.areaSlug}-${t.slug}`}
+                    bm={bm}
+                    t={t}
+                    n={safePage * perPage + i + 1}
+                    starred={starred.has(t.slug)}
+                    onStar={() => toggleStar(t.slug)}
+                  />
                 ))}
               </ul>
             ) : (
               <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 2xl:grid-cols-3">
                 {shown.map((t, i) => (
-                  <TopicCard key={`${t.areaSlug}-${t.slug}`} t={t} n={safePage * perPage + i + 1} starred={starred.has(t.slug)} onStar={() => toggleStar(t.slug)} />
+                  <TopicCard
+                    key={`${t.areaSlug}-${t.slug}`}
+                    t={t}
+                    n={safePage * perPage + i + 1}
+                    starred={starred.has(t.slug)}
+                    onStar={() => toggleStar(t.slug)}
+                  />
                 ))}
               </ul>
             )}
@@ -416,7 +505,8 @@ export function AllTopicsWorkspace() {
             {filtered.length > 0 && (
               <div className="flex flex-col items-center gap-3 border-t border-[#f3ede5] pt-4 md:flex-row md:justify-between">
                 <p className="text-[14px] text-ink-muted">
-                  Showing {safePage * perPage + 1} – {Math.min(filtered.length, (safePage + 1) * perPage)} of {filtered.length} topics
+                  Showing {safePage * perPage + 1} – {Math.min(filtered.length, (safePage + 1) * perPage)} of {filtered.length}{" "}
+                  {bm ? "bookmarks" : "topics"}
                 </p>
                 <Pager page={safePage} count={pageCount} onPage={setPage} />
                 <label className="flex items-center gap-2 text-[14px] text-ink-muted">
@@ -461,7 +551,12 @@ function FilterGroup({ title, children }: { title: string; children: React.React
   const [open, setOpen] = useState(true);
   return (
     <div className="mt-4 border-t border-[#f3ede5] pt-4">
-      <button type="button" onClick={() => setOpen((v) => !v)} aria-expanded={open} className="flex w-full cursor-pointer items-center justify-between text-[15px] font-bold text-ink">
+      <button
+        type="button"
+        onClick={() => setOpen((v) => !v)}
+        aria-expanded={open}
+        className="flex w-full cursor-pointer items-center justify-between text-[15px] font-bold text-ink"
+      >
         {title}
         <ChevronUp className={`size-4 text-ink-muted transition-transform ${open ? "" : "rotate-180"}`} aria-hidden="true" />
       </button>
@@ -499,9 +594,30 @@ function TimeRange({ value, onChange }: { value: [number, number]; onChange: (v:
     <div>
       <div className="relative h-5">
         <span className="absolute inset-x-0 top-1/2 h-1.5 -translate-y-1/2 rounded-full bg-[#ece8e3]" />
-        <span className="absolute top-1/2 h-1.5 -translate-y-1/2 rounded-full bg-brand" style={{ left: pos(lo), right: `calc(100% - ${pos(hi)})` }} />
-        <input type="range" min={0} max={MAX_MIN} step={5} value={lo} aria-label="Shortest time" onChange={(e) => onChange([Math.min(Number(e.target.value), hi - 5), hi])} className={thumb} />
-        <input type="range" min={0} max={MAX_MIN} step={5} value={hi} aria-label="Longest time" onChange={(e) => onChange([lo, Math.max(Number(e.target.value), lo + 5)])} className={thumb} />
+        <span
+          className="absolute top-1/2 h-1.5 -translate-y-1/2 rounded-full bg-brand"
+          style={{ left: pos(lo), right: `calc(100% - ${pos(hi)})` }}
+        />
+        <input
+          type="range"
+          min={0}
+          max={MAX_MIN}
+          step={5}
+          value={lo}
+          aria-label="Shortest time"
+          onChange={(e) => onChange([Math.min(Number(e.target.value), hi - 5), hi])}
+          className={thumb}
+        />
+        <input
+          type="range"
+          min={0}
+          max={MAX_MIN}
+          step={5}
+          value={hi}
+          aria-label="Longest time"
+          onChange={(e) => onChange([lo, Math.max(Number(e.target.value), lo + 5)])}
+          className={thumb}
+        />
       </div>
       <div className="mt-2 flex justify-between text-[13px] text-ink-muted">
         <span>{lo} min</span>
@@ -551,7 +667,10 @@ function Tags({ t }: { t: Row }) {
     <span className="flex flex-wrap gap-1.5">
       <span className={`rounded-md px-2 py-0.5 text-[12px] font-semibold ${b.cls}`}>{b.label}</span>
       {t.companies && t.companies.length > 0 && (
-        <span className="rounded-md bg-[#f2ecff] px-2 py-0.5 text-[12px] font-semibold text-[#6d3fd1]" title={`Asked at ${t.companies.join(", ")}`}>
+        <span
+          className="rounded-md bg-[#f2ecff] px-2 py-0.5 text-[12px] font-semibold text-[#6d3fd1]"
+          title={`Asked at ${t.companies.join(", ")}`}
+        >
           Asked at {t.companies[0]}
           {t.companies.length > 1 ? ` +${t.companies.length - 1}` : ""}
         </span>
@@ -570,7 +689,7 @@ function StarButton({ on, onClick, title }: { on: boolean; onClick: () => void; 
       title={on ? "Remove bookmark" : "Bookmark"}
       className="grid size-8 shrink-0 cursor-pointer place-items-center rounded-full text-ink-muted transition-colors hover:bg-[#fff4ef] hover:text-brand"
     >
-      <Star className={`size-[18px] ${on ? "fill-[#f6c445] text-[#f6c445]" : ""}`} aria-hidden="true" />
+      <Bookmark className={`size-[18px] ${on ? "fill-brand text-brand" : ""}`} aria-hidden="true" />
     </button>
   );
 }
@@ -588,13 +707,43 @@ function PlayLink({ t }: { t: Row }) {
   );
 }
 
-function TopicRow({ t, n, starred, onStar }: { t: Row; n: number; starred: boolean; onStar: () => void }) {
+function TopicRow({
+  t,
+  n,
+  starred,
+  onStar,
+  bm = false,
+}: {
+  t: Row;
+  n: number;
+  starred: boolean;
+  onStar: () => void;
+  bm?: boolean;
+}) {
   return (
     <li className="flex flex-col gap-3 p-3.5 transition-colors hover:bg-[#fffaf6] md:grid md:grid-cols-[44px_minmax(0,1fr)_auto] md:items-center md:gap-4 2xl:grid-cols-[44px_minmax(0,1.4fr)_minmax(0,1fr)_92px_80px_150px_auto]">
-      <span className="hidden size-11 place-items-center rounded-xl bg-[#fff4ef] font-display text-[16px] font-extrabold text-brand md:grid">{String(n).padStart(2, "0")}</span>
+      {bm ? (
+        <button
+          type="button"
+          onClick={onStar}
+          aria-label={`Remove ${t.title} from bookmarks`}
+          title="Remove bookmark"
+          className="hidden size-11 cursor-pointer place-items-center rounded-xl bg-[#fff4ef] text-brand transition-colors hover:bg-[#ffe6da] md:grid"
+        >
+          <Bookmark className="size-5 fill-brand" aria-hidden="true" />
+        </button>
+      ) : (
+        <span className="hidden size-11 place-items-center rounded-xl bg-[#fff4ef] font-display text-[16px] font-extrabold text-brand md:grid">
+          {String(n).padStart(2, "0")}
+        </span>
+      )}
       <div className="min-w-0">
         <p className="font-display text-[15px] font-extrabold text-ink">{t.title}</p>
-        <p className="truncate text-[13px] text-ink-muted">{t.areaName} · {t.category}</p>
+        <p className="flex min-w-0 items-center gap-1 truncate text-[13px] text-ink-muted">
+          {t.areaName}
+          <ChevronRight className="size-3.5 shrink-0" aria-hidden="true" />
+          <span className="truncate">{t.category}</span>
+        </p>
         <div className="mt-1.5 2xl:hidden">
           <Tags t={t} />
         </div>
@@ -622,7 +771,9 @@ function TopicRow({ t, n, starred, onStar }: { t: Row; n: number; starred: boole
           <StatusCell t={t} />
         </span>
         <span className="flex items-center gap-1">
-          <StarButton on={starred} onClick={onStar} title={t.title} />
+          <span className={bm ? "md:hidden" : ""}>
+            <StarButton on={starred} onClick={onStar} title={t.title} />
+          </span>
           <PlayLink t={t} />
         </span>
       </div>
@@ -634,12 +785,16 @@ function TopicCard({ t, n, starred, onStar }: { t: Row; n: number; starred: bool
   return (
     <li className="flex flex-col gap-3 rounded-2xl border border-[#f0e8de] bg-white p-4 transition-all hover:-translate-y-0.5 hover:shadow-md">
       <div className="flex items-start justify-between gap-2">
-        <span className="grid size-10 place-items-center rounded-xl bg-[#fff4ef] font-display text-[15px] font-extrabold text-brand">{String(n).padStart(2, "0")}</span>
+        <span className="grid size-10 place-items-center rounded-xl bg-[#fff4ef] font-display text-[15px] font-extrabold text-brand">
+          {String(n).padStart(2, "0")}
+        </span>
         <StarButton on={starred} onClick={onStar} title={t.title} />
       </div>
       <div className="min-w-0">
         <p className="font-display text-[15px] font-extrabold text-ink">{t.title}</p>
-        <p className="truncate text-[13px] text-ink-muted">{t.areaName} · {t.category}</p>
+        <p className="truncate text-[13px] text-ink-muted">
+          {t.areaName} · {t.category}
+        </p>
       </div>
       <Tags t={t} />
       <div className="flex items-center gap-4">
@@ -661,10 +816,17 @@ function Pager({ page, count, onPage }: { page: number; count: number; onPage: (
   // Show at most 5 page numbers around the current one.
   const start = Math.max(0, Math.min(page - 2, count - 5));
   const nums = Array.from({ length: Math.min(5, count) }, (_, i) => start + i);
-  const btn = "grid size-9 cursor-pointer place-items-center rounded-full text-[14px] font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-40";
+  const btn =
+    "grid size-9 cursor-pointer place-items-center rounded-full text-[14px] font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-40";
   return (
     <nav aria-label="Pages" className="flex items-center gap-1">
-      <button type="button" className={`${btn} border border-[#ece4da] bg-white hover:bg-[#fbf6f1]`} disabled={page === 0} onClick={() => onPage(page - 1)} aria-label="Previous page">
+      <button
+        type="button"
+        className={`${btn} border border-[#ece4da] bg-white hover:bg-[#fbf6f1]`}
+        disabled={page === 0}
+        onClick={() => onPage(page - 1)}
+        aria-label="Previous page"
+      >
         <ChevronLeft className="size-4" />
       </button>
       {nums.map((n) => (
@@ -678,7 +840,13 @@ function Pager({ page, count, onPage }: { page: number; count: number; onPage: (
           {n + 1}
         </button>
       ))}
-      <button type="button" className={`${btn} border border-[#ece4da] bg-white hover:bg-[#fbf6f1]`} disabled={page >= count - 1} onClick={() => onPage(page + 1)} aria-label="Next page">
+      <button
+        type="button"
+        className={`${btn} border border-[#ece4da] bg-white hover:bg-[#fbf6f1]`}
+        disabled={page >= count - 1}
+        onClick={() => onPage(page + 1)}
+        aria-label="Next page"
+      >
         <ChevronRight className="size-4" />
       </button>
     </nav>

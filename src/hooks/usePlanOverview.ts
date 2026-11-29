@@ -32,7 +32,7 @@ import {
  * Each week is named after its main topic families.
  */
 
-export type PlanArea = AreaPlan & { slug: string; name: string; sharePct: number; minutes: number | null };
+export type PlanArea = AreaPlan & { slug: string; name: string; description: string; sharePct: number; minutes: number | null };
 
 export type WeekTopic = AreaTopic & { areaSlug: string; areaName: string };
 
@@ -259,7 +259,7 @@ export function usePlanOverview() {
           focus: matched,
           technologies: Array.isArray(profile?.languages) ? (profile.languages as unknown[]).map(String) : [],
         });
-        return { ...a, slug, name: SHORT_NAME[slug] ?? hierarchies[slug].domainName, sharePct: Math.round((share[slug] ?? 0) * 100), minutes };
+        return { ...a, slug, name: SHORT_NAME[slug] ?? hierarchies[slug].domainName, description: hierarchies[slug].description ?? "", sharePct: Math.round((share[slug] ?? 0) * 100), minutes };
       })
       .sort((a, b) => b.sharePct - a.sharePct);
 

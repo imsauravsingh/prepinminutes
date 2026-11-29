@@ -24,11 +24,16 @@ export function targetCompanyNames(profile: Record<string, unknown> | null): str
   return Array.isArray(raw) ? raw.map((c) => String(c).trim()).filter(Boolean) : [];
 }
 
+/** Only a real answer (with its matched companies) is used or saved; an empty or error body is ignored. */
+function validFocus(v: unknown): CompanyFocus | null {
+  return v && typeof v === "object" && Array.isArray((v as CompanyFocus).matched) ? (v as CompanyFocus) : null;
+}
+
 function readCachedFocus(key: string): CompanyFocus | null {
   if (!key || typeof window === "undefined") return null;
   try {
     const raw = localStorage.getItem(`${CACHE_PREFIX}${key.toLowerCase()}`);
-    return raw ? (JSON.parse(raw) as CompanyFocus) : null;
+    return raw ? validFocus(JSON.parse(raw)) : null;
   } catch {
     return null;
   }
@@ -48,12 +53,14 @@ export function useCompanyFocus(names: string[]) {
     // Show the saved answer straight away, then refresh it in the background.
     let hadCache = false;
     try {
-      const cached = localStorage.getItem(cacheKey);
+      const raw = localStorage.getItem(cacheKey);
+      const cached = raw ? validFocus(JSON.parse(raw)) : null;
+      if (raw && !cached) localStorage.removeItem(cacheKey); // drop a broken saved answer
       if (cached) {
         hadCache = true;
         Promise.resolve().then(() => {
           if (!alive) return;
-          setFocus(JSON.parse(cached) as CompanyFocus);
+          setFocus(cached);
           setLoadedKey(key);
         });
       }
@@ -62,9 +69,14 @@ export function useCompanyFocus(names: string[]) {
       .getCompanyFocus(key.split(","))
       .then((res) => {
         if (!alive) return;
-        setFocus(res);
+        const valid = validFocus(res);
+        if (!valid) {
+          if (!hadCache) setFocus(null);
+          return;
+        }
+        setFocus(valid);
         try {
-          localStorage.setItem(cacheKey, JSON.stringify(res));
+          localStorage.setItem(cacheKey, JSON.stringify(valid));
         } catch {}
       })
       .catch(() => {
