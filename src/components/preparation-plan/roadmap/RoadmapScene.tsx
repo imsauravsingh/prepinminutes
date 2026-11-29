@@ -13,6 +13,9 @@ import styles from "./roadmap.module.css";
  * orange for the week in progress, white for weeks ahead. The end of the road
  * shows "Next" to the next month, or the Goal flag on the last month.
  *
+ * A snail mascot rests on the hill (and hops during celebrations), and clouds
+ * drift across the sky.
+ *
  * Celebrations play once, the first time the candidate sees a newly finished
  * week, month or whole plan (this browser only remembers how many weeks it has
  * already celebrated).
@@ -66,6 +69,8 @@ const FLAG_AT = 0.95;
 const FLAG_W = 104; // image px; the flag image is 300 × 279 with the pole's foot at 26% across, 88% down
 /** The road's end at the top (Next). */
 const END: [number, number] = [982, 92];
+/** The snail mascot sits on the right-hand hill: where its feet touch the grass, and its width (image px). */
+const SNAIL = { x: 1222, y: 998, w: 150 };
 /** Sign board: centre, width (image px) and tilt (the board rises to the right). */
 const SIGN = { x: 138, y: 856, w: 190, tilt: -7 };
 
@@ -84,6 +89,12 @@ function smoothPath(p: [number, number][]) {
   return d;
 }
 const ROAD_PATH = smoothPath(ROAD_POINTS);
+
+/** Drifting clouds (kept in the open sky above the road): height, size, opacity, how long one crossing takes, and where in the loop each starts. */
+const CLOUDS = [
+  { top: "2%", w: "10%", o: 0.9, dur: "95s", delay: "-25s" },
+  { top: "10%", w: "6.5%", o: 0.7, dur: "130s", delay: "-80s" },
+];
 
 const pct = (v: number, of: number) => `${(v / of) * 100}%`;
 
@@ -209,12 +220,15 @@ export function RoadmapScene({
           ? `Month ${celebration.page + 1} complete! Great work 🎉`
           : `Great job! Week ${celebration.week + 1} done 🎉`;
     const show = requestAnimationFrame(() => setToast(msg));
-    const hide = setTimeout(() => setToast(null), 5200);
-    return () => {
-      cancelAnimationFrame(show);
-      clearTimeout(hide);
-    };
+    return () => cancelAnimationFrame(show);
   }, [celebrating, celebration]);
+
+  // The message stays a few seconds, then fades out.
+  useEffect(() => {
+    if (!toast) return;
+    const hide = setTimeout(() => setToast(null), 5200);
+    return () => clearTimeout(hide);
+  }, [toast]);
 
   const goPage = (n: number) => {
     setCelebration(null);
@@ -223,6 +237,8 @@ export function RoadmapScene({
   };
 
   const atGoal = currentWeek >= weeks.length && isLastPage && ready;
+  // On the hill the snail rests (breathing, blinking) and hops while something is being celebrated.
+  const snailState = celebrating || atGoal ? styles.celebrating : styles.resting;
 
   // Text box laid over the sign board, rotated with it.
   const signBox: React.CSSProperties = {
@@ -254,16 +270,27 @@ export function RoadmapScene({
         className="pointer-events-none absolute inset-0 h-full w-full"
       />
 
-      {/* A cloud drifting slowly (in code, so it never jumps) */}
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img
-        src={`${IMG}/cloud-hd.webp?v=1`}
-        alt=""
-        aria-hidden="true"
-        draggable={false}
-        className={`pointer-events-none absolute opacity-80 ${styles.cloudSlow}`}
-        style={{ left: "36%", top: "5%", width: "9%" }}
-      />
+      {/* Clouds drifting across the sky (in code, so they never jump) */}
+      {CLOUDS.map((c, i) => (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          key={i}
+          src={`${IMG}/cloud-hd.webp?v=1`}
+          alt=""
+          aria-hidden="true"
+          draggable={false}
+          className={`pointer-events-none absolute left-0 ${styles.cloudCross}`}
+          style={
+            {
+              top: c.top,
+              width: c.w,
+              opacity: c.o,
+              "--cloud-dur": c.dur,
+              "--cloud-delay": c.delay,
+            } as React.CSSProperties
+          }
+        />
+      ))}
 
       {/* Road path (invisible): used to place the week badges */}
       <svg
@@ -332,6 +359,30 @@ export function RoadmapScene({
           </span>
         </button>
       )}
+
+      {/* Snail mascot resting on the hill, facing the road */}
+      <div
+        className={`${styles.snail} ${snailState}`}
+        style={
+          {
+            "--snail-w": pct(SNAIL.w, VB_W),
+            zIndex: 3,
+            left: pct(SNAIL.x - SNAIL.w / 2, VB_W),
+            top: pct(SNAIL.y - SNAIL.w * 0.68, VB_H),
+          } as React.CSSProperties
+        }
+        aria-hidden="true"
+      >
+        <div className={styles.snailFlip} style={{ transform: "scaleX(-1)" }}>
+          <div className={styles.snailInner}>
+            <span className={styles.shadow} />
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img className={styles.body} src={`${IMG}/snail-body-hd.webp?v=1`} alt="" draggable={false} />
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img className={styles.shell} src={`${IMG}/snail-shell-hd.webp?v=1`} alt="" draggable={false} />
+          </div>
+        </div>
+      </div>
 
       {/* Week markers on the road: circle first, then "Week N" */}
       {geo &&
