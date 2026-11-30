@@ -26,7 +26,7 @@ export function useSetupStatus(enabled = true): SetupStatus {
   useEffect(() => {
     if (!enabled) return;
     if (readDoneFlag()) {
-      requestAnimationFrame(() => setStatus("done"));
+      queueMicrotask(() => setStatus("done")); // not requestAnimationFrame: it pauses in background tabs
       return;
     }
     let alive = true;
