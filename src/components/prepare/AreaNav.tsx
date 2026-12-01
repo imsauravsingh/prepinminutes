@@ -189,18 +189,19 @@ function SectionList({
 }) {
   const groups = detail.sections
     .map((s) => ({ ...s, categories: detail.categories.filter((c) => c.section?.slug === s.slug) }))
-    .filter((g) => g.categories.length > 0);
+    .filter((g) => g.categories.some((c) => c.topics.length > 0));
   const [openSlug, setOpenSlug] = useState<string | null>(() => {
     const g = currentTopic ? groups.find((x) => x.categories.some((c) => c.topics.some((t) => t.slug === currentTopic))) : null;
     return g?.slug ?? null;
   });
+  // Problem filter hidden for now; flip to true to bring back "All problems | Must solve".
   const hasProblems = detail.categories.some((c) => c.topics.some((t) => t.problems.length > 0));
   const [openTopic, setOpenTopic] = useState<string | null>(currentTopic ?? null);
   const [mustOnly, setMustOnly] = useState(false);
 
   return (
     <>
-      {hasProblems && (
+      {SHOW_PROBLEM_FILTER && hasProblems && (
         <div
           role="group"
           aria-label="Problem filter"
@@ -299,6 +300,8 @@ function SectionList({
     </>
   );
 }
+
+const SHOW_PROBLEM_FILTER = false;
 
 const LEVEL: Record<CurriculumProblem["difficulty"], { short: string; cls: string; name: string }> = {
   EASY: { short: "E", cls: "bg-emerald-50 text-emerald-700", name: "Easy" },
