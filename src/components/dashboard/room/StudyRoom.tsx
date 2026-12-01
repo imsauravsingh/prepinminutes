@@ -11,7 +11,11 @@ import {
   ClipboardCheck,
   Home,
   LogOut,
-  Settings2,
+  ArrowRight,
+  Briefcase,
+  Building2,
+  Clock,
+  Sparkles,
   SquarePen,
   Target,
   UserCog,
@@ -29,8 +33,20 @@ type NavItem = { icon: LucideIcon; label: string; short: string; href: string; m
 
 /** Learning menus, shown once setup is done (Start Preparing phase). */
 export const PREP_NAV: NavItem[] = [
-  { icon: Home, label: "My Focus", short: "Focus", href: "/dashboard", match: (p) => p === "/dashboard" || p.startsWith("/dashboard/") || p.startsWith("/prepare/") },
-  { icon: CalendarRange, label: "My Plan", short: "Plan", href: "/preparation-plan", match: (p) => p.startsWith("/preparation-plan") },
+  {
+    icon: Home,
+    label: "My Focus",
+    short: "Focus",
+    href: "/dashboard",
+    match: (p) => p === "/dashboard" || p.startsWith("/dashboard/") || p.startsWith("/prepare/"),
+  },
+  {
+    icon: CalendarRange,
+    label: "My Plan",
+    short: "Plan",
+    href: "/preparation-plan",
+    match: (p) => p.startsWith("/preparation-plan"),
+  },
   {
     icon: Target,
     label: "Practice",
@@ -38,7 +54,13 @@ export const PREP_NAV: NavItem[] = [
     href: "/practice",
     match: (p) => p.startsWith("/practice") || p.startsWith("/session/"),
   },
-  { icon: SquarePen, label: "Mock Interview", short: "Mock", href: "/mock-interview", match: (p) => p.startsWith("/mock-interview") },
+  {
+    icon: SquarePen,
+    label: "Mock Interview",
+    short: "Mock",
+    href: "/mock-interview",
+    match: (p) => p.startsWith("/mock-interview"),
+  },
   { icon: ClipboardCheck, label: "Evaluation", short: "Results", href: "/evaluation", match: (p) => p.startsWith("/evaluation") },
   { icon: CheckSquare, label: "Revision", short: "Revise", href: "/revision", match: (p) => p.startsWith("/revision") },
 ];
@@ -70,7 +92,14 @@ export function AccountMenu({ phase, showDashboardLink = false }: { phase: RoomP
 
   const avatar = (size: number) =>
     user?.avatarUrl ? (
-      <Image src={user.avatarUrl} alt="" width={size} height={size} className={styles.avatar} style={{ width: size, height: size }} />
+      <Image
+        src={user.avatarUrl}
+        alt=""
+        width={size}
+        height={size}
+        className={styles.avatar}
+        style={{ width: size, height: size }}
+      />
     ) : (
       <span className={styles.avatarFallback} style={{ width: size, height: size, fontSize: size * 0.42 }}>
         {initial}
@@ -212,24 +241,64 @@ export function StudyRoom({
   );
 }
 
+const SETUP_STEPS: { icon: LucideIcon; title: string; hint: string }[] = [
+  { icon: Briefcase, title: "Target role", hint: "e.g. Senior Frontend Engineer" },
+  { icon: CalendarRange, title: "Timeline", hint: "When your interviews start" },
+  { icon: Building2, title: "Companies", hint: "Where you want to land" },
+];
+
 /** Shown on learning pages until the candidate has finished the first-time setup. */
 function SetUpFirst() {
   return (
-    <section className="mx-auto mt-6 flex w-full max-w-[560px] flex-col items-center gap-4 rounded-3xl border border-[#f6e2d6] bg-gradient-to-br from-[#fff1e8] via-[#fffaf6] to-[#fdf2ea] px-6 py-10 text-center shadow-[0_8px_24px_rgba(64,38,25,0.06)] sm:px-10">
-      <span className="grid size-14 place-items-center rounded-2xl bg-white text-brand shadow-sm">
-        <Settings2 className="size-7" aria-hidden="true" />
-      </span>
-      <h1 className="font-display text-[24px] font-extrabold leading-tight text-ink sm:text-[28px]">Set up your plan first</h1>
-      <p className="max-w-[420px] text-[15px] text-ink-muted">
-        Tell us your target role, timeline and companies. It takes about 2 minutes, and then we&rsquo;ll build a plan that
-        shows you what to prepare first.
-      </p>
-      <Link
-        href="/dashboard?setup=true"
-        className="inline-flex items-center gap-2 rounded-full bg-brand px-6 py-3 text-[15px] font-bold text-white shadow-[0_8px_18px_rgba(255,108,71,0.35)] transition-transform hover:scale-[1.03]"
-      >
-        Set up my plan
-      </Link>
+    <section className="relative mx-auto mt-6 w-full max-w-[640px] overflow-hidden rounded-[28px] border border-[#f6e2d6] bg-white shadow-[0_18px_48px_rgba(64,38,25,0.08)]">
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -top-24 left-1/2 size-[360px] -translate-x-1/2 rounded-full bg-[radial-gradient(circle,rgba(255,108,71,0.18),transparent_65%)]"
+      />
+      <div className="relative flex flex-col items-center px-6 pb-8 pt-10 text-center sm:px-12">
+        <span className="inline-flex items-center gap-1.5 rounded-full border border-[#ffd9c9] bg-[#fff4ee] px-3 py-1 text-[12px] font-bold uppercase tracking-wide text-brand">
+          <Sparkles className="size-3.5" aria-hidden="true" />
+          One quick step
+        </span>
+        <h1 className="mt-4 font-display text-[26px] font-extrabold leading-tight text-ink sm:text-[32px]">
+          Set up your plan first
+        </h1>
+        <p className="mt-3 max-w-[440px] text-[15px] leading-relaxed text-ink-muted">
+          Tell us three things and we&rsquo;ll build a plan that shows you what to prepare first.
+        </p>
+
+        <ol className="mt-7 grid w-full gap-3 sm:grid-cols-3">
+          {SETUP_STEPS.map((step, i) => (
+            <li
+              key={step.title}
+              className="flex items-center gap-3 rounded-2xl border border-[#f3e6dd] bg-[#fffaf6] p-3 text-left sm:flex-col sm:items-start sm:p-4"
+            >
+              <span className="relative grid size-10 shrink-0 place-items-center rounded-xl bg-white text-brand shadow-sm">
+                <step.icon className="size-5" aria-hidden="true" />
+                <span className="absolute -right-1.5 -top-1.5 grid size-5 place-items-center rounded-full bg-brand text-[11px] font-bold text-white">
+                  {i + 1}
+                </span>
+              </span>
+              <span>
+                <span className="block text-[14px] font-bold text-ink">{step.title}</span>
+                <span className="block text-[12.5px] text-ink-muted">{step.hint}</span>
+              </span>
+            </li>
+          ))}
+        </ol>
+
+        <Link
+          href="/dashboard?setup=true"
+          className="group mt-8 inline-flex items-center gap-2 rounded-full bg-brand px-7 py-3.5 text-[15px] font-bold text-white shadow-[0_10px_22px_rgba(255,108,71,0.35)] transition-transform hover:scale-[1.03] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+        >
+          Set up my plan
+          <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+        </Link>
+        <p className="mt-3 inline-flex items-center gap-1.5 text-[13px] text-ink-muted">
+          <Clock className="size-3.5" aria-hidden="true" />
+          Takes about 2 minutes
+        </p>
+      </div>
     </section>
   );
 }

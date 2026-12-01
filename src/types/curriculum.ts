@@ -21,6 +21,14 @@ export interface DomainCatalogItem {
   colorTheme: string;
 }
 
+export interface CurriculumProblem {
+  slug: string;
+  title: string;
+  difficulty: "EASY" | "MEDIUM" | "HARD";
+  mustSolve: boolean;
+  companies: string[];
+}
+
 export interface CurriculumTopicSummary {
   slug: string;
   topicId: string;
@@ -33,6 +41,8 @@ export interface CurriculumTopicSummary {
   rubricAtomsCount: number;
   questionsCount: number;
   practiceHref: string;
+  /** Coding problems to solve, in learning order (DSA). Missing when the topic has none. */
+  problems?: CurriculumProblem[];
   // Candidate-specific dynamic overlay
   readiness?: number;
   status?: "Needs Practice" | "Not Practiced" | "Practiced" | "In Progress";
@@ -46,6 +56,18 @@ export interface CurriculumCategoryHierarchy {
   sortOrder: number;
   topicsCount: number;
   topics: CurriculumTopicSummary[];
+  /** Learning section (Fundamentals / Intermediate / Advanced / Practice); null when the area has none. */
+  section?: { slug: string; name: string; order: number } | null;
+  /** Show the category name as a plain label inside its section (Practice levels). */
+  showLabel?: boolean;
+}
+
+export interface CurriculumSectionSummary {
+  slug: string;
+  name: string;
+  description: string;
+  order: number;
+  topicsCount: number;
 }
 
 export interface CurriculumHierarchyResponse {
@@ -57,6 +79,8 @@ export interface CurriculumHierarchyResponse {
   totalTopics: number;
   totalQuestions: number;
   categories: CurriculumCategoryHierarchy[];
+  /** Ordered learning sections; empty or missing when the area has none. */
+  sections?: CurriculumSectionSummary[];
 }
 
 export interface CurriculumDomainsResponse {

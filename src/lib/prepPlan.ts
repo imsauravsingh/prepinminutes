@@ -19,7 +19,7 @@ import { companyAreaShares, type CompanyFocus } from "@/hooks/useCompanyFocus";
 import { KEY_TO_SLUG, WEIGHT_TO_SLUG, daysSince, priorityAllowed } from "@/hooks/usePrepDashboard";
 import { getPracticeSessionUrl } from "@/lib/practice-router";
 import { chosenStackCategory, deprioritisedCategory } from "@/lib/techStack";
-import type { CurriculumHierarchyResponse } from "@/types/curriculum";
+import type { CurriculumHierarchyResponse, CurriculumProblem } from "@/types/curriculum";
 
 export type TopicStatus = "done" | "in-progress" | "not-started";
 export type Bucket = "must" | "maybe" | "skip";
@@ -39,9 +39,19 @@ export type AreaTopic = {
   score: number | null;
   /** Target companies that ask this topic often (only when set in setup). */
   companies: string[] | null;
+  /** Coding problems under this topic, easy to hard (DSA); empty when it has none. */
+  problems: CurriculumProblem[];
 };
 
-export type AreaCategory = { slug: string; name: string; topics: AreaTopic[] };
+export type AreaCategory = {
+  slug: string;
+  name: string;
+  topics: AreaTopic[];
+  /** Learning section this category sits in (areas with a section layout only). */
+  section?: { slug: string; name: string; order: number } | null;
+  /** Show the name as a plain label inside its section. */
+  showLabel?: boolean;
+};
 
 export type AreaPlan = {
   categories: AreaCategory[];
@@ -159,8 +169,7 @@ export function planTiming(profile: Row, plan: Row) {
   const reserveDays = daysRemaining !== null ? reserveDaysFor(daysRemaining) : 0;
   const studyDays = daysRemaining !== null ? Math.max(0, daysRemaining - reserveDays) : 0;
   const weeklyHours = Number(profile?.weeklyGoalHours ?? 0) || 0;
-  const totalMinutes =
-    daysRemaining !== null && weeklyHours > 0 ? Math.round((weeklyHours * 60 * studyDays) / 7) : null;
+  const totalMinutes = daysRemaining !== null && weeklyHours > 0 ? Math.round((weeklyHours * 60 * studyDays) / 7) : null;
   return { totalWeeks, elapsedDays, daysRemaining, reserveDays, studyDays, weeklyHours, totalMinutes };
 }
 
@@ -193,7 +202,10 @@ export function buildAreaPlan({
   const matched = focus?.matched.length ? focus : null;
 
   type Raw = AreaTopic & { order: number; eligible: boolean; penalty: number; boost: number; stack: boolean };
-  const cats = hierarchy.categories.slice().sort((a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0));
+  // Section first (categories restart their numbering in each section), then the category's own order.
+  const cats = hierarchy.categories
+    .slice()
+    .sort((a, b) => (a.section?.order ?? 0) - (b.section?.order ?? 0) || (a.sortOrder ?? 0) - (b.sortOrder ?? 0));
   let order = 0;
   const raw: Raw[] = cats.flatMap((c) =>
     c.topics.map((t) => {
@@ -216,6 +228,7 @@ export function buildAreaPlan({
         status: (done ? "done" : ov ? "in-progress" : "not-started") as TopicStatus,
         score: ov?.score ?? null,
         companies: asked ? asked.companies : null,
+        problems: t.problems ?? [],
         order: order++,
         eligible: !otherStack(c.name) && (allowed(priority) || boost > 0),
         stack: ownStack(c.name),
@@ -225,18 +238,16 @@ export function buildAreaPlan({
     }),
   );
 
-  const rankedRaw = raw
-    .slice()
-    .sort(
-      (a, b) =>
-        Number(!a.eligible) - Number(!b.eligible) ||
-        b.boost - a.boost ||
-        (PRIORITY_RANK[a.priority] ?? 3) - (PRIORITY_RANK[b.priority] ?? 3) ||
-        // At equal priority, the candidate's own stack (e.g. Spring Boot → Java & JVM) comes first.
-        Number(b.stack) - Number(a.stack) ||
-        a.penalty - b.penalty ||
-        a.order - b.order,
-    );
+  const rankedRaw = raw.slice().sort(
+    (a, b) =>
+      Number(!a.eligible) - Number(!b.eligible) ||
+      b.boost - a.boost ||
+      (PRIORITY_RANK[a.priority] ?? 3) - (PRIORITY_RANK[b.priority] ?? 3) ||
+      // At equal priority, the candidate's own stack (e.g. Spring Boot → Java & JVM) comes first.
+      Number(b.stack) - Number(a.stack) ||
+      a.penalty - b.penalty ||
+      a.order - b.order,
+  );
 
   // Finished topics always count as Must do (time already spent); the rest fill the budget in rank order.
   let left = minutesAvailable ?? Infinity;
@@ -265,11 +276,18 @@ export function buildAreaPlan({
     status: r.status,
     score: r.score,
     companies: r.companies,
+    problems: r.problems,
   });
   const bySlug = new Map(raw.map((r) => [r.slug, strip(r)]));
   const ranked = rankedRaw.map((r) => bySlug.get(r.slug)!);
   const categories: AreaCategory[] = cats
-    .map((c) => ({ slug: c.slug, name: c.name, topics: c.topics.map((t) => bySlug.get(t.slug)!).filter(Boolean) }))
+    .map((c) => ({
+      slug: c.slug,
+      name: c.name,
+      section: c.section ?? null,
+      showLabel: Boolean(c.showLabel),
+      topics: c.topics.map((t) => bySlug.get(t.slug)!).filter(Boolean),
+    }))
     .filter((c) => c.topics.length > 0);
 
   const must = ranked.filter((t) => t.bucket === "must");

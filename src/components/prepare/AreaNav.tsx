@@ -2,9 +2,10 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { Check, ChevronDown, Home } from "lucide-react";
+import { Check, ChevronDown, ChevronRight, Home, Star } from "lucide-react";
 import { categoryIcon } from "@/components/prepare/categoryIcon";
-import type { AreaDetail } from "@/hooks/useAreaDetail";
+import type { AreaDetail, AreaTopic } from "@/hooks/useAreaDetail";
+import type { CurriculumProblem } from "@/types/curriculum";
 
 /**
  * Left navigation for an area: Overview, then every category in the area.
@@ -14,6 +15,13 @@ import type { AreaDetail } from "@/hooks/useAreaDetail";
  *
  * Used on the area page itself, and while learning a topic (then Overview links
  * back to the area page and the current topic is highlighted).
+ *
+ * Areas with a learning layout (System Design) show sections instead: Fundamentals,
+ * Intermediate, Advanced, Practice. One section is open at a time, its topics in
+ * learning order; categories marked showLabel (Practice levels) appear as plain labels.
+ *
+ * Topics with coding problems (DSA) open in place to list their problems, easy to hard.
+ * One topic is open at a time, and a "Must solve" filter narrows every list to the ★ problems.
  */
 export function AreaNav({
   detail,
@@ -39,8 +47,7 @@ export function AreaNav({
     const cat = currentTopic ? detail.categories.find((c) => c.topics.some((t) => t.slug === currentTopic)) : null;
     return cat ? { [cat.slug]: true } : {};
   });
-  const overviewCls =
-    "mb-1 flex items-center gap-2.5 rounded-full px-4 py-2.5 text-[14px] font-semibold transition-colors";
+  const overviewCls = "mb-1 flex items-center gap-2.5 rounded-full px-4 py-2.5 text-[14px] font-semibold transition-colors";
 
   return (
     <aside className={variant === "rail" ? "hidden lg:block" : ""}>
@@ -77,82 +84,292 @@ export function AreaNav({
           </button>
         )}
 
-        <ul className="flex flex-col gap-0.5">
-          {detail.categories.map((c) => {
-            const Icon = categoryIcon(c.name);
-            const open = expanded[c.slug] === true;
-            const done = c.topics.filter((t) => t.status === "done").length;
-            return (
-              <li key={c.slug}>
-                <div className="flex items-center rounded-xl hover:bg-white/80">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      onPickCategory(c.slug);
-                      onNavigate?.();
-                    }}
-                    title={c.name}
-                    className="flex min-w-0 flex-1 items-center gap-2.5 px-2 py-2 text-left"
-                  >
-                    <Icon className="size-[18px] shrink-0 text-brand" aria-hidden="true" />
-                    <span className="line-clamp-2 text-[13px] font-semibold leading-snug text-ink">{c.name}</span>
-                  </button>
-                  {done > 0 && (
-                    <span
-                      className="mr-1 text-[11px] font-semibold text-emerald-600"
-                      title={`${done} of ${c.topics.length} done`}
+        {detail.sections.length > 0 ? (
+          <SectionList detail={detail} currentTopic={currentTopic} onNavigate={onNavigate} />
+        ) : (
+          <ul className="flex flex-col gap-0.5">
+            {detail.categories.map((c) => {
+              const Icon = categoryIcon(c.name);
+              const open = expanded[c.slug] === true;
+              const done = c.topics.filter((t) => t.status === "done").length;
+              return (
+                <li key={c.slug}>
+                  <div className="flex items-center rounded-xl hover:bg-white/80">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        onPickCategory(c.slug);
+                        onNavigate?.();
+                      }}
+                      title={c.name}
+                      className="flex min-w-0 flex-1 items-center gap-2.5 px-2 py-2 text-left"
                     >
-                      {done}/{c.topics.length}
-                    </span>
+                      <Icon className="size-[18px] shrink-0 text-brand" aria-hidden="true" />
+                      <span className="line-clamp-2 text-[13px] font-semibold leading-snug text-ink">{c.name}</span>
+                    </button>
+                    {done > 0 && (
+                      <span
+                        className="mr-1 text-[11px] font-semibold text-emerald-600"
+                        title={`${done} of ${c.topics.length} done`}
+                      >
+                        {done}/{c.topics.length}
+                      </span>
+                    )}
+                    <button
+                      type="button"
+                      aria-label={`${open ? "Hide" : "Show"} ${c.name} topics`}
+                      aria-expanded={open}
+                      onClick={() => setExpanded((p) => ({ ...p, [c.slug]: !open }))}
+                      className="rounded-lg p-1.5 text-ink-muted hover:text-ink"
+                    >
+                      <ChevronDown className={`size-4 transition-transform ${open ? "rotate-180" : ""}`} aria-hidden="true" />
+                    </button>
+                  </div>
+                  {open && (
+                    <ul className="mb-1 ml-[18px] flex flex-col border-l border-[#efe5da] pl-3">
+                      {c.topics.map((t) => (
+                        <li key={t.slug}>
+                          <TopicLink topic={t} current={t.slug === currentTopic} onNavigate={onNavigate} />
+                        </li>
+                      ))}
+                    </ul>
                   )}
-                  <button
-                    type="button"
-                    aria-label={`${open ? "Hide" : "Show"} ${c.name} topics`}
-                    aria-expanded={open}
-                    onClick={() => setExpanded((p) => ({ ...p, [c.slug]: !open }))}
-                    className="rounded-lg p-1.5 text-ink-muted hover:text-ink"
+                </li>
+              );
+            })}
+          </ul>
+        )}
+      </nav>
+    </aside>
+  );
+}
+
+/** One topic row: status dot, title, and a "Must" tag when it's in the must-do list and not done yet. */
+function TopicLink({ topic: t, current, onNavigate }: { topic: AreaTopic; current: boolean; onNavigate?: () => void }) {
+  return (
+    <Link
+      href={t.href}
+      onClick={onNavigate}
+      aria-current={current ? "page" : undefined}
+      className={`flex items-start gap-2 rounded-lg px-1.5 py-1.5 text-[12.5px] leading-snug hover:bg-white/80 hover:text-ink ${
+        current ? "bg-[#fff1ea] font-semibold text-brand" : "text-ink-muted"
+      }`}
+    >
+      {t.status === "done" ? (
+        <span className="mt-0.5 flex size-3.5 shrink-0 items-center justify-center rounded-full bg-emerald-500">
+          <Check className="size-2.5 text-white" strokeWidth={3} aria-hidden="true" />
+        </span>
+      ) : (
+        <span
+          className={`mt-0.5 size-3.5 shrink-0 rounded-full border-2 ${
+            t.bucket === "must" ? "border-brand/60" : "border-[#d9d3cb]"
+          }`}
+          aria-hidden="true"
+        />
+      )}
+      <span className={`min-w-0 flex-1 ${t.bucket === "skip" ? "opacity-70" : ""}`}>{t.title}</span>
+      {t.bucket === "must" && t.status !== "done" && (
+        <span className="mt-px shrink-0 rounded-full bg-[#fff1ea] px-1.5 py-px text-[9.5px] font-bold uppercase tracking-wide text-brand">
+          Must
+        </span>
+      )}
+    </Link>
+  );
+}
+
+/** Section menu: one open at a time; the section holding the current topic starts open. */
+function SectionList({
+  detail,
+  currentTopic,
+  onNavigate,
+}: {
+  detail: AreaDetail;
+  currentTopic?: string;
+  onNavigate?: () => void;
+}) {
+  const groups = detail.sections
+    .map((s) => ({ ...s, categories: detail.categories.filter((c) => c.section?.slug === s.slug) }))
+    .filter((g) => g.categories.length > 0);
+  const [openSlug, setOpenSlug] = useState<string | null>(() => {
+    const g = currentTopic ? groups.find((x) => x.categories.some((c) => c.topics.some((t) => t.slug === currentTopic))) : null;
+    return g?.slug ?? null;
+  });
+  const hasProblems = detail.categories.some((c) => c.topics.some((t) => t.problems.length > 0));
+  const [openTopic, setOpenTopic] = useState<string | null>(currentTopic ?? null);
+  const [mustOnly, setMustOnly] = useState(false);
+
+  return (
+    <>
+      {hasProblems && (
+        <div
+          role="group"
+          aria-label="Problem filter"
+          className="mb-1 mt-1 grid grid-cols-2 gap-1 rounded-full bg-[#f4ede6] p-1 text-[12px] font-semibold"
+        >
+          {[
+            { v: false, label: "All problems" },
+            { v: true, label: "Must solve" },
+          ].map((o) => (
+            <button
+              key={o.label}
+              type="button"
+              aria-pressed={mustOnly === o.v}
+              onClick={() => setMustOnly(o.v)}
+              className={`flex items-center justify-center gap-1 rounded-full px-2 py-1.5 transition-colors ${
+                mustOnly === o.v ? "bg-white text-ink shadow-sm" : "text-ink-muted hover:text-ink"
+              }`}
+            >
+              {o.v && <Star className="size-3 fill-[#f5a524] text-[#f5a524]" aria-hidden="true" />}
+              {o.label}
+            </button>
+          ))}
+        </div>
+      )}
+      <ul className="flex flex-col gap-1">
+        {groups.map((g) => {
+          const topics = g.categories.flatMap((c) => c.topics);
+          const done = topics.filter((t) => t.status === "done").length;
+          const pct = topics.length ? Math.round((done / topics.length) * 100) : 0;
+          const open = openSlug === g.slug;
+          const id = `section-${g.slug}`;
+          return (
+            <li key={g.slug}>
+              <button
+                type="button"
+                aria-expanded={open}
+                aria-controls={id}
+                onClick={() => setOpenSlug(open ? null : g.slug)}
+                className={`flex w-full flex-col gap-1.5 rounded-xl px-3 py-2.5 text-left transition-colors hover:bg-white/80 ${
+                  open ? "bg-white/80" : ""
+                }`}
+              >
+                <span className="flex w-full items-center gap-2">
+                  <span className="min-w-0 flex-1 text-[14px] font-bold text-ink">{g.name}</span>
+                  <span
+                    className="text-[11.5px] font-semibold tabular-nums text-ink-muted"
+                    title={`${done} of ${topics.length} done`}
                   >
-                    <ChevronDown
-                      className={`size-4 transition-transform ${open ? "rotate-180" : ""}`}
-                      aria-hidden="true"
-                    />
-                  </button>
-                </div>
-                {open && (
-                  <ul className="mb-1 ml-[18px] flex flex-col border-l border-[#efe5da] pl-3">
-                    {c.topics.map((t) => (
-                      <li key={t.slug}>
-                        <Link
-                          href={t.href}
-                          onClick={onNavigate}
-                          aria-current={t.slug === currentTopic ? "page" : undefined}
-                          className={`flex items-start gap-2 rounded-lg px-1.5 py-1.5 text-[12.5px] leading-snug hover:bg-white/80 hover:text-ink ${
-                            t.slug === currentTopic ? "bg-[#fff1ea] font-semibold text-brand" : "text-ink-muted"
-                          }`}
-                        >
-                          {t.status === "done" ? (
-                            <span className="mt-0.5 flex size-3.5 shrink-0 items-center justify-center rounded-full bg-emerald-500">
-                              <Check className="size-2.5 text-white" strokeWidth={3} aria-hidden="true" />
-                            </span>
-                          ) : (
-                            <span
-                              className={`mt-0.5 size-3.5 shrink-0 rounded-full border-2 ${
-                                t.bucket === "must" ? "border-brand/60" : "border-[#d9d3cb]"
-                              }`}
-                              aria-hidden="true"
+                    {done}/{topics.length}
+                  </span>
+                  <ChevronDown
+                    className={`size-4 shrink-0 text-ink-muted transition-transform ${open ? "rotate-180" : ""}`}
+                    aria-hidden="true"
+                  />
+                </span>
+                <span className="h-1 w-full overflow-hidden rounded-full bg-[#f1e6dc]" aria-hidden="true">
+                  <span className="block h-full rounded-full bg-emerald-500" style={{ width: `${pct}%` }} />
+                </span>
+              </button>
+              {open && (
+                <ul id={id} className="mb-1 ml-3 flex flex-col border-l border-[#efe5da] pl-2.5 pt-1">
+                  {g.categories.map((c) => (
+                    <li key={c.slug}>
+                      {c.showLabel && (
+                        <p className="mb-0.5 mt-2 px-1.5 text-[10.5px] font-bold uppercase tracking-wider text-ink-muted/80">
+                          {c.name}
+                        </p>
+                      )}
+                      <ul className="flex flex-col">
+                        {c.topics.map((t) =>
+                          t.problems.length > 0 ? (
+                            <TopicWithProblems
+                              key={t.slug}
+                              topic={t}
+                              open={openTopic === t.slug}
+                              onToggle={() => setOpenTopic(openTopic === t.slug ? null : t.slug)}
+                              mustOnly={mustOnly}
+                              current={t.slug === currentTopic}
+                              onNavigate={onNavigate}
                             />
-                          )}
-                          <span className={t.bucket === "skip" ? "opacity-70" : ""}>{t.title}</span>
-                        </Link>
-                      </li>
-                    ))}
-                  </ul>
-                )}
+                          ) : (
+                            <li key={t.slug}>
+                              <TopicLink topic={t} current={t.slug === currentTopic} onNavigate={onNavigate} />
+                            </li>
+                          ),
+                        )}
+                      </ul>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+    </>
+  );
+}
+
+const LEVEL: Record<CurriculumProblem["difficulty"], { short: string; cls: string; name: string }> = {
+  EASY: { short: "E", cls: "bg-emerald-50 text-emerald-700", name: "Easy" },
+  MEDIUM: { short: "M", cls: "bg-amber-50 text-amber-700", name: "Medium" },
+  HARD: { short: "H", cls: "bg-rose-50 text-rose-700", name: "Hard" },
+};
+
+/** A topic that opens in place to list its problems (easy to hard), with a count of what's shown. */
+function TopicWithProblems({
+  topic: t,
+  open,
+  onToggle,
+  mustOnly,
+  current,
+  onNavigate,
+}: {
+  topic: AreaTopic;
+  open: boolean;
+  onToggle: () => void;
+  mustOnly: boolean;
+  current: boolean;
+  onNavigate?: () => void;
+}) {
+  const list = mustOnly ? t.problems.filter((p) => p.mustSolve) : t.problems;
+  const id = `problems-${t.slug}`;
+  const sep = t.href.includes("?") ? "&" : "?";
+  return (
+    <li>
+      <button
+        type="button"
+        aria-expanded={open}
+        aria-controls={id}
+        onClick={onToggle}
+        className={`flex w-full items-start gap-1.5 rounded-lg px-1.5 py-1.5 text-left text-[12.5px] leading-snug hover:bg-white/80 hover:text-ink ${
+          current || open ? "font-semibold text-ink" : "text-ink-muted"
+        }`}
+      >
+        <ChevronRight
+          className={`mt-0.5 size-3.5 shrink-0 text-ink-muted transition-transform ${open ? "rotate-90" : ""}`}
+          aria-hidden="true"
+        />
+        <span className="min-w-0 flex-1">{t.title}</span>
+        <span className="mt-px shrink-0 text-[11px] font-semibold tabular-nums text-ink-muted">{list.length}</span>
+      </button>
+      {open && (
+        <ol id={id} className="mb-1 ml-[13px] flex flex-col border-l border-[#efe5da] py-0.5 pl-1.5">
+          {list.length === 0 && <li className="px-1.5 py-1 text-[12px] text-ink-muted">No must-solve problems here.</li>}
+          {list.map((p) => {
+            const lv = LEVEL[p.difficulty];
+            return (
+              <li key={p.slug}>
+                <Link
+                  href={`${t.href}${sep}problem=${p.slug}`}
+                  onClick={onNavigate}
+                  title={p.companies.length ? `Asked at ${p.companies.join(", ")}` : p.title}
+                  className="flex items-center gap-1.5 rounded-md px-1.5 py-1 text-[12px] leading-snug text-ink-muted hover:bg-white/80 hover:text-ink"
+                >
+                  <span
+                    className={`grid size-4 shrink-0 place-items-center rounded text-[9.5px] font-bold ${lv.cls}`}
+                    aria-label={lv.name}
+                  >
+                    {lv.short}
+                  </span>
+                  <span className="min-w-0 flex-1 truncate">{p.title}</span>
+                  {p.mustSolve && <Star className="size-3 shrink-0 fill-[#f5a524] text-[#f5a524]" aria-label="Must solve" />}
+                </Link>
               </li>
             );
           })}
-        </ul>
-      </nav>
-    </aside>
+        </ol>
+      )}
+    </li>
   );
 }

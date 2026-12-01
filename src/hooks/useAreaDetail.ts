@@ -46,6 +46,8 @@ export type AreaDetail = {
   weightPct: number;
   isWeekFocus: boolean;
   categories: AreaCategory[];
+  /** Learning sections in order (Fundamentals → … → Practice); empty for areas without them. */
+  sections: { slug: string; name: string }[];
   counts: Record<Bucket, number>;
   mustDone: number;
   /** Minutes of Must do work left / total Must do minutes. */
@@ -104,6 +106,7 @@ export function useAreaDetail(slug: string) {
           totalTopics: res.totalTopics,
           totalQuestions: res.totalQuestions,
           categories: res.categories,
+          sections: res.sections ?? [],
         };
         try {
           localStorage.setItem(cacheKey, JSON.stringify({ data, etag: res.etag ?? null, timestamp: Date.now() }));
@@ -168,6 +171,7 @@ export function useAreaDetail(slug: string) {
       weightPct: Math.round((share[slug] ?? 0) * 100),
       isWeekFocus,
       categories: area.categories,
+      sections: (hierarchy.sections ?? []).map((s) => ({ slug: s.slug, name: s.name })),
       counts: area.counts,
       mustDone: area.mustDone,
       mustMinutesLeft: area.mustMinutesLeft,

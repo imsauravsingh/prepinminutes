@@ -222,6 +222,7 @@ export function usePrepDashboard({ profile, activePlan, roleDomainKeys, ready }:
             totalTopics: res.totalTopics,
             totalQuestions: res.totalQuestions,
             categories: res.categories,
+            sections: res.sections ?? [],
           };
           try {
             localStorage.setItem(cacheKey, JSON.stringify({ data, etag: res.etag ?? null, timestamp: Date.now() }));
