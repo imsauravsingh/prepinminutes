@@ -38,6 +38,7 @@ export const KEY_TO_SLUG: Record<string, string | null> = {
   "mobile-engineering": "mobile-engineering",
   databases: "databases",
   nodejs: "nodejs",
+  java: "java",
   "cs-fundamentals": null, // not a published curriculum area yet
 };
 
@@ -71,6 +72,7 @@ export const SHORT_NAME: Record<string, string> = {
   "mobile-engineering": "Mobile Engineering",
   databases: "Databases",
   nodejs: "Node.js",
+  java: "Java",
 };
 
 export type PlanTopic = {

@@ -9,6 +9,7 @@ import {
   Clock,
   Database,
   Cloud,
+  Coffee,
   CodeXml,
   Users,
   Search,
@@ -57,6 +58,7 @@ type AreaType =
   | "mobile-engineering"
   | "databases"
   | "nodejs"
+  | "java"
   | string;
 type StatusType =
   | "Needs Practice"
@@ -170,6 +172,14 @@ export const DOMAIN_VISUAL_MAP: Record<string, DomainVisualMeta> = {
     badgeColor: "text-lime-700",
     activeRing: "ring-lime-500",
     activeBorder: "border-lime-500",
+  },
+  java: {
+    shortName: "Java",
+    icon: Coffee,
+    badgeBg: "bg-red-500/10",
+    badgeColor: "text-red-600",
+    activeRing: "ring-red-500",
+    activeBorder: "border-red-500",
   },
 };
 

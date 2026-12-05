@@ -86,6 +86,7 @@ export default function AdminTopicsPage() {
       { slug: "mobile-engineering", name: "Mobile Engineering" },
       { slug: "databases", name: "Databases" },
       { slug: "nodejs", name: "Node.js" },
+      { slug: "java", name: "Java" },
     ];
 
     for (const p of planned) {

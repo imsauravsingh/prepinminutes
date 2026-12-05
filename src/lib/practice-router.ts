@@ -36,6 +36,7 @@ export function getPracticeSessionUrl(
     case "mobile-engineering":
     case "databases":
     case "nodejs":
+    case "java":
       return `/practice/session/coding?topic=${cleanTopic}&domain=${cleanDomain}`;
 
     // Cloud Infrastructure & Terminal Shell
@@ -72,6 +73,7 @@ export function getDomainWorkspaceArchetype(
     case "mobile-engineering":
     case "databases":
     case "nodejs":
+    case "java":
       return "coding";
 
     case "cloud-devops":
