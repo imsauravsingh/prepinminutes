@@ -15,6 +15,7 @@ import {
   Braces,
   Hash,
   Atom,
+  Triangle,
   FileType,
   CodeXml,
   Users,
@@ -72,6 +73,7 @@ type AreaType =
   | "javascript"
   | "typescript"
   | "react"
+  | "nextjs"
   | string;
 type StatusType = "Needs Practice" | "Not Practiced" | "Practiced" | "In Progress";
 type PriorityType = "High" | "Medium" | "Low";
@@ -245,6 +247,14 @@ export const DOMAIN_VISUAL_MAP: Record<string, DomainVisualMeta> = {
     badgeColor: "text-cyan-600",
     activeRing: "ring-cyan-500",
     activeBorder: "border-cyan-500",
+  },
+  nextjs: {
+    shortName: "Next.js",
+    icon: Triangle,
+    badgeBg: "bg-slate-500/10",
+    badgeColor: "text-slate-700",
+    activeRing: "ring-slate-500",
+    activeBorder: "border-slate-500",
   },
 };
 

@@ -46,6 +46,7 @@ export const KEY_TO_SLUG: Record<string, string | null> = {
   javascript: "javascript",
   typescript: "typescript",
   react: "react",
+  nextjs: "nextjs",
   "cs-fundamentals": null, // not a published curriculum area yet
 };
 
@@ -87,6 +88,7 @@ export const SHORT_NAME: Record<string, string> = {
   javascript: "JavaScript",
   typescript: "TypeScript",
   react: "React",
+  nextjs: "Next.js",
 };
 
 export type PlanTopic = {

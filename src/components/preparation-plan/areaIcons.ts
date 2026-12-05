@@ -12,6 +12,7 @@ import {
   FileType,
   Atom,
   HardDrive,
+  Triangle,
   Hash,
   Hexagon,
   Layers,
@@ -44,4 +45,5 @@ export const AREA_ICONS: Record<string, LucideIcon> = {
   javascript: Code,
   typescript: FileType,
   react: Atom,
+  nextjs: Triangle,
 };

@@ -94,6 +94,7 @@ export default function AdminTopicsPage() {
       { slug: "javascript", name: "JavaScript" },
       { slug: "typescript", name: "TypeScript" },
       { slug: "react", name: "React" },
+      { slug: "nextjs", name: "Next.js" },
     ];
 
     for (const p of planned) {

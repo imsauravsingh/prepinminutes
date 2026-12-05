@@ -37,6 +37,7 @@ export function getPracticeSessionUrl(domainSlug: string, topicSlug: string): st
     case "javascript":
     case "typescript":
     case "react":
+    case "nextjs":
       return `/practice/session/coding?topic=${cleanTopic}&domain=${cleanDomain}`;
 
     // Cloud Infrastructure & Terminal Shell
@@ -79,6 +80,7 @@ export function getDomainWorkspaceArchetype(domainSlug: string): PracticeWorkspa
     case "javascript":
     case "typescript":
     case "react":
+    case "nextjs":
       return "coding";
 
     case "cloud-devops":
