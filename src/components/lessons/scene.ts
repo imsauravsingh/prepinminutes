@@ -35,6 +35,19 @@ const COLORS: Record<string, string> = {
   busy: "#e8aab0",
   down: "#c9c4bd",
 };
+/** Face colours per block colour: [light, dark] for the top and for the sides. */
+const PALETTE: Record<string, { top: [string, string]; side: [string, string] }> = {
+  "#a6c0f0": { top: ["#dfebf9", "#cde0f5"], side: ["#bcd3ef", "#a9c5e8"] }, // server: blue
+  "#b9cdf7": { top: ["#dfebf9", "#cde0f5"], side: ["#bcd3ef", "#a9c5e8"] }, // client: blue
+  "#f2b27e": { top: ["#fee6cc", "#fcd4ad"], side: ["#f9c697", "#f3b47f"] }, // lb: orange
+  "#bfe2a8": { top: ["#e2f2d7", "#d1e9c2"], side: ["#c3e1b2", "#b3d79f"] }, // cdn: green
+  "#f3d48a": { top: ["#fff3d6", "#fee7b8"], side: ["#fcdb9c", "#f6cd82"] }, // dns: yellow
+  "#d3c3f0": { top: ["#f2eaf9", "#e6dbf4"], side: ["#d9cbef", "#cbbae6"] }, // db: purple
+  "#f1b5c6": { top: ["#fde9ef", "#f9d7e1"], side: ["#f4c3d1", "#eab0c1"] }, // cache: pink
+  "#e8aab0": { top: ["#fbe0e0", "#f6cccd"], side: ["#efb6b8", "#e4a0a4"] }, // busy: red
+  "#c9c4bd": { top: ["#ebe8e3", "#dedad4"], side: ["#cfcac3", "#bfb9b1"] }, // down: grey
+  slab: { top: ["#f7f0e7", "#f0e7dc"], side: ["#ece2d5", "#e3d7c8"] },
+};
 const FLOW: Record<FlowKind, string> = {
   request: "#efa45f",
   response: "#76c070",
@@ -56,10 +69,9 @@ export const ICONS: Record<string, string[]> = {
   ],
   globe: ["M12 3a9 9 0 1 0 0 18 9 9 0 1 0 0-18z", "M3 12h18", "M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"],
   split: [
-    "M3 12h5",
-    "M10 12a2 2 0 1 0-4 0 2 2 0 0 0 4 0z",
-    "M10 12c3 0 3-6 7-6h3M10 12c3 0 3 6 7 6h3M10 12h10",
-    "M18 4l2 2-2 2M18 16l2 2-2 2",
+    "M6.5 12a2.5 2.5 0 1 0-5 0 2.5 2.5 0 0 0 5 0z",
+    "M6.5 12h4.5M11 12l3-6h6M11 12l3 6h6M11 12h9",
+    "M18 4l2 2-2 2M18 16l2 2-2 2M18 10l2 2-2 2",
   ],
   key: ["M8 15a4 4 0 1 1 0-8 4 4 0 0 1 0 8z", "M12 11h9M18 11v3M15 11v2"],
   users: ["M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6z", "M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6", "M16 5a3 3 0 0 1 0 6M18 14c1.9.8 3 2.9 3 6"],
@@ -131,6 +143,17 @@ function roundedPath(pts: Pt[], r: number) {
  * Rounded prism: `top` is the top face, listed from its rightmost corner going
  * down (clockwise on screen). The lower chain is extruded by D to make the sides.
  */
+let clipSeq = 0;
+/** Shared blur used for the soft top sheen; set by the scene so ids stay unique per diagram. */
+let SHEEN_FILTER = "";
+let CYL_SHEEN = "none";
+
+/**
+ * Rounded prism: `top` is the top face, listed from its rightmost corner going
+ * down (clockwise on screen). The lower chain is extruded by D to make the sides.
+ * Draw order: side fill, right-half shade, top fill, soft sheen, seam highlight + shadow,
+ * then ONE dark outline around the silhouette (no dark line between top and sides).
+ */
 function shapePrism(g: Element, x: number, top: Pt[], D: number, round: number): Shape {
   let L = 0;
   top.forEach((q, i) => {
@@ -138,47 +161,63 @@ function shapePrism(g: Element, x: number, top: Pt[], D: number, round: number):
   });
   const lower = top.slice(0, L + 1).map((q) => [q[0], q[1] + D] as Pt);
   const sil: Pt[] = [top[0], ...lower, ...top.slice(L)];
-  const side = el("path", { d: roundedPath(sil, round) }, g);
-  // soft vertical creases at the front corners
-  top
-    .slice(1, L)
-    .forEach((q) =>
-      el(
-        "line",
-        {
-          x1: q[0],
-          y1: q[1] + 5,
-          x2: q[0],
-          y2: q[1] + D - 5,
-          stroke: "rgba(255,255,255,.35)",
-          "stroke-width": 1.6,
-          "stroke-linecap": "round",
-        },
-        g,
-      ),
-    );
-  const t = el("path", { d: roundedPath(top, round) }, g);
-  // glossy sheen on the back half of the top face
-  const cy = top.reduce((m, q) => m + q[1], 0) / top.length;
-  const back = top.filter((q) => q[1] <= cy + 0.01);
-  const inner = top.map((q) => [x + (q[0] - x) * 0.88, cy + (q[1] - cy) * 0.84] as Pt);
-  el("path", { d: roundedPath(inner, round * 0.8), fill: "none", stroke: "rgba(255,255,255,.7)", "stroke-width": 1.6 }, g);
-  if (back.length >= 2) {
-    const minX = Math.min(...back.map((q) => q[0]));
-    const maxX = Math.max(...back.map((q) => q[0]));
-    el(
-      "path",
-      {
-        d: `M${minX * 0.75 + x * 0.25},${cy - 2} Q${x},${Math.min(...back.map((q) => q[1])) + 4} ${maxX * 0.75 + x * 0.25},${cy - 2}`,
-        fill: "none",
-        stroke: "rgba(255,255,255,.55)",
-        "stroke-width": 3,
-        "stroke-linecap": "round",
-      },
-      g,
-    );
-  }
+  const silD = roundedPath(sil, round);
+  const side = el("path", { d: silD }, g);
+  // the right half of the sides is a touch darker
+  const clipId = `pc${++clipSeq}-${Math.random().toString(36).slice(2, 6)}`;
+  const clip = el("clipPath", { id: clipId }, g);
+  el("path", { d: silD }, clip);
   const xs = top.map((q) => q[0]);
+  const yMax = Math.max(...top.map((q) => q[1])) + D;
+  el(
+    "rect",
+    {
+      x,
+      y: Math.min(...top.map((q) => q[1])),
+      width: Math.max(...xs) - x + 2,
+      height: yMax - Math.min(...top.map((q) => q[1])),
+      fill: "#3a2a14",
+      opacity: 0.05,
+      "clip-path": `url(#${clipId})`,
+    },
+    g,
+  );
+  const t = el("path", { d: roundedPath(top, round) }, g);
+  const cy = top.reduce((m, q) => m + q[1], 0) / top.length;
+  // soft sheen: a smaller, blurred copy of the top
+  const inner = top.map((q) => [x + (q[0] - x) * 0.9, cy - 3 + (q[1] - cy) * 0.72] as Pt);
+  el("path", { d: roundedPath(inner, round * 0.8), fill: "#fff", opacity: 0.22, filter: SHEEN_FILTER }, g);
+  // seam where the top meets the sides: a soft white line with a faint shadow under it
+  const seam = top.slice(0, L + 1);
+  const seamD = `M${seam.map((q) => `${q[0].toFixed(1)},${q[1].toFixed(1)}`).join(" L")}`;
+  el(
+    "path",
+    {
+      d: seamD,
+      transform: "translate(0 1.4)",
+      fill: "none",
+      stroke: "#fff",
+      "stroke-opacity": 0.75,
+      "stroke-width": 1.6,
+      "stroke-linecap": "round",
+      "stroke-linejoin": "round",
+    },
+    g,
+  );
+  el(
+    "path",
+    {
+      d: seamD,
+      transform: "translate(0 3.4)",
+      fill: "none",
+      stroke: "#5a4123",
+      "stroke-opacity": 0.07,
+      "stroke-width": 2.4,
+      "stroke-linecap": "round",
+    },
+    g,
+  );
+  el("path", { d: silD, class: "silhouette" }, g);
   return {
     faces: [
       { el: side, kind: "side" },
@@ -188,7 +227,7 @@ function shapePrism(g: Element, x: number, top: Pt[], D: number, round: number):
     cy,
     topY: Math.min(...top.map((q) => q[1])),
     halfW: (Math.max(...xs) - Math.min(...xs)) / 2,
-    bottomY: Math.max(...top.map((q) => q[1])) + D,
+    bottomY: yMax,
   };
 }
 function hexTop(x: number, yTop: number, R: number): Pt[] {
@@ -205,18 +244,9 @@ function boxTop(x: number, yTop: number, W: number, H: number): Pt[] {
 function shapeCyl(g: Element, x: number, y: number, R: number, D: number): Shape {
   const ry = R * 0.42;
   const yT = y - D;
-  const body = el("path", { d: `M${x - R},${yT} L${x - R},${y} A${R},${ry} 0 0 0 ${x + R},${y} L${x + R},${yT} Z` }, g);
-  el(
-    "path",
-    {
-      d: `M${x - R * 0.55},${yT + 8} L${x - R * 0.55},${y + ry * 0.55}`,
-      stroke: "rgba(255,255,255,.4)",
-      "stroke-width": 6,
-      "stroke-linecap": "round",
-      fill: "none",
-    },
-    g,
-  );
+  const bodyD = `M${x - R},${yT} L${x - R},${y} A${R},${ry} 0 0 0 ${x + R},${y} L${x + R},${yT} Z`;
+  const body = el("path", { d: bodyD }, g);
+  el("path", { d: bodyD, fill: CYL_SHEEN }, g);
   [0.4, 0.72].forEach((k) =>
     el(
       "path",
@@ -230,7 +260,20 @@ function shapeCyl(g: Element, x: number, y: number, R: number, D: number): Shape
     ),
   );
   const top = el("ellipse", { cx: x, cy: yT, rx: R, ry }, g);
-  el("ellipse", { cx: x, cy: yT, rx: R - 7, ry: ry - 4, fill: "none", stroke: "rgba(255,255,255,.7)", "stroke-width": 1.6 }, g);
+  // thin white arc along the front of the lid
+  el(
+    "path",
+    {
+      d: `M${x - R + 3},${yT + 2.5} A${R - 3},${ry - 2} 0 0 0 ${x + R - 3},${yT + 2.5}`,
+      fill: "none",
+      stroke: "#fff",
+      "stroke-opacity": 0.7,
+      "stroke-width": 1.4,
+    },
+    g,
+  );
+  el("path", { d: bodyD, class: "silhouette" }, g);
+  el("ellipse", { cx: x, cy: yT, rx: R, ry, class: "silhouette" }, g);
   return {
     faces: [
       { el: body, kind: "side" },
@@ -286,7 +329,9 @@ function shapeLaptop(g: Element, x: number, y: number, s: number): Shape {
   const S = 70 * s;
   const a: Pt = [x - W, yb];
   const b: Pt = [x, yb - H];
-  const screen = el("path", { d: roundedPath([a, b, [b[0], b[1] - S], [a[0], a[1] - S]], 6 * s) }, g);
+  const screenD = roundedPath([a, b, [b[0], b[1] - S], [a[0], a[1] - S]], 6 * s);
+  const screen = el("path", { d: screenD }, g);
+  el("path", { d: screenD, class: "silhouette" }, g);
   const ins = 7 * s;
   el(
     "path",
@@ -358,6 +403,27 @@ function drawTopLabel(
   }
 }
 
+/** Shrink a block's label around (cx, cy) until all of its text sits inside the top face. */
+function fitInside(lab: SVGGElement, top: SVGGeometryElement, cx: number, cy: number) {
+  const texts = [...lab.querySelectorAll("text")] as SVGTextElement[];
+  if (!texts.length || !top.isPointInFill) return;
+  for (let k = 1; k >= 0.6; k -= 0.04) {
+    const inside = texts.every((t) => {
+      const b = t.getBBox();
+      return [
+        [b.x + 1, b.y + 2],
+        [b.x + b.width - 1, b.y + 2],
+        [b.x + 1, b.y + b.height - 2],
+        [b.x + b.width - 1, b.y + b.height - 2],
+      ].every(([x, y]) => top.isPointInFill(new DOMPoint(cx + (x - cx) * k, cy + (y - cy) * k)));
+    });
+    if (inside) {
+      if (k < 1) lab.setAttribute("transform", `translate(${cx * (1 - k)} ${cy * (1 - k)}) scale(${k})`);
+      return;
+    }
+  }
+}
+
 /** Pill with optional icon and text, centred on (x, y). Returns its width. */
 function pill(
   parent: Element,
@@ -425,6 +491,7 @@ export class LessonScene {
   private flows: RunningFlow[] = [];
   private gradCache: Record<string, string> = {};
   private defs: SVGDefsElement;
+  private gridRect!: SVGRectElement;
   private view = [-300, -150, 600, 360];
   private target = [-300, -150, 600, 360];
   private raf = 0;
@@ -442,25 +509,36 @@ export class LessonScene {
     [
       ["soft", 7],
       ["glow", 5],
+      ["sheen", 2.2],
     ].forEach(([n, d]) => {
       const f = el("filter", { id: id(String(n)), x: "-50%", y: "-50%", width: "200%", height: "200%" }, this.defs);
       el("feGaussianBlur", { stdDeviation: d }, f);
     });
-    const pat = el(
-      "pattern",
-      { id: id("grid"), width: GW * 2, height: GH * 2, patternUnits: "userSpaceOnUse", x: 0, y: 0 },
-      this.defs,
-    );
+    SHEEN_FILTER = `url(#${id("sheen")})`;
+    const cyl = el("linearGradient", { id: id("cyl"), x1: 0, y1: 0, x2: 1, y2: 0 }, this.defs);
+    [
+      [0, "#fff", 0],
+      [0.3, "#fff", 0.35],
+      [0.55, "#fff", 0.05],
+      [1, "#4b2f6b", 0.08],
+    ].forEach(([o, col, a]) => el("stop", { offset: o, "stop-color": col, "stop-opacity": a }, cyl));
+    CYL_SHEEN = `url(#${id("cyl")})`;
+    // 28×14 isometric grid that fades out toward the stage edges
+    const pat = el("pattern", { id: id("grid"), width: 28, height: 14, patternUnits: "userSpaceOnUse", x: 0, y: -7 }, this.defs);
     el(
       "path",
-      {
-        d: `M0 ${GH} L${GW} 0 L${GW * 2} ${GH} L${GW} ${GH * 2} Z`,
-        fill: "none",
-        stroke: "rgba(140,110,70,.11)",
-        "stroke-width": 1,
-      },
+      { d: "M0 7 L14 0 L28 7 L14 14 Z", fill: "none", stroke: "#a8916f", "stroke-opacity": 0.3, "stroke-width": 0.8 },
       pat,
     );
+    const fade = el("radialGradient", { id: id("fade"), cx: 0.5, cy: 0.5, r: 0.5 }, this.defs);
+    [
+      [0, 1],
+      [0.42, 0.92],
+      [0.78, 0.35],
+      [1, 0],
+    ].forEach(([o, a]) => el("stop", { offset: o, "stop-color": "#fff", "stop-opacity": a }, fade));
+    const mask = el("mask", { id: id("gmask"), maskContentUnits: "objectBoundingBox" }, this.defs);
+    el("rect", { x: 0, y: 0, width: 1, height: 1, fill: `url(#${id("fade")})` }, mask);
     ["arrow", "arrowOn"].forEach((m) => {
       const mk = el(
         "marker",
@@ -470,7 +548,11 @@ export class LessonScene {
       el("path", { d: "M0.5 0.5 L9.5 5 L0.5 9.5 z", fill: m === "arrowOn" ? INK : "#c3b49f", "stroke-linejoin": "round" }, mk);
     });
     const bg = el("g", {}, svg);
-    el("rect", { x: -4000, y: -4000, width: 8000, height: 8000, fill: `url(#${id("grid")})` }, bg);
+    this.gridRect = el(
+      "rect",
+      { x: -400, y: -300, width: 800, height: 600, fill: `url(#${id("grid")})`, mask: `url(#${id("gmask")})` },
+      bg,
+    );
     this.layers = {
       edges: el("g", {}, svg),
       shadows: el("g", {}, svg),
@@ -487,25 +569,24 @@ export class LessonScene {
     return `url(#${s}-${this.uid})`;
   }
 
+  /** Two-stop face gradients, about 5% apart, like soft clay. Platforms use the neutral slab colours. */
   private grad(color: string, kind: string, plat = false) {
-    const key = color + kind + plat;
+    const pal = plat ? PALETTE.slab : PALETTE[color];
+    const stopsFor = (): [string, string] => {
+      if (pal) return kind === "top" ? pal.top : pal.side;
+      return kind === "top" ? [mix(color, 1.55), mix(color, 1.42)] : [mix(color, 1.14), mix(color, 1.0)];
+    };
+    const [a, b] = stopsFor();
+    const key = a + b + kind;
     if (this.gradCache[key]) return `url(#${this.gradCache[key]})`;
     const id = `g${Object.keys(this.gradCache).length}-${this.uid}`;
-    const side = kind !== "top";
-    const g = el("linearGradient", side ? { id, x1: 0, y1: 0, x2: 1, y2: 0 } : { id, x1: 0.2, y1: 0, x2: 0.6, y2: 1 }, this.defs);
-    const stops = side
-      ? [
-          [0, 1.02],
-          [0.5, 0.9],
-          [0.5, 0.84],
-          [1, 0.72],
-        ]
-      : [
-          [0, 1.42],
-          [0.45, 1.18],
-          [1, 1.02],
-        ];
-    stops.forEach(([o, f]) => el("stop", { offset: o, "stop-color": mix(color, plat ? 1 + (f - 1) * 0.5 : f) }, g));
+    const g = el(
+      "linearGradient",
+      kind === "top" ? { id, x1: 0, y1: 0, x2: 0.35, y2: 1 } : { id, x1: 0, y1: 0, x2: 0, y2: 1 },
+      this.defs,
+    );
+    el("stop", { offset: 0, "stop-color": a }, g);
+    el("stop", { offset: 1, "stop-color": b }, g);
     this.gradCache[key] = id;
     return `url(#${id})`;
   }
@@ -537,8 +618,11 @@ export class LessonScene {
       r = 56 * s;
     }
     shp.faces.forEach((f) => f.el.classList.add("face"));
-    if (onTop && n.shape !== "cyl") drawTopLabel(body, shp.cx, shp.cy, n.icon, n.label || "", n.sub, s);
-    else if (n.shape === "cyl" && n.icon) drawTopLabel(body, shp.cx, shp.cy, n.icon, "", undefined, s * 0.9);
+    if (onTop && n.shape !== "cyl") {
+      const lab = el("g", { class: "label" }, body);
+      drawTopLabel(lab, shp.cx, shp.cy, n.icon, n.label || "", n.sub, s);
+      fitInside(lab, shp.faces[1].el as SVGGeometryElement, shp.cx, shp.cy);
+    } else if (n.shape === "cyl" && n.icon) drawTopLabel(body, shp.cx, shp.cy, n.icon, "", undefined, s * 1.05);
     const xmark = el("g", { opacity: 0 }, body);
     el(
       "path",
@@ -577,16 +661,31 @@ export class LessonScene {
       this.layers.shadows,
     );
     // blocks without a printed top (people, laptop, cylinder) show their name above
-    const name = !onTop || n.shape === "cyl" ? el("text", { x, y: shp.topY - 12, class: "name" }, g) : null;
+    // people and laptops show their name above; a cylinder gets a name pill beside it
+    const name = !onTop ? el("text", { x, y: shp.topY - 12, class: "name" }, g) : null;
     if (name) name.textContent = (n.label || "").replace("\n", " ");
-    if (n.caption) {
-      const w = n.caption.length * 7.1 + (n.captionIcon ? 16 : 0) + 20;
-      if (n.shape === "cyl")
-        pill(g, x + shp.halfW + 14 + w / 2, (shp.topY + shp.bottomY) / 2, n.caption, "pill", { icon: n.captionIcon });
-      else pill(g, x, shp.bottomY + 22, n.caption, "pill", { icon: n.captionIcon });
+    if (n.shape === "cyl" && n.label) {
+      const text = n.label.replace("\n", " ");
+      const w = text.length * 7.1 + 20;
+      pill(g, x + shp.halfW + 12 + w / 2, shp.cy + 6, text, "pill name-pill");
     }
+    if (n.caption) pill(g, x, shp.bottomY + 22, n.caption, "pill", { icon: n.captionIcon });
     const chips = el("g", { class: "chips" }, g);
-    this.nodes[n.id] = { n, g, shadow, glow, faces: shp.faces, xmark, chips, name, x, y, topY: shp.topY, r, visible: false };
+    this.nodes[n.id] = {
+      n,
+      g,
+      shadow,
+      glow,
+      faces: shp.faces,
+      xmark,
+      chips,
+      name,
+      x,
+      y,
+      topY: shp.topY,
+      r,
+      visible: false,
+    };
     this.paint(n.id);
   }
 
@@ -741,9 +840,22 @@ export class LessonScene {
             [m.x - w / 2 - 12, m.y + 14],
             [m.x + w / 2 + 12, m.y + 14],
             [m.x - w / 2 - 12, m.y - 14],
+            [m.x, m.y - 50],
+            [m.x, m.y + 50],
+            [m.x, m.y - 72],
+            [m.x, m.y + 72],
           );
         });
-        const spot = spots.find(([x, y]) => !clash(x, y, w)) || spots[0];
+        // first free spot; if none is free, the one that covers the least
+        const cover = ([x, y]: Pt) =>
+          obstacles.reduce(
+            (sum, o) =>
+              sum +
+              Math.max(0, Math.min(x + w / 2, o.x + o.width) - Math.max(x - w / 2, o.x)) *
+                Math.max(0, Math.min(y + 12, o.y + o.height) - Math.max(y - 12, o.y)),
+            0,
+          );
+        const spot = spots.find(([x, y]) => !clash(x, y, w)) || [...spots].sort((p, q) => cover(p) - cover(q))[0];
         pill(this.layers.labels, spot[0], spot[1], f.label, "flow-label", { icon: f.labelIcon });
         obstacles.push(new DOMRect(spot[0] - w / 2, spot[1] - 12, w, 24));
       }
@@ -795,6 +907,11 @@ export class LessonScene {
     }
     const pad = 24;
     this.target = [x0 - pad, y0 - pad, w + pad * 2, h + pad * 2];
+    // grid covers the framed area plus a margin, so its fade sits at the stage edges
+    const [tx, ty, tw, th] = this.target;
+    Object.entries({ x: tx - tw * 0.1, y: ty - th * 0.1, width: tw * 1.2, height: th * 1.2 }).forEach(([k, v]) =>
+      this.gridRect.setAttribute(k, String(v)),
+    );
     if (!this.fitted || document.hidden) {
       this.view = [...this.target];
       this.svg.setAttribute("viewBox", this.view.join(" "));

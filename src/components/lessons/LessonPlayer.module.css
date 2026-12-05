@@ -204,10 +204,15 @@
   pointer-events: none;
 }
 .stage :global(.face) {
-  stroke: var(--ink);
+  stroke: none;
+  transition: fill 0.5s;
+}
+/* one dark outline per block, drawn last around the silhouette */
+.stage :global(.silhouette) {
+  fill: none;
+  stroke: #211e1b;
   stroke-width: 1.9;
   stroke-linejoin: round;
-  transition: fill 0.5s;
 }
 .stage :global(.plat) {
   fill: #f1e6d6;
@@ -753,4 +758,8 @@
     transition: none !important;
     animation: none !important;
   }
+}
+.stage :global(.name-pill text) {
+  font-weight: 800;
+  font-size: 11.5px;
 }
