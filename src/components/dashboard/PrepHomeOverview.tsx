@@ -114,6 +114,7 @@ const SLUG_ICONS: Record<string, string> = {
   "behavioral-leadership": "3d/behavioral.webp",
   "data-engineering": "3d/databases.webp",
   "mobile-engineering": "3d/react.webp",
+  databases: "3d/databases.webp",
 };
 export function areaIcon(name: string) {
   if (SLUG_ICONS[name]) return `/icons/dashboard/${SLUG_ICONS[name]}`;

@@ -1,4 +1,4 @@
-import { Binary, Boxes, Cloud, Cpu, Database, Layers, Layout, Server, Smartphone, Users, type LucideIcon } from "lucide-react";
+import { Binary, Boxes, Cloud, Cpu, Database, HardDrive, Layers, Layout, Server, Smartphone, Users, type LucideIcon } from "lucide-react";
 
 /** One icon per curriculum area (All Topics cards, My Plan → By Domain). */
 export const AREA_ICONS: Record<string, LucideIcon> = {
@@ -12,4 +12,5 @@ export const AREA_ICONS: Record<string, LucideIcon> = {
   "behavioral-leadership": Users,
   "data-engineering": Database,
   "mobile-engineering": Smartphone,
+  databases: HardDrive,
 };

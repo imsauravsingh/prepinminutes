@@ -84,6 +84,7 @@ export default function AdminTopicsPage() {
       { slug: "behavioral-leadership", name: "Behavioral & Leadership" },
       { slug: "data-engineering", name: "Data Engineering & Big Data" },
       { slug: "mobile-engineering", name: "Mobile Engineering" },
+      { slug: "databases", name: "Databases" },
     ];
 
     for (const p of planned) {

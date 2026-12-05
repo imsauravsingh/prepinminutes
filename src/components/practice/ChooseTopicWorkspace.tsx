@@ -54,6 +54,7 @@ type AreaType =
   | "behavioral-leadership"
   | "data-engineering"
   | "mobile-engineering"
+  | "databases"
   | string;
 type StatusType =
   | "Needs Practice"
@@ -151,6 +152,14 @@ export const DOMAIN_VISUAL_MAP: Record<string, DomainVisualMeta> = {
     badgeColor: "text-violet-600",
     activeRing: "ring-violet-500",
     activeBorder: "border-violet-500",
+  },
+  databases: {
+    shortName: "Databases",
+    icon: HardDrive,
+    badgeBg: "bg-emerald-500/10",
+    badgeColor: "text-emerald-600",
+    activeRing: "ring-emerald-500",
+    activeBorder: "border-emerald-500",
   },
 };
 

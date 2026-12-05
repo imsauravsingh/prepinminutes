@@ -179,6 +179,7 @@ export function evaluateCandidateProfileDomains({
           "ai-system-design",
           "cs-fundamentals",
           "nodejs-runtime",
+          "databases",
           "behavioral",
         ],
         personaLabel: "Fresher AI & GenAI Systems Candidate",
@@ -216,6 +217,7 @@ export function evaluateCandidateProfileDomains({
         "ai-system-design",
         "cs-fundamentals",
         "nodejs-runtime",
+        "databases",
         "behavioral",
       ],
       personaLabel: "Fresher SDE / Campus Graduate",
@@ -234,6 +236,7 @@ export function evaluateCandidateProfileDomains({
     return {
       identifiedKeys: [
         "nodejs-runtime",
+        "databases",
         "frontend-engineering",
         "dsa",
         "lld",
@@ -287,6 +290,7 @@ export function evaluateCandidateProfileDomains({
         "system-design",
         "ai-system-design",
         "nodejs-runtime",
+        "databases",
         "dsa",
         "behavioral",
       ],
@@ -309,6 +313,7 @@ export function evaluateCandidateProfileDomains({
       identifiedKeys: [
         "ai-system-design",
         "nodejs-runtime",
+        "databases",
         "system-design",
         "cloud-devops",
         "dsa",
@@ -334,6 +339,7 @@ export function evaluateCandidateProfileDomains({
         "ai-system-design",
         "cloud-devops",
         "nodejs-runtime",
+        "databases",
         "dsa",
         "behavioral",
       ],
@@ -350,6 +356,7 @@ export function evaluateCandidateProfileDomains({
   // 7. Experienced / Senior Backend Engineer (Default standard)
   const defaultKeys = [
     "nodejs-runtime",
+    "databases",
     "dsa",
     "lld",
     "system-design",

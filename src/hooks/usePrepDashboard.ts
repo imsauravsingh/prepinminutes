@@ -35,6 +35,7 @@ export const KEY_TO_SLUG: Record<string, string | null> = {
   "behavioral-leadership": "behavioral-leadership",
   "data-engineering": "data-engineering",
   "mobile-engineering": "mobile-engineering",
+  databases: "databases",
   "cs-fundamentals": null, // not a published curriculum area yet
 };
 
@@ -66,6 +67,7 @@ export const SHORT_NAME: Record<string, string> = {
   "behavioral-leadership": "Behavioral & Leadership",
   "data-engineering": "Data Engineering",
   "mobile-engineering": "Mobile Engineering",
+  databases: "Databases",
 };
 
 export type PlanTopic = {
