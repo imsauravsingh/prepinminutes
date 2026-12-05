@@ -150,3 +150,28 @@ export function deprioritisedCategory(technologies: string[]): (categoryName: st
   }
   return (name: string) => drop.some((re) => re.test(name));
 }
+
+/**
+ * Language domains shown only when the candidate chose that language in setup
+ * (their coding language or a technology they work with), never because of their role.
+ */
+const LANGUAGE_DOMAINS: { slug: string; codingLanguages: string[]; technologies: string[] }[] = [
+  { slug: "nodejs", codingLanguages: ["nodejs"], technologies: ["node.js"] },
+];
+
+/** Language domain slugs the candidate chose in setup. */
+export function chosenLanguageDomains(profile: Record<string, unknown> | null | undefined): string[] {
+  const coding = String(profile?.codingLanguage ?? "").toLowerCase();
+  const techs = new Set(Array.isArray(profile?.languages) ? profile.languages.map((t) => String(t).toLowerCase()) : []);
+  return LANGUAGE_DOMAINS.filter((d) => d.codingLanguages.includes(coding) || d.technologies.some((t) => techs.has(t))).map(
+    (d) => d.slug,
+  );
+}
+
+/** Adds the chosen language domains to a candidate's areas, right after Backend (or at the end). */
+export function withLanguageDomains(slugs: string[], profile: Record<string, unknown> | null | undefined): string[] {
+  const add = chosenLanguageDomains(profile).filter((s) => !slugs.includes(s));
+  if (!add.length) return slugs;
+  const at = slugs.indexOf("backend-engineering");
+  return at === -1 ? [...slugs, ...add] : [...slugs.slice(0, at + 1), ...add, ...slugs.slice(at + 1)];
+}

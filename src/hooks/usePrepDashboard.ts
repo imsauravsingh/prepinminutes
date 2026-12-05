@@ -11,6 +11,7 @@ import {
   type CachedItem,
 } from "@/hooks/useCurriculum";
 import { targetCompanyNames, useCompanyFocus } from "@/hooks/useCompanyFocus";
+import { withLanguageDomains } from "@/lib/techStack";
 
 /**
  * Builds the "Start preparing" dashboard from real data:
@@ -190,8 +191,9 @@ export function usePrepDashboard({ profile, activePlan, roleDomainKeys, ready }:
   const slugs = useMemo(() => {
     const fromRole = roleDomainKeys.map((k) => KEY_TO_SLUG[k]).filter((s): s is string => Boolean(s));
     const all = Array.from(new Set([...Object.keys(weights), ...fromRole]));
-    return all.sort((a, b) => (weights[b] ?? 0) - (weights[a] ?? 0) || fromRole.indexOf(a) - fromRole.indexOf(b));
-  }, [weights, roleDomainKeys]);
+    const sorted = all.sort((a, b) => (weights[b] ?? 0) - (weights[a] ?? 0) || fromRole.indexOf(a) - fromRole.indexOf(b));
+    return withLanguageDomains(sorted, profile);
+  }, [weights, roleDomainKeys, profile]);
   const slugsKey = slugs.join(",");
 
   // 2. Load each area's curriculum (cached by the shared curriculum cache).
