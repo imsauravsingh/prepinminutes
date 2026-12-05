@@ -90,6 +90,7 @@ export default function AdminCurriculumPage() {
       { slug: "data-engineering", name: "Data Engineering & Big Data" },
       { slug: "mobile-engineering", name: "Mobile Engineering" },
       { slug: "databases", name: "Databases" },
+      { slug: "nodejs", name: "Node.js" },
     ];
 
     for (const p of planned) {

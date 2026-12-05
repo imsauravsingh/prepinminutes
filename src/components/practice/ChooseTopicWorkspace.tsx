@@ -21,6 +21,7 @@ import {
   Layers,
   Boxes,
   HardDrive,
+  Hexagon,
   Code,
   Filter,
   Lightbulb,
@@ -55,6 +56,7 @@ type AreaType =
   | "data-engineering"
   | "mobile-engineering"
   | "databases"
+  | "nodejs"
   | string;
 type StatusType =
   | "Needs Practice"
@@ -160,6 +162,14 @@ export const DOMAIN_VISUAL_MAP: Record<string, DomainVisualMeta> = {
     badgeColor: "text-emerald-600",
     activeRing: "ring-emerald-500",
     activeBorder: "border-emerald-500",
+  },
+  nodejs: {
+    shortName: "Node.js",
+    icon: Hexagon,
+    badgeBg: "bg-lime-500/10",
+    badgeColor: "text-lime-700",
+    activeRing: "ring-lime-500",
+    activeBorder: "border-lime-500",
   },
 };
 
