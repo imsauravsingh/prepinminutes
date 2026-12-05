@@ -11,6 +11,7 @@ import {
   Cloud,
   Coffee,
   FileCode,
+  Gauge,
   CodeXml,
   Users,
   Search,
@@ -61,6 +62,7 @@ type AreaType =
   | "nodejs"
   | "java"
   | "python"
+  | "go"
   | string;
 type StatusType =
   | "Needs Practice"
@@ -190,6 +192,14 @@ export const DOMAIN_VISUAL_MAP: Record<string, DomainVisualMeta> = {
     badgeColor: "text-sky-600",
     activeRing: "ring-sky-500",
     activeBorder: "border-sky-500",
+  },
+  go: {
+    shortName: "Go",
+    icon: Gauge,
+    badgeBg: "bg-blue-500/10",
+    badgeColor: "text-blue-600",
+    activeRing: "ring-blue-500",
+    activeBorder: "border-blue-500",
   },
 };
 

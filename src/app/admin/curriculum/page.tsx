@@ -93,6 +93,7 @@ export default function AdminCurriculumPage() {
       { slug: "nodejs", name: "Node.js" },
       { slug: "java", name: "Java" },
       { slug: "python", name: "Python" },
+      { slug: "go", name: "Go" },
     ];
 
     for (const p of planned) {

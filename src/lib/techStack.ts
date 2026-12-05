@@ -159,6 +159,7 @@ const LANGUAGE_DOMAINS: { slug: string; codingLanguages: string[]; technologies:
   { slug: "nodejs", codingLanguages: ["nodejs"], technologies: ["node.js"] },
   { slug: "java", codingLanguages: ["java"], technologies: ["spring boot"] },
   { slug: "python", codingLanguages: ["python"], technologies: ["django / fastapi"] },
+  { slug: "go", codingLanguages: ["go"], technologies: ["go"] },
 ];
 
 /** Language domain slugs the candidate chose in setup. */

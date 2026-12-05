@@ -1,4 +1,4 @@
-import { Binary, Boxes, Cloud, Coffee, Cpu, Database, FileCode, HardDrive, Hexagon, Layers, Layout, Server, Smartphone, Users, type LucideIcon } from "lucide-react";
+import { Binary, Boxes, Cloud, Coffee, Cpu, Database, FileCode, Gauge, HardDrive, Hexagon, Layers, Layout, Server, Smartphone, Users, type LucideIcon } from "lucide-react";
 
 /** One icon per curriculum area (All Topics cards, My Plan → By Domain). */
 export const AREA_ICONS: Record<string, LucideIcon> = {
@@ -16,4 +16,5 @@ export const AREA_ICONS: Record<string, LucideIcon> = {
   nodejs: Hexagon,
   java: Coffee,
   python: FileCode,
+  go: Gauge,
 };

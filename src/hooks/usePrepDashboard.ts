@@ -40,6 +40,7 @@ export const KEY_TO_SLUG: Record<string, string | null> = {
   nodejs: "nodejs",
   java: "java",
   python: "python",
+  go: "go",
   "cs-fundamentals": null, // not a published curriculum area yet
 };
 
@@ -75,6 +76,7 @@ export const SHORT_NAME: Record<string, string> = {
   nodejs: "Node.js",
   java: "Java",
   python: "Python",
+  go: "Go",
 };
 
 export type PlanTopic = {
