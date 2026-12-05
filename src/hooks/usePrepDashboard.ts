@@ -45,6 +45,7 @@ export const KEY_TO_SLUG: Record<string, string | null> = {
   csharp: "csharp",
   javascript: "javascript",
   typescript: "typescript",
+  react: "react",
   "cs-fundamentals": null, // not a published curriculum area yet
 };
 
@@ -85,6 +86,7 @@ export const SHORT_NAME: Record<string, string> = {
   csharp: "C#",
   javascript: "JavaScript",
   typescript: "TypeScript",
+  react: "React",
 };
 
 export type PlanTopic = {

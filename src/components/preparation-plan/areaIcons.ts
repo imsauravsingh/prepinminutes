@@ -10,6 +10,7 @@ import {
   Gauge,
   Code,
   FileType,
+  Atom,
   HardDrive,
   Hash,
   Hexagon,
@@ -42,4 +43,5 @@ export const AREA_ICONS: Record<string, LucideIcon> = {
   csharp: Hash,
   javascript: Code,
   typescript: FileType,
+  react: Atom,
 };

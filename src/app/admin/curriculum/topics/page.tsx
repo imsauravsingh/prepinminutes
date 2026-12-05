@@ -93,6 +93,7 @@ export default function AdminTopicsPage() {
       { slug: "csharp", name: "C# & .NET" },
       { slug: "javascript", name: "JavaScript" },
       { slug: "typescript", name: "TypeScript" },
+      { slug: "react", name: "React" },
     ];
 
     for (const p of planned) {

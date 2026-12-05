@@ -14,6 +14,7 @@ import {
   Gauge,
   Braces,
   Hash,
+  Atom,
   FileType,
   CodeXml,
   Users,
@@ -70,6 +71,7 @@ type AreaType =
   | "csharp"
   | "javascript"
   | "typescript"
+  | "react"
   | string;
 type StatusType = "Needs Practice" | "Not Practiced" | "Practiced" | "In Progress";
 type PriorityType = "High" | "Medium" | "Low";
@@ -235,6 +237,14 @@ export const DOMAIN_VISUAL_MAP: Record<string, DomainVisualMeta> = {
     badgeColor: "text-blue-600",
     activeRing: "ring-blue-500",
     activeBorder: "border-blue-500",
+  },
+  react: {
+    shortName: "React",
+    icon: Atom,
+    badgeBg: "bg-cyan-500/10",
+    badgeColor: "text-cyan-600",
+    activeRing: "ring-cyan-500",
+    activeBorder: "border-cyan-500",
   },
 };
 
