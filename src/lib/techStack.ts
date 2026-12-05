@@ -174,6 +174,7 @@ const LANGUAGE_DOMAINS: { slug: string; codingLanguages: string[]; technologies:
     codingLanguages: ["typescript", "nodejs"],
     technologies: ["react", "next.js", "angular", "vue / nuxt", "node.js"],
   },
+  { slug: "typescript", codingLanguages: ["typescript"], technologies: [] },
 ];
 
 /** Language domain slugs the candidate chose in setup. */

@@ -44,6 +44,7 @@ export const KEY_TO_SLUG: Record<string, string | null> = {
   php: "php",
   csharp: "csharp",
   javascript: "javascript",
+  typescript: "typescript",
   "cs-fundamentals": null, // not a published curriculum area yet
 };
 
@@ -83,6 +84,7 @@ export const SHORT_NAME: Record<string, string> = {
   php: "PHP",
   csharp: "C#",
   javascript: "JavaScript",
+  typescript: "TypeScript",
 };
 
 export type PlanTopic = {

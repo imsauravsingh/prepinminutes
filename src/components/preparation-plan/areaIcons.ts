@@ -9,6 +9,7 @@ import {
   FileCode,
   Gauge,
   Code,
+  FileType,
   HardDrive,
   Hash,
   Hexagon,
@@ -40,4 +41,5 @@ export const AREA_ICONS: Record<string, LucideIcon> = {
   php: Braces,
   csharp: Hash,
   javascript: Code,
+  typescript: FileType,
 };

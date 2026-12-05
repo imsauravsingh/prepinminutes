@@ -14,6 +14,7 @@ import {
   Gauge,
   Braces,
   Hash,
+  FileType,
   CodeXml,
   Users,
   Search,
@@ -68,6 +69,7 @@ type AreaType =
   | "php"
   | "csharp"
   | "javascript"
+  | "typescript"
   | string;
 type StatusType = "Needs Practice" | "Not Practiced" | "Practiced" | "In Progress";
 type PriorityType = "High" | "Medium" | "Low";
@@ -225,6 +227,14 @@ export const DOMAIN_VISUAL_MAP: Record<string, DomainVisualMeta> = {
     badgeColor: "text-yellow-600",
     activeRing: "ring-yellow-500",
     activeBorder: "border-yellow-500",
+  },
+  typescript: {
+    shortName: "TypeScript",
+    icon: FileType,
+    badgeBg: "bg-blue-500/10",
+    badgeColor: "text-blue-600",
+    activeRing: "ring-blue-500",
+    activeBorder: "border-blue-500",
   },
 };
 
