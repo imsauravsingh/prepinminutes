@@ -100,6 +100,7 @@ export default function AdminCurriculumPage() {
       { slug: "typescript", name: "TypeScript" },
       { slug: "react", name: "React" },
       { slug: "nextjs", name: "Next.js" },
+      { slug: "angular", name: "Angular" },
     ];
 
     for (const p of planned) {

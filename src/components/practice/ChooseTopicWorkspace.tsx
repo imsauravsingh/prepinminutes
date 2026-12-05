@@ -16,6 +16,7 @@ import {
   Hash,
   Atom,
   Triangle,
+  ShieldHalf,
   FileType,
   CodeXml,
   Users,
@@ -74,6 +75,7 @@ type AreaType =
   | "typescript"
   | "react"
   | "nextjs"
+  | "angular"
   | string;
 type StatusType = "Needs Practice" | "Not Practiced" | "Practiced" | "In Progress";
 type PriorityType = "High" | "Medium" | "Low";
@@ -255,6 +257,14 @@ export const DOMAIN_VISUAL_MAP: Record<string, DomainVisualMeta> = {
     badgeColor: "text-slate-700",
     activeRing: "ring-slate-500",
     activeBorder: "border-slate-500",
+  },
+  angular: {
+    shortName: "Angular",
+    icon: ShieldHalf,
+    badgeBg: "bg-rose-500/10",
+    badgeColor: "text-rose-600",
+    activeRing: "ring-rose-500",
+    activeBorder: "border-rose-500",
   },
 };
 
