@@ -94,6 +94,7 @@ export default function AdminCurriculumPage() {
       { slug: "java", name: "Java" },
       { slug: "python", name: "Python" },
       { slug: "go", name: "Go" },
+      { slug: "php", name: "PHP" },
     ];
 
     for (const p of planned) {
@@ -114,10 +115,7 @@ export default function AdminCurriculumPage() {
     setLoading(true);
     setErrorMsg(null);
     try {
-      const [domainsRes, catsRes] = await Promise.all([
-        backendApi.getNeo4jDomains(),
-        backendApi.getNeo4jCategories(),
-      ]);
+      const [domainsRes, catsRes] = await Promise.all([backendApi.getNeo4jDomains(), backendApi.getNeo4jCategories()]);
 
       if (domainsRes.success) {
         setDomains(domainsRes.domains);
@@ -251,9 +249,7 @@ export default function AdminCurriculumPage() {
           </div>
           <div>
             <div className="flex items-center space-x-2">
-              <h1 className="text-xl font-bold text-white tracking-tight">
-                Knowledge Graph — Category Manager
-              </h1>
+              <h1 className="text-xl font-bold text-white tracking-tight">Knowledge Graph — Category Manager</h1>
               <span className="px-2 py-0.5 rounded text-[11px] font-mono font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
                 Neo4j AuraDB
               </span>
@@ -376,17 +372,13 @@ export default function AdminCurriculumPage() {
 
       {/* Categories Cards Grid */}
       {loading ? (
-        <div className="p-12 text-center text-xs text-[#8b949e] font-mono">
-          Loading Neo4j Knowledge Graph taxonomy...
-        </div>
+        <div className="p-12 text-center text-xs text-[#8b949e] font-mono">Loading Neo4j Knowledge Graph taxonomy...</div>
       ) : filteredCategories.length === 0 ? (
         <div className="p-12 rounded-2xl bg-[#161b22] border border-[#30363d] text-center space-y-2">
           <Layers className="size-8 text-[#8b949e] mx-auto opacity-40" />
           <div className="text-sm font-semibold text-white">No categories found</div>
           <p className="text-xs text-[#8b949e]">
-            {searchQuery
-              ? `No categories matching "${searchQuery}"`
-              : "Try switching domains or add a new category above."}
+            {searchQuery ? `No categories matching "${searchQuery}"` : "Try switching domains or add a new category above."}
           </p>
         </div>
       ) : (
@@ -402,9 +394,7 @@ export default function AdminCurriculumPage() {
                     <span className="text-[10px] font-mono uppercase text-emerald-400 font-semibold tracking-wider">
                       {cat.domainName}
                     </span>
-                    <h3 className="text-sm font-bold text-white group-hover:text-emerald-300 transition">
-                      {cat.name}
-                    </h3>
+                    <h3 className="text-sm font-bold text-white group-hover:text-emerald-300 transition">{cat.name}</h3>
                   </div>
                   <span
                     className={`px-2 py-0.5 rounded text-[10px] font-mono font-bold uppercase shrink-0 ${
@@ -417,15 +407,11 @@ export default function AdminCurriculumPage() {
                   </span>
                 </div>
 
-                <p className="text-xs text-[#8b949e] line-clamp-2">
-                  {cat.description || "No description provided."}
-                </p>
+                <p className="text-xs text-[#8b949e] line-clamp-2">{cat.description || "No description provided."}</p>
 
                 <div className="text-[11px] font-mono text-[#8b949e] flex items-center space-x-2">
                   <span>Slug:</span>
-                  <code className="text-white bg-[#0d1117] px-1.5 py-0.5 rounded border border-[#30363d]">
-                    {cat.slug}
-                  </code>
+                  <code className="text-white bg-[#0d1117] px-1.5 py-0.5 rounded border border-[#30363d]">{cat.slug}</code>
                 </div>
               </div>
 
@@ -489,19 +475,14 @@ export default function AdminCurriculumPage() {
                 <Layers className="size-5 text-emerald-400" />
                 <h3 className="text-base font-bold text-white">Add Knowledge Graph Category</h3>
               </div>
-              <button
-                onClick={() => setShowAddModal(false)}
-                className="text-[#8b949e] hover:text-white text-sm"
-              >
+              <button onClick={() => setShowAddModal(false)} className="text-[#8b949e] hover:text-white text-sm">
                 ✕
               </button>
             </div>
 
             <form onSubmit={handleCreateCategory} className="space-y-4">
               <div>
-                <label className="block text-xs font-semibold text-[#8b949e] mb-1">
-                  Parent Domain
-                </label>
+                <label className="block text-xs font-semibold text-[#8b949e] mb-1">Parent Domain</label>
                 <select
                   value={newCatDomain}
                   onChange={(e) => setNewCatDomain(e.target.value)}
@@ -516,9 +497,7 @@ export default function AdminCurriculumPage() {
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-[#8b949e] mb-1">
-                  Category Name
-                </label>
+                <label className="block text-xs font-semibold text-[#8b949e] mb-1">Category Name</label>
                 <input
                   type="text"
                   placeholder="e.g. Distributed Consensus & Raft"
@@ -530,9 +509,7 @@ export default function AdminCurriculumPage() {
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-[#8b949e] mb-1">
-                  Category Slug (Unique identifier)
-                </label>
+                <label className="block text-xs font-semibold text-[#8b949e] mb-1">Category Slug (Unique identifier)</label>
                 <input
                   type="text"
                   value={newCatSlug}
@@ -543,9 +520,7 @@ export default function AdminCurriculumPage() {
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-[#8b949e] mb-1">
-                  Description
-                </label>
+                <label className="block text-xs font-semibold text-[#8b949e] mb-1">Description</label>
                 <textarea
                   placeholder="Summarize the core technical concepts and target scope..."
                   value={newCatDesc}
@@ -598,19 +573,14 @@ export default function AdminCurriculumPage() {
                 <Edit2 className="size-5 text-emerald-400" />
                 <h3 className="text-base font-bold text-white">Edit Category</h3>
               </div>
-              <button
-                onClick={() => setEditCategory(null)}
-                className="text-[#8b949e] hover:text-white text-sm"
-              >
+              <button onClick={() => setEditCategory(null)} className="text-[#8b949e] hover:text-white text-sm">
                 ✕
               </button>
             </div>
 
             <form onSubmit={handleUpdateCategory} className="space-y-4">
               <div>
-                <label className="block text-xs font-semibold text-[#8b949e] mb-1">
-                  Category Name
-                </label>
+                <label className="block text-xs font-semibold text-[#8b949e] mb-1">Category Name</label>
                 <input
                   type="text"
                   value={editName}
@@ -621,9 +591,7 @@ export default function AdminCurriculumPage() {
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-[#8b949e] mb-1">
-                  Description
-                </label>
+                <label className="block text-xs font-semibold text-[#8b949e] mb-1">Description</label>
                 <textarea
                   value={editDesc}
                   onChange={(e) => setEditDesc(e.target.value)}
@@ -655,4 +623,3 @@ export default function AdminCurriculumPage() {
     </div>
   );
 }
-

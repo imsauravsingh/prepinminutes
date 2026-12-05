@@ -41,6 +41,7 @@ export const KEY_TO_SLUG: Record<string, string | null> = {
   java: "java",
   python: "python",
   go: "go",
+  php: "php",
   "cs-fundamentals": null, // not a published curriculum area yet
 };
 
@@ -77,6 +78,7 @@ export const SHORT_NAME: Record<string, string> = {
   java: "Java",
   python: "Python",
   go: "Go",
+  php: "PHP",
 };
 
 export type PlanTopic = {
@@ -358,7 +360,10 @@ export function usePrepDashboard({ profile, activePlan, roleDomainKeys, ready }:
   const totalWeeks = Number(activePlan?.timelineWeeks ?? profile?.timelineWeeks ?? 4) || 4;
   const elapsedDays = daysSince(activePlan?.createdAt);
   const daysRemaining = Math.max(0, totalWeeks * 7 - elapsedDays);
-  const milestones = (Array.isArray(activePlan?.weeklyMilestones) ? activePlan.weeklyMilestones : []) as Record<string, unknown>[];
+  const milestones = (Array.isArray(activePlan?.weeklyMilestones) ? activePlan.weeklyMilestones : []) as Record<
+    string,
+    unknown
+  >[];
   const weekIndex = Math.min(Math.floor(elapsedDays / 7), Math.max(0, milestones.length - 1));
   const m = milestones[weekIndex];
   const milestone: WeekMilestone | null = m
@@ -378,8 +383,14 @@ export function usePrepDashboard({ profile, activePlan, roleDomainKeys, ready }:
   const freshTasks = useMemo(() => {
     if (!areas.length) return [] as DashboardTask[];
     const ordered = areas.slice().sort((a, b) => {
-      const fa = focus && (focus.includes(a.name.toLowerCase().split(" ")[0]) || a.name.toLowerCase().includes(focus.split(" ")[0])) ? 1 : 0;
-      const fb = focus && (focus.includes(b.name.toLowerCase().split(" ")[0]) || b.name.toLowerCase().includes(focus.split(" ")[0])) ? 1 : 0;
+      const fa =
+        focus && (focus.includes(a.name.toLowerCase().split(" ")[0]) || a.name.toLowerCase().includes(focus.split(" ")[0]))
+          ? 1
+          : 0;
+      const fb =
+        focus && (focus.includes(b.name.toLowerCase().split(" ")[0]) || b.name.toLowerCase().includes(focus.split(" ")[0]))
+          ? 1
+          : 0;
       return fb - fa || b.weight - a.weight;
     });
     const queues = ordered.map((a) => a.topics.filter((t) => !practiced.has(t.slug)));
@@ -456,7 +467,10 @@ export function usePrepDashboard({ profile, activePlan, roleDomainKeys, ready }:
     const key = todayKey();
     setWeekProgress((prev) => {
       const cur = prev[key] ?? { total: todayTasks.length, done: 0 };
-      return { ...prev, [key]: { total: Math.max(cur.total, todayTasks.length), done: Math.max(0, cur.done + (isDone ? 1 : -1)) } };
+      return {
+        ...prev,
+        [key]: { total: Math.max(cur.total, todayTasks.length), done: Math.max(0, cur.done + (isDone ? 1 : -1)) },
+      };
     });
     setStoredCandidateOverlay(slug, isDone ? { status: PRACTICED, readiness: 100 } : { status: "Not Practiced", readiness: 0 });
     if (!task?.taskId) return;

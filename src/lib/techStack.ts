@@ -85,7 +85,13 @@ export const TECH_GROUPS: Record<string, TechGroup> = {
     key: "aiml",
     title: "AI / ML",
     exclusive: false,
-    techs: [{ name: "PyTorch" }, { name: "TensorFlow" }, { name: "LangChain" }, { name: "Hugging Face" }, { name: "scikit-learn" }],
+    techs: [
+      { name: "PyTorch" },
+      { name: "TensorFlow" },
+      { name: "LangChain" },
+      { name: "Hugging Face" },
+      { name: "scikit-learn" },
+    ],
   },
   qa: {
     key: "qa",
@@ -115,7 +121,8 @@ export function defaultCodingLanguage(role: string, technologies: string[] = [])
   const r = role.toLowerCase();
   const t = technologies.join(" ").toLowerCase();
   if (/spring|java/.test(t)) return "Java";
-  if (/node|react|next|angular|vue/.test(t) || /frontend|fullstack/.test(r)) return /typescript|angular|next/.test(t) ? "TypeScript" : "NodeJs";
+  if (/node|react|next|angular|vue/.test(t) || /frontend|fullstack/.test(r))
+    return /typescript|angular|next/.test(t) ? "TypeScript" : "NodeJs";
   if (/\bgo\b/.test(t)) return "Go";
   if (/data|machine learning|\bml\b|\bai\b|scientist|analyst/.test(r)) return "Python";
   return "Java";
@@ -160,6 +167,7 @@ const LANGUAGE_DOMAINS: { slug: string; codingLanguages: string[]; technologies:
   { slug: "java", codingLanguages: ["java"], technologies: ["spring boot"] },
   { slug: "python", codingLanguages: ["python"], technologies: ["django / fastapi"] },
   { slug: "go", codingLanguages: ["go"], technologies: ["go"] },
+  { slug: "php", codingLanguages: ["php"], technologies: ["laravel (php)"] },
 ];
 
 /** Language domain slugs the candidate chose in setup. */

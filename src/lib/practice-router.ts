@@ -4,20 +4,13 @@
  * Prevents 404 errors by dynamically routing to the appropriate workspace with query parameters.
  */
 
-export type PracticeWorkspaceArchetype =
-  | "system-design"
-  | "coding"
-  | "cloud"
-  | "behavioral";
+export type PracticeWorkspaceArchetype = "system-design" | "coding" | "cloud" | "behavioral";
 
 /**
  * Resolves the target practice session URL for any domain and topic combination.
  * Automatically injects `topic` and `domain` query parameters.
  */
-export function getPracticeSessionUrl(
-  domainSlug: string,
-  topicSlug: string
-): string {
+export function getPracticeSessionUrl(domainSlug: string, topicSlug: string): string {
   const cleanDomain = (domainSlug || "").trim().toLowerCase();
   const cleanTopic = (topicSlug || "").trim().toLowerCase();
 
@@ -39,6 +32,7 @@ export function getPracticeSessionUrl(
     case "java":
     case "python":
     case "go":
+    case "php":
       return `/practice/session/coding?topic=${cleanTopic}&domain=${cleanDomain}`;
 
     // Cloud Infrastructure & Terminal Shell
@@ -58,9 +52,7 @@ export function getPracticeSessionUrl(
 /**
  * Returns the workspace archetype name for a given domain slug.
  */
-export function getDomainWorkspaceArchetype(
-  domainSlug: string
-): PracticeWorkspaceArchetype {
+export function getDomainWorkspaceArchetype(domainSlug: string): PracticeWorkspaceArchetype {
   const clean = (domainSlug || "").trim().toLowerCase();
   switch (clean) {
     case "system-design":
@@ -78,6 +70,7 @@ export function getDomainWorkspaceArchetype(
     case "java":
     case "python":
     case "go":
+    case "php":
       return "coding";
 
     case "cloud-devops":

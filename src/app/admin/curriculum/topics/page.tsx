@@ -89,6 +89,7 @@ export default function AdminTopicsPage() {
       { slug: "java", name: "Java" },
       { slug: "python", name: "Python" },
       { slug: "go", name: "Go" },
+      { slug: "php", name: "PHP" },
     ];
 
     for (const p of planned) {
@@ -147,7 +148,7 @@ export default function AdminTopicsPage() {
             slug: c.slug,
             name: c.name,
             domainSlug: c.domainSlug,
-          }))
+          })),
         );
         if (catsRes.categories.length > 0 && !newTopicCategory) {
           setNewTopicCategory(catsRes.categories[0].slug);
@@ -312,17 +313,12 @@ export default function AdminTopicsPage() {
           </div>
           <div>
             <div className="flex items-center space-x-2">
-              <Link
-                href="/admin/curriculum"
-                className="text-xs text-[#8b949e] hover:text-white flex items-center space-x-1"
-              >
+              <Link href="/admin/curriculum" className="text-xs text-[#8b949e] hover:text-white flex items-center space-x-1">
                 <ChevronLeft className="size-3.5" />
                 <span>Categories</span>
               </Link>
               <span className="text-xs text-[#8b949e]">/</span>
-              <h1 className="text-xl font-bold text-white tracking-tight">
-                Topics & Rubric Atoms Editor
-              </h1>
+              <h1 className="text-xl font-bold text-white tracking-tight">Topics & Rubric Atoms Editor</h1>
             </div>
             <p className="text-xs text-[#8b949e] mt-0.5">
               Configure atomic diagnostic rubric checklists, expected competency signals, and prerequisite links.
@@ -446,17 +442,13 @@ export default function AdminTopicsPage() {
 
       {/* Topics List */}
       {loading ? (
-        <div className="p-12 text-center text-xs text-[#8b949e] font-mono">
-          Loading topics & rubric atoms...
-        </div>
+        <div className="p-12 text-center text-xs text-[#8b949e] font-mono">Loading topics & rubric atoms...</div>
       ) : filteredTopics.length === 0 ? (
         <div className="p-12 rounded-2xl bg-[#161b22] border border-[#30363d] text-center space-y-2">
           <FileText className="size-8 text-[#8b949e] mx-auto opacity-40" />
           <div className="text-sm font-semibold text-white">No topics found</div>
           <p className="text-xs text-[#8b949e]">
-            {searchQuery
-              ? `No topics matching "${searchQuery}"`
-              : "Try adjusting your category or difficulty filter."}
+            {searchQuery ? `No topics matching "${searchQuery}"` : "Try adjusting your category or difficulty filter."}
           </p>
         </div>
       ) : (
@@ -473,15 +465,13 @@ export default function AdminTopicsPage() {
                       topic.difficulty === "ADVANCED"
                         ? "bg-red-500/15 text-red-400 border border-red-500/30"
                         : topic.difficulty === "BEGINNER"
-                        ? "bg-emerald-500/15 text-emerald-400 border border-emerald-500/30"
-                        : "bg-blue-500/15 text-blue-400 border border-blue-500/30"
+                          ? "bg-emerald-500/15 text-emerald-400 border border-emerald-500/30"
+                          : "bg-blue-500/15 text-blue-400 border border-blue-500/30"
                     }`}
                   >
                     {topic.difficulty}
                   </span>
-                  <h3 className="text-sm font-bold text-white tracking-tight">
-                    {topic.title}
-                  </h3>
+                  <h3 className="text-sm font-bold text-white tracking-tight">{topic.title}</h3>
                   <span
                     className={`px-2 py-0.5 rounded text-[10px] font-mono font-bold uppercase ${
                       topic.isLive
@@ -504,9 +494,7 @@ export default function AdminTopicsPage() {
                 </div>
               </div>
 
-              <p className="text-xs text-[#8b949e]">
-                {topic.description || "No topic description."}
-              </p>
+              <p className="text-xs text-[#8b949e]">{topic.description || "No topic description."}</p>
 
               {/* Rubric Checklist Atoms Tags */}
               <div className="space-y-1.5 pt-1">
@@ -601,19 +589,14 @@ export default function AdminTopicsPage() {
                 <FileText className="size-5 text-teal-400" />
                 <h3 className="text-base font-bold text-white">Add Curriculum Topic</h3>
               </div>
-              <button
-                onClick={() => setShowAddModal(false)}
-                className="text-[#8b949e] hover:text-white text-sm"
-              >
+              <button onClick={() => setShowAddModal(false)} className="text-[#8b949e] hover:text-white text-sm">
                 ✕
               </button>
             </div>
 
             <form onSubmit={handleCreateTopic} className="space-y-4">
               <div>
-                <label className="block text-xs font-semibold text-[#8b949e] mb-1">
-                  Parent Category
-                </label>
+                <label className="block text-xs font-semibold text-[#8b949e] mb-1">Parent Category</label>
                 <select
                   value={newTopicCategory}
                   onChange={(e) => setNewTopicCategory(e.target.value)}
@@ -628,9 +611,7 @@ export default function AdminTopicsPage() {
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-[#8b949e] mb-1">
-                  Topic Title
-                </label>
+                <label className="block text-xs font-semibold text-[#8b949e] mb-1">Topic Title</label>
                 <input
                   type="text"
                   placeholder="e.g. Garbage Collection Generational Architecture"
@@ -642,9 +623,7 @@ export default function AdminTopicsPage() {
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-[#8b949e] mb-1">
-                  Topic Slug
-                </label>
+                <label className="block text-xs font-semibold text-[#8b949e] mb-1">Topic Slug</label>
                 <input
                   type="text"
                   value={newTopicSlug}
@@ -656,9 +635,7 @@ export default function AdminTopicsPage() {
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-semibold text-[#8b949e] mb-1">
-                    Difficulty Level
-                  </label>
+                  <label className="block text-xs font-semibold text-[#8b949e] mb-1">Difficulty Level</label>
                   <select
                     value={newTopicDifficulty}
                     onChange={(e) => setNewTopicDifficulty(e.target.value)}
@@ -670,9 +647,7 @@ export default function AdminTopicsPage() {
                   </select>
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-[#8b949e] mb-1">
-                    Duration (Minutes)
-                  </label>
+                  <label className="block text-xs font-semibold text-[#8b949e] mb-1">Duration (Minutes)</label>
                   <input
                     type="number"
                     value={newTopicDuration}
@@ -683,9 +658,7 @@ export default function AdminTopicsPage() {
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-[#8b949e] mb-1">
-                  Description
-                </label>
+                <label className="block text-xs font-semibold text-[#8b949e] mb-1">Description</label>
                 <textarea
                   placeholder="Key concepts, underlying mechanisms, and candidate takeaways..."
                   value={newTopicDesc}
@@ -697,9 +670,7 @@ export default function AdminTopicsPage() {
 
               {/* Rubric Atoms Tag Builder */}
               <div className="space-y-2">
-                <label className="block text-xs font-semibold text-[#8b949e]">
-                  Rubric Checklist Atoms (Evaluation Criteria)
-                </label>
+                <label className="block text-xs font-semibold text-[#8b949e]">Rubric Checklist Atoms (Evaluation Criteria)</label>
                 <div className="flex items-center space-x-2">
                   <input
                     type="text"
@@ -730,11 +701,7 @@ export default function AdminTopicsPage() {
                       className="px-2.5 py-1 rounded-lg text-xs bg-teal-950/40 text-teal-300 border border-teal-800/60 flex items-center space-x-1.5"
                     >
                       <span>{atom}</span>
-                      <button
-                        type="button"
-                        onClick={() => handleRemoveAtom(idx)}
-                        className="text-teal-400 hover:text-red-400"
-                      >
+                      <button type="button" onClick={() => handleRemoveAtom(idx)} className="text-teal-400 hover:text-red-400">
                         <X className="size-3" />
                       </button>
                     </span>
@@ -785,19 +752,14 @@ export default function AdminTopicsPage() {
                 <Edit2 className="size-5 text-teal-400" />
                 <h3 className="text-base font-bold text-white">Edit Topic</h3>
               </div>
-              <button
-                onClick={() => setEditTopic(null)}
-                className="text-[#8b949e] hover:text-white text-sm"
-              >
+              <button onClick={() => setEditTopic(null)} className="text-[#8b949e] hover:text-white text-sm">
                 ✕
               </button>
             </div>
 
             <form onSubmit={handleUpdateTopic} className="space-y-4">
               <div>
-                <label className="block text-xs font-semibold text-[#8b949e] mb-1">
-                  Topic Title
-                </label>
+                <label className="block text-xs font-semibold text-[#8b949e] mb-1">Topic Title</label>
                 <input
                   type="text"
                   value={editTitle}
@@ -809,9 +771,7 @@ export default function AdminTopicsPage() {
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-semibold text-[#8b949e] mb-1">
-                    Difficulty Level
-                  </label>
+                  <label className="block text-xs font-semibold text-[#8b949e] mb-1">Difficulty Level</label>
                   <select
                     value={editDifficulty}
                     onChange={(e) => setEditDifficulty(e.target.value)}
@@ -823,9 +783,7 @@ export default function AdminTopicsPage() {
                   </select>
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-[#8b949e] mb-1">
-                    Duration (Minutes)
-                  </label>
+                  <label className="block text-xs font-semibold text-[#8b949e] mb-1">Duration (Minutes)</label>
                   <input
                     type="number"
                     value={editDuration}
@@ -836,9 +794,7 @@ export default function AdminTopicsPage() {
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-[#8b949e] mb-1">
-                  Description
-                </label>
+                <label className="block text-xs font-semibold text-[#8b949e] mb-1">Description</label>
                 <textarea
                   value={editDesc}
                   onChange={(e) => setEditDesc(e.target.value)}
@@ -849,9 +805,7 @@ export default function AdminTopicsPage() {
 
               {/* Rubric Atoms Tag Builder */}
               <div className="space-y-2">
-                <label className="block text-xs font-semibold text-[#8b949e]">
-                  Rubric Checklist Atoms (Evaluation Criteria)
-                </label>
+                <label className="block text-xs font-semibold text-[#8b949e]">Rubric Checklist Atoms (Evaluation Criteria)</label>
                 <div className="flex items-center space-x-2">
                   <input
                     type="text"
@@ -917,4 +871,3 @@ export default function AdminTopicsPage() {
     </div>
   );
 }
-

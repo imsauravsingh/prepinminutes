@@ -12,6 +12,7 @@ import {
   Coffee,
   FileCode,
   Gauge,
+  Braces,
   CodeXml,
   Users,
   Search,
@@ -63,12 +64,9 @@ type AreaType =
   | "java"
   | "python"
   | "go"
+  | "php"
   | string;
-type StatusType =
-  | "Needs Practice"
-  | "Not Practiced"
-  | "Practiced"
-  | "In Progress";
+type StatusType = "Needs Practice" | "Not Practiced" | "Practiced" | "In Progress";
 type PriorityType = "High" | "Medium" | "Low";
 
 export interface DomainVisualMeta {
@@ -105,7 +103,7 @@ export const DOMAIN_VISUAL_MAP: Record<string, DomainVisualMeta> = {
     activeRing: "ring-emerald-500",
     activeBorder: "border-emerald-500",
   },
-  "dsa": {
+  dsa: {
     shortName: "DSA & Algorithms",
     icon: Binary,
     badgeBg: "bg-amber-500/10",
@@ -200,6 +198,14 @@ export const DOMAIN_VISUAL_MAP: Record<string, DomainVisualMeta> = {
     badgeColor: "text-blue-600",
     activeRing: "ring-blue-500",
     activeBorder: "border-blue-500",
+  },
+  php: {
+    shortName: "PHP",
+    icon: Braces,
+    badgeBg: "bg-indigo-500/10",
+    badgeColor: "text-indigo-600",
+    activeRing: "ring-indigo-500",
+    activeBorder: "border-indigo-500",
   },
 };
 
@@ -572,8 +578,7 @@ const ALL_TOPICS: Topic[] = [
     id: "code-2",
     area: "coding",
     title: "Two Pointers & Fast/Slow",
-    description:
-      "Array cycle detection, palindromes, and interval intersections.",
+    description: "Array cycle detection, palindromes, and interval intersections.",
     readiness: 82,
     duration: 12,
     status: "Practiced",
@@ -672,8 +677,7 @@ const ALL_TOPICS: Topic[] = [
     id: "beh-2",
     area: "behavioral",
     title: "Delivering Under Ambiguity & Deadlines",
-    description:
-      "Navigating shifting requirements and prioritizing customer impact.",
+    description: "Navigating shifting requirements and prioritizing customer impact.",
     readiness: 85,
     duration: 10,
     status: "Practiced",
@@ -685,8 +689,7 @@ const ALL_TOPICS: Topic[] = [
     id: "beh-3",
     area: "behavioral",
     title: "Handling Technical Debt vs Velocity",
-    description:
-      "Negotiating tradeoffs between engineering rigor and product pace.",
+    description: "Negotiating tradeoffs between engineering rigor and product pace.",
     readiness: 70,
     duration: 10,
     status: "Not Practiced",
@@ -698,8 +701,7 @@ const ALL_TOPICS: Topic[] = [
     id: "beh-4",
     area: "behavioral",
     title: "Mentorship & Engineering Culture",
-    description:
-      "Fostering psychological safety and conducting effective code reviews.",
+    description: "Fostering psychological safety and conducting effective code reviews.",
     readiness: 90,
     duration: 8,
     status: "Practiced",
@@ -714,9 +716,7 @@ export function ChooseTopicWorkspace() {
   const [searchQuery, setSearchQuery] = useState("");
   // "?status=starred" (My Plan → Bookmarks) opens the list on starred topics.
   const [selectedStatus, setSelectedStatus] = useState<string>(() =>
-    typeof window !== "undefined" && new URLSearchParams(window.location.search).get("status") === "starred"
-      ? "starred"
-      : "all",
+    typeof window !== "undefined" && new URLSearchParams(window.location.search).get("status") === "starred" ? "starred" : "all",
   );
   const [selectedDifficulty, setSelectedDifficulty] = useState<string>("all");
   const [selectedPriority, setSelectedPriority] = useState<string>("all");
@@ -807,10 +807,7 @@ export function ChooseTopicWorkspace() {
 
   // Current active domain detail
   const currentDomainDetail = useMemo(() => {
-    return (
-      displayDomains.find((d) => d.slug === selectedArea) ||
-      displayDomains[0]
-    );
+    return displayDomains.find((d) => d.slug === selectedArea) || displayDomains[0];
   }, [displayDomains, selectedArea]);
 
   // Selected area info (backward compatibility for legacy references)
@@ -874,9 +871,7 @@ export function ChooseTopicWorkspace() {
       },
       time: {
         under10: areaTopics.filter((t) => t.duration <= 10).length,
-        between10And20: areaTopics.filter(
-          (t) => t.duration > 10 && t.duration <= 20,
-        ).length,
+        between10And20: areaTopics.filter((t) => t.duration > 10 && t.duration <= 20).length,
         over20: areaTopics.filter((t) => t.duration >= 20).length,
       },
     };
@@ -905,36 +900,24 @@ export function ChooseTopicWorkspace() {
         // Difficulty
         if (
           selectedDifficulty !== "all" &&
-          (topic.difficulty || "INTERMEDIATE").toUpperCase() !==
-            selectedDifficulty.toUpperCase()
+          (topic.difficulty || "INTERMEDIATE").toUpperCase() !== selectedDifficulty.toUpperCase()
         ) {
           return false;
         }
 
         // Priority
         if (selectedPriority !== "all") {
-          if (
-            selectedPriority === "P0" &&
-            topic.priority !== "P0" &&
-            topic.priority !== "High"
-          ) {
+          if (selectedPriority === "P0" && topic.priority !== "P0" && topic.priority !== "High") {
             return false;
           }
-          if (
-            selectedPriority === "P1" &&
-            topic.priority !== "P1" &&
-            topic.priority !== "Medium"
-          ) {
+          if (selectedPriority === "P1" && topic.priority !== "P1" && topic.priority !== "Medium") {
             return false;
           }
         }
 
         // Time
         if (selectedTime === "<=10" && topic.duration > 10) return false;
-        if (
-          selectedTime === "10-20" &&
-          (topic.duration <= 10 || topic.duration > 20)
-        ) {
+        if (selectedTime === "10-20" && (topic.duration <= 10 || topic.duration > 20)) {
           return false;
         }
         if (selectedTime === ">=20" && topic.duration < 20) return false;
@@ -962,31 +945,15 @@ export function ChooseTopicWorkspace() {
           return (b.questionsCount ?? 20) - (a.questionsCount ?? 20);
         }
         // Recommended default: P0 first, then lowest readiness
-        if (
-          (a.priority === "P0" || a.priority === "High") &&
-          b.priority !== "P0" &&
-          b.priority !== "High"
-        ) {
+        if ((a.priority === "P0" || a.priority === "High") && b.priority !== "P0" && b.priority !== "High") {
           return -1;
         }
-        if (
-          (b.priority === "P0" || b.priority === "High") &&
-          a.priority !== "P0" &&
-          a.priority !== "High"
-        ) {
+        if ((b.priority === "P0" || b.priority === "High") && a.priority !== "P0" && a.priority !== "High") {
           return 1;
         }
         return a.readiness - b.readiness;
       });
-  }, [
-    areaTopics,
-    searchQuery,
-    selectedStatus,
-    selectedDifficulty,
-    selectedPriority,
-    selectedTime,
-    sortFilter,
-  ]);
+  }, [areaTopics, searchQuery, selectedStatus, selectedDifficulty, selectedPriority, selectedTime, sortFilter]);
 
   // Grouped by Category from live curriculum hierarchy
   const categoryGroups = useMemo<CategoryGroup[]>(() => {
@@ -997,9 +964,7 @@ export function ChooseTopicWorkspace() {
           const catTopics = cat.topics
             .filter((t) => filteredSlugs.has(t.slug))
             .map((t) => {
-              const matchedAreaTopic = filteredTopics.find(
-                (at) => at.id === t.slug
-              );
+              const matchedAreaTopic = filteredTopics.find((at) => at.id === t.slug);
               return (
                 matchedAreaTopic || {
                   id: t.slug,
@@ -1020,9 +985,7 @@ export function ChooseTopicWorkspace() {
                   rubricAtomsCount: t.rubricAtomsCount,
                   questionsCount: t.questionsCount,
                   isStarred: t.isStarred,
-                  practiceHref:
-                    t.practiceHref ||
-                    getPracticeSessionUrl(selectedArea, t.slug),
+                  practiceHref: t.practiceHref || getPracticeSessionUrl(selectedArea, t.slug),
                   icon: DOMAIN_VISUAL_MAP[selectedArea]?.icon || Database,
                 }
               );
@@ -1070,15 +1033,7 @@ export function ChooseTopicWorkspace() {
   // Reset page when any filter, search, sort, or area changes
   useEffect(() => {
     setCurrentPage(1);
-  }, [
-    selectedArea,
-    searchQuery,
-    selectedStatus,
-    selectedDifficulty,
-    selectedPriority,
-    selectedTime,
-    sortFilter,
-  ]);
+  }, [selectedArea, searchQuery, selectedStatus, selectedDifficulty, selectedPriority, selectedTime, sortFilter]);
 
   const totalPages = Math.ceil(filteredTopics.length / pageSize);
 
@@ -1151,9 +1106,7 @@ export function ChooseTopicWorkspace() {
               {/* Priority Badge */}
               <span
                 className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-bold border ${
-                  isP0
-                    ? "bg-red-500/10 text-red-600 border-red-500/20"
-                    : "bg-amber-500/10 text-amber-600 border-amber-500/20"
+                  isP0 ? "bg-red-500/10 text-red-600 border-red-500/20" : "bg-amber-500/10 text-amber-600 border-amber-500/20"
                 }`}
               >
                 {isP0 ? "P0 Core" : "P1 Advanced"}
@@ -1210,9 +1163,7 @@ export function ChooseTopicWorkspace() {
               <span className="font-display font-bold text-sm sm:text-base text-ink hover:text-brand transition-colors">
                 {topic.title}
               </span>
-              <p className="text-xs text-ink-muted line-clamp-1 leading-relaxed">
-                {topic.description}
-              </p>
+              <p className="text-xs text-ink-muted line-clamp-1 leading-relaxed">{topic.description}</p>
             </div>
 
             {/* Metadata Footer: Rubrics & Questions & Time */}
@@ -1253,11 +1204,7 @@ export function ChooseTopicWorkspace() {
               <div className="h-1.5 w-16 sm:w-20 overflow-hidden rounded-full bg-line">
                 <div
                   className={`h-full rounded-full transition-all duration-300 ${
-                    topic.readiness >= 75
-                      ? "bg-[#10b981]"
-                      : topic.readiness >= 50
-                        ? "bg-[#3b82f6]"
-                        : "bg-brand"
+                    topic.readiness >= 75 ? "bg-[#10b981]" : topic.readiness >= 50 ? "bg-[#3b82f6]" : "bg-brand"
                   }`}
                   style={{ width: `${topic.readiness}%` }}
                 />
@@ -1288,15 +1235,12 @@ export function ChooseTopicWorkspace() {
       <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
         {/* Left: Eyebrow + Title + Subtitle + Meta Info Bar */}
         <div className="flex flex-col gap-2">
-          <span className="text-xs font-extrabold uppercase tracking-wider text-brand">
-            PRACTICE
-          </span>
+          <span className="text-xs font-extrabold uppercase tracking-wider text-brand">PRACTICE</span>
           <h1 className="font-display text-2xl font-extrabold text-ink sm:text-3xl lg:text-[34px] leading-tight">
             Choose a Topic
           </h1>
           <p className="text-xs sm:text-sm text-ink-muted leading-relaxed">
-            Practice what matters most. Pick a topic and start practicing with
-            AI-powered feedback.
+            Practice what matters most. Pick a topic and start practicing with AI-powered feedback.
           </p>
 
           {/* Candidate Meta Bar */}
@@ -1323,14 +1267,7 @@ export function ChooseTopicWorkspace() {
           {/* Circular SVG Gauge 68% */}
           <div className="relative flex size-12 sm:size-14 shrink-0 items-center justify-center">
             <svg className="size-full -rotate-90" viewBox="0 0 52 52">
-              <circle
-                cx="26"
-                cy="26"
-                r="21"
-                stroke="#f4efe8"
-                strokeWidth="4"
-                fill="none"
-              />
+              <circle cx="26" cy="26" r="21" stroke="#f4efe8" strokeWidth="4" fill="none" />
               <circle
                 cx="26"
                 cy="26"
@@ -1343,15 +1280,11 @@ export function ChooseTopicWorkspace() {
                 fill="none"
               />
             </svg>
-            <span className="absolute font-bold text-xs sm:text-sm text-ink">
-              68%
-            </span>
+            <span className="absolute font-bold text-xs sm:text-sm text-ink">68%</span>
           </div>
 
           <div className="flex flex-col gap-0.5">
-            <span className="font-display font-bold text-xs sm:text-sm text-ink">
-              Overall Readiness
-            </span>
+            <span className="font-display font-bold text-xs sm:text-sm text-ink">Overall Readiness</span>
             <div className="flex items-center gap-1 text-[11px] text-ink-muted">
               <span>Updated after your latest practice</span>
               <TrendingUp className="size-3 text-[#10b981]" />
@@ -1478,18 +1411,14 @@ export function ChooseTopicWorkspace() {
                       <div className="flex items-center justify-between gap-2">
                         <div
                           className={`flex size-9 sm:size-10 shrink-0 items-center justify-center rounded-xl transition-colors ${
-                            isSelected
-                              ? "bg-brand text-white shadow-xs"
-                              : `${visualMeta.badgeBg} ${visualMeta.badgeColor}`
+                            isSelected ? "bg-brand text-white shadow-xs" : `${visualMeta.badgeBg} ${visualMeta.badgeColor}`
                           }`}
                         >
                           <IconComponent className="size-4 sm:size-5" />
                         </div>
                         <span
                           className={`rounded-full px-2 py-0.5 text-[10px] sm:text-[11px] font-semibold transition-colors shrink-0 ${
-                            isSelected
-                              ? "bg-brand/10 text-brand font-bold"
-                              : "bg-line text-ink-muted"
+                            isSelected ? "bg-brand/10 text-brand font-bold" : "bg-line text-ink-muted"
                           }`}
                         >
                           {domain.topicsCount} topics
@@ -1509,9 +1438,7 @@ export function ChooseTopicWorkspace() {
                         {/* Bottom: Readiness Percentage & Progress Bar */}
                         <div className="mt-2 flex items-center justify-between text-[10px] sm:text-[11px] text-ink-muted">
                           <span>Readiness</span>
-                          <span className="font-mono font-bold text-ink">
-                            {domain.readiness ?? 50}%
-                          </span>
+                          <span className="font-mono font-bold text-ink">{domain.readiness ?? 50}%</span>
                         </div>
                         <div className="mt-1 h-1.5 w-full overflow-hidden rounded-full bg-line">
                           <div
@@ -1543,23 +1470,18 @@ export function ChooseTopicWorkspace() {
                   } ${DOMAIN_VISUAL_MAP[currentDomainDetail.slug]?.badgeColor || "text-brand"}`}
                 >
                   {(() => {
-                    const VisualIcon =
-                      DOMAIN_VISUAL_MAP[currentDomainDetail.slug]?.icon || Database;
+                    const VisualIcon = DOMAIN_VISUAL_MAP[currentDomainDetail.slug]?.icon || Database;
                     return <VisualIcon className="size-5 sm:size-6" />;
                   })()}
                 </div>
                 <div className="flex flex-col gap-1">
                   <div className="flex items-center gap-2 flex-wrap">
-                    <h2 className="font-display text-base sm:text-lg font-bold text-ink">
-                      {currentDomainDetail.name}
-                    </h2>
+                    <h2 className="font-display text-base sm:text-lg font-bold text-ink">{currentDomainDetail.name}</h2>
                     <span className="rounded-full bg-brand/10 px-2 py-0.5 text-[10px] font-extrabold text-brand uppercase tracking-wider">
                       v{currentDomainDetail.version || "1.0"}
                     </span>
                   </div>
-                  <p className="text-xs text-ink-muted max-w-2xl leading-relaxed">
-                    {currentDomainDetail.description}
-                  </p>
+                  <p className="text-xs text-ink-muted max-w-2xl leading-relaxed">{currentDomainDetail.description}</p>
                 </div>
               </div>
 
@@ -1579,12 +1501,9 @@ export function ChooseTopicWorkspace() {
           {/* Section: Dynamic Topic List */}
           <div className="flex flex-col gap-3.5">
             <div className="flex flex-col gap-0.5">
-              <h2 className="font-display text-base sm:text-lg font-extrabold text-ink">
-                {currentAreaInfo.name} Topics
-              </h2>
+              <h2 className="font-display text-base sm:text-lg font-extrabold text-ink">{currentAreaInfo.name} Topics</h2>
               <p className="text-xs text-ink-muted">
-                Practice specific topics with AI feedback. Topics are
-                prioritized based on your preparation plan.
+                Practice specific topics with AI feedback. Topics are prioritized based on your preparation plan.
               </p>
             </div>
 
@@ -1618,9 +1537,7 @@ export function ChooseTopicWorkspace() {
                   type="button"
                   onClick={() => setViewMode("grouped")}
                   className={`flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-semibold transition-all cursor-pointer ${
-                    viewMode === "grouped"
-                      ? "bg-brand text-white shadow-xs"
-                      : "text-ink-muted hover:text-ink"
+                    viewMode === "grouped" ? "bg-brand text-white shadow-xs" : "text-ink-muted hover:text-ink"
                   }`}
                   title="Group by Category"
                 >
@@ -1631,9 +1548,7 @@ export function ChooseTopicWorkspace() {
                   type="button"
                   onClick={() => setViewMode("flat")}
                   className={`flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-semibold transition-all cursor-pointer ${
-                    viewMode === "flat"
-                      ? "bg-brand text-white shadow-xs"
-                      : "text-ink-muted hover:text-ink"
+                    viewMode === "flat" ? "bg-brand text-white shadow-xs" : "text-ink-muted hover:text-ink"
                   }`}
                   title="Flat List View"
                 >
@@ -1708,9 +1623,7 @@ export function ChooseTopicWorkspace() {
                         <span>{chip.label}</span>
                         <span
                           className={`rounded-full px-1.5 py-0.5 text-[10px] leading-none ${
-                            isChipActive
-                              ? "bg-white/25 text-white font-bold"
-                              : "bg-line text-ink-muted"
+                            isChipActive ? "bg-white/25 text-white font-bold" : "bg-line text-ink-muted"
                           }`}
                         >
                           {chip.count}
@@ -1830,9 +1743,7 @@ export function ChooseTopicWorkspace() {
             {filteredTopics.length === 0 ? (
               <div className="flex flex-col items-center justify-center rounded-2xl border border-line bg-white p-12 text-center shadow-2xs">
                 <Search className="size-8 text-ink-muted mb-2 opacity-50" />
-                <p className="font-display font-bold text-sm text-ink">
-                  No matching topics found
-                </p>
+                <p className="font-display font-bold text-sm text-ink">No matching topics found</p>
                 <p className="text-xs text-ink-muted mt-1 max-w-sm">
                   We couldn't find any topics matching your active search and filter criteria. Try clearing some filters.
                 </p>
@@ -1871,11 +1782,7 @@ export function ChooseTopicWorkspace() {
                           aria-label={`${isCollapsed ? "Expand" : "Collapse"} ${cat.name}`}
                         >
                           <div className="flex size-7 items-center justify-center rounded-lg border border-line bg-white text-ink-muted group-hover/btn:text-ink group-hover/btn:border-brand/40 transition-colors shrink-0">
-                            {isCollapsed ? (
-                              <ChevronRight className="size-4" />
-                            ) : (
-                              <ChevronDown className="size-4" />
-                            )}
+                            {isCollapsed ? <ChevronRight className="size-4" /> : <ChevronDown className="size-4" />}
                           </div>
                           <div className="flex items-center gap-2 min-w-0 flex-wrap">
                             <h3 className="font-display text-sm sm:text-base font-bold text-ink group-hover/btn:text-brand transition-colors truncate">
@@ -1899,9 +1806,7 @@ export function ChooseTopicWorkspace() {
 
                       {/* Category Topics Grid / Stack */}
                       {!isCollapsed && (
-                        <div className="flex flex-col gap-2.5 pt-1">
-                          {cat.topics.map((topic) => renderTopicCard(topic))}
-                        </div>
+                        <div className="flex flex-col gap-2.5 pt-1">{cat.topics.map((topic) => renderTopicCard(topic))}</div>
                       )}
                     </div>
                   );
@@ -1910,28 +1815,16 @@ export function ChooseTopicWorkspace() {
             ) : (
               /* Flat List View with Pagination */
               <div className="flex flex-col gap-3.5">
-                <div className="flex flex-col gap-2.5">
-                  {paginatedTopics.map((topic) => renderTopicCard(topic))}
-                </div>
+                <div className="flex flex-col gap-2.5">{paginatedTopics.map((topic) => renderTopicCard(topic))}</div>
 
                 {/* Pagination Controls */}
                 {filteredTopics.length > pageSize && (
                   <div className="flex flex-col sm:flex-row items-center justify-between gap-3 sm:gap-4 rounded-2xl border border-line bg-white p-3.5 sm:px-5 sm:py-3.5 shadow-2xs mt-1">
                     {/* Topic Count Text */}
                     <div className="text-xs text-ink-muted text-center sm:text-left">
-                      Showing{" "}
-                      <span className="font-bold text-ink">
-                        {(currentPage - 1) * pageSize + 1}
-                      </span>
-                      –
-                      <span className="font-bold text-ink">
-                        {Math.min(currentPage * pageSize, filteredTopics.length)}
-                      </span>{" "}
-                      of{" "}
-                      <span className="font-bold text-ink">
-                        {filteredTopics.length}
-                      </span>{" "}
-                      topics
+                      Showing <span className="font-bold text-ink">{(currentPage - 1) * pageSize + 1}</span>–
+                      <span className="font-bold text-ink">{Math.min(currentPage * pageSize, filteredTopics.length)}</span> of{" "}
+                      <span className="font-bold text-ink">{filteredTopics.length}</span> topics
                     </div>
 
                     {/* Pagination Buttons */}
@@ -1995,9 +1888,7 @@ export function ChooseTopicWorkspace() {
           {/* Card 1: Current Phase */}
           <div className="flex flex-col gap-4 rounded-2xl sm:rounded-3xl border border-line bg-white p-4 sm:p-6 shadow-xs">
             <div className="flex items-center justify-between">
-              <span className="text-[11px] font-bold uppercase tracking-wider text-ink-muted">
-                Current Phase
-              </span>
+              <span className="text-[11px] font-bold uppercase tracking-wider text-ink-muted">Current Phase</span>
               <div className="relative">
                 <button
                   type="button"
@@ -2009,12 +1900,10 @@ export function ChooseTopicWorkspace() {
                 </button>
                 {whyTooltipOpen && (
                   <div className="absolute right-0 top-6 z-20 w-64 max-w-[calc(100vw-3rem)] rounded-xl border border-line bg-white p-3 text-xs text-ink-muted shadow-lg animate-in fade-in">
-                    <p className="font-semibold text-ink mb-1">
-                      Adaptive Phase Sequencing
-                    </p>
+                    <p className="font-semibold text-ink mb-1">Adaptive Phase Sequencing</p>
                     <p className="leading-relaxed">
-                      Foundation building focuses on core architectural building
-                      blocks first so complex scenarios become intuitive.
+                      Foundation building focuses on core architectural building blocks first so complex scenarios become
+                      intuitive.
                     </p>
                   </div>
                 )}
@@ -2026,15 +1915,9 @@ export function ChooseTopicWorkspace() {
                 <Calendar className="size-5" />
               </div>
               <div className="flex flex-col">
-                <span className="font-display font-extrabold text-sm text-ink">
-                  Days 1-4
-                </span>
-                <span className="font-bold text-xs text-ink">
-                  Foundation Building
-                </span>
-                <span className="text-[11px] text-ink-muted mt-0.5">
-                  Focus on core concepts and basics.
-                </span>
+                <span className="font-display font-extrabold text-sm text-ink">Days 1-4</span>
+                <span className="font-bold text-xs text-ink">Foundation Building</span>
+                <span className="text-[11px] text-ink-muted mt-0.5">Focus on core concepts and basics.</span>
               </div>
             </div>
 
@@ -2044,10 +1927,7 @@ export function ChooseTopicWorkspace() {
                 <span className="font-bold text-brand">60%</span>
               </div>
               <div className="h-1.5 w-full overflow-hidden rounded-full bg-line">
-                <div
-                  className="h-full bg-brand rounded-full transition-all duration-300"
-                  style={{ width: "60%" }}
-                />
+                <div className="h-full bg-brand rounded-full transition-all duration-300" style={{ width: "60%" }} />
               </div>
             </div>
 
@@ -2066,12 +1946,9 @@ export function ChooseTopicWorkspace() {
               <Lightbulb className="size-4" />
             </div>
             <div className="flex flex-col gap-1">
-              <span className="font-display font-bold text-xs text-[#1e3a8a]">
-                Your practice adapts
-              </span>
+              <span className="font-display font-bold text-xs text-[#1e3a8a]">Your practice adapts</span>
               <p className="text-[11px] leading-relaxed text-[#3b82f6]">
-                As you complete topics, we&apos;ll recommend the next best
-                topics for maximum improvement.
+                As you complete topics, we&apos;ll recommend the next best topics for maximum improvement.
               </p>
             </div>
           </div>
