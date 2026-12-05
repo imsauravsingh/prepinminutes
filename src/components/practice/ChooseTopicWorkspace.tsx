@@ -17,6 +17,7 @@ import {
   Atom,
   Triangle,
   ShieldHalf,
+  Leaf,
   FileType,
   CodeXml,
   Users,
@@ -76,6 +77,7 @@ type AreaType =
   | "react"
   | "nextjs"
   | "angular"
+  | "vue"
   | string;
 type StatusType = "Needs Practice" | "Not Practiced" | "Practiced" | "In Progress";
 type PriorityType = "High" | "Medium" | "Low";
@@ -265,6 +267,14 @@ export const DOMAIN_VISUAL_MAP: Record<string, DomainVisualMeta> = {
     badgeColor: "text-rose-600",
     activeRing: "ring-rose-500",
     activeBorder: "border-rose-500",
+  },
+  vue: {
+    shortName: "Vue",
+    icon: Leaf,
+    badgeBg: "bg-green-500/10",
+    badgeColor: "text-green-600",
+    activeRing: "ring-green-500",
+    activeBorder: "border-green-500",
   },
 };
 

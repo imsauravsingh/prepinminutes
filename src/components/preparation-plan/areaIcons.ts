@@ -12,6 +12,7 @@ import {
   FileType,
   Atom,
   HardDrive,
+  Leaf,
   ShieldHalf,
   Triangle,
   Hash,
@@ -48,4 +49,5 @@ export const AREA_ICONS: Record<string, LucideIcon> = {
   react: Atom,
   nextjs: Triangle,
   angular: ShieldHalf,
+  vue: Leaf,
 };
