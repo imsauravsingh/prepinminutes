@@ -67,6 +67,7 @@ type AreaType =
   | "go"
   | "php"
   | "csharp"
+  | "javascript"
   | string;
 type StatusType = "Needs Practice" | "Not Practiced" | "Practiced" | "In Progress";
 type PriorityType = "High" | "Medium" | "Low";
@@ -216,6 +217,14 @@ export const DOMAIN_VISUAL_MAP: Record<string, DomainVisualMeta> = {
     badgeColor: "text-purple-600",
     activeRing: "ring-purple-500",
     activeBorder: "border-purple-500",
+  },
+  javascript: {
+    shortName: "JavaScript",
+    icon: Code,
+    badgeBg: "bg-yellow-500/10",
+    badgeColor: "text-yellow-600",
+    activeRing: "ring-yellow-500",
+    activeBorder: "border-yellow-500",
   },
 };
 

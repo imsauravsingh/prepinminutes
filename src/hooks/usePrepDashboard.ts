@@ -43,6 +43,7 @@ export const KEY_TO_SLUG: Record<string, string | null> = {
   go: "go",
   php: "php",
   csharp: "csharp",
+  javascript: "javascript",
   "cs-fundamentals": null, // not a published curriculum area yet
 };
 
@@ -81,6 +82,7 @@ export const SHORT_NAME: Record<string, string> = {
   go: "Go",
   php: "PHP",
   csharp: "C#",
+  javascript: "JavaScript",
 };
 
 export type PlanTopic = {

@@ -8,6 +8,7 @@ import {
   Database,
   FileCode,
   Gauge,
+  Code,
   HardDrive,
   Hash,
   Hexagon,
@@ -38,4 +39,5 @@ export const AREA_ICONS: Record<string, LucideIcon> = {
   go: Gauge,
   php: Braces,
   csharp: Hash,
+  javascript: Code,
 };

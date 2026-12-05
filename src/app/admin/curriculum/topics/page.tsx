@@ -91,6 +91,7 @@ export default function AdminTopicsPage() {
       { slug: "go", name: "Go" },
       { slug: "php", name: "PHP" },
       { slug: "csharp", name: "C# & .NET" },
+      { slug: "javascript", name: "JavaScript" },
     ];
 
     for (const p of planned) {
