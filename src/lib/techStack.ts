@@ -158,6 +158,7 @@ export function deprioritisedCategory(technologies: string[]): (categoryName: st
 const LANGUAGE_DOMAINS: { slug: string; codingLanguages: string[]; technologies: string[] }[] = [
   { slug: "nodejs", codingLanguages: ["nodejs"], technologies: ["node.js"] },
   { slug: "java", codingLanguages: ["java"], technologies: ["spring boot"] },
+  { slug: "python", codingLanguages: ["python"], technologies: ["django / fastapi"] },
 ];
 
 /** Language domain slugs the candidate chose in setup. */

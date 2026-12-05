@@ -10,6 +10,7 @@ import {
   Database,
   Cloud,
   Coffee,
+  FileCode,
   CodeXml,
   Users,
   Search,
@@ -59,6 +60,7 @@ type AreaType =
   | "databases"
   | "nodejs"
   | "java"
+  | "python"
   | string;
 type StatusType =
   | "Needs Practice"
@@ -180,6 +182,14 @@ export const DOMAIN_VISUAL_MAP: Record<string, DomainVisualMeta> = {
     badgeColor: "text-red-600",
     activeRing: "ring-red-500",
     activeBorder: "border-red-500",
+  },
+  python: {
+    shortName: "Python",
+    icon: FileCode,
+    badgeBg: "bg-sky-500/10",
+    badgeColor: "text-sky-600",
+    activeRing: "ring-sky-500",
+    activeBorder: "border-sky-500",
   },
 };
 
