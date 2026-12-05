@@ -33,6 +33,7 @@ export function getPracticeSessionUrl(domainSlug: string, topicSlug: string): st
     case "python":
     case "go":
     case "php":
+    case "csharp":
       return `/practice/session/coding?topic=${cleanTopic}&domain=${cleanDomain}`;
 
     // Cloud Infrastructure & Terminal Shell
@@ -71,6 +72,7 @@ export function getDomainWorkspaceArchetype(domainSlug: string): PracticeWorkspa
     case "python":
     case "go":
     case "php":
+    case "csharp":
       return "coding";
 
     case "cloud-devops":

@@ -9,6 +9,7 @@ import {
   FileCode,
   Gauge,
   HardDrive,
+  Hash,
   Hexagon,
   Layers,
   Layout,
@@ -36,4 +37,5 @@ export const AREA_ICONS: Record<string, LucideIcon> = {
   python: FileCode,
   go: Gauge,
   php: Braces,
+  csharp: Hash,
 };

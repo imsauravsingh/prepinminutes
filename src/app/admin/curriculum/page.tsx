@@ -95,6 +95,7 @@ export default function AdminCurriculumPage() {
       { slug: "python", name: "Python" },
       { slug: "go", name: "Go" },
       { slug: "php", name: "PHP" },
+      { slug: "csharp", name: "C# & .NET" },
     ];
 
     for (const p of planned) {

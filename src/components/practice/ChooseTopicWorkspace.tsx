@@ -13,6 +13,7 @@ import {
   FileCode,
   Gauge,
   Braces,
+  Hash,
   CodeXml,
   Users,
   Search,
@@ -65,6 +66,7 @@ type AreaType =
   | "python"
   | "go"
   | "php"
+  | "csharp"
   | string;
 type StatusType = "Needs Practice" | "Not Practiced" | "Practiced" | "In Progress";
 type PriorityType = "High" | "Medium" | "Low";
@@ -206,6 +208,14 @@ export const DOMAIN_VISUAL_MAP: Record<string, DomainVisualMeta> = {
     badgeColor: "text-indigo-600",
     activeRing: "ring-indigo-500",
     activeBorder: "border-indigo-500",
+  },
+  csharp: {
+    shortName: "C#",
+    icon: Hash,
+    badgeBg: "bg-purple-500/10",
+    badgeColor: "text-purple-600",
+    activeRing: "ring-purple-500",
+    activeBorder: "border-purple-500",
   },
 };
 
