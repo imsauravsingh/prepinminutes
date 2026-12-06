@@ -50,4 +50,4 @@ Full guide, name list and layout: [PREPFLOW-WITH-CONFIGURATION.md](PREPFLOW-WITH
 
 ## Controls
 
-← / → step · R replay · Space pause · Ctrl/⌘ + scroll zoom · drag to pan · Fit button resets the view.
+← / → step · R replay · Space pause · Ctrl/⌘ + scroll zoom · drag to pan · Replay also resets the view.

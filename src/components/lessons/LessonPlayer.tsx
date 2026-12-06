@@ -13,7 +13,6 @@ import {
   Maximize2,
   Minimize2,
   Pause,
-  Scan,
   Sparkles,
   Play,
   RotateCcw,
@@ -131,7 +130,11 @@ export function LessonPlayer({ lesson, crumb, onFinish, finishLabel = "Start the
     });
   }, []);
 
-  const replay = useCallback(() => sceneRef.current?.replay(cur), [cur]);
+  // Replay also resets any pan or zoom the reader made
+  const replay = useCallback(() => {
+    sceneRef.current?.fitView();
+    sceneRef.current?.replay(cur);
+  }, [cur]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -239,14 +242,6 @@ export function LessonPlayer({ lesson, crumb, onFinish, finishLabel = "Start the
             >
               {paused ? <Play size={14} /> : <Pause size={14} />}
               <span className={styles.btnText}>{paused ? "Play" : "Pause"}</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => sceneRef.current?.fitView()}
-              aria-label="Fit the diagram to the view"
-              title="Fit to view (drag to pan, Ctrl + scroll to zoom)"
-            >
-              <Scan size={14} />
             </button>
             <button
               type="button"
