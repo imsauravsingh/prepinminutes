@@ -1,6 +1,6 @@
 /* Scene engine: draws isometric blocks, grid-routed links and flowing dots.
    A lesson is plain data (see types.ts); this file never changes per lesson. */
-import type { FlowKind, Lesson, LessonBadge, LessonLink, LessonNode, NodeState } from "./types";
+import type { FlowKind, Lesson, LessonBadge, LessonLink, LessonNode, LessonStep, NodeState, PanelContent } from "./types";
 
 const NS = "http://www.w3.org/2000/svg";
 const GW = 26; // half-width of one grid unit on screen
@@ -113,6 +113,8 @@ interface NodeEl {
   r: number;
   state?: NodeState;
   visible: boolean;
+  /** Redraws step-dependent content (panel rows, queue length). */
+  update?: (s: LessonStep) => void;
 }
 const reduceMotion = () => typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 
@@ -355,6 +357,164 @@ function shapeLaptop(g: Element, x: number, y: number, s: number): Shape {
   return { ...base, faces: [...base.faces, { el: screen, kind: "side" }], topY: b[1] - S, halfW: 88 * s, bottomY: plat.bottomY };
 }
 
+function shapePhone(g: Element, x: number, y: number, s: number): Shape {
+  const plat = shapePrism(g, x, boxTop(x, y - 10 * s, 60 * s, 34 * s), 12 * s, 12 * s);
+  plat.faces.forEach((f) => f.el.setAttribute("data-plat", "1"));
+  // the phone stands upright, facing down-left like the laptop screen
+  const W = 26 * s;
+  const S = 64 * s;
+  const a: Pt = [x - W * 0.95, y - 20 * s];
+  const b: Pt = [x + W * 0.25, y - 20 * s - W * 0.69];
+  const quad = (o: number): Pt[] => [
+    [a[0] + o, a[1] - o * 0.6],
+    [b[0] + o, b[1] - o * 0.6],
+    [b[0] + o, b[1] - S - o * 0.6],
+    [a[0] + o, a[1] - S - o * 0.6],
+  ];
+  const back = roundedPath(quad(5 * s), 7 * s);
+  const backEl = el("path", { d: back }, g);
+  const front = roundedPath(quad(0), 7 * s);
+  const frontEl = el("path", { d: front }, g);
+  el("path", { d: back, class: "silhouette" }, g);
+  el("path", { d: front, class: "silhouette" }, g);
+  const ins = 4 * s;
+  const q = quad(0);
+  el(
+    "path",
+    {
+      d: roundedPath(
+        [
+          [q[0][0] + ins, q[0][1] - ins],
+          [q[1][0] - ins, q[1][1] - ins + 2],
+          [q[2][0] - ins, q[2][1] + ins * 2 + 2],
+          [q[3][0] + ins, q[3][1] + ins * 2],
+        ],
+        3,
+      ),
+      class: "glass",
+    },
+    g,
+  );
+  return {
+    faces: [...plat.faces, { el: backEl, kind: "side" }, { el: frontEl, kind: "top" }],
+    cx: x,
+    cy: y - 20 * s,
+    topY: b[1] - S - 5 * s,
+    halfW: 60 * s,
+    bottomY: plat.bottomY,
+  };
+}
+
+const ZONE_TONES = {
+  green: { fill: "#e3f0d6", stroke: "#6fa85a", text: "#3d6b26" },
+  neutral: { fill: "#f3ebdf", stroke: "#b5a184", text: "#6f5f48" },
+  red: { fill: "#f8e1dc", stroke: "#c9604f", text: "#a8402f" },
+};
+
+/** Dashed floor region with its label printed along the lower-left edge. */
+function shapeZone(g: Element, n: LessonNode): Shape {
+  const w = n.w || 6;
+  const h = n.h || 4;
+  const t = ZONE_TONES[n.tone || "neutral"];
+  const pts = [iso(n.u, n.v), iso(n.u + w, n.v), iso(n.u + w, n.v + h), iso(n.u, n.v + h)];
+  el("path", { d: roundedPath(pts, 10), fill: t.fill, "fill-opacity": 0.75, stroke: t.stroke, class: "zone-floor" }, g);
+  if (n.label) {
+    const [x0, y0] = iso(n.u + 0.5, n.v + h - 0.35);
+    const ang = (Math.atan2(GH, GW) * 180) / Math.PI;
+    const txt = el(
+      "text",
+      { x: 0, y: 0, class: "zone-label", fill: t.text, transform: `translate(${x0},${y0}) rotate(${ang})` },
+      g,
+    );
+    txt.textContent = n.label.replace("\n", " ").toUpperCase();
+  }
+  const [cx, cy] = iso(n.u + w / 2, n.v + h / 2);
+  return { faces: [], cx, cy, topY: pts[0][1], halfW: (pts[1][0] - pts[3][0]) / 2, bottomY: pts[2][1] };
+}
+
+/** Floating card with a title row and mono rows. */
+function drawPanel(g: Element, x: number, y: number, n: LessonNode, c: PanelContent) {
+  g.innerHTML = "";
+  const rows = c.rows;
+  const title = (n.label || "").replace("\n", " ");
+  const longest = Math.max(title.length * 7.4 + (n.icon ? 22 : 0), ...rows.map((t) => t.length * 6.7));
+  const W = Math.max(150, longest + 28);
+  const H = 38 + rows.length * 22 + 8;
+  const x0 = x - W / 2;
+  const y0 = y - H / 2;
+  el("rect", { x: x0 + 3, y: y0 + 5, width: W, height: H, rx: 12, class: "panel-shadow" }, g);
+  el("rect", { x: x0, y: y0, width: W, height: H, rx: 12, class: "panel-card" }, g);
+  if (n.icon) drawIcon(g, n.icon, x0 + 12, y0 + 10, 15, INK, 2);
+  el("text", { x: x0 + (n.icon ? 33 : 14), y: y0 + 22, class: "panel-title" }, g).textContent = title;
+  el("line", { x1: x0, x2: x0 + W, y1: y0 + 34, y2: y0 + 34, class: "panel-rule" }, g);
+  rows.forEach((t, k) => {
+    const ry = y0 + 40 + k * 22;
+    const cls = k === c.hot ? "hot" : k === c.good ? "good" : "";
+    if (cls) el("rect", { x: x0 + 6, y: ry, width: W - 12, height: 20, rx: 6, class: "panel-row-bg " + cls }, g);
+    el("text", { x: x0 + 14, y: ry + 14, class: "panel-row " + cls }, g).textContent = t;
+  });
+  el("rect", { x: x0, y: y0, width: W, height: H, rx: 12, class: "silhouette" }, g);
+  return { W, H };
+}
+
+/** Row of waiting messages along the u axis on a flat tray. */
+function drawQueue(g: Element, n: LessonNode, count: number) {
+  g.innerHTML = "";
+  const slots = Math.max(count, n.w || 6);
+  const step = 0.55;
+  const a = iso(n.u - 0.5, n.v - 0.5);
+  const b = iso(n.u + slots * step, n.v - 0.5);
+  const c = iso(n.u + slots * step, n.v + 0.5);
+  const d = iso(n.u - 0.5, n.v + 0.5);
+  el("path", { d: roundedPath([a, b, c, d], 8), class: "queue-tray" }, g);
+  for (let k = 0; k < count; k++) {
+    const [px, py] = iso(n.u + k * step + 0.1, n.v);
+    const m = el("g", { class: "queue-msg", style: `animation-delay:${(k * 0.12).toFixed(2)}s` }, g);
+    el("circle", { cx: px, cy: py - 4, r: 4.6, fill: "#efa45f", stroke: INK, "stroke-width": 1.3 }, m);
+    el("circle", { cx: px, cy: py - 4, r: 8, class: "held" }, m);
+  }
+}
+
+/** Consistent-hashing ring: an iso ellipse split into arcs, one per owner, with key dots. */
+function shapeRing(g: Element, n: LessonNode, s: number): Shape {
+  const [x, y] = iso(n.u, n.v);
+  const R = 92 * s;
+  const ry = R * (GH / GW);
+  const arcs = n.arcs?.length ? n.arcs : [{ label: "A" }];
+  const cols = ["#a6c0f0", "#f2b27e", "#b9dea0", "#d3c3f0", "#f1b5c6", "#f3d48a"];
+  const at = (t: number): Pt => [
+    x + Math.cos(t * 2 * Math.PI - Math.PI / 2) * R,
+    y + Math.sin(t * 2 * Math.PI - Math.PI / 2) * ry,
+  ];
+  el("ellipse", { cx: x, cy: y + 7, rx: R, ry, class: "ring-depth" }, g);
+  arcs.forEach((arc, k) => {
+    const t0 = k / arcs.length;
+    const t1 = (k + 1) / arcs.length;
+    const pts: Pt[] = [];
+    for (let i = 0; i <= 24; i++) pts.push(at(t0 + ((t1 - t0) * i) / 24));
+    el(
+      "path",
+      {
+        d: "M" + pts.map((p) => p.map((v) => v.toFixed(1)).join(",")).join(" L"),
+        stroke: arc.color || cols[k % cols.length],
+        class: "ring-arc",
+      },
+      g,
+    );
+    const [mx, my] = at((t0 + t1) / 2);
+    const out = 1.22;
+    pill(g, x + (mx - x) * out, y + (my - y) * out, arc.label, "pill ring-owner");
+  });
+  el("ellipse", { cx: x, cy: y, rx: R + 7, ry: ry + 7, class: "silhouette" }, g);
+  el("ellipse", { cx: x, cy: y, rx: R - 7, ry: ry - 7, class: "silhouette" }, g);
+  (n.keys || []).forEach((t) => {
+    const [kx, ky] = at(t);
+    el("circle", { cx: kx, cy: ky, r: 4.6, fill: "#fff8ee", stroke: INK, "stroke-width": 1.5 }, g);
+  });
+  if (n.label) pill(g, x, y, n.label.replace("\n", " "), "pill ring-title");
+  return { faces: [], cx: x, cy: y, topY: y - ry - 20, halfW: R, bottomY: y + ry + 20 };
+}
+
 function drawIcon(parent: Element, name: string, x: number, y: number, size: number, color = INK, width = 1.9) {
   const paths = ICONS[name];
   if (!paths) return;
@@ -489,7 +649,7 @@ function drawDot(parent: Element, kind: FlowKind) {
 export class LessonScene {
   private svg: SVGSVGElement;
   private lesson: Lesson;
-  private layers: Record<"edges" | "shadows" | "nodes" | "fx" | "dots" | "labels", SVGGElement>;
+  private layers: Record<"zones" | "edges" | "shadows" | "nodes" | "fx" | "dots" | "labels", SVGGElement>;
   private nodes: Record<string, NodeEl> = {};
   private flows: RunningFlow[] = [];
   private gradCache: Record<string, string> = {};
@@ -558,6 +718,7 @@ export class LessonScene {
       bg,
     );
     this.layers = {
+      zones: el("g", {}, svg),
       edges: el("g", {}, svg),
       shadows: el("g", {}, svg),
       fx: el("g", {}, svg),
@@ -598,12 +759,52 @@ export class LessonScene {
   private drawNode(n: LessonNode) {
     const [x, y] = iso(n.u, n.v);
     const s = n.size || 1;
-    const g = el("g", { class: "node hidden" }, this.layers.nodes);
+    const flat = n.shape === "zone" || n.shape === "panel" || n.shape === "queue" || n.shape === "ring";
+    const g = el(
+      "g",
+      { class: "node hidden" + (flat ? " flat " + n.shape : "") },
+      n.shape === "zone" ? this.layers.zones : this.layers.nodes,
+    );
     const body = el("g", { class: "body" }, g);
     let shp: Shape;
     let onTop = true;
     let r: number;
-    if (n.shape === "hex") {
+    let update: NodeEl["update"];
+    if (n.shape === "zone") {
+      shp = shapeZone(body, n);
+      onTop = false;
+      r = 20;
+    } else if (n.shape === "panel") {
+      const first = n.panel || { rows: [] };
+      const { W, H } = drawPanel(body, x, y, n, first);
+      shp = { faces: [], cx: x, cy: y, topY: y - H / 2, halfW: W / 2, bottomY: y + H / 2 };
+      onTop = false;
+      r = Math.min(W, H) / 2 + 6;
+      update = (st) => drawPanel(body, x, y, n, st.panels?.[n.id] || first);
+    } else if (n.shape === "queue") {
+      drawQueue(body, n, n.count ?? 4);
+      const slots = Math.max(n.count ?? 4, n.w || 6);
+      const [ex] = iso(n.u + slots * 0.55, n.v + 0.5);
+      shp = {
+        faces: [],
+        cx: x,
+        cy: y,
+        topY: y - 26,
+        halfW: Math.abs(ex - x) + 20,
+        bottomY: iso(n.u + slots * 0.55, n.v + 0.5)[1],
+      };
+      onTop = false;
+      r = 30;
+      update = (st) => drawQueue(body, n, st.queues?.[n.id] ?? n.count ?? 4);
+    } else if (n.shape === "ring") {
+      shp = shapeRing(body, n, s);
+      onTop = false;
+      r = 92 * s;
+    } else if (n.shape === "phone") {
+      shp = shapePhone(body, x, y, s);
+      onTop = false;
+      r = 56 * s;
+    } else if (n.shape === "hex") {
       shp = shapePrism(body, x, hexTop(x, y - 32 * s, 60 * s), 32 * s, 11 * s);
       r = 62 * s;
     } else if (n.shape === "cyl") {
@@ -645,7 +846,7 @@ export class LessonScene {
         ry: 22 * s,
         fill: "rgba(80,60,30,.22)",
         filter: this.ref("soft"),
-        class: "shadow hidden",
+        class: "shadow hidden" + (flat ? " none" : ""),
       },
       this.layers.shadows,
     );
@@ -660,13 +861,14 @@ export class LessonScene {
         stroke: "#86c96f",
         "stroke-width": 5,
         filter: this.ref("glow"),
-        class: "glow",
+        class: "glow" + (flat ? " none" : ""),
       },
       this.layers.shadows,
     );
     // blocks without a printed top (people, laptop, cylinder) show their name above
     // people and laptops show their name above; a cylinder gets a name pill beside it
-    const name = !onTop ? el("text", { x, y: shp.topY - 12, class: "name" }, g) : null;
+    const name =
+      !onTop && (!flat || n.shape === "queue") && n.label ? el("text", { x, y: shp.topY - 12, class: "name" }, g) : null;
     if (name) name.textContent = (n.label || "").replace("\n", " ");
     if (n.shape === "cyl" && n.label) {
       const text = n.label.replace("\n", " ");
@@ -689,6 +891,7 @@ export class LessonScene {
       topY: shp.topY,
       r,
       visible: false,
+      update,
     };
     this.paint(n.id);
   }
@@ -702,6 +905,7 @@ export class LessonScene {
     N.xmark.setAttribute("opacity", state === "down" ? "1" : "0");
     N.g.classList.toggle("busy", state === "busy");
     N.g.classList.toggle("down", state === "down");
+    N.g.classList.toggle("ghost", state === "ghost");
     N.glow.classList.toggle("on", state === "ok" && N.visible);
   }
 
@@ -776,6 +980,7 @@ export class LessonScene {
       N.shadow.classList.toggle("hidden", !vis);
       this.paint(n.id, s.state?.[n.id]);
       this.setChips(n.id, s.badges?.[n.id], s.meters?.[n.id]);
+      N.update?.(s);
     });
 
     // connections: links used before stay as faint lines; current ones are dark with arrows;
@@ -827,7 +1032,7 @@ export class LessonScene {
     // things a line label must not cover: every visible block with its chips and caption
     const obstacles: DOMRect[] = [];
     Object.values(this.nodes).forEach((N) => {
-      if (!N.visible) return;
+      if (!N.visible || N.n.shape === "zone") return;
       obstacles.push((N.g.querySelector(".body") as SVGGElement).getBBox());
       N.g
         .querySelectorAll(":scope > .pill, :scope > .chips > g, :scope > text.name")

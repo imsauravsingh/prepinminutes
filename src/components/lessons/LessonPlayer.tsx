@@ -263,7 +263,11 @@ export function LessonPlayer({ lesson, crumb, onFinish, finishLabel = "Start the
             </span>
             <span className={`${styles.tag} ${styles[s.tag]}`}>{s.tag}</span>
           </div>
-          <div key={cur} className={`${styles.textIn} ${styles.guideIn}`} style={{ "--slide": `${cur >= prev ? 16 : -16}px` } as CSSProperties}>
+          <div
+            key={cur}
+            className={`${styles.textIn} ${styles.guideIn}`}
+            style={{ "--slide": `${cur >= prev ? 16 : -16}px` } as CSSProperties}
+          >
             <h2>{s.title}</h2>
             {s.text.map((p, k) => (
               <p key={k} dangerouslySetInnerHTML={{ __html: p }} />

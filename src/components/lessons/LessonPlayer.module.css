@@ -752,6 +752,97 @@
     top: auto;
   }
 }
+/* Phase C scene pieces */
+.stage :global(.shadow.none),
+.stage :global(.glow.none) {
+  display: none;
+}
+.stage :global(.node.ghost) {
+  opacity: 0.38;
+}
+.stage :global(.node.ghost .silhouette) {
+  stroke-dasharray: 5 4;
+}
+.stage :global(.zone-floor) {
+  stroke-width: 1.6;
+  stroke-dasharray: 7 5;
+}
+.stage :global(.zone-label) {
+  font:
+    800 11px var(--font-lesson-mono),
+    ui-monospace,
+    monospace;
+  letter-spacing: 0.08em;
+}
+.stage :global(.panel-card) {
+  fill: #fffdf8;
+}
+.stage :global(.panel-shadow) {
+  fill: rgba(80, 60, 30, 0.14);
+}
+.stage :global(.panel-title) {
+  font:
+    800 12.5px var(--font-lesson-mono),
+    ui-monospace,
+    monospace;
+  fill: var(--ink);
+}
+.stage :global(.panel-rule) {
+  stroke: #e6dccd;
+  stroke-width: 1.2;
+}
+.stage :global(.panel-row) {
+  font:
+    500 11px var(--font-lesson-mono),
+    ui-monospace,
+    monospace;
+  fill: #4a423a;
+}
+.stage :global(.panel-row.hot) {
+  fill: #a8402f;
+  font-weight: 700;
+}
+.stage :global(.panel-row.good) {
+  fill: #3d6b26;
+  font-weight: 700;
+}
+.stage :global(.panel-row-bg.hot) {
+  fill: #f8d3cb;
+}
+.stage :global(.panel-row-bg.good) {
+  fill: #d9eec9;
+}
+.stage :global(.queue-tray) {
+  fill: #f3ebdf;
+  stroke: #b5a184;
+  stroke-width: 1.3;
+}
+.stage :global(.queue-msg .held) {
+  fill: none;
+  stroke: #e0a03a;
+  stroke-width: 1.4;
+  animation: held 1.3s ease-in-out infinite;
+  animation-delay: inherit;
+}
+@keyframes held {
+  0%,
+  100% {
+    opacity: 0.15;
+  }
+  50% {
+    opacity: 0.9;
+  }
+}
+.stage :global(.ring-depth) {
+  fill: none;
+  stroke: #d8c8b2;
+  stroke-width: 14;
+}
+.stage :global(.ring-arc) {
+  fill: none;
+  stroke-width: 14;
+}
+
 /* Phase B motion */
 .stage :global(.fx-ring) {
   fill: none;
