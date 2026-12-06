@@ -37,7 +37,7 @@ Entering easing `cubic-bezier(.2,.7,.2,1)`. Lines draw in when they first appear
 
 ## PrepFlow with Configuration
 
-A lesson can add a "Try it" card to chosen steps, inside the step panel and in the same styles.
+A lesson can add a "Try it" control bar to chosen steps, right under the diagram (settings in one row, actions and reset in its title row, a short "What just happened" log below), in the same styles.
 
 Full guide, name list and layout: [PREPFLOW-WITH-CONFIGURATION.md](PREPFLOW-WITH-CONFIGURATION.md). On desktop the diagram is always `--prepflow-stage-h` (600px) tall and the side panel scrolls.
 

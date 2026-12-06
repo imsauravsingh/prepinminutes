@@ -1062,21 +1062,22 @@
 /* PrepFlow with Configuration: "Try it" card (same tokens as the note and "What changed" blocks) */
 .tryIt {
   border: 1.5px solid var(--line-2);
-  border-radius: 9px;
-  padding: 10px;
-  margin: 10px 0 0;
+  border-radius: 10px;
+  padding: 10px 12px;
+  margin-top: 10px;
   background: #fff;
 }
 .tryHead {
   display: flex;
-  justify-content: space-between;
   align-items: center;
+  gap: 10px;
   font-size: 9.5px;
   letter-spacing: 0.08em;
   font-weight: 700;
   color: var(--muted);
 }
 .tryHead > span {
+  white-space: nowrap;
   display: inline-flex;
   align-items: center;
   gap: 5px;
@@ -1095,26 +1096,36 @@
   color: var(--ink);
 }
 .tryHint {
+  flex: 1;
+  min-width: 0;
   font-size: 12px;
-  margin: 6px 0 4px;
+  letter-spacing: 0;
+  font-weight: 500;
   color: var(--ink);
 }
 .ctrls {
-  display: grid;
-  gap: 2px;
+  display: flex;
+  flex-wrap: wrap;
+  row-gap: 6px;
+  align-items: stretch;
+  gap: 6px;
+  margin-top: 8px;
 }
 .ctrl {
-  display: grid;
-  grid-template-columns: 104px 1fr;
-  align-items: center;
-  gap: 8px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 6px;
   font-size: 12px;
-  padding: 5px 6px;
+  padding: 6px 10px;
   border-radius: 8px;
+  border: 1.5px solid var(--line);
+  background: var(--card);
+  flex: 1 1 auto;
 }
 .ctrlFocus {
   background: #edf5e3;
-  box-shadow: inset 0 0 0 1.5px #cfe2b9;
+  border-color: #cfe2b9;
 }
 .ctrlLabel {
   display: inline-flex;
@@ -1122,6 +1133,8 @@
   gap: 4px;
   color: var(--muted);
   font-weight: 600;
+  font-size: 10.5px;
+  white-space: nowrap;
 }
 .ctrl b {
   font-family: var(--font-lesson-mono), ui-monospace, monospace;
@@ -1135,6 +1148,7 @@
 }
 .ctrlSlider input {
   flex: 1;
+  width: 90px;
   min-width: 0;
   accent-color: var(--ink);
 }
@@ -1144,8 +1158,8 @@
   gap: 8px;
 }
 .ctrlStepper button {
-  width: 26px;
-  height: 26px;
+  width: 24px;
+  height: 24px;
   display: grid;
   place-items: center;
   border: 1.5px solid var(--ink);
@@ -1154,10 +1168,10 @@
 }
 .ctrlPills {
   display: flex;
-  flex-wrap: wrap;
-  gap: 5px;
+  gap: 4px;
 }
 .ctrlPills button {
+  white-space: nowrap;
   border: 1.5px solid var(--line-2);
   border-radius: 999px;
   padding: 3px 10px;
@@ -1177,20 +1191,22 @@
 }
 .ctrlEvents {
   display: flex;
-  flex-wrap: wrap;
   gap: 6px;
-  margin-top: 8px;
+  margin-left: auto;
 }
 .ctrlEvents button {
+  letter-spacing: 0;
+  color: var(--ink);
   display: inline-flex;
   align-items: center;
   gap: 6px;
   border: 1.5px solid var(--ink);
   border-radius: 8px;
-  padding: 6px 10px;
+  padding: 4px 10px;
   font-size: 12px;
   font-weight: 600;
   background: #fff;
+  white-space: nowrap;
 }
 .ctrlEvents button.ctrlFocus {
   background: #edf5e3;
@@ -1205,9 +1221,11 @@
   margin-top: 6px;
 }
 .tryLog {
-  margin-top: 10px;
+  margin-top: 8px;
   border-top: 1.5px solid var(--line);
-  padding-top: 8px;
+  padding-top: 6px;
+  max-height: 64px;
+  overflow-y: auto;
 }
 .tryTime {
   font-family: var(--font-lesson-mono), ui-monospace, monospace;
@@ -1215,10 +1233,10 @@
   font-size: 10px;
 }
 .tryDetail {
-  display: block;
   font-style: normal;
   font-size: 11px;
   color: var(--muted);
+  margin-left: 6px;
 }
 
 /* Desktop: the diagram keeps one fixed height on every step; the side panel scrolls instead of stretching the row. */

@@ -8,7 +8,7 @@ const EVENT_ICONS: Record<string, LucideIcon> = { warn: AlertTriangle, activity:
 
 type Config = ReturnType<typeof useLessonConfig>;
 
-/** PrepFlow with Configuration: the "Try it" card inside the step panel. Uses the panel's own styles only. */
+/** PrepFlow with Configuration: the "Try it" control bar under the diagram. Uses the panel's own styles only. */
 export function TryIt({ cfg, paused }: { cfg: Config; paused: boolean }) {
   const { rules, controls, stepConfig, values, rt, dirty, log, disabled, change, fire, reset } = cfg;
   if (!rules || !stepConfig) return null;
@@ -25,14 +25,35 @@ export function TryIt({ cfg, paused }: { cfg: Config; paused: boolean }) {
         <span>
           <SlidersHorizontal size={12} aria-hidden /> TRY IT
         </span>
+        {stepConfig.try && <p className={styles.tryHint}>→ {stepConfig.try.text}</p>}
+        {events.length > 0 && (
+          <div className={styles.ctrlEvents}>
+            {events.map((c) => {
+              if (c.kind !== "event") return null;
+              const Icon = (c.icon && EVENT_ICONS[c.icon]) || Activity;
+              const why = locked.has(c.id) ? "Fixed on this step" : disabled[c.id];
+              return (
+                <button
+                  key={c.id}
+                  type="button"
+                  className={focus === c.id ? styles.ctrlFocus : undefined}
+                  disabled={!!why}
+                  title={why || c.help}
+                  onClick={() => fire(c.id)}
+                >
+                  <Icon size={13} aria-hidden />
+                  {rules.eventLabel?.(c.id, values, rt) ?? c.label}
+                </button>
+              );
+            })}
+          </div>
+        )}
         {dirty && (
           <button type="button" className={styles.resetPill} onClick={reset} title="Back to this step's setup">
             <RotateCcw size={11} aria-hidden /> changed · reset
           </button>
         )}
       </div>
-      {stepConfig.try && <p className={styles.tryHint}>→ {stepConfig.try.text}</p>}
-
       <div className={styles.ctrls}>
         {settings.map((c) => {
           const isLocked = locked.has(c.id);
@@ -114,29 +135,6 @@ export function TryIt({ cfg, paused }: { cfg: Config; paused: boolean }) {
           );
         })}
       </div>
-
-      {events.length > 0 && (
-        <div className={styles.ctrlEvents}>
-          {events.map((c) => {
-            if (c.kind !== "event") return null;
-            const Icon = (c.icon && EVENT_ICONS[c.icon]) || Activity;
-            const why = locked.has(c.id) ? "Fixed on this step" : disabled[c.id];
-            return (
-              <button
-                key={c.id}
-                type="button"
-                className={focus === c.id ? styles.ctrlFocus : undefined}
-                disabled={!!why}
-                title={why || c.help}
-                onClick={() => fire(c.id)}
-              >
-                <Icon size={13} aria-hidden />
-                {rules.eventLabel?.(c.id, values, rt) ?? c.label}
-              </button>
-            );
-          })}
-        </div>
-      )}
       {paused && <p className={styles.tryPaused}>Paused: timers wait until you press Play.</p>}
 
       {log.length > 0 && (

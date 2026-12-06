@@ -8,13 +8,13 @@ The Load Balancers lesson (`src/content/lessons/system-design/load-balancers-tra
 
 | Name                            | What it is                                                                               | File                                                |
 | ------------------------------- | ---------------------------------------------------------------------------------------- | --------------------------------------------------- |
-| **PrepFlow with Configuration** | The whole design: diagram, step panel, Try it card, fixed layout                         | this folder                                         |
+| **PrepFlow with Configuration** | The whole design: diagram, Try it bar, step panel, fixed layout                          | this folder                                         |
 | **PrepFlow Engine**             | Draws blocks, lines, moving dots, effects and the camera (plain SVG)                     | `scene.ts`                                          |
 | **PrepFlow Player**             | The page around the diagram: metrics, step rail, side panel, buttons, keys, fixed layout | `LessonPlayer.tsx`, `LessonPlayer.module.css`       |
 | **PrepFlow Lesson**             | The data format a lesson is written in                                                   | `types.ts`                                          |
 | **PrepFlow Rules**              | Pure functions that turn the reader's settings into what the diagram shows               | `rules/<lesson>.ts`, registered in `rules/index.ts` |
 | **PrepFlow Config state**       | Values per step, runtime clock, "What just happened" log                                 | `useLessonConfig.ts`                                |
-| **Try it card**                 | The controls card inside the step panel                                                  | `TryIt.tsx`                                         |
+| **Try it card**                 | The control bar right under the diagram                                                  | `TryIt.tsx`                                         |
 | **Rule checks**                 | Tests for a rules module, including every control combination                            | `rules/<lesson>.check.mjs`, `npm run check:lessons` |
 
 ## Layout (same on every step and every lesson)

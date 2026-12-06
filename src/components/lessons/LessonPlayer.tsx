@@ -260,6 +260,8 @@ export function LessonPlayer({ lesson, crumb, onFinish, finishLabel = "Start the
           </div>
         </div>
 
+        <TryIt cfg={cfg} paused={paused} />
+
         <div className={styles.legend}>
           <span>
             <Dot kind="request" />
@@ -345,7 +347,6 @@ export function LessonPlayer({ lesson, crumb, onFinish, finishLabel = "Start the
               </div>
             )}
           </div>
-          <TryIt cfg={cfg} paused={paused} />
           <div className={styles.nav}>
             <button type="button" onClick={() => go(cur - 1)} disabled={cur === 0}>
               ← Back
