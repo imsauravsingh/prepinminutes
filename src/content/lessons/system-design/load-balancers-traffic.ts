@@ -149,7 +149,7 @@ export const loadBalancersLesson: Lesson = {
         title: "WATCH OUT",
         text: "A bigger machine (vertical scaling) helps for a while, but it has a ceiling and it is still one machine.",
       },
-      changed: ["Traffic spike: 3,600 req/s", "App 1 overloaded"],
+      changed: ["~ Traffic spike: 3,600 req/s", "~ App 1 overloaded"],
       learned: 1,
     },
     {
@@ -166,7 +166,7 @@ export const loadBalancersLesson: Lesson = {
         "Copying the app onto <b class='k'>three servers</b> gives 6,000 req/s of capacity — in theory.",
         "But users only know one address, and it points at App 1. The two new servers sit idle while App 1 keeps drowning.",
       ],
-      changed: ["App 2 and App 3 added", "Capacity unused: no way to reach them"],
+      changed: ["+ App 2 and App 3 added", "~ Capacity unused: no way to reach them"],
       learned: 1,
     },
     {
@@ -189,11 +189,11 @@ export const loadBalancersLesson: Lesson = {
         "Now all three servers share the work: about 1,200 req/s each, 60% busy. Users never see the servers directly.",
       ],
       note: {
-        type: "tip",
-        title: "GOOD TO KNOW",
+        type: "insight",
+        title: "KEY INSIGHT",
         text: "Layer 4 balancers route by IP and port (fast, blind). Layer 7 balancers read the HTTP request, so they can route /api and /images differently.",
       },
-      changed: ["Load balancer added", "p95 2.4 s → 120 ms"],
+      changed: ["+ Load balancer added", "~ p95 2.4 s → 120 ms"],
       learned: 2,
     },
     {
@@ -216,7 +216,7 @@ export const loadBalancersLesson: Lesson = {
         "The simplest rule is <b class='k'>round robin</b>: App 1, App 2, App 3, repeat. Every server gets the same number of requests.",
         "But requests aren't equal. A few slow report exports pile up on App 2 while the others are half idle.",
       ],
-      changed: ["Round robin hands App 2 the slow requests", "p95 120 ms → 900 ms"],
+      changed: ["~ Round robin hands App 2 the slow requests", "~ p95 120 ms → 900 ms"],
       learned: 2,
     },
     {
@@ -249,7 +249,7 @@ export const loadBalancersLesson: Lesson = {
         ],
         hot: 2,
       },
-      changed: ["Algorithm: round robin → least connections", "Busiest CPU 98% → 65%"],
+      changed: ["~ Algorithm: round robin → least connections", "~ Busiest CPU 98% → 65%"],
       learned: 3,
     },
     {
@@ -272,7 +272,7 @@ export const loadBalancersLesson: Lesson = {
         title: "WATCH OUT",
         text: "Sticky sessions (always send a user to the same server) hide this, but load becomes uneven and a crash still logs those users out.",
       },
-      changed: ["Session stored on one server only", "Logins lost on 2 of 3 requests"],
+      changed: ["~ Session stored on one server only", "− Logins lost on 2 of 3 requests"],
       learned: 3,
     },
     {
@@ -290,7 +290,7 @@ export const loadBalancersLesson: Lesson = {
         "Sessions move into a shared <b class='k'>session store</b> (often Redis). Every server reads the session from there, so any server can handle any request.",
         "The app servers are now <b class='k'>stateless</b>: you can add, remove or restart one without logging anyone out.",
       ],
-      changed: ["Session store added", "Servers stateless: any server, any user"],
+      changed: ["+ Session store added", "~ Servers stateless: any server, any user"],
       learned: 4,
     },
     {
@@ -312,7 +312,7 @@ export const loadBalancersLesson: Lesson = {
         "App 3 runs out of memory and stops answering. The load balancer doesn't know, so it keeps sending <b class='k'>one in three</b> requests there.",
         "Those users get an error page even though two healthy servers have room to spare.",
       ],
-      changed: ["App 3 down", "Failed requests 0.1% → 33%"],
+      changed: ["− App 3 down", "~ Failed requests 0.1% → 33%"],
       learned: 4,
     },
     {
@@ -339,7 +339,7 @@ export const loadBalancersLesson: Lesson = {
         title: "GOOD TO KNOW",
         text: "Plan spare capacity (N+1): the system should still cope when any one server is lost.",
       },
-      changed: ["Health checks every 5 s", "Failed requests 33% → 0.1%"],
+      changed: ["+ Health checks every 5 s", "~ Failed requests 33% → 0.1%"],
       learned: 5,
     },
     {
@@ -363,7 +363,7 @@ export const loadBalancersLesson: Lesson = {
         "Now every request passes through one load balancer — the new <b class='k'>single point of failure</b>.",
         "A <b class='k'>standby</b> balancer watches it with heartbeats. If the main one stops answering, the standby takes over its address in seconds. Cloud load balancers do this for you.",
       ],
-      changed: ["Standby load balancer added", "App 3 replaced by autoscaling", "Single points of failure 1 → 0"],
+      changed: ["+ Standby load balancer added", "~ App 3 replaced by autoscaling", "− Single points of failure 1 → 0"],
       learned: 6,
     },
     {
@@ -387,11 +387,11 @@ export const loadBalancersLesson: Lesson = {
         "In an interview, say which algorithm you'd use and why, where sessions live, and how the balancer itself avoids being a single point of failure.",
       ],
       note: {
-        type: "tip",
+        type: "next",
         title: "INTERVIEW CHECKLIST",
         text: "L4 vs L7 · algorithm choice · health checks · stateless servers · LB redundancy · autoscaling behind it.",
       },
-      changed: ["Full system: users → LB → 3 apps → DB + session store"],
+      changed: ["~ Full system: users → LB → 3 apps → DB + session store"],
       learned: 6,
     },
   ],

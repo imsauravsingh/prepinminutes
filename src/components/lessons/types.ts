@@ -91,7 +91,8 @@ export interface LessonStep {
   meters?: Record<string, number>;
   metrics: Record<string, [string, Tone?]>;
   text: string[];
-  note?: { type: "tip" | "warn"; title: string; text: string };
+  note?: { type: "tip" | "insight" | "warn" | "next"; title: string; text: string };
+  /** Prefix each row with "+ " (added), "~ " (changed) or "− " (removed); no prefix means added. */
   callout?: { pos?: "bl" | "br" | "tl" | "tr"; title: string; items: string[]; hot?: number };
   changed?: string[];
   learned: number;

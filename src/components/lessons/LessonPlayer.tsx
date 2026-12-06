@@ -5,11 +5,16 @@ import { JetBrains_Mono } from "next/font/google";
 import {
   Activity,
   AlertTriangle,
+  ArrowRight,
+  ChevronRight,
   Gauge,
   HeartPulse,
+  Lightbulb,
   Maximize2,
   Minimize2,
   Pause,
+  Scan,
+  Sparkles,
   Play,
   RotateCcw,
   Server,
@@ -20,6 +25,15 @@ import {
 import { LessonScene } from "./scene";
 import type { Lesson } from "./types";
 import styles from "./LessonPlayer.module.css";
+
+const NOTE_ICONS: Record<string, LucideIcon> = { tip: Lightbulb, insight: Sparkles, warn: AlertTriangle, next: ArrowRight };
+
+/** "+ text" added, "~ text" changed, "− text" / "- text" removed; plain text counts as added. */
+function changeRow(c: string): { kind: "add" | "mod" | "del"; text: string } {
+  const m = c.match(/^([+~\-−])\s+(.*)$/);
+  if (!m) return { kind: "add", text: c };
+  return { kind: m[1] === "+" ? "add" : m[1] === "~" ? "mod" : "del", text: m[2] };
+}
 
 const mono = JetBrains_Mono({ subsets: ["latin"], weight: ["500", "700", "800"], variable: "--font-lesson-mono" });
 
@@ -142,7 +156,16 @@ export function LessonPlayer({ lesson, crumb, onFinish, finishLabel = "Start the
       <section className={`${styles.card} ${styles.sceneCard}`}>
         <div className={styles.head}>
           <div>
-            {crumb && <p className={styles.crumb}>{crumb}</p>}
+            {crumb && (
+              <nav className={styles.crumb} aria-label="Breadcrumb">
+                {[...crumb.split(" / "), lesson.title].map((part, k, all) => (
+                  <span key={k} aria-current={k === all.length - 1 ? "page" : undefined}>
+                    {k > 0 && <ChevronRight size={12} aria-hidden />}
+                    {part}
+                  </span>
+                ))}
+              </nav>
+            )}
             <h1 className={styles.h1}>{lesson.title}</h1>
             <p className={styles.sub}>{lesson.subtitle}</p>
           </div>
@@ -202,6 +225,14 @@ export function LessonPlayer({ lesson, crumb, onFinish, finishLabel = "Start the
             >
               {paused ? <Play size={14} /> : <Pause size={14} />}
               <span className={styles.btnText}>{paused ? "Play" : "Pause"}</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => sceneRef.current?.fitView()}
+              aria-label="Fit the diagram to the view"
+              title="Fit to view (drag to pan, Ctrl + scroll to zoom)"
+            >
+              <Scan size={14} />
             </button>
             <button
               type="button"
@@ -274,7 +305,10 @@ export function LessonPlayer({ lesson, crumb, onFinish, finishLabel = "Start the
             ))}
             {s.note && (
               <div className={`${styles.note} ${styles[s.note.type]}`}>
-                <span>{s.note.type === "warn" ? "⚠" : "💡"}</span>
+                {(() => {
+                  const NoteIcon = NOTE_ICONS[s.note.type] || Lightbulb;
+                  return <NoteIcon size={16} className={styles.noteIcon} aria-hidden />;
+                })()}
                 <div>
                   <small>{s.note.title}</small>
                   {s.note.text}
@@ -285,9 +319,14 @@ export function LessonPlayer({ lesson, crumb, onFinish, finishLabel = "Start the
               <div className={styles.changed}>
                 <h6>WHAT CHANGED</h6>
                 <ul>
-                  {s.changed.map((c, k) => (
-                    <li key={k}>{c}</li>
-                  ))}
+                  {s.changed.map((c, k) => {
+                    const row = changeRow(c);
+                    return (
+                      <li key={k} className={styles[row.kind]}>
+                        {row.text}
+                      </li>
+                    );
+                  })}
                 </ul>
               </div>
             )}

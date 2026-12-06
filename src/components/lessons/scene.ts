@@ -661,6 +661,9 @@ export class LessonScene {
   private last = 0;
   private fitted = false;
   private seenEdges = new Set<string>();
+  /** Set when the reader zooms or pans; cleared by fitView() and on every step. */
+  private userView: number[] | null = null;
+  private drag: { x: number; y: number; view: number[] } | null = null;
   private uid = Math.random().toString(36).slice(2, 7);
   paused = false;
 
@@ -727,6 +730,10 @@ export class LessonScene {
       labels: el("g", {}, svg),
     };
     lesson.nodes.forEach((n) => this.drawNode(n));
+    svg.addEventListener("wheel", this.onWheel, { passive: false });
+    svg.addEventListener("pointerdown", this.onDown);
+    window.addEventListener("pointermove", this.onMove);
+    window.addEventListener("pointerup", this.onUp);
     this.raf = requestAnimationFrame(this.tick);
   }
 
@@ -968,6 +975,7 @@ export class LessonScene {
 
   /** Show step i. */
   go(i: number) {
+    this.userView = null;
     const L = this.lesson;
     const s = L.steps[i];
     const shown = new Set(s.show);
@@ -1142,10 +1150,54 @@ export class LessonScene {
     this.fitted = true;
   }
 
+  /** Return to the automatic framing. */
+  fitView() {
+    this.userView = null;
+  }
+
+  /** Screen pixel → diagram units. */
+  private scale() {
+    const r = this.svg.getBoundingClientRect();
+    return Math.max(this.view[2] / (r.width || 1), this.view[3] / (r.height || 1));
+  }
+
+  private onWheel = (e: WheelEvent) => {
+    if (!e.ctrlKey && !e.metaKey) return; // plain scrolling keeps scrolling the page
+    e.preventDefault();
+    const base = this.userView || [...this.view];
+    const k = Math.min(1.6, Math.max(0.6, Math.exp(e.deltaY * 0.01)));
+    const r = this.svg.getBoundingClientRect();
+    const fx = (e.clientX - r.left) / (r.width || 1);
+    const fy = (e.clientY - r.top) / (r.height || 1);
+    const w = Math.min(this.target[2] * 2, Math.max(this.target[2] * 0.3, base[2] * k));
+    const h = (base[3] * w) / base[2];
+    this.userView = [base[0] + (base[2] - w) * fx, base[1] + (base[3] - h) * fy, w, h];
+  };
+
+  private onDown = (e: PointerEvent) => {
+    if (e.pointerType !== "mouse" || e.button !== 0) return;
+    this.drag = { x: e.clientX, y: e.clientY, view: this.userView || [...this.view] };
+  };
+
+  private onMove = (e: PointerEvent) => {
+    if (!this.drag) return;
+    const k = this.scale();
+    const { x, y, view } = this.drag;
+    if (Math.abs(e.clientX - x) + Math.abs(e.clientY - y) < 3) return;
+    this.svg.classList.add("panning");
+    this.userView = [view[0] - (e.clientX - x) * k, view[1] - (e.clientY - y) * k, view[2], view[3]];
+  };
+
+  private onUp = () => {
+    this.drag = null;
+    this.svg.classList.remove("panning");
+  };
+
   private tick = (now: number) => {
     const dt = Math.min(0.05, (now - (this.last || now)) / 1000);
     this.last = now;
-    this.view = this.view.map((v, k) => v + (this.target[k] - v) * 0.09);
+    const goal = this.userView || this.target;
+    this.view = this.view.map((v, k) => v + (goal[k] - v) * (this.userView ? 0.3 : 0.09));
     this.svg.setAttribute("viewBox", this.view.map((v) => v.toFixed(1)).join(" "));
     for (const f of this.flows)
       for (const p of f.dots) {
@@ -1205,6 +1257,10 @@ export class LessonScene {
 
   destroy() {
     cancelAnimationFrame(this.raf);
+    this.svg.removeEventListener("wheel", this.onWheel);
+    this.svg.removeEventListener("pointerdown", this.onDown);
+    window.removeEventListener("pointermove", this.onMove);
+    window.removeEventListener("pointerup", this.onUp);
     this.svg.innerHTML = "";
   }
 }
