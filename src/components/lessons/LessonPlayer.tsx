@@ -23,6 +23,8 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { LessonScene } from "./scene";
+import { TryIt } from "./TryIt";
+import { useLessonConfig } from "./useLessonConfig";
 import type { Lesson } from "./types";
 import styles from "./LessonPlayer.module.css";
 
@@ -82,7 +84,16 @@ export function LessonPlayer({ lesson, crumb, onFinish, finishLabel = "Start the
   const [prev, setPrev] = useState(0);
   const [paused, setPaused] = useState(false);
   const total = lesson.steps.length;
-  const s = lesson.steps[cur];
+  const cfg = useLessonConfig(lesson, cur, paused);
+  // PrepFlow with Configuration: the authored step, or what the "Try it" settings make of it
+  const s = cfg.view;
+  const override = cfg.override;
+  // metrics flash when their value differs from what was on screen a moment ago
+  const [shown, setShown] = useState(s.metrics);
+  useEffect(() => {
+    const id = window.setTimeout(() => setShown(s.metrics), 1600);
+    return () => window.clearTimeout(id);
+  }, [s.metrics]);
 
   useEffect(() => {
     if (!svgRef.current) return;
@@ -91,7 +102,6 @@ export function LessonPlayer({ lesson, crumb, onFinish, finishLabel = "Start the
     const m = window.location.hash.match(/step-(\d+)/);
     const start = m ? Math.min(total - 1, Math.max(0, parseInt(m[1], 10) - 1)) : 0;
     setCur(start);
-    scene.go(start);
     return () => scene.destroy();
   }, [lesson, total]);
 
@@ -100,7 +110,6 @@ export function LessonPlayer({ lesson, crumb, onFinish, finishLabel = "Start the
       const n = Math.max(0, Math.min(total - 1, i));
       setPrev(cur);
       setCur(n);
-      sceneRef.current?.go(n);
       try {
         history.replaceState(null, "", `${window.location.pathname}${window.location.search}#step-${n + 1}`);
       } catch {
@@ -109,6 +118,11 @@ export function LessonPlayer({ lesson, crumb, onFinish, finishLabel = "Start the
     },
     [cur, total],
   );
+
+  // one place draws the diagram: the step, plus any "Try it" changes
+  useEffect(() => {
+    sceneRef.current?.go(cur, override);
+  }, [cur, override, lesson]);
 
   const togglePause = useCallback(() => {
     setPaused((p) => {
@@ -180,10 +194,10 @@ export function LessonPlayer({ lesson, crumb, onFinish, finishLabel = "Start the
           {lesson.metricsSpec.map((m) => {
             const [v, tone] = s.metrics[m.id] || ["—"];
             const Icon = m.icon ? METRIC_ICONS[m.icon] : undefined;
-            const changed = prev !== cur && (lesson.steps[prev]?.metrics[m.id]?.[0] ?? "—") !== v;
+            const changed = (shown[m.id]?.[0] ?? "—") !== v;
             return (
               <div
-                key={changed ? `${m.id}-${cur}` : m.id}
+                key={changed ? `${m.id}-${v}` : m.id}
                 className={`${styles.metric} ${tone ? styles[tone] : ""} ${changed ? styles.flash : ""}`}
               >
                 <small>
@@ -331,6 +345,7 @@ export function LessonPlayer({ lesson, crumb, onFinish, finishLabel = "Start the
               </div>
             )}
           </div>
+          <TryIt cfg={cfg} paused={paused} />
           <div className={styles.nav}>
             <button type="button" onClick={() => go(cur - 1)} disabled={cur === 0}>
               ← Back

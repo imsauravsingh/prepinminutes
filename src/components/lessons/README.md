@@ -4,11 +4,11 @@ PrepFlow is the animated diagram system behind the Learn tab: isometric 3D block
 
 ## Parts
 
-| Name | What it is | File |
-| --- | --- | --- |
-| **PrepFlow Engine** | Draws the blocks, lines, moving dots, effects and camera in plain SVG | `scene.ts` |
+| Name                | What it is                                                                 | File                                          |
+| ------------------- | -------------------------------------------------------------------------- | --------------------------------------------- |
+| **PrepFlow Engine** | Draws the blocks, lines, moving dots, effects and camera in plain SVG      | `scene.ts`                                    |
 | **PrepFlow Player** | The page around the diagram: metrics, step dots, side panel, buttons, keys | `LessonPlayer.tsx`, `LessonPlayer.module.css` |
-| **PrepFlow Lesson** | The data format a lesson is written in | `types.ts` |
+| **PrepFlow Lesson** | The data format a lesson is written in                                     | `types.ts`                                    |
 
 Lessons themselves are data only, under `src/content/lessons/<domain>/<slug>.ts`, registered in `src/content/lessons/index.ts`. A new lesson needs no drawing code.
 
@@ -34,6 +34,17 @@ Lessons themselves are data only, under `src/content/lessons/<domain>/<slug>.ts`
 ## Motion
 
 Entering easing `cubic-bezier(.2,.7,.2,1)`. Lines draw in when they first appear, arrivals pop green, failures burst red with a ✕, changed metrics flash, the step rail fills over 0.7 s and the panel slides in by direction. Everything respects `prefers-reduced-motion`.
+
+## PrepFlow with Configuration
+
+A lesson can add a "Try it" card to chosen steps, inside the step panel and in the same styles.
+
+- **Lesson:** `config.controls` lists the controls (`slider`, `stepper`, `choice`, `toggle`, `event`); `config.rules` names a rules module.
+- **Step:** `config.set` gives the starting values, `lock` / `hide` limit controls, `try` names the one control to try. Steps without `config` show no card.
+- **Rules** (`rules/<lesson>.ts`): pure functions that turn (step, values, runtime) into what the diagram shows, plus `onChange` / `onEvent` / `tick` for timed effects. Register them in `rules/index.ts`.
+- **Player:** `useLessonConfig.ts` holds the values (remembered per step), the runtime clock (stops on Pause, resets on step change) and the "What just happened" log; `TryIt.tsx` draws the card.
+- **Sync rules:** until the reader touches a control the authored step shows unchanged; after that every number comes from the rules. "changed · reset" returns to the step's setup.
+- **Checks:** `npm run check:lessons` (rule checks plus every control combination for contradictions).
 
 ## Controls
 

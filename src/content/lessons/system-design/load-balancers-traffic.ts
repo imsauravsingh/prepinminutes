@@ -8,6 +8,7 @@ export const loadBalancersLesson: Lesson = {
   subtitle: "One server can't take the rush. Spread the traffic, survive failures, and keep users logged in.",
   level: "Beginner",
   minutes: 10,
+  // every step keeps the "Server dies" zoom
   nodes: [
     {
       id: "users",
@@ -44,6 +45,8 @@ export const loadBalancersLesson: Lesson = {
     },
     { id: "s2", label: "App 2", shape: "hex", color: "server", icon: "server", u: 14, v: 4, size: 1.0 },
     { id: "s3", label: "App 3", shape: "hex", color: "server", icon: "server", u: 14, v: 9, size: 1.0 },
+    // only shown when the reader adds a server in "Try it"
+    { id: "s4", label: "App 4", shape: "hex", color: "server", icon: "server", u: 14, v: 14, size: 1.0 },
     { id: "db", label: "Database", caption: "orders · users", shape: "cyl", color: "db", icon: "db", u: 21, v: 4, size: 1.0 },
     {
       id: "store",
@@ -110,8 +113,51 @@ export const loadBalancersLesson: Lesson = {
         [16, -3],
       ],
     },
+    {
+      a: "lb",
+      b: "s4",
+      via: [
+        [10.5, 4],
+        [10.5, 14],
+      ],
+    },
+    {
+      a: "s4",
+      b: "db",
+      via: [
+        [17.5, 14],
+        [17.5, 4],
+      ],
+    },
     { a: "lb", b: "lb2", dash: true },
   ],
+  config: {
+    rules: "load-balancers",
+    controls: [
+      {
+        id: "traffic",
+        kind: "slider",
+        label: "Traffic",
+        help: "More users at once. Watch which server fills up first.",
+        values: [1200, 2400, 3600, 4800, 6000, 7200],
+        unit: "req/s",
+      },
+      { id: "servers", kind: "stepper", label: "Servers", help: "More servers: more room, more cost.", min: 2, max: 4 },
+      {
+        id: "algo",
+        kind: "choice",
+        label: "Algorithm",
+        help: "How the balancer picks a server.",
+        options: [
+          { value: "rr", label: "Round robin" },
+          { value: "least", label: "Least connections" },
+        ],
+      },
+      { id: "hc", kind: "toggle", label: "Health checks", help: "Ping each server every 5 s; take dead ones out." },
+      { id: "crash", kind: "event", label: "Crash a server", icon: "warn" },
+      { id: "spike", kind: "event", label: "Traffic spike ×3", icon: "activity" },
+    ],
+  },
   metricsSpec: [
     { id: "rps", label: "Requests/s", icon: "activity" },
     { id: "p95", label: "p95 latency", icon: "timer" },
@@ -217,6 +263,11 @@ export const loadBalancersLesson: Lesson = {
         "But requests aren't equal. A few slow report exports pile up on App 2 while the others are half idle.",
       ],
       changed: ["~ Round robin hands App 2 the slow requests", "~ p95 120 ms → 900 ms"],
+      config: {
+        set: { traffic: 3600, servers: 3, algo: "rr", hc: false, slow: true, crashed: "" },
+        lock: ["hc"],
+        try: { control: "algo", text: "Switch to Least connections and watch App 2 cool down." },
+      },
       learned: 2,
     },
     {
@@ -250,6 +301,11 @@ export const loadBalancersLesson: Lesson = {
         hot: 2,
       },
       changed: ["~ Algorithm: round robin → least connections", "~ Busiest CPU 98% → 65%"],
+      config: {
+        set: { traffic: 3600, servers: 3, algo: "least", hc: false, slow: true, crashed: "" },
+        lock: ["hc"],
+        try: { control: "traffic", text: "Raise the traffic. When does even least connections run out of room?" },
+      },
       learned: 3,
     },
     {
@@ -313,6 +369,10 @@ export const loadBalancersLesson: Lesson = {
         "Those users get an error page even though two healthy servers have room to spare.",
       ],
       changed: ["− App 3 down", "~ Failed requests 0.1% → 33%"],
+      config: {
+        set: { traffic: 3600, servers: 3, algo: "least", hc: false, slow: false, crashed: "s3" },
+        try: { control: "hc", text: "Turn on health checks and count the seconds until errors stop." },
+      },
       learned: 4,
     },
     {
@@ -340,6 +400,10 @@ export const loadBalancersLesson: Lesson = {
         text: "Plan spare capacity (N+1): the system should still cope when any one server is lost.",
       },
       changed: ["+ Health checks every 5 s", "~ Failed requests 33% → 0.1%"],
+      config: {
+        set: { traffic: 3600, servers: 3, algo: "least", hc: true, slow: false, crashed: "s3" },
+        try: { control: "crash", text: "Restore App 3, then crash a server yourself and watch the health check catch it." },
+      },
       learned: 5,
     },
     {
@@ -364,6 +428,10 @@ export const loadBalancersLesson: Lesson = {
         "A <b class='k'>standby</b> balancer watches it with heartbeats. If the main one stops answering, the standby takes over its address in seconds. Cloud load balancers do this for you.",
       ],
       changed: ["+ Standby load balancer added", "~ App 3 replaced by autoscaling", "− Single points of failure 1 → 0"],
+      config: {
+        set: { traffic: 3600, servers: 3, algo: "least", hc: true, slow: false, crashed: "" },
+        try: { control: "spike", text: "Fire a spike, then add a server. New servers take a few seconds to help." },
+      },
       learned: 6,
     },
     {
@@ -392,6 +460,10 @@ export const loadBalancersLesson: Lesson = {
         text: "L4 vs L7 · algorithm choice · health checks · stateless servers · LB redundancy · autoscaling behind it.",
       },
       changed: ["~ Full system: users → LB → 3 apps → DB + session store"],
+      config: {
+        set: { traffic: 3600, servers: 3, algo: "least", hc: true, slow: false, crashed: "" },
+        try: { control: "algo", text: "Free play: combine every control and explain each result out loud." },
+      },
       learned: 6,
     },
   ],

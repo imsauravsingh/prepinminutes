@@ -113,6 +113,8 @@ interface NodeEl {
   r: number;
   state?: NodeState;
   visible: boolean;
+  /** Redraws the caption pill under the block. */
+  setCaption?: (text?: string) => void;
   /** Redraws step-dependent content (panel rows, queue length). */
   update?: (s: LessonStep) => void;
 }
@@ -661,6 +663,8 @@ export class LessonScene {
   private last = 0;
   private fitted = false;
   private seenEdges = new Set<string>();
+  private curStep = -1;
+  private override: LessonStep | undefined;
   /** Set when the reader zooms or pans; cleared by fitView() and on every step. */
   private userView: number[] | null = null;
   private drag: { x: number; y: number; view: number[] } | null = null;
@@ -882,7 +886,12 @@ export class LessonScene {
       const w = text.length * 7.1 + 20;
       pill(g, x + shp.halfW + 12 + w / 2, shp.cy + 6, text, "pill name-pill");
     }
-    if (n.caption) pill(g, x, shp.bottomY + 22, n.caption, "pill", { icon: n.captionIcon });
+    const capY = shp.bottomY + 22;
+    const setCaption = (text?: string) => {
+      g.querySelector(":scope > .pill.caption")?.remove();
+      if (text) pill(g, x, capY, text, "pill caption", { icon: n.captionIcon });
+    };
+    setCaption(n.caption);
     const chips = el("g", { class: "chips" }, g);
     this.nodes[n.id] = {
       n,
@@ -899,6 +908,7 @@ export class LessonScene {
       r,
       visible: false,
       update,
+      setCaption,
     };
     this.paint(n.id);
   }
@@ -974,10 +984,16 @@ export class LessonScene {
   }
 
   /** Show step i. */
-  go(i: number) {
-    this.userView = null;
+  /**
+   * Show step i. `view` (from PrepFlow with Configuration rules) replaces the authored step;
+   * when it is given for the step already on screen, only what changed is redrawn.
+   */
+  go(i: number, view?: LessonStep) {
+    if (i !== this.curStep) this.userView = null;
+    this.curStep = i;
+    this.override = view;
     const L = this.lesson;
-    const s = L.steps[i];
+    const s = view || L.steps[i];
     const shown = new Set(s.show);
     L.nodes.forEach((n) => {
       const N = this.nodes[n.id];
@@ -989,6 +1005,7 @@ export class LessonScene {
       this.paint(n.id, s.state?.[n.id]);
       this.setChips(n.id, s.badges?.[n.id], s.meters?.[n.id]);
       N.update?.(s);
+      N.setCaption?.(s.captions?.[n.id] ?? n.caption);
     });
 
     // connections: links used before stay as faint lines; current ones are dark with arrows;
@@ -998,7 +1015,7 @@ export class LessonScene {
     this.layers.labels.innerHTML = "";
     const active = new Set((s.flows || []).map((f) => f.from + ">" + f.to));
     const used = new Map<LessonLink, { dirs: Set<string>; on: boolean }>();
-    L.steps.slice(0, i + 1).forEach((st, k) =>
+    [...L.steps.slice(0, i), s].forEach((st, k) =>
       (st.flows || []).forEach((f) => {
         const hit = this.linkFor(f.from, f.to);
         if (!hit) return;
@@ -1150,6 +1167,7 @@ export class LessonScene {
     this.fitted = true;
   }
 
+
   /** Return to the automatic framing. */
   fitView() {
     this.userView = null;
@@ -1252,7 +1270,7 @@ export class LessonScene {
     this.layers.edges.innerHTML = "";
     this.layers.dots.innerHTML = "";
     this.layers.labels.innerHTML = "";
-    setTimeout(() => this.go(i), 350);
+    setTimeout(() => this.go(i, this.override), 350);
   }
 
   destroy() {

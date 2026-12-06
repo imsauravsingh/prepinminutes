@@ -1057,3 +1057,165 @@
 .stage svg:global(.panning) {
   cursor: grabbing;
 }
+
+/* PrepFlow with Configuration: "Try it" card (same tokens as the note and "What changed" blocks) */
+.tryIt {
+  border: 1.5px solid var(--line-2);
+  border-radius: 9px;
+  padding: 10px;
+  margin: 10px 0 0;
+  background: #fff;
+}
+.tryHead {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 9.5px;
+  letter-spacing: 0.08em;
+  font-weight: 700;
+  color: var(--muted);
+}
+.tryHead > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.resetPill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border: 1.5px solid var(--line-2);
+  border-radius: 999px;
+  padding: 2px 8px;
+  background: var(--card);
+  font-size: 10px;
+  letter-spacing: 0;
+  font-weight: 600;
+  color: var(--ink);
+}
+.tryHint {
+  font-size: 12px;
+  margin: 6px 0 4px;
+  color: var(--ink);
+}
+.ctrls {
+  display: grid;
+  gap: 2px;
+}
+.ctrl {
+  display: grid;
+  grid-template-columns: 104px 1fr;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  padding: 5px 6px;
+  border-radius: 8px;
+}
+.ctrlFocus {
+  background: #edf5e3;
+  box-shadow: inset 0 0 0 1.5px #cfe2b9;
+}
+.ctrlLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--muted);
+  font-weight: 600;
+}
+.ctrl b {
+  font-family: var(--font-lesson-mono), ui-monospace, monospace;
+  font-size: 11.5px;
+  white-space: nowrap;
+}
+.ctrlSlider {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.ctrlSlider input {
+  flex: 1;
+  min-width: 0;
+  accent-color: var(--ink);
+}
+.ctrlStepper {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.ctrlStepper button {
+  width: 26px;
+  height: 26px;
+  display: grid;
+  place-items: center;
+  border: 1.5px solid var(--ink);
+  border-radius: 7px;
+  background: #fff;
+}
+.ctrlPills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.ctrlPills button {
+  border: 1.5px solid var(--line-2);
+  border-radius: 999px;
+  padding: 3px 10px;
+  font-size: 11.5px;
+  font-weight: 600;
+  background: var(--card);
+  color: var(--ink);
+  transition:
+    background 0.2s,
+    color 0.2s;
+}
+.ctrlPills button[aria-pressed="true"],
+.ctrlPills button[aria-checked="true"] {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: #fff;
+}
+.ctrlEvents {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+.ctrlEvents button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 1.5px solid var(--ink);
+  border-radius: 8px;
+  padding: 6px 10px;
+  font-size: 12px;
+  font-weight: 600;
+  background: #fff;
+}
+.ctrlEvents button.ctrlFocus {
+  background: #edf5e3;
+}
+.tryIt button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.tryPaused {
+  font-size: 11px;
+  color: var(--muted);
+  margin-top: 6px;
+}
+.tryLog {
+  margin-top: 10px;
+  border-top: 1.5px solid var(--line);
+  padding-top: 8px;
+}
+.tryTime {
+  font-family: var(--font-lesson-mono), ui-monospace, monospace;
+  color: var(--muted);
+  font-size: 10px;
+}
+.tryDetail {
+  display: block;
+  font-style: normal;
+  font-size: 11px;
+  color: var(--muted);
+}

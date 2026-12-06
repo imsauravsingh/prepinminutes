@@ -75,6 +75,37 @@ export interface LessonBadge {
   icon?: string;
 }
 
+/* ---------- PrepFlow with Configuration ---------- */
+
+export type ConfigValue = number | boolean | string;
+export type ConfigValues = Record<string, ConfigValue>;
+
+/** A control shown in the step panel's "Try it" card. */
+export type ConfigControl =
+  | { id: string; kind: "slider"; label: string; help?: string; values: number[]; unit?: string }
+  | { id: string; kind: "stepper"; label: string; help?: string; min: number; max: number }
+  | { id: string; kind: "choice"; label: string; help?: string; options: { value: string; label: string }[] }
+  | { id: string; kind: "toggle"; label: string; help?: string }
+  | { id: string; kind: "event"; label: string; help?: string; icon?: string };
+
+export interface LessonConfig {
+  /** Id of the rules module that turns (step, values, runtime) into what the diagram shows. */
+  rules: string;
+  controls: ConfigControl[];
+}
+
+/** Per-step configuration. Steps without it show no "Try it" card. */
+export interface StepConfig {
+  /** Values the step starts from (may include hidden values the rules use). */
+  set: ConfigValues;
+  /** Controls that can't be changed on this step. */
+  lock?: string[];
+  /** Controls not shown on this step. */
+  hide?: string[];
+  /** The one control to try, with a hint line. */
+  try?: { control: string; text: string };
+}
+
 export interface LessonStep {
   short: string;
   tag: "PROBLEM" | "TECHNIQUE" | "SOLUTION" | "RECAP";
@@ -83,6 +114,8 @@ export interface LessonStep {
   state?: Record<string, NodeState>;
   flows?: LessonFlow[];
   badges?: Record<string, LessonBadge>;
+  /** Caption text under a block for this step (replaces the node's own caption). */
+  captions?: Record<string, string>;
   /** Panel rows for this step. */
   panels?: Record<string, PanelContent>;
   /** Messages waiting in a queue for this step. */
@@ -96,6 +129,7 @@ export interface LessonStep {
   callout?: { pos?: "bl" | "br" | "tl" | "tr"; title: string; items: string[]; hot?: number };
   changed?: string[];
   learned: number;
+  config?: StepConfig;
 }
 
 export interface Lesson {
@@ -110,4 +144,5 @@ export interface Lesson {
   metricsSpec: { id: string; label: string; icon?: string }[];
   learn: string[];
   steps: LessonStep[];
+  config?: LessonConfig;
 }
