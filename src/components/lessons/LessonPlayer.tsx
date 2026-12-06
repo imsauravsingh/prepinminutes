@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import { JetBrains_Mono } from "next/font/google";
 import {
   Activity,
@@ -65,6 +65,7 @@ export function LessonPlayer({ lesson, crumb, onFinish, finishLabel = "Start the
   const [isFull, setIsFull] = useState(false);
   const sceneRef = useRef<LessonScene | null>(null);
   const [cur, setCur] = useState(0);
+  const [prev, setPrev] = useState(0);
   const [paused, setPaused] = useState(false);
   const total = lesson.steps.length;
   const s = lesson.steps[cur];
@@ -83,6 +84,7 @@ export function LessonPlayer({ lesson, crumb, onFinish, finishLabel = "Start the
   const go = useCallback(
     (i: number) => {
       const n = Math.max(0, Math.min(total - 1, i));
+      setPrev(cur);
       setCur(n);
       sceneRef.current?.go(n);
       try {
@@ -91,7 +93,7 @@ export function LessonPlayer({ lesson, crumb, onFinish, finishLabel = "Start the
         /* ignore */
       }
     },
-    [total],
+    [cur, total],
   );
 
   const togglePause = useCallback(() => {
@@ -155,13 +157,19 @@ export function LessonPlayer({ lesson, crumb, onFinish, finishLabel = "Start the
           {lesson.metricsSpec.map((m) => {
             const [v, tone] = s.metrics[m.id] || ["—"];
             const Icon = m.icon ? METRIC_ICONS[m.icon] : undefined;
+            const changed = prev !== cur && (lesson.steps[prev]?.metrics[m.id]?.[0] ?? "—") !== v;
             return (
-              <div key={m.id} className={`${styles.metric} ${tone ? styles[tone] : ""}`}>
+              <div
+                key={changed ? `${m.id}-${cur}` : m.id}
+                className={`${styles.metric} ${tone ? styles[tone] : ""} ${changed ? styles.flash : ""}`}
+              >
                 <small>
                   {Icon && <Icon size={11} aria-hidden />}
                   {m.label}
                 </small>
-                <b>{v}</b>
+                <b key={v} className={changed ? styles.valueIn : undefined}>
+                  {v}
+                </b>
               </div>
             );
           })}
@@ -234,8 +242,9 @@ export function LessonPlayer({ lesson, crumb, onFinish, finishLabel = "Start the
             </span>
           </div>
           <ol>
+            <span className={styles.rail} style={{ width: `${total > 1 ? (cur / (total - 1)) * 92 : 0}%` }} aria-hidden />
             {lesson.steps.map((st, k) => (
-              <li key={k} className={k < cur ? styles.done : k === cur ? styles.now : ""}>
+              <li key={k} className={`${k < cur ? styles.done : k === cur ? styles.now : ""} ${styles["t_" + st.tag]}`}>
                 <button type="button" onClick={() => go(k)} title={st.title}>
                   <span className={styles.dot}>{k + 1}</span>
                   <span className={styles.stepName}>{st.short}</span>
@@ -254,7 +263,7 @@ export function LessonPlayer({ lesson, crumb, onFinish, finishLabel = "Start the
             </span>
             <span className={`${styles.tag} ${styles[s.tag]}`}>{s.tag}</span>
           </div>
-          <div key={cur} className={styles.textIn}>
+          <div key={cur} className={`${styles.textIn} ${styles.guideIn}`} style={{ "--slide": `${cur >= prev ? 16 : -16}px` } as CSSProperties}>
             <h2>{s.title}</h2>
             {s.text.map((p, k) => (
               <p key={k} dangerouslySetInnerHTML={{ __html: p }} />

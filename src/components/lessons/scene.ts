@@ -114,10 +114,13 @@ interface NodeEl {
   state?: NodeState;
   visible: boolean;
 }
+const reduceMotion = () => typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+
 interface RunningFlow {
   path: SVGPathElement;
   len: number;
   to: string;
+  kind: FlowKind;
   speed: number;
   dots: { d: SVGGElement; t: number }[];
 }
@@ -497,6 +500,7 @@ export class LessonScene {
   private raf = 0;
   private last = 0;
   private fitted = false;
+  private seenEdges = new Set<string>();
   private uid = Math.random().toString(36).slice(2, 7);
   paused = false;
 
@@ -791,6 +795,7 @@ export class LessonScene {
         used.set(hit.link, u);
       }),
     );
+    const seen = new Set<string>();
     used.forEach((u, link) => {
       if (!shown.has(link.a) || !shown.has(link.b)) return;
       if (link.until !== undefined && i > link.until && !u.on) return;
@@ -804,7 +809,20 @@ export class LessonScene {
         this.layers.edges,
       );
       if (u.dirs.size === 2) path.setAttribute("marker-start", m);
+      // a line that was not on screen in the last step draws itself in
+      const key = link.a + "-" + link.b;
+      seen.add(key);
+      if (!this.seenEdges.has(key) && !reduceMotion()) {
+        const len = path.getTotalLength();
+        path.style.strokeDasharray = `${len}`;
+        path.style.strokeDashoffset = `${len}`;
+        void path.getBoundingClientRect();
+        path.style.transition = "stroke-dashoffset .5s cubic-bezier(.2,.7,.2,1)";
+        path.style.strokeDashoffset = "0";
+        window.setTimeout(() => path.removeAttribute("style"), 600);
+      }
     });
+    this.seenEdges = seen;
 
     // things a line label must not cover: every visible block with its chips and caption
     const obstacles: DOMRect[] = [];
@@ -859,7 +877,7 @@ export class LessonScene {
         pill(this.layers.labels, spot[0], spot[1], f.label, "flow-label", { icon: f.labelIcon });
         obstacles.push(new DOMRect(spot[0] - w / 2, spot[1] - 12, w, 24));
       }
-      return [{ path, len, dots, to: f.to, speed: f.speed || 0.35 }];
+      return [{ path, len, dots, to: f.to, kind: f.kind, speed: f.speed || 0.35 }];
     });
 
     this.fit();
@@ -928,7 +946,10 @@ export class LessonScene {
       for (const p of f.dots) {
         if (!this.paused) {
           const nt = p.t + dt * f.speed;
-          if (nt >= 1) this.pulse(f.to);
+          if (nt >= 1) {
+            this.pulse(f.to);
+            this.arrive(f);
+          }
           p.t = nt % 1;
         }
         const pt = f.path.getPointAtLength(p.t * f.len);
@@ -937,6 +958,21 @@ export class LessonScene {
       }
     this.raf = requestAnimationFrame(this.tick);
   };
+
+  /** Pop where a dot lands; a failed request bursts red with a ✕. */
+  private arrive(f: RunningFlow) {
+    if (reduceMotion() || document.hidden) return;
+    const pt = f.path.getPointAtLength(f.len);
+    const fail = f.kind === "fail";
+    const g = el(
+      "g",
+      { class: "fx " + (fail ? "fx-fail" : "fx-ok"), transform: `translate(${pt.x.toFixed(1)},${pt.y.toFixed(1)})` },
+      this.layers.fx,
+    );
+    el("circle", { r: fail ? 9 : 7, class: "fx-ring" }, g);
+    if (fail) el("path", { d: "M-4 -4L4 4M4 -4L-4 4", class: "fx-x" }, g);
+    window.setTimeout(() => g.remove(), fail ? 700 : 500);
+  }
 
   private pulse(id: string) {
     const g = this.nodes[id]?.g;
@@ -955,6 +991,7 @@ export class LessonScene {
       N.visible = false;
     });
     this.flows = [];
+    this.seenEdges = new Set();
     this.layers.edges.innerHTML = "";
     this.layers.dots.innerHTML = "";
     this.layers.labels.innerHTML = "";

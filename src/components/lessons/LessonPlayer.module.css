@@ -752,7 +752,157 @@
     top: auto;
   }
 }
+/* Phase B motion */
+.stage :global(.fx-ring) {
+  fill: none;
+  stroke-width: 2;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.stage :global(.fx-ok .fx-ring) {
+  stroke: #4f9b48;
+  animation: fxPop 0.45s cubic-bezier(0.2, 0.7, 0.2, 1) forwards;
+}
+.stage :global(.fx-fail .fx-ring) {
+  stroke: #dd4f44;
+  stroke-width: 2.4;
+  animation: fxBurst 0.65s cubic-bezier(0.2, 0.7, 0.2, 1) forwards;
+}
+.stage :global(.fx-x) {
+  stroke: #dd4f44;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  animation: fxFade 0.65s ease forwards;
+}
+@keyframes fxPop {
+  from {
+    transform: scale(0.8);
+    opacity: 0.9;
+  }
+  to {
+    transform: scale(2);
+    opacity: 0;
+  }
+}
+@keyframes fxBurst {
+  0% {
+    transform: scale(0.7);
+    opacity: 1;
+  }
+  35% {
+    transform: scale(1.25);
+    opacity: 0.9;
+  }
+  100% {
+    transform: scale(2.3);
+    opacity: 0;
+  }
+}
+@keyframes fxFade {
+  0%,
+  50% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+.metric.flash {
+  animation: chipFlash 1.5s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.valueIn {
+  display: inline-block;
+  animation: valueIn 0.42s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+@keyframes chipFlash {
+  0% {
+    box-shadow: 0 0 0 0 #7fc2788c;
+    transform: translateY(0);
+  }
+  20% {
+    box-shadow: 0 0 0 4px #7fc2788c;
+    transform: translateY(-2px);
+  }
+  100% {
+    box-shadow: 0 0 0 0 transparent;
+    transform: translateY(0);
+  }
+}
+@keyframes valueIn {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.rail {
+  position: absolute;
+  left: 4%;
+  top: 13px;
+  height: 1.5px;
+  background: var(--ink);
+  transition: width 0.7s cubic-bezier(0.65, 0, 0.35, 1);
+  z-index: 0;
+}
+.stepper li {
+  z-index: 1;
+}
+.done.t_PROBLEM .dot,
+.now.t_PROBLEM .dot {
+  background: #e8aab0;
+  border-color: #b8434b;
+  color: var(--ink);
+}
+.done.t_TECHNIQUE .dot,
+.now.t_TECHNIQUE .dot {
+  background: #bcd3ef;
+  border-color: #3f6fb5;
+  color: var(--ink);
+}
+.done.t_SOLUTION .dot,
+.now.t_SOLUTION .dot {
+  background: var(--green);
+  border-color: var(--ink);
+  color: var(--ink);
+}
+.done.t_RECAP .dot,
+.now.t_RECAP .dot {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: #fff;
+}
+.now .dot {
+  box-shadow:
+    0 0 0 3px var(--card),
+    0 0 0 4.5px var(--ink);
+}
+.textIn.guideIn {
+  animation: guideIn 0.36s 0.13s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+@keyframes guideIn {
+  from {
+    opacity: 0;
+    transform: translateX(var(--slide, 16px));
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .metric.flash,
+  .valueIn,
+  .guideIn,
+  .stage :global(.fx) {
+    animation: none !important;
+  }
+  .rail {
+    transition: none;
+  }
   .root *,
   .stage :global(*) {
     transition: none !important;
