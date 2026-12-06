@@ -12,6 +12,7 @@
   --blue-ink: #2f4f9a;
   --amber: #f6e2b5;
   --purple: #e1d3f5;
+  --prepflow-stage-h: 600px;
   display: grid;
   grid-template-columns: minmax(0, 1fr) 360px;
   gap: 18px;
@@ -1227,7 +1228,7 @@
   }
   .root:not(:fullscreen) .stage {
     flex: none;
-    height: 600px;
+    height: var(--prepflow-stage-h);
   }
   .root:not(:fullscreen) .side {
     height: 0;

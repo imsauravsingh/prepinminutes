@@ -8,7 +8,6 @@ export const loadBalancersLesson: Lesson = {
   subtitle: "One server can't take the rush. Spread the traffic, survive failures, and keep users logged in.",
   level: "Beginner",
   minutes: 10,
-  // every step keeps the "Server dies" zoom
   nodes: [
     {
       id: "users",

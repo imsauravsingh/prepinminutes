@@ -39,6 +39,8 @@ Entering easing `cubic-bezier(.2,.7,.2,1)`. Lines draw in when they first appear
 
 A lesson can add a "Try it" card to chosen steps, inside the step panel and in the same styles.
 
+Full guide, name list and layout: [PREPFLOW-WITH-CONFIGURATION.md](PREPFLOW-WITH-CONFIGURATION.md). On desktop the diagram is always `--prepflow-stage-h` (600px) tall and the side panel scrolls.
+
 - **Lesson:** `config.controls` lists the controls (`slider`, `stepper`, `choice`, `toggle`, `event`); `config.rules` names a rules module.
 - **Step:** `config.set` gives the starting values, `lock` / `hide` limit controls, `try` names the one control to try. Steps without `config` show no card.
 - **Rules** (`rules/<lesson>.ts`): pure functions that turn (step, values, runtime) into what the diagram shows, plus `onChange` / `onEvent` / `tick` for timed effects. Register them in `rules/index.ts`.
