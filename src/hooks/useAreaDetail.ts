@@ -115,6 +115,11 @@ export function useAreaDetail(slug: string) {
       })
       .catch(() => cached?.data ?? null);
 
+    // show the menu as soon as it arrives; plan and progress fill in when their requests finish
+    loadHierarchy.then((h) => {
+      if (alive && h) setHierarchy(h);
+    });
+
     Promise.all([
       loadHierarchy,
       backendApi.getProfile().catch(() => null),
