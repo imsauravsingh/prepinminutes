@@ -51,7 +51,7 @@ export function SystemDesignTopicTabs() {
       {tab === "learn" ? (
         <div className="p-4 sm:p-6 lg:p-7">
           {lesson ? (
-            <LessonPlayer lesson={lesson} crumb="System Design / Lesson" onFinish={() => setTab("interview")} />
+            <LessonPlayer key={lesson.slug} lesson={lesson} crumb="System Design / Lesson" onFinish={() => setTab("interview")} />
           ) : (
             <div className="mx-auto mt-10 max-w-md rounded-2xl border border-[#ede6db] bg-white p-8 text-center">
               <BookOpen className="mx-auto mb-3 text-ink-muted" />

@@ -664,6 +664,8 @@ export class LessonScene {
   private fitted = false;
   private seenEdges = new Set<string>();
   private curStep = -1;
+  /** Second framing pass once blocks, chips and labels have finished animating in. */
+  private refit = 0;
   private override: LessonStep | undefined;
   /** Set when the reader zooms or pans; cleared by fitView() and on every step. */
   private userView: number[] | null = null;
@@ -1111,6 +1113,8 @@ export class LessonScene {
     });
 
     this.fit();
+    window.clearTimeout(this.refit);
+    this.refit = window.setTimeout(() => this.fit(), 800);
   }
 
   private ripple(N: NodeEl) {
@@ -1166,7 +1170,6 @@ export class LessonScene {
     }
     this.fitted = true;
   }
-
 
   /** Return to the automatic framing. */
   fitView() {
@@ -1275,6 +1278,7 @@ export class LessonScene {
 
   destroy() {
     cancelAnimationFrame(this.raf);
+    window.clearTimeout(this.refit);
     this.svg.removeEventListener("wheel", this.onWheel);
     this.svg.removeEventListener("pointerdown", this.onDown);
     window.removeEventListener("pointermove", this.onMove);

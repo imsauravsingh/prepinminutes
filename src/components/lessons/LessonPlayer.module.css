@@ -1258,3 +1258,375 @@
     padding-right: 4px;
   }
 }
+
+/* ---------- PrepFlow Board: steps made of cards ---------- */
+.board {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  overflow-y: auto;
+  padding: 54px 18px 18px;
+  background: #f7efe4;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  animation: boardIn 0.35s ease-out;
+}
+@keyframes boardIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+.boardPrompt {
+  position: absolute;
+  top: 14px;
+  left: 18px;
+  right: 150px;
+  margin: 0;
+  font-weight: 700;
+  font-size: 14px;
+  line-height: 1.35;
+}
+.bCard {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  text-align: left;
+  padding: 8px 10px;
+  background: #fff;
+  border: 1.5px solid var(--ink);
+  border-radius: 8px;
+  box-shadow: 2px 2px 0 rgba(42, 38, 34, 0.12);
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.35;
+  animation: boardIn 0.3s ease-out;
+}
+.bCard small {
+  color: var(--muted);
+  font-weight: 500;
+  font-size: 11px;
+}
+button.bCard:hover {
+  background: var(--amber);
+}
+.bActive,
+.bActive:hover {
+  background: var(--amber) !important;
+  box-shadow: 3px 3px 0 var(--ink) !important;
+  transform: translate(-1px, -1px);
+}
+.b_good {
+  background: #eef6e6;
+  border-color: var(--green-ink);
+}
+.b_bad {
+  background: #fbeae6;
+  border-color: var(--red-ink);
+}
+.b_warn {
+  background: #fdf3dc;
+}
+.b_ok {
+  box-shadow: none;
+  border-width: 1px;
+  font-weight: 500;
+}
+.bTray {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  padding: 10px;
+  border: 1.5px dashed var(--line-2);
+  border-radius: 10px;
+  min-height: 56px;
+}
+.bTray .bCard {
+  max-width: 230px;
+}
+.bTrayBtns {
+  margin-left: auto;
+  display: flex;
+  gap: 6px;
+}
+.bTrayBtns button,
+.bLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 28px;
+  padding: 0 9px;
+  border: 1.5px solid var(--line-2);
+  border-radius: 7px;
+  background: transparent;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--muted) !important;
+}
+.bTrayBtns button:hover,
+.bLink:hover {
+  border-color: var(--ink);
+  color: var(--ink) !important;
+}
+.bLink {
+  align-self: flex-start;
+}
+.bDone {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 700;
+  color: var(--green-ink);
+}
+.bHint {
+  margin: 0;
+  min-height: 20px;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+.bHint svg {
+  display: inline;
+  vertical-align: -2px;
+  margin-right: 3px;
+}
+.bHintOk {
+  color: var(--green-ink);
+  font-weight: 600;
+}
+.bHintNo {
+  color: var(--red-ink);
+  font-weight: 600;
+}
+.bCols {
+  display: grid;
+  gap: 10px;
+  flex: 1;
+  min-height: 0;
+}
+.bCol {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  align-items: stretch;
+  text-align: left;
+  padding: 10px;
+  min-height: 150px;
+  background: rgba(255, 255, 255, 0.55);
+  border: 1.5px solid var(--line-2);
+  border-radius: 10px;
+}
+.bc_good {
+  background: rgba(207, 229, 184, 0.35);
+}
+.bc_warn {
+  background: rgba(246, 226, 181, 0.45);
+}
+.bc_bad {
+  background: rgba(243, 201, 194, 0.35);
+}
+.bDrop {
+  justify-content: flex-start;
+}
+.bDrop:not(:disabled):hover {
+  border-color: var(--ink);
+  border-style: dashed;
+}
+.bDrop:disabled {
+  cursor: default !important;
+}
+.bColHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 8px;
+  margin-bottom: 2px;
+}
+.bColHead b {
+  font-size: 13px;
+}
+.bColHead em {
+  font-style: normal;
+  font-family: var(--font-lesson-mono), monospace;
+  font-size: 11px;
+  color: var(--muted);
+  margin-left: auto;
+}
+.bColHead small {
+  width: 100%;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.3;
+}
+.bShake {
+  animation: bShake 0.35s;
+  border-color: var(--red-ink) !important;
+}
+@keyframes bShake {
+  25% {
+    transform: translateX(-4px);
+  }
+  75% {
+    transform: translateX(4px);
+  }
+}
+.bFlips {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: 10px;
+}
+.bFlip {
+  position: relative;
+  min-height: 112px;
+  padding: 0;
+  border: 0;
+  background: none;
+  perspective: 700px;
+  text-align: left;
+}
+.bFront,
+.bBack {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+  padding: 12px;
+  border: 1.5px solid var(--ink);
+  border-radius: 10px;
+  background: #fff;
+  box-shadow: 2px 2px 0 rgba(42, 38, 34, 0.12);
+  backface-visibility: hidden;
+  transition: transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.bFront b {
+  font-size: 14px;
+}
+.bFront small,
+.bBack small {
+  color: var(--muted);
+  font-size: 11px;
+}
+.bFront::after {
+  content: "tap to turn";
+  position: absolute;
+  right: 10px;
+  bottom: 8px;
+  font-size: 10px;
+  color: var(--muted);
+}
+.bBack {
+  transform: rotateY(180deg);
+  background: #eef6e6;
+}
+.bBack b {
+  font-size: 13px;
+  line-height: 1.35;
+}
+.bTurned .bFront {
+  transform: rotateY(-180deg);
+}
+.bTurned .bBack {
+  transform: rotateY(0);
+}
+.bFlip:hover .bFront {
+  background: var(--amber);
+}
+.bPick {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-width: 620px;
+}
+.bOpts,
+.focus > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.bOpts button,
+.focus button {
+  height: 34px;
+  padding: 0 12px;
+  border: 1.5px solid var(--ink);
+  border-radius: 8px;
+  background: #fff;
+  font-weight: 700;
+  font-size: 12.5px;
+  box-shadow: 2px 2px 0 rgba(42, 38, 34, 0.12);
+}
+.bOpts button:hover,
+.focus button:hover {
+  background: var(--amber);
+}
+.bRows {
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 8px;
+  animation: boardIn 0.3s ease-out;
+}
+.bRows > div {
+  padding: 10px 12px;
+  background: #fff;
+  border: 1.5px solid var(--line-2);
+  border-radius: 10px;
+}
+.bRows dt {
+  font-size: 11px;
+  color: var(--muted);
+}
+.bRows dd {
+  margin: 2px 0 0;
+  font-family: var(--font-lesson-mono), monospace;
+  font-weight: 800;
+  font-size: 16px;
+}
+.bRows dd.bLong {
+  font-family: inherit;
+  font-weight: 700;
+  font-size: 13px;
+  line-height: 1.35;
+}
+.bRows .good {
+  border-color: var(--green-ink);
+}
+.bRows .bad {
+  border-color: var(--red-ink);
+}
+.bRows > div::before {
+  display: none;
+}
+.bVerdict {
+  margin: 0;
+  padding: 10px 12px;
+  border-left: 3px solid var(--ink);
+  background: rgba(255, 255, 255, 0.6);
+  font-weight: 600;
+}
+.focus {
+  margin-top: 10px;
+  padding: 10px 12px;
+  border: 1.5px solid var(--line);
+  border-radius: 10px;
+  background: #fff;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.focus p {
+  margin: 0;
+  font-weight: 600;
+  animation: boardIn 0.3s ease-out;
+}
+@media (max-width: 700px) {
+  .bCols {
+    grid-template-columns: 1fr !important;
+  }
+  .boardPrompt {
+    right: 60px;
+    font-size: 13px;
+  }
+}

@@ -106,6 +106,58 @@ export interface StepConfig {
   try?: { control: string; text: string };
 }
 
+/* ---------- Board: lesson steps made of cards instead of a diagram ---------- */
+
+/** A card on a board. `col` is the column it belongs in; `back` is what a flip card shows when turned. */
+export interface BoardCard {
+  id: string;
+  text: string;
+  /** Small line under the text (e.g. who asked for it). */
+  sub?: string;
+  col?: string;
+  /** sort: why this column is right, shown after the reader places it. */
+  why?: string;
+  /** flip: the other side of the card. */
+  back?: string;
+  tone?: Tone;
+}
+
+export interface BoardColumn {
+  id: string;
+  label: string;
+  help?: string;
+  tone?: Tone;
+}
+
+/** One option of a "pick" board and what picking it shows. */
+export interface BoardOption {
+  id: string;
+  label: string;
+  rows: [string, string, Tone?][];
+  verdict?: string;
+}
+
+/**
+ * sort: cards wait in a tray; tap a card, then a column (right column → it stays, wrong → a reason).
+ * columns: cards already placed in columns. flip: tap each card to turn it.
+ * pick: choose one option and see what it costs.
+ */
+export type LessonBoard =
+  | { mode: "sort"; prompt?: string; columns: BoardColumn[]; cards: BoardCard[] }
+  | { mode: "columns"; prompt?: string; columns: BoardColumn[]; cards: BoardCard[] }
+  | { mode: "flip"; prompt?: string; cards: BoardCard[] }
+  | { mode: "pick"; prompt?: string; options: BoardOption[]; start?: string };
+
+/** Tap targets over the diagram: each one redraws the step with its own badges/states. */
+export interface StepFocus {
+  id: string;
+  label: string;
+  /** Changes applied to the step while this target is on. */
+  view: Partial<Pick<LessonStep, "badges" | "state" | "flows" | "captions" | "metrics">>;
+  /** Line shown under the targets while this one is on. */
+  text: string;
+}
+
 export interface LessonStep {
   short: string;
   tag: "PROBLEM" | "TECHNIQUE" | "SOLUTION" | "RECAP";
@@ -130,6 +182,10 @@ export interface LessonStep {
   changed?: string[];
   learned: number;
   config?: StepConfig;
+  /** Board format: the step shows cards instead of the diagram. */
+  board?: LessonBoard;
+  /** Tap targets over the diagram (the first one starts on). */
+  focus?: StepFocus[];
 }
 
 export interface Lesson {
@@ -145,4 +201,6 @@ export interface Lesson {
   learn: string[];
   steps: LessonStep[];
   config?: LessonConfig;
+  /** Hide the dot legend (lessons with no traffic). */
+  noLegend?: boolean;
 }

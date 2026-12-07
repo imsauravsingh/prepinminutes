@@ -1,8 +1,10 @@
 import type { RulesModule } from "./types";
+import { introRules } from "./intro-system-design";
 import { loadBalancerRules } from "./load-balancers";
 
 /** Rules modules by id (a lesson's `config.rules`). */
 const RULES: Record<string, RulesModule<unknown>> = {
+  "intro-system-design": introRules as unknown as RulesModule<unknown>,
   "load-balancers": loadBalancerRules as unknown as RulesModule<unknown>,
 };
 

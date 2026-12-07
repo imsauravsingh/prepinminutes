@@ -23,8 +23,9 @@ import {
 } from "lucide-react";
 import { LessonScene } from "./scene";
 import { TryIt } from "./TryIt";
+import { Board } from "./Board";
 import { useLessonConfig } from "./useLessonConfig";
-import type { Lesson } from "./types";
+import type { Lesson, LessonStep } from "./types";
 import styles from "./LessonPlayer.module.css";
 
 const NOTE_ICONS: Record<string, LucideIcon> = { tip: Lightbulb, insight: Sparkles, warn: AlertTriangle, next: ArrowRight };
@@ -85,8 +86,20 @@ export function LessonPlayer({ lesson, crumb, onFinish, finishLabel = "Start the
   const total = lesson.steps.length;
   const cfg = useLessonConfig(lesson, cur, paused);
   // PrepFlow with Configuration: the authored step, or what the "Try it" settings make of it
-  const s = cfg.view;
-  const override = cfg.override;
+  // Board steps and tap targets over the diagram
+  const [focusId, setFocusId] = useState<string | null>(null);
+  const focus = cfg.view.focus;
+  const activeFocus = focus?.find((f) => f.id === focusId) ?? focus?.[0];
+  const s: LessonStep = activeFocus
+    ? {
+        ...cfg.view,
+        ...activeFocus.view,
+        metrics: { ...cfg.view.metrics, ...activeFocus.view.metrics },
+      }
+    : cfg.view;
+  const override = activeFocus ? s : cfg.override;
+  const isBoard = !!s.board;
+  useEffect(() => setFocusId(null), [cur]);
   // metrics flash when their value differs from what was on screen a moment ago
   const [shown, setShown] = useState(s.metrics);
   useEffect(() => {
@@ -217,6 +230,7 @@ export function LessonPlayer({ lesson, crumb, onFinish, finishLabel = "Start the
 
         <div className={styles.stage} ref={stageRef}>
           <svg ref={svgRef} preserveAspectRatio="xMidYMid meet" aria-label="Animated diagram" />
+          {s.board && <Board key={cur} board={s.board} />}
           {s.callout && (
             <div key={cur} className={`${styles.callout} ${styles[s.callout.pos || "br"]}`}>
               <h5>{s.callout.title}</h5>
@@ -230,19 +244,23 @@ export function LessonPlayer({ lesson, crumb, onFinish, finishLabel = "Start the
             </div>
           )}
           <div className={styles.stageBtns}>
-            <button type="button" onClick={replay} aria-label="Replay this step (R)" title="Replay this step (R)">
-              <RotateCcw size={14} />
-              <span className={styles.btnText}>Replay</span>
-            </button>
-            <button
-              type="button"
-              onClick={togglePause}
-              aria-label={paused ? "Play the traffic (Space)" : "Pause the traffic (Space)"}
-              title={paused ? "Play the traffic (Space)" : "Pause the traffic (Space)"}
-            >
-              {paused ? <Play size={14} /> : <Pause size={14} />}
-              <span className={styles.btnText}>{paused ? "Play" : "Pause"}</span>
-            </button>
+            {!isBoard && (
+              <button type="button" onClick={replay} aria-label="Replay this step (R)" title="Replay this step (R)">
+                <RotateCcw size={14} />
+                <span className={styles.btnText}>Replay</span>
+              </button>
+            )}
+            {!isBoard && (
+              <button
+                type="button"
+                onClick={togglePause}
+                aria-label={paused ? "Play the traffic (Space)" : "Pause the traffic (Space)"}
+                title={paused ? "Play the traffic (Space)" : "Pause the traffic (Space)"}
+              >
+                {paused ? <Play size={14} /> : <Pause size={14} />}
+                <span className={styles.btnText}>{paused ? "Play" : "Pause"}</span>
+              </button>
+            )}
             <button
               type="button"
               onClick={fullscreen}
@@ -255,26 +273,47 @@ export function LessonPlayer({ lesson, crumb, onFinish, finishLabel = "Start the
           </div>
         </div>
 
+        {focus && activeFocus && (
+          <div className={styles.focus}>
+            <div role="radiogroup" aria-label="Pick one to see what it changes">
+              {focus.map((f) => (
+                <button
+                  type="button"
+                  role="radio"
+                  aria-checked={f.id === activeFocus.id}
+                  key={f.id}
+                  className={f.id === activeFocus.id ? styles.bActive : ""}
+                  onClick={() => setFocusId(f.id)}
+                >
+                  {f.label}
+                </button>
+              ))}
+            </div>
+            <p key={activeFocus.id}>{activeFocus.text}</p>
+          </div>
+        )}
         <TryIt cfg={cfg} paused={paused} />
 
-        <div className={styles.legend}>
-          <span>
-            <Dot kind="request" />
-            request
-          </span>
-          <span>
-            <Dot kind="heavy" />
-            heavy request
-          </span>
-          <span>
-            <Dot kind="health" />
-            health check
-          </span>
-          <span>
-            <Dot kind="fail" />
-            failed request
-          </span>
-        </div>
+        {!lesson.noLegend && (
+          <div className={styles.legend}>
+            <span>
+              <Dot kind="request" />
+              request
+            </span>
+            <span>
+              <Dot kind="heavy" />
+              heavy request
+            </span>
+            <span>
+              <Dot kind="health" />
+              health check
+            </span>
+            <span>
+              <Dot kind="fail" />
+              failed request
+            </span>
+          </div>
+        )}
 
         <div className={styles.stepper}>
           <div className={styles.stepperHead}>
