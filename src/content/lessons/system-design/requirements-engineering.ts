@@ -1,11 +1,14 @@
-import type { BoardCard, BoardOption, Lesson, LessonStep } from "@/components/lessons/types";
+import type { BoardCard, Lesson, LessonStep } from "@/components/lessons/types";
+import { requirementsView } from "@/components/lessons/rules/requirements";
+
+export { NINES, downtime } from "@/components/lessons/rules/requirements";
 
 /*
- * Functional & Non-Functional Requirements (FND002), PrepFlow Board format.
- * One example all the way through: a URL shortener. Steps 1–8 and 10 are boards; step 9 uses the diagram.
- * Coverage: FR vs NFR (2) · actors (3) · scope must/later/out (4) · NFR checklist as numbers (5)
- * · availability nines (6) · read/write ratio (7) · NFR trade-offs (8) · NFRs shape the design (9)
- * · 5-minute interview script and mistakes (10).
+ * Functional & Non-Functional Requirements (FND002). One example all the way through: a URL shortener.
+ * Engines per step (see the engine rule): 1 columns · 2 comparison · 3 sort · 4–5 columns · 6 flip
+ * · 7–8 diagram + Try It (rules: requirements) · 9 comparison · 10 diagram with tap targets · 11 columns.
+ * Coverage: FR vs NFR · actors · scope must/later/out · NFR checklist as numbers · availability nines
+ * · read/write ratio · NFR trade-offs · NFRs shape the design · 5-minute interview script and mistakes.
  */
 
 const base = (s: Omit<LessonStep, "show" | "metrics"> & Partial<Pick<LessonStep, "show" | "metrics">>): LessonStep => ({
@@ -78,77 +81,22 @@ export const SORT_CARDS: BoardCard[] = [
   },
 ];
 
-/** Step 6: availability options. Exported for the checks. */
-export const NINES = [99, 99.9, 99.99, 99.999];
-const HOURS_YEAR = 365 * 24;
-export const downtime = (pct: number) => {
-  const hYear = (HOURS_YEAR * (100 - pct)) / 100;
-  const t = (h: number) =>
-    h >= 48
-      ? `${(h / 24).toFixed(2)} days`
-      : h >= 1
-        ? `${h.toFixed(1)} h`
-        : h * 60 >= 1
-          ? `${(h * 60).toFixed(1)} min`
-          : `${Math.round(h * 3600)} s`;
-  return { year: t(hYear), month: t(hYear / 12), hYear };
-};
-const NINES_INFO: Record<number, { how: string; cost: string; tone: "good" | "bad" | "warn"; verdict: string }> = {
-  99: {
-    how: "One server, nightly backup",
-    cost: "$",
-    tone: "bad",
-    verdict: "Fine for an internal tool. For a public link service, users notice 3.65 days down a year.",
-  },
-  99.9: {
-    how: "Two servers + load balancer",
-    cost: "$$",
-    tone: "warn",
-    verdict: "A common default. Most SaaS products promise this.",
-  },
-  99.99: {
-    how: "Replicas, auto failover, no single point of failure",
-    cost: "$$$",
-    tone: "good",
-    verdict: "The right ask for redirects: every broken link is someone else's broken page.",
-  },
-  99.999: {
-    how: "Several regions, tested failover, on-call",
-    cost: "$$$$$",
-    tone: "warn",
-    verdict: "5 minutes a year. Even one deploy can use it up. Ask whether the business needs it before promising it.",
-  },
-};
-export const NINES_OPTIONS: BoardOption[] = NINES.map((p) => {
-  const d = downtime(p);
-  const info = NINES_INFO[p];
-  return {
-    id: String(p),
-    label: `${p}%`,
-    rows: [
-      ["Down per year", d.year, info.tone],
-      ["Down per month", d.month],
-      ["What it takes", info.how],
-      ["Cost", info.cost],
-    ],
-    verdict: info.verdict,
-  };
-});
-
 export const requirementsLesson: Lesson = {
   slug: "requirements-engineering",
   title: "Functional & Non-Functional Requirements",
   subtitle: "Turn “design a URL shortener” into a short list of features and a few numbers that decide the design.",
   level: "Beginner",
-  minutes: 9,
+  minutes: 10,
   noLegend: true,
   nodes: [
     { id: "users", label: "Visitors", shape: "crowd", color: "crowd", u: 0, v: 4, size: 1.0 },
     { id: "lb", shape: "hex", label: "Load\nBalancer", color: "lb", icon: "split", u: 6, v: 4, size: 0.95 },
     { id: "app", label: "App", sub: "redirect", shape: "hex", color: "server", icon: "server", u: 12, v: 4, size: 1.0 },
-    { id: "cache", label: "Cache", sub: "Redis", shape: "hex", color: "cache", icon: "key", u: 18, v: -2, size: 0.9 },
-    { id: "db", label: "Database", caption: "short → long", shape: "cyl", color: "db", icon: "db", u: 19, v: 6, size: 1.0 },
-    { id: "replica", label: "Replica", shape: "cyl", color: "db", icon: "db", u: 19, v: 13, size: 0.85 },
+    { id: "app2", label: "App 2", shape: "hex", color: "server", icon: "server", u: 12, v: 10, size: 1.0 },
+    { id: "cache", label: "Cache", sub: "Redis", shape: "hex", color: "cache", icon: "key", u: 12, v: -2, size: 0.9 },
+    { id: "db", label: "Database", caption: "short → long", shape: "cyl", color: "db", icon: "db", u: 19, v: 4, size: 1.0 },
+    { id: "replica", label: "Replica", shape: "cyl", color: "db", icon: "db", u: 19, v: 12, size: 0.85 },
+    { id: "region2", label: "Region 2", sub: "standby", shape: "box", color: "db", icon: "db", u: 26, v: 4, size: 0.85 },
   ],
   links: [
     { a: "users", b: "lb" },
@@ -156,7 +104,32 @@ export const requirementsLesson: Lesson = {
     { a: "app", b: "cache" },
     { a: "app", b: "db" },
     { a: "db", b: "replica", dash: true },
+    { a: "users", b: "app" },
+    { a: "lb", b: "app2", via: [[6, 10]] },
+    { a: "app2", b: "db", via: [[16, 10], [16, 4]] },
+    { a: "db", b: "region2", dash: true },
   ],
+  config: {
+    rules: "requirements",
+    controls: [
+      {
+        id: "nines",
+        kind: "slider",
+        label: "Availability target",
+        help: "Each extra 9 allows 10× less downtime.",
+        values: [99, 99.9, 99.99, 99.999],
+        unit: "%",
+      },
+      {
+        id: "ratio",
+        kind: "slider",
+        label: "Reads per write",
+        help: "How often a link is opened compared with created.",
+        values: [1, 10, 100, 1000],
+      },
+      { id: "cache", kind: "toggle", label: "Cache", help: "Keep popular links in memory in front of the database." },
+    ],
+  },
   metricsSpec: [
     { id: "fr", label: "Features in scope", icon: "server" },
     { id: "nfr", label: "Targets with numbers", icon: "gauge" },
@@ -195,14 +168,52 @@ export const requirementsLesson: Lesson = {
       learned: 0,
     }),
     base({
-      short: "Sort them",
+      short: "FR vs NFR",
       tag: "TECHNIQUE",
       title: "What it does vs how well it does it",
       text: [
-        "<b>Functional</b> = what the system does: features, actions, inputs and outputs. “Open the short link, land on the long URL.”",
-        "<b>Non-functional</b> = how well it does them: speed, uptime, safety, size. “The redirect feels instant.”",
-        "<b>Out of scope</b> = real wants you choose not to design today. Saying this out loud is a skill, not a gap.",
-        "Sort the cards: tap a card, then a column.",
+        "<b>Functional</b> requirements are the features: what a user can do. <b>Non-functional</b> requirements are the qualities: how fast, how often up, how safe, how big.",
+        "Go through the differences one at a time. The last row is the quick test you'll use on every card next.",
+      ],
+      board: {
+        mode: "columns",
+        prompt: "Two kinds of requirement",
+        compare: { rows: ["Answers", "Example", "Written as", "Checked by", "If you skip it", "Quick test"], reveal: true },
+        columns: [
+          { id: "fr", label: "Functional", help: "What it does", tone: "good" },
+          { id: "nfr", label: "Non-functional", help: "How well it does it", tone: "warn" },
+        ],
+        cards: [
+          { id: "f1", text: "What can a user do?", col: "fr" },
+          { id: "f2", text: "Open a short link and land on the long URL", col: "fr" },
+          { id: "f3", text: "A feature: “the user can …”", col: "fr" },
+          { id: "f4", text: "A test: does it work, yes or no", col: "fr" },
+          { id: "f5", text: "You build the wrong product", col: "fr" },
+          { id: "f6", text: "Starts with a verb", sub: "create, open, delete", col: "fr" },
+          { id: "n1", text: "How fast, how big, how often up?", col: "nfr" },
+          { id: "n2", text: "The redirect takes under 50 ms", col: "nfr" },
+          { id: "n3", text: "A target with a number", col: "nfr" },
+          { id: "n4", text: "Measuring: p99, uptime %, load tests", col: "nfr" },
+          { id: "n5", text: "You build it, and it falls over", col: "nfr" },
+          { id: "n6", text: "Has a number or ends in “-ility”", sub: "latency, availability", col: "nfr" },
+        ],
+      },
+      metrics: { fr: ["?", "warn"], nfr: ["0", "bad"], avail: ["?", "warn"], ratio: ["?", "warn"] },
+      note: {
+        type: "insight",
+        title: "Why both",
+        text: "Functional requirements decide the API. Non-functional ones decide the architecture: the cache, the replicas, the regions.",
+      },
+      learned: 1,
+    }),
+    base({
+      short: "Sort them",
+      tag: "TECHNIQUE",
+      title: "Your turn: sort the ten asks",
+      text: [
+        "Use the quick test: a verb means functional, a number or an “-ility” means non-functional.",
+        "There's a third column. <b>Out of scope</b> = real wants you choose not to design today. Saying this out loud is a skill, not a gap.",
+        "Tap a card, then a column.",
       ],
       board: {
         mode: "sort",
@@ -329,113 +340,84 @@ export const requirementsLesson: Lesson = {
       },
       learned: 4,
     }),
-    base({
-      short: "Nines",
-      tag: "TECHNIQUE",
-      title: "What “always up” costs",
-      text: [
-        "Availability is written as a percentage, and each extra 9 cuts downtime by 10×, while cost and work climb fast.",
-        "Pick each option to see the downtime it allows and what you'd have to build.",
-      ],
-      board: { mode: "pick", prompt: "Pick an availability target", options: NINES_OPTIONS, start: "99.99" },
-      metrics: { fr: ["2 core", "good"], nfr: ["7", "good"], avail: ["99.99%", "good"], ratio: ["?", "warn"] },
-      note: {
-        type: "tip",
-        title: "Different parts, different targets",
-        text: "Redirects need 99.99%. The create page can live with 99.9%: a creator can retry, a visitor just sees a broken link.",
-      },
-      learned: 4,
-    }),
-    base({
-      short: "Reads vs writes",
-      tag: "TECHNIQUE",
-      title: "One number that points the design",
-      text: [
-        "Ask how often data is read compared with written. Links are made once and opened again and again.",
-        "Pick a ratio and see what it tells you to build. For a URL shortener, about 100 reads per write is a fair guess.",
-      ],
-      board: {
-        mode: "pick",
-        prompt: "How many reads for each write?",
-        start: "100",
-        options: [
-          {
-            id: "1",
-            label: "1 : 1",
-            rows: [
-              ["Like", "Chat messages, logs"],
-              ["Pressure on", "Writes", "warn"],
-              ["Build first", "Fast write path, partitioning"],
-            ],
-            verdict: "Caching helps little: most data is read once.",
-          },
-          {
-            id: "10",
-            label: "10 : 1",
-            rows: [
-              ["Like", "Social posts, orders"],
-              ["Pressure on", "Both"],
-              ["Build first", "Read replicas"],
-            ],
-            verdict: "Read replicas take most reads; writes stay on one primary.",
-          },
-          {
-            id: "100",
-            label: "100 : 1",
-            rows: [
-              ["Like", "URL shortener, product pages"],
-              ["Pressure on", "Reads", "good"],
-              ["Build first", "Cache in front of the database"],
-            ],
-            verdict: "A cache with a high hit rate serves almost every redirect without touching the database.",
-          },
+    requirementsView(
+      base({
+        short: "Nines",
+        tag: "TECHNIQUE",
+        title: "What “always up” costs",
+        text: [
+          "Availability is a percentage of the year the system works. Each extra 9 allows <b>10× less downtime</b>, and needs more of the design.",
+          "Slide the target up and watch what you'd have to build: a second server, then a replica, then a whole second region.",
         ],
-      },
-      metrics: { fr: ["2 core", "good"], nfr: ["7", "good"], avail: ["99.99%", "good"], ratio: ["100 : 1", "good"] },
-      note: {
-        type: "next",
-        title: "Next topic",
-        text: "Back-of-the-Envelope turns these numbers into requests per second and storage.",
-      },
-      learned: 5,
-    }),
+        config: {
+          set: {},
+          hide: ["ratio", "cache"],
+          try: { control: "nines", text: "Slide to 99.999% and count the parts it takes." },
+        },
+        metrics: { fr: ["2 core", "good"], nfr: ["7", "good"], avail: ["?"], ratio: ["?", "warn"] },
+        note: {
+          type: "tip",
+          title: "Different parts, different targets",
+          text: "Redirects need 99.99%. The create page can live with 99.9%: a creator can retry, a visitor just sees a broken link.",
+        },
+        learned: 4,
+      }),
+      { mode: "nines", nines: 99 },
+    ),
+    requirementsView(
+      base({
+        short: "Reads vs writes",
+        tag: "TECHNIQUE",
+        title: "One number that points the design",
+        text: [
+          "Ask how often data is read compared with written. A link is made once and opened again and again: about <b>100 reads per write</b>.",
+          "Turn the cache on and off at different ratios. A cache only pays off when reads win by a lot.",
+        ],
+        config: {
+          set: {},
+          hide: ["nines"],
+          try: { control: "cache", text: "Turn the cache on at 100 : 1, then slide down to 1 : 1. Does it still help?" },
+        },
+        metrics: { fr: ["2 core", "good"], nfr: ["7", "good"], avail: ["99.99%", "good"], ratio: ["?"] },
+        note: {
+          type: "insight",
+          title: "Why the ratio matters",
+          text: "Every write must reach the database. A cache can only take reads, so at 1 : 1 half the traffic still hits the database.",
+        },
+        learned: 5,
+      }),
+      { mode: "ratio", ratio: 100, cache: false },
+    ),
     base({
       short: "Trade-offs",
       tag: "TECHNIQUE",
       title: "Qualities pull against each other",
       text: [
         "You can't max out every quality. Strong interviews name the conflict and pick a side for <b>this</b> product.",
-        "Tap each pair to see the choice a URL shortener makes, and why.",
+        "Go through the conflicts one at a time. The last column is the choice a URL shortener makes.",
       ],
       board: {
-        mode: "flip",
-        prompt: "Tap each pair to see which side wins here",
+        mode: "columns",
+        prompt: "Pick a side, for this product",
+        compare: { rows: ["Network split", "Cache size", "Saving a link", "Code length"], reveal: true },
+        columns: [
+          { id: "a", label: "Option A" },
+          { id: "b", label: "Option B" },
+          { id: "pick", label: "URL shortener picks", tone: "good" },
+        ],
         cards: [
-          {
-            id: "ca",
-            text: "Consistency vs availability",
-            sub: "during a network split",
-            back: "Availability. A link that takes 1 s to appear everywhere is fine; a redirect that fails is not.",
-          },
-          {
-            id: "lc",
-            text: "Latency vs cost",
-            sub: "more cache = more money",
-            back: "Latency. Cache only the hot links (~20% get most clicks) to keep the bill small.",
-          },
-          {
-            id: "ds",
-            text: "Durability vs write speed",
-            sub: "wait for copies or not",
-            back: "Durability. Wait for 2 copies before saying “created”; creates are rare, so 50 ms more is fine.",
-          },
-          {
-            id: "sl",
-            text: "Short codes vs safety",
-            sub: "7 chars or 10?",
-            back: "7 random characters: 3.5 trillion codes, too many to guess, still short.",
-            tone: "good",
-          },
+          { id: "a1", text: "Consistency", sub: "every copy agrees first", col: "a" },
+          { id: "a2", text: "Lower latency", sub: "cache more links", col: "a" },
+          { id: "a3", text: "Durability", sub: "wait for 2 copies", col: "a" },
+          { id: "a4", text: "Short codes", sub: "6 characters", col: "a" },
+          { id: "b1", text: "Availability", sub: "always answer", col: "b" },
+          { id: "b2", text: "Lower cost", sub: "cache less", col: "b" },
+          { id: "b3", text: "Faster writes", sub: "reply before copying", col: "b" },
+          { id: "b4", text: "Hard to guess", sub: "longer codes", col: "b" },
+          { id: "p1", text: "Availability", sub: "a new link appearing 1 s late hurts nobody", col: "pick", tone: "good" },
+          { id: "p2", text: "Latency, cheaply", sub: "cache only hot links (~20% get most clicks)", col: "pick", tone: "good" },
+          { id: "p3", text: "Durability", sub: "creates are rare; 50 ms more is fine", col: "pick", tone: "good" },
+          { id: "p4", text: "7 random characters", sub: "3.5 trillion codes: short and unguessable", col: "pick", tone: "good" },
         ],
       },
       metrics: { fr: ["2 core", "good"], nfr: ["7", "good"], avail: ["99.99%", "good"], ratio: ["100 : 1", "good"] },
@@ -459,6 +441,8 @@ export const requirementsLesson: Lesson = {
         { from: "users", to: "lb", kind: "request", count: 3 },
         { from: "lb", to: "app", kind: "request", count: 3 },
         { from: "app", to: "cache", kind: "lookup", count: 2 },
+        { from: "app", to: "db", kind: "request", count: 1 },
+        { from: "db", to: "replica", kind: "response", count: 1 },
       ],
       focus: [
         {

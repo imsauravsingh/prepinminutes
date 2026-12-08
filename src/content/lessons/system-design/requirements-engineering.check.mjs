@@ -2,6 +2,7 @@
 // Run: node src/content/lessons/system-design/requirements-engineering.check.mjs
 import assert from "node:assert/strict";
 import { requirementsLesson as L, SORT_CARDS, NINES, downtime } from "./requirements-engineering.ts";
+import { requirementsRules as R, ratioModel, ninesParts, RATIOS } from "../../../components/lessons/rules/requirements.ts";
 
 let n = 0;
 const ok = (name, fn) => {
@@ -19,7 +20,7 @@ ok("downtime per year matches the nines", () => {
   for (let i = 1; i < NINES.length; i++) assert.ok(Math.abs(downtime(NINES[i - 1]).hYear / downtime(NINES[i]).hYear - 10) < 1e-6);
 });
 ok("every sort card has one right column and a reason", () => {
-  const cols = new Set(L.steps[1].board.columns.map((c) => c.id));
+  const cols = new Set(L.steps.find((st) => st.board?.mode === "sort").board.columns.map((c) => c.id));
   for (const c of SORT_CARDS) assert.ok(cols.has(c.col) && c.why && c.why.length > 10, c.id);
   for (const col of cols)
     assert.ok(
@@ -74,5 +75,37 @@ ok("numbers in the text agree: 100M links/month × 100 reads = 10B redirects; 7 
   assert.equal(100e6 * 100, 10e9);
   assert.ok(Math.abs(62 ** 7 / 1e12 - 3.52) < 0.01);
   assert.ok(Math.abs((100e6 * 12 * 5 * 500) / 1e12 - 3) < 0.01); // 6B links × ~500 bytes ≈ 3 TB
+});
+ok("Try It steps: every setting draws only linked parts that are on screen", () => {
+  const linked = (a, b) => L.links.some((l) => (l.a === a && l.b === b) || (l.a === b && l.b === a));
+  const tries = L.steps.filter((st) => st.config);
+  assert.equal(tries.length, 2);
+  for (const st of tries) {
+    const settings =
+      st.config.set.mode === "ratio"
+        ? RATIOS.flatMap((ratio) => [true, false].map((cache) => ({ ...st.config.set, ratio, cache })))
+        : NINES.map((nines) => ({ ...st.config.set, nines }));
+    for (const v of settings) {
+      const { view, summary } = R.resolve(st, v, null);
+      const shown = new Set(view.show);
+      assert.ok(summary.length > 10);
+      for (const id of view.show) assert.ok(ids.has(id), id);
+      for (const f of view.flows) assert.ok(shown.has(f.from) && shown.has(f.to) && linked(f.from, f.to), `${f.from}→${f.to}`);
+      for (const id of [...Object.keys(view.badges), ...Object.keys(view.state)]) assert.ok(shown.has(id), id);
+    }
+  }
+});
+ok("Try It steps: the authored picture is exactly what the rules draw at the start", () => {
+  for (const st of L.steps.filter((s) => s.config)) {
+    const { view } = R.resolve(st, st.config.set, null);
+    assert.deepEqual(view.show, st.show);
+    assert.deepEqual(view.flows, st.flows);
+  }
+});
+ok("nines: each extra 9 adds parts; ratio: a cache helps little at 1:1 and a lot at 100:1", () => {
+  for (let i = 1; i < NINES.length; i++) assert.ok(ninesParts(NINES[i]).length > ninesParts(NINES[i - 1]).length);
+  assert.ok(ratioModel(1, true).dbLoad > 1, "1:1 with cache is still overloaded");
+  assert.ok(ratioModel(100, false).dbLoad > 1, "100:1 without cache is overloaded");
+  assert.ok(ratioModel(100, true).dbLoad < 0.3, "100:1 with cache is light");
 });
 console.log(`${n} checks passed`);
