@@ -1436,6 +1436,50 @@ button.bCard:hover {
 .bDrop:disabled {
   cursor: default !important;
 }
+.bCmp {
+  display: grid;
+  gap: 6px 10px;
+  align-content: start;
+}
+.bCmpRow {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  align-items: stretch;
+  padding: 4px;
+  margin: -4px;
+  border-radius: 10px;
+  transition:
+    background 0.3s ease-out,
+    box-shadow 0.3s ease-out;
+}
+.bCmpRow > [role="cell"] {
+  display: flex;
+  flex-direction: column;
+}
+.bCmpRow > [role="cell"] > .bCard {
+  flex: 1;
+  animation: none;
+}
+.bCmpNow {
+  background: rgba(246, 226, 181, 0.6);
+  box-shadow: inset 0 0 0 1.5px var(--ink);
+}
+.bCmpHead {
+  padding: 8px 10px;
+  border: 1.5px solid var(--line-2);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.55);
+}
+.bCmpLabel {
+  align-self: center;
+  font-size: 12px;
+}
+.bCmpEmpty {
+  align-self: center;
+  margin: auto;
+  color: var(--muted);
+}
 .bColHead {
   display: flex;
   flex-wrap: wrap;

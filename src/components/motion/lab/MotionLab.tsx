@@ -18,6 +18,7 @@ import {
   type EffectName,
 } from "@/components/motion";
 import s from "./MotionLab.module.css";
+import { Board } from "@/components/lessons/Board";
 
 /**
  * PrepMotion lab: every primitive on one page, in PrepFlow's own look.
@@ -105,6 +106,7 @@ export default function MotionLab() {
           </div>
           <ListDemo />
           <EffectsDemo />
+          <CompareDemo />
         </div>
       </main>
     </MotionProvider>
@@ -377,6 +379,37 @@ function EffectsDemo() {
             {flipped ? "99.9% = 8.8 h down / year" : "What does 99.9% mean?"}
           </div>
         </Swap>
+      </div>
+    </section>
+  );
+}
+
+function CompareDemo() {
+  return (
+    <section className={s.card} data-testid="compare">
+      <h3 className={s.h3}>Board comparison (row by row)</h3>
+      <div style={{ position: "relative", height: 380 }}>
+        <Board
+          board={{
+            mode: "columns",
+            prompt: "SQL vs NoSQL",
+            compare: { rows: ["Schema", "Scaling", "Joins", "Best for"], reveal: true },
+            columns: [
+              { id: "sql", label: "SQL", tone: "good" },
+              { id: "nosql", label: "NoSQL", tone: "warn" },
+            ],
+            cards: [
+              { id: "s1", text: "Fixed tables, defined up front", col: "sql" },
+              { id: "s2", text: "Mostly vertical; sharding is hard", col: "sql" },
+              { id: "s3", text: "Built in", col: "sql" },
+              { id: "s4", text: "Payments, orders", col: "sql" },
+              { id: "n1", text: "Flexible documents or keys", col: "nosql" },
+              { id: "n2", text: "Horizontal by design", col: "nosql" },
+              { id: "n3", text: "Done in app code", col: "nosql" },
+              { id: "n4", text: "Feeds, sessions, huge scale", col: "nosql" },
+            ],
+          }}
+        />
       </div>
     </section>
   );

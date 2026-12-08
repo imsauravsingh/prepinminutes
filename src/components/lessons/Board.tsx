@@ -1,7 +1,8 @@
 "use client";
 
-import { useState } from "react";
-import { Check, RotateCcw, X } from "lucide-react";
+import { useLayoutEffect, useRef, useState } from "react";
+import { Check, ChevronRight, RotateCcw, X } from "lucide-react";
+import { enter } from "@/components/motion";
 import type { BoardCard, BoardColumn, LessonBoard } from "./types";
 import styles from "./LessonPlayer.module.css";
 
@@ -11,7 +12,12 @@ export function Board({ board }: { board: LessonBoard }) {
     <div className={styles.board}>
       {board.prompt && <p className={styles.boardPrompt}>{board.prompt}</p>}
       {board.mode === "sort" && <Sort columns={board.columns} cards={board.cards} />}
-      {board.mode === "columns" && <Columns columns={board.columns} cards={board.cards} />}
+      {board.mode === "columns" &&
+        (board.compare ? (
+          <Compare columns={board.columns} cards={board.cards} {...board.compare} />
+        ) : (
+          <Columns columns={board.columns} cards={board.cards} />
+        ))}
       {board.mode === "flip" && <Flip cards={board.cards} />}
       {board.mode === "pick" && <Pick board={board} />}
     </div>
@@ -67,6 +73,88 @@ function Columns({ columns, cards }: { columns: BoardColumn[]; cards: BoardCard[
             ))}
         </div>
       ))}
+    </div>
+  );
+}
+
+/** Comparison table: one row per point, columns side by side. Rows can be revealed one at a time. */
+function Compare({
+  columns,
+  cards,
+  rows,
+  reveal = false,
+}: {
+  columns: BoardColumn[];
+  cards: BoardCard[];
+  rows?: string[];
+  reveal?: boolean;
+}) {
+  const byCol = columns.map((col) => cards.filter((c) => c.col === col.id));
+  const total = Math.max(rows?.length ?? 0, ...byCol.map((l) => l.length));
+  const [shown, setShown] = useState(reveal ? 1 : total);
+  const labels = !!rows?.length;
+  const tpl = `${labels ? "minmax(70px, 0.6fr) " : ""}repeat(${columns.length}, minmax(0, 1fr))`;
+
+  return (
+    <>
+      <div className={styles.bCmp} style={{ gridTemplateColumns: tpl }} role="table">
+        <div className={styles.bCmpRow} role="row">
+          {labels && <span role="columnheader" />}
+          {columns.map((col) => (
+            <div key={col.id} role="columnheader" className={`${styles.bCmpHead} ${col.tone ? styles[`bc_${col.tone}`] : ""}`}>
+              <ColHead col={col} />
+            </div>
+          ))}
+        </div>
+        {Array.from({ length: Math.min(shown, total) }, (_, r) => (
+          <CmpRow key={r} animate={reveal && r > 0} now={reveal && r === shown - 1 && shown > 1}>
+            {labels && (
+              <b role="rowheader" className={styles.bCmpLabel}>
+                {rows?.[r]}
+              </b>
+            )}
+            {byCol.map((list, i) => (
+              <div key={columns[i].id} role="cell">
+                {list[r] ? <Card c={list[r]} /> : <span className={styles.bCmpEmpty}>—</span>}
+              </div>
+            ))}
+          </CmpRow>
+        ))}
+      </div>
+      {reveal && (
+        <span className={styles.bTrayBtns} style={{ marginLeft: 0 }}>
+          {shown < total ? (
+            <>
+              <button type="button" onClick={() => setShown((n) => n + 1)}>
+                Next point ({shown}/{total}) <ChevronRight size={12} aria-hidden />
+              </button>
+              <button type="button" onClick={() => setShown(total)}>
+                Show all
+              </button>
+            </>
+          ) : (
+            <button type="button" onClick={() => setShown(1)} aria-label="Start the comparison again">
+              <RotateCcw size={12} /> Again
+            </button>
+          )}
+        </span>
+      )}
+    </>
+  );
+}
+
+function CmpRow({ animate, now, children }: { animate: boolean; now: boolean; children: React.ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    if (!animate) return;
+    const h = enter(ref.current, "rise");
+    return () => h.cancel();
+    // play once, when the row appears
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  return (
+    <div ref={ref} role="row" className={`${styles.bCmpRow} ${now ? styles.bCmpNow : ""}`}>
+      {children}
     </div>
   );
 }

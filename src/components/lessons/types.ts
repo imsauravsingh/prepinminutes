@@ -144,7 +144,17 @@ export interface BoardOption {
  */
 export type LessonBoard =
   | { mode: "sort"; prompt?: string; columns: BoardColumn[]; cards: BoardCard[] }
-  | { mode: "columns"; prompt?: string; columns: BoardColumn[]; cards: BoardCard[] }
+  | {
+      mode: "columns";
+      prompt?: string;
+      columns: BoardColumn[];
+      cards: BoardCard[];
+      /**
+       * Comparison table: the nth card of each column is row n. Rows appear one at a time
+       * ("Next point") and the newest row is highlighted. `rows` labels each row (e.g. "Schema").
+       */
+      compare?: { rows?: string[]; reveal?: boolean };
+    }
   | { mode: "flip"; prompt?: string; cards: BoardCard[] }
   | { mode: "pick"; prompt?: string; options: BoardOption[]; start?: string };
 
