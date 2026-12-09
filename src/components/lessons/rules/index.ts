@@ -3,6 +3,7 @@ import { introRules } from "./intro-system-design";
 import { loadBalancerRules } from "./load-balancers";
 import { requirementsRules } from "./requirements";
 import { estimationRules } from "./estimation";
+import { clientServerRules } from "./client-server";
 
 /** Rules modules by id (a lesson's `config.rules`). */
 const RULES: Record<string, RulesModule<unknown>> = {
@@ -10,6 +11,7 @@ const RULES: Record<string, RulesModule<unknown>> = {
   "load-balancers": loadBalancerRules as unknown as RulesModule<unknown>,
   requirements: requirementsRules as unknown as RulesModule<unknown>,
   estimation: estimationRules as unknown as RulesModule<unknown>,
+  "client-server": clientServerRules as unknown as RulesModule<unknown>,
 };
 
 export function getRules(id: string | undefined): RulesModule<unknown> | null {
