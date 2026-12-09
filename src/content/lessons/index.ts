@@ -6,6 +6,7 @@ import { estimationLesson } from "./system-design/back-of-envelope-estimation";
 import { clientServerLesson } from "./system-design/client-server-request-lifecycle";
 import { dnsLesson } from "./system-design/dns-domain-resolution";
 import { tcpUdpLesson } from "./system-design/networking-protocols";
+import { httpLesson } from "./system-design/http-https-tls";
 
 /** Lessons keyed by curriculum topic slug. */
 const LESSONS: Record<string, Lesson> = {
@@ -16,6 +17,7 @@ const LESSONS: Record<string, Lesson> = {
   [clientServerLesson.slug]: clientServerLesson,
   [dnsLesson.slug]: dnsLesson,
   [tcpUdpLesson.slug]: tcpUdpLesson,
+  [httpLesson.slug]: httpLesson,
 };
 
 export function getLesson(topicSlug: string | null | undefined): Lesson | null {

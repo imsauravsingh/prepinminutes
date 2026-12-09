@@ -6,6 +6,7 @@ import { estimationRules } from "./estimation";
 import { clientServerRules } from "./client-server";
 import { dnsRules } from "./dns";
 import { transportRules } from "./transport";
+import { httpRules } from "./http";
 
 /** Rules modules by id (a lesson's `config.rules`). */
 const RULES: Record<string, RulesModule<unknown>> = {
@@ -16,6 +17,7 @@ const RULES: Record<string, RulesModule<unknown>> = {
   "client-server": clientServerRules as unknown as RulesModule<unknown>,
   dns: dnsRules as unknown as RulesModule<unknown>,
   transport: transportRules as unknown as RulesModule<unknown>,
+  http: httpRules as unknown as RulesModule<unknown>,
 };
 
 export function getRules(id: string | undefined): RulesModule<unknown> | null {
