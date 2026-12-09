@@ -4,6 +4,7 @@ import { loadBalancersLesson } from "./system-design/load-balancers-traffic";
 import { requirementsLesson } from "./system-design/requirements-engineering";
 import { estimationLesson } from "./system-design/back-of-envelope-estimation";
 import { clientServerLesson } from "./system-design/client-server-request-lifecycle";
+import { dnsLesson } from "./system-design/dns-domain-resolution";
 
 /** Lessons keyed by curriculum topic slug. */
 const LESSONS: Record<string, Lesson> = {
@@ -12,6 +13,7 @@ const LESSONS: Record<string, Lesson> = {
   [requirementsLesson.slug]: requirementsLesson,
   [estimationLesson.slug]: estimationLesson,
   [clientServerLesson.slug]: clientServerLesson,
+  [dnsLesson.slug]: dnsLesson,
 };
 
 export function getLesson(topicSlug: string | null | undefined): Lesson | null {
