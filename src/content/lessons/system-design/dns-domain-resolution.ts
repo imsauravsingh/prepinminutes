@@ -278,11 +278,33 @@ export const dnsLesson: Lesson = {
       short: "Short vs long TTL",
       tag: "TECHNIQUE",
       title: "Choosing a TTL",
-      text: ["There's no right TTL, only the right one for how often the answer changes.", "Go row by row."],
+      text: [
+        "There's no right TTL, only the right one for how often the answer changes.",
+        "Tap <b>Next point</b> above the table to go row by row.",
+      ],
       board: {
         mode: "columns",
         prompt: "Short TTL vs long TTL",
-        compare: { rows: ["Example", "Lookup speed", "Load on DNS", "Failover", "Use for"], reveal: true },
+        compare: {
+          rows: ["Example", "Lookup speed", "Load on DNS", "Failover", "Use for"],
+          reveal: true,
+          guided: true,
+          notes: [
+            "A short TTL is about a minute; a long one is a day.",
+            "With a short TTL answers expire often, so more lookups miss the cache. A long TTL is almost always cached.",
+            "More misses means more queries to your DNS servers. A long TTL keeps that load tiny.",
+            "This is the catch: with a short TTL a change reaches users in a minute. With a long TTL it can take a day.",
+            "Short TTLs for things that move (failover, migrations, load-balanced endpoints). Long TTLs for records that never change (MX, NS).",
+          ],
+          summary: {
+            title: "In short: what to say in an interview",
+            points: [
+              "<b>Short TTL</b>: fast changes and failover, more DNS traffic.",
+              "<b>Long TTL</b>: fast, cheap lookups, but changes take up to a day.",
+              "Tip: lower the TTL a day before a migration, then raise it again afterwards.",
+            ],
+          },
+        },
         columns: [
           { id: "short", label: "Short (30–300 s)" },
           { id: "long", label: "Long (1 h – 1 day)" },
@@ -424,11 +446,33 @@ export const dnsLesson: Lesson = {
       short: "Say it",
       tag: "SOLUTION",
       title: "“How does DNS work?” in 30 seconds",
-      text: ["One line per hop, then one line on caching. Reveal and say each line first."],
+      text: [
+        "One line per hop, then one line on caching. Tap <b>Next point</b> above the table, and try to say each line before you look.",
+      ],
       board: {
         mode: "columns",
         prompt: "The answer",
-        compare: { rows: ["Cache", "Resolver", "Root", "TLD", "Authoritative", "Caching"], reveal: true },
+        compare: {
+          rows: ["Cache", "Resolver", "Root", "TLD", "Authoritative", "Caching"],
+          reveal: true,
+          guided: true,
+          notes: [
+            "The browser and OS check their caches first; most lookups end here in 0 ms.",
+            "If not, they ask a recursive resolver (your ISP or 8.8.8.8), usually over UDP port 53.",
+            "The resolver asks a root server, which points it to the .com servers. Roots are copied worldwide (anycast).",
+            "The .com servers point to the domain's own name servers. These answers are cached for days.",
+            "The domain's name server returns the IP and a TTL. GeoDNS can give each region a different IP.",
+            "Everyone along the way caches the answer for the TTL; lower it before a migration.",
+          ],
+          summary: {
+            title: "The full 30-second answer",
+            points: [
+              "Browser/OS cache → recursive resolver → root → .com → the domain's name server → IP + TTL.",
+              "Every step caches the answer for the TTL, so most lookups never leave the machine.",
+              "Bonus: UDP 53, anycast roots, GeoDNS, lower the TTL before a migration.",
+            ],
+          },
+        },
         columns: [
           { id: "what", label: "What happens" },
           { id: "plus", label: "Bonus point", tone: "good" },

@@ -239,11 +239,30 @@ export const httpLesson: Lesson = {
       short: "1.1 vs 2 vs 3",
       tag: "TECHNIQUE",
       title: "HTTP/1.1 vs HTTP/2 vs HTTP/3",
-      text: ["Go row by row."],
+      text: ["Tap <b>Next point</b> above the table to go row by row."],
       board: {
         mode: "columns",
         prompt: "Three versions",
-        compare: { rows: ["Runs on", "Requests", "Headers", "Lost packet", "Setup"], reveal: true },
+        compare: {
+          rows: ["Runs on", "Requests", "Headers", "Lost packet", "Setup"],
+          reveal: true,
+          guided: true,
+          notes: [
+            "HTTP/1.1 and HTTP/2 run on TCP. HTTP/3 runs on QUIC, which is built on UDP.",
+            "HTTP/1.1 sends one request at a time per connection, so browsers open several. HTTP/2 and 3 send many at once on one connection.",
+            "HTTP/1.1 repeats the same plain-text headers on every request. HTTP/2 and 3 compress them.",
+            "On TCP one lost packet holds up everything behind it. HTTP/3's streams are independent, so a loss only delays its own stream.",
+            "HTTP/1.1 and 2 need a TCP handshake plus a TLS handshake. HTTP/3 does both in one round trip, or zero when resuming.",
+          ],
+          summary: {
+            title: "In short: what to say in an interview",
+            points: [
+              "<b>HTTP/1.1</b>: one request at a time per connection.",
+              "<b>HTTP/2</b>: many streams on one TCP connection, but a lost packet stalls all of them.",
+              "<b>HTTP/3</b>: QUIC over UDP: independent streams, faster setup. Same methods, codes and headers in all three.",
+            ],
+          },
+        },
         columns: [
           { id: "h1", label: "HTTP/1.1" },
           { id: "h2", label: "HTTP/2" },
@@ -412,11 +431,31 @@ export const httpLesson: Lesson = {
       short: "Say it",
       tag: "SOLUTION",
       title: "“What does HTTPS do?” in 30 seconds",
-      text: ["Reveal one line at a time and say it first."],
+      text: ["Tap <b>Next point</b> above the table for one line at a time; try to say it before you look."],
       board: {
         mode: "columns",
         prompt: "The answer",
-        compare: { rows: ["What", "Handshake", "Trust", "Cost", "Modern"], reveal: true },
+        compare: {
+          rows: ["What", "Handshake", "Trust", "Cost", "Modern"],
+          reveal: true,
+          guided: true,
+          notes: [
+            "Start with the one-line definition: HTTPS is HTTP inside TLS, so traffic is private, can't be changed, and comes from the real site.",
+            "Then how: both sides agree a key (Diffie-Hellman), then encrypt everything with it. Bonus: past traffic stays safe even if a key leaks later.",
+            "Why you trust the site: its certificate is signed by a trusted authority, and the name must match.",
+            "What it costs: one extra round trip with TLS 1.3, almost none when the session resumes.",
+            "Finish with what's new: HTTP/2 sends many requests at once; HTTP/3 uses QUIC to avoid head-of-line blocking.",
+          ],
+          summary: {
+            title: "The full 30-second answer",
+            points: [
+              "HTTPS is HTTP inside TLS: private, untampered and authenticated.",
+              "The two sides agree a key, then encrypt; a CA-signed certificate proves who the server is.",
+              "TLS 1.3 adds one round trip (near zero on resume); HTTP/2 and HTTP/3 make it faster still.",
+              "Tie it to your design: “I'd terminate TLS at the load balancer.”",
+            ],
+          },
+        },
         columns: [
           { id: "what", label: "Say" },
           { id: "plus", label: "Bonus point", tone: "good" },

@@ -1461,6 +1461,95 @@ button.bCard:hover {
   flex: 1;
   animation: none;
 }
+/* Guided comparison: the controls sit in the stage's top bar, left of Replay/Full screen, so they never move. */
+.board:has(.bGuide) .boardPrompt {
+  right: 360px;
+}
+.bGuide {
+  position: absolute;
+  top: 10px;
+  right: 140px;
+  z-index: 2;
+  display: flex;
+  gap: 6px;
+}
+/* Same look as Replay / Pause / Full screen; Next point adds a pulsing amber ring so it stands out. */
+.bGuideNext,
+.bGuideAll {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 10px;
+  border: 1.5px solid var(--ink);
+  border-radius: 8px;
+  background: #fff;
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  box-shadow: 2px 2px 0 rgba(42, 38, 34, 0.12);
+}
+.bGuideNext:hover,
+.bGuideAll:hover {
+  background: var(--amber);
+}
+.bGuideNext {
+  font-weight: 700;
+  animation: guidePulse 1.6s ease-in-out infinite;
+}
+.bGuideNext::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: #ff6c47;
+}
+@keyframes guidePulse {
+  0%,
+  100% {
+    box-shadow:
+      2px 2px 0 rgba(42, 38, 34, 0.12),
+      0 0 0 0 rgba(246, 190, 80, 0.75);
+  }
+  50% {
+    box-shadow:
+      2px 2px 0 rgba(42, 38, 34, 0.12),
+      0 0 0 6px rgba(246, 190, 80, 0);
+  }
+}
+.bGuideNote,
+.bGuideSum {
+  padding: 10px 12px;
+  border: 1.5px solid var(--line-2);
+  border-radius: 10px;
+  background: #fff;
+  font-size: 13px;
+  line-height: 1.45;
+}
+.bGuideNote p {
+  margin: 0 0 4px;
+}
+.bGuideNote small {
+  color: var(--ink-2, #6b5b4e);
+  font-size: 11.5px;
+}
+.bGuideSum {
+  border-color: var(--ink);
+  background: #fffaf1;
+}
+.bGuideSum ul {
+  margin: 6px 0 0;
+  padding-left: 18px;
+}
+.bGuideSum li {
+  margin: 3px 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .bGuideNext {
+    animation: none;
+  }
+}
 .bCmpNow {
   background: rgba(246, 226, 181, 0.6);
   box-shadow: inset 0 0 0 1.5px var(--ink);

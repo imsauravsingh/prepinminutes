@@ -219,7 +219,26 @@ export const estimationLesson: Lesson = {
       board: {
         mode: "columns",
         prompt: "Exact vs what you write down",
-        compare: { rows: ["Seconds a day", "Seconds a month", "One link", "Links in 5 years", "Peak vs average"], reveal: true },
+        compare: {
+          rows: ["Seconds a day", "Seconds a month", "One link", "Links in 5 years", "Peak vs average"],
+          reveal: true,
+          guided: true,
+          notes: [
+            "A day is 86,400 seconds; call it 100K. It's 16% high, which is fine for an estimate and makes division easy.",
+            "A month is about 2.6M seconds; 2.5M is only 4% off and divides cleanly.",
+            "A link is a 7-byte code, a ~400-byte URL and some dates; 500 bytes is close enough.",
+            "100M new links a month for 60 months is exactly 6B: nothing to round.",
+            "Peak traffic depends on time zones, so it's a guess. Say ×2.5 out loud; 2–3× is common.",
+          ],
+          summary: {
+            title: "In short: what to remember",
+            points: [
+              "1 day ≈ 100K s, 1 month ≈ 2.5M s, one link ≈ 500 B.",
+              "Rounding within ~20% never changes a design decision.",
+              "Always say your rounding out loud, so it's clearly a choice, not a mistake.",
+            ],
+          },
+        },
         columns: [
           { id: "exact", label: "Exact" },
           { id: "round", label: "Write down", tone: "good" },
@@ -334,7 +353,27 @@ export const estimationLesson: Lesson = {
       board: {
         mode: "columns",
         prompt: "URL shortener: the estimate",
-        compare: { rows: ["Writes", "Reads", "Peak", "Storage", "Cache", "Servers"], reveal: true },
+        compare: {
+          rows: ["Writes", "Reads", "Peak", "Storage", "Cache", "Servers"],
+          reveal: true,
+          guided: true,
+          notes: [
+            "100M new links a month ÷ 2.5M seconds = 40 writes a second.",
+            "Each link is read about 100 times, so 40 × 100 = 4,000 reads a second.",
+            "Add writes and reads, then ×2.5 for the busiest hour: about 10K requests a second.",
+            "6B links × 500 B × 3 copies ≈ 9 TB: fits on 3 machines.",
+            "Cache the hottest 20% of a day's reads: 400M × 20% × 500 B ≈ 40 GB, one cache machine.",
+            "10K requests ÷ 5K per server = 2, plus one spare: 3 app servers.",
+          ],
+          summary: {
+            title: "The whole estimate",
+            points: [
+              "40 writes/s, 4,000 reads/s, ~10K/s at peak.",
+              "9 TB of storage, a 40 GB cache, 3 app servers.",
+              "Conclusion: small data, heavy reads: design around a read cache.",
+            ],
+          },
+        },
         columns: [
           { id: "math", label: "Maths" },
           { id: "ans", label: "Answer", tone: "good" },

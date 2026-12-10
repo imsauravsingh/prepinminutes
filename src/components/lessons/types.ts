@@ -153,7 +153,18 @@ export type LessonBoard =
        * Comparison table: the nth card of each column is row n. Rows appear one at a time
        * ("Next point") and the newest row is highlighted. `rows` labels each row (e.g. "Schema").
        */
-      compare?: { rows?: string[]; reveal?: boolean };
+      compare?: {
+        rows?: string[];
+        reveal?: boolean;
+        /**
+         * Guided reveal: the highlighted "Next point" button sits in the stage's top bar (next to
+         * Full screen) so it never moves; `notes[n]` explains row n under the table; `summary`
+         * is shown once every row is out.
+         */
+        guided?: boolean;
+        notes?: string[];
+        summary?: { title: string; points: string[] };
+      };
     }
   | { mode: "flip"; prompt?: string; cards: BoardCard[] }
   | { mode: "pick"; prompt?: string; options: BoardOption[]; start?: string };

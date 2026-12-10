@@ -83,11 +83,17 @@ function Compare({
   cards,
   rows,
   reveal = false,
+  guided = false,
+  notes,
+  summary,
 }: {
   columns: BoardColumn[];
   cards: BoardCard[];
   rows?: string[];
   reveal?: boolean;
+  guided?: boolean;
+  notes?: string[];
+  summary?: { title: string; points: string[] };
 }) {
   const byCol = columns.map((col) => cards.filter((c) => c.col === col.id));
   const total = Math.max(rows?.length ?? 0, ...byCol.map((l) => l.length));
@@ -121,7 +127,55 @@ function Compare({
           </CmpRow>
         ))}
       </div>
-      {reveal && (
+      {reveal && guided && (
+        <>
+          <div className={styles.bGuide}>
+            {shown < total ? (
+              <>
+                <button type="button" className={styles.bGuideNext} onClick={() => setShown((n) => n + 1)}>
+                  Next point ({shown}/{total}) <ChevronRight size={14} aria-hidden />
+                </button>
+                <button type="button" className={styles.bGuideAll} onClick={() => setShown(total)}>
+                  Show all
+                </button>
+              </>
+            ) : (
+              <button
+                type="button"
+                className={styles.bGuideAll}
+                onClick={() => setShown(1)}
+                aria-label="Start the comparison again"
+              >
+                <RotateCcw size={12} /> Again
+              </button>
+            )}
+          </div>
+          {shown < total ? (
+            <div className={styles.bGuideNote} aria-live="polite">
+              {notes?.[shown - 1] && (
+                <p>
+                  <b>{rows?.[shown - 1]}:</b> <span dangerouslySetInnerHTML={{ __html: notes[shown - 1] }} />
+                </p>
+              )}
+              <small>
+                Tap <b>Next point</b> (top right) to see the next difference.
+              </small>
+            </div>
+          ) : (
+            summary && (
+              <div className={styles.bGuideSum} aria-live="polite">
+                <b>{summary.title}</b>
+                <ul>
+                  {summary.points.map((p) => (
+                    <li key={p} dangerouslySetInnerHTML={{ __html: p }} />
+                  ))}
+                </ul>
+              </div>
+            )
+          )}
+        </>
+      )}
+      {reveal && !guided && (
         <span className={styles.bTrayBtns} style={{ marginLeft: 0 }}>
           {shown < total ? (
             <>

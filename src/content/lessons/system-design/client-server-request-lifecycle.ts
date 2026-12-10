@@ -261,11 +261,32 @@ export const clientServerLesson: Lesson = {
       text: [
         "A <b>thin</b> client shows what the server sends. A <b>thick</b> client runs the app itself and only asks the server for data.",
         "On the web this is <b>server-rendered</b> (HTML from the server) vs <b>client-rendered</b> (JavaScript builds the page).",
+        "Tap <b>Next point</b> above the table to compare them one difference at a time.",
       ],
       board: {
         mode: "columns",
         prompt: "Server-rendered vs client-rendered",
-        compare: { rows: ["First page", "Next clicks", "SEO", "Server load", "Works on slow phones", "Good for"], reveal: true },
+        compare: {
+          rows: ["First page", "Next clicks", "SEO", "Server load", "Works on slow phones", "Good for"],
+          reveal: true,
+          guided: true,
+          notes: [
+            "The server sends a finished page, so the user sees it at once. A client-rendered app first downloads its JavaScript, then fetches the data, then draws the page.",
+            "Server-rendered: every click asks the server for a whole new page. Client-rendered: the app is already loaded, so a click only fetches a little data.",
+            "Search engines read HTML. A server-rendered page is ready to read; a client-rendered one needs extra work (pre-rendering) before crawlers see the content.",
+            "Server-rendered means the server builds HTML for every visit, which costs CPU. Client-rendered servers only send JSON; the browser does the drawing.",
+            "Building the page on the server spares weak phones. Client-rendered apps make the phone run a lot of JavaScript, which can feel slow.",
+            "Pages people find and read (shops, news, blogs) favour the server. Apps people stay in and click around (dashboards, editors, chat) favour the client.",
+          ],
+          summary: {
+            title: "In short: what to say in an interview",
+            points: [
+              "<b>Server-rendered</b>: fast first page, good SEO, works on slow phones; costs server CPU and a round trip per click. Pick it for content sites.",
+              "<b>Client-rendered</b>: slower first load, then instant clicks and a light server; needs extra work for SEO. Pick it for apps users stay in.",
+              "<b>Best of both</b>: render the first page on the server, then let the client take over (hydration). That is what most modern apps do.",
+            ],
+          },
+        },
         columns: [
           { id: "ssr", label: "Server-rendered" },
           { id: "csr", label: "Client-rendered" },
@@ -452,7 +473,28 @@ export const clientServerLesson: Lesson = {
       board: {
         mode: "columns",
         prompt: "The answer, hop by hop",
-        compare: { rows: ["DNS", "TCP", "TLS", "HTTP", "Server", "Response"], reveal: true },
+        compare: {
+          rows: ["DNS", "TCP", "TLS", "HTTP", "Server", "Response"],
+          reveal: true,
+          guided: true,
+          notes: [
+            "First the browser turns the name into an IP address. Usually it's already cached in the browser, OS or resolver.",
+            "Then a TCP handshake opens a connection: one round trip, which keep-alive lets you reuse.",
+            "Next TLS agrees keys and checks the certificate; TLS 1.3 needs one round trip.",
+            "Now the GET request goes out with headers and cookies; HTTP/2 can carry many requests on one connection.",
+            "The load balancer passes it to an app server, which reads from a cache (~1 ms) or the database (~10 ms).",
+            "The server returns a status and HTML; the browser draws it and fetches images and scripts, often from a CDN.",
+          ],
+          summary: {
+            title: "The full 60-second answer",
+            points: [
+              "DNS → TCP → TLS → HTTP request → load balancer → app → cache or DB → response → render.",
+              "Each network step is a round trip, so distance and the number of trips decide the speed.",
+              "Speed-ups to mention: DNS caching, keep-alive, TLS 1.3, HTTP/2, caches and a CDN.",
+              "Then ask which part they want in detail.",
+            ],
+          },
+        },
         columns: [
           { id: "what", label: "What happens" },
           { id: "plus", label: "Bonus point", tone: "good" },

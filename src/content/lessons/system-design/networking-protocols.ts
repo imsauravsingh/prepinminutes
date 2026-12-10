@@ -241,11 +241,31 @@ export const tcpUdpLesson: Lesson = {
       short: "Compare",
       tag: "TECHNIQUE",
       title: "TCP vs UDP, row by row",
-      text: ["Go row by row."],
+      text: ["Tap <b>Next point</b> above the table to go row by row."],
       board: {
         mode: "columns",
         prompt: "TCP vs UDP",
-        compare: { rows: ["Connection", "Delivery", "Order", "Speed", "Header", "Used by"], reveal: true },
+        compare: {
+          rows: ["Connection", "Delivery", "Order", "Speed", "Header", "Used by"],
+          reveal: true,
+          guided: true,
+          notes: [
+            "TCP shakes hands before sending anything. UDP just sends.",
+            "TCP resends anything lost, so everything arrives. UDP sends once; lost packets stay lost.",
+            "TCP hands data over in order. UDP delivers in whatever order packets arrive.",
+            "TCP slows down and waits when packets are lost. UDP keeps a steady pace no matter what.",
+            "TCP's header is 20–60 bytes, UDP's is 8: less overhead per packet.",
+            "TCP: web pages, databases, email, SSH. UDP: DNS, video calls, games, and QUIC (HTTP/3).",
+          ],
+          summary: {
+            title: "In short: what to say in an interview",
+            points: [
+              "<b>TCP</b>: reliable and ordered; pays a handshake and waits on loss.",
+              "<b>UDP</b>: no handshake, no resends; fast and steady, but may lose or reorder.",
+              "The deciding question: is late data still useful? If not, UDP. If every byte matters, TCP.",
+            ],
+          },
+        },
         columns: [
           { id: "tcp", label: "TCP" },
           { id: "udp", label: "UDP" },
@@ -381,11 +401,30 @@ export const tcpUdpLesson: Lesson = {
       short: "Say it",
       tag: "SOLUTION",
       title: "“TCP or UDP?” in 30 seconds",
-      text: ["Reveal one line at a time and say it first."],
+      text: ["Tap <b>Next point</b> above the table for one line at a time; try to say it before you look."],
       board: {
         mode: "columns",
         prompt: "The answer",
-        compare: { rows: ["Promise", "Cost", "Pick TCP", "Pick UDP", "Modern twist"], reveal: true },
+        compare: {
+          rows: ["Promise", "Cost", "Pick TCP", "Pick UDP", "Modern twist"],
+          reveal: true,
+          guided: true,
+          notes: [
+            "Open with the difference: TCP is reliable and ordered; UDP is best effort. Both add ports on top of IP.",
+            "Name the cost: TCP pays a handshake and resends. Reusing connections (pools, keep-alive) avoids paying it again.",
+            "Pick TCP when every byte matters: APIs, databases, file transfers.",
+            "Pick UDP when late data is useless: calls, games, DNS, metrics.",
+            "End with what's new: HTTP/3 runs on QUIC over UDP to avoid head-of-line blocking.",
+          ],
+          summary: {
+            title: "The full 30-second answer",
+            points: [
+              "TCP: reliable and ordered, at the cost of a handshake and resends. UDP: best effort, fast.",
+              "TCP for APIs, databases and files; UDP for calls, games, DNS and metrics.",
+              "HTTP/3 uses QUIC over UDP to get reliability without head-of-line blocking.",
+            ],
+          },
+        },
         columns: [
           { id: "what", label: "Say" },
           { id: "plus", label: "Bonus point", tone: "good" },

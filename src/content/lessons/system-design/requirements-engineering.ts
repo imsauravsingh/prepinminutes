@@ -106,7 +106,14 @@ export const requirementsLesson: Lesson = {
     { a: "db", b: "replica", dash: true },
     { a: "users", b: "app" },
     { a: "lb", b: "app2", via: [[6, 10]] },
-    { a: "app2", b: "db", via: [[16, 10], [16, 4]] },
+    {
+      a: "app2",
+      b: "db",
+      via: [
+        [16, 10],
+        [16, 4],
+      ],
+    },
     { a: "db", b: "region2", dash: true },
   ],
   config: {
@@ -178,7 +185,27 @@ export const requirementsLesson: Lesson = {
       board: {
         mode: "columns",
         prompt: "Two kinds of requirement",
-        compare: { rows: ["Answers", "Example", "Written as", "Checked by", "If you skip it", "Quick test"], reveal: true },
+        compare: {
+          rows: ["Answers", "Example", "Written as", "Checked by", "If you skip it", "Quick test"],
+          reveal: true,
+          guided: true,
+          notes: [
+            "Functional answers <i>what can a user do</i>. Non-functional answers <i>how fast, how big, how reliable</i> it must be.",
+            "Same URL shortener, two kinds of need: opening a link is a feature; opening it in under 50 ms is a quality target.",
+            "Functional is written as a feature (“the user can…”). Non-functional is written as a target with a number.",
+            "A feature either works or it doesn't. A quality target is measured: p99 latency, uptime %, load tests.",
+            "Miss a functional one and you build the wrong thing. Miss a non-functional one and the right thing falls over under load.",
+            "Quick sort: a verb (create, open, delete) is functional. A number or an “-ility” (latency, availability) is non-functional.",
+          ],
+          summary: {
+            title: "In short: what to say in an interview",
+            points: [
+              "<b>Functional</b>: what the system does; it shapes the API.",
+              "<b>Non-functional</b>: how well it does it, with numbers; it shapes the architecture (cache, replicas, regions).",
+              "Ask for both in the first minutes, and write the numbers down before you design.",
+            ],
+          },
+        },
         columns: [
           { id: "fr", label: "Functional", help: "What it does", tone: "good" },
           { id: "nfr", label: "Non-functional", help: "How well it does it", tone: "warn" },
@@ -399,7 +426,25 @@ export const requirementsLesson: Lesson = {
       board: {
         mode: "columns",
         prompt: "Pick a side, for this product",
-        compare: { rows: ["Network split", "Cache size", "Saving a link", "Code length"], reveal: true },
+        compare: {
+          rows: ["Network split", "Cache size", "Saving a link", "Code length"],
+          reveal: true,
+          guided: true,
+          notes: [
+            "When the network splits you must choose: refuse answers until copies agree, or keep answering. A shortener keeps answering; a link appearing a second late hurts nobody.",
+            "Caching everything is fast but costly. About 20% of links get most clicks, so caching only those gives speed cheaply.",
+            "New links are rare and must never be lost, so waiting ~50 ms for a second copy is worth it.",
+            "6 characters are short but easy to guess. 7 random characters give 3.5 trillion codes: still short, hard to guess.",
+          ],
+          summary: {
+            title: "In short: what to say in an interview",
+            points: [
+              "Every quality costs another one; name the trade-off out loud.",
+              "For a URL shortener: <b>availability</b> over strict consistency, <b>cache hot links</b> only, <b>durable writes</b>, <b>7-character</b> random codes.",
+              "Always give the reason from the product (“a late new link hurts nobody”).",
+            ],
+          },
+        },
         columns: [
           { id: "a", label: "Option A" },
           { id: "b", label: "Option B" },
