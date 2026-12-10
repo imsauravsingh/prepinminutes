@@ -1,14 +1,11 @@
 # Session handoff
 
-Written 2026-12-10T20:11:57.880Z · session - · 0 invocations used
+Written 2026-12-10T21:27:06.932Z · session s-1796933687322 · 27 invocations used
 
 | Topic | Type | Status | Revision | Invocations | Refinement | Open HIGH+ | Open blockers |
-| ----- | ---- | ------ | -------- | ----------- | ---------- | ---------- | ------------- |
+|---|---|---|---|---|---|---|---|
+| consistent-hashing | C | COMPLETED_STATIC | 23f2e8776b | 11/16 | 1/2 | 0 | 0 |
+| horizontal-vs-vertical-scaling | B | COMPLETED_STATIC | 2ff8ff0cdb | 10/13 | 1/2 | 0 | 0 |
+| sync-vs-async-communication | A | COMPLETED_STATIC | add8c65c1d | 6/10 | 1/2 | 0 | 0 |
 
 Resume: run `node dev-ai/scripts/orch.mjs status <slug>` for each unfinished topic; budgets carry over.
-
-## Notes
-
-- Active domain: system-design (owner chose it first, 2026-12-11). 87 topics: Fundamentals 16 · Intermediate 20 · Advanced 22 · Practice 29.
-- 8 lessons existed before dev-ai (intro, requirements, estimation, client-server, DNS, TCP/UDP, HTTP, load balancers) plus url-shortener. They go through the same contract + review + gates, but as review-and-fix, not rebuild.
-- Next: 3-topic pilot (one concept, one interactive, one practice) plus failure drills on a fixture topic.

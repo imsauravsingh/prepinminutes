@@ -90,7 +90,16 @@ export default async (page) => {
       const label = await page.evaluate(() => (document.body.innerText.match(/Step\\s+\\d+\\s+of\\s+\\d+/i) || [""])[0]);
       steps.push({ step: i, file, overflow, label });
       if (i === 1 || i === total) {
-        components.push({ step: i, ...(await page.evaluate("(" + checkStepper.toString() + ")(" + (i === total) + ")")) });
+        // The progress rail animates its width; measure only once two readings agree (or after ~5 s).
+        const measure = () => page.evaluate("(" + checkStepper.toString() + ")(" + (i === total) + ")");
+        let res = await measure();
+        for (let k = 0; k < 10; k++) {
+          await page.waitForTimeout(500);
+          const next = await measure();
+          if (JSON.stringify(next) === JSON.stringify(res)) break;
+          res = next;
+        }
+        components.push({ step: i, ...res });
         await stepper.screenshot({ path: out + "/" + name + "-stepper-step" + i + ".png" }).catch(() => {});
       }
       if (i < total) { await page.keyboard.press("ArrowRight"); }

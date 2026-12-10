@@ -1,0 +1,68 @@
+{
+  "status": "FAIL",
+  "revision": "cc3ef5591a",
+  "summary": "Desktop clean; phone callout hides lower ring incl. new node E (HIGH); ring labels ~7px (MEDIUM).",
+  "objectives": {},
+  "findings": [
+    {
+      "severity": "HIGH",
+      "category": "layout",
+      "step": 4,
+      "expected": "Whole ring visible on phone",
+      "actual": "Callout covers lower ring, C label and E point on steps 3,4,6",
+      "evidence": "phone-step3/4/6.jpg",
+      "fix": "Callout off the ring on phone"
+    },
+    {
+      "severity": "MEDIUM",
+      "category": "layout",
+      "step": 3,
+      "expected": "Labels >= 8px on phone or full-screen hint",
+      "actual": "Ring labels ~7-8px",
+      "evidence": "phone-step3.jpg",
+      "fix": "Larger ring/labels on phone or hint"
+    }
+  ],
+  "inspected": {
+    "header": {
+      "status": "PASS",
+      "evidence": "see report"
+    },
+    "metric-tiles": {
+      "status": "PASS",
+      "evidence": "see report"
+    },
+    "stage-controls": {
+      "status": "PASS",
+      "evidence": "see report"
+    },
+    "step-panel": {
+      "status": "PASS",
+      "evidence": "see report"
+    },
+    "learn-list": {
+      "status": "PASS",
+      "evidence": "see report"
+    },
+    "stepper": {
+      "status": "PASS",
+      "evidence": "see report"
+    },
+    "board": {
+      "status": "PASS",
+      "evidence": "see report"
+    },
+    "prepsim": {
+      "status": "PASS",
+      "evidence": "see report"
+    },
+    "diagram": {
+      "status": "FAIL",
+      "evidence": "phone-step3/4/6.jpg"
+    },
+    "ring": {
+      "status": "FAIL",
+      "evidence": "phone-step3/4/6.jpg"
+    }
+  }
+}

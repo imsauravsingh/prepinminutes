@@ -1088,6 +1088,8 @@
 }
 .tryHead {
   display: flex;
+  flex-wrap: wrap;
+  row-gap: 6px;
   align-items: center;
   gap: 10px;
   font-size: 9.5px;
@@ -1115,7 +1117,8 @@
   color: var(--ink);
 }
 .tryHint {
-  flex: 1;
+  /* Wraps to its own row on narrow screens instead of shrinking to one word per line. */
+  flex: 1 1 220px;
   min-width: 0;
   font-size: 12px;
   letter-spacing: 0;

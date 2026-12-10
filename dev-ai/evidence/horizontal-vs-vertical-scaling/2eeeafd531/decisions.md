@@ -1,0 +1,2 @@
+- Challenge target 5,000 req/s, budget 20x (contract draft said 9,000): with 1–4 servers only one setup survives a crash at 9,000, and O5's acceptance needs ≥2 passing setups. Acceptance criterion unchanged. (orchestrator)
+- Step 1 uses a traffic-only Try It instead of a plain diagram: needed for the "meter climbs as traffic rises" criterion. (orchestrator)

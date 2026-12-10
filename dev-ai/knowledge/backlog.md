@@ -17,3 +17,6 @@
 
 ## Review tooling
 - Reference crops exist only for the stepper; add crops for header, tiles, stage controls, step panel, board, PrepSim and diagram so every component comparison is against a picture (UX re-review 2026-12-11 noted "no crop in _reference").
+- Try It head on phone squeezed the hint to one word per line once the reset pill / event button appeared (found by UX review of scaling, 2026-12-11). Fixed in shared CSS (.tryHead wraps, hint flex-basis 220px); affected load-balancers too. Add a measured shoot.mjs check: after changing a control, hint width >= 200px on phone.
+- Try It log (.tryLog max-height 64px) hides the end of long summaries on phone (scaling UX review, LOW).
+- Ring labels on phone stay ~8px whatever the ring size (scene fits the ring to stage width and scales labels down). Needs an engine-level minimum label scale; Full-screen hint used meanwhile (consistent-hashing).

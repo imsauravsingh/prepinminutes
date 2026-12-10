@@ -9,6 +9,8 @@ import { tcpUdpLesson } from "./system-design/networking-protocols";
 import { httpLesson } from "./system-design/http-https-tls";
 import { urlShortenerLesson } from "./system-design/url-shortener";
 import { syncAsyncLesson } from "./system-design/sync-vs-async-communication";
+import { scalingLesson } from "./system-design/horizontal-vs-vertical-scaling";
+import { consistentHashingLesson } from "./system-design/consistent-hashing";
 
 /** Lessons keyed by curriculum topic slug. */
 const LESSONS: Record<string, Lesson> = {
@@ -22,6 +24,8 @@ const LESSONS: Record<string, Lesson> = {
   [httpLesson.slug]: httpLesson,
   [urlShortenerLesson.slug]: urlShortenerLesson,
   [syncAsyncLesson.slug]: syncAsyncLesson,
+  [scalingLesson.slug]: scalingLesson,
+  [consistentHashingLesson.slug]: consistentHashingLesson,
 };
 
 export function getLesson(topicSlug: string | null | undefined): Lesson | null {

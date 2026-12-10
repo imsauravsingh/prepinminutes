@@ -2,7 +2,7 @@
   "slug": "consistent-hashing",
   "domain": "system-design",
   "type": "C",
-  "status": "CONTRACT_READY",
+  "status": "COMPLETED_STATIC",
   "contract": {
     "version": 1,
     "path": "/Users/saurav/Library/Application Support/Claude/scratch-workspaces/92f6c719-4a0e-4e43-ba24-2310b43680fc/b81d53c5-c622-4738-9f55-be5fb46988d5/scratch-2026-11-21-09b26a/prepinminutes/dev-ai/contracts/consistent-hashing.v1.json",
@@ -14,7 +14,7 @@
       "O5"
     ]
   },
-  "revision": null,
+  "revision": "23f2e8776b",
   "files": [
     "src/content/lessons/system-design/consistent-hashing.ts",
     "src/content/lessons/system-design/consistent-hashing.check.mjs",
@@ -23,13 +23,13 @@
     "src/components/lessons/LessonPlayer.module.css"
   ],
   "counters": {
-    "invocations": 3,
+    "invocations": 11,
     "planning": 1,
     "planningCorrection": 0,
     "research": 0,
     "alternatives": 0,
     "approaches": 0,
-    "refinement": 0,
+    "refinement": 1,
     "arbitration": 0
   },
   "invocations": [
@@ -50,17 +50,334 @@
       "agent": "lesson-engineer",
       "task": "engine-ring",
       "revision": null
+    },
+    {
+      "at": "2026-12-10T20:56:47.609Z",
+      "agent": "lesson-engineer",
+      "task": "build",
+      "revision": null
+    },
+    {
+      "at": "2026-12-10T21:20:09.137Z",
+      "agent": "technical-reviewer",
+      "task": "review",
+      "revision": "cc3ef5591a"
+    },
+    {
+      "at": "2026-12-10T21:20:09.204Z",
+      "agent": "candidate-reviewer",
+      "task": "review",
+      "revision": "cc3ef5591a"
+    },
+    {
+      "at": "2026-12-10T21:20:09.256Z",
+      "agent": "ux-interaction-reviewer",
+      "task": "review",
+      "revision": "cc3ef5591a"
+    },
+    {
+      "at": "2026-12-10T21:21:57.107Z",
+      "agent": "lesson-engineer",
+      "task": "refine-1",
+      "revision": "cc3ef5591a"
+    },
+    {
+      "at": "2026-12-10T21:25:49.400Z",
+      "agent": "technical-reviewer",
+      "task": "re-review",
+      "revision": "23f2e8776b"
+    },
+    {
+      "at": "2026-12-10T21:25:49.440Z",
+      "agent": "candidate-reviewer",
+      "task": "re-review",
+      "revision": "23f2e8776b"
+    },
+    {
+      "at": "2026-12-10T21:25:49.480Z",
+      "agent": "ux-interaction-reviewer",
+      "task": "re-review",
+      "revision": "23f2e8776b"
     }
   ],
-  "results": {},
-  "checks": {},
-  "findings": {},
+  "results": {
+    "candidate-reviewer": {
+      "status": "PASS",
+      "revision": "23f2e8776b",
+      "contentRevision": "0d239b84cf",
+      "objectives": {
+        "O1": "MET",
+        "O2": "MET",
+        "O3": "MET",
+        "O4": "MET",
+        "O5": "MET"
+      },
+      "inspected": null,
+      "reason": null,
+      "at": "2026-12-10T21:26:29.918Z"
+    },
+    "ux-interaction-reviewer": {
+      "status": "PASS",
+      "revision": "23f2e8776b",
+      "contentRevision": "0d239b84cf",
+      "objectives": {},
+      "inspected": {
+        "header": {
+          "status": "PASS",
+          "evidence": "desktop-full.jpg, phone-full.jpg"
+        },
+        "metric-tiles": {
+          "status": "PASS",
+          "evidence": "phone-step4.jpg, phone-step6.jpg"
+        },
+        "stage-controls": {
+          "status": "PASS",
+          "evidence": "desktop-step4.jpg, phone-step3.jpg"
+        },
+        "step-panel": {
+          "status": "PASS",
+          "evidence": "desktop-step4.jpg, phone-full.jpg"
+        },
+        "learn-list": {
+          "status": "PASS",
+          "evidence": "desktop-step4.jpg, phone-full.jpg"
+        },
+        "stepper": {
+          "status": "PASS",
+          "evidence": "desktop/phone-stepper-step1.png, step10.png, report.json"
+        },
+        "board": {
+          "status": "PASS",
+          "evidence": "desktop-step9.jpg, phone-step9.jpg (orchestrator inspection: desktop clean; phone shows known columns backlog item, not worse)"
+        },
+        "prepsim": {
+          "status": "PASS",
+          "evidence": "desktop-step1.jpg, phone-full.jpg"
+        },
+        "diagram": {
+          "status": "PASS",
+          "evidence": "phone-step2..7.jpg, desktop-step4.jpg"
+        },
+        "ring": {
+          "status": "PASS",
+          "evidence": "phone-step2/3/4/6/7.jpg, desktop-step4.jpg"
+        }
+      },
+      "reason": null,
+      "at": "2026-12-10T21:26:57.054Z"
+    },
+    "technical-reviewer": {
+      "status": "PASS",
+      "revision": "23f2e8776b",
+      "contentRevision": "0d239b84cf",
+      "objectives": {
+        "O1": "MET",
+        "O2": "MET",
+        "O3": "MET",
+        "O4": "MET",
+        "O5": "MET"
+      },
+      "inspected": null,
+      "reason": null,
+      "at": "2026-12-10T21:26:37.279Z"
+    }
+  },
+  "checks": {
+    "types": {
+      "status": "PASS",
+      "revision": "23f2e8776b",
+      "evidence": "dev-ai/evidence/consistent-hashing/23f2e8776b/types.log",
+      "at": "2026-12-10T21:24:58.343Z"
+    },
+    "lesson-check": {
+      "status": "PASS",
+      "revision": "23f2e8776b",
+      "evidence": "dev-ai/evidence/consistent-hashing/23f2e8776b/lesson-check.log",
+      "at": "2026-12-10T21:24:58.543Z"
+    },
+    "browser-desktop": {
+      "status": "PASS",
+      "revision": "23f2e8776b",
+      "evidence": "dev-ai/evidence/consistent-hashing/23f2e8776b/report.json",
+      "at": "2026-12-10T21:25:49.323Z"
+    },
+    "browser-phone": {
+      "status": "PASS",
+      "revision": "23f2e8776b",
+      "evidence": "dev-ai/evidence/consistent-hashing/23f2e8776b/report.json",
+      "at": "2026-12-10T21:25:49.361Z"
+    }
+  },
+  "findings": {
+    "87d89897648d": {
+      "id": "87d89897648d",
+      "reviewer": "candidate-reviewer",
+      "severity": "LOW",
+      "category": "clarity",
+      "objective": "O3",
+      "step": 5,
+      "expected": "1/N claim matches tile",
+      "actual": "Tile 30% (6 of 20) vs 'about 1/N' (25%)",
+      "evidence": "step 5 metrics",
+      "fix": "Say small sample: 6 of 20, expected 25%",
+      "status": "RESOLVED",
+      "repeats": 0,
+      "revision": "cc3ef5591a"
+    },
+    "daaeab584f08": {
+      "id": "daaeab584f08",
+      "reviewer": "candidate-reviewer",
+      "severity": "LOW",
+      "category": "clarity",
+      "objective": "O5",
+      "step": 9,
+      "expected": "Trade-offs easy to find",
+      "actual": "Behind last reveal; inherited tiles meaningless",
+      "evidence": "desktop-step9.jpg",
+      "fix": "Point to trade-offs in text; clear tiles",
+      "status": "RESOLVED",
+      "repeats": 0,
+      "revision": "cc3ef5591a"
+    },
+    "eca5b685c66b": {
+      "id": "eca5b685c66b",
+      "reviewer": "candidate-reviewer",
+      "severity": "SUGGESTION",
+      "category": "coverage",
+      "objective": "O5",
+      "step": 9,
+      "expected": "Name alternatives",
+      "actual": "Rendezvous/jump hash absent",
+      "evidence": "contract supportingConcepts",
+      "fix": "One sentence in step 9/10 notes",
+      "status": "RESOLVED",
+      "repeats": 0,
+      "revision": "cc3ef5591a"
+    },
+    "40361d74f7e1": {
+      "id": "40361d74f7e1",
+      "reviewer": "ux-interaction-reviewer",
+      "severity": "HIGH",
+      "category": "layout",
+      "step": 4,
+      "expected": "Whole ring visible on phone",
+      "actual": "Callout covers lower ring, C label and E point on steps 3,4,6",
+      "evidence": "phone-step3/4/6.jpg",
+      "fix": "Callout off the ring on phone",
+      "status": "RESOLVED",
+      "repeats": 0,
+      "revision": "cc3ef5591a"
+    },
+    "fbbaa1f3cae9": {
+      "id": "fbbaa1f3cae9",
+      "reviewer": "ux-interaction-reviewer",
+      "severity": "MEDIUM",
+      "category": "layout",
+      "step": 3,
+      "expected": "Labels >= 8px on phone or full-screen hint",
+      "actual": "Ring labels ~7-8px",
+      "evidence": "phone-step3.jpg",
+      "fix": "Larger ring/labels on phone or hint",
+      "status": "RESOLVED",
+      "repeats": 0,
+      "revision": "cc3ef5591a"
+    },
+    "aca92f119364": {
+      "id": "aca92f119364",
+      "reviewer": "technical-reviewer",
+      "severity": "LOW",
+      "category": "accuracy",
+      "objective": "O4",
+      "step": 7,
+      "expected": "Don't imply 3 vnodes suffice",
+      "actual": "Hand-built layout gives 1.5x; 'scattered' is loose",
+      "evidence": "step 7; check.mjs:177-206",
+      "fix": "Say random points need more; 'interleaved'",
+      "status": "RESOLVED",
+      "repeats": 0,
+      "revision": "cc3ef5591a"
+    },
+    "ac2911afe22e": {
+      "id": "ac2911afe22e",
+      "reviewer": "technical-reviewer",
+      "severity": "LOW",
+      "category": "clarity",
+      "objective": "O3",
+      "step": 5,
+      "expected": "Tile vs 1/N",
+      "actual": "30% sample vs 25%",
+      "evidence": "step 5 metrics",
+      "fix": "Label as sample",
+      "status": "RESOLVED",
+      "repeats": 0,
+      "revision": "cc3ef5591a"
+    },
+    "71300914fb7d": {
+      "id": "71300914fb7d",
+      "reviewer": "technical-reviewer",
+      "severity": "LOW",
+      "category": "coverage",
+      "objective": "O5",
+      "step": 9,
+      "expected": "Name alternatives",
+      "actual": "None named",
+      "evidence": "contract supportingConcepts",
+      "fix": "One line: rendezvous, jump hash, fixed partitions",
+      "status": "RESOLVED",
+      "repeats": 0,
+      "revision": "cc3ef5591a"
+    },
+    "059bde1afa7a": {
+      "id": "059bde1afa7a",
+      "reviewer": "candidate-reviewer",
+      "severity": "LOW",
+      "category": "clarity",
+      "objective": "O5",
+      "step": 9,
+      "expected": "Reveal clearly leads to trade-offs",
+      "actual": "Show all easy to miss",
+      "evidence": "desktop-step9.jpg",
+      "fix": "Mention Show all in step text",
+      "status": "OPEN",
+      "repeats": 0,
+      "revision": "23f2e8776b"
+    },
+    "0603956d0973": {
+      "id": "0603956d0973",
+      "reviewer": "technical-reviewer",
+      "severity": "SUGGESTION",
+      "category": "accuracy",
+      "objective": "O1",
+      "step": 1,
+      "expected": "Contract S2 matches build",
+      "actual": "Contract typo (decisions.md)",
+      "evidence": "decisions.md",
+      "fix": "Fix in contract v2",
+      "status": "OPEN",
+      "repeats": 0,
+      "revision": "23f2e8776b"
+    },
+    "3595ffd614aa": {
+      "id": "3595ffd614aa",
+      "reviewer": "ux-interaction-reviewer",
+      "severity": "LOW",
+      "category": "layout",
+      "step": 7,
+      "expected": "Labels ~8px or hint",
+      "actual": "5-7px; hint present",
+      "evidence": "phone-step7.jpg",
+      "fix": "Engine backlog",
+      "status": "OPEN",
+      "repeats": 0,
+      "revision": "23f2e8776b"
+    }
+  },
   "blockers": {
     "8cafa8ba3be0": {
       "id": "8cafa8ba3be0",
       "root": "No engine can draw a hash ring with uneven arcs, per-step keys and moved-key colours",
       "cycles": 1,
-      "status": "OPEN",
+      "status": "RESOLVED",
       "changed": null,
       "at": "2026-12-10T20:17:00.671Z"
     }
@@ -80,6 +397,39 @@
       "at": "2026-12-10T20:17:56.799Z",
       "event": "contract",
       "version": 1
+    },
+    {
+      "at": "2026-12-10T21:19:05.165Z",
+      "event": "revision",
+      "rev": "cc3ef5591a"
+    },
+    {
+      "at": "2026-12-10T21:21:57.043Z",
+      "event": "round",
+      "kind": "refinement",
+      "n": 1
+    },
+    {
+      "at": "2026-12-10T21:24:55.280Z",
+      "event": "revision",
+      "rev": "23f2e8776b"
+    },
+    {
+      "at": "2026-12-10T21:27:06.797Z",
+      "event": "blocker-closed",
+      "id": "8cafa8ba3be0",
+      "outcome": "RESOLVED"
+    },
+    {
+      "at": "2026-12-10T21:27:06.841Z",
+      "event": "verified",
+      "revision": "23f2e8776b"
+    },
+    {
+      "at": "2026-12-10T21:27:06.887Z",
+      "event": "completed",
+      "revision": "23f2e8776b"
     }
-  ]
+  ],
+  "contentRevision": "0d239b84cf"
 }
