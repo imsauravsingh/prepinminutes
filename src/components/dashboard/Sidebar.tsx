@@ -6,20 +6,20 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { BrandMark } from "@/components/BrandMark";
 import { AccountMenu, PREP_NAV } from "@/components/dashboard/room/StudyRoom";
 import styles from "@/components/dashboard/room/StudyRoom.module.css";
-import { AreaNav } from "@/components/prepare/AreaNav";
 import { AreaNavMobile } from "@/components/prepare/AreaNavMobile";
+import { ContextRail, type RailArea } from "@/components/nav/ContextRail";
 import { useAreaDetail } from "@/hooks/useAreaDetail";
 import { HIERARCHY_CACHE_PREFIX } from "@/hooks/useCurriculum";
 import { backendApi } from "@/lib/api-client";
 
 /**
- * App chrome for every page except the dashboard and the home page — the same
- * design as the area pages:
- * - top bar (scrolls with the page): logo, the main menu, signed-in user;
- * - while learning a topic (practice session pages): the area's own navigation
- *   on the left (Overview + categories + topics). The area comes from ?domain=,
- *   or is looked up from ?topic= when the link doesn't say;
- *   On smaller screens that navigation opens from a menu button before the logo;
+ * App chrome for every page except the dashboard, the home page and the area pages:
+ * - desktop (1024px and up): the left rail (ContextRail): main menu, then the area's own
+ *   navigation while learning a topic (Overview + sections/categories + topics), and the
+ *   profile at the bottom. It opens on hover over the page and can be pinned.
+ *   The area comes from ?domain=, or is looked up from ?topic= when the link doesn't say;
+ * - below 1024px: the top bar (logo, main menu, signed-in user), and the area's
+ *   navigation opens from a menu button before the logo;
  * - phones: the bottom tab bar.
  *
  * Pages render it as the first child of their row (`<Sidebar /><main>…`).
@@ -33,14 +33,25 @@ export function Sidebar() {
   );
 }
 
-/** Top bar, optional left column and phone tab bar. */
-function Chrome({ menu, rail }: { menu?: ReactNode; rail?: ReactNode }) {
+/** Top bar, the topic rail on the left (1024px and up, area pages only) and phone tab bar. */
+function Chrome({ menu, area }: { menu?: ReactNode; area?: RailArea }) {
   const pathname = usePathname() ?? "";
+  // Same as My Plan: at the top only the menus show; the bar's glass card appears once the page scrolls,
+  // and the bar stays at the top of the screen.
+  const [scrolled, setScrolled] = useState(false);
+  // Practice sessions: the bar stays where it is at the top and scrolls away with the page.
+  const inSession = pathname.startsWith("/practice/session");
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 24);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
   return (
     <>
-      <header className={`${styles.dockWrap} ${styles.dockWrapFixed}`}>
-        <div className={styles.dock}>
+      <header className={`${styles.dockWrap} ${styles.dockWrapFixed}`} style={inSession ? { position: "absolute" } : undefined}>
+        <div className={`${styles.dock} ${scrolled && !inSession ? "" : styles.dockBare}`}>
           <div className="flex min-w-0 items-center gap-2">
             {menu}
             <Link href="/" className={styles.brand} aria-label="PrepInMinutes home">
@@ -68,9 +79,9 @@ function Chrome({ menu, rail }: { menu?: ReactNode; rail?: ReactNode }) {
         </div>
       </header>
 
-      {/* Left column: only while learning a topic. Empty (zero width) everywhere else. */}
-      <aside data-app-rail="" className="sticky top-4 shrink-0 self-start">
-        {rail}
+      {/* Desktop: the left rail holds the main menu, the area's menu (while learning a topic) and the profile. */}
+      <aside data-app-rail="" className="shrink-0 self-stretch">
+        {area && <ContextRail area={area} />}
       </aside>
 
       <nav aria-label="Main menu" className={styles.tabbar}>
@@ -166,13 +177,9 @@ function TopicChrome({ domain, topic }: { domain: string; topic: string }) {
   };
   return (
     <Chrome
-      // Below 1280px the left column is hidden, so the menu button opens it instead.
-      menu={<AreaNavMobile {...nav} compact className="xl:hidden" />}
-      rail={
-        <div className="ml-5 mt-[92px] hidden w-[260px] xl:block">
-          <AreaNav {...nav} />
-        </div>
-      }
+      // Below 1024px there is no rail, so the menu button before the logo opens the area menu instead.
+      menu={<AreaNavMobile {...nav} compact className="lg:hidden" />}
+      area={nav}
     />
   );
 }

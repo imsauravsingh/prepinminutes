@@ -389,7 +389,7 @@
 /* Top bar for brand and account scrolls away with the page (only the dashboard
    and home keep a sticky bar); the menu moves to a left rail. */
 .dockWrapFixed {
-  position: absolute;
+  position: fixed;
   top: 0;
   right: 0;
   left: 0;
