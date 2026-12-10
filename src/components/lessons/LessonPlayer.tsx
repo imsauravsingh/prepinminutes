@@ -24,6 +24,7 @@ import {
 import { LessonScene } from "./scene";
 import { TryIt } from "./TryIt";
 import { Board } from "./Board";
+import { PrepSim } from "@/components/sim/PrepSim";
 import { useLessonConfig } from "./useLessonConfig";
 import type { Lesson, LessonStep } from "./types";
 import styles from "./LessonPlayer.module.css";
@@ -83,6 +84,7 @@ export function LessonPlayer({ lesson, crumb, onFinish, finishLabel = "Start the
   const [cur, setCur] = useState(0);
   const [prev, setPrev] = useState(0);
   const [paused, setPaused] = useState(false);
+  const [simRun, setSimRun] = useState(0);
   const total = lesson.steps.length;
   const cfg = useLessonConfig(lesson, cur, paused);
   // PrepFlow with Configuration: the authored step, or what the "Try it" settings make of it
@@ -147,6 +149,7 @@ export function LessonPlayer({ lesson, crumb, onFinish, finishLabel = "Start the
   const replay = useCallback(() => {
     sceneRef.current?.fitView();
     sceneRef.current?.replay(cur);
+    setSimRun((n) => n + 1);
   }, [cur]);
 
   useEffect(() => {
@@ -231,6 +234,7 @@ export function LessonPlayer({ lesson, crumb, onFinish, finishLabel = "Start the
         <div className={styles.stage} ref={stageRef}>
           <svg ref={svgRef} preserveAspectRatio="xMidYMid meet" aria-label="Animated diagram" />
           {s.board && <Board key={cur} board={s.board} />}
+          {s.sim && <PrepSim key={`${cur}-${simRun}`} sim={s.sim} paused={paused} />}
           {s.callout && (
             <div key={cur} className={`${styles.callout} ${styles[s.callout.pos || "br"]}`}>
               <h5>{s.callout.title}</h5>

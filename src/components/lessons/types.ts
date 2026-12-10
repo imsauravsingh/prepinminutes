@@ -1,3 +1,5 @@
+import type { SimSpec } from "@/components/sim/types";
+
 /**
  * Blocks: box, hex, cyl, crowd, laptop, phone.
  * Flat scene pieces: zone (dashed floor region), panel (card with rows), queue (row of waiting
@@ -137,6 +139,23 @@ export interface BoardOption {
   verdict?: string;
 }
 
+/** A question card of a "brief" board: tap it and it zooms open to show how the number is worked out. */
+export interface BriefCard {
+  id: string;
+  /** The question the candidate asks the interviewer. */
+  ask: string;
+  /** Short topic label, e.g. "Writes". */
+  topic: string;
+  /** The answer in one line, e.g. "≈ 40 per second". */
+  answer: string;
+  /** How we get there, one line each (simple HTML). */
+  steps: string[];
+  /** Optional bars to compare sizes; the longest bar is the largest value. */
+  bars?: { label: string; value: number; text: string; tone?: Tone }[];
+  /** What this number decides in the design. */
+  decides: string;
+}
+
 /**
  * sort: cards wait in a tray; tap a card, then a column (right column → it stays, wrong → a reason).
  * columns: cards already placed in columns. flip: tap each card to turn it.
@@ -167,6 +186,17 @@ export type LessonBoard =
       };
     }
   | { mode: "flip"; prompt?: string; cards: BoardCard[] }
+  | {
+      /** Problem brief: what we are building, what is in scope, and the questions that size it. */
+      mode: "brief";
+      prompt?: string;
+      what: string;
+      /** e.g. a long URL and the short one it becomes. */
+      example?: { from: string; to: string };
+      jobs: { label: string; text: string }[];
+      scope?: { inc: string[]; exc: string[] };
+      cards: BriefCard[];
+    }
   | { mode: "pick"; prompt?: string; options: BoardOption[]; start?: string };
 
 /** Tap targets over the diagram: each one redraws the step with its own badges/states. */
@@ -207,6 +237,8 @@ export interface LessonStep {
   board?: LessonBoard;
   /** Tap targets over the diagram (the first one starts on). */
   focus?: StepFocus[];
+  /** PrepSim: a simulation drawn in the stage instead of the diagram. */
+  sim?: SimSpec;
 }
 
 export interface Lesson {

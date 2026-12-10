@@ -7,6 +7,7 @@ import { clientServerLesson } from "./system-design/client-server-request-lifecy
 import { dnsLesson } from "./system-design/dns-domain-resolution";
 import { tcpUdpLesson } from "./system-design/networking-protocols";
 import { httpLesson } from "./system-design/http-https-tls";
+import { urlShortenerLesson } from "./system-design/url-shortener";
 
 /** Lessons keyed by curriculum topic slug. */
 const LESSONS: Record<string, Lesson> = {
@@ -18,6 +19,7 @@ const LESSONS: Record<string, Lesson> = {
   [dnsLesson.slug]: dnsLesson,
   [tcpUdpLesson.slug]: tcpUdpLesson,
   [httpLesson.slug]: httpLesson,
+  [urlShortenerLesson.slug]: urlShortenerLesson,
 };
 
 export function getLesson(topicSlug: string | null | undefined): Lesson | null {

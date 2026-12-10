@@ -1,9 +1,9 @@
 "use client";
 
 import { useLayoutEffect, useRef, useState } from "react";
-import { Check, ChevronRight, RotateCcw, X } from "lucide-react";
+import { ArrowRight, Check, ChevronRight, RotateCcw, X } from "lucide-react";
 import { enter } from "@/components/motion";
-import type { BoardCard, BoardColumn, LessonBoard } from "./types";
+import type { BoardCard, BoardColumn, BriefCard, LessonBoard } from "./types";
 import styles from "./LessonPlayer.module.css";
 
 /** PrepFlow Board: steps made of cards (sort, columns, flip, pick) drawn in the stage. */
@@ -20,6 +20,7 @@ export function Board({ board }: { board: LessonBoard }) {
         ))}
       {board.mode === "flip" && <Flip cards={board.cards} />}
       {board.mode === "pick" && <Pick board={board} />}
+      {board.mode === "brief" && <Brief board={board} />}
     </div>
   );
 }
@@ -393,4 +394,165 @@ function Pick({ board }: { board: Extract<LessonBoard, { mode: "pick" }> }) {
       {opt.verdict && <p className={styles.bVerdict}>{opt.verdict}</p>}
     </div>
   );
+}
+
+/** Problem brief: the service in one look, then question cards that zoom open into a worked answer. */
+function Brief({ board }: { board: Extract<LessonBoard, { mode: "brief" }> }) {
+  const wrap = useRef<HTMLDivElement>(null);
+  const [open, setOpen] = useState<{ card: BriefCard; x: number; y: number; top: number; h: number } | null>(null);
+  const [closing, setClosing] = useState(false);
+  const [seen, setSeen] = useState<Record<string, boolean>>({});
+  const [line, setLine] = useState(0);
+
+  const show = (c: BriefCard, el: HTMLElement) => {
+    // the open card covers the visible part of the board and grows out of the tapped card
+    const board = wrap.current?.parentElement;
+    const r = el.getBoundingClientRect();
+    setOpen({
+      card: c,
+      x: r.left + r.width / 2,
+      y: r.top + r.height / 2,
+      top: board?.scrollTop ?? 0,
+      h: board?.clientHeight ?? 0,
+    });
+    setClosing(false);
+    setLine(1);
+  };
+  const close = () => {
+    if (!open) return;
+    setSeen((s) => ({ ...s, [open.card.id]: true }));
+    if (prefersReducedMotion()) setOpen(null);
+    else setClosing(true);
+  };
+  // reveal the worked lines one by one
+  useLayoutEffect(() => {
+    if (!open || closing || line > open.card.steps.length) return;
+    const id = window.setTimeout(() => setLine((n) => n + 1), prefersReducedMotion() ? 0 : 650);
+    return () => window.clearTimeout(id);
+  }, [open, closing, line]);
+  useLayoutEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && close();
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  });
+
+  const done = board.cards.filter((c) => seen[c.id]).length;
+  const c = open?.card;
+  const max = c?.bars ? Math.max(...c.bars.map((b) => b.value)) : 1;
+  return (
+    <div className={styles.brief} ref={wrap}>
+      <div className={styles.brWhat}>
+        <p>{board.what}</p>
+        {board.example && (
+          <div className={styles.brExample}>
+            <code>{board.example.from}</code>
+            <ArrowRight size={16} aria-hidden />
+            <code className={styles.brShort}>{board.example.to}</code>
+          </div>
+        )}
+        <div className={styles.brJobs}>
+          {board.jobs.map((j, k) => (
+            <div key={k}>
+              <b>{j.label}</b>
+              <span>{j.text}</span>
+            </div>
+          ))}
+        </div>
+        {board.scope && (
+          <div className={styles.brScope}>
+            <span>
+              <b>In scope:</b> {board.scope.inc.join(" · ")}
+            </span>
+            <span>
+              <b>Out of scope:</b> {board.scope.exc.join(" · ")}
+            </span>
+          </div>
+        )}
+      </div>
+      <div className={styles.brHead}>
+        <b>Ask the interviewer</b>
+        <em>
+          {done}/{board.cards.length} understood
+        </em>
+      </div>
+      <div className={styles.brCards}>
+        {board.cards.map((q, k) => (
+          <button
+            type="button"
+            key={q.id}
+            className={`${styles.brCard} ${seen[q.id] ? styles.brSeen : ""}`}
+            onClick={(e) => show(q, e.currentTarget)}
+            aria-haspopup="dialog"
+          >
+            <small>
+              {k + 1}. {q.topic}
+              {seen[q.id] && <Check size={13} aria-label="understood" />}
+            </small>
+            <span>{q.ask}</span>
+            {seen[q.id] ? <b>{q.answer}</b> : <i>Tap to see the answer</i>}
+          </button>
+        ))}
+      </div>
+      {open && c && (
+        <div className={styles.brShade} style={{ top: open.top, height: open.h || undefined }} onClick={close}>
+          <div
+            role="dialog"
+            aria-label={c.ask}
+            className={`${styles.brOpen} ${closing ? styles.brClosing : ""}`}
+            ref={(el) => {
+              // grow out of the tapped card: origin = card centre in this box's own coordinates
+              if (!el || el.dataset.origin) return;
+              const sh = (el.parentElement as HTMLElement).getBoundingClientRect();
+              el.style.setProperty("--ox", `${open.x - sh.left - el.offsetLeft}px`);
+              el.style.setProperty("--oy", `${open.y - sh.top - el.offsetTop}px`);
+              el.dataset.origin = "1";
+            }}
+            onClick={(e) => e.stopPropagation()}
+            onAnimationEnd={() => closing && (setOpen(null), setClosing(false))}
+          >
+            <div className={styles.brOpenTop}>
+              <small>{c.topic}</small>
+              <button type="button" onClick={close} aria-label="Close">
+                <X size={15} />
+              </button>
+            </div>
+            <h4>{c.ask}</h4>
+            <div className={styles.brAnswer}>{c.answer}</div>
+            <ol className={styles.brSteps}>
+              {c.steps.map((t, k) => (
+                <li key={k} className={k < line ? styles.brIn : ""} dangerouslySetInnerHTML={{ __html: t }} />
+              ))}
+            </ol>
+            {c.bars && (
+              <div className={`${styles.brBars} ${line > c.steps.length ? styles.brIn : ""}`}>
+                {c.bars.map((b, k) => (
+                  <div key={k}>
+                    <span>{b.label}</span>
+                    <i
+                      className={b.tone ? styles[`b_${b.tone}`] : ""}
+                      style={{ width: `${Math.max(2, (b.value / max) * 100)}%` }}
+                    />
+                    <em>{b.text}</em>
+                  </div>
+                ))}
+              </div>
+            )}
+            <div className={`${styles.brDecides} ${line > c.steps.length ? styles.brIn : ""}`}>
+              <small>What it decides</small>
+              {c.decides}
+            </div>
+            <button type="button" className={styles.brDone} onClick={close}>
+              <Check size={14} />
+              Got it, close
+            </button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function prefersReducedMotion() {
+  return typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 }
