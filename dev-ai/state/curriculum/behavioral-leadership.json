@@ -1,0 +1,1250 @@
+[
+  {
+    "slug": "what-interviewers-evaluate-in-behavioral-rounds",
+    "title": "What Interviewers Evaluate in Behavioral Rounds",
+    "id": "BEHN001",
+    "priority": "P1",
+    "section": "Interview Foundations",
+    "category": "How Behavioral Interviews Work"
+  },
+  {
+    "slug": "behavioral-vs-situational-interview-questions",
+    "title": "Behavioral vs Situational Interview Questions",
+    "id": "BEHN074",
+    "priority": "P1",
+    "section": "Interview Foundations",
+    "category": "How Behavioral Interviews Work"
+  },
+  {
+    "slug": "tailoring-stories-to-your-level-junior-to-staff-and-em",
+    "title": "Tailoring Stories Across Experience Levels & Roles",
+    "id": "BEHN002",
+    "priority": "P1",
+    "section": "Interview Foundations",
+    "category": "How Behavioral Interviews Work"
+  },
+  {
+    "slug": "handling-follow-up-and-probing-questions",
+    "title": "Handling Follow-Up & Probing Questions",
+    "id": "BEHN003",
+    "priority": "P1",
+    "section": "Interview Foundations",
+    "category": "How Behavioral Interviews Work"
+  },
+  {
+    "slug": "common-behavioral-interview-mistakes",
+    "title": "Common Behavioral Interview Mistakes",
+    "id": "BEHN004",
+    "priority": "P1",
+    "section": "Interview Foundations",
+    "category": "How Behavioral Interviews Work"
+  },
+  {
+    "slug": "lead-storytelling-starl-car",
+    "title": "STAR, CAR & SOAR Frameworks",
+    "id": "BEH01",
+    "priority": "P0",
+    "section": "Interview Foundations",
+    "category": "Storytelling"
+  },
+  {
+    "slug": "lead-metrication-business-impact",
+    "title": "Quantifying Engineering & Business Impact",
+    "id": "BEH02",
+    "priority": "P0",
+    "section": "Interview Foundations",
+    "category": "Storytelling"
+  },
+  {
+    "slug": "building-your-story-bank",
+    "title": "Building Your Story Bank",
+    "id": "BEHN005",
+    "priority": "P1",
+    "section": "Interview Foundations",
+    "category": "Storytelling"
+  },
+  {
+    "slug": "structuring-clear-and-concise-answers",
+    "title": "Structuring Clear & Concise Answers",
+    "id": "BEHN075",
+    "priority": "P1",
+    "section": "Interview Foundations",
+    "category": "Storytelling"
+  },
+  {
+    "slug": "demonstrating-individual-contribution-in-team-projects",
+    "title": "Demonstrating Individual Contribution in Team Projects",
+    "id": "BEHN076",
+    "priority": "P1",
+    "section": "Interview Foundations",
+    "category": "Storytelling"
+  },
+  {
+    "slug": "using-college-projects-and-internships-as-stories",
+    "title": "Using College Projects & Internships as Stories",
+    "id": "BEHN077",
+    "priority": "P1",
+    "section": "Interview Foundations",
+    "category": "Stories Without Work Experience"
+  },
+  {
+    "slug": "hackathons-open-source-and-clubs-as-evidence",
+    "title": "Hackathons, Open Source & Clubs as Evidence",
+    "id": "BEHN078",
+    "priority": "P1",
+    "section": "Interview Foundations",
+    "category": "Stories Without Work Experience"
+  },
+  {
+    "slug": "showing-ownership-and-teamwork-as-a-fresher",
+    "title": "Showing Ownership & Teamwork as a Fresher",
+    "id": "BEHN079",
+    "priority": "P1",
+    "section": "Interview Foundations",
+    "category": "Stories Without Work Experience"
+  },
+  {
+    "slug": "answering-challenge-questions-with-academic-examples",
+    "title": "Answering Challenge Questions with Academic Examples",
+    "id": "BEHN080",
+    "priority": "P1",
+    "section": "Interview Foundations",
+    "category": "Stories Without Work Experience"
+  },
+  {
+    "slug": "tell-me-about-yourself",
+    "title": "Tell Me About Yourself",
+    "id": "BEHN006",
+    "priority": "P1",
+    "section": "Interview Foundations",
+    "category": "Common Openers"
+  },
+  {
+    "slug": "why-this-company-and-why-are-you-leaving",
+    "title": "Why This Company & Why This Role",
+    "id": "BEHN007",
+    "priority": "P1",
+    "section": "Interview Foundations",
+    "category": "Common Openers"
+  },
+  {
+    "slug": "questions-to-ask-the-interviewer",
+    "title": "Questions to Ask the Interviewer",
+    "id": "BEHN008",
+    "priority": "P1",
+    "section": "Interview Foundations",
+    "category": "Common Openers"
+  },
+  {
+    "slug": "what-the-hr-round-evaluates",
+    "title": "What the HR Round Evaluates",
+    "id": "BEHN081",
+    "priority": "P1",
+    "section": "HR, Hiring Manager & Career Discussions",
+    "category": "HR Round Essentials"
+  },
+  {
+    "slug": "strengths-and-weaknesses",
+    "title": "Strengths & Weaknesses",
+    "id": "BEHN082",
+    "priority": "P1",
+    "section": "HR, Hiring Manager & Career Discussions",
+    "category": "HR Round Essentials"
+  },
+  {
+    "slug": "why-should-we-hire-you",
+    "title": "Why Should We Hire You",
+    "id": "BEHN083",
+    "priority": "P1",
+    "section": "HR, Hiring Manager & Career Discussions",
+    "category": "HR Round Essentials"
+  },
+  {
+    "slug": "career-goals-where-do-you-see-yourself",
+    "title": "Career Goals: Where Do You See Yourself",
+    "id": "BEHN084",
+    "priority": "P1",
+    "section": "HR, Hiring Manager & Career Discussions",
+    "category": "HR Round Essentials"
+  },
+  {
+    "slug": "explaining-career-gaps-job-changes-and-reasons-for-leaving",
+    "title": "Explaining Career Gaps, Job Changes & Reasons for Leaving",
+    "id": "BEHN085",
+    "priority": "P1",
+    "section": "HR, Hiring Manager & Career Discussions",
+    "category": "HR Round Essentials"
+  },
+  {
+    "slug": "what-the-hiring-manager-round-evaluates",
+    "title": "What the Hiring Manager Round Evaluates",
+    "id": "BEHN086",
+    "priority": "P1",
+    "section": "HR, Hiring Manager & Career Discussions",
+    "category": "Manager Round"
+  },
+  {
+    "slug": "working-style-management-expectations-and-team-alignment",
+    "title": "Working Style, Management Expectations & Team Alignment",
+    "id": "BEHN087",
+    "priority": "P1",
+    "section": "HR, Hiring Manager & Career Discussions",
+    "category": "Manager Round"
+  },
+  {
+    "slug": "culture-alignment-values-and-culture-contribution",
+    "title": "Culture Alignment, Values & Culture Contribution",
+    "id": "BEHN088",
+    "priority": "P1",
+    "section": "HR, Hiring Manager & Career Discussions",
+    "category": "Manager Round"
+  },
+  {
+    "slug": "compensation-expectations-and-negotiation",
+    "title": "Compensation Expectations & Negotiation",
+    "id": "BEHN089",
+    "priority": "P1",
+    "section": "HR, Hiring Manager & Career Discussions",
+    "category": "Offer & Logistics"
+  },
+  {
+    "slug": "notice-period-joining-date-and-relocation",
+    "title": "Notice Period, Joining Date & Relocation",
+    "id": "BEHN090",
+    "priority": "P1",
+    "section": "HR, Hiring Manager & Career Discussions",
+    "category": "Offer & Logistics"
+  },
+  {
+    "slug": "handling-multiple-offers",
+    "title": "Handling Multiple Offers",
+    "id": "BEHN091",
+    "priority": "P1",
+    "section": "HR, Hiring Manager & Career Discussions",
+    "category": "Offer & Logistics"
+  },
+  {
+    "slug": "counter-offers-and-resigning-professionally",
+    "title": "Counter Offers & Resigning Professionally",
+    "id": "BEHN092",
+    "priority": "P1",
+    "section": "HR, Hiring Manager & Career Discussions",
+    "category": "Offer & Logistics"
+  },
+  {
+    "slug": "lead-ownership-unblocking-dependencies",
+    "title": "End-to-End Ownership & Unblocking Dependencies",
+    "id": "BEH03",
+    "priority": "P0",
+    "section": "Ownership & Execution",
+    "category": "Ownership"
+  },
+  {
+    "slug": "lead-bias-for-action-risk",
+    "title": "Bias for Action vs Calculated Risk",
+    "id": "BEH04",
+    "priority": "P0",
+    "section": "Ownership & Execution",
+    "category": "Ownership"
+  },
+  {
+    "slug": "going-beyond-your-scope",
+    "title": "Going Beyond Your Scope",
+    "id": "BEHN009",
+    "priority": "P1",
+    "section": "Ownership & Execution",
+    "category": "Ownership"
+  },
+  {
+    "slug": "delivering-under-ambiguity",
+    "title": "Delivering Under Ambiguity",
+    "id": "BEHN010",
+    "priority": "P1",
+    "section": "Ownership & Execution",
+    "category": "Ownership"
+  },
+  {
+    "slug": "accountability-and-taking-responsibility-for-outcomes",
+    "title": "Accountability & Taking Responsibility for Outcomes",
+    "id": "BEHN093",
+    "priority": "P1",
+    "section": "Ownership & Execution",
+    "category": "Ownership"
+  },
+  {
+    "slug": "lead-prioritization-scope-negotiation",
+    "title": "Prioritization & Scope Negotiation",
+    "id": "BEH05",
+    "priority": "P0",
+    "section": "Ownership & Execution",
+    "category": "Prioritization & Delivery"
+  },
+  {
+    "slug": "handling-missed-deadlines",
+    "title": "Handling Missed Deadlines",
+    "id": "BEHN011",
+    "priority": "P1",
+    "section": "Ownership & Execution",
+    "category": "Prioritization & Delivery"
+  },
+  {
+    "slug": "quality-vs-speed-trade-offs",
+    "title": "Quality vs Speed Trade-offs",
+    "id": "BEHN012",
+    "priority": "P1",
+    "section": "Ownership & Execution",
+    "category": "Prioritization & Delivery"
+  },
+  {
+    "slug": "driving-a-project-from-zero-to-launch",
+    "title": "Driving a Project from Zero to Launch",
+    "id": "BEHN013",
+    "priority": "P1",
+    "section": "Ownership & Execution",
+    "category": "Prioritization & Delivery"
+  },
+  {
+    "slug": "managing-risks-expectations-and-delivery-commitments",
+    "title": "Managing Risks, Expectations & Delivery Commitments",
+    "id": "BEHN094",
+    "priority": "P1",
+    "section": "Ownership & Execution",
+    "category": "Prioritization & Delivery"
+  },
+  {
+    "slug": "lead-cross-functional-collaboration",
+    "title": "Cross-Functional Collaboration",
+    "id": "BEH06",
+    "priority": "P0",
+    "section": "Collaboration, Communication & Conflict",
+    "category": "Teamwork"
+  },
+  {
+    "slug": "working-with-difficult-teammates",
+    "title": "Working with Difficult Teammates",
+    "id": "BEHN014",
+    "priority": "P1",
+    "section": "Collaboration, Communication & Conflict",
+    "category": "Teamwork"
+  },
+  {
+    "slug": "helping-and-unblocking-teammates",
+    "title": "Helping & Unblocking Teammates",
+    "id": "BEHN015",
+    "priority": "P1",
+    "section": "Collaboration, Communication & Conflict",
+    "category": "Teamwork"
+  },
+  {
+    "slug": "collaborating-across-time-zones",
+    "title": "Collaborating Across Time Zones",
+    "id": "BEHN016",
+    "priority": "P1",
+    "section": "Collaboration, Communication & Conflict",
+    "category": "Teamwork"
+  },
+  {
+    "slug": "communicating-complex-technical-concepts",
+    "title": "Communicating Complex Technical Concepts",
+    "id": "BEHN095",
+    "priority": "P1",
+    "section": "Collaboration, Communication & Conflict",
+    "category": "Communication & Alignment"
+  },
+  {
+    "slug": "communicating-with-non-technical-stakeholders",
+    "title": "Communicating with Non-Technical Stakeholders",
+    "id": "BEHN096",
+    "priority": "P1",
+    "section": "Collaboration, Communication & Conflict",
+    "category": "Communication & Alignment"
+  },
+  {
+    "slug": "active-listening-and-asking-clarifying-questions",
+    "title": "Active Listening & Asking Clarifying Questions",
+    "id": "BEHN097",
+    "priority": "P1",
+    "section": "Collaboration, Communication & Conflict",
+    "category": "Communication & Alignment"
+  },
+  {
+    "slug": "communicating-risks-blockers-and-bad-news",
+    "title": "Communicating Risks, Blockers & Bad News",
+    "id": "BEHN098",
+    "priority": "P1",
+    "section": "Collaboration, Communication & Conflict",
+    "category": "Communication & Alignment"
+  },
+  {
+    "slug": "managing-stakeholder-expectations",
+    "title": "Managing Stakeholder Expectations",
+    "id": "BEHN099",
+    "priority": "P1",
+    "section": "Collaboration, Communication & Conflict",
+    "category": "Communication & Alignment"
+  },
+  {
+    "slug": "lead-technical-disagreements-disagree-commit",
+    "title": "Technical Disagreements & Disagree and Commit",
+    "id": "BEH07",
+    "priority": "P0",
+    "section": "Collaboration, Communication & Conflict",
+    "category": "Conflict & Feedback"
+  },
+  {
+    "slug": "lead-stakeholder-escalation-protocols",
+    "title": "Difficult Stakeholders & Escalation",
+    "id": "BEH08",
+    "priority": "P1",
+    "section": "Collaboration, Communication & Conflict",
+    "category": "Conflict & Feedback"
+  },
+  {
+    "slug": "conflict-with-your-manager",
+    "title": "Conflict with Your Manager",
+    "id": "BEHN017",
+    "priority": "P1",
+    "section": "Collaboration, Communication & Conflict",
+    "category": "Conflict & Feedback"
+  },
+  {
+    "slug": "giving-difficult-feedback",
+    "title": "Giving Difficult Feedback",
+    "id": "BEHN018",
+    "priority": "P1",
+    "section": "Collaboration, Communication & Conflict",
+    "category": "Conflict & Feedback"
+  },
+  {
+    "slug": "receiving-critical-feedback",
+    "title": "Receiving Critical Feedback",
+    "id": "BEHN019",
+    "priority": "P1",
+    "section": "Collaboration, Communication & Conflict",
+    "category": "Conflict & Feedback"
+  },
+  {
+    "slug": "lead-project-failures-regrets",
+    "title": "Major Project Failures & Architectural Regrets",
+    "id": "BEH09",
+    "priority": "P0",
+    "section": "Failure, Learning & Adaptability",
+    "category": "Failure & Recovery"
+  },
+  {
+    "slug": "lead-outages-warrooms-postmortems",
+    "title": "Production Outages & Post-Mortem Leadership",
+    "id": "BEH10",
+    "priority": "P0",
+    "section": "Failure, Learning & Adaptability",
+    "category": "Failure & Recovery"
+  },
+  {
+    "slug": "your-biggest-mistake",
+    "title": "Your Biggest Mistake",
+    "id": "BEHN020",
+    "priority": "P1",
+    "section": "Failure, Learning & Adaptability",
+    "category": "Failure & Recovery"
+  },
+  {
+    "slug": "rebuilding-lost-trust",
+    "title": "Rebuilding Lost Trust",
+    "id": "BEHN021",
+    "priority": "P1",
+    "section": "Failure, Learning & Adaptability",
+    "category": "Failure & Recovery"
+  },
+  {
+    "slug": "taking-corrective-action-and-preventing-recurrence",
+    "title": "Taking Corrective Action & Preventing Recurrence",
+    "id": "BEHN100",
+    "priority": "P1",
+    "section": "Failure, Learning & Adaptability",
+    "category": "Failure & Recovery"
+  },
+  {
+    "slug": "learning-a-new-technology-quickly",
+    "title": "Learning a New Technology Quickly",
+    "id": "BEHN022",
+    "priority": "P1",
+    "section": "Failure, Learning & Adaptability",
+    "category": "Learning & Adaptability"
+  },
+  {
+    "slug": "adapting-to-change-and-reorgs",
+    "title": "Adapting to Change & Reorgs",
+    "id": "BEHN023",
+    "priority": "P1",
+    "section": "Failure, Learning & Adaptability",
+    "category": "Learning & Adaptability"
+  },
+  {
+    "slug": "growth-mindset-and-self-improvement",
+    "title": "Growth Mindset & Self-Improvement",
+    "id": "BEHN024",
+    "priority": "P1",
+    "section": "Failure, Learning & Adaptability",
+    "category": "Learning & Adaptability"
+  },
+  {
+    "slug": "working-under-pressure",
+    "title": "Working Under Pressure",
+    "id": "BEHN025",
+    "priority": "P1",
+    "section": "Failure, Learning & Adaptability",
+    "category": "Learning & Adaptability"
+  },
+  {
+    "slug": "recognizing-knowledge-gaps-and-seeking-help",
+    "title": "Recognizing Knowledge Gaps & Seeking Help",
+    "id": "BEHN101",
+    "priority": "P1",
+    "section": "Failure, Learning & Adaptability",
+    "category": "Learning & Adaptability"
+  },
+  {
+    "slug": "lead-customer-obsession-working-backwards",
+    "title": "Customer Obsession & Working Backwards",
+    "id": "BEH11",
+    "priority": "P0",
+    "section": "Customer & Business Impact",
+    "category": "Customer Focus"
+  },
+  {
+    "slug": "product-thinking-for-engineers",
+    "title": "Product Thinking for Engineers",
+    "id": "BEHN026",
+    "priority": "P1",
+    "section": "Customer & Business Impact",
+    "category": "Customer Focus"
+  },
+  {
+    "slug": "tech-debt-vs-feature-delivery",
+    "title": "Tech Debt vs Feature Delivery",
+    "id": "BEHN027",
+    "priority": "P1",
+    "section": "Customer & Business Impact",
+    "category": "Customer Focus"
+  },
+  {
+    "slug": "translating-customer-needs-into-engineering-outcomes",
+    "title": "Translating Customer Needs into Engineering Outcomes",
+    "id": "BEHN102",
+    "priority": "P1",
+    "section": "Customer & Business Impact",
+    "category": "Customer Focus"
+  },
+  {
+    "slug": "lead-frugality-cost-conscious-engineering",
+    "title": "Frugality & Cost-Conscious Engineering",
+    "id": "BEH12",
+    "priority": "P1",
+    "section": "Customer & Business Impact",
+    "category": "Business Decisions"
+  },
+  {
+    "slug": "data-driven-decision-making",
+    "title": "Data-Driven Decision Making",
+    "id": "BEHN028",
+    "priority": "P1",
+    "section": "Customer & Business Impact",
+    "category": "Business Decisions"
+  },
+  {
+    "slug": "decisions-with-incomplete-information",
+    "title": "Decisions with Incomplete Information",
+    "id": "BEHN029",
+    "priority": "P1",
+    "section": "Customer & Business Impact",
+    "category": "Business Decisions"
+  },
+  {
+    "slug": "aligning-engineering-decisions-with-business-goals",
+    "title": "Aligning Engineering Decisions with Business Goals",
+    "id": "BEHN103",
+    "priority": "P1",
+    "section": "Customer & Business Impact",
+    "category": "Business Decisions"
+  },
+  {
+    "slug": "measuring-business-outcomes-and-return-on-investment",
+    "title": "Measuring Business Outcomes & Return on Investment",
+    "id": "BEHN104",
+    "priority": "P1",
+    "section": "Customer & Business Impact",
+    "category": "Business Decisions"
+  },
+  {
+    "slug": "lead-influence-without-authority-multiteam",
+    "title": "Influence Without Authority",
+    "id": "BEH16",
+    "priority": "P0",
+    "section": "Technical Leadership & Influence",
+    "category": "Influence"
+  },
+  {
+    "slug": "driving-consensus-across-teams",
+    "title": "Driving Consensus Across Teams",
+    "id": "BEHN030",
+    "priority": "P1",
+    "section": "Technical Leadership & Influence",
+    "category": "Influence"
+  },
+  {
+    "slug": "leading-without-being-the-manager",
+    "title": "Leading Without Being the Manager",
+    "id": "BEHN031",
+    "priority": "P1",
+    "section": "Technical Leadership & Influence",
+    "category": "Influence"
+  },
+  {
+    "slug": "lead-ethical-leadership-integrity",
+    "title": "Ethical Leadership & Integrity",
+    "id": "BEH27",
+    "priority": "P0",
+    "section": "Technical Leadership & Influence",
+    "category": "Influence"
+  },
+  {
+    "slug": "lead-multi-year-technical-vision-rfcs",
+    "title": "Technical Vision & Multi-Year Roadmaps",
+    "id": "BEH15",
+    "priority": "P0",
+    "section": "Technical Leadership & Influence",
+    "category": "Technical Strategy"
+  },
+  {
+    "slug": "lead-architectural-governance-tech-debt",
+    "title": "Architectural Governance & Legacy Migration",
+    "id": "BEH17",
+    "priority": "P1",
+    "section": "Technical Leadership & Influence",
+    "category": "Technical Strategy"
+  },
+  {
+    "slug": "lead-organizational-change-transformation",
+    "title": "Organizational Change & Transformation",
+    "id": "BEH28",
+    "priority": "P0",
+    "section": "Technical Leadership & Influence",
+    "category": "Technical Strategy"
+  },
+  {
+    "slug": "raising-engineering-standards",
+    "title": "Raising Engineering Standards",
+    "id": "BEHN032",
+    "priority": "P1",
+    "section": "Technical Leadership & Influence",
+    "category": "Technical Strategy"
+  },
+  {
+    "slug": "driving-cross-organization-technical-initiatives",
+    "title": "Driving Cross-Organization Technical Initiatives",
+    "id": "BEHN105",
+    "priority": "P1",
+    "section": "Technical Leadership & Influence",
+    "category": "Organizational Impact"
+  },
+  {
+    "slug": "establishing-technical-direction-across-multiple-teams",
+    "title": "Establishing Technical Direction Across Multiple Teams",
+    "id": "BEHN106",
+    "priority": "P1",
+    "section": "Technical Leadership & Influence",
+    "category": "Organizational Impact"
+  },
+  {
+    "slug": "balancing-team-needs-with-organization-wide-goals",
+    "title": "Balancing Team Needs with Organization-Wide Goals",
+    "id": "BEHN107",
+    "priority": "P1",
+    "section": "Technical Leadership & Influence",
+    "category": "Organizational Impact"
+  },
+  {
+    "slug": "developing-technical-leaders-and-successors",
+    "title": "Developing Technical Leaders & Successors",
+    "id": "BEHN108",
+    "priority": "P1",
+    "section": "Technical Leadership & Influence",
+    "category": "Organizational Impact"
+  },
+  {
+    "slug": "lead-mentoring-coaching-senior-growth",
+    "title": "Mentoring & Coaching Engineers",
+    "id": "BEH18",
+    "priority": "P0",
+    "section": "Technical Leadership & Influence",
+    "category": "Mentorship & Culture"
+  },
+  {
+    "slug": "lead-psychological-safety-review-rigor",
+    "title": "Psychological Safety & Code Review Culture",
+    "id": "BEH19",
+    "priority": "P1",
+    "section": "Technical Leadership & Influence",
+    "category": "Mentorship & Culture"
+  },
+  {
+    "slug": "knowledge-sharing-tech-talks-docs-and-design-reviews",
+    "title": "Knowledge Sharing: Tech Talks, Docs & Design Reviews",
+    "id": "BEHN033",
+    "priority": "P1",
+    "section": "Technical Leadership & Influence",
+    "category": "Mentorship & Culture"
+  },
+  {
+    "slug": "lead-1on1s-career-pathing-burnout",
+    "title": "1-on-1s, Career Pathing & Burnout Prevention",
+    "id": "BEH20",
+    "priority": "P0",
+    "section": "People Management",
+    "category": "Team Health & Growth"
+  },
+  {
+    "slug": "delegation-and-empowering-the-team",
+    "title": "Delegation & Empowering the Team",
+    "id": "BEHN034",
+    "priority": "P1",
+    "section": "People Management",
+    "category": "Team Health & Growth"
+  },
+  {
+    "slug": "handling-attrition-and-retention",
+    "title": "Handling Attrition & Retention",
+    "id": "BEHN035",
+    "priority": "P1",
+    "section": "People Management",
+    "category": "Team Health & Growth"
+  },
+  {
+    "slug": "building-a-new-team-from-scratch",
+    "title": "Building a New Team from Scratch",
+    "id": "BEHN036",
+    "priority": "P1",
+    "section": "People Management",
+    "category": "Team Health & Growth"
+  },
+  {
+    "slug": "building-inclusive-and-high-performing-teams",
+    "title": "Building Inclusive & High-Performing Teams",
+    "id": "BEHN109",
+    "priority": "P1",
+    "section": "People Management",
+    "category": "Team Health & Growth"
+  },
+  {
+    "slug": "lead-hiring-calibration-structured-loops",
+    "title": "Hiring Bar & Interview Loops",
+    "id": "BEH21",
+    "priority": "P0",
+    "section": "People Management",
+    "category": "Hiring & Organization"
+  },
+  {
+    "slug": "lead-team-topologies-capacity-planning",
+    "title": "Team Topologies & Reorganizations",
+    "id": "BEH22",
+    "priority": "P1",
+    "section": "People Management",
+    "category": "Hiring & Organization"
+  },
+  {
+    "slug": "lead-remote-distributed-team-leadership",
+    "title": "Leading Remote & Distributed Teams",
+    "id": "BEH26",
+    "priority": "P1",
+    "section": "People Management",
+    "category": "Hiring & Organization"
+  },
+  {
+    "slug": "workforce-planning-and-hiring-prioritization",
+    "title": "Workforce Planning & Hiring Prioritization",
+    "id": "BEHN110",
+    "priority": "P1",
+    "section": "People Management",
+    "category": "Hiring & Organization"
+  },
+  {
+    "slug": "lead-performance-management-pips-feedback",
+    "title": "Performance Management & PIPs",
+    "id": "BEH23",
+    "priority": "P0",
+    "section": "People Management",
+    "category": "Performance & Delivery"
+  },
+  {
+    "slug": "lead-dora-velocity-vs-vanity-metrics",
+    "title": "Engineering Metrics: DORA & SPACE",
+    "id": "BEH24",
+    "priority": "P0",
+    "section": "People Management",
+    "category": "Performance & Delivery"
+  },
+  {
+    "slug": "handling-layoffs-and-difficult-announcements",
+    "title": "Handling Layoffs & Difficult Announcements",
+    "id": "BEHN037",
+    "priority": "P1",
+    "section": "People Management",
+    "category": "Performance & Delivery"
+  },
+  {
+    "slug": "setting-goals-okrs-and-measuring-team-outcomes",
+    "title": "Setting Goals, OKRs & Measuring Team Outcomes",
+    "id": "BEHN111",
+    "priority": "P1",
+    "section": "People Management",
+    "category": "Performance & Delivery"
+  },
+  {
+    "slug": "performance-reviews-promotions-and-calibration",
+    "title": "Performance Reviews, Promotions & Calibration",
+    "id": "BEHN112",
+    "priority": "P1",
+    "section": "People Management",
+    "category": "Performance & Delivery"
+  },
+  {
+    "slug": "lead-executive-communication-managing-up",
+    "title": "Executive Communication & Buy-In",
+    "id": "BEH25",
+    "priority": "P1",
+    "section": "People Management",
+    "category": "Managing Up & Across"
+  },
+  {
+    "slug": "managing-managers",
+    "title": "Managing Managers",
+    "id": "BEHN038",
+    "priority": "P1",
+    "section": "People Management",
+    "category": "Managing Up & Across"
+  },
+  {
+    "slug": "balancing-team-product-and-business-priorities",
+    "title": "Balancing Team, Product & Business Priorities",
+    "id": "BEHN039",
+    "priority": "P1",
+    "section": "People Management",
+    "category": "Managing Up & Across"
+  },
+  {
+    "slug": "budget-headcount-and-resource-negotiation",
+    "title": "Budget, Headcount & Resource Negotiation",
+    "id": "BEHN113",
+    "priority": "P1",
+    "section": "People Management",
+    "category": "Managing Up & Across"
+  },
+  {
+    "slug": "lead-amazon-leadership-principles-bar-raiser",
+    "title": "Amazon Leadership Principles & Bar Raiser",
+    "id": "BEH13",
+    "priority": "P0",
+    "section": "Company Frameworks",
+    "category": "Company Frameworks"
+  },
+  {
+    "slug": "lead-googleyness-ambiguity-intellectual-humility",
+    "title": "Googleyness & Intellectual Humility",
+    "id": "BEH14",
+    "priority": "P0",
+    "section": "Company Frameworks",
+    "category": "Company Frameworks"
+  },
+  {
+    "slug": "meta-core-values",
+    "title": "Meta Core Values",
+    "id": "BEHN040",
+    "priority": "P1",
+    "section": "Company Frameworks",
+    "category": "Company Frameworks"
+  },
+  {
+    "slug": "microsoft-growth-mindset-culture",
+    "title": "Microsoft Growth Mindset Culture",
+    "id": "BEHN041",
+    "priority": "P1",
+    "section": "Company Frameworks",
+    "category": "Company Frameworks"
+  },
+  {
+    "slug": "netflix-culture-freedom-and-responsibility",
+    "title": "Netflix Culture: Freedom & Responsibility",
+    "id": "BEHN042",
+    "priority": "P1",
+    "section": "Company Frameworks",
+    "category": "Company Frameworks"
+  },
+  {
+    "slug": "startup-culture-fit-interviews",
+    "title": "Startup Culture-Fit Interviews",
+    "id": "BEHN043",
+    "priority": "P1",
+    "section": "Company Frameworks",
+    "category": "Company Frameworks"
+  },
+  {
+    "slug": "a-project-you-re-proud-of",
+    "title": "A Project You're Proud Of",
+    "id": "BEHN044",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Easy"
+  },
+  {
+    "slug": "a-time-you-helped-a-teammate",
+    "title": "A Time You Helped a Teammate",
+    "id": "BEHN045",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Easy"
+  },
+  {
+    "slug": "a-time-you-learned-something-quickly",
+    "title": "A Time You Learned Something Quickly",
+    "id": "BEHN046",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Easy"
+  },
+  {
+    "slug": "a-time-you-received-feedback",
+    "title": "A Time You Received Feedback",
+    "id": "BEHN047",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Easy"
+  },
+  {
+    "slug": "a-time-you-met-a-tight-deadline",
+    "title": "A Time You Met a Tight Deadline",
+    "id": "BEHN048",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Easy"
+  },
+  {
+    "slug": "a-time-you-improved-a-process",
+    "title": "A Time You Improved a Process",
+    "id": "BEHN049",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Easy"
+  },
+  {
+    "slug": "a-time-you-worked-with-another-team",
+    "title": "A Time You Worked with Another Team",
+    "id": "BEHN050",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Easy"
+  },
+  {
+    "slug": "a-time-you-went-beyond-your-role",
+    "title": "A Time You Went Beyond Your Role",
+    "id": "BEHN051",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Easy"
+  },
+  {
+    "slug": "a-small-mistake-you-made",
+    "title": "A Small Mistake You Made",
+    "id": "BEHN052",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Easy"
+  },
+  {
+    "slug": "explaining-something-complex-simply",
+    "title": "Explaining Something Complex Simply",
+    "id": "BEHN053",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Easy"
+  },
+  {
+    "slug": "practice-your-strengths-and-weaknesses",
+    "title": "Your Strengths & Weaknesses",
+    "id": "BEHN114",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Easy"
+  },
+  {
+    "slug": "practice-why-we-should-hire-you",
+    "title": "Why We Should Hire You",
+    "id": "BEHN115",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Easy"
+  },
+  {
+    "slug": "practice-a-college-or-internship-project",
+    "title": "A College or Internship Project",
+    "id": "BEHN116",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Easy"
+  },
+  {
+    "slug": "practice-why-you-are-leaving-your-current-job",
+    "title": "Why You Are Leaving Your Current Job",
+    "id": "BEHN117",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Easy"
+  },
+  {
+    "slug": "practice-stating-your-salary-expectations",
+    "title": "Stating Your Salary Expectations",
+    "id": "BEHN118",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Easy"
+  },
+  {
+    "slug": "a-time-you-disagreed-with-your-manager",
+    "title": "A Time You Disagreed with Your Manager",
+    "id": "BEHN054",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Medium"
+  },
+  {
+    "slug": "a-conflict-with-a-teammate",
+    "title": "A Conflict with a Teammate",
+    "id": "BEHN055",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Medium"
+  },
+  {
+    "slug": "a-project-that-failed",
+    "title": "A Project That Failed",
+    "id": "BEHN056",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Medium"
+  },
+  {
+    "slug": "pushing-back-on-a-product-request",
+    "title": "Pushing Back on a Product Request",
+    "id": "BEHN057",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Medium"
+  },
+  {
+    "slug": "a-decision-with-incomplete-data",
+    "title": "A Decision with Incomplete Data",
+    "id": "BEHN058",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Medium"
+  },
+  {
+    "slug": "a-time-you-missed-a-deadline",
+    "title": "A Time You Missed a Deadline",
+    "id": "BEHN059",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Medium"
+  },
+  {
+    "slug": "prioritizing-competing-requests",
+    "title": "Prioritizing Competing Requests",
+    "id": "BEHN060",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Medium"
+  },
+  {
+    "slug": "leading-a-production-incident",
+    "title": "Leading a Production Incident",
+    "id": "BEHN061",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Medium"
+  },
+  {
+    "slug": "changing-someone-s-mind-with-data",
+    "title": "Changing Someone's Mind with Data",
+    "id": "BEHN062",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Medium"
+  },
+  {
+    "slug": "saying-no-to-a-stakeholder",
+    "title": "Saying No to a Stakeholder",
+    "id": "BEHN063",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Medium"
+  },
+  {
+    "slug": "practice-responding-to-a-counter-offer",
+    "title": "Responding to a Counter Offer",
+    "id": "BEHN119",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Medium"
+  },
+  {
+    "slug": "practice-justifying-a-senior-level-compensation-ask",
+    "title": "Justifying a Senior-Level Compensation Ask",
+    "id": "BEHN120",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Medium"
+  },
+  {
+    "slug": "practice-explaining-a-gap-in-your-career",
+    "title": "Explaining a Gap in Your Career",
+    "id": "BEHN121",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Medium"
+  },
+  {
+    "slug": "practice-delivering-under-ambiguous-requirements",
+    "title": "Delivering Under Ambiguous Requirements",
+    "id": "BEHN122",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Medium"
+  },
+  {
+    "slug": "practice-recognizing-when-to-seek-help-and-escalate-a-critical-blocker",
+    "title": "Recognizing When to Seek Help & Escalate a Critical Blocker",
+    "id": "BEHN123",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Medium"
+  },
+  {
+    "slug": "influencing-multiple-teams-without-authority",
+    "title": "Influencing Multiple Teams Without Authority",
+    "id": "BEHN064",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Hard"
+  },
+  {
+    "slug": "turning-around-a-failing-project",
+    "title": "Turning Around a Failing Project",
+    "id": "BEHN065",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Hard"
+  },
+  {
+    "slug": "managing-an-underperformer",
+    "title": "Managing an Underperformer",
+    "id": "BEHN066",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Hard"
+  },
+  {
+    "slug": "a-decision-you-regret",
+    "title": "A Decision You Regret",
+    "id": "BEHN067",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Hard"
+  },
+  {
+    "slug": "an-ethical-dilemma-at-work",
+    "title": "An Ethical Dilemma at Work",
+    "id": "BEHN068",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Hard"
+  },
+  {
+    "slug": "leading-through-a-reorg-or-layoff",
+    "title": "Leading Through a Reorg or Layoff",
+    "id": "BEHN069",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Hard"
+  },
+  {
+    "slug": "setting-a-multi-year-technical-direction",
+    "title": "Setting a Multi-Year Technical Direction",
+    "id": "BEHN070",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Hard"
+  },
+  {
+    "slug": "rebuilding-trust-after-a-major-outage",
+    "title": "Rebuilding Trust After a Major Outage",
+    "id": "BEHN071",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Hard"
+  },
+  {
+    "slug": "disagreeing-with-senior-leadership",
+    "title": "Disagreeing with Senior Leadership",
+    "id": "BEHN072",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Hard"
+  },
+  {
+    "slug": "growing-an-engineer-into-a-senior-role",
+    "title": "Growing an Engineer into a Senior Role",
+    "id": "BEHN073",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Hard"
+  },
+  {
+    "slug": "practice-driving-an-organization-wide-transformation",
+    "title": "Driving an Organization-Wide Transformation",
+    "id": "BEHN124",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Hard"
+  },
+  {
+    "slug": "practice-evaluating-the-ic-vs-management-career-path",
+    "title": "Evaluating the IC vs Management Career Path",
+    "id": "BEHN125",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Hard"
+  },
+  {
+    "slug": "practice-a-time-you-had-to-let-someone-go",
+    "title": "A Time You Had to Let Someone Go",
+    "id": "BEHN126",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Hard"
+  },
+  {
+    "slug": "practice-resolving-conflict-between-two-teams",
+    "title": "Resolving Conflict Between Two Teams",
+    "id": "BEHN127",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Hard"
+  },
+  {
+    "slug": "practice-delivering-bad-news-to-senior-leadership",
+    "title": "Delivering Bad News to Senior Leadership",
+    "id": "BEHN128",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Hard"
+  }
+]

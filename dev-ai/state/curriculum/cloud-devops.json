@@ -1,0 +1,1874 @@
+[
+  {
+    "slug": "introduction-to-devops-and-sre",
+    "title": "Introduction to DevOps & SRE",
+    "id": "OPN001",
+    "priority": "P1",
+    "section": "Fundamentals",
+    "category": "DevOps & Cloud Foundations"
+  },
+  {
+    "slug": "devops-culture-and-calms",
+    "title": "DevOps Culture & CALMS",
+    "id": "OPN002",
+    "priority": "P1",
+    "section": "Fundamentals",
+    "category": "DevOps & Cloud Foundations"
+  },
+  {
+    "slug": "dora-metrics",
+    "title": "DORA Metrics",
+    "id": "OPN003",
+    "priority": "P1",
+    "section": "Fundamentals",
+    "category": "DevOps & Cloud Foundations"
+  },
+  {
+    "slug": "cloud-service-models-iaas-paas-and-saas",
+    "title": "Cloud Service Models: IaaS, PaaS & SaaS",
+    "id": "OPN004",
+    "priority": "P1",
+    "section": "Fundamentals",
+    "category": "DevOps & Cloud Foundations"
+  },
+  {
+    "slug": "cloud-deployment-models-public-private-hybrid-and-multi-cloud",
+    "title": "Cloud Deployment Models: Public, Private, Hybrid & Multi-Cloud",
+    "id": "OPN005",
+    "priority": "P1",
+    "section": "Fundamentals",
+    "category": "DevOps & Cloud Foundations"
+  },
+  {
+    "slug": "shared-responsibility-model",
+    "title": "Shared Responsibility Model",
+    "id": "OPN006",
+    "priority": "P1",
+    "section": "Fundamentals",
+    "category": "DevOps & Cloud Foundations"
+  },
+  {
+    "slug": "regions-availability-zones-and-edge-locations",
+    "title": "Regions, Availability Zones & Edge Locations",
+    "id": "OPN007",
+    "priority": "P1",
+    "section": "Fundamentals",
+    "category": "DevOps & Cloud Foundations"
+  },
+  {
+    "slug": "virtualization-and-hypervisors",
+    "title": "Virtualization & Hypervisors",
+    "id": "OPN008",
+    "priority": "P1",
+    "section": "Fundamentals",
+    "category": "DevOps & Cloud Foundations"
+  },
+  {
+    "slug": "linux-fundamentals-and-the-shell",
+    "title": "Linux Fundamentals & the Shell",
+    "id": "OPN009",
+    "priority": "P1",
+    "section": "Fundamentals",
+    "category": "Linux & Systems"
+  },
+  {
+    "slug": "filesystem-permissions-and-users",
+    "title": "Filesystem, Permissions & Users",
+    "id": "OPN010",
+    "priority": "P1",
+    "section": "Fundamentals",
+    "category": "Linux & Systems"
+  },
+  {
+    "slug": "ops-linux-kernel-cgroups",
+    "title": "Linux Kernel & System Calls",
+    "id": "OPS01",
+    "priority": "P0",
+    "section": "Fundamentals",
+    "category": "Linux & Systems"
+  },
+  {
+    "slug": "namespaces-and-cgroups",
+    "title": "Namespaces & cgroups",
+    "id": "OPN011",
+    "priority": "P1",
+    "section": "Fundamentals",
+    "category": "Linux & Systems"
+  },
+  {
+    "slug": "ops-linux-process-systemd",
+    "title": "Process Management, Signals & systemd",
+    "id": "OPS02",
+    "priority": "P0",
+    "section": "Fundamentals",
+    "category": "Linux & Systems"
+  },
+  {
+    "slug": "package-management-and-services",
+    "title": "Package Management & Services",
+    "id": "OPN012",
+    "priority": "P1",
+    "section": "Fundamentals",
+    "category": "Linux & Systems"
+  },
+  {
+    "slug": "bash-scripting-and-automation",
+    "title": "Bash Scripting & Automation",
+    "id": "OPN013",
+    "priority": "P1",
+    "section": "Fundamentals",
+    "category": "Linux & Systems"
+  },
+  {
+    "slug": "system-performance-cpu-memory-disk-and-i-o",
+    "title": "System Performance: CPU, Memory, Disk & I/O",
+    "id": "OPN014",
+    "priority": "P1",
+    "section": "Fundamentals",
+    "category": "Linux & Systems"
+  },
+  {
+    "slug": "linux-troubleshooting-tools-top-ps-lsof-strace-ss-and-tcpdump",
+    "title": "Linux Troubleshooting Tools: top, ps, lsof, strace, ss & tcpdump",
+    "id": "OPN015",
+    "priority": "P1",
+    "section": "Fundamentals",
+    "category": "Linux & Systems"
+  },
+  {
+    "slug": "osi-and-tcp-ip-for-devops",
+    "title": "OSI & TCP/IP for DevOps",
+    "id": "OPN016",
+    "priority": "P1",
+    "section": "Fundamentals",
+    "category": "Networking"
+  },
+  {
+    "slug": "ip-addressing-subnetting-and-cidr",
+    "title": "IP Addressing, Subnetting & CIDR",
+    "id": "OPN017",
+    "priority": "P1",
+    "section": "Fundamentals",
+    "category": "Networking"
+  },
+  {
+    "slug": "ops-networking-sockets-tcp-udp",
+    "title": "TCP Connection Lifecycle, UDP & Congestion Control",
+    "id": "OPS03",
+    "priority": "P0",
+    "section": "Fundamentals",
+    "category": "Networking"
+  },
+  {
+    "slug": "ops-networking-packet-flow-ebpf",
+    "title": "Linux Packet Flow & Firewalls",
+    "id": "OPS04",
+    "priority": "P0",
+    "section": "Fundamentals",
+    "category": "Networking"
+  },
+  {
+    "slug": "ebpf",
+    "title": "eBPF",
+    "id": "OPN018",
+    "priority": "P1",
+    "section": "Fundamentals",
+    "category": "Networking"
+  },
+  {
+    "slug": "dns-resolution-and-records",
+    "title": "DNS Resolution & Records",
+    "id": "OPN019",
+    "priority": "P1",
+    "section": "Fundamentals",
+    "category": "Networking"
+  },
+  {
+    "slug": "load-balancing-l4-vs-l7",
+    "title": "Load Balancing: L4 vs L7",
+    "id": "OPN020",
+    "priority": "P1",
+    "section": "Fundamentals",
+    "category": "Networking"
+  },
+  {
+    "slug": "proxies-reverse-proxies-and-nat",
+    "title": "Proxies, Reverse Proxies & NAT",
+    "id": "OPN021",
+    "priority": "P1",
+    "section": "Fundamentals",
+    "category": "Networking"
+  },
+  {
+    "slug": "tls-certificates-and-pki",
+    "title": "TLS, Certificates & PKI",
+    "id": "OPN022",
+    "priority": "P1",
+    "section": "Fundamentals",
+    "category": "Networking"
+  },
+  {
+    "slug": "containers-vs-virtual-machines",
+    "title": "Containers vs Virtual Machines",
+    "id": "OPN023",
+    "priority": "P1",
+    "section": "Containers & Kubernetes",
+    "category": "Containers"
+  },
+  {
+    "slug": "ops-containers-oci-runtimes",
+    "title": "Container Runtimes: OCI, containerd & runc",
+    "id": "OPS05",
+    "priority": "P0",
+    "section": "Containers & Kubernetes",
+    "category": "Containers"
+  },
+  {
+    "slug": "ops-containers-dockerfile-security",
+    "title": "Dockerfile Engineering & Image Hardening",
+    "id": "OPS06",
+    "priority": "P0",
+    "section": "Containers & Kubernetes",
+    "category": "Containers"
+  },
+  {
+    "slug": "container-registries-and-image-tagging",
+    "title": "Container Registries & Image Tagging",
+    "id": "OPN024",
+    "priority": "P1",
+    "section": "Containers & Kubernetes",
+    "category": "Containers"
+  },
+  {
+    "slug": "docker-networking-and-volumes",
+    "title": "Docker Networking & Volumes",
+    "id": "OPN025",
+    "priority": "P1",
+    "section": "Containers & Kubernetes",
+    "category": "Containers"
+  },
+  {
+    "slug": "docker-compose",
+    "title": "Docker Compose",
+    "id": "OPN026",
+    "priority": "P1",
+    "section": "Containers & Kubernetes",
+    "category": "Containers"
+  },
+  {
+    "slug": "kubernetes-fundamentals-pods-replicasets-and-deployments",
+    "title": "Kubernetes Fundamentals: Pods, ReplicaSets & Deployments",
+    "id": "OPN027",
+    "priority": "P1",
+    "section": "Containers & Kubernetes",
+    "category": "Kubernetes Architecture"
+  },
+  {
+    "slug": "ops-k8s-control-plane-etcd",
+    "title": "Kubernetes Control Plane Architecture",
+    "id": "OPS07",
+    "priority": "P0",
+    "section": "Containers & Kubernetes",
+    "category": "Kubernetes Architecture"
+  },
+  {
+    "slug": "ops-k8s-pod-lifecycle-qos",
+    "title": "Pod Lifecycle, Probes, Eviction & QoS",
+    "id": "OPS08",
+    "priority": "P0",
+    "section": "Containers & Kubernetes",
+    "category": "Kubernetes Architecture"
+  },
+  {
+    "slug": "configmaps-secrets-and-environment-configuration",
+    "title": "ConfigMaps, Secrets & Environment Configuration",
+    "id": "OPN028",
+    "priority": "P1",
+    "section": "Containers & Kubernetes",
+    "category": "Kubernetes Architecture"
+  },
+  {
+    "slug": "namespaces-labels-and-resource-quotas",
+    "title": "Namespaces, Labels & Resource Quotas",
+    "id": "OPN029",
+    "priority": "P1",
+    "section": "Containers & Kubernetes",
+    "category": "Kubernetes Architecture"
+  },
+  {
+    "slug": "kubernetes-high-availability-and-etcd-recovery",
+    "title": "Kubernetes High Availability & etcd Recovery",
+    "id": "OPN030",
+    "priority": "P1",
+    "section": "Containers & Kubernetes",
+    "category": "Kubernetes Architecture"
+  },
+  {
+    "slug": "cluster-upgrades-and-lifecycle-management",
+    "title": "Cluster Upgrades & Lifecycle Management",
+    "id": "OPN031",
+    "priority": "P1",
+    "section": "Containers & Kubernetes",
+    "category": "Kubernetes Architecture"
+  },
+  {
+    "slug": "kubernetes-security-and-pod-security-standards",
+    "title": "Kubernetes Security & Pod Security Standards",
+    "id": "OPN032",
+    "priority": "P1",
+    "section": "Containers & Kubernetes",
+    "category": "Kubernetes Architecture"
+  },
+  {
+    "slug": "ops-k8s-scheduling-autoscaling",
+    "title": "Workload Autoscaling: HPA, VPA & KEDA",
+    "id": "OPS09",
+    "priority": "P0",
+    "section": "Containers & Kubernetes",
+    "category": "Workloads & Scheduling"
+  },
+  {
+    "slug": "node-autoscaling-cluster-autoscaler-and-karpenter",
+    "title": "Node Autoscaling: Cluster Autoscaler & Karpenter",
+    "id": "OPN033",
+    "priority": "P1",
+    "section": "Containers & Kubernetes",
+    "category": "Workloads & Scheduling"
+  },
+  {
+    "slug": "scheduling-affinity-taints-and-tolerations",
+    "title": "Scheduling, Affinity, Taints & Tolerations",
+    "id": "OPN034",
+    "priority": "P1",
+    "section": "Containers & Kubernetes",
+    "category": "Workloads & Scheduling"
+  },
+  {
+    "slug": "jobs-cronjobs-and-daemonsets",
+    "title": "Jobs, CronJobs & DaemonSets",
+    "id": "OPN035",
+    "priority": "P1",
+    "section": "Containers & Kubernetes",
+    "category": "Workloads & Scheduling"
+  },
+  {
+    "slug": "resource-requests-limits-and-right-sizing",
+    "title": "Resource Requests, Limits & Right-Sizing",
+    "id": "OPN036",
+    "priority": "P1",
+    "section": "Containers & Kubernetes",
+    "category": "Workloads & Scheduling"
+  },
+  {
+    "slug": "rolling-updates-and-rollbacks",
+    "title": "Rolling Updates & Rollbacks",
+    "id": "OPN037",
+    "priority": "P1",
+    "section": "Containers & Kubernetes",
+    "category": "Workloads & Scheduling"
+  },
+  {
+    "slug": "kubernetes-troubleshooting-and-debugging",
+    "title": "Kubernetes Troubleshooting & Debugging",
+    "id": "OPN038",
+    "priority": "P1",
+    "section": "Containers & Kubernetes",
+    "category": "Workloads & Scheduling"
+  },
+  {
+    "slug": "ops-k8s-networking-cni",
+    "title": "Services, kube-proxy & CNI",
+    "id": "OPS10",
+    "priority": "P0",
+    "section": "Containers & Kubernetes",
+    "category": "Kubernetes Networking"
+  },
+  {
+    "slug": "ops-k8s-ingress-service-mesh",
+    "title": "Ingress & Gateway API",
+    "id": "OPS11",
+    "priority": "P1",
+    "section": "Containers & Kubernetes",
+    "category": "Kubernetes Networking"
+  },
+  {
+    "slug": "service-mesh",
+    "title": "Service Mesh",
+    "id": "OPN039",
+    "priority": "P1",
+    "section": "Containers & Kubernetes",
+    "category": "Kubernetes Networking"
+  },
+  {
+    "slug": "network-policies",
+    "title": "Network Policies",
+    "id": "OPN040",
+    "priority": "P1",
+    "section": "Containers & Kubernetes",
+    "category": "Kubernetes Networking"
+  },
+  {
+    "slug": "service-discovery-and-coredns",
+    "title": "Service Discovery & CoreDNS",
+    "id": "OPN041",
+    "priority": "P1",
+    "section": "Containers & Kubernetes",
+    "category": "Kubernetes Networking"
+  },
+  {
+    "slug": "multi-cluster-networking",
+    "title": "Multi-Cluster Networking",
+    "id": "OPN042",
+    "priority": "P1",
+    "section": "Containers & Kubernetes",
+    "category": "Kubernetes Networking"
+  },
+  {
+    "slug": "ops-k8s-statefulsets-csi",
+    "title": "StatefulSets & Persistent Workloads",
+    "id": "OPS12",
+    "priority": "P0",
+    "section": "Containers & Kubernetes",
+    "category": "Storage & Extensibility"
+  },
+  {
+    "slug": "ops-k8s-snapshots-operators",
+    "title": "Volume Snapshots",
+    "id": "OPS13",
+    "priority": "P1",
+    "section": "Containers & Kubernetes",
+    "category": "Storage & Extensibility"
+  },
+  {
+    "slug": "operators-and-custom-resource-definitions",
+    "title": "Operators & Custom Resource Definitions",
+    "id": "OPN043",
+    "priority": "P1",
+    "section": "Containers & Kubernetes",
+    "category": "Storage & Extensibility"
+  },
+  {
+    "slug": "persistent-volumes-storage-classes-and-csi",
+    "title": "Persistent Volumes, Storage Classes & CSI",
+    "id": "OPN044",
+    "priority": "P1",
+    "section": "Containers & Kubernetes",
+    "category": "Storage & Extensibility"
+  },
+  {
+    "slug": "helm-charts-and-packaging",
+    "title": "Helm Charts & Packaging",
+    "id": "OPN045",
+    "priority": "P1",
+    "section": "Containers & Kubernetes",
+    "category": "Storage & Extensibility"
+  },
+  {
+    "slug": "kustomize-and-manifest-management",
+    "title": "Kustomize & Manifest Management",
+    "id": "OPN046",
+    "priority": "P1",
+    "section": "Containers & Kubernetes",
+    "category": "Storage & Extensibility"
+  },
+  {
+    "slug": "iac-principles-declarative-vs-imperative",
+    "title": "IaC Principles: Declarative vs Imperative",
+    "id": "OPN047",
+    "priority": "P1",
+    "section": "Infrastructure as Code",
+    "category": "IaC & Terraform"
+  },
+  {
+    "slug": "ops-iac-terraform-core",
+    "title": "Terraform Core",
+    "id": "OPS14",
+    "priority": "P0",
+    "section": "Infrastructure as Code",
+    "category": "IaC & Terraform"
+  },
+  {
+    "slug": "opentofu-concepts",
+    "title": "OpenTofu Concepts",
+    "id": "OPN048",
+    "priority": "P1",
+    "section": "Infrastructure as Code",
+    "category": "IaC & Terraform"
+  },
+  {
+    "slug": "ops-iac-terraform-state-ops",
+    "title": "Terraform State, Imports & Drift",
+    "id": "OPS15",
+    "priority": "P0",
+    "section": "Infrastructure as Code",
+    "category": "IaC & Terraform"
+  },
+  {
+    "slug": "remote-backends-and-state-locking",
+    "title": "Remote Backends & State Locking",
+    "id": "OPN049",
+    "priority": "P1",
+    "section": "Infrastructure as Code",
+    "category": "IaC & Terraform"
+  },
+  {
+    "slug": "dependency-graph-and-resource-lifecycle",
+    "title": "Dependency Graph & Resource Lifecycle",
+    "id": "OPN050",
+    "priority": "P1",
+    "section": "Infrastructure as Code",
+    "category": "IaC & Terraform"
+  },
+  {
+    "slug": "ops-iac-terragrunt-modular",
+    "title": "Terraform Modules & Terragrunt",
+    "id": "OPS16",
+    "priority": "P0",
+    "section": "Infrastructure as Code",
+    "category": "IaC & Terraform"
+  },
+  {
+    "slug": "iac-secrets-management",
+    "title": "IaC Secrets Management",
+    "id": "OPN051",
+    "priority": "P1",
+    "section": "Infrastructure as Code",
+    "category": "IaC & Terraform"
+  },
+  {
+    "slug": "iac-testing-and-policy-checks",
+    "title": "IaC Testing & Policy Checks",
+    "id": "OPN052",
+    "priority": "P1",
+    "section": "Infrastructure as Code",
+    "category": "IaC & Terraform"
+  },
+  {
+    "slug": "pulumi-and-programming-based-iac",
+    "title": "Pulumi & Programming-Based IaC",
+    "id": "OPN053",
+    "priority": "P1",
+    "section": "Infrastructure as Code",
+    "category": "IaC & Terraform"
+  },
+  {
+    "slug": "native-vs-cross-platform-iac",
+    "title": "Native vs Cross-Platform IaC",
+    "id": "OPN054",
+    "priority": "P1",
+    "section": "Infrastructure as Code",
+    "category": "IaC & Terraform"
+  },
+  {
+    "slug": "ansible-chef-and-puppet",
+    "title": "Ansible, Chef & Puppet",
+    "id": "OPN055",
+    "priority": "P1",
+    "section": "Infrastructure as Code",
+    "category": "Configuration Management"
+  },
+  {
+    "slug": "immutable-vs-mutable-infrastructure",
+    "title": "Immutable vs Mutable Infrastructure",
+    "id": "OPN056",
+    "priority": "P1",
+    "section": "Infrastructure as Code",
+    "category": "Configuration Management"
+  },
+  {
+    "slug": "golden-images-and-packer",
+    "title": "Golden Images & Packer",
+    "id": "OPN057",
+    "priority": "P1",
+    "section": "Infrastructure as Code",
+    "category": "Configuration Management"
+  },
+  {
+    "slug": "ops-cicd-pipeline-engineering",
+    "title": "CI Pipelines: GitHub Actions, Parallelization & Caching",
+    "id": "OPS19",
+    "priority": "P0",
+    "section": "CI/CD & Delivery",
+    "category": "Continuous Integration"
+  },
+  {
+    "slug": "branching-strategies-and-trunk-based-development",
+    "title": "Branching Strategies & Trunk-Based Development",
+    "id": "OPN058",
+    "priority": "P1",
+    "section": "CI/CD & Delivery",
+    "category": "Continuous Integration"
+  },
+  {
+    "slug": "build-artifacts-repositories-and-promotion",
+    "title": "Build Artifacts, Repositories & Promotion",
+    "id": "OPN059",
+    "priority": "P1",
+    "section": "CI/CD & Delivery",
+    "category": "Continuous Integration"
+  },
+  {
+    "slug": "test-automation-in-pipelines",
+    "title": "Test Automation in Pipelines",
+    "id": "OPN060",
+    "priority": "P1",
+    "section": "CI/CD & Delivery",
+    "category": "Continuous Integration"
+  },
+  {
+    "slug": "jenkins-gitlab-ci-and-ci-tool-comparison",
+    "title": "Jenkins, GitLab CI & CI Tool Comparison",
+    "id": "OPN061",
+    "priority": "P1",
+    "section": "CI/CD & Delivery",
+    "category": "Continuous Integration"
+  },
+  {
+    "slug": "pipeline-security-secrets-and-permissions",
+    "title": "Pipeline Security, Secrets & Permissions",
+    "id": "OPN062",
+    "priority": "P1",
+    "section": "CI/CD & Delivery",
+    "category": "Continuous Integration"
+  },
+  {
+    "slug": "continuous-delivery-vs-continuous-deployment",
+    "title": "Continuous Delivery vs Continuous Deployment",
+    "id": "OPN063",
+    "priority": "P1",
+    "section": "CI/CD & Delivery",
+    "category": "Continuous Delivery"
+  },
+  {
+    "slug": "ops-cicd-progressive-delivery",
+    "title": "Progressive Delivery: Canary, Blue-Green & Argo Rollouts",
+    "id": "OPS20",
+    "priority": "P0",
+    "section": "CI/CD & Delivery",
+    "category": "Continuous Delivery"
+  },
+  {
+    "slug": "feature-flags-and-dark-launches",
+    "title": "Feature Flags & Dark Launches",
+    "id": "OPN064",
+    "priority": "P1",
+    "section": "CI/CD & Delivery",
+    "category": "Continuous Delivery"
+  },
+  {
+    "slug": "database-migrations-in-pipelines",
+    "title": "Database Migrations in Pipelines",
+    "id": "OPN065",
+    "priority": "P1",
+    "section": "CI/CD & Delivery",
+    "category": "Continuous Delivery"
+  },
+  {
+    "slug": "release-management-and-rollback",
+    "title": "Release Management & Rollback",
+    "id": "OPN066",
+    "priority": "P1",
+    "section": "CI/CD & Delivery",
+    "category": "Continuous Delivery"
+  },
+  {
+    "slug": "ops-gitops-argocd-flux",
+    "title": "GitOps Core: Argo CD & Flux",
+    "id": "OPS17",
+    "priority": "P0",
+    "section": "CI/CD & Delivery",
+    "category": "GitOps"
+  },
+  {
+    "slug": "ops-gitops-applicationsets-multicluster",
+    "title": "Advanced GitOps: ApplicationSets & Multi-Cluster",
+    "id": "OPS18",
+    "priority": "P1",
+    "section": "CI/CD & Delivery",
+    "category": "GitOps"
+  },
+  {
+    "slug": "environment-promotion-strategies",
+    "title": "Environment Promotion Strategies",
+    "id": "OPN067",
+    "priority": "P1",
+    "section": "CI/CD & Delivery",
+    "category": "GitOps"
+  },
+  {
+    "slug": "virtual-machines-and-instance-types",
+    "title": "Virtual Machines & Instance Types",
+    "id": "OPN068",
+    "priority": "P1",
+    "section": "Cloud Services & Architecture",
+    "category": "Compute"
+  },
+  {
+    "slug": "compute-autoscaling",
+    "title": "Compute Autoscaling",
+    "id": "OPN069",
+    "priority": "P1",
+    "section": "Cloud Services & Architecture",
+    "category": "Compute"
+  },
+  {
+    "slug": "spot-and-preemptible-instances",
+    "title": "Spot & Preemptible Instances",
+    "id": "OPN070",
+    "priority": "P1",
+    "section": "Cloud Services & Architecture",
+    "category": "Compute"
+  },
+  {
+    "slug": "serverless-functions",
+    "title": "Serverless Functions",
+    "id": "OPN071",
+    "priority": "P1",
+    "section": "Cloud Services & Architecture",
+    "category": "Compute"
+  },
+  {
+    "slug": "managed-containers",
+    "title": "Managed Containers",
+    "id": "OPN072",
+    "priority": "P1",
+    "section": "Cloud Services & Architecture",
+    "category": "Compute"
+  },
+  {
+    "slug": "managed-kubernetes",
+    "title": "Managed Kubernetes",
+    "id": "OPN073",
+    "priority": "P1",
+    "section": "Cloud Services & Architecture",
+    "category": "Compute"
+  },
+  {
+    "slug": "container-registry",
+    "title": "Container Registry",
+    "id": "OPN074",
+    "priority": "P1",
+    "section": "Cloud Services & Architecture",
+    "category": "Compute"
+  },
+  {
+    "slug": "compute-selection-and-trade-offs",
+    "title": "Compute Selection & Trade-offs",
+    "id": "OPN075",
+    "priority": "P1",
+    "section": "Cloud Services & Architecture",
+    "category": "Compute"
+  },
+  {
+    "slug": "object-storage",
+    "title": "Object Storage",
+    "id": "OPN076",
+    "priority": "P1",
+    "section": "Cloud Services & Architecture",
+    "category": "Storage & Databases"
+  },
+  {
+    "slug": "block-storage",
+    "title": "Block Storage",
+    "id": "OPN077",
+    "priority": "P1",
+    "section": "Cloud Services & Architecture",
+    "category": "Storage & Databases"
+  },
+  {
+    "slug": "file-storage",
+    "title": "File Storage",
+    "id": "OPN078",
+    "priority": "P1",
+    "section": "Cloud Services & Architecture",
+    "category": "Storage & Databases"
+  },
+  {
+    "slug": "managed-relational-databases",
+    "title": "Managed Relational Databases",
+    "id": "OPN079",
+    "priority": "P1",
+    "section": "Cloud Services & Architecture",
+    "category": "Storage & Databases"
+  },
+  {
+    "slug": "managed-nosql-databases",
+    "title": "Managed NoSQL Databases",
+    "id": "OPN080",
+    "priority": "P1",
+    "section": "Cloud Services & Architecture",
+    "category": "Storage & Databases"
+  },
+  {
+    "slug": "managed-caching",
+    "title": "Managed Caching",
+    "id": "OPN081",
+    "priority": "P1",
+    "section": "Cloud Services & Architecture",
+    "category": "Storage & Databases"
+  },
+  {
+    "slug": "backups-snapshots-and-lifecycle-policies",
+    "title": "Backups, Snapshots & Lifecycle Policies",
+    "id": "OPN082",
+    "priority": "P1",
+    "section": "Cloud Services & Architecture",
+    "category": "Storage & Databases"
+  },
+  {
+    "slug": "storage-and-database-selection",
+    "title": "Storage & Database Selection",
+    "id": "OPN083",
+    "priority": "P1",
+    "section": "Cloud Services & Architecture",
+    "category": "Storage & Databases"
+  },
+  {
+    "slug": "virtual-networks-and-subnets",
+    "title": "Virtual Networks & Subnets",
+    "id": "OPN084",
+    "priority": "P1",
+    "section": "Cloud Services & Architecture",
+    "category": "Networking & Content Delivery"
+  },
+  {
+    "slug": "routing-nat-and-transit-gateways",
+    "title": "Routing, NAT & Transit Gateways",
+    "id": "OPN085",
+    "priority": "P1",
+    "section": "Cloud Services & Architecture",
+    "category": "Networking & Content Delivery"
+  },
+  {
+    "slug": "cloud-network-security-and-firewalls",
+    "title": "Cloud Network Security & Firewalls",
+    "id": "OPN086",
+    "priority": "P1",
+    "section": "Cloud Services & Architecture",
+    "category": "Networking & Content Delivery"
+  },
+  {
+    "slug": "private-endpoints-and-service-access",
+    "title": "Private Endpoints & Service Access",
+    "id": "OPN087",
+    "priority": "P1",
+    "section": "Cloud Services & Architecture",
+    "category": "Networking & Content Delivery"
+  },
+  {
+    "slug": "cloud-dns",
+    "title": "Cloud DNS",
+    "id": "OPN088",
+    "priority": "P1",
+    "section": "Cloud Services & Architecture",
+    "category": "Networking & Content Delivery"
+  },
+  {
+    "slug": "cdn-and-edge-delivery",
+    "title": "CDN & Edge Delivery",
+    "id": "OPN089",
+    "priority": "P1",
+    "section": "Cloud Services & Architecture",
+    "category": "Networking & Content Delivery"
+  },
+  {
+    "slug": "cloud-load-balancers-and-global-traffic",
+    "title": "Cloud Load Balancers & Global Traffic",
+    "id": "OPN090",
+    "priority": "P1",
+    "section": "Cloud Services & Architecture",
+    "category": "Networking & Content Delivery"
+  },
+  {
+    "slug": "vpn-peering-and-dedicated-connectivity",
+    "title": "VPN, Peering & Dedicated Connectivity",
+    "id": "OPN091",
+    "priority": "P1",
+    "section": "Cloud Services & Architecture",
+    "category": "Networking & Content Delivery"
+  },
+  {
+    "slug": "api-gateway-and-api-management",
+    "title": "API Gateway & API Management",
+    "id": "OPN092",
+    "priority": "P1",
+    "section": "Cloud Services & Architecture",
+    "category": "Networking & Content Delivery"
+  },
+  {
+    "slug": "message-queues",
+    "title": "Message Queues",
+    "id": "OPN093",
+    "priority": "P1",
+    "section": "Cloud Services & Architecture",
+    "category": "Application Integration"
+  },
+  {
+    "slug": "publish-subscribe-messaging",
+    "title": "Publish-Subscribe Messaging",
+    "id": "OPN094",
+    "priority": "P1",
+    "section": "Cloud Services & Architecture",
+    "category": "Application Integration"
+  },
+  {
+    "slug": "event-routing",
+    "title": "Event Routing",
+    "id": "OPN095",
+    "priority": "P1",
+    "section": "Cloud Services & Architecture",
+    "category": "Application Integration"
+  },
+  {
+    "slug": "workflow-orchestration",
+    "title": "Workflow Orchestration",
+    "id": "OPN096",
+    "priority": "P1",
+    "section": "Cloud Services & Architecture",
+    "category": "Application Integration"
+  },
+  {
+    "slug": "cloud-architecture-principles-and-trade-offs",
+    "title": "Cloud Architecture Principles & Trade-offs",
+    "id": "OPN097",
+    "priority": "P1",
+    "section": "Cloud Services & Architecture",
+    "category": "Architecture Patterns"
+  },
+  {
+    "slug": "high-availability-and-multi-zone-design",
+    "title": "High Availability & Multi-Zone Design",
+    "id": "OPN098",
+    "priority": "P1",
+    "section": "Cloud Services & Architecture",
+    "category": "Architecture Patterns"
+  },
+  {
+    "slug": "multi-region-and-multi-cloud-architecture",
+    "title": "Multi-Region & Multi-Cloud Architecture",
+    "id": "OPN099",
+    "priority": "P1",
+    "section": "Cloud Services & Architecture",
+    "category": "Architecture Patterns"
+  },
+  {
+    "slug": "landing-zones-and-resource-organization",
+    "title": "Landing Zones & Resource Organization",
+    "id": "OPN100",
+    "priority": "P1",
+    "section": "Cloud Services & Architecture",
+    "category": "Architecture Patterns"
+  },
+  {
+    "slug": "cloud-resource-quotas-and-service-limits",
+    "title": "Cloud Resource Quotas & Service Limits",
+    "id": "OPN101",
+    "priority": "P1",
+    "section": "Cloud Services & Architecture",
+    "category": "Architecture Patterns"
+  },
+  {
+    "slug": "cloud-migration-strategies",
+    "title": "Cloud Migration Strategies",
+    "id": "OPN102",
+    "priority": "P1",
+    "section": "Cloud Services & Architecture",
+    "category": "Architecture Patterns"
+  },
+  {
+    "slug": "observability-fundamentals-metrics-logs-and-traces",
+    "title": "Observability Fundamentals: Metrics, Logs & Traces",
+    "id": "OPN103",
+    "priority": "P1",
+    "section": "Observability & SRE",
+    "category": "Observability"
+  },
+  {
+    "slug": "golden-signals-red-and-use-methods",
+    "title": "Golden Signals, RED & USE Methods",
+    "id": "OPN104",
+    "priority": "P1",
+    "section": "Observability & SRE",
+    "category": "Observability"
+  },
+  {
+    "slug": "ops-observability-prometheus-promql",
+    "title": "Prometheus & PromQL",
+    "id": "OPS23",
+    "priority": "P0",
+    "section": "Observability & SRE",
+    "category": "Observability"
+  },
+  {
+    "slug": "ops-observability-opentelemetry-tracing",
+    "title": "Distributed Tracing",
+    "id": "OPS24",
+    "priority": "P0",
+    "section": "Observability & SRE",
+    "category": "Observability"
+  },
+  {
+    "slug": "opentelemetry",
+    "title": "OpenTelemetry",
+    "id": "OPN105",
+    "priority": "P1",
+    "section": "Observability & SRE",
+    "category": "Observability"
+  },
+  {
+    "slug": "ops-observability-logging-loki",
+    "title": "Centralized Logging & Telemetry Cost",
+    "id": "OPS25",
+    "priority": "P1",
+    "section": "Observability & SRE",
+    "category": "Observability"
+  },
+  {
+    "slug": "dashboards-with-grafana",
+    "title": "Dashboards with Grafana",
+    "id": "OPN106",
+    "priority": "P1",
+    "section": "Observability & SRE",
+    "category": "Observability"
+  },
+  {
+    "slug": "alerting-strategy-and-alert-fatigue",
+    "title": "Alerting Strategy & Alert Fatigue",
+    "id": "OPN107",
+    "priority": "P1",
+    "section": "Observability & SRE",
+    "category": "Observability"
+  },
+  {
+    "slug": "slo-burn-rate-alerting",
+    "title": "SLO Burn-Rate Alerting",
+    "id": "OPN108",
+    "priority": "P1",
+    "section": "Observability & SRE",
+    "category": "Observability"
+  },
+  {
+    "slug": "sre-principles-and-toil-reduction",
+    "title": "SRE Principles & Toil Reduction",
+    "id": "OPN109",
+    "priority": "P1",
+    "section": "Observability & SRE",
+    "category": "Site Reliability Engineering"
+  },
+  {
+    "slug": "ops-sre-sli-slo-error-budgets",
+    "title": "SLIs, SLOs, SLAs & Error Budgets",
+    "id": "OPS26",
+    "priority": "P0",
+    "section": "Observability & SRE",
+    "category": "Site Reliability Engineering"
+  },
+  {
+    "slug": "availability-calculations-and-reliability-trade-offs",
+    "title": "Availability Calculations & Reliability Trade-offs",
+    "id": "OPN110",
+    "priority": "P1",
+    "section": "Observability & SRE",
+    "category": "Site Reliability Engineering"
+  },
+  {
+    "slug": "capacity-planning",
+    "title": "Capacity Planning",
+    "id": "OPN111",
+    "priority": "P1",
+    "section": "Observability & SRE",
+    "category": "Site Reliability Engineering"
+  },
+  {
+    "slug": "production-readiness-reviews",
+    "title": "Production Readiness Reviews",
+    "id": "OPN112",
+    "priority": "P1",
+    "section": "Observability & SRE",
+    "category": "Site Reliability Engineering"
+  },
+  {
+    "slug": "runbooks-and-operational-automation",
+    "title": "Runbooks & Operational Automation",
+    "id": "OPN113",
+    "priority": "P1",
+    "section": "Observability & SRE",
+    "category": "Site Reliability Engineering"
+  },
+  {
+    "slug": "ops-sre-incident-management-warrooms",
+    "title": "Incident Management & On-Call",
+    "id": "OPS27",
+    "priority": "P0",
+    "section": "Observability & SRE",
+    "category": "Incident Management"
+  },
+  {
+    "slug": "ops-sre-blameless-postmortems",
+    "title": "Blameless Post-Mortems & Root Cause Analysis",
+    "id": "OPS28",
+    "priority": "P0",
+    "section": "Observability & SRE",
+    "category": "Incident Management"
+  },
+  {
+    "slug": "escalation-policies-and-on-call-health",
+    "title": "Escalation Policies & On-Call Health",
+    "id": "OPN114",
+    "priority": "P1",
+    "section": "Observability & SRE",
+    "category": "Incident Management"
+  },
+  {
+    "slug": "distributed-system-troubleshooting",
+    "title": "Distributed System Troubleshooting",
+    "id": "OPN115",
+    "priority": "P1",
+    "section": "Observability & SRE",
+    "category": "Incident Management"
+  },
+  {
+    "slug": "ops-resilience-chaos-engineering",
+    "title": "Chaos Engineering",
+    "id": "OPS29",
+    "priority": "P1",
+    "section": "Observability & SRE",
+    "category": "Resilience & Disaster Recovery"
+  },
+  {
+    "slug": "ops-resilience-disaster-recovery",
+    "title": "Disaster Recovery: RPO, RTO & Failover",
+    "id": "OPS30",
+    "priority": "P1",
+    "section": "Observability & SRE",
+    "category": "Resilience & Disaster Recovery"
+  },
+  {
+    "slug": "backup-and-restore-testing",
+    "title": "Backup & Restore Testing",
+    "id": "OPN116",
+    "priority": "P1",
+    "section": "Observability & SRE",
+    "category": "Resilience & Disaster Recovery"
+  },
+  {
+    "slug": "business-continuity-planning",
+    "title": "Business Continuity Planning",
+    "id": "OPN117",
+    "priority": "P1",
+    "section": "Observability & SRE",
+    "category": "Resilience & Disaster Recovery"
+  },
+  {
+    "slug": "ops-cloud-iam-least-privilege",
+    "title": "Cloud IAM: RBAC, ABAC & Least Privilege",
+    "id": "OPS31",
+    "priority": "P0",
+    "section": "Security & Governance",
+    "category": "Identity & Access"
+  },
+  {
+    "slug": "ops-cloud-zero-trust-workload-identity",
+    "title": "Workload Identity & Zero Trust",
+    "id": "OPS33",
+    "priority": "P1",
+    "section": "Security & Governance",
+    "category": "Identity & Access"
+  },
+  {
+    "slug": "kubernetes-rbac-and-service-accounts",
+    "title": "Kubernetes RBAC & Service Accounts",
+    "id": "OPN118",
+    "priority": "P1",
+    "section": "Security & Governance",
+    "category": "Identity & Access"
+  },
+  {
+    "slug": "sso-and-federated-access",
+    "title": "SSO & Federated Access",
+    "id": "OPN119",
+    "priority": "P1",
+    "section": "Security & Governance",
+    "category": "Identity & Access"
+  },
+  {
+    "slug": "ops-cloud-secrets-vault-kms",
+    "title": "Secrets Management: Vault, KMS & Rotation",
+    "id": "OPS32",
+    "priority": "P0",
+    "section": "Security & Governance",
+    "category": "Secrets & Encryption"
+  },
+  {
+    "slug": "encryption-at-rest-and-in-transit",
+    "title": "Encryption at Rest & in Transit",
+    "id": "OPN120",
+    "priority": "P1",
+    "section": "Security & Governance",
+    "category": "Secrets & Encryption"
+  },
+  {
+    "slug": "certificate-management-and-cert-manager",
+    "title": "Certificate Management & cert-manager",
+    "id": "OPN121",
+    "priority": "P1",
+    "section": "Security & Governance",
+    "category": "Secrets & Encryption"
+  },
+  {
+    "slug": "ops-security-supply-chain-sbom",
+    "title": "SBOM & Artifact Signing",
+    "id": "OPS21",
+    "priority": "P1",
+    "section": "Security & Governance",
+    "category": "Supply Chain & Policy"
+  },
+  {
+    "slug": "slsa-and-build-provenance",
+    "title": "SLSA & Build Provenance",
+    "id": "OPN122",
+    "priority": "P1",
+    "section": "Security & Governance",
+    "category": "Supply Chain & Policy"
+  },
+  {
+    "slug": "ops-security-policy-as-code",
+    "title": "Admission Controllers & Policy-as-Code",
+    "id": "OPS22",
+    "priority": "P1",
+    "section": "Security & Governance",
+    "category": "Supply Chain & Policy"
+  },
+  {
+    "slug": "container-image-scanning",
+    "title": "Container Image Scanning",
+    "id": "OPN123",
+    "priority": "P1",
+    "section": "Security & Governance",
+    "category": "Supply Chain & Policy"
+  },
+  {
+    "slug": "devsecops-shifting-security-left",
+    "title": "DevSecOps: Shifting Security Left",
+    "id": "OPN124",
+    "priority": "P1",
+    "section": "Security & Governance",
+    "category": "Supply Chain & Policy"
+  },
+  {
+    "slug": "runtime-security-and-threat-detection",
+    "title": "Runtime Security & Threat Detection",
+    "id": "OPN125",
+    "priority": "P1",
+    "section": "Security & Governance",
+    "category": "Supply Chain & Policy"
+  },
+  {
+    "slug": "compliance-frameworks-soc-2-iso-27001-and-hipaa",
+    "title": "Compliance Frameworks: SOC 2, ISO 27001 & HIPAA",
+    "id": "OPN126",
+    "priority": "P1",
+    "section": "Security & Governance",
+    "category": "Compliance & Governance"
+  },
+  {
+    "slug": "audit-logging-and-cloud-governance",
+    "title": "Audit Logging & Cloud Governance",
+    "id": "OPN127",
+    "priority": "P1",
+    "section": "Security & Governance",
+    "category": "Compliance & Governance"
+  },
+  {
+    "slug": "cloud-security-posture-management",
+    "title": "Cloud Security Posture Management",
+    "id": "OPN128",
+    "priority": "P1",
+    "section": "Security & Governance",
+    "category": "Compliance & Governance"
+  },
+  {
+    "slug": "vulnerability-and-patch-management",
+    "title": "Vulnerability & Patch Management",
+    "id": "OPN129",
+    "priority": "P1",
+    "section": "Security & Governance",
+    "category": "Compliance & Governance"
+  },
+  {
+    "slug": "network-segmentation-and-defense-in-depth",
+    "title": "Network Segmentation & Defense in Depth",
+    "id": "OPN130",
+    "priority": "P1",
+    "section": "Security & Governance",
+    "category": "Compliance & Governance"
+  },
+  {
+    "slug": "ops-platform-idp-backstage",
+    "title": "Platform Engineering & Internal Developer Platforms",
+    "id": "OPS34",
+    "priority": "P1",
+    "section": "Platform Engineering & FinOps",
+    "category": "Platform Engineering"
+  },
+  {
+    "slug": "developer-portals-and-software-catalogs",
+    "title": "Developer Portals & Software Catalogs",
+    "id": "OPN131",
+    "priority": "P1",
+    "section": "Platform Engineering & FinOps",
+    "category": "Platform Engineering"
+  },
+  {
+    "slug": "golden-paths-self-service-and-platform-apis",
+    "title": "Golden Paths, Self-Service & Platform APIs",
+    "id": "OPN132",
+    "priority": "P1",
+    "section": "Platform Engineering & FinOps",
+    "category": "Platform Engineering"
+  },
+  {
+    "slug": "developer-experience-metrics",
+    "title": "Developer Experience Metrics",
+    "id": "OPN133",
+    "priority": "P1",
+    "section": "Platform Engineering & FinOps",
+    "category": "Platform Engineering"
+  },
+  {
+    "slug": "multi-tenancy-in-shared-platforms",
+    "title": "Multi-Tenancy in Shared Platforms",
+    "id": "OPN134",
+    "priority": "P1",
+    "section": "Platform Engineering & FinOps",
+    "category": "Platform Engineering"
+  },
+  {
+    "slug": "ops-platform-finops-cost-optimization",
+    "title": "Cloud FinOps & Cost Optimization",
+    "id": "OPS35",
+    "priority": "P1",
+    "section": "Platform Engineering & FinOps",
+    "category": "FinOps"
+  },
+  {
+    "slug": "tagging-cost-allocation-and-showback",
+    "title": "Tagging, Cost Allocation & Showback",
+    "id": "OPN135",
+    "priority": "P1",
+    "section": "Platform Engineering & FinOps",
+    "category": "FinOps"
+  },
+  {
+    "slug": "cloud-pricing-and-commitment-models",
+    "title": "Cloud Pricing & Commitment Models",
+    "id": "OPN136",
+    "priority": "P1",
+    "section": "Platform Engineering & FinOps",
+    "category": "FinOps"
+  },
+  {
+    "slug": "kubernetes-cost-optimization",
+    "title": "Kubernetes Cost Optimization",
+    "id": "OPN137",
+    "priority": "P1",
+    "section": "Platform Engineering & FinOps",
+    "category": "FinOps"
+  },
+  {
+    "slug": "cloud-budgets-forecasting-and-anomaly-detection",
+    "title": "Cloud Budgets, Forecasting & Anomaly Detection",
+    "id": "OPN138",
+    "priority": "P1",
+    "section": "Platform Engineering & FinOps",
+    "category": "FinOps"
+  },
+  {
+    "slug": "cloud-unit-economics-and-resource-utilization",
+    "title": "Cloud Unit Economics & Resource Utilization",
+    "id": "OPN139",
+    "priority": "P1",
+    "section": "Platform Engineering & FinOps",
+    "category": "FinOps"
+  },
+  {
+    "slug": "write-a-production-dockerfile",
+    "title": "Write a Production Dockerfile",
+    "id": "OPN140",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Easy"
+  },
+  {
+    "slug": "bash-script-for-log-rotation",
+    "title": "Bash Script for Log Rotation",
+    "id": "OPN141",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Easy"
+  },
+  {
+    "slug": "ci-pipeline-for-a-web-application",
+    "title": "CI Pipeline for a Web Application",
+    "id": "OPN142",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Easy"
+  },
+  {
+    "slug": "deploy-an-application-to-kubernetes",
+    "title": "Deploy an Application to Kubernetes",
+    "id": "OPN143",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Easy"
+  },
+  {
+    "slug": "configure-nginx-as-a-reverse-proxy",
+    "title": "Configure Nginx as a Reverse Proxy",
+    "id": "OPN144",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Easy"
+  },
+  {
+    "slug": "provision-a-virtual-network-with-terraform",
+    "title": "Provision a Virtual Network with Terraform",
+    "id": "OPN145",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Easy"
+  },
+  {
+    "slug": "prometheus-and-grafana-monitoring-setup",
+    "title": "Prometheus & Grafana Monitoring Setup",
+    "id": "OPN146",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Easy"
+  },
+  {
+    "slug": "debug-a-crashloopbackoff-pod",
+    "title": "Debug a CrashLoopBackOff Pod",
+    "id": "OPN147",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Easy"
+  },
+  {
+    "slug": "configure-https-with-let-s-encrypt",
+    "title": "Configure HTTPS with Let's Encrypt",
+    "id": "OPN148",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Easy"
+  },
+  {
+    "slug": "create-a-helm-chart",
+    "title": "Create a Helm Chart",
+    "id": "OPN149",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Easy"
+  },
+  {
+    "slug": "troubleshoot-linux-cpu-memory-and-disk-issues",
+    "title": "Troubleshoot Linux CPU, Memory & Disk Issues",
+    "id": "OPN150",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Easy"
+  },
+  {
+    "slug": "debug-dns-and-network-connectivity",
+    "title": "Debug DNS & Network Connectivity",
+    "id": "OPN151",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Easy"
+  },
+  {
+    "slug": "configure-kubernetes-configmaps-and-secrets",
+    "title": "Configure Kubernetes ConfigMaps & Secrets",
+    "id": "OPN152",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Easy"
+  },
+  {
+    "slug": "configure-docker-networking-and-persistent-volumes",
+    "title": "Configure Docker Networking & Persistent Volumes",
+    "id": "OPN153",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Easy"
+  },
+  {
+    "slug": "configure-a-ci-pipeline-with-automated-testing",
+    "title": "Configure a CI Pipeline with Automated Testing",
+    "id": "OPN154",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Easy"
+  },
+  {
+    "slug": "cloud-static-website-deployment",
+    "title": "Cloud Static Website Deployment",
+    "id": "OPN155",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Easy"
+  },
+  {
+    "slug": "cloud-web-application-deployment",
+    "title": "Cloud Web Application Deployment",
+    "id": "OPN156",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Easy"
+  },
+  {
+    "slug": "cloud-serverless-rest-api",
+    "title": "Cloud Serverless REST API",
+    "id": "OPN157",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Easy"
+  },
+  {
+    "slug": "cloud-identity-and-least-privilege-access",
+    "title": "Cloud Identity & Least-Privilege Access",
+    "id": "OPN158",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Easy"
+  },
+  {
+    "slug": "cloud-application-monitoring",
+    "title": "Cloud Application Monitoring",
+    "id": "OPN159",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Easy"
+  },
+  {
+    "slug": "blue-green-deployment-pipeline",
+    "title": "Blue-Green Deployment Pipeline",
+    "id": "OPN160",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Medium"
+  },
+  {
+    "slug": "gitops-setup-with-argo-cd",
+    "title": "GitOps Setup with Argo CD",
+    "id": "OPN161",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Medium"
+  },
+  {
+    "slug": "autoscale-a-service-on-kubernetes",
+    "title": "Autoscale a Service on Kubernetes",
+    "id": "OPN162",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Medium"
+  },
+  {
+    "slug": "centralized-logging-stack",
+    "title": "Centralized Logging Stack",
+    "id": "OPN163",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Medium"
+  },
+  {
+    "slug": "slos-and-burn-rate-alerts",
+    "title": "SLOs & Burn-Rate Alerts",
+    "id": "OPN164",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Medium"
+  },
+  {
+    "slug": "secrets-management-with-vault",
+    "title": "Secrets Management with Vault",
+    "id": "OPN165",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Medium"
+  },
+  {
+    "slug": "reusable-terraform-module-library",
+    "title": "Reusable Terraform Module Library",
+    "id": "OPN166",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Medium"
+  },
+  {
+    "slug": "zero-downtime-database-migration",
+    "title": "Zero-Downtime Database Migration",
+    "id": "OPN167",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Medium"
+  },
+  {
+    "slug": "debug-high-latency-in-production",
+    "title": "Debug High Latency in Production",
+    "id": "OPN168",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Medium"
+  },
+  {
+    "slug": "multi-environment-promotion-pipeline",
+    "title": "Multi-Environment Promotion Pipeline",
+    "id": "OPN169",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Medium"
+  },
+  {
+    "slug": "troubleshoot-kubernetes-networking-and-dns",
+    "title": "Troubleshoot Kubernetes Networking & DNS",
+    "id": "OPN170",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Medium"
+  },
+  {
+    "slug": "recover-terraform-state-and-resolve-drift",
+    "title": "Recover Terraform State & Resolve Drift",
+    "id": "OPN171",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Medium"
+  },
+  {
+    "slug": "implement-kubernetes-rbac-and-network-policies",
+    "title": "Implement Kubernetes RBAC & Network Policies",
+    "id": "OPN172",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Medium"
+  },
+  {
+    "slug": "distributed-tracing-with-opentelemetry",
+    "title": "Distributed Tracing with OpenTelemetry",
+    "id": "OPN173",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Medium"
+  },
+  {
+    "slug": "automated-deployment-rollback",
+    "title": "Automated Deployment Rollback",
+    "id": "OPN174",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Medium"
+  },
+  {
+    "slug": "cloud-scalable-web-application",
+    "title": "Cloud Scalable Web Application",
+    "id": "OPN175",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Medium"
+  },
+  {
+    "slug": "cloud-asynchronous-processing-system",
+    "title": "Cloud Asynchronous Processing System",
+    "id": "OPN176",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Medium"
+  },
+  {
+    "slug": "secure-cloud-network",
+    "title": "Secure Cloud Network",
+    "id": "OPN177",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Medium"
+  },
+  {
+    "slug": "cloud-containerized-application-deployment",
+    "title": "Cloud Containerized Application Deployment",
+    "id": "OPN178",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Medium"
+  },
+  {
+    "slug": "cloud-event-driven-file-processing",
+    "title": "Cloud Event-Driven File Processing",
+    "id": "OPN179",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Medium"
+  },
+  {
+    "slug": "multi-region-active-active-architecture",
+    "title": "Multi-Region Active-Active Architecture",
+    "id": "OPN180",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Hard"
+  },
+  {
+    "slug": "disaster-recovery-plan-and-failover-drill",
+    "title": "Disaster Recovery Plan & Failover Drill",
+    "id": "OPN181",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Hard"
+  },
+  {
+    "slug": "build-an-internal-developer-platform",
+    "title": "Build an Internal Developer Platform",
+    "id": "OPN182",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Hard"
+  },
+  {
+    "slug": "multi-cluster-kubernetes-fleet",
+    "title": "Multi-Cluster Kubernetes Fleet",
+    "id": "OPN183",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Hard"
+  },
+  {
+    "slug": "secure-software-supply-chain-pipeline",
+    "title": "Secure Software Supply Chain Pipeline",
+    "id": "OPN184",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Hard"
+  },
+  {
+    "slug": "incident-response-simulation-sev-1",
+    "title": "Incident Response Simulation (SEV-1)",
+    "id": "OPN185",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Hard"
+  },
+  {
+    "slug": "optimize-a-large-cloud-infrastructure-bill",
+    "title": "Optimize a Large Cloud Infrastructure Bill",
+    "id": "OPN186",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Hard"
+  },
+  {
+    "slug": "zero-trust-network-for-microservices",
+    "title": "Zero Trust Network for Microservices",
+    "id": "OPN187",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Hard"
+  },
+  {
+    "slug": "kubernetes-platform-for-100-teams",
+    "title": "Kubernetes Platform for 100+ Teams",
+    "id": "OPN188",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Hard"
+  },
+  {
+    "slug": "migrate-a-monolith-to-kubernetes",
+    "title": "Migrate a Monolith to Kubernetes",
+    "id": "OPN189",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Hard"
+  },
+  {
+    "slug": "design-a-highly-available-ci-cd-platform",
+    "title": "Design a Highly Available CI/CD Platform",
+    "id": "OPN190",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Hard"
+  },
+  {
+    "slug": "troubleshoot-a-cascading-production-failure",
+    "title": "Troubleshoot a Cascading Production Failure",
+    "id": "OPN191",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Hard"
+  },
+  {
+    "slug": "zero-downtime-kubernetes-cluster-upgrade",
+    "title": "Zero-Downtime Kubernetes Cluster Upgrade",
+    "id": "OPN192",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Hard"
+  },
+  {
+    "slug": "multi-tenant-observability-platform",
+    "title": "Multi-Tenant Observability Platform",
+    "id": "OPN193",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Hard"
+  },
+  {
+    "slug": "secure-multi-environment-cloud-architecture",
+    "title": "Secure Multi-Environment Cloud Architecture",
+    "id": "OPN194",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Hard"
+  },
+  {
+    "slug": "cloud-highly-available-three-tier-architecture",
+    "title": "Cloud Highly Available Three-Tier Architecture",
+    "id": "OPN195",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Hard"
+  },
+  {
+    "slug": "cloud-multi-region-disaster-recovery",
+    "title": "Cloud Multi-Region Disaster Recovery",
+    "id": "OPN196",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Hard"
+  },
+  {
+    "slug": "cloud-secure-resource-organization",
+    "title": "Cloud Secure Resource Organization",
+    "id": "OPN197",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Hard"
+  },
+  {
+    "slug": "cloud-distributed-application-troubleshooting",
+    "title": "Cloud Distributed Application Troubleshooting",
+    "id": "OPN198",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Hard"
+  },
+  {
+    "slug": "cloud-architecture-and-cost-optimization",
+    "title": "Cloud Architecture & Cost Optimization",
+    "id": "OPN199",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Hard"
+  }
+]

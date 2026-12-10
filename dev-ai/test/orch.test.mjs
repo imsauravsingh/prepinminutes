@@ -1,0 +1,253 @@
+// Control-layer tests: the failure paths the orchestrator must not be able to skip.
+// Run: node --test dev-ai/test/
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
+import { mkdtempSync, writeFileSync, readFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join, dirname } from "node:path";
+import { fileURLToPath } from "node:url";
+import { check } from "../guards/guard.mjs";
+
+const ORCH = join(dirname(fileURLToPath(import.meta.url)), "../scripts/orch.mjs");
+
+function env() {
+  const dir = mkdtempSync(join(tmpdir(), "devai-"));
+  const state = join(dir, "state");
+  const lesson = join(dir, "lesson.ts");
+  writeFileSync(lesson, "export const lesson = { v: 1 };\n");
+  const topics = join(dir, "topics.json");
+  writeFileSync(topics, JSON.stringify([{ slug: "fx", title: "Fixture", section: "Test" }]));
+  const run = (...args) => {
+    const r = spawnSync("node", [ORCH, ...args], { env: { ...process.env, DEV_AI_STATE: state }, encoding: "utf8" });
+    return {
+      code: r.status,
+      out: r.stdout + r.stderr,
+      json: (() => {
+        try {
+          return JSON.parse(r.stdout);
+        } catch {
+          return null;
+        }
+      })(),
+    };
+  };
+  const file = (name, v) => {
+    const p = join(dir, name);
+    writeFileSync(p, typeof v === "string" ? v : JSON.stringify(v));
+    return p;
+  };
+  const contract = file("contract.json", {
+    topic: "fx",
+    objectives: [{ id: "O1", text: "Explain X", acceptance: "Candidate can say what X is" }],
+    mandatoryConcepts: ["X"],
+    engines: ["diagram"],
+    outOfScope: [],
+    files: [lesson],
+  });
+  return { dir, run, file, lesson, contract, topics };
+}
+
+function ready(e, type = "A") {
+  assert.equal(e.run("domain:add", "sd", "System Design", e.topics).code, 0);
+  assert.equal(e.run("domain:select", "sd", "--owner-approved").code, 0);
+  assert.equal(e.run("topic:start", "fx", "--type", type, "--domain", "sd").code, 0);
+  assert.equal(e.run("contract", "fx", e.contract).code, 0);
+  return e.run("revision", "fx").json.revision;
+}
+
+const pass = (rev, extra = {}) => ({ status: "PASS", revision: rev, findings: [], ...extra });
+const high = (rev) => ({
+  status: "FAIL",
+  revision: rev,
+  findings: [
+    {
+      severity: "HIGH",
+      category: "accuracy",
+      objective: "O1",
+      expected: "correct number",
+      actual: "wrong number",
+      fix: "fix it",
+    },
+  ],
+});
+
+function allGreen(e, rev) {
+  for (const c of ["types", "lesson-check", "browser-desktop", "browser-phone"])
+    assert.equal(e.run("check", "fx", c, "PASS", "--evidence", "x.log").code, 0);
+  for (const r of ["technical-reviewer", "ux-interaction-reviewer"]) {
+    e.run("invoke", "fx", r);
+    assert.equal(e.run("result", "fx", r, e.file(`${r}.json`, pass(rev))).code, 0);
+  }
+  e.run("invoke", "fx", "candidate-reviewer");
+  assert.equal(e.run("result", "fx", "candidate-reviewer", e.file("c.json", pass(rev, { objectives: { O1: "MET" } }))).code, 0);
+}
+
+test("domain must be chosen by the owner before any topic starts", () => {
+  const e = env();
+  e.run("domain:add", "sd", "System Design", e.topics);
+  assert.equal(e.run("topic:start", "fx", "--type", "A", "--domain", "sd").code, 4);
+  assert.equal(e.run("domain:select", "sd").code, 4);
+});
+
+test("happy path: all gates pass only with full current evidence", () => {
+  const e = env();
+  const rev = ready(e);
+  assert.equal(e.run("gates", "fx").code, 1, "no evidence yet must not pass");
+  allGreen(e, rev);
+  const g = e.run("gates", "fx");
+  assert.equal(g.code, 0, g.out);
+  assert.equal(g.json.status, "VERIFIED");
+  assert.equal(e.run("complete", "fx").json.status, "COMPLETED_STATIC");
+});
+
+test("missing evidence is not a pass", () => {
+  const e = env();
+  const rev = ready(e);
+  allGreen(e, rev);
+  e.run("check", "fx", "browser-phone", "NEEDS_EVIDENCE");
+  const g = e.run("gates", "fx");
+  assert.equal(g.code, 1);
+  assert.match(g.out, /browser-phone=NEEDS_EVIDENCE/);
+});
+
+test("a code change makes old reviews and checks stale", () => {
+  const e = env();
+  const rev = ready(e);
+  allGreen(e, rev);
+  writeFileSync(e.lesson, "export const lesson = { v: 2 };\n");
+  const r2 = e.run("revision", "fx").json;
+  assert.equal(r2.changed, true);
+  assert.equal(e.run("gates", "fx").code, 1);
+  assert.equal(
+    e.run("result", "fx", "technical-reviewer", e.file("old.json", pass(rev))).code,
+    4,
+    "result for old revision is refused",
+  );
+});
+
+test("PASS with a HIGH finding is rejected, open HIGH blocks completion", () => {
+  const e = env();
+  const rev = ready(e);
+  const bad = high(rev);
+  bad.status = "PASS";
+  assert.equal(e.run("result", "fx", "technical-reviewer", e.file("b.json", bad)).code, 2);
+  allGreen(e, rev);
+  e.run("result", "fx", "technical-reviewer", e.file("h.json", high(rev)));
+  const g = e.run("gates", "fx");
+  assert.equal(g.code, 1);
+  assert.match(g.out, /open CRITICAL\/HIGH/);
+});
+
+test("topic invocation budget stops the topic and survives a new session", () => {
+  const e = env();
+  ready(e);
+  e.run("session:start");
+  for (let i = 0; i < 10; i++) assert.equal(e.run("invoke", "fx", "technical-reviewer").code, 0);
+  e.run("session:start"); // a new session must not reset the topic budget
+  const r = e.run("invoke", "fx", "technical-reviewer");
+  assert.equal(r.code, 3);
+  assert.equal(e.run("status", "fx").json.status, "STOPPED_BUDGET");
+  assert.equal(e.run("invoke", "fx", "lesson-engineer").code, 4, "stopped topic runs nothing more");
+});
+
+test("refinement rounds are capped at 2 in total", () => {
+  const e = env();
+  ready(e);
+  assert.equal(e.run("round", "fx", "refinement").code, 0);
+  assert.equal(e.run("round", "fx", "refinement").code, 0);
+  assert.equal(e.run("round", "fx", "refinement").code, 3);
+});
+
+test("a planning correction is allowed once", () => {
+  const e = env();
+  ready(e);
+  assert.equal(e.run("contract", "fx", e.contract).code, 0);
+  assert.equal(e.run("contract", "fx", e.contract).code, 3);
+});
+
+test("contract without acceptance criteria is rejected", () => {
+  const e = env();
+  e.run("domain:add", "sd", "System Design", e.topics);
+  e.run("domain:select", "sd", "--owner-approved");
+  e.run("topic:start", "fx", "--type", "A", "--domain", "sd");
+  const c = e.file("bad.json", {
+    topic: "fx",
+    objectives: [{ id: "O1", text: "x" }],
+    mandatoryConcepts: [],
+    engines: [],
+    outOfScope: [],
+    files: [e.lesson],
+  });
+  const r = e.run("contract", "fx", c);
+  assert.equal(r.code, 2);
+  assert.match(r.out, /no acceptance criterion/);
+});
+
+test("no recursive delegation: only the orchestrator starts agents", () => {
+  const e = env();
+  ready(e);
+  const r = e.run("invoke", "fx", "technical-reviewer", "--by", "lesson-engineer");
+  assert.equal(r.code, 4);
+  assert.match(r.out, /no recursive delegation/);
+});
+
+test("same finding returning after a fix twice stops the topic (no progress)", () => {
+  const e = env();
+  const rev = ready(e);
+  const h = e.file("h.json", high(rev));
+  const ok = e.file("ok.json", pass(rev));
+  e.run("result", "fx", "technical-reviewer", h);
+  e.run("result", "fx", "technical-reviewer", ok); // fixed
+  e.run("result", "fx", "technical-reviewer", h); // back (1)
+  e.run("result", "fx", "technical-reviewer", ok);
+  const r = e.run("result", "fx", "technical-reviewer", h); // back (2)
+  assert.equal(r.json.status, "STOPPED_NO_PROGRESS");
+});
+
+test("blocker gets one recovery cycle per unchanged root cause", () => {
+  const e = env();
+  ready(e);
+  const b = e.run("blocker", "fx", "--root", "PrepSim cannot show two queues");
+  assert.equal(b.code, 0);
+  e.run("blocker:close", "fx", b.json.id, "DEFERRED");
+  assert.equal(e.run("blocker", "fx", "--root", "prepsim cannot show  two queues").code, 5, "same root, reworded, still refused");
+  assert.equal(
+    e.run("blocker", "fx", "--root", "PrepSim cannot show two queues", "--changed", "PrepSim gained multi-queue").code,
+    0,
+  );
+});
+
+test("an open blocker blocks completion", () => {
+  const e = env();
+  const rev = ready(e);
+  allGreen(e, rev);
+  e.run("blocker", "fx", "--root", "x");
+  assert.equal(e.run("gates", "fx").code, 1);
+});
+
+test("restarting a topic resumes it instead of resetting counters", () => {
+  const e = env();
+  ready(e);
+  e.run("invoke", "fx", "lesson-engineer");
+  const r = e.run("topic:start", "fx", "--type", "A", "--domain", "sd");
+  assert.equal(r.json.resumed, true);
+  assert.equal(r.json.counters.invocations, 1);
+});
+
+test("guard blocks database writes and protected pushes, allows the feature branch", () => {
+  assert.ok(check("npx tsx scripts/seed-lessons.ts --domain system-design --apply"));
+  assert.ok(check("npx prisma migrate deploy"));
+  assert.ok(check("git push origin main"));
+  assert.ok(check("git push --force origin feature/claude-phase-2"));
+  assert.equal(check("npx tsx scripts/seed-lessons.ts --domain system-design"), null, "dry run is fine");
+  assert.equal(check("git push origin feature/claude-phase-2"), null);
+});
+
+test("state writes leave no lock behind after a refused command", () => {
+  const e = env();
+  ready(e);
+  e.run("round", "fx", "nope");
+  assert.equal(e.run("round", "fx", "research").code, 0);
+  assert.ok(readFileSync(join(e.dir, "state", "topics", "fx.json"), "utf8").includes('"research": 1'));
+});

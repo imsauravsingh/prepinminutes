@@ -1,0 +1,54 @@
+{
+  "version": 1,
+  "agents": {
+    "orchestrator": { "kind": "main-session", "skills": ["orchestrate", "handoff", "blocker-resolution"] },
+    "learning-architect": { "kind": "subagent", "skills": ["learning-contract", "engine-selection"] },
+    "lesson-engineer": { "kind": "subagent", "skills": ["lesson-build", "browser-validation"] },
+    "technical-reviewer": { "kind": "subagent", "skills": ["review-rubric"], "reviewer": true },
+    "candidate-reviewer": { "kind": "subagent", "skills": ["review-rubric"], "reviewer": true },
+    "ux-interaction-reviewer": { "kind": "subagent", "skills": ["review-rubric", "browser-validation"], "reviewer": true },
+    "blocker-resolver": { "kind": "subagent", "skills": ["blocker-resolution"] }
+  },
+  "types": {
+    "A": {
+      "label": "Concept lesson",
+      "reviewers": ["technical-reviewer", "candidate-reviewer", "ux-interaction-reviewer"],
+      "maxInvocations": 10
+    },
+    "B": {
+      "label": "Interactive lesson",
+      "reviewers": ["technical-reviewer", "candidate-reviewer", "ux-interaction-reviewer"],
+      "maxInvocations": 13,
+      "interaction": true
+    },
+    "C": {
+      "label": "Complex technical lesson",
+      "reviewers": ["technical-reviewer", "candidate-reviewer", "ux-interaction-reviewer"],
+      "maxInvocations": 16,
+      "interaction": true,
+      "research": true
+    },
+    "D": {
+      "label": "Practice / case study",
+      "reviewers": ["technical-reviewer", "candidate-reviewer", "ux-interaction-reviewer"],
+      "maxInvocations": 14,
+      "interaction": true
+    }
+  },
+  "limits": {
+    "planning": 1,
+    "planningCorrection": 1,
+    "research": 2,
+    "alternatives": 3,
+    "approaches": 2,
+    "refinement": 2,
+    "arbitration": 1,
+    "blockerCyclesPerRootCause": 1,
+    "toolRetries": 3,
+    "maxConcurrentAgents": 3,
+    "sessionInvocations": 60,
+    "repeatedFindingStop": 2
+  },
+  "checks": ["types", "lesson-check", "browser-desktop", "browser-phone"],
+  "blockingSeverities": ["CRITICAL", "HIGH"]
+}
