@@ -7,72 +7,79 @@ import {
   AlertTriangle,
   BookOpen,
   CheckCircle,
-  ArrowRight,
   type LucideIcon,
 } from "lucide-react";
-import { Blob, RuledLines } from "./decorative";
+import type { CSSProperties } from "react";
+import { PrepSection } from "./journey/PrepSection";
+import { RevealOnView } from "./RevealOnView";
 
 const steps: {
   icon: LucideIcon;
   color: string;
-  number: string;
   title: string;
   description: string;
 }[] = [
-  { icon: FileText, color: "#3b82f6", number: "01", title: "Resume + JD", description: "Input background" },
-  { icon: Cpu, color: "#10b981", number: "02", title: "AI Analysis", description: "Skill extraction" },
-  { icon: Calendar, color: "#ff6c47", number: "03", title: "Personal Plan", description: "Dynamic schedule" },
-  { icon: Edit3, color: "#f59e0b", number: "04", title: "Practice", description: "Tailored drills" },
-  { icon: Award, color: "#ef4444", number: "05", title: "Evaluation", description: "Answers graded" },
-  { icon: AlertTriangle, color: "#8b5cf6", number: "06", title: "Weakness Alert", description: "Identify gaps" },
-  { icon: BookOpen, color: "#ec4899", number: "07", title: "Smart Revision", description: "Reinforced learning" },
-  { icon: CheckCircle, color: "#06b6d4", number: "08", title: "Ready!", description: "Enter confident" },
+  { icon: FileText, color: "#3b82f6", title: "Resume + JD", description: "Add your background" },
+  { icon: Cpu, color: "#10b981", title: "AI Analysis", description: "Skills extracted" },
+  { icon: Calendar, color: "#ff6c47", title: "Personal Plan", description: "Daily schedule" },
+  { icon: Edit3, color: "#f59e0b", title: "Practice", description: "Tailored drills" },
+  { icon: Award, color: "#ef4444", title: "Evaluation", description: "Answers graded" },
+  { icon: AlertTriangle, color: "#8b5cf6", title: "Weakness Alert", description: "Gaps found" },
+  { icon: BookOpen, color: "#ec4899", title: "Smart Revision", description: "Reinforced learning" },
+  { icon: CheckCircle, color: "#06b6d4", title: "Ready!", description: "Walk in confident" },
 ];
+
+/** Seconds each card stays highlighted as the loop flows through the pipeline. */
+const STEP_SECONDS = 1.2;
 
 export function HowItWorks() {
   return (
-    <section className="relative overflow-hidden px-4 py-16 sm:px-6 lg:px-[120px] lg:py-[100px]">
-      <RuledLines height={500} spacing={28} opacity={0.4} color="#c9c2b6" />
-      <Blob size={280} color="#93C5FD" opacity={0.12} className="left-[1280px] top-20 hidden lg:block" />
+    <PrepSection
+      id="how-it-works"
+      step={2}
+      kicker="The plan"
+      title="How PrepInMinutes works"
+      intro="One continuous loop that takes you from a raw candidate to interview-confident. Watch your plan flow from step to step."
+    >
+      <div
+        className="flow-pipeline relative w-full lg:pb-10"
+        style={{ "--flow-total": `${steps.length * STEP_SECONDS}s`, "--flow-steps": steps.length } as CSSProperties}
+      >
+        {/* Rail under the cards with a pulse that reaches each card as it lights up (desktop). */}
+        <RevealOnView className="absolute inset-0 hidden lg:block">
+          <div aria-hidden="true" className="flow-track">
+            <span className="flow-track-pulse" />
+          </div>
+        </RevealOnView>
 
-      <div className="relative flex flex-col items-center gap-10 lg:gap-16">
-        <div className="flex flex-col items-center gap-4 text-center">
-          <p className="text-sm font-bold uppercase text-brand">Workflow pipeline</p>
-          <h2 className="font-display text-[28px] font-extrabold leading-[34px] text-ink sm:text-[34px] sm:leading-[40px] lg:text-[40px] lg:leading-[48px]">
-            How PrepInMinutes Works
-          </h2>
-          <p className="w-full max-w-[720px] text-base leading-[26px] text-ink-muted">
-            A highly intelligent continuous loop designed to take you from a raw candidate to
-            fully interview-confident.
-          </p>
-        </div>
-
-        <div className="grid w-full grid-cols-2 gap-3 sm:grid-cols-4 lg:flex lg:items-center lg:gap-2">
+        <ol className="relative grid w-full grid-cols-2 gap-4 sm:grid-cols-4 lg:grid-cols-8 lg:gap-3">
           {steps.map((step, i) => (
-            <div key={step.number} className="flex items-center lg:flex-1">
-              <div
-                className="flex flex-1 flex-col gap-2.5 rounded-2xl border-[1.5px] bg-white p-4"
-                style={{
-                  borderColor: step.color,
-                  boxShadow: `0 6px 6px ${step.color}14`,
-                }}
-              >
-                <div className="flex items-center justify-between">
-                  <step.icon className="size-[18px]" style={{ color: step.color }} />
-                  <p className="text-[11px] font-extrabold text-ink-muted">{step.number}</p>
+            <li key={step.title} className="relative z-0 flex hover:z-10">
+              <RevealOnView variant="pop" delay={i * 140} className="flex w-full">
+                <div
+                  className="flow-card group flex w-full flex-col items-center gap-2.5 rounded-2xl p-4 text-center"
+                  style={{ "--c": step.color, "--i": i } as CSSProperties}
+                >
+                  <span className="flow-icon flex size-12 items-center justify-center rounded-full">
+                    <step.icon className="size-[22px]" aria-hidden="true" />
+                  </span>
+                  <span className="font-marker text-xl font-bold leading-none" style={{ color: step.color }}>
+                    {String(i + 1).padStart(2, "0")}
+                  </span>
+                  <p className="font-display text-[15px] font-bold leading-tight text-ink">{step.title}</p>
+                  <p className="text-[13px] leading-snug text-ink-muted">{step.description}</p>
                 </div>
-                <p className="truncate font-display text-[13px] font-bold text-ink">
-                  {step.title}
-                </p>
-                <p className="truncate text-[11px] text-ink-muted">{step.description}</p>
-              </div>
-              {i < steps.length - 1 && (
-                <ArrowRight className="mx-1 hidden size-3 shrink-0 text-ink-muted lg:block" />
-              )}
-            </div>
+              </RevealOnView>
+            </li>
           ))}
-        </div>
+        </ol>
       </div>
-    </section>
+
+      <RevealOnView delay={900}>
+        <p className="text-center font-marker text-[26px] font-bold text-marker-blue">
+          &hellip;and the loop repeats until you&rsquo;re ready &#8635;
+        </p>
+      </RevealOnView>
+    </PrepSection>
   );
 }

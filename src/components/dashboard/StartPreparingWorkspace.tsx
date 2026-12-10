@@ -1,26 +1,22 @@
 "use client";
 
-import Link from "next/link";
-import { DashboardStepper } from "@/components/dashboard/DashboardStepper";
+import { useState, useEffect, useMemo } from "react";
+import { PrepHomeOverview } from "@/components/dashboard/PrepHomeOverview";
+import { usePrepDashboard } from "@/hooks/usePrepDashboard";
+import { useNextStepFlow } from "@/lib/useNextStepFlow";
 import {
-  Briefcase,
-  TrendingUp,
-  Clock,
-  Building2,
-  Pencil,
-  Lightbulb,
-  Calendar,
+  evaluateCandidateProfileDomains,
+} from "@/components/dashboard/InteractiveRoadmap";
+import { backendApi } from "@/lib/api-client";
+import { readSnapshot, safeProfile, writeSnapshot } from "@/lib/clientSnapshot";
+import {
   BookOpen,
   Code2,
   MessageSquare,
   Users2,
   Layers,
-  Zap,
-  Mic,
-  FileText,
-  BarChart3,
-  ChevronRight,
-  Settings,
+  RotateCcw,
+  Loader2,
 } from "lucide-react";
 
 interface StartPreparingWorkspaceProps {
@@ -30,699 +26,802 @@ interface StartPreparingWorkspaceProps {
 export function StartPreparingWorkspace({
   onEditSetup,
 }: StartPreparingWorkspaceProps) {
-  // Circular progress calculation for 12%
+  const { enabled: showNextStep } = useNextStepFlow();
+  const [profile, setProfile] = useState<Record<string, any> | null>(() => {
+    if (typeof window !== "undefined") {
+      // Small, non-sensitive snapshot (no resume, JD or personal details), max 7 days old.
+      const cached = readSnapshot<Record<string, any>>("pim_profile_cache");
+      if (cached) return cached;
+    }
+    return null;
+  });
+  const [activePlan, setActivePlan] = useState<Record<string, any> | null>(
+    null,
+  );
+  const [isLoading, setIsLoading] = useState(true);
+  const [showResetModal, setShowResetModal] = useState(false);
+  const [isResetting, setIsResetting] = useState(false);
+  const [isGeneratingPlan, setIsGeneratingPlan] = useState(false);
+
+  useEffect(() => {
+    let isMounted = true;
+    backendApi
+      .getProfile()
+      .then((res) => {
+        if (!isMounted) return;
+        if (res.profile) {
+          setProfile(res.profile);
+          if (typeof window !== "undefined") {
+            writeSnapshot("pim_profile_cache", safeProfile(res.profile));
+          }
+        }
+        if (res.activePlan) setActivePlan(res.activePlan);
+      })
+      .catch((err) => console.warn("Failed to load profile in dashboard:", err))
+      .finally(() => {
+        if (isMounted) setIsLoading(false);
+      });
+
+    return () => {
+      isMounted = false;
+    };
+  }, []);
+
+  const handleResetProfile = async () => {
+    setIsResetting(true);
+    try {
+      await backendApi.resetProfile();
+      if (typeof window !== "undefined") {
+        try {
+          localStorage.removeItem("pim_profile_cache");
+          localStorage.removeItem("prep_onboarding_completed");
+        } catch {}
+      }
+      setShowResetModal(false);
+      if (onEditSetup) {
+        onEditSetup();
+      } else {
+        window.location.href = "/dashboard?setup=true";
+      }
+    } catch (err) {
+      console.error("Failed to reset profile:", err);
+    } finally {
+      setIsResetting(false);
+    }
+  };
+
+  const isFresher =
+    String(profile?.experienceLevel || "")
+      .toLowerCase()
+      .includes("0 years") ||
+    String(profile?.experienceLevel || "")
+      .toLowerCase()
+      .includes("fresher");
+
+  // The old fresher "primary language" prompt is gone (setup now asks for the coding language);
+  // remove its leftover keys from browsers that still have them.
+  useEffect(() => {
+    try {
+      localStorage.removeItem("pim_primary_language");
+      localStorage.removeItem("pim_fresher_prompt_dismissed");
+    } catch {}
+  }, []);
+
+  const displayRole = profile?.targetRole
+    ? isFresher && profile?.fresherForte
+      ? `${profile.targetRole} • ${profile.fresherForte.split(" (")[0]}`
+      : profile.targetRole
+    : activePlan?.targetRole || "Software Engineer / SDE";
+
+  const displayExperience = profile?.experienceLevel || "0-1 years";
+
+  // Dynamic Timeline Resolution: Accurately parse user's chosen timeline from profile & active plan
+  const rawTimelineLabel =
+    profile?.timelineLabel || activePlan?.timelineLabel || null;
+  const rawTimelineWeeks =
+    profile?.timelineWeeks || activePlan?.timelineWeeks || null;
+
+  const { displayTimeline, totalTimelineDays } = useMemo(() => {
+    const label = String(rawTimelineLabel || "").trim().toLowerCase();
+    const weeks = Number(rawTimelineWeeks || 0);
+
+    // 1. Explicit 2-3 months or 2 months or 8 weeks (60 days)
+    // Note: Must check 2-3 months BEFORE 3 months because "2-3 months" contains "3 month" substring!
+    if (
+      label.includes("2-3") ||
+      label.includes("2 month") ||
+      label === "2 months" ||
+      label.includes("8 week") ||
+      weeks === 8
+    ) {
+      return {
+        displayTimeline: label.includes("2-3")
+          ? "2-3 months"
+          : label.includes("2 month")
+            ? "2 months"
+            : "2-3 months",
+        totalTimelineDays: 60,
+      };
+    }
+
+    // 2. Explicit 3+ months or 3 months or 12+ weeks (90 days)
+    if (
+      label.includes("3+") ||
+      (label.includes("3 month") && !label.includes("2-3")) ||
+      label.includes("12 week") ||
+      label.includes("14 week") ||
+      weeks >= 12
+    ) {
+      return {
+        displayTimeline: "3+ months",
+        totalTimelineDays: 90,
+      };
+    }
+
+    // 3. 1-2 weeks or 2 weeks (14 days)
+    if (
+      label.includes("1-2 week") ||
+      label.includes("2 week") ||
+      label.includes("1 week") ||
+      (weeks > 0 && weeks <= 2)
+    ) {
+      return {
+        displayTimeline: "1-2 weeks",
+        totalTimelineDays: 14,
+      };
+    }
+
+    // 4. 1 month or 4 weeks (30 days)
+    if (label.includes("1 month") || label.includes("4 week") || weeks === 4) {
+      return {
+        displayTimeline: "1 month",
+        totalTimelineDays: 30,
+      };
+    }
+
+    // 5. Dynamic fallback if weeks are provided
+    if (weeks > 0) {
+      const days = weeks * 7;
+      const derived =
+        weeks >= 12
+          ? "3+ months"
+          : weeks >= 7
+            ? "2-3 months"
+            : weeks >= 3
+              ? "1 month"
+              : "1-2 weeks";
+      return { displayTimeline: derived, totalTimelineDays: days };
+    }
+
+    // 6. If raw label exists, pass it through cleanly
+    if (rawTimelineLabel) {
+      return { displayTimeline: rawTimelineLabel, totalTimelineDays: 60 };
+    }
+
+    return { displayTimeline: "2-3 months", totalTimelineDays: 60 };
+  }, [rawTimelineLabel, rawTimelineWeeks]);
+
+  const targetCompanies =
+    profile?.targetCompanies || activePlan?.targetCompanies || [];
+  const displayCompany =
+    Array.isArray(targetCompanies) && targetCompanies.length > 0
+      ? targetCompanies[0]
+      : ""; // no made-up default company
+
+  // Dynamic Candidate Domains Evaluation to derive exact curriculum topics
+  const evaluatedDomains = useMemo(() => {
+    return evaluateCandidateProfileDomains({
+      targetRole: displayRole,
+      experienceLevel: displayExperience,
+      isFresher,
+      targetCompany: displayCompany,
+    });
+  }, [displayRole, displayExperience, isFresher, displayCompany]);
+
+  // Topic counts mapped to each domain's curriculum in the roadmap
+  const DOMAIN_TOPIC_COUNTS: Record<string, number> = {
+    "nodejs-runtime": 3,
+    "frontend-engineering": 3,
+    dsa: 4,
+    "cs-fundamentals": 2,
+    "system-design": 3,
+    lld: 2,
+    "cloud-devops": 2,
+    "ai-system-design": 3,
+    "data-engineering": 2,
+    behavioral: 2,
+  };
+
+  // Real total topics dynamically calculated from candidate's active roadmap domains
+  const totalRoadmapTopics = useMemo(() => {
+    return evaluatedDomains.identifiedKeys.reduce(
+      (sum, key) => sum + (DOMAIN_TOPIC_COUNTS[key] || 2),
+      0
+    );
+  }, [evaluatedDomains]);
+
+  // Dynamic Completed Metrics: Starts strictly from zero 0 for fresh candidates
+  const completedActivities = Number(
+    profile?.completedActivities ?? activePlan?.completedActivitiesCount ?? 0,
+  );
+  const totalActivities = totalRoadmapTopics;
+  const progressPercent =
+    totalActivities > 0
+      ? Math.round((completedActivities / totalActivities) * 100)
+      : 0;
+  const daysCompleted = Number(
+    profile?.completedDays ??
+      activePlan?.completedDays ??
+      (completedActivities > 0 ? 1 : 0),
+  );
+
+  const daysRemaining = Math.max(0, totalTimelineDays - daysCompleted);
+
+  // Circular progress calculation from real candidate progress (starts from 0)
   const radius = 38;
   const circumference = 2 * Math.PI * radius;
-  const progressPercent = 12;
   const strokeDashoffset =
-    circumference - (circumference * progressPercent) / 100;
+    progressPercent === 0
+      ? circumference
+      : circumference - (circumference * progressPercent) / 100;
+
+  // Today's Formatted Live Date
+  const todayFormatted = new Intl.DateTimeFormat("en-US", {
+    weekday: "short",
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+  }).format(new Date());
+
+  // Dynamically tailor today's activities based on role / forte
+  const getTodayActivities = () => {
+    const roleLower = (profile?.targetRole || "").toLowerCase();
+    const forteLower = (profile?.fresherForte || "").toLowerCase();
+
+    if (
+      roleLower.includes("data analyst") ||
+      forteLower.includes("data analytics") ||
+      forteLower.includes("sql")
+    ) {
+      return [
+        {
+          title: "SQL Mastery: Complex Joins & Aggregations",
+          subtitle: "Master multi-table joins, subqueries and window functions",
+          duration: "10 min",
+          href: "/practice/session/coding?topic=sql-window-functions",
+          icon: BookOpen,
+          bg: "bg-[#ffe4e8]",
+          textColor: "text-pink",
+          badge: "SQL",
+        },
+        {
+          title: "Data Analytics: Metric Definition & KPIs",
+          subtitle: "Walk through churn, cohort retention and funnel drop-offs",
+          duration: "10 min",
+          href: "/practice/topics?domain=data-engineering&search=analytics",
+          icon: Code2,
+          bg: "bg-[#eff6ff]",
+          textColor: "text-blue",
+          badge: "Analytics",
+        },
+        {
+          title: "Behavioral: Presenting Insights to Stakeholders",
+          subtitle:
+            "Practice explaining data findings to non-technical leadership",
+          duration: "5 min",
+          href: "/practice/session/behavioral",
+          icon: MessageSquare,
+          bg: "bg-[#f5f3ff]",
+          textColor: "text-purple",
+          badge: "STAR",
+        },
+      ];
+    }
+
+    if (
+      roleLower.includes("cloud") ||
+      roleLower.includes("devops") ||
+      forteLower.includes("cloud") ||
+      forteLower.includes("devops")
+    ) {
+      return [
+        {
+          title: "Cloud Infrastructure: VPC & Multi-Region Resiliency",
+          subtitle: "Architect cross-region disaster recovery and auto-scaling",
+          duration: "10 min",
+          href: "/practice/session/cloud",
+          icon: BookOpen,
+          bg: "bg-[#eff6ff]",
+          textColor: "text-blue",
+          badge: "VPC",
+        },
+        {
+          title: "DevOps: Kubernetes Pod Scheduling & Ingress",
+          subtitle:
+            "Configure node affinity, taint/tolerations and ingress controllers",
+          duration: "10 min",
+          href: "/practice/session/cloud?topic=kubernetes-architecture",
+          icon: Code2,
+          bg: "bg-[#e0e7ff]",
+          textColor: "text-indigo-600",
+          badge: "K8s",
+        },
+        {
+          title: "Behavioral: Production Incident Management & Post-Mortem",
+          subtitle: "Structure answers around high-severity outage triage",
+          duration: "5 min",
+          href: "/practice/session/behavioral",
+          icon: MessageSquare,
+          bg: "bg-[#f5f3ff]",
+          textColor: "text-purple",
+          badge: "STAR",
+        },
+      ];
+    }
+
+    if (
+      roleLower.includes("machine learning") ||
+      roleLower.includes("ai") ||
+      forteLower.includes("ai") ||
+      forteLower.includes("machine learning")
+    ) {
+      return [
+        {
+          title: "AI System Design: Vector Search & RAG Architecture",
+          subtitle:
+            "Chunking, hybrid BM25 + dense search and re-ranking pipelines",
+          duration: "10 min",
+          href: "/practice/session/system-design?topic=vector-databases-and-rag-pipeline",
+          icon: BookOpen,
+          bg: "bg-[#faf5ff]",
+          textColor: "text-purple-600",
+          badge: "RAG",
+        },
+        {
+          title: "ML Fundamentals: Transformer Self-Attention & Loss",
+          subtitle:
+            "Explain multi-head attention, backprop and gradient clipping",
+          duration: "10 min",
+          href: "/practice/session/coding?topic=dynamic-programming-patterns",
+          icon: Code2,
+          bg: "bg-[#eff6ff]",
+          textColor: "text-blue",
+          badge: "Math/ML",
+        },
+        {
+          title: "Behavioral: Delivering ML Prototypes into Production",
+          subtitle:
+            "Explain trade-offs between model accuracy and inference latency",
+          duration: "5 min",
+          href: "/practice/session/behavioral",
+          icon: MessageSquare,
+          bg: "bg-[#f5f3ff]",
+          textColor: "text-purple",
+          badge: "STAR",
+        },
+      ];
+    }
+
+    if (
+      roleLower.includes("frontend") ||
+      forteLower.includes("web development") ||
+      roleLower.includes("fullstack")
+    ) {
+      return [
+        {
+          title: "Frontend Architecture: SSR vs Hydration & Core Web Vitals",
+          subtitle: "Optimize LCP, INP and CLS with streaming SSR",
+          duration: "10 min",
+          href: "/practice/session/system-design?topic=micro-frontends-and-rendering-strategies",
+          icon: BookOpen,
+          bg: "bg-[#ffe4e8]",
+          textColor: "text-pink",
+          badge: "Web Arch",
+        },
+        {
+          title: "Coding Practice: Reactive UI & State Management",
+          subtitle: "Design concurrent state caches and debounced event queues",
+          duration: "10 min",
+          href: "/practice/session/coding?topic=two-pointers",
+          icon: Code2,
+          bg: "bg-[#eff6ff]",
+          textColor: "text-blue",
+          badge: "React/TS",
+        },
+        {
+          title: "Behavioral: Alignment with Product & Design Teams",
+          subtitle: "Navigate scope trade-offs under tight sprint deadlines",
+          duration: "5 min",
+          href: "/practice/session/behavioral",
+          icon: MessageSquare,
+          bg: "bg-[#f5f3ff]",
+          textColor: "text-purple",
+          badge: "STAR",
+        },
+      ];
+    }
+
+    // Default: Software Engineer / SDE / Backend Architecture
+    return [
+      {
+        title: "System Design: Load Balancing Strategies",
+        subtitle: "L4 vs L7 routing, consistent hashing and health checks",
+        duration: "10 min",
+        href: "/practice/session/system-design?topic=Load%20Balancing%20Strategies",
+        icon: BookOpen,
+        bg: "bg-[#ffe4e8]",
+        textColor: "text-pink",
+        badge: "Architecture",
+      },
+      {
+        title: "Coding Practice: Two Pointers & Sliding Window",
+        subtitle: "Solve 1-2 medium array/string problems optimally in O(N)",
+        duration: "10 min",
+        href: "/practice/session/coding?topic=two-pointers",
+        icon: Code2,
+        bg: "bg-[#eff6ff]",
+        textColor: "text-blue",
+        badge: "Algorithms",
+      },
+      {
+        title: "Behavioral: Conflict Resolution & Cross-Functional Ownership",
+        subtitle: "Practice structuring technical disagreement using STAR",
+        duration: "5 min",
+        href: "/practice/session/behavioral",
+        icon: MessageSquare,
+        bg: "bg-[#f5f3ff]",
+        textColor: "text-purple",
+        badge: "STAR",
+      },
+    ];
+  };
+
+  const todayActivities = getTodayActivities();
+
+  // Dynamically tailor the 4 preparation areas with progress starting at 0%
+  const getPreparationAreas = () => {
+    const roleLower = (profile?.targetRole || "").toLowerCase();
+    const forteLower = (profile?.fresherForte || "").toLowerCase();
+    const isCompleted = completedActivities > 0;
+
+    if (
+      roleLower.includes("data analyst") ||
+      forteLower.includes("data analytics") ||
+      forteLower.includes("sql")
+    ) {
+      return [
+        {
+          name: "SQL & Relational Modeling",
+          progress: isCompleted ? 25 : 0,
+          remaining: isCompleted ? "6 topics remaining" : "8 topics remaining",
+          color: "bg-brand",
+          border: "border-[#ffe4dc]",
+          bg: "bg-[#fff8f6]",
+          iconColor: "text-brand",
+          icon: Layers,
+        },
+        {
+          name: "Data Analytics & KPIs",
+          progress: isCompleted ? 20 : 0,
+          remaining: isCompleted ? "9 topics remaining" : "12 topics remaining",
+          color: "bg-blue",
+          border: "border-[#dbeafe]",
+          bg: "bg-[#f0f7ff]",
+          iconColor: "text-blue",
+          icon: Code2,
+        },
+        {
+          name: "Python for Data Analysis",
+          progress: 0,
+          remaining: "10 topics remaining",
+          color: "bg-purple",
+          border: "border-[#f3e8ff]",
+          bg: "bg-[#faf5ff]",
+          iconColor: "text-purple",
+          icon: Users2,
+        },
+        {
+          name: "Behavioral & Communication",
+          progress: 0,
+          remaining: "6 topics remaining",
+          color: "bg-[#10b981]",
+          border: "border-[#dcfce7]",
+          bg: "bg-[#f0fdf4]",
+          iconColor: "text-[#10b981]",
+          icon: MessageSquare,
+        },
+      ];
+    }
+
+    if (
+      roleLower.includes("cloud") ||
+      roleLower.includes("devops") ||
+      forteLower.includes("cloud") ||
+      forteLower.includes("devops")
+    ) {
+      return [
+        {
+          name: "Cloud Architecture",
+          progress: isCompleted ? 25 : 0,
+          remaining: isCompleted ? "6 topics remaining" : "8 topics remaining",
+          color: "bg-brand",
+          border: "border-[#ffe4dc]",
+          bg: "bg-[#fff8f6]",
+          iconColor: "text-brand",
+          icon: Layers,
+        },
+        {
+          name: "Kubernetes & Containers",
+          progress: isCompleted ? 15 : 0,
+          remaining: isCompleted
+            ? "10 topics remaining"
+            : "12 topics remaining",
+          color: "bg-blue",
+          border: "border-[#dbeafe]",
+          bg: "bg-[#f0f7ff]",
+          iconColor: "text-blue",
+          icon: Code2,
+        },
+        {
+          name: "CI/CD & Infrastructure as Code",
+          progress: 0,
+          remaining: "10 topics remaining",
+          color: "bg-purple",
+          border: "border-[#f3e8ff]",
+          bg: "bg-[#faf5ff]",
+          iconColor: "text-purple",
+          icon: Users2,
+        },
+        {
+          name: "Behavioral & Incident Leadership",
+          progress: 0,
+          remaining: "8 topics remaining",
+          color: "bg-[#10b981]",
+          border: "border-[#dcfce7]",
+          bg: "bg-[#f0fdf4]",
+          iconColor: "text-[#10b981]",
+          icon: MessageSquare,
+        },
+      ];
+    }
+
+    if (
+      roleLower.includes("frontend") ||
+      forteLower.includes("web development") ||
+      roleLower.includes("fullstack")
+    ) {
+      return [
+        {
+          name: "Frontend Architecture",
+          progress: isCompleted ? 20 : 0,
+          remaining: isCompleted ? "6 topics remaining" : "8 topics remaining",
+          color: "bg-brand",
+          border: "border-[#ffe4dc]",
+          bg: "bg-[#fff8f6]",
+          iconColor: "text-brand",
+          icon: Layers,
+        },
+        {
+          name: "React, TypeScript & State",
+          progress: isCompleted ? 15 : 0,
+          remaining: isCompleted
+            ? "10 topics remaining"
+            : "12 topics remaining",
+          color: "bg-blue",
+          border: "border-[#dbeafe]",
+          bg: "bg-[#f0f7ff]",
+          iconColor: "text-blue",
+          icon: Code2,
+        },
+        {
+          name: "API Design & Performance",
+          progress: 0,
+          remaining: "10 topics remaining",
+          color: "bg-purple",
+          border: "border-[#f3e8ff]",
+          bg: "bg-[#faf5ff]",
+          iconColor: "text-purple",
+          icon: Users2,
+        },
+        {
+          name: "Behavioral & Collaboration",
+          progress: 0,
+          remaining: "8 topics remaining",
+          color: "bg-[#10b981]",
+          border: "border-[#dcfce7]",
+          bg: "bg-[#f0fdf4]",
+          iconColor: "text-[#10b981]",
+          icon: MessageSquare,
+        },
+      ];
+    }
+
+    // Default: Software Engineer / SDE / Backend Architecture
+    return [
+      {
+        name: "System Design",
+        progress: isCompleted ? 20 : 0,
+        remaining: isCompleted ? "6 topics remaining" : "8 topics remaining",
+        color: "bg-brand",
+        border: "border-[#ffe4dc]",
+        bg: "bg-[#fff8f6]",
+        iconColor: "text-brand",
+        icon: Layers,
+      },
+      {
+        name: "Coding & Algorithms",
+        progress: isCompleted ? 15 : 0,
+        remaining: isCompleted ? "10 topics remaining" : "12 topics remaining",
+        color: "bg-blue",
+        border: "border-[#dbeafe]",
+        bg: "bg-[#f0f7ff]",
+        iconColor: "text-blue",
+        icon: Code2,
+      },
+      {
+        name: "Cloud & Microservices",
+        progress: 0,
+        remaining: "10 topics remaining",
+        color: "bg-purple",
+        border: "border-[#f3e8ff]",
+        bg: "bg-[#faf5ff]",
+        iconColor: "text-purple",
+        icon: Users2,
+      },
+      {
+        name: "Behavioral & Leadership",
+        progress: 0,
+        remaining: "8 topics remaining",
+        color: "bg-[#10b981]",
+        border: "border-[#dcfce7]",
+        bg: "bg-[#f0fdf4]",
+        iconColor: "text-[#10b981]",
+        icon: MessageSquare,
+      },
+    ];
+  };
+
+  const preparationAreas = getPreparationAreas();
+
+  // Real dashboard data: setup + generated plan + published curriculum + progress.
+  const prep = usePrepDashboard({
+    profile,
+    activePlan,
+    roleDomainKeys: evaluatedDomains.identifiedKeys,
+    ready: !isLoading,
+  });
+  const realAreas = prep.areas.map((a) => ({
+    slug: a.slug,
+    name: a.name,
+    description: a.description,
+    href: a.nextHref,
+    progress: a.progress,
+    remaining: `${a.total - a.done} of ${a.total} topics left`,
+    companyNote:
+      a.companyTopics > 0
+        ? `${a.companyNames.length === 1 ? a.companyNames[0] : "Company"} focus: ${a.companyTopics} topic${a.companyTopics === 1 ? "" : "s"}`
+        : undefined,
+    color: "bg-brand",
+    border: "border-[#f0e8de]",
+    bg: "bg-[#fbf7f2]",
+    iconColor: "text-brand",
+    icon: Layers,
+  }));
+  const realToday = prep.todayTasks.map((t) => ({
+    id: t.id,
+    title: t.title,
+    subtitle: t.subtitle,
+    duration: t.duration,
+    href: t.href,
+    icon: BookOpen,
+    badge: "",
+  }));
 
   return (
     <div className="flex w-full flex-col gap-8">
-      {/* 1. Header & Stepper (Step 3 of 3) */}
-      <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-        {/* Left: Step kicker & Title */}
-        <div className="flex flex-col gap-1.5 max-w-2xl">
-          <span className="text-[11px] font-bold uppercase tracking-wider text-brand">
-            Step 3 of 3
-          </span>
-          <h1 className="font-display text-2xl font-extrabold text-ink sm:text-[32px] tracking-tight flex items-center gap-2">
-            <span>Let&apos;s Start Preparing!</span>
-            <span className="text-2xl sm:text-3xl">🚀</span>
-          </h1>
-          <p className="text-sm text-ink-muted sm:text-[15px]">
-            Your plan is ready. Follow your personalized roadmap, practice
-            consistently, and track your progress.
-          </p>
-        </div>
-
-        {/* Right side: Stepper */}
-        <div className="shrink-0 self-start lg:self-center">
-          <DashboardStepper currentStep={3} onEditSetup={onEditSetup} />
-        </div>
-      </div>
-
-      {/* 2. User Profile / Parameters Summary Card */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 rounded-2xl border border-line bg-white p-5 sm:p-6 shadow-[0_4px_16px_rgba(30,28,26,0.03)]">
-        {/* Parameters Grid */}
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 sm:gap-6 flex-1">
-          {/* Target Role */}
-          <div className="flex items-center gap-3">
-            <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-[#f5f3ff] text-purple">
-              <Briefcase className="size-5" />
-            </div>
-            <div className="flex flex-col min-w-0">
-              <span className="text-xs text-ink-muted">Target Role</span>
-              <span className="font-display text-sm sm:text-[15px] font-bold text-ink truncate">
-                Senior Software Engineer
-              </span>
-            </div>
+      {/* 1. Overview: welcome hero, prep areas, readiness and today's plan */}
+      {/* No generated plan yet (e.g. generation failed during setup): offer to create it. */}
+      {!isLoading && !activePlan && (
+        <div className="flex flex-col gap-3 rounded-2xl border border-brand/30 bg-[#fff6f2] p-5 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <p className="font-display text-base font-extrabold text-ink">Your weekly plan isn&apos;t ready yet</p>
+            <p className="text-[13px] text-ink-muted">
+              Your topics below come from your setup. Generate your plan to get a week-by-week focus.
+            </p>
           </div>
-
-          {/* Experience */}
-          <div className="flex items-center gap-3">
-            <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-[#eff6ff] text-blue">
-              <TrendingUp className="size-5" />
-            </div>
-            <div className="flex flex-col min-w-0">
-              <span className="text-xs text-ink-muted">Experience</span>
-              <span className="font-display text-sm sm:text-[15px] font-bold text-ink truncate">
-                15+ years
-              </span>
-            </div>
-          </div>
-
-          {/* Preparation Timeline */}
-          <div className="flex items-center gap-3">
-            <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-brand-soft text-brand">
-              <Clock className="size-5" />
-            </div>
-            <div className="flex flex-col min-w-0">
-              <span className="text-xs text-ink-muted">Timeline</span>
-              <span className="font-display text-sm sm:text-[15px] font-bold text-ink truncate">
-                2 weeks
-              </span>
-            </div>
-          </div>
-
-          {/* Target Company */}
-          <div className="flex items-center gap-3">
-            <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-[#eff6ff] text-blue relative">
-              <Building2 className="size-5" />
-            </div>
-            <div className="flex flex-col min-w-0">
-              <span className="text-xs text-ink-muted">Target Company</span>
-              <div className="flex items-center gap-1.5">
-                <svg className="size-4 shrink-0" viewBox="0 0 24 24">
-                  <path
-                    fill="#4285F4"
-                    d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17z"
-                  />
-                  <path
-                    fill="#34A853"
-                    d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.1-6.72-4.93H1.25v3.15C3.26 21.36 7.33 24 12 24z"
-                  />
-                  <path
-                    fill="#FBBC05"
-                    d="M5.28 14.27c-.25-.72-.38-1.49-.38-2.27s.14-1.55.38-2.27V6.58H1.25C.45 8.18 0 10.03 0 12s.45 3.82 1.25 5.42l4.03-3.15z"
-                  />
-                  <path
-                    fill="#EA4335"
-                    d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.33 0 3.26 2.64 1.25 6.58l4.03 3.15c.95-2.83 3.6-4.98 6.72-4.98z"
-                  />
-                </svg>
-                <span className="font-display text-sm sm:text-[15px] font-bold text-ink truncate">
-                  Google
-                </span>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* Edit Button */}
-        {onEditSetup ? (
           <button
             type="button"
-            onClick={onEditSetup}
-            className="inline-flex items-center gap-1.5 self-start sm:self-auto rounded-full border border-line bg-white px-3.5 py-1.5 font-semibold text-ink shadow-xs transition-colors hover:bg-cream shrink-0 text-xs"
+            disabled={isGeneratingPlan}
+            onClick={async () => {
+              setIsGeneratingPlan(true);
+              try {
+                await backendApi.generatePlan({});
+                const res = await backendApi.getProfile();
+                if (res.activePlan) setActivePlan(res.activePlan);
+              } catch (err) {
+                console.warn("Plan generation failed:", err);
+              } finally {
+                setIsGeneratingPlan(false);
+              }
+            }}
+            className="inline-flex shrink-0 items-center justify-center gap-2 rounded-full bg-brand px-5 py-2.5 text-sm font-bold text-white disabled:opacity-60 cursor-pointer"
           >
-            <Pencil className="size-3 text-ink-muted" />
-            <span>Edit Details</span>
+            {isGeneratingPlan ? <Loader2 className="size-4 animate-spin" aria-hidden="true" /> : null}
+            {isGeneratingPlan ? "Generating…" : "Generate my plan"}
           </button>
-        ) : (
-          <Link
-            href="/dashboard?setup=true"
-            className="inline-flex items-center gap-1.5 self-start sm:self-auto rounded-full border border-line bg-white px-3.5 py-1.5 font-semibold text-ink shadow-xs transition-colors hover:bg-cream shrink-0 text-xs"
-          >
-            <Pencil className="size-3 text-ink-muted" />
-            <span>Edit Details</span>
-          </Link>
-        )}
-      </div>
+        </div>
+      )}
 
-      {/* 3. Middle Two-Column Grid: Today's Preparation (Left) + Your Progress (Right) */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8">
-        {/* Left Column: Today's Preparation (span 7) */}
-        <div className="lg:col-span-7 flex flex-col justify-between gap-4 rounded-2xl border border-line bg-white p-5 sm:p-6 shadow-[0_4px_16px_rgba(30,28,26,0.03)]">
-          {/* Header */}
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-            <div className="flex items-center gap-2.5">
-              <div className="flex size-9 items-center justify-center rounded-xl bg-amber/10 text-amber">
-                <Lightbulb className="size-5 fill-amber/20" />
+      <PrepHomeOverview
+        displayRole={displayRole}
+        displayTimeline={displayTimeline}
+        // Always the candidate's own data; no hard-coded sample cards.
+        daysRemaining={prep.daysRemaining}
+        progressPercent={prep.readiness}
+        completedTopics={prep.doneTopics}
+        totalTopics={prep.totalTopics}
+        areas={realAreas}
+        today={realToday}
+        onTaskToggle={(id, isDone) => prep.setTopicDone(id, isDone)}
+        milestone={prep.milestone}
+        loading={prep.loading}
+        doneTodayIds={prep.doneTodayIds}
+        weekProgress={prep.weekProgress}
+        // Only the candidate's own target company; no "Google" fallback here.
+        targetCompany={
+          Array.isArray(targetCompanies) && targetCompanies.length > 0 ? String(targetCompanies[0]).trim() : ""
+        }
+        onEditSetup={onEditSetup}
+        onReset={() => setShowResetModal(true)}
+      />
+
+      {/* Reset Profile Confirmation Modal */}
+      {showResetModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 backdrop-blur-xs animate-in fade-in">
+          <div className="flex w-full max-w-md flex-col rounded-2xl border border-[#ede6db] bg-white p-6 shadow-xl gap-4">
+            <div className="flex items-center gap-3">
+              <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-red-50 text-red-600">
+                <RotateCcw className="size-5" />
               </div>
-              <div className="flex flex-col gap-0.5">
-                <h3 className="font-display text-lg font-extrabold text-ink sm:text-xl">
-                  Today&apos;s Preparation
+              <div className="flex flex-col">
+                <h3 className="font-display font-bold text-base text-ink">
+                  Reset Profile & Re-evaluate?
                 </h3>
-                <span className="text-xs text-ink-muted sm:text-sm">
-                  A focused plan to keep you on track. ~ 25 minutes
-                </span>
-              </div>
-            </div>
-
-            <div className="flex items-center gap-2 self-start sm:self-auto shrink-0">
-              <div className="flex items-center gap-1.5 text-xs text-ink-muted font-medium">
-                <Calendar className="size-3.5" />
-                <span>Mon, Sep 16, 2026</span>
-              </div>
-              <span className="rounded-full bg-brand-soft px-2.5 py-0.5 text-xs font-bold text-brand">
-                25 min
-              </span>
-            </div>
-          </div>
-
-          {/* Activities List */}
-          <div className="flex flex-col gap-3">
-            {/* Activity 1: System Design */}
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-xl border border-line bg-white p-3.5 shadow-2xs hover:border-brand/30 transition-colors">
-              <div className="flex items-center gap-3">
-                <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-[#ffe4e8] text-pink">
-                  <BookOpen className="size-5" />
-                </div>
-                <div className="flex flex-col gap-0.5">
-                  <h4 className="font-display text-sm font-bold text-ink">
-                    System Design: Load Balancing
-                  </h4>
-                  <p className="text-xs text-ink-muted">
-                    Read key concepts and patterns
-                  </p>
-                </div>
-              </div>
-
-              <div className="flex items-center gap-3 self-end sm:self-auto shrink-0">
-                <span className="text-xs font-semibold text-ink-muted">
-                  10 min
-                </span>
-                <Link
-                  href="/practice/session/system-design"
-                  className="rounded-full bg-brand px-4 py-1.5 text-xs font-semibold text-white shadow-xs hover:bg-[#fa552b] transition-colors"
-                >
-                  Start →
-                </Link>
-              </div>
-            </div>
-
-            {/* Activity 2: Coding Practice */}
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-xl border border-line bg-white p-3.5 shadow-2xs hover:border-brand/30 transition-colors">
-              <div className="flex items-center gap-3">
-                <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-[#eff6ff] text-blue">
-                  <Code2 className="size-5" />
-                </div>
-                <div className="flex flex-col gap-0.5">
-                  <h4 className="font-display text-sm font-bold text-ink">
-                    Coding Practice
-                  </h4>
-                  <p className="text-xs text-ink-muted">
-                    Solve 1–2 problems (medium)
-                  </p>
-                </div>
-              </div>
-
-              <div className="flex items-center gap-3 self-end sm:self-auto shrink-0">
-                <span className="text-xs font-semibold text-ink-muted">
-                  10 min
-                </span>
-                <Link
-                  href="/practice/session/coding"
-                  className="rounded-full border border-line bg-white px-4 py-1.5 text-xs font-semibold text-ink shadow-xs hover:bg-cream transition-colors"
-                >
-                  Start →
-                </Link>
-              </div>
-            </div>
-
-            {/* Activity 3: Behavioral */}
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-xl border border-line bg-white p-3.5 shadow-2xs hover:border-brand/30 transition-colors">
-              <div className="flex items-center gap-3">
-                <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-[#f5f3ff] text-purple">
-                  <MessageSquare className="size-5" />
-                </div>
-                <div className="flex flex-col gap-0.5">
-                  <h4 className="font-display text-sm font-bold text-ink">
-                    Behavioral: Conflict Resolution
-                  </h4>
-                  <p className="text-xs text-ink-muted">
-                    Practice answering using STAR
-                  </p>
-                </div>
-              </div>
-
-              <div className="flex items-center gap-3 self-end sm:self-auto shrink-0">
-                <span className="text-xs font-semibold text-ink-muted">
-                  5 min
-                </span>
-                <Link
-                  href="/practice/session/behavioral"
-                  className="rounded-full border border-line bg-white px-4 py-1.5 text-xs font-semibold text-ink shadow-xs hover:bg-cream transition-colors"
-                >
-                  Start →
-                </Link>
-              </div>
-            </div>
-          </div>
-
-          {/* Motivation Callout */}
-          <div className="flex items-center gap-3 rounded-xl border border-brand/20 bg-brand-soft/60 p-3.5 text-xs">
-            <span className="text-xl">📣</span>
-            <div className="flex flex-col">
-              <span className="font-bold text-ink">
-                Complete today&apos;s plan to build momentum!
-              </span>
-              <span className="text-ink-muted">
-                Your plan adapts as you practice and improve.
-              </span>
-            </div>
-          </div>
-        </div>
-
-        {/* Right Column: Your Progress (span 5) */}
-        <div className="lg:col-span-5 flex flex-col justify-between gap-5 rounded-2xl border border-line bg-white p-5 sm:p-6 shadow-[0_4px_16px_rgba(30,28,26,0.03)]">
-          {/* Header */}
-          <div className="flex items-center justify-between">
-            <h3 className="font-display text-lg font-extrabold text-ink sm:text-xl">
-              Your Progress
-            </h3>
-            <Link
-              href="/preparation-plan"
-              className="text-xs font-semibold text-blue hover:underline"
-            >
-              View Full Plan →
-            </Link>
-          </div>
-
-          {/* Radial Ring & Main Metric */}
-          <div className="flex items-center gap-5 sm:gap-6 py-1">
-            {/* SVG Circular Ring */}
-            <div className="relative flex size-24 shrink-0 items-center justify-center">
-              <svg className="size-full -rotate-90" viewBox="0 0 90 90">
-                <circle
-                  cx="45"
-                  cy="45"
-                  r={radius}
-                  className="stroke-[#f4efe8]"
-                  strokeWidth="7"
-                  fill="transparent"
-                />
-                <circle
-                  cx="45"
-                  cy="45"
-                  r={radius}
-                  className="stroke-brand transition-all duration-700 ease-out"
-                  strokeWidth="7"
-                  strokeDasharray={circumference}
-                  strokeDashoffset={strokeDashoffset}
-                  strokeLinecap="round"
-                  fill="transparent"
-                />
-              </svg>
-              <div className="absolute inset-0 flex flex-col items-center justify-center">
-                <span className="font-display text-xl font-extrabold text-ink">
-                  12%
-                </span>
-              </div>
-            </div>
-
-            {/* Metrics */}
-            <div className="flex flex-col gap-1.5">
-              <div className="flex items-baseline gap-1.5">
-                <span className="font-display text-2xl font-extrabold text-ink">
-                  3 / 24
-                </span>
                 <span className="text-xs text-ink-muted">
-                  Activities completed
+                  Clear current plan and re-evaluate
                 </span>
               </div>
-
-              <div className="inline-flex items-center gap-1 rounded-full bg-[#edf5ec] px-2.5 py-0.5 text-[11px] font-semibold text-[#10b981] w-fit">
-                <span>↗</span>
-                <span>You&apos;re on track!</span>
-              </div>
-            </div>
-          </div>
-
-          {/* 3 Metric Pills Grid */}
-          <div className="grid grid-cols-3 gap-2.5 pt-2 border-t border-line">
-            {/* Metric 1 */}
-            <div className="flex flex-col items-center justify-center rounded-xl bg-[#fbf9f4] p-2.5 text-center gap-1">
-              <BookOpen className="size-4 text-[#10b981]" />
-              <span className="font-display text-base font-bold text-ink leading-none">
-                1
-              </span>
-              <span className="text-[10px] text-ink-muted">Day completed</span>
             </div>
 
-            {/* Metric 2 */}
-            <div className="flex flex-col items-center justify-center rounded-xl bg-[#fbf9f4] p-2.5 text-center gap-1">
-              <Zap className="size-4 text-purple" />
-              <span className="font-display text-base font-bold text-ink leading-none">
-                5
-              </span>
-              <span className="text-[10px] text-ink-muted">
-                Topics in progress
-              </span>
-            </div>
-
-            {/* Metric 3 */}
-            <div className="flex flex-col items-center justify-center rounded-xl bg-[#fbf9f4] p-2.5 text-center gap-1">
-              <Clock className="size-4 text-blue" />
-              <span className="font-display text-base font-bold text-ink leading-none">
-                12
-              </span>
-              <span className="text-[10px] text-ink-muted">Days remaining</span>
-            </div>
-          </div>
-
-          {/* Quote Card */}
-          <div className="rounded-xl border border-line bg-[#fbf9f4] p-3.5 flex flex-col gap-1 text-xs">
-            <p className="italic text-ink font-medium leading-snug">
-              “A little progress each day adds up to big results.”
-            </p>
-            <span className="text-[11px] text-ink-muted">— James Clear</span>
-          </div>
-        </div>
-      </div>
-
-      {/* 4. Row 3: Your Preparation Areas */}
-      <div className="flex flex-col gap-4 rounded-2xl border border-line bg-white p-5 sm:p-6 shadow-[0_4px_16px_rgba(30,28,26,0.03)]">
-        {/* Header */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-          <div className="flex flex-col gap-0.5">
-            <h3 className="font-display text-lg font-extrabold text-ink sm:text-xl">
-              Your Preparation Areas
-            </h3>
-            <span className="text-xs text-ink-muted sm:text-sm">
-              Focus on these areas as per your plan. Progress will update as you
-              complete activities.
-            </span>
-          </div>
-
-          <Link
-            href="/preparation-plan"
-            className="self-start sm:self-auto rounded-full border border-line bg-white px-3.5 py-1 text-xs font-semibold text-brand hover:bg-cream transition-colors shrink-0"
-          >
-            View All →
-          </Link>
-        </div>
-
-        {/* 4 Topic Area Cards */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
-          {/* 1. System Design */}
-          <div className="flex flex-col justify-between gap-3 rounded-xl border border-[#ffe4dc] bg-[#fff8f6] p-4">
-            <div className="flex items-center gap-2.5">
-              <div className="flex size-8 items-center justify-center rounded-lg bg-white text-red shadow-xs">
-                <Layers className="size-4" />
-              </div>
-              <h4 className="font-display text-sm font-bold text-ink">
-                System Design
-              </h4>
-            </div>
-
-            <div className="flex flex-col gap-1.5">
-              <div className="flex items-center justify-between text-xs">
-                <span className="text-ink-muted">Progress</span>
-                <span className="font-bold text-ink">18%</span>
-              </div>
-              <div className="flex h-1.5 w-full overflow-hidden rounded-full bg-[#ede6db]">
-                <div
-                  className="h-full rounded-full bg-brand transition-all duration-300"
-                  style={{ width: "18%" }}
-                />
-              </div>
-              <span className="text-[11px] text-ink-muted">
-                8 topics remaining
-              </span>
-            </div>
-          </div>
-
-          {/* 2. Coding */}
-          <div className="flex flex-col justify-between gap-3 rounded-xl border border-[#dbeafe] bg-[#f0f7ff] p-4">
-            <div className="flex items-center gap-2.5">
-              <div className="flex size-8 items-center justify-center rounded-lg bg-white text-blue shadow-xs">
-                <Code2 className="size-4" />
-              </div>
-              <h4 className="font-display text-sm font-bold text-ink">
-                Coding
-              </h4>
-            </div>
-
-            <div className="flex flex-col gap-1.5">
-              <div className="flex items-center justify-between text-xs">
-                <span className="text-ink-muted">Progress</span>
-                <span className="font-bold text-ink">10%</span>
-              </div>
-              <div className="flex h-1.5 w-full overflow-hidden rounded-full bg-[#ede6db]">
-                <div
-                  className="h-full rounded-full bg-blue transition-all duration-300"
-                  style={{ width: "10%" }}
-                />
-              </div>
-              <span className="text-[11px] text-ink-muted">
-                12 topics remaining
-              </span>
-            </div>
-          </div>
-
-          {/* 3. Behavioral */}
-          <div className="flex flex-col justify-between gap-3 rounded-xl border border-[#f3e8ff] bg-[#faf5ff] p-4">
-            <div className="flex items-center gap-2.5">
-              <div className="flex size-8 items-center justify-center rounded-lg bg-white text-purple shadow-xs">
-                <Users2 className="size-4" />
-              </div>
-              <h4 className="font-display text-sm font-bold text-ink">
-                Behavioral
-              </h4>
-            </div>
-
-            <div className="flex flex-col gap-1.5">
-              <div className="flex items-center justify-between text-xs">
-                <span className="text-ink-muted">Progress</span>
-                <span className="font-bold text-ink">5%</span>
-              </div>
-              <div className="flex h-1.5 w-full overflow-hidden rounded-full bg-[#ede6db]">
-                <div
-                  className="h-full rounded-full bg-purple transition-all duration-300"
-                  style={{ width: "5%" }}
-                />
-              </div>
-              <span className="text-[11px] text-ink-muted">
-                10 topics remaining
-              </span>
-            </div>
-          </div>
-
-          {/* 4. Communication */}
-          <div className="flex flex-col justify-between gap-3 rounded-xl border border-[#dcfce7] bg-[#f0fdf4] p-4">
-            <div className="flex items-center gap-2.5">
-              <div className="flex size-8 items-center justify-center rounded-lg bg-white text-[#10b981] shadow-xs">
-                <MessageSquare className="size-4" />
-              </div>
-              <h4 className="font-display text-sm font-bold text-ink">
-                Communication
-              </h4>
-            </div>
-
-            <div className="flex flex-col gap-1.5">
-              <div className="flex items-center justify-between text-xs">
-                <span className="text-ink-muted">Progress</span>
-                <span className="font-bold text-ink">8%</span>
-              </div>
-              <div className="flex h-1.5 w-full overflow-hidden rounded-full bg-[#ede6db]">
-                <div
-                  className="h-full rounded-full bg-[#10b981] transition-all duration-300"
-                  style={{ width: "8%" }}
-                />
-              </div>
-              <span className="text-[11px] text-ink-muted">
-                8 topics remaining
-              </span>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* 5. Row 4: Bottom Two-Column Split (Quick Actions + Pro Tip) */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8">
-        {/* Left: Quick Actions (span 7) */}
-        <div className="lg:col-span-7 flex flex-col gap-4 rounded-2xl border border-line bg-white p-5 sm:p-6 shadow-[0_4px_16px_rgba(30,28,26,0.03)]">
-          <div className="flex items-center gap-2.5">
-            <Zap className="size-5 text-amber fill-amber shrink-0" />
-            <div className="flex flex-col gap-0.5">
-              <h3 className="font-display text-lg font-extrabold text-ink sm:text-xl">
-                Quick Actions
-              </h3>
-              <span className="text-xs text-ink-muted sm:text-sm">
-                Other ways to practice and improve.
-              </span>
-            </div>
-          </div>
-
-          {/* 2x2 Grid */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
-            {/* 1. Practice by Topic */}
-            <Link
-              href="/practice/topics"
-              className="flex items-center justify-between rounded-xl border border-line bg-[#fbf9f4] p-3.5 hover:bg-cream hover:border-brand/30 transition-all group"
-            >
-              <div className="flex items-center gap-3">
-                <div className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-white text-blue shadow-2xs">
-                  <BookOpen className="size-4" />
-                </div>
-                <div className="flex flex-col">
-                  <span className="font-display text-xs font-bold text-ink group-hover:text-brand transition-colors">
-                    Practice by Topic
-                  </span>
-                  <span className="text-[11px] text-ink-muted">
-                    Choose a topic and start practicing.
-                  </span>
-                </div>
-              </div>
-              <ChevronRight className="size-4 text-ink-muted/60 group-hover:text-brand transition-colors" />
-            </Link>
-
-            {/* 2. AI Mock Interview */}
-            <Link
-              href="/practice/session"
-              className="flex items-center justify-between rounded-xl border border-line bg-[#fbf9f4] p-3.5 hover:bg-cream hover:border-brand/30 transition-all group"
-            >
-              <div className="flex items-center gap-3">
-                <div className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-white text-purple shadow-2xs">
-                  <Mic className="size-4" />
-                </div>
-                <div className="flex flex-col">
-                  <span className="font-display text-xs font-bold text-ink group-hover:text-brand transition-colors">
-                    AI Mock Interview
-                  </span>
-                  <span className="text-[11px] text-ink-muted">
-                    Simulate a real interview.
-                  </span>
-                </div>
-              </div>
-              <ChevronRight className="size-4 text-ink-muted/60 group-hover:text-brand transition-colors" />
-            </Link>
-
-            {/* 3. Revise Notes */}
-            <Link
-              href="/practice"
-              className="flex items-center justify-between rounded-xl border border-line bg-[#fbf9f4] p-3.5 hover:bg-cream hover:border-brand/30 transition-all group"
-            >
-              <div className="flex items-center gap-3">
-                <div className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-white text-blue shadow-2xs">
-                  <FileText className="size-4" />
-                </div>
-                <div className="flex flex-col">
-                  <span className="font-display text-xs font-bold text-ink group-hover:text-brand transition-colors">
-                    Revise Notes
-                  </span>
-                  <span className="text-[11px] text-ink-muted">
-                    Review your saved notes.
-                  </span>
-                </div>
-              </div>
-              <ChevronRight className="size-4 text-ink-muted/60 group-hover:text-brand transition-colors" />
-            </Link>
-
-            {/* 4. Track Progress */}
-            <Link
-              href="/preparation-plan"
-              className="flex items-center justify-between rounded-xl border border-line bg-[#fbf9f4] p-3.5 hover:bg-cream hover:border-brand/30 transition-all group"
-            >
-              <div className="flex items-center gap-3">
-                <div className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-white text-purple shadow-2xs">
-                  <BarChart3 className="size-4" />
-                </div>
-                <div className="flex flex-col">
-                  <span className="font-display text-xs font-bold text-ink group-hover:text-brand transition-colors">
-                    Track Progress
-                  </span>
-                  <span className="text-[11px] text-ink-muted">
-                    See detailed analytics.
-                  </span>
-                </div>
-              </div>
-              <ChevronRight className="size-4 text-ink-muted/60 group-hover:text-brand transition-colors" />
-            </Link>
-          </div>
-        </div>
-
-        {/* Right: Pro Tip (span 5) */}
-        <div className="lg:col-span-5 flex flex-col justify-between gap-5 rounded-2xl border border-line bg-white p-5 sm:p-6 shadow-[0_4px_16px_rgba(30,28,26,0.03)]">
-          {/* Top: Pro Tip */}
-          <div className="flex flex-col gap-2">
-            <div className="flex items-center gap-2">
-              <Lightbulb className="size-5 text-amber fill-amber/20" />
-              <h3 className="font-display text-base font-extrabold text-ink">
-                Pro Tip
-              </h3>
-            </div>
-
-            <h4 className="font-display text-sm font-bold text-ink mt-1">
-              Consistency beats cramming.
-            </h4>
             <p className="text-xs text-ink-muted leading-relaxed">
-              Spend 30–60 minutes daily, and let the plan guide you.
+              Are you sure you want to reset your candidate profile? Your
+              current active preparation plan will be archived, and you can
+              reconfigure your target role, experience level, or fresher forte
+              from the start.
             </p>
-          </div>
 
-          {/* Bottom: Need to adjust your plan? */}
-          <div className="flex flex-col gap-2.5 pt-3 border-t border-line">
-            <div className="flex flex-col gap-0.5">
-              <span className="font-display text-xs font-bold text-ink">
-                Need to adjust your plan?
-              </span>
-              <span className="text-[11px] text-ink-muted leading-tight">
-                You can always update your timeline or target role from
-                settings.
-              </span>
-            </div>
-
-            {onEditSetup ? (
+            <div className="flex items-center justify-end gap-2.5 pt-2">
               <button
                 type="button"
-                onClick={onEditSetup}
-                className="inline-flex items-center gap-1.5 self-start rounded-xl border border-line bg-white px-3.5 py-1.5 text-xs font-semibold text-ink shadow-xs hover:bg-cream transition-colors"
+                onClick={() => setShowResetModal(false)}
+                disabled={isResetting}
+                className="rounded-full border border-[#ede6db] px-4 py-2 text-xs font-semibold text-ink hover:bg-[#faf6f0] cursor-pointer"
               >
-                <Settings className="size-3.5 text-ink-muted" />
-                <span>Update Plan</span>
+                Cancel
               </button>
-            ) : (
-              <Link
-                href="/dashboard?setup=true"
-                className="inline-flex items-center gap-1.5 self-start rounded-xl border border-line bg-white px-3.5 py-1.5 text-xs font-semibold text-ink shadow-xs hover:bg-cream transition-colors"
+              <button
+                type="button"
+                onClick={handleResetProfile}
+                disabled={isResetting}
+                className="inline-flex items-center gap-1.5 rounded-full bg-red-600 px-5 py-2 text-xs font-semibold text-white shadow-sm hover:bg-red-700 disabled:opacity-50 cursor-pointer"
               >
-                <Settings className="size-3.5 text-ink-muted" />
-                <span>Update Plan</span>
-              </Link>
-            )}
+                {isResetting && <Loader2 className="size-3.5 animate-spin" />}
+                <span>Yes, Reset Profile</span>
+              </button>
+            </div>
           </div>
         </div>
-      </div>
-
-      {/* 6. Celebration Banner ("You're all set!") */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 rounded-2xl border border-line bg-white p-5 sm:p-6 shadow-[0_4px_16px_rgba(30,28,26,0.03)]">
-        {/* Left: Confetti + Copy */}
-        <div className="flex items-center gap-3.5">
-          <div className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-brand-soft text-2xl shadow-xs">
-            🎉
-          </div>
-          <div className="flex flex-col gap-0.5">
-            <h3 className="font-display text-base font-bold text-ink sm:text-lg">
-              You&apos;re all set!
-            </h3>
-            <p className="text-xs text-ink-muted sm:text-sm">
-              Keep going, stay consistent, and make the most of your preparation
-              journey.
-            </p>
-          </div>
-        </div>
-
-        {/* Right: Continue CTA */}
-        <Link
-          href="/preparation-plan"
-          className="flex items-center justify-center rounded-full bg-brand px-8 py-3 text-[15px] font-semibold text-white shadow-[0_4px_12px_rgba(255,108,71,0.2)] transition-opacity hover:opacity-95 active:scale-[0.99] whitespace-nowrap self-start sm:self-auto"
-        >
-          Continue to My Preparation Plan →
-        </Link>
-      </div>
+      )}
     </div>
   );
 }

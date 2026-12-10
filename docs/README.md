@@ -100,6 +100,18 @@ docs/
     ├── recall-flow.md                         ← Rapid reinforcement drill UI & completion handling
     ├── components.md                          ← Component contracts (KnowledgeHealth, RevisionQueueTable, Cards)
     └── agent-implementation.md                ← Implementation guide for revision and decay engines
+│
+├── domains/                                   ← Master Domain Curricula & Taxonomies
+│   ├── README.md                              ← Master Domain Registry & Implementation Status Matrix
+│   ├── system-design.md                       ← System Design v5.1 Master Catalog (62 Topics, 17 Categories, 1,240 Questions, P0/P1/P2 Tiers)
+│   └── ai-system-design.md                    ← AI System Design v2.0 Master Catalog (28 Topics, 3 Pillars, 560 Questions, P0/P1/P2 Tiers)
+│
+├── GENERIC_KNOWLEDGE_GRAPH_SCHEMA_SPEC.md     ← Multi-Domain Knowledge Graph Metamodel & Fetching Contracts
+├── SYSTEM_DESIGN_CURRICULUM_EXCELLENCE_STANDARD.md ← 8-Layer Depth Standard, Question Archetypes & 100-pt Audit
+├── SYSTEM_DESIGN_CURRICULUM_AND_QUESTION_TAXONOMY_SPEC.md ← Classical vs AI Domain Separation Architecture
+├── DYNAMIC_FREQUENCY_AND_MARKET_TREND_SPEC.md ← Time-Decay Math (T_half=180d) & Dynamic Recalculation Cron
+├── PREPARATION_PLAN_AND_KNOWLEDGE_GRAPH_SPEC.md ← Graph traversal & diagnostic assessment specification
+└── AI_QUESTION_SELECTION_AND_GRAPH_DIAGNOSTIC_SPEC.md ← Adaptive diagnostic questioning & candidate analysis
 ```
 
 ---

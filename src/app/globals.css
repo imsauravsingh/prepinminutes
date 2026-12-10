@@ -15,6 +15,19 @@
   --color-amber: #f59e0b;
   --color-red: #ef4444;
   --color-cyan: #06b6d4;
+
+  /* Prep Room palette, sampled from the hero scene. */
+  --color-wall: #f6e4da;
+  --color-wall-soft: #fbf0e9;
+  --color-wood: #d9a273;
+  --color-wood-soft: #f1dcc6;
+  --color-screen: #161b2c;
+  --color-screen-soft: #26324f;
+  --color-note-yellow: #ffe27a;
+  --color-note-coral: #ff9f86;
+  --color-note-blue: #a5d8ff;
+  --color-note-green: #b8ecc9;
+  --color-marker-blue: #1f3a8a;
 }
 
 @theme inline {
@@ -32,7 +45,19 @@
   --color-amber: var(--color-amber);
   --color-red: var(--color-red);
   --color-cyan: var(--color-cyan);
+  --color-wall: var(--color-wall);
+  --color-wall-soft: var(--color-wall-soft);
+  --color-wood: var(--color-wood);
+  --color-wood-soft: var(--color-wood-soft);
+  --color-screen: var(--color-screen);
+  --color-screen-soft: var(--color-screen-soft);
+  --color-note-yellow: var(--color-note-yellow);
+  --color-note-coral: var(--color-note-coral);
+  --color-note-blue: var(--color-note-blue);
+  --color-note-green: var(--color-note-green);
+  --color-marker-blue: var(--color-marker-blue);
   --font-sans: var(--font-geist-sans);
+  --font-marker: var(--font-marker);
   --font-display: var(--font-outfit);
 }
 
@@ -40,4 +65,832 @@ body {
   background: #ffffff;
   color: var(--color-ink);
   font-family: var(--font-sans), Arial, Helvetica, sans-serif;
+}
+
+/* Dashboard motion: subtle entrance and progress draw-in.
+   Every animation is disabled for users who prefer reduced motion. */
+@keyframes ring-draw {
+  from {
+    stroke-dashoffset: var(--ring-circ);
+  }
+  to {
+    stroke-dashoffset: var(--ring-offset);
+  }
+}
+
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.ring-draw {
+  animation: ring-draw 900ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.rise-in {
+  animation: rise-in 520ms ease-out both;
+  animation-delay: var(--enter-delay, 0ms);
+}
+
+@keyframes bar-grow {
+  from {
+    transform: scaleY(0);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+
+.bar-grow {
+  transform-origin: bottom;
+  animation: bar-grow 700ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: var(--enter-delay, 0ms);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ring-draw,
+  .rise-in,
+  .bar-grow {
+    animation: none;
+  }
+}
+
+/* Scroll reveal: hidden until the element enters the viewport.
+   Applied by RevealOnView only when reduced motion is not requested. */
+.reveal-pending {
+  opacity: 0;
+}
+
+.reveal-pending.in-view {
+  animation: rise-in 560ms ease-out both;
+  animation-delay: var(--enter-delay, 0ms);
+}
+
+/* Sticky-note reveal: dropped onto the wall, then settles. */
+@keyframes note-drop {
+  0% {
+    opacity: 0;
+    transform: translateY(-26px) rotate(4deg) scale(1.04);
+  }
+  60% {
+    opacity: 1;
+    transform: translateY(3px) rotate(-0.6deg) scale(1);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.reveal-pending.in-view.reveal-drop {
+  animation: note-drop 680ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: var(--enter-delay, 0ms);
+}
+
+/* Horizontal bar fill, played when its section reveals. */
+@keyframes bar-fill-x {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+.in-view .bar-fill-x,
+.bar-fill-x.in-view {
+  transform-origin: left;
+  animation: bar-fill-x 900ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: var(--enter-delay, 0ms);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal-pending.in-view,
+  .reveal-pending.in-view.reveal-drop,
+  .in-view .bar-fill-x {
+    animation: none;
+  }
+}
+
+/* ---------- Landing prep journey ---------- */
+
+/* One continuous room-coloured backdrop: desk wood fading into the warm wall. */
+.journey {
+  background: linear-gradient(
+    180deg,
+    var(--color-wood-soft) 0%,
+    var(--color-cream) 9%,
+    var(--color-wall-soft) 26%,
+    var(--color-cream) 44%,
+    var(--color-wall-soft) 62%,
+    var(--color-cream) 80%,
+    var(--color-wall) 100%
+  );
+}
+
+.journey-track,
+.journey-fill {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 3px;
+  border-radius: 3px;
+}
+
+.journey-track {
+  bottom: 0;
+  background: repeating-linear-gradient(
+    180deg,
+    var(--color-line-strong) 0 8px,
+    transparent 8px 16px
+  );
+  opacity: 0.7;
+}
+
+.journey-fill {
+  height: calc(var(--journey-p, 0) * 100%);
+  background: linear-gradient(180deg, var(--color-brand), #ffb199);
+  box-shadow: 0 0 10px rgba(255, 108, 71, 0.35);
+}
+
+/* Pen tip riding the head of the line. */
+.journey-head {
+  position: absolute;
+  left: 50%;
+  top: calc(var(--journey-p, 0) * 100%);
+  width: 15px;
+  height: 15px;
+  margin: -7px 0 0 -7.5px;
+  border-radius: 50%;
+  background: #fff;
+  border: 3px solid var(--color-brand);
+  box-shadow: 0 0 0 6px rgba(255, 108, 71, 0.15);
+}
+
+.journey-start {
+  position: absolute;
+  left: 76px;
+  top: 22px;
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--color-ink-muted);
+  transform: rotate(-2deg);
+}
+
+.journey-badge {
+  z-index: 1;
+  width: 40px;
+  height: 40px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  border: 2px solid var(--color-line-strong);
+  background: #fff;
+  font-family: var(--font-outfit), system-ui, sans-serif;
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--color-ink-muted);
+  transition: background-color 300ms ease, color 300ms ease, border-color 300ms ease, transform 300ms ease;
+}
+
+.journey-stop[data-reached="true"] .journey-badge {
+  border-color: var(--color-brand);
+  background: var(--color-brand);
+  color: #fff;
+  transform: scale(1.08);
+  box-shadow: 0 0 0 7px rgba(255, 108, 71, 0.16);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .journey-badge {
+    transition: none;
+  }
+}
+
+/* ---------- Room objects reused on the landing page ---------- */
+
+/* Whiteboard frame, matching the board on the wall. */
+.whiteboard-frame {
+  position: relative;
+  border-radius: 14px;
+  border: 10px solid #d7d9de;
+  background: linear-gradient(180deg, #ffffff 0%, #f8f9fb 100%);
+  box-shadow: inset 0 0 0 1px #c3c6cd, 0 18px 34px rgba(96, 60, 36, 0.12);
+}
+
+.whiteboard-frame::before,
+.whiteboard-frame::after {
+  content: "";
+  position: absolute;
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  background: #8a8f9a;
+}
+
+.whiteboard-frame::before {
+  top: -14px;
+  left: -14px;
+}
+
+.whiteboard-frame::after {
+  bottom: -14px;
+  right: -14px;
+}
+
+/* Monitor bezel, matching the desk monitor's screen. */
+.monitor-frame {
+  position: relative;
+  border-radius: 18px;
+  border: 10px solid #23262f;
+  background: radial-gradient(120% 90% at 20% 0%, var(--color-screen-soft) 0%, var(--color-screen) 60%, #10131f 100%);
+  color: #e9ecf7;
+  box-shadow: 0 24px 44px rgba(22, 27, 44, 0.28);
+}
+
+.monitor-frame::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 8px;
+  pointer-events: none;
+  background: linear-gradient(115deg, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0) 40%);
+}
+
+.live-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #34d399;
+  animation: live-dot 1.6s ease-in-out infinite;
+}
+
+@keyframes live-dot {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.7);
+  }
+  50% {
+    box-shadow: 0 0 0 7px rgba(52, 211, 153, 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .live-dot {
+    animation: none;
+  }
+}
+
+/* Notebook-paper card: white page with faint ruled lines and a warm shadow. */
+.paper-card {
+  border: 1px solid rgba(214, 207, 196, 0.7);
+  background:
+    repeating-linear-gradient(180deg, transparent 0 27px, rgba(31, 58, 138, 0.05) 27px 28px),
+    #fffdfa;
+  box-shadow: 0 10px 22px rgba(96, 60, 36, 0.07);
+  transition: transform 220ms ease, box-shadow 220ms ease;
+}
+
+.paper-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 16px 30px rgba(96, 60, 36, 0.12);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .paper-card,
+  .paper-card:hover {
+    transition: none;
+    transform: none;
+  }
+}
+
+/* ---------- Pipeline flow (section 2) ---------- */
+
+@keyframes pop-in {
+  0% {
+    opacity: 0;
+    transform: translateY(28px) scale(0.86) rotate(-3deg);
+  }
+  60% {
+    opacity: 1;
+    transform: translateY(-4px) scale(1.03) rotate(0.5deg);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.reveal-pending.in-view.reveal-pop {
+  animation: pop-in 640ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: var(--enter-delay, 0ms);
+}
+
+.flow-card {
+  position: relative;
+  z-index: 0;
+  background: #fff;
+  border: 1.5px solid color-mix(in srgb, var(--c) 26%, transparent);
+  box-shadow: 0 10px 22px rgba(96, 60, 36, 0.07);
+  transition: transform 260ms cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 260ms ease, border-color 260ms ease;
+}
+
+/* Hover zoom: the card grows toward you, above its neighbours. */
+.flow-card:hover {
+  z-index: 2;
+  transform: translateY(-8px) scale(1.1);
+  border-color: var(--c);
+  box-shadow: 0 24px 40px color-mix(in srgb, var(--c) 28%, transparent);
+}
+
+.flow-icon {
+  color: var(--c);
+  background: color-mix(in srgb, var(--c) 13%, #fff);
+}
+
+/* The flow starts once the cards have popped in. */
+.in-view > .flow-card .flow-icon {
+  animation: flow-icon var(--flow-total, 9.6s) ease-in-out infinite;
+  animation-delay: calc(var(--i, 0) * 1.2s + 1.4s);
+}
+
+/* Highlight ring that flows from card to card, one at a time. */
+.flow-card::after {
+  content: "";
+  position: absolute;
+  inset: -2px;
+  border-radius: inherit;
+  border: 2px solid var(--c);
+  box-shadow: 0 0 0 6px color-mix(in srgb, var(--c) 14%, transparent), 0 16px 30px color-mix(in srgb, var(--c) 24%, transparent);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.in-view > .flow-card::after {
+  animation: flow-active var(--flow-total, 9.6s) linear infinite;
+  animation-delay: calc(var(--i, 0) * 1.2s + 1.4s);
+}
+
+@keyframes flow-active {
+  0% {
+    opacity: 0;
+  }
+  2%,
+  12.5% {
+    opacity: 1;
+  }
+  15%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes flow-icon {
+  0%,
+  10%,
+  100% {
+    transform: none;
+  }
+  4% {
+    transform: scale(1.18) rotate(-6deg);
+  }
+}
+
+/* Progress rail under the cards; the pulse reaches each card as it lights up. */
+.flow-track {
+  position: absolute;
+  left: 6.25%;
+  right: 6.25%;
+  bottom: 12px;
+  height: 3px;
+  border-radius: 3px;
+  background: repeating-linear-gradient(90deg, var(--color-line-strong) 0 8px, transparent 8px 16px);
+}
+
+.flow-track-pulse {
+  position: absolute;
+  top: -6px;
+  left: 0;
+  width: 15px;
+  height: 15px;
+  margin-left: -7.5px;
+  border-radius: 50%;
+  background: var(--color-brand);
+  box-shadow: 0 0 0 6px rgba(255, 108, 71, 0.18);
+}
+
+.in-view .flow-track-pulse {
+  animation: flow-pulse var(--flow-total, 9.6s) linear infinite;
+  animation-delay: 1.4s;
+}
+
+@keyframes flow-pulse {
+  0% {
+    left: 0%;
+  }
+  87.5%,
+  100% {
+    left: 100%;
+  }
+}
+
+/* ---------- Tilt cards, typewriter, CTA shine ---------- */
+
+.tilt-card {
+  position: relative;
+  transform: perspective(900px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
+  transform-style: preserve-3d;
+  transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.tilt-card[data-tilting="true"] {
+  transition: transform 140ms ease-out;
+}
+
+.type-caret {
+  display: inline-block;
+  width: 2px;
+  height: 1.05em;
+  margin-left: 2px;
+  vertical-align: -0.15em;
+  background: #ff8a6b;
+  animation: caret-blink 0.9s steps(1, end) infinite;
+}
+
+.type-caret-done {
+  display: none;
+}
+
+@keyframes caret-blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+/* Light sweep across a primary button, every few seconds. */
+.btn-shine {
+  position: relative;
+  overflow: hidden;
+}
+
+.btn-shine::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -60%;
+  width: 40%;
+  transform: skewX(-20deg);
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0), rgba(255, 255, 255, 0.45), rgba(255, 255, 255, 0));
+  animation: btn-shine 4.5s ease-in-out infinite;
+}
+
+@keyframes btn-shine {
+  0%,
+  60% {
+    left: -60%;
+  }
+  85%,
+  100% {
+    left: 130%;
+  }
+}
+
+/* Score ring that draws itself when the scoreboard reveals. */
+.score-ring-fill {
+  stroke-dasharray: var(--c);
+  stroke-dashoffset: var(--c);
+}
+
+.in-view .score-ring-fill {
+  transition: stroke-dashoffset 1400ms cubic-bezier(0.22, 1, 0.36, 1) 200ms;
+  stroke-dashoffset: var(--o);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal-pending.in-view.reveal-pop,
+  .in-view > .flow-card::after,
+  .in-view > .flow-card .flow-icon,
+  .in-view .flow-track-pulse,
+  .btn-shine::after,
+  .type-caret {
+    animation: none;
+  }
+  .flow-card,
+  .flow-card:hover,
+  .tilt-card {
+    transition: none;
+    transform: none;
+  }
+  .score-ring-fill {
+    stroke-dashoffset: var(--o);
+  }
+}
+
+/* ---------- Interactive readiness dial (section 4) ---------- */
+
+.readiness-arc {
+  transition: stroke-dashoffset 220ms ease-out;
+}
+
+.readiness-bar {
+  transition: width 260ms ease-out;
+}
+
+.readiness-knob {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform 180ms ease;
+  filter: drop-shadow(0 3px 5px rgba(96, 60, 36, 0.25));
+}
+
+.readiness-dial:hover .readiness-knob,
+.readiness-knob.is-dragging {
+  transform: scale(1.18);
+}
+
+.readiness-dial:focus-visible {
+  box-shadow: 0 0 0 4px rgba(255, 108, 71, 0.35);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .readiness-arc,
+  .readiness-bar,
+  .readiness-knob {
+    transition: none;
+  }
+}
+
+/* ---------- Pricing (section 5) ---------- */
+
+.price-card {
+  border: 1.5px solid color-mix(in srgb, var(--c) 24%, transparent);
+  background: #fffdfa;
+  box-shadow: 0 12px 26px rgba(96, 60, 36, 0.08);
+  transition: transform 260ms cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 260ms ease, border-color 260ms ease;
+}
+
+.price-card:hover {
+  transform: translateY(-8px) scale(1.03);
+  border-color: var(--c);
+  box-shadow: 0 24px 44px color-mix(in srgb, var(--c) 22%, transparent);
+}
+
+/* Best-value card: warm tint and a slowly turning glow around the edge. */
+.price-card-featured {
+  background: linear-gradient(180deg, #fff4ef 0%, #fffdfa 45%);
+  border-color: transparent;
+  box-shadow: 0 18px 40px rgba(255, 108, 71, 0.18);
+}
+
+.price-card-featured::before {
+  content: "";
+  position: absolute;
+  inset: -2px;
+  z-index: -1;
+  border-radius: inherit;
+  background: conic-gradient(from var(--price-angle, 0deg), #ff6c47, #ffb199, #ffe27a, #ff6c47);
+  animation: price-spin 6s linear infinite;
+}
+
+@property --price-angle {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+
+@keyframes price-spin {
+  to {
+    --price-angle: 360deg;
+  }
+}
+
+.price-chip {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  border-radius: 12px;
+  padding: 8px 10px;
+  font-size: 12.5px;
+  color: var(--color-ink);
+  background: color-mix(in srgb, var(--c) 10%, #fff);
+}
+
+.price-chip svg {
+  flex-shrink: 0;
+  color: var(--c);
+}
+
+.price-skeleton {
+  background: linear-gradient(100deg, #f3e8de 30%, #fbf4ee 50%, #f3e8de 70%);
+  background-size: 300% 100%;
+  animation: price-shimmer 1.4s ease-in-out infinite;
+}
+
+@keyframes price-shimmer {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: 0 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .price-card,
+  .price-card:hover {
+    transition: none;
+    transform: none;
+  }
+  .price-card-featured::before,
+  .price-skeleton {
+    animation: none;
+  }
+}
+
+/* ---------- Challenge sticky notes (section 1) ---------- */
+
+/* A sticky note pinned to the wall: paper sheen, curled-corner shadow, a pin. */
+.sticky-note {
+  border-radius: 3px 3px 22px 3px;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.4) 0%, rgba(255, 255, 255, 0) 26%),
+    linear-gradient(160deg, var(--note) 60%, color-mix(in srgb, var(--note) 88%, #7a4a2a) 100%);
+  transform: rotate(var(--rot, 0deg));
+  box-shadow: 0 2px 3px rgba(96, 60, 36, 0.12), 0 12px 22px rgba(96, 60, 36, 0.12);
+  transition: transform 300ms cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 300ms ease;
+}
+
+/* Lifted bottom-right corner casts a longer shadow, like real paper. */
+.sticky-note::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  right: 12px;
+  bottom: 16px;
+  width: 55%;
+  height: 22%;
+  box-shadow: 0 18px 14px rgba(96, 60, 36, 0.3);
+  transform: rotate(5deg) skew(6deg);
+}
+
+/* Hover is read from the slot, which never moves, so the effect can't flicker. */
+.sticky-slot:hover .sticky-note {
+  transform: rotate(0deg) translateY(-8px) scale(1.04);
+  box-shadow: 0 4px 6px rgba(96, 60, 36, 0.12), 0 24px 38px rgba(96, 60, 36, 0.2);
+}
+
+/* Glossy push pin at the top centre. */
+.sticky-pin {
+  position: absolute;
+  top: -9px;
+  left: 50%;
+  width: 20px;
+  height: 20px;
+  margin-left: -10px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fff 0 14%, var(--pin) 32%, color-mix(in srgb, var(--pin) 70%, #000) 100%);
+  box-shadow: 0 4px 5px rgba(0, 0, 0, 0.28);
+  transition: transform 300ms ease;
+}
+
+.sticky-slot:hover .sticky-pin {
+  transform: translateY(-3px) scale(1.1);
+}
+
+/* The fix: a small green note taped onto the bottom corner. */
+.sticky-fix {
+  position: relative;
+  max-width: 92%;
+  margin-right: -12px;
+  padding: 12px 14px 12px 12px;
+  border-radius: 2px 2px 12px 2px;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.45) 0%, rgba(255, 255, 255, 0) 40%),
+    var(--color-note-green);
+  transform: rotate(3deg);
+  box-shadow: 0 8px 14px rgba(20, 90, 60, 0.18);
+  transition: transform 300ms cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 300ms ease;
+}
+
+.sticky-fix-tape {
+  position: absolute;
+  top: -8px;
+  left: 50%;
+  width: 46px;
+  height: 15px;
+  margin-left: -23px;
+  background: rgba(255, 255, 255, 0.65);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+  transform: rotate(-4deg);
+}
+
+.sticky-slot:hover .sticky-fix {
+  transform: rotate(-1deg) scale(1.06);
+  box-shadow: 0 12px 20px rgba(20, 90, 60, 0.24);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sticky-note,
+  .sticky-pin,
+  .sticky-fix {
+    transition: none;
+  }
+  .sticky-slot:hover .sticky-note {
+    transform: rotate(var(--rot, 0deg));
+  }
+}
+
+/* ---------- Glass header controls and mobile menu ---------- */
+
+.glass-panel {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(155deg, rgba(255, 255, 255, 0.4) 0%, rgba(255, 255, 255, 0.16) 55%, rgba(255, 240, 232, 0.22) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.65);
+  box-shadow:
+    0 24px 48px rgba(64, 38, 25, 0.16),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.12);
+  backdrop-filter: blur(28px) saturate(1.9);
+  -webkit-backdrop-filter: blur(28px) saturate(1.9);
+}
+
+/* Diagonal sheen across the top of the panel, like light on glass. */
+.glass-panel::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 55%;
+  pointer-events: none;
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.45), rgba(255, 255, 255, 0) 60%);
+}
+
+.glass-panel > * {
+  position: relative;
+}
+
+.nav-menu {
+  animation: nav-menu-in 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  transform-origin: top right;
+}
+
+.nav-backdrop {
+  animation: nav-fade-in 200ms ease-out both;
+}
+
+@keyframes nav-menu-in {
+  from {
+    opacity: 0;
+    transform: translateY(-8px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes nav-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nav-menu,
+  .nav-backdrop {
+    animation: none;
+  }
+}
+
+/* Dashboard hero character: a slow, gentle bob. */
+.hero-character {
+  animation: hero-bob 5s ease-in-out infinite;
+}
+@keyframes hero-bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-character { animation: none; }
+}
+
+/* App menu (components/dashboard/Sidebar): make room for the top bar,
+   and on phones for the bottom tab bar. */
+[data-app-rail] ~ * {
+  margin-top: 76px;
+}
+@media (max-width: 1023px) {
+  [data-app-rail] ~ * {
+    margin-bottom: 84px;
+  }
 }

@@ -1,15 +1,21 @@
 "use client";
 
 import { useEffect, useState, useSyncExternalStore } from "react";
-import { useSearchParams } from "next/navigation";
-import { OnboardingHeader } from "@/components/dashboard/OnboardingHeader";
+import { backendApi } from "@/lib/api-client";
+import { useRouter, useSearchParams } from "next/navigation";
 import { OnboardingFormCard } from "@/components/dashboard/OnboardingFormCard";
-import { OnboardingHelpCard } from "@/components/dashboard/OnboardingHelpCard";
 import { StartPreparingWorkspace } from "@/components/dashboard/StartPreparingWorkspace";
+import { StudyRoom } from "@/components/dashboard/room/StudyRoom";
+
+const COMPLETED_EVENT = "pim-onboarding-completed";
 
 function subscribe(callback: () => void) {
   window.addEventListener("storage", callback);
-  return () => window.removeEventListener("storage", callback);
+  window.addEventListener(COMPLETED_EVENT, callback);
+  return () => {
+    window.removeEventListener("storage", callback);
+    window.removeEventListener(COMPLETED_EVENT, callback);
+  };
 }
 
 function getSnapshot(): string | null {
@@ -30,7 +36,7 @@ export function DashboardView() {
     searchParams.get("setup") === "true" || searchParams.get("edit") === "true";
   const explicitStep3 = searchParams.get("step") === "3";
 
-  const [manualSetupMode, setManualSetupMode] = useState(false);
+  const router = useRouter();
   const storedCompleted = useSyncExternalStore(
     subscribe,
     getSnapshot,
@@ -45,26 +51,58 @@ export function DashboardView() {
     }
   }, [explicitStep3]);
 
+  // The browser flag is only a shortcut. The candidate's saved profile decides:
+  // a returning candidate on a new browser/device goes straight to their plan.
+  const [checkedServer, setCheckedServer] = useState(false);
+  useEffect(() => {
+    if (explicitStep3 || explicitSetup || storedCompleted === "true") return;
+    let alive = true;
+    backendApi
+      .getProfile()
+      .then((res) => {
+        if (!alive) return;
+        const done = Boolean(res.activePlan) || Boolean(res.profile?.isOnboardingDone);
+        if (done) {
+          try {
+            localStorage.setItem("prep_onboarding_completed", "true");
+          } catch {}
+          window.dispatchEvent(new Event(COMPLETED_EVENT));
+        }
+      })
+      .catch(() => {})
+      .finally(() => alive && setCheckedServer(true));
+    return () => {
+      alive = false;
+    };
+  }, [explicitStep3, explicitSetup, storedCompleted]);
+
   // If completed and not explicitly in setup mode, show Step 3 "Let's Start Preparing!"
   const isCompleted =
     (explicitStep3 || storedCompleted === "true") &&
-    !explicitSetup &&
-    !manualSetupMode;
+    !explicitSetup;
 
   if (isCompleted) {
     return (
-      <main className="flex flex-1 flex-col gap-8 px-4 py-6 sm:px-8 sm:py-8 lg:px-12 lg:py-10 min-w-0">
-        <StartPreparingWorkspace onEditSetup={() => setManualSetupMode(true)} />
-      </main>
+      <StudyRoom phase="prepare">
+        <StartPreparingWorkspace onEditSetup={() => router.push("/dashboard?setup=true")} />
+      </StudyRoom>
+    );
+  }
+
+  // Still checking the saved profile: avoid flashing the setup form at returning candidates.
+  if (!explicitSetup && !checkedServer) {
+    return (
+      <StudyRoom phase="setup">
+        <div className="flex flex-1 items-center justify-center py-24 text-sm text-ink-muted">Loading your study room…</div>
+      </StudyRoom>
     );
   }
 
   // Otherwise, show Step 1 "Set Up" onboarding
   return (
-    <main className="flex flex-1 flex-col gap-7 px-4 py-6 sm:px-8 sm:py-8 lg:px-12 lg:py-9 min-w-0">
-      <OnboardingHeader />
+    <StudyRoom phase="setup">
+      {/* The form carries its own title and intro panel. */}
       <OnboardingFormCard />
-      <OnboardingHelpCard />
-    </main>
+    </StudyRoom>
   );
 }

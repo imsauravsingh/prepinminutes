@@ -1,140 +1,149 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Menu, X } from "lucide-react";
-import { useAuth, UserButton } from "@clerk/react";
+import Link from "next/link";
+import { Menu, X, ArrowRight } from "lucide-react";
+import { useAppAuth } from "@/components/providers/AuthProvider";
 import { BrandMark } from "@/components/BrandMark";
+import { AccountMenu } from "@/components/dashboard/room/StudyRoom";
+import dock from "@/components/dashboard/room/StudyRoom.module.css";
 
-const navLinks = ["How It Works", "Features", "Pricing"];
+const navLinks = [
+  { label: "How It Works", href: "/#how-it-works" },
+  { label: "Features", href: "/#coach" },
+  { label: "Pricing", href: "/#pricing" },
+];
 
-export function NavBar() {
-  const [scrolled, setScrolled] = useState(false);
+type NavBarProps = {
+  /** Float the header over the page hero (home page) instead of taking up space. */
+  overlay?: boolean;
+};
+
+/**
+ * Landing header: the same thin, floating glass dock as the dashboard, with
+ * the landing links in the middle and account controls on the right.
+ */
+export function NavBar({ overlay = false }: NavBarProps) {
   const [menuOpen, setMenuOpen] = useState(false);
-  const { isLoaded, isSignedIn } = useAuth();
+  const [scrolled, setScrolled] = useState(false);
+  const { isLoaded, isSignedIn } = useAppAuth();
 
+  // Home page: the dock's glass bar only appears once the visitor scrolls.
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 8);
+    if (!overlay) return;
+    const onScroll = () => setScrolled(window.scrollY > 24);
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
-  }, []);
+  }, [overlay]);
+  const bare = overlay && !scrolled && !menuOpen;
 
   useEffect(() => {
     document.body.style.overflow = menuOpen ? "hidden" : "";
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setMenuOpen(false);
+    };
+    if (menuOpen) window.addEventListener("keydown", onKey);
     return () => {
       document.body.style.overflow = "";
+      window.removeEventListener("keydown", onKey);
     };
   }, [menuOpen]);
 
   return (
-    <header
-      className={`sticky top-0 z-50 border-b bg-white/95 backdrop-blur transition-shadow ${
-        scrolled ? "border-line shadow-sm" : "border-line/0"
-      }`}
-    >
-      <div className="flex items-center justify-between px-4 py-4 sm:px-6 lg:px-[120px] lg:py-5">
-        <div className="flex items-center gap-3">
-          <BrandMark />
-          <div className="flex flex-col gap-0.5">
-            <p className="font-display text-lg font-extrabold text-ink sm:text-xl">
-              PrepInMinutes
-            </p>
-            <p className="hidden text-[11px] text-ink-muted sm:block">
-              Get interview-ready in minutes.
-            </p>
-          </div>
-        </div>
+    <header className={`${overlay ? "fixed inset-x-0 top-0" : "sticky top-0"} z-50 px-3 pt-3 sm:px-5 sm:pt-4`}>
+      {bare && (
+        // Soft wash at the top keeps the menus readable over the hero scene.
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-28 bg-gradient-to-b from-white/50 via-white/15 to-transparent"
+        />
+      )}
+      <div className={`${dock.dock} ${bare ? dock.dockBare : ""}`}>
+        <Link href="/" className={dock.brand} aria-label="PrepInMinutes home">
+          <BrandMark className="size-8" />
+          <span className={dock.brandName}>PrepInMinutes</span>
+        </Link>
 
-        <nav className="hidden gap-8 text-sm font-medium text-ink-muted lg:flex">
+        <nav aria-label="Main" className={dock.nav}>
           {navLinks.map((link) => (
-            <a key={link} href="#" className="hover:text-ink">
-              {link}
+            <a key={link.label} href={link.href} className={dock.navItem}>
+              {link.label}
             </a>
           ))}
         </nav>
 
-        <div className="hidden items-center gap-5 lg:flex">
+        <div className="flex shrink-0 items-center gap-2">
           {isLoaded && isSignedIn ? (
             <>
-              <a href="/dashboard" className="text-sm font-semibold text-ink">
-                Dashboard
-              </a>
-              <UserButton />
+              {/* The account menu already has "Go to dashboard", so no separate button here. */}
+              <AccountMenu phase="prepare" showDashboardLink />
             </>
           ) : isLoaded ? (
             <>
-              <a href="/login" className="text-sm font-semibold text-ink">
-                Log in
-              </a>
-              <a
-                href="/sign-up"
-                className="rounded-full bg-brand px-6 py-3 text-[15px] font-semibold text-white shadow-[0_4px_6px_rgba(255,108,71,0.2)]"
-              >
-                Get Started →
-              </a>
+              <span className="hidden sm:contents">
+                <Link href="/login" className={dock.navItem}>
+                  Log in
+                </Link>
+              </span>
+              <Link href="/sign-up" className={`${dock.navItem} ${dock.navActive}`}>
+                Get Started &rarr;
+              </Link>
             </>
           ) : null}
-        </div>
 
-        <button
-          type="button"
-          aria-label={menuOpen ? "Close menu" : "Open menu"}
-          aria-expanded={menuOpen}
-          onClick={() => setMenuOpen((open) => !open)}
-          className="flex size-10 items-center justify-center rounded-full text-ink lg:hidden"
-        >
-          {menuOpen ? <X className="size-6" /> : <Menu className="size-6" />}
-        </button>
+          <span className="contents lg:hidden">
+            <button
+              type="button"
+              aria-label={menuOpen ? "Close menu" : "Open menu"}
+              aria-expanded={menuOpen}
+              onClick={() => setMenuOpen((open) => !open)}
+              className={dock.accountButton}
+              style={{ width: 38, height: 38, padding: 0, justifyContent: "center" }}
+            >
+              {menuOpen ? <X className="size-5" /> : <Menu className="size-5" />}
+            </button>
+          </span>
+        </div>
       </div>
 
       {menuOpen && (
-        <div className="border-t border-line bg-white px-4 pb-6 pt-2 lg:hidden">
-          <nav className="flex flex-col gap-1">
-            {navLinks.map((link) => (
-              <a
-                key={link}
-                href="#"
-                onClick={() => setMenuOpen(false)}
-                className="rounded-lg px-3 py-3 text-base font-medium text-ink-muted hover:bg-cream hover:text-ink"
-              >
-                {link}
-              </a>
-            ))}
-          </nav>
-          <div className="mt-3 flex flex-col gap-3 border-t border-line pt-4">
-            {isLoaded && isSignedIn ? (
-              <>
+        <>
+          {/* Soft dim + blur behind the menu; tap to close. */}
+          <button
+            type="button"
+            aria-label="Close menu"
+            onClick={() => setMenuOpen(false)}
+            className="nav-backdrop fixed inset-0 -z-10 bg-ink/10 backdrop-blur-[3px] lg:hidden"
+          />
+          <div className="nav-menu glass-panel mx-auto mt-2 max-w-[1200px] rounded-3xl p-3 lg:hidden">
+            <nav aria-label="Main" className="flex flex-col gap-1">
+              {navLinks.map((link) => (
                 <a
-                  href="/dashboard"
+                  key={link.label}
+                  href={link.href}
                   onClick={() => setMenuOpen(false)}
-                  className="px-3 text-base font-semibold text-ink"
+                  className="flex items-center justify-between rounded-2xl px-4 py-3 text-base font-semibold text-ink/85 transition-colors hover:bg-white/75 hover:text-ink"
                 >
-                  Dashboard
+                  {link.label}
+                  <ArrowRight className="size-4 text-ink/30" aria-hidden="true" />
                 </a>
-                <div className="px-3">
-                  <UserButton showName />
-                </div>
-              </>
-            ) : isLoaded ? (
-              <>
-                <a
+              ))}
+            </nav>
+            {/* Signed-in users reach the dashboard from the account menu, so only guests need Log in here. */}
+            {isLoaded && !isSignedIn && (
+              <div className="mt-2 border-t border-white/50 pt-3">
+                <Link
                   href="/login"
                   onClick={() => setMenuOpen(false)}
-                  className="px-3 text-base font-semibold text-ink"
+                  className="flex items-center justify-center rounded-full border border-white/70 bg-white/35 py-2.5 text-sm font-semibold text-ink transition-colors hover:bg-white/75"
                 >
                   Log in
-                </a>
-                <a
-                  href="/sign-up"
-                  onClick={() => setMenuOpen(false)}
-                  className="rounded-full bg-brand px-6 py-3 text-center text-[15px] font-semibold text-white shadow-[0_4px_6px_rgba(255,108,71,0.2)]"
-                >
-                  Get Started →
-                </a>
-              </>
-            ) : null}
+                </Link>
+              </div>
+            )}
           </div>
-        </div>
+        </>
       )}
     </header>
   );

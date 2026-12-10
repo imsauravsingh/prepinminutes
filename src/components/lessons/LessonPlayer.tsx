@@ -1,0 +1,422 @@
+"use client";
+
+import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
+import { JetBrains_Mono } from "next/font/google";
+import {
+  Activity,
+  AlertTriangle,
+  ArrowRight,
+  ChevronRight,
+  Gauge,
+  HeartPulse,
+  Lightbulb,
+  Maximize2,
+  Minimize2,
+  Pause,
+  Sparkles,
+  Play,
+  RotateCcw,
+  Server,
+  Timer,
+  Users,
+  type LucideIcon,
+} from "lucide-react";
+import { LessonScene } from "./scene";
+import { TryIt } from "./TryIt";
+import { Board } from "./Board";
+import { PrepSim } from "@/components/sim/PrepSim";
+import { useLessonConfig } from "./useLessonConfig";
+import type { Lesson, LessonStep } from "./types";
+import styles from "./LessonPlayer.module.css";
+
+const NOTE_ICONS: Record<string, LucideIcon> = { tip: Lightbulb, insight: Sparkles, warn: AlertTriangle, next: ArrowRight };
+
+/** "+ text" added, "~ text" changed, "− text" / "- text" removed; plain text counts as added. */
+function changeRow(c: string): { kind: "add" | "mod" | "del"; text: string } {
+  const m = c.match(/^([+~\-−])\s+(.*)$/);
+  if (!m) return { kind: "add", text: c };
+  return { kind: m[1] === "+" ? "add" : m[1] === "~" ? "mod" : "del", text: m[2] };
+}
+
+const mono = JetBrains_Mono({ subsets: ["latin"], weight: ["500", "700", "800"], variable: "--font-lesson-mono" });
+
+const METRIC_ICONS: Record<string, LucideIcon> = {
+  users: Users,
+  activity: Activity,
+  timer: Timer,
+  alert: AlertTriangle,
+  heart: HeartPulse,
+  server: Server,
+  gauge: Gauge,
+};
+
+/** Legend swatches drawn the same way the scene draws its dots. */
+function Dot({ kind }: { kind: "request" | "heavy" | "health" | "fail" }) {
+  return (
+    <svg width="14" height="14" viewBox="-7 -7 14 14" aria-hidden>
+      {kind === "heavy" && <rect x={-5} y={-5} width={10} height={10} rx={2} fill="#e8804a" stroke="#2a2622" strokeWidth={1.3} />}
+      {kind === "health" && <circle r={4.5} fill="#f6fbf1" stroke="#4f9b48" strokeWidth={2.2} />}
+      {kind === "request" && <circle r={5} fill="#efa45f" stroke="#2a2622" strokeWidth={1.3} />}
+      {kind === "fail" && (
+        <>
+          <circle r={5.6} fill="#dd4f44" stroke="#2a2622" strokeWidth={1.2} />
+          <path d="M-2.4 -2.4L2.4 2.4M2.4 -2.4L-2.4 2.4" stroke="#fff" strokeWidth={1.5} strokeLinecap="round" />
+        </>
+      )}
+    </svg>
+  );
+}
+
+interface LessonPlayerProps {
+  lesson: Lesson;
+  crumb?: string;
+  /** Shown on the last step, e.g. to open the interview. */
+  onFinish?: () => void;
+  finishLabel?: string;
+}
+
+export function LessonPlayer({ lesson, crumb, onFinish, finishLabel = "Start the interview" }: LessonPlayerProps) {
+  const svgRef = useRef<SVGSVGElement>(null);
+  const stageRef = useRef<HTMLDivElement>(null);
+  const rootRef = useRef<HTMLDivElement>(null);
+  const [isFull, setIsFull] = useState(false);
+  const sceneRef = useRef<LessonScene | null>(null);
+  const [cur, setCur] = useState(0);
+  const [prev, setPrev] = useState(0);
+  const [paused, setPaused] = useState(false);
+  const [simRun, setSimRun] = useState(0);
+  const total = lesson.steps.length;
+  const cfg = useLessonConfig(lesson, cur, paused);
+  // PrepFlow with Configuration: the authored step, or what the "Try it" settings make of it
+  // Board steps and tap targets over the diagram
+  const [focusId, setFocusId] = useState<string | null>(null);
+  const focus = cfg.view.focus;
+  const activeFocus = focus?.find((f) => f.id === focusId) ?? focus?.[0];
+  const s: LessonStep = activeFocus
+    ? {
+        ...cfg.view,
+        ...activeFocus.view,
+        metrics: { ...cfg.view.metrics, ...activeFocus.view.metrics },
+      }
+    : cfg.view;
+  const override = activeFocus ? s : cfg.override;
+  const isBoard = !!s.board;
+  useEffect(() => setFocusId(null), [cur]);
+  // metrics flash when their value differs from what was on screen a moment ago
+  const [shown, setShown] = useState(s.metrics);
+  useEffect(() => {
+    const id = window.setTimeout(() => setShown(s.metrics), 1600);
+    return () => window.clearTimeout(id);
+  }, [s.metrics]);
+
+  useEffect(() => {
+    if (!svgRef.current) return;
+    const scene = new LessonScene(svgRef.current, lesson);
+    sceneRef.current = scene;
+    const m = window.location.hash.match(/step-(\d+)/);
+    const start = m ? Math.min(total - 1, Math.max(0, parseInt(m[1], 10) - 1)) : 0;
+    setCur(start);
+    return () => scene.destroy();
+  }, [lesson, total]);
+
+  const go = useCallback(
+    (i: number) => {
+      const n = Math.max(0, Math.min(total - 1, i));
+      setPrev(cur);
+      setCur(n);
+      try {
+        history.replaceState(null, "", `${window.location.pathname}${window.location.search}#step-${n + 1}`);
+      } catch {
+        /* ignore */
+      }
+    },
+    [cur, total],
+  );
+
+  // one place draws the diagram: the step, plus any "Try it" changes
+  useEffect(() => {
+    sceneRef.current?.go(cur, override);
+  }, [cur, override, lesson]);
+
+  const togglePause = useCallback(() => {
+    setPaused((p) => {
+      if (sceneRef.current) sceneRef.current.paused = !p;
+      return !p;
+    });
+  }, []);
+
+  // Replay also resets any pan or zoom the reader made
+  const replay = useCallback(() => {
+    sceneRef.current?.fitView();
+    sceneRef.current?.replay(cur);
+    setSimRun((n) => n + 1);
+  }, [cur]);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const t = e.target as HTMLElement | null;
+      if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.isContentEditable)) return;
+      if (e.key === "ArrowRight") go(cur + 1);
+      else if (e.key === "ArrowLeft") go(cur - 1);
+      else if (e.key.toLowerCase() === "r") replay();
+      else if (e.key === " ") {
+        e.preventDefault();
+        togglePause();
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [cur, go, replay, togglePause]);
+
+  const fullscreen = () => {
+    const root = rootRef.current;
+    if (!root) return;
+    if (document.fullscreenElement) document.exitFullscreen();
+    else root.requestFullscreen?.();
+  };
+
+  useEffect(() => {
+    const onChange = () => setIsFull(document.fullscreenElement === rootRef.current);
+    document.addEventListener("fullscreenchange", onChange);
+    return () => document.removeEventListener("fullscreenchange", onChange);
+  }, []);
+
+  const next = lesson.steps[cur + 1];
+  const isLast = cur === total - 1;
+
+  return (
+    <div className={`${styles.root} ${mono.variable}`} ref={rootRef}>
+      <section className={`${styles.card} ${styles.sceneCard}`}>
+        <div className={styles.head}>
+          <div>
+            {crumb && (
+              <nav className={styles.crumb} aria-label="Breadcrumb">
+                {[...crumb.split(" / "), lesson.title].map((part, k, all) => (
+                  <span key={k} aria-current={k === all.length - 1 ? "page" : undefined}>
+                    {k > 0 && <ChevronRight size={12} aria-hidden />}
+                    {part}
+                  </span>
+                ))}
+              </nav>
+            )}
+            <h1 className={styles.h1}>{lesson.title}</h1>
+            <p className={styles.sub}>{lesson.subtitle}</p>
+          </div>
+          <div className={styles.chips}>
+            <span className={styles.chip}>⏱ {lesson.minutes} min</span>
+            <span className={`${styles.chip} ${styles.chipG}`}>{lesson.level}</span>
+            <span className={`${styles.chip} ${styles.chipP}`}>{total} steps</span>
+          </div>
+        </div>
+
+        <div className={styles.metrics}>
+          {lesson.metricsSpec.map((m) => {
+            const [v, tone] = s.metrics[m.id] || ["—"];
+            const Icon = m.icon ? METRIC_ICONS[m.icon] : undefined;
+            const changed = (shown[m.id]?.[0] ?? "—") !== v;
+            return (
+              <div
+                key={changed ? `${m.id}-${v}` : m.id}
+                className={`${styles.metric} ${tone ? styles[tone] : ""} ${changed ? styles.flash : ""}`}
+              >
+                <small>
+                  {Icon && <Icon size={11} aria-hidden />}
+                  {m.label}
+                </small>
+                <b key={v} className={changed ? styles.valueIn : undefined}>
+                  {v}
+                </b>
+              </div>
+            );
+          })}
+        </div>
+
+        <div className={styles.stage} ref={stageRef}>
+          <svg ref={svgRef} preserveAspectRatio="xMidYMid meet" aria-label="Animated diagram" />
+          {s.board && <Board key={cur} board={s.board} />}
+          {s.sim && <PrepSim key={`${cur}-${simRun}`} sim={s.sim} paused={paused} />}
+          {s.callout && (
+            <div key={cur} className={`${styles.callout} ${styles[s.callout.pos || "br"]}`}>
+              <h5>{s.callout.title}</h5>
+              <ol>
+                {s.callout.items.map((t, k) => (
+                  <li key={k} className={k === s.callout?.hot ? styles.hot : ""}>
+                    {t}
+                  </li>
+                ))}
+              </ol>
+            </div>
+          )}
+          <div className={styles.stageBtns}>
+            {!isBoard && (
+              <button type="button" onClick={replay} aria-label="Replay this step (R)" title="Replay this step (R)">
+                <RotateCcw size={14} />
+                <span className={styles.btnText}>Replay</span>
+              </button>
+            )}
+            {!isBoard && (
+              <button
+                type="button"
+                onClick={togglePause}
+                aria-label={paused ? "Play the traffic (Space)" : "Pause the traffic (Space)"}
+                title={paused ? "Play the traffic (Space)" : "Pause the traffic (Space)"}
+              >
+                {paused ? <Play size={14} /> : <Pause size={14} />}
+                <span className={styles.btnText}>{paused ? "Play" : "Pause"}</span>
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={fullscreen}
+              aria-label={isFull ? "Exit full screen" : "Show the lesson full screen"}
+              title={isFull ? "Exit full screen" : "Full screen"}
+            >
+              {isFull ? <Minimize2 size={14} /> : <Maximize2 size={14} />}
+              <span className={styles.btnText}>{isFull ? "Exit" : "Full screen"}</span>
+            </button>
+          </div>
+        </div>
+
+        {focus && activeFocus && (
+          <div className={styles.focus}>
+            <div role="radiogroup" aria-label="Pick one to see what it changes">
+              {focus.map((f) => (
+                <button
+                  type="button"
+                  role="radio"
+                  aria-checked={f.id === activeFocus.id}
+                  key={f.id}
+                  className={f.id === activeFocus.id ? styles.bActive : ""}
+                  onClick={() => setFocusId(f.id)}
+                >
+                  {f.label}
+                </button>
+              ))}
+            </div>
+            <p key={activeFocus.id}>{activeFocus.text}</p>
+          </div>
+        )}
+        <TryIt cfg={cfg} paused={paused} />
+
+        {!lesson.noLegend && (
+          <div className={styles.legend}>
+            <span>
+              <Dot kind="request" />
+              request
+            </span>
+            <span>
+              <Dot kind="heavy" />
+              heavy request
+            </span>
+            <span>
+              <Dot kind="health" />
+              health check
+            </span>
+            <span>
+              <Dot kind="fail" />
+              failed request
+            </span>
+          </div>
+        )}
+
+        <div className={styles.stepper}>
+          <div className={styles.stepperHead}>
+            <span>IN THIS LESSON</span>
+            <span>
+              Step {cur + 1} of {total}
+            </span>
+          </div>
+          <ol>
+            <span className={styles.rail} style={{ width: `${total > 1 ? (cur / (total - 1)) * 92 : 0}%` }} aria-hidden />
+            {lesson.steps.map((st, k) => (
+              <li key={k} className={`${k < cur ? styles.done : k === cur ? styles.now : ""} ${styles["t_" + st.tag]}`}>
+                <button type="button" onClick={() => go(k)} title={st.title}>
+                  <span className={styles.dot}>{k + 1}</span>
+                  <span className={styles.stepName}>{st.short}</span>
+                </button>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
+
+      <aside className={styles.side}>
+        <div className={`${styles.card} ${styles.panel}`}>
+          <div className={styles.panelTop}>
+            <span>
+              STEP {cur + 1} / {total}
+            </span>
+            <span className={`${styles.tag} ${styles[s.tag]}`}>{s.tag}</span>
+          </div>
+          <div
+            key={cur}
+            className={`${styles.textIn} ${styles.guideIn}`}
+            style={{ "--slide": `${cur >= prev ? 16 : -16}px` } as CSSProperties}
+          >
+            <h2>{s.title}</h2>
+            {s.text.map((p, k) => (
+              <p key={k} dangerouslySetInnerHTML={{ __html: p }} />
+            ))}
+            {s.note && (
+              <div className={`${styles.note} ${styles[s.note.type]}`}>
+                {(() => {
+                  const NoteIcon = NOTE_ICONS[s.note.type] || Lightbulb;
+                  return <NoteIcon size={16} className={styles.noteIcon} aria-hidden />;
+                })()}
+                <div>
+                  <small>{s.note.title}</small>
+                  {s.note.text}
+                </div>
+              </div>
+            )}
+            {s.changed && (
+              <div className={styles.changed}>
+                <h6>WHAT CHANGED</h6>
+                <ul>
+                  {s.changed.map((c, k) => {
+                    const row = changeRow(c);
+                    return (
+                      <li key={k} className={styles[row.kind]}>
+                        {row.text}
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
+            )}
+          </div>
+          <div className={styles.nav}>
+            <button type="button" onClick={() => go(cur - 1)} disabled={cur === 0}>
+              ← Back
+            </button>
+            {isLast && onFinish ? (
+              <button type="button" className={styles.next} onClick={onFinish}>
+                <span>{finishLabel}</span>
+                <span>→</span>
+              </button>
+            ) : (
+              <button type="button" className={styles.next} onClick={() => go(isLast ? 0 : cur + 1)}>
+                <span>{next ? `Next: ${next.short}` : "Start again"}</span>
+                <span>→</span>
+              </button>
+            )}
+          </div>
+          <p className={styles.keys}>
+            <kbd>←</kbd> <kbd>→</kbd> step · <kbd>R</kbd> replay · <kbd>Space</kbd> pause
+          </p>
+        </div>
+        <div className={`${styles.card} ${styles.learn}`}>
+          <h6>YOU&apos;LL LEARN</h6>
+          <ul>
+            {lesson.learn.map((t, k) => (
+              <li key={k} className={k < s.learned ? styles.ok : ""}>
+                <i />
+                {t}
+              </li>
+            ))}
+          </ul>
+        </div>
+      </aside>
+    </div>
+  );
+}

@@ -1,97 +1,113 @@
-import { Layers, User, EyeOff, RotateCcw, type LucideIcon } from "lucide-react";
-import { Blob, RuledLines } from "./decorative";
+import { Layers, User, EyeOff, RotateCcw, Check, type LucideIcon } from "lucide-react";
+import type { CSSProperties } from "react";
+import { PrepSection } from "./journey/PrepSection";
+import { RevealOnView } from "./RevealOnView";
+import { TiltCard } from "./motion/TiltCard";
 
+/**
+ * Each common prep problem is a sticky note pinned to the wall, with a small
+ * green "fix" note stuck on it, so the section reads as problem → fix and
+ * leads into the plan (step 2).
+ */
 const problems: {
   icon: LucideIcon;
-  iconBg: string;
-  iconColor: string;
+  note: string;
+  pin: string;
+  rot: number;
   title: string;
   description: string;
+  fix: string;
 }[] = [
   {
     icon: Layers,
-    iconBg: "#e6f4f8",
-    iconColor: "#3b82f6",
+    note: "var(--color-note-yellow)",
+    pin: "#e2502e",
+    rot: -2.2,
     title: "Too many topics",
-    description:
-      "Overwhelmed by what to study. Sifting through infinite lists of problems, articles, and roadmaps without knowing what matters.",
+    description: "Endless problems, articles, and roadmaps, with no idea which ones matter for your interview.",
+    fix: "A focused plan from your resume and target role.",
   },
   {
     icon: User,
-    iconBg: "#edf5ec",
-    iconColor: "#10b981",
+    note: "var(--color-note-coral)",
+    pin: "#2563eb",
+    rot: 1.6,
     title: "Generic questions",
-    description:
-      "Practicing questions that never come up. Your target role needs custom scenarios, not cookie-cutter templates.",
+    description: "Practicing questions that never come up, instead of scenarios for the role you want.",
+    fix: "Questions tailored to your role, company, and level.",
   },
   {
     icon: EyeOff,
-    iconBg: "#fdf0f4",
-    iconColor: "#ec4899",
+    note: "var(--color-note-blue)",
+    pin: "#e2502e",
+    rot: -1.2,
     title: "No feedback",
-    description:
-      "Practicing completely in the dark. Without detailed correction and evaluation, you keep repeating the same errors.",
+    description: "Practicing in the dark, so the same mistakes keep repeating without you noticing.",
+    fix: "Every answer graded, with clear and specific feedback.",
   },
   {
     icon: RotateCcw,
-    iconBg: "#fef7ea",
-    iconColor: "#f59e0b",
+    note: "#ffd6a5",
+    pin: "#2563eb",
+    rot: 2.1,
     title: "No structured revision",
-    description:
-      "Forgetting key concepts just days later. Lack of dynamic reminders means you don't reinforce weak spots.",
+    description: "Key concepts fade within days because nothing brings weak spots back for review.",
+    fix: "Smart revision that brings weak topics back on time.",
   },
 ];
 
 export function Problem() {
   return (
-    <section className="relative overflow-hidden border-y border-line bg-cream px-4 py-16 sm:px-6 lg:px-[120px] lg:py-[100px]">
-      {/* <RuledLines height={600} spacing={32} opacity={0.5} color="#d6cfc4" /> */}
-      <Blob
-        size={300}
-        color="#FF6C47"
-        opacity={0.08}
-        className="-left-[140px] top-[159px] hidden sm:block"
-      />
-
-      <div className="relative flex flex-col items-center gap-10 lg:gap-16">
-        <div className="flex flex-col items-center gap-4 text-center">
-          <p className="text-sm font-bold uppercase text-brand">
-            The Challenge
-          </p>
-          <h2 className="font-display text-[28px] font-extrabold leading-[34px] text-ink sm:text-[34px] sm:leading-[40px] lg:text-[40px] lg:leading-[48px]">
-            Interview preparation shouldn&apos;t feel random
-          </h2>
-          <p className="w-full max-w-[720px] text-base leading-[26px] text-ink-muted">
-            Traditional interview prep is broken. Candidates spend hundreds of
-            hours studying the wrong things in the dark, leading to high anxiety
-            and poor performance.
-          </p>
-        </div>
-
-        <div className="grid w-full grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4 lg:gap-6">
-          {problems.map(
-            ({ icon: Icon, iconBg, iconColor, title, description }) => (
-              <div
-                key={title}
-                className="flex flex-col gap-4 rounded-[20px] border border-line bg-white p-6 shadow-[0_8px_8px_rgba(107,102,97,0.03)] lg:p-7"
+    <PrepSection
+      step={1}
+      kicker="The challenge"
+      title="Interview preparation shouldn't feel random"
+      intro="Most candidates spend hundreds of hours studying the wrong things, with no idea what is working. Here is what usually goes wrong, and how we fix it."
+    >
+      <div className="grid w-full grid-cols-1 gap-x-7 gap-y-12 pt-3 sm:grid-cols-2 lg:grid-cols-4 lg:gap-x-6">
+        {problems.map(({ icon: Icon, note, pin, rot, title, description, fix }, i) => (
+          <RevealOnView key={title} variant="drop" delay={i * 140} className="sticky-slot relative z-0 h-full hover:z-10">
+            <TiltCard className="h-full" max={6}>
+              <article
+                className="sticky-note group relative flex h-full flex-col gap-3 px-6 pb-6 pt-8"
+                style={{ "--note": note, "--pin": pin, "--rot": `${rot}deg` } as CSSProperties}
               >
-                <div
-                  className="flex size-11 items-center justify-center rounded-xl"
-                  style={{ backgroundColor: iconBg }}
-                >
-                  <Icon className="size-5" style={{ color: iconColor }} />
+                <span aria-hidden="true" className="sticky-pin" />
+
+                <div className="flex items-center justify-between">
+                  <span className="flex size-11 items-center justify-center rounded-full bg-white/55">
+                    <Icon className="size-5 text-ink" aria-hidden="true" />
+                  </span>
+                  <span className="font-marker text-2xl font-bold leading-none text-ink/45">
+                    #{i + 1}
+                  </span>
                 </div>
-                <p className="font-display text-lg font-bold text-ink">
-                  {title}
-                </p>
-                <p className="text-sm leading-[22px] text-ink-muted">
-                  {description}
-                </p>
-              </div>
-            ),
-          )}
-        </div>
+
+                <h3 className="font-marker text-[30px] font-bold leading-[1.05] text-ink">{title}</h3>
+                <p className="text-[15px] leading-6 text-ink/80">{description}</p>
+
+                {/* Small green note stuck on top: how PrepInMinutes fixes it. */}
+                <div className="sticky-fix mt-auto flex items-start gap-2.5 self-end">
+                  <span aria-hidden="true" className="sticky-fix-tape" />
+                  <span className="mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full bg-success text-white">
+                    <Check className="size-3" strokeWidth={3} aria-hidden="true" />
+                  </span>
+                  <p className="text-[13.5px] leading-5 text-ink">
+                    <span className="font-bold text-[#0b7a53]">Fix: </span>
+                    {fix}
+                  </p>
+                </div>
+              </article>
+            </TiltCard>
+          </RevealOnView>
+        ))}
       </div>
-    </section>
+
+      <RevealOnView delay={600}>
+        <p className="text-center font-marker text-[26px] font-bold text-marker-blue">
+          So we turned the chaos into one clear plan &darr;
+        </p>
+      </RevealOnView>
+    </PrepSection>
   );
 }
