@@ -1,0 +1,64 @@
+{
+  "slug": "horizontal-vs-vertical-scaling",
+  "domain": "system-design",
+  "type": "B",
+  "status": "CONTRACT_READY",
+  "contract": {
+    "version": 1,
+    "path": "/Users/saurav/Library/Application Support/Claude/scratch-workspaces/92f6c719-4a0e-4e43-ba24-2310b43680fc/b81d53c5-c622-4738-9f55-be5fb46988d5/scratch-2026-11-21-09b26a/prepinminutes/dev-ai/contracts/horizontal-vs-vertical-scaling.v1.json",
+    "objectives": [
+      "O1",
+      "O2",
+      "O3",
+      "O4",
+      "O5"
+    ]
+  },
+  "revision": null,
+  "files": [
+    "src/content/lessons/system-design/horizontal-vs-vertical-scaling.ts",
+    "src/content/lessons/system-design/horizontal-vs-vertical-scaling.check.mjs",
+    "src/components/lessons/rules/scaling.ts",
+    "src/components/lessons/rules/scaling.check.mjs"
+  ],
+  "counters": {
+    "invocations": 2,
+    "planning": 1,
+    "planningCorrection": 0,
+    "research": 0,
+    "alternatives": 0,
+    "approaches": 0,
+    "refinement": 0,
+    "arbitration": 0
+  },
+  "invocations": [
+    {
+      "at": "2026-12-10T20:14:47.778Z",
+      "agent": "learning-architect",
+      "task": "plan",
+      "revision": null
+    },
+    {
+      "at": "2026-12-10T20:24:04.390Z",
+      "agent": "lesson-engineer",
+      "task": "build",
+      "revision": null
+    }
+  ],
+  "results": {},
+  "checks": {},
+  "findings": {},
+  "blockers": {},
+  "history": [
+    {
+      "at": "2026-12-10T20:14:47.430Z",
+      "event": "started",
+      "type": "B"
+    },
+    {
+      "at": "2026-12-10T20:16:30.796Z",
+      "event": "contract",
+      "version": 1
+    }
+  ]
+}

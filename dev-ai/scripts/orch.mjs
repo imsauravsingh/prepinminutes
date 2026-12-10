@@ -227,9 +227,16 @@ cmd["revision"] = ({ pos }) =>
       if (!existsSync(p)) fail(2, `Contract file missing: ${f}`);
       h.update(f).update(readFileSync(p));
     }
+    const contentHash = h.copy().digest("hex").slice(0, 10);
+    // Shared engine files are part of every revision: an engine change makes all earlier visual evidence stale.
+    for (const f of CONFIG.sharedFiles ?? []) {
+      const p = resolve(ROOT, f);
+      if (existsSync(p) && !t.files.includes(f)) h.update(f).update(readFileSync(p));
+    }
     const rev = h.digest("hex").slice(0, 10);
     const changed = rev !== t.revision;
     t.revision = rev;
+    t.contentRevision = contentHash;
     if (["CONTRACT_READY", "PLANNING"].includes(t.status)) t.status = "IMPLEMENTING";
     if (changed) log(t, "revision", { rev });
     saveTopic(t);
@@ -333,7 +340,9 @@ cmd["result"] = ({ pos }) =>
     t.results[agent] = {
       status: r.status,
       revision: r.revision,
+      contentRevision: t.contentRevision ?? null,
       objectives: r.objectives ?? {},
+      inspected: r.inspected ?? null,
       reason: r.reason ?? null,
       at: now(),
     };
@@ -387,10 +396,24 @@ cmd["blocker:close"] = ({ pos }) =>
     return t.blockers[id];
   });
 
+// A UX PASS counts only if it lists every required component as inspected, each with evidence.
+function uxCoverage(rv, r) {
+  if (rv !== "ux-interaction-reviewer") return "PASS";
+  const need = CONFIG.uxRequiredComponents ?? [];
+  const got = r.inspected ?? {};
+  const missing = need.filter((c) => !got[c] || !got[c].evidence || !["PASS", "FAIL"].includes(got[c].status));
+  if (missing.length) return `FAIL: UX review did not show evidence for: ${missing.join(", ")}`;
+  const failed = need.filter((c) => got[c].status === "FAIL");
+  return failed.length ? `FAIL: components failing: ${failed.join(", ")}` : "PASS";
+}
+
 function evaluate(t) {
   const rule = CONFIG.types[t.type];
   const g = {};
   const cur = (x) => x && x.revision === t.revision;
+  // Content reviews (facts, learning) stay valid across engine-only changes; UX and browser checks never do.
+  const curContent = (x) => cur(x) || (x && x.contentRevision && x.contentRevision === t.contentRevision);
+  const fresh = (rv, x) => ((CONFIG.contentReviewers ?? []).includes(rv) ? curContent(x) : cur(x));
   g.contract = t.contract ? "PASS" : "FAIL: no learning contract";
   const missingChecks = CONFIG.checks.filter((c) => !cur(t.checks[c]) || t.checks[c].status !== "PASS");
   g.automated = missingChecks.length
@@ -400,14 +423,16 @@ function evaluate(t) {
     const r = t.results[rv];
     g[rv] = !r
       ? "FAIL: no review (missing evidence is not a pass)"
-      : !cur(r)
+      : !fresh(rv, r)
         ? "FAIL: review is for an older revision"
         : r.status === "PASS" || (r.status === "NOT_APPLICABLE" && r.reason)
-          ? "PASS"
+          ? uxCoverage(rv, r)
           : `FAIL: ${r.status}`;
   }
   const cand = t.results["candidate-reviewer"];
-  const unmet = (t.contract?.objectives ?? []).filter((id) => !cur(cand) || cand.objectives?.[id] !== "MET");
+  const unmet = (t.contract?.objectives ?? []).filter(
+    (id) => !fresh("candidate-reviewer", cand) || cand.objectives?.[id] !== "MET",
+  );
   g.coverage = unmet.length ? `FAIL: objectives not confirmed MET: ${unmet.join(", ")}` : "PASS";
   const open = Object.values(t.findings).filter((f) => f.status === "OPEN" && CONFIG.blockingSeverities.includes(f.severity));
   g.defects = open.length ? `FAIL: ${open.length} open CRITICAL/HIGH finding(s): ${open.map((f) => f.id).join(", ")}` : "PASS";
@@ -439,6 +464,22 @@ cmd["complete"] = ({ pos }) =>
     log(t, "completed", { revision: t.revision });
     saveTopic(t);
     return { slug: t.slug, status: t.status, revision: t.revision };
+  });
+
+cmd["reopen"] = ({ pos, opt }) =>
+  withLock(() => {
+    const t = loadTopic(pos[0]);
+    if (!opt.reason) fail(2, "reopen <slug> --reason <defect found after completion>");
+    if (!["COMPLETED_STATIC", "VERIFIED"].includes(t.status))
+      fail(4, `Only completed or verified topics can be reopened (topic is ${t.status}).`);
+    // Reopening uses the topic's shared refinement budget; it never gets a fresh one.
+    if (t.counters.refinement >= L.refinement)
+      fail(3, "No refinement rounds left to reopen this topic; record it in the backlog and ask the owner.");
+    t.counters.refinement++;
+    t.status = "REFINING";
+    log(t, "reopened", { reason: opt.reason });
+    saveTopic(t);
+    return { status: t.status, refinementUsed: t.counters.refinement };
   });
 
 cmd["defer"] = ({ pos, opt }) =>

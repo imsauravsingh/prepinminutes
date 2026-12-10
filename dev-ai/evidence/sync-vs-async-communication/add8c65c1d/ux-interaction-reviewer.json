@@ -1,0 +1,53 @@
+{
+  "status": "PASS",
+  "revision": "add8c65c1d",
+  "summary": "Stepper fixed: track and rail start/end at first/last circle centres on desktop and phone, matching the HTTP reference; measured checks agree. Backlog items unchanged.",
+  "findings": [],
+  "inspected": {
+    "header": {
+      "status": "PASS",
+      "evidence": "desktop-full.jpg, phone-full.jpg",
+      "reference": "reference lesson per components.md (no crop yet)"
+    },
+    "metric-tiles": {
+      "status": "PASS",
+      "evidence": "desktop-full.jpg, phone-full.jpg, desktop-step4.jpg",
+      "reference": "reference lesson per components.md (no crop yet)"
+    },
+    "stage-controls": {
+      "status": "PASS",
+      "evidence": "desktop-full.jpg, phone-full.jpg, desktop-step4.jpg",
+      "reference": "reference lesson per components.md (no crop yet)"
+    },
+    "step-panel": {
+      "status": "PASS",
+      "evidence": "desktop-full.jpg, phone-full.jpg, desktop-step7.jpg",
+      "reference": "reference lesson per components.md (no crop yet)"
+    },
+    "learn-list": {
+      "status": "PASS",
+      "evidence": "desktop-full.jpg, desktop-step4/7/8.jpg",
+      "reference": "reference lesson per components.md (no crop yet)"
+    },
+    "stepper": {
+      "status": "PASS",
+      "evidence": "desktop-stepper-step1.png, desktop-stepper-step8.png, phone-stepper-step1.png, phone-stepper-step8.png, report.json components",
+      "reference": "_reference/desktop-stepper.png, _reference/phone-stepper.png"
+    },
+    "board": {
+      "status": "PASS",
+      "evidence": "desktop-step7.jpg, desktop-step8.jpg",
+      "reference": "reference lesson per components.md (no crop yet)"
+    },
+    "prepsim": {
+      "status": "PASS",
+      "evidence": "desktop-step4.jpg",
+      "reference": "reference lesson per components.md (no crop yet)"
+    },
+    "diagram": {
+      "status": "PASS",
+      "evidence": "desktop-full.jpg, phone-full.jpg",
+      "reference": "reference lesson per components.md (no crop yet)"
+    }
+  }
+}

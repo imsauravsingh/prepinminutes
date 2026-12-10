@@ -491,8 +491,8 @@
 .stepper ol::before {
   content: "";
   position: absolute;
-  left: 4%;
-  right: 4%;
+  left: calc(50% / var(--steps, 12.5));
+  right: calc(50% / var(--steps, 12.5));
   top: 13px;
   height: 1.5px;
   background: var(--line-2);
@@ -890,6 +890,24 @@
   fill: none;
   stroke-width: 14;
 }
+.stage :global(.ring-key) {
+  stroke-width: 1.5;
+  stroke: var(--ink);
+}
+.stage :global(.ring-key-moved) {
+  fill: var(--red-ink);
+}
+.stage :global(.ring-key-hot) {
+  fill: var(--amber);
+}
+.stage :global(.ring-key-focus) {
+  fill: var(--blue-ink);
+}
+.stage :global(.ring-key-halo) {
+  fill: none;
+  stroke: var(--blue-ink);
+  stroke-width: 2;
+}
 
 /* Phase B motion */
 .stage :global(.fx-ring) {
@@ -979,7 +997,7 @@
 }
 .rail {
   position: absolute;
-  left: 4%;
+  left: calc(50% / var(--steps, 12.5));
   top: 13px;
   height: 1.5px;
   background: var(--ink);

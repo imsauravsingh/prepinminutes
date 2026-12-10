@@ -9,3 +9,6 @@
 | PrepMotion       | `src/components/motion/*`                                   | motion polish only                                                                             | —                                                                                    | never decides content; lesson wiring needs approval             | —                                                       |
 
 Update this file when an engine gains or loses a capability (orchestrator, after the change passes regression).
+
+## Changes
+- pilot-1 (blocker 8cafa8ba3be0): PrepFlow ring gained weighted arcs (`size`), toned/labelled keys (`{at,tone,label}`), per-step `LessonStep.rings` override and key `focus` halo. Helper `src/components/lessons/ring.ts`, test `ring.check.mjs`. Additive; load-balancers and url-shortener regression screenshots PASS. Reuse for sharding, distributed caching, quorum, gossip, Raft.

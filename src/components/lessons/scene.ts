@@ -1,5 +1,6 @@
 /* Scene engine: draws isometric blocks, grid-routed links and flowing dots.
    A lesson is plain data (see types.ts); this file never changes per lesson. */
+import { ringArcAngles, ringKey, type RingArcSpec, type RingOverride } from "./ring";
 import type { FlowKind, Lesson, LessonBadge, LessonLink, LessonNode, LessonStep, NodeState, PanelContent } from "./types";
 
 const NS = "http://www.w3.org/2000/svg";
@@ -478,11 +479,12 @@ function drawQueue(g: Element, n: LessonNode, count: number) {
 }
 
 /** Consistent-hashing ring: an iso ellipse split into arcs, one per owner, with key dots. */
-function shapeRing(g: Element, n: LessonNode, s: number): Shape {
+function shapeRing(g: Element, n: LessonNode, s: number, ov?: RingOverride): Shape {
   const [x, y] = iso(n.u, n.v);
   const R = 92 * s;
   const ry = R * (GH / GW);
-  const arcs = n.arcs?.length ? n.arcs : [{ label: "A" }];
+  const arcs = (ov?.arcs?.length ? ov.arcs : n.arcs?.length ? n.arcs : [{ label: "A" }]) as RingArcSpec[];
+  const angles = ringArcAngles(arcs);
   const cols = ["#a6c0f0", "#f2b27e", "#b9dea0", "#d3c3f0", "#f1b5c6", "#f3d48a"];
   const at = (t: number): Pt => [
     x + Math.cos(t * 2 * Math.PI - Math.PI / 2) * R,
@@ -490,8 +492,7 @@ function shapeRing(g: Element, n: LessonNode, s: number): Shape {
   ];
   el("ellipse", { cx: x, cy: y + 7, rx: R, ry, class: "ring-depth" }, g);
   arcs.forEach((arc, k) => {
-    const t0 = k / arcs.length;
-    const t1 = (k + 1) / arcs.length;
+    const { t0, t1 } = angles[k];
     const pts: Pt[] = [];
     for (let i = 0; i <= 24; i++) pts.push(at(t0 + ((t1 - t0) * i) / 24));
     el(
@@ -509,9 +510,16 @@ function shapeRing(g: Element, n: LessonNode, s: number): Shape {
   });
   el("ellipse", { cx: x, cy: y, rx: R + 7, ry: ry + 7, class: "silhouette" }, g);
   el("ellipse", { cx: x, cy: y, rx: R - 7, ry: ry - 7, class: "silhouette" }, g);
-  (n.keys || []).forEach((t) => {
-    const [kx, ky] = at(t);
-    el("circle", { cx: kx, cy: ky, r: 4.6, fill: "#fff8ee", stroke: INK, "stroke-width": 1.5 }, g);
+  (ov?.keys || n.keys || []).forEach((raw, i) => {
+    const key = ringKey(raw);
+    const [kx, ky] = at(key.at);
+    if (ov?.focus === i) el("circle", { cx: kx, cy: ky, r: 10, class: "ring-key-halo" }, g);
+    if (key.tone === "default") {
+      el("circle", { cx: kx, cy: ky, r: 4.6, fill: "#fff8ee", stroke: INK, "stroke-width": 1.5 }, g);
+    } else {
+      el("circle", { cx: kx, cy: ky, r: 5.4, class: "ring-key ring-key-" + key.tone }, g);
+    }
+    if (key.label) pill(g, x + (kx - x) * 0.74, y + (ky - y) * 0.74, key.label, "pill ring-keylabel");
   });
   if (n.label) pill(g, x, y, n.label.replace("\n", " "), "pill ring-title");
   return { faces: [], cx: x, cy: y, topY: y - ry - 20, halfW: R, bottomY: y + ry + 20 };
@@ -783,6 +791,7 @@ export class LessonScene {
     let onTop = true;
     let r: number;
     let update: NodeEl["update"];
+    let ringOverridden = false;
     if (n.shape === "zone") {
       shp = shapeZone(body, n);
       onTop = false;
@@ -813,6 +822,13 @@ export class LessonScene {
       shp = shapeRing(body, n, s);
       onTop = false;
       r = 92 * s;
+      update = (st) => {
+        const ov = st.rings?.[n.id];
+        if (!ov && !ringOverridden) return;
+        ringOverridden = !!ov;
+        body.innerHTML = "";
+        shapeRing(body, n, s, ov);
+      };
     } else if (n.shape === "phone") {
       shp = shapePhone(body, x, y, s);
       onTop = false;

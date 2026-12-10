@@ -27,10 +27,35 @@ if (!existsSync(runner)) {
   process.exit(1);
 }
 
+// Component-level checks run in the page. Each returns { name, pass, detail }. Add one per reusable component
+// listed in dev-ai/knowledge/components.md that can be measured.
+const COMPONENT_CHECKS = `
+function checkStepper(atLast) {
+  const ol = document.querySelector('[class*="LessonPlayer_stepper__"] ol');
+  if (!ol) return { name: "stepper", pass: false, detail: "stepper not found" };
+  const r = ol.getBoundingClientRect();
+  const before = getComputedStyle(ol, "::before");
+  const lineL = r.left + parseFloat(before.left), lineR = r.right - parseFloat(before.right);
+  const lineY = r.top + parseFloat(before.top) + parseFloat(before.height) / 2;
+  const dots = [...ol.querySelectorAll('[class*="LessonPlayer_dot__"]')].map((d) => d.getBoundingClientRect());
+  const c = (b) => ({ x: b.left + b.width / 2, y: b.top + b.height / 2 });
+  const first = c(dots[0]), last = c(dots[dots.length - 1]);
+  const rail = ol.querySelector('[class*="LessonPlayer_rail__"]')?.getBoundingClientRect();
+  const problems = [];
+  if (Math.abs(lineL - first.x) > 2) problems.push("track starts " + Math.round(lineL - first.x) + "px from first circle centre");
+  if (Math.abs(lineR - last.x) > 2) problems.push("track ends " + Math.round(lineR - last.x) + "px from last circle centre");
+  if (Math.abs(lineY - first.y) > 2) problems.push("track is " + Math.round(lineY - first.y) + "px off the circle centre line");
+  if (dots.some((d) => Math.abs(c(d).y - first.y) > 1)) problems.push("circles are not on one line");
+  if (rail && Math.abs(rail.left - first.x) > 2) problems.push("progress rail starts " + Math.round(rail.left - first.x) + "px off");
+  if (atLast && rail && Math.abs(rail.right - last.x) > 2) problems.push("progress rail ends " + Math.round(rail.right - last.x) + "px off the last circle");
+  return { name: "stepper", pass: problems.length === 0, detail: problems.join("; ") || "aligned (" + dots.length + " steps)" };
+}`;
+
 const script = join(tmpdir(), `devai-shoot-${process.pid}.mjs`);
 writeFileSync(
   script,
-  `export default async (page) => {
+  `${COMPONENT_CHECKS}
+export default async (page) => {
   const out = ${JSON.stringify(out)};
   const res = {};
   for (const [name, w, h] of [["desktop", 1400, 900], ["phone", 390, 844]]) {
@@ -40,11 +65,23 @@ writeFileSync(
     await page.setViewportSize({ width: w, height: h });
     await page.goto(${JSON.stringify(`${base}/login-dev/lesson/${slug}`)}, { waitUntil: "networkidle" });
     await page.waitForTimeout(2500);
-    const total = await page.evaluate(() => {
+    const count = () => page.evaluate(() => {
       const m = document.body.innerText.match(/Step\\s+\\d+\\s+of\\s+(\\d+)/i);
       return m ? Number(m[1]) : 0;
     });
+    let total = await count();
+    if (!total) {
+      // The dev server answers 500 while it recompiles; retry once before judging the lesson.
+      await page.waitForTimeout(4000);
+      errors.length = 0;
+      await page.reload({ waitUntil: "networkidle" });
+      await page.waitForTimeout(2500);
+      total = await count();
+    }
     const steps = [];
+    const components = [];
+    await page.screenshot({ path: out + "/" + name + "-full.jpg", quality: 70, type: "jpeg", fullPage: true });
+    const stepper = page.locator('[class*="LessonPlayer_stepper__"]').first();
     for (let i = 1; i <= Math.max(total, 1); i++) {
       await page.waitForTimeout(1800);
       const file = out + "/" + name + "-step" + i + ".jpg";
@@ -52,9 +89,13 @@ writeFileSync(
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
       const label = await page.evaluate(() => (document.body.innerText.match(/Step\\s+\\d+\\s+of\\s+\\d+/i) || [""])[0]);
       steps.push({ step: i, file, overflow, label });
+      if (i === 1 || i === total) {
+        components.push({ step: i, ...(await page.evaluate("(" + checkStepper.toString() + ")(" + (i === total) + ")")) });
+        await stepper.screenshot({ path: out + "/" + name + "-stepper-step" + i + ".png" }).catch(() => {});
+      }
       if (i < total) { await page.keyboard.press("ArrowRight"); }
     }
-    res[name] = { total, steps, errors: [...new Set(errors)].slice(0, 20) };
+    res[name] = { total, steps, components, errors: [...new Set(errors)].slice(0, 20) };
     page.removeAllListeners("console"); page.removeAllListeners("pageerror");
   }
   return res;
@@ -76,7 +117,17 @@ const json = (() => {
   return null;
 })();
 const verdict = (v) =>
-  !v ? "NEEDS_EVIDENCE" : v.total < 1 ? "FAIL" : v.errors.length ? "FAIL" : v.steps.some((s) => s.overflow) ? "FAIL" : "PASS";
+  !v
+    ? "NEEDS_EVIDENCE"
+    : v.total < 1
+      ? "FAIL"
+      : v.errors.length
+        ? "FAIL"
+        : v.steps.some((s) => s.overflow)
+          ? "FAIL"
+          : (v.components ?? []).some((c) => !c.pass)
+            ? "FAIL"
+            : "PASS";
 const report = {
   slug,
   rev,
@@ -93,6 +144,9 @@ console.log(
     phone: report.phone,
     steps: json?.desktop?.total ?? 0,
     errors: json?.desktop?.errors?.length ?? null,
+    components: ["desktop", "phone"].flatMap((k) =>
+      (json?.[k]?.components ?? []).map((c) => `${k} step ${c.step} ${c.name}: ${c.pass ? "PASS" : "FAIL"} - ${c.detail}`),
+    ),
     report: join(out, "report.json"),
   }),
 );

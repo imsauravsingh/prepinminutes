@@ -18,8 +18,17 @@ function env() {
   writeFileSync(lesson, "export const lesson = { v: 1 };\n");
   const topics = join(dir, "topics.json");
   writeFileSync(topics, JSON.stringify([{ slug: "fx", title: "Fixture", section: "Test" }]));
+  const engine = join(dir, "engine.tsx");
+  writeFileSync(engine, "export const v = 1;\n");
+  const cfg = JSON.parse(readFileSync(join(dirname(ORCH), "../config.json"), "utf8"));
+  cfg.sharedFiles = [engine];
+  const config = join(dir, "config.json");
+  writeFileSync(config, JSON.stringify(cfg));
   const run = (...args) => {
-    const r = spawnSync("node", [ORCH, ...args], { env: { ...process.env, DEV_AI_STATE: state }, encoding: "utf8" });
+    const r = spawnSync("node", [ORCH, ...args], {
+      env: { ...process.env, DEV_AI_STATE: state, DEV_AI_CONFIG: config },
+      encoding: "utf8",
+    });
     return {
       code: r.status,
       out: r.stdout + r.stderr,
@@ -45,7 +54,7 @@ function env() {
     outOfScope: [],
     files: [lesson],
   });
-  return { dir, run, file, lesson, contract, topics };
+  return { dir, run, file, lesson, engine, contract, topics };
 }
 
 function ready(e, type = "A") {
@@ -57,6 +66,9 @@ function ready(e, type = "A") {
 }
 
 const pass = (rev, extra = {}) => ({ status: "PASS", revision: rev, findings: [], ...extra });
+const COMPONENTS = ["header", "metric-tiles", "stage-controls", "step-panel", "learn-list", "stepper"];
+const inspected = (status = "PASS") =>
+  Object.fromEntries(COMPONENTS.map((c) => [c, { status, evidence: `desktop-full.jpg (${c})` }]));
 const high = (rev) => ({
   status: "FAIL",
   revision: rev,
@@ -75,10 +87,10 @@ const high = (rev) => ({
 function allGreen(e, rev) {
   for (const c of ["types", "lesson-check", "browser-desktop", "browser-phone"])
     assert.equal(e.run("check", "fx", c, "PASS", "--evidence", "x.log").code, 0);
-  for (const r of ["technical-reviewer", "ux-interaction-reviewer"]) {
-    e.run("invoke", "fx", r);
-    assert.equal(e.run("result", "fx", r, e.file(`${r}.json`, pass(rev))).code, 0);
-  }
+  e.run("invoke", "fx", "technical-reviewer");
+  assert.equal(e.run("result", "fx", "technical-reviewer", e.file("t.json", pass(rev))).code, 0);
+  e.run("invoke", "fx", "ux-interaction-reviewer");
+  assert.equal(e.run("result", "fx", "ux-interaction-reviewer", e.file("u.json", pass(rev, { inspected: inspected() }))).code, 0);
   e.run("invoke", "fx", "candidate-reviewer");
   assert.equal(e.run("result", "fx", "candidate-reviewer", e.file("c.json", pass(rev, { objectives: { O1: "MET" } }))).code, 0);
 }
@@ -250,4 +262,63 @@ test("state writes leave no lock behind after a refused command", () => {
   e.run("round", "fx", "nope");
   assert.equal(e.run("round", "fx", "research").code, 0);
   assert.ok(readFileSync(join(e.dir, "state", "topics", "fx.json"), "utf8").includes('"research": 1'));
+});
+
+test("a UX PASS without component evidence does not pass the gate", () => {
+  const e = env();
+  const rev = ready(e);
+  allGreen(e, rev);
+  const partial = inspected();
+  delete partial.stepper;
+  e.run("result", "fx", "ux-interaction-reviewer", e.file("u2.json", pass(rev, { inspected: partial })));
+  const g = e.run("gates", "fx");
+  assert.equal(g.code, 1);
+  assert.match(g.out, /did not show evidence for: stepper/);
+});
+
+test("an engine change makes earlier evidence stale", () => {
+  const e = env();
+  const rev = ready(e);
+  allGreen(e, rev);
+  writeFileSync(e.engine, "export const v = 2;\n");
+  assert.equal(e.run("revision", "fx").json.changed, true);
+  assert.equal(e.run("gates", "fx").code, 1);
+});
+
+test("reopen needs a reason and uses the shared refinement budget", () => {
+  const e = env();
+  const rev = ready(e);
+  allGreen(e, rev);
+  e.run("gates", "fx");
+  e.run("complete", "fx");
+  assert.equal(e.run("reopen", "fx").code, 2);
+  assert.equal(e.run("reopen", "fx", "--reason", "stepper misaligned").json.status, "REFINING");
+  e.run("round", "fx", "refinement");
+  assert.equal(e.run("round", "fx", "refinement").code, 3, "reopen counted as one of the two rounds");
+});
+
+test("engine-only change keeps content reviews but needs a new UX review and checks", () => {
+  const e = env();
+  const rev = ready(e);
+  allGreen(e, rev);
+  writeFileSync(e.engine, "export const v = 3;\n");
+  const r2 = e.run("revision", "fx").json.revision;
+  const g = e.run("gates", "fx");
+  assert.equal(g.code, 1);
+  assert.match(g.out, /"technical-reviewer": "PASS"/);
+  assert.match(g.out, /"candidate-reviewer": "PASS"/);
+  assert.match(g.out, /"ux-interaction-reviewer": "FAIL: review is for an older revision"/);
+  for (const c of ["types", "lesson-check", "browser-desktop", "browser-phone"])
+    e.run("check", "fx", c, "PASS", "--evidence", "x.log");
+  e.run("result", "fx", "ux-interaction-reviewer", e.file("u3.json", pass(r2, { inspected: inspected() })));
+  assert.equal(e.run("gates", "fx").code, 0);
+});
+
+test("a lesson content change makes content reviews stale too", () => {
+  const e = env();
+  const rev = ready(e);
+  allGreen(e, rev);
+  writeFileSync(e.lesson, "export const lesson = { v: 9 };\n");
+  e.run("revision", "fx");
+  assert.match(e.run("gates", "fx").out, /"technical-reviewer": "FAIL: review is for an older revision"/);
 });

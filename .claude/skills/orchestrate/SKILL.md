@@ -19,7 +19,8 @@ Claude Code subagents cannot start other subagents, so the main session is the o
 2. **Plan**: `O invoke <slug> learning-architect --task plan` → subagent `learning-architect`. Read its draft contract; fix obvious gaps yourself; `O contract <slug> dev-ai/contracts/<slug>.draft.json` (frozen; a second freeze is the one allowed correction).
 3. **Build**: `O invoke <slug> lesson-engineer --task build` → subagent. Engine changes: only small, backward-compatible; anything breaking → NEEDS_APPROVAL to the owner.
 4. **Deterministic checks**: `O revision <slug>`, then run `browser-validation` and record each: `O check <slug> <name> PASS|FAIL --evidence <file>`. Broken build → back to the engineer once before any reviewer runs.
-5. **Review in parallel** (max 3 at once, same revision): invoke `technical-reviewer`, `candidate-reviewer`, `ux-interaction-reviewer` with the revision, file list, contract and screenshot paths. Save each JSON to `dev-ai/evidence/<slug>/<rev>/<agent>.json`; `O result <slug> <agent> <file>`.
+5. **Review in parallel** — give the UX reviewer the full-page shots, every step shot, the component crops and `dev-ai/knowledge/components.md`. A reviewer's PASS is not evidence by itself: the gate requires the UX result to list every required component with the file inspected, and the browser checks include measured component assertions.
+   Run them (max 3 at once, same revision): invoke `technical-reviewer`, `candidate-reviewer`, `ux-interaction-reviewer` with the revision, file list, contract and screenshot paths. Save each JSON to `dev-ai/evidence/<slug>/<rev>/<agent>.json`; `O result <slug> <agent> <file>`.
 6. **Consolidate**: dedupe findings, settle conflicts (authoritative source > deterministic check > opinion; one `O round <slug> arbitration` max). One combined fix task.
 7. **Refine**: `O round <slug> refinement` (2 total, ever) → engineer fixes → new revision → re-run checks → re-review only what changed.
 8. **Decide**: `O gates <slug>`. Exit 0 → `O complete <slug>`. Otherwise: blocker (skill `blocker-resolution`), or stop if the script stopped it. Stop refining the moment gates pass.
@@ -29,6 +30,9 @@ Claude Code subagents cannot start other subagents, so the main session is the o
 - Every topic: learning-architect, lesson-engineer, the 3 reviewers.
 - `blocker-resolver` only on a recorded blocker. Research inside planning only when facts are uncertain (type C usually).
 - Pass each subagent only its task, the contract and file paths — not the whole conversation.
+
+## Engine changes
+Shared engine files are hashed into every topic's revision, so an engine change makes all earlier visual evidence stale. After an engine change: re-run `shoot.mjs` on every lesson using the component; reopen affected completed topics with `O reopen <slug> --reason "..."` (uses one of their 2 refinement rounds) and re-review.
 
 ## Checkpoints and limits
 - After each sidebar section: run all lesson checks, commit, push to `feature/claude-phase-2` only. Never main/develop, never force (the guard hook blocks it anyway).

@@ -1,0 +1,8 @@
+ok - every PrepSim spec is valid
+ok - chain of three 99.9% services is about 99.7%
+ok - latency adds up: 20 + 30 + 100 work + 3 hops of 10 ms = 180 ms
+ok - slow adds 2 s; down waits the 3 s timeout and fails
+ok - queue trace: caller wait flat, depth rises then drains, arithmetic matches
+ok - every shown node exists; one engine per step; all six objectives covered by an engine
+ok - columns: 6 rows per column; pick: 6 scenarios with sync/async verdicts; flip: idempotency card
+7 checks passed

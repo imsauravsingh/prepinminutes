@@ -1,0 +1,85 @@
+{
+  "slug": "consistent-hashing",
+  "domain": "system-design",
+  "type": "C",
+  "status": "CONTRACT_READY",
+  "contract": {
+    "version": 1,
+    "path": "/Users/saurav/Library/Application Support/Claude/scratch-workspaces/92f6c719-4a0e-4e43-ba24-2310b43680fc/b81d53c5-c622-4738-9f55-be5fb46988d5/scratch-2026-11-21-09b26a/prepinminutes/dev-ai/contracts/consistent-hashing.v1.json",
+    "objectives": [
+      "O1",
+      "O2",
+      "O3",
+      "O4",
+      "O5"
+    ]
+  },
+  "revision": null,
+  "files": [
+    "src/content/lessons/system-design/consistent-hashing.ts",
+    "src/content/lessons/system-design/consistent-hashing.check.mjs",
+    "src/components/lessons/types.ts",
+    "src/components/lessons/scene.ts",
+    "src/components/lessons/LessonPlayer.module.css"
+  ],
+  "counters": {
+    "invocations": 3,
+    "planning": 1,
+    "planningCorrection": 0,
+    "research": 0,
+    "alternatives": 0,
+    "approaches": 0,
+    "refinement": 0,
+    "arbitration": 0
+  },
+  "invocations": [
+    {
+      "at": "2026-12-10T20:14:47.853Z",
+      "agent": "learning-architect",
+      "task": "plan",
+      "revision": null
+    },
+    {
+      "at": "2026-12-10T20:17:00.708Z",
+      "agent": "blocker-resolver",
+      "task": "resolve-ring",
+      "revision": null
+    },
+    {
+      "at": "2026-12-10T20:27:39.635Z",
+      "agent": "lesson-engineer",
+      "task": "engine-ring",
+      "revision": null
+    }
+  ],
+  "results": {},
+  "checks": {},
+  "findings": {},
+  "blockers": {
+    "8cafa8ba3be0": {
+      "id": "8cafa8ba3be0",
+      "root": "No engine can draw a hash ring with uneven arcs, per-step keys and moved-key colours",
+      "cycles": 1,
+      "status": "OPEN",
+      "changed": null,
+      "at": "2026-12-10T20:17:00.671Z"
+    }
+  },
+  "history": [
+    {
+      "at": "2026-12-10T20:14:47.482Z",
+      "event": "started",
+      "type": "C"
+    },
+    {
+      "at": "2026-12-10T20:17:00.672Z",
+      "event": "blocker",
+      "id": "8cafa8ba3be0"
+    },
+    {
+      "at": "2026-12-10T20:17:56.799Z",
+      "event": "contract",
+      "version": 1
+    }
+  ]
+}
