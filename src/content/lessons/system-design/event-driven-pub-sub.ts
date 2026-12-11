@@ -1,11 +1,12 @@
-import type { Lesson, LessonStep } from "@/components/lessons/types";
+import type { ExchangeDiagram, Lesson, LessonStep } from "@/components/lessons/types";
 import type { LiveSim, TraceSim } from "@/components/sim/types";
 
 /*
  * Event-Driven Architecture & Pub/Sub Brokers (CMP010). The candidate leaves able to say why a producer announces facts and does not know
  * its consumers, tell command, event and query apart, follow an event to independent subscriptions (one down), state the trade
  * (flat producer latency, lag, eventual consistency), name the delivery risks and fixes, and decide when events fit.
- * Engines per step: 1 diagram + focus · 2 Board columns · 3 Board sort · 4 PrepSim trace · 5 PrepSim live · 6 PrepSim trace · 7 Board pick · 8 Board flip.
+ * Engines per step (owner's pattern): 1 overview · 2 diagram + focus (fan-out topology is the lesson) · 3 exchanges + columns ·
+ * 4 exchanges + explain · 5 simChapters (trace, live, trace) · 6 PrepCompare · 7 exchanges + explain recap.
  * All numbers are illustrative.
  */
 const base = (s: Omit<LessonStep, "show" | "metrics"> & Partial<Pick<LessonStep, "show" | "metrics">>): LessonStep => ({
@@ -257,6 +258,196 @@ export const RISK_SIM: TraceSim = {
   ],
 };
 
+/** Message diagrams reused across steps: the shop's Order service and the services that react to an order. */
+const exchanges = {
+  command: {
+    name: "Command",
+    caller: "Checkout",
+    service: "Payments",
+    messages: [
+      { direction: "send", label: "ChargeCard · order 42, ₹1,200" },
+      { direction: "receive", label: "Charged, or Declined: card expired" },
+    ],
+    takeaway: "The sender names the handler and wants a result. A command can be refused.",
+  },
+  event: {
+    name: "Event",
+    caller: "Payments",
+    service: "Broker topic payments",
+    messages: [
+      { direction: "send", label: "PaymentCharged · order 42, event id e-981" },
+      { direction: "receive", label: "Stored · subscribers get their own copies later" },
+    ],
+    takeaway: "Past tense, and no reply. Payments does not know who listens, and nobody can un-happen it.",
+  },
+  query: {
+    name: "Query",
+    caller: "Product page",
+    service: "Inventory",
+    messages: [
+      { direction: "send", label: "GetStock · sku 42" },
+      { direction: "receive", label: "7 in stock" },
+    ],
+    takeaway: "The caller waits for data and nothing changes. If you need the answer now, keep it a call.",
+  },
+  thin: {
+    name: "Thin event",
+    caller: "Order service",
+    service: "Email subscriber",
+    messages: [
+      { direction: "send", label: "OrderUpdated · id 42 only" },
+      { direction: "receive", label: "Email calls GET /orders/42 to find out what changed" },
+    ],
+    takeaway: "Small and always current, but every consumer calls back, and the producer is coupled again.",
+  },
+  fat: {
+    name: "Fat event",
+    caller: "Order service",
+    service: "Email subscriber",
+    messages: [
+      { direction: "send", label: "OrderShipped · id 42, carrier, tracking number, items" },
+      { direction: "receive", label: "Email sends the shipping notice with no call back" },
+    ],
+    takeaway: "Consumers have what they need. The event shape is now a contract you must evolve carefully.",
+  },
+  fanout: {
+    name: "Fan-out",
+    caller: "Order service",
+    service: "Broker → Email, Inventory, Analytics",
+    messages: [
+      { direction: "send", label: "OrderPlaced · order 42 · publish takes about 5 ms" },
+      { direction: "receive", label: "Each subscription gets a copy and acks on its own" },
+    ],
+    takeaway: "The producer is done after the publish. A slow subscriber builds its own backlog without slowing anyone else.",
+  },
+  work: {
+    name: "Work queue",
+    caller: "Upload service",
+    service: "Image queue → 3 workers",
+    messages: [
+      { direction: "send", label: "ResizeImage · job 77" },
+      { direction: "receive", label: "Exactly one worker takes job 77" },
+    ],
+    takeaway: "Workers share the jobs. Pub/sub would resize the image once per subscriber.",
+  },
+  log: {
+    name: "Retained log",
+    caller: "New audit service",
+    service: "orders log",
+    messages: [
+      { direction: "send", label: "Read from offset 0" },
+      { direction: "receive", label: "Every OrderPlaced since the log began, in order per key" },
+    ],
+    takeaway: "Retention lets a reader that joins today replay history. Storage and old schemas are the price.",
+  },
+} satisfies Record<string, ExchangeDiagram>;
+
+const OVERVIEW = base({
+  short: "Start here",
+  tag: "PROBLEM",
+  title: "Call every service, or announce one fact?",
+  overview: {
+    title: "How should the shop react when an order is placed?",
+    context:
+      "When order 42 is placed, Email sends a receipt, Inventory reserves stock and Analytics records the sale. Next month Fraud wants to check orders too. Ask who needs an answer right now, how many services react, and whether anyone will need the history later.",
+    options: [
+      {
+        name: "Direct call",
+        interaction: "The caller names the service and waits for its answer.",
+        useWhen: "The caller needs the answer in this request, such as a price check.",
+        poorFit: "Many services react to one fact and nobody needs to reply.",
+        example: "Checkout calls Pricing and shows the total as soon as the reply arrives.",
+        benefit: "Simple, immediate, and easy to trace.",
+        cost: "The caller knows every address and fails when one of them is down.",
+        limitation: "Each new consumer means changing and redeploying the caller.",
+      },
+      {
+        name: "Pub/sub topic",
+        interaction: "The producer publishes a fact; every subscription gets its own copy.",
+        useWhen: "Several services react to one fact and none needs to reply.",
+        poorFit: "The caller needs an answer before it can continue.",
+        example: "Order publishes OrderPlaced once. Email, Inventory and Analytics each get a copy.",
+        benefit: "The producer stays fast and new subscribers join without changing it.",
+        cost: "Eventual consistency, duplicates to handle and a flow that is harder to trace.",
+        limitation: "No immediate answer, and order holds only per key.",
+      },
+      {
+        name: "Work queue",
+        interaction: "Workers share messages; each is handled once.",
+        useWhen: "A pool of workers shares jobs, such as resizing images.",
+        poorFit: "Several different services each need the same fact.",
+        example: "Three resize workers pull from one queue; job 77 goes to exactly one of them.",
+        benefit: "Spreads work and absorbs bursts.",
+        cost: "Retries, a backlog to watch and safe redelivery.",
+        limitation: "Once a job is handled, no other reader sees it.",
+      },
+      {
+        name: "Retained log",
+        interaction: "Events kept in order so readers can replay.",
+        useWhen: "Audits, rebuilding state or new consumers reading old events.",
+        poorFit: "Short-lived notifications nobody will read again.",
+        example: "A new audit service reads every OrderPlaced from the start of the log.",
+        benefit: "History and replay for any reader that joins later.",
+        cost: "Storage for retained events and schema discipline for old ones.",
+        limitation: "Order is per partition or key, not across the whole log.",
+      },
+    ],
+    stages: [
+      { label: "Announce", summary: "Publish one fact; the producer does not know its consumers." },
+      { label: "Message types", summary: "Command asks, event states a fact, query asks for data." },
+      { label: "One event", summary: "Each subscription gets a copy; a down one only delays itself." },
+      { label: "Choose", summary: "Events when many react and nobody needs an answer now." },
+    ],
+    comparisons: [
+      {
+        label: "Answer now or later",
+        question: "Does anyone need a reply in this request?",
+        cases: [
+          {
+            situation: "A shopper opens a cart and must see the current price before paying.",
+            choice: "Direct call",
+            path: ["Cart", "GetPrice", "Price in the reply"],
+            benefit: "The shopper sees the price in the same request.",
+            cost: "Cart fails or slows down when Pricing is down or slow.",
+          },
+          {
+            situation: "After order 42 is placed, three services react and none of them replies to Order.",
+            choice: "Publish OrderPlaced",
+            path: ["Order", "Topic", "One copy per subscription"],
+            benefit: "Order is done in a few milliseconds and Fraud can subscribe next month with no change.",
+            cost: "Inventory may lag for seconds, and consumers must handle duplicates.",
+          },
+        ],
+        exercise: {
+          prompt:
+            "Support wants to rebuild a customer’s order history from every event since launch. Plain pub/sub drops events after delivery. What would you change?",
+          choices: [
+            {
+              label: "Publish to a retained log",
+              consequence:
+                "Readers can replay from the beginning. You pay for storage and must still read events written with old schemas.",
+            },
+            {
+              label: "Have support query each service",
+              consequence: "Works for current state, but the history of what happened and when is lost.",
+            },
+            {
+              label: "Add a support subscriber now",
+              consequence: "It sees events from today on. Everything published before it subscribed is already gone.",
+            },
+          ],
+        },
+      },
+    ],
+  },
+  text: [
+    "<b>Direct calls</b> make the order service know and wait for every consumer. <b>Event-driven</b> means it publishes one fact, <code>OrderPlaced</code>, and lets consumers decide.",
+    "Compare the four delivery styles, then try the scenario. Real brokers: Kafka, RabbitMQ, SNS/SQS, Google Pub/Sub, NATS. Event-driven is a style, not a product.",
+  ],
+  metrics: { addr: ["One per consumer", "bad"], lag: ["—"], risk: ["Who needs an answer?"] },
+  learned: 0,
+});
+
 export const eventDrivenLesson: Lesson = {
   slug: "event-driven-pub-sub",
   title: "Event-Driven Architecture & Pub/Sub Brokers",
@@ -281,7 +472,11 @@ export const eventDrivenLesson: Lesson = {
     { a: "broker", b: "ana", via: [[4, 5]] },
     { a: "broker", b: "fraud", via: [[4, 7]] },
   ],
-  metricsSpec: [{ id: "addr", label: "Addresses producer knows", icon: "server" }],
+  metricsSpec: [
+    { id: "addr", label: "Addresses producer knows", icon: "server" },
+    { id: "lag", label: "Consumer lag", icon: "activity" },
+    { id: "risk", label: "Watch for", icon: "alert" },
+  ],
   learn: [
     "Say why a producer announces facts and does not know its consumers",
     "Tell command, event and query apart, and pub/sub from a queue and a log",
@@ -291,9 +486,10 @@ export const eventDrivenLesson: Lesson = {
     "Decide when events fit and name the cost you accept",
   ],
   steps: [
+    OVERVIEW,
     base({
       short: "Announce",
-      tag: "PROBLEM",
+      tag: "TECHNIQUE",
       title: "Call them, or announce it?",
       show: ["order", "broker", "email", "inv", "ana", "fraud"],
       flows: [
@@ -307,7 +503,7 @@ export const eventDrivenLesson: Lesson = {
       text: [
         "<b>Direct calls</b>: the order service calls Email, Inventory and Analytics. It knows three addresses and waits on all of them. A fourth consumer means changing and redeploying the producer.",
         "<b>Event-driven</b>: the order service publishes one fact, <code>OrderPlaced</code>, to a broker. It does not know who listens or wait for them. <b>The producer announces, the consumers decide.</b>",
-        "Tap the three stages. Real brokers: Kafka, RabbitMQ, SNS/SQS, Google Pub/Sub, NATS. Event-driven is a style, not a product.",
+        "Tap the three stages, and watch the producer stay unchanged when a fourth subscriber joins.",
       ],
       learned: 1,
       focus: [
@@ -374,9 +570,11 @@ export const eventDrivenLesson: Lesson = {
       text: [
         "Three kinds of message. A <b>command</b> asks one handler to do something and may fail. An <b>event</b> states a fact that already happened, and anyone may react. A <b>query</b> asks for data and needs an answer.",
         "Three delivery shapes, in one line each. <b>Pub/sub topic</b>: every subscription gets its own copy. <b>Queue</b>: workers share the messages, each handled once (message-queues-async-processing). <b>Log</b>: events kept in order so readers can replay (kafka-event-streaming).",
-        "Reveal each row and say it out loud. Also called choreography (services react to events) versus orchestration (a coordinator sends commands); the saga topic goes deeper.",
+        "Open <b>Comparison table</b>, reveal each row and say it out loud. Also called choreography (services react to events) versus orchestration (a coordinator sends commands); the saga topic goes deeper.",
       ],
       learned: 2,
+      exchanges: [exchanges.command, exchanges.event, exchanges.query],
+      metrics: { addr: ["1"], lag: ["—"], risk: ["Calling an event a command"] },
       board: {
         mode: "columns",
         prompt: "Three message kinds, four questions",
@@ -424,206 +622,178 @@ export const eventDrivenLesson: Lesson = {
       short: "Name it",
       tag: "TECHNIQUE",
       title: "Is this message a command or an event?",
+      exchanges: [exchanges.thin, exchanges.fat],
+      explain: [
+        {
+          label: "Ask or fact",
+          question: "ChargeCard or PaymentCharged: which one can fail?",
+          example: "Checkout sends ChargeCard to Payments. Payments charges the card, then publishes PaymentCharged.",
+          reasoning:
+            "ChargeCard is a command: one handler, and it may refuse. PaymentCharged is the event that follows: a fact anyone may react to, and it cannot be un-happened.",
+        },
+        {
+          label: "Refusable",
+          question: "Is CancelOrder an event?",
+          example: "Support asks to cancel order 42, but the parcel already left the warehouse.",
+          reasoning: "No. It is a request Orders can reject. If Orders accepts it, it publishes OrderCancelled, the event.",
+        },
+        {
+          label: "Vague names",
+          question: "What is wrong with OrderUpdated?",
+          example:
+            "Email receives OrderUpdated for order 42 and cannot tell whether the address, the items or the status changed.",
+          reasoning: "It is an event, but a weak one. Name the business fact instead: OrderShipped, AddressChanged.",
+        },
+        {
+          label: "Thin or fat",
+          question: "Should the event carry the data?",
+          example: "A thin event carries only id 42. A fat event carries the carrier, tracking number and items.",
+          reasoning:
+            "Thin events make every consumer call back. Fat events (event-carried state transfer) avoid that, at the cost of a bigger contract. Both are events.",
+        },
+      ],
       text: [
-        "Naming shows if you understand the style. <b>ChargeCard</b> is a command. <b>PaymentCharged</b> is the event that follows. The first can be refused. The second cannot be un-happened.",
-        "Sort all ten messages. A vague name like <b>OrderUpdated</b> is a grey case: it is an event, but a weak one, because consumers cannot tell what changed.",
-        "Thin events carry only an id (notification). Fat events carry the data (event-carried state transfer). Both are events.",
+        "Naming shows whether you understand the style. A <b>command</b> is a verb and can be refused. An <b>event</b> is past tense and states a fact.",
+        "Open <b>Worked example</b> and decide four names. Then compare a thin event with a fat one.",
       ],
       learned: 2,
-      board: {
-        mode: "sort",
-        prompt: "Tap a message, then say what kind it is.",
-        columns: [
-          { id: "cmd", label: "Command", help: "Asks for something", tone: "bad" },
-          { id: "evt", label: "Event", help: "States a fact", tone: "good" },
-          { id: "qry", label: "Query", help: "Asks for data" },
-        ],
-        cards: [
-          { id: "charge", text: "ChargeCard", col: "cmd", why: "An instruction to one handler, and it can fail." },
-          { id: "placed", text: "OrderPlaced", col: "evt", why: "Past tense. It already happened and anyone may react." },
-          { id: "stock", text: "GetStock", col: "qry", why: "Asks for data and needs the answer back." },
-          { id: "email", text: "SendEmail", col: "cmd", why: "Imperative aimed at the email service." },
-          { id: "failed", text: "PaymentFailed", col: "evt", why: "A fact. Others decide what to do, such as retry or cancel." },
-          { id: "reserve", text: "ReserveStock", col: "cmd", why: "Asks Inventory to act, and it may say no." },
-          { id: "signup", text: "UserSignedUp", col: "evt", why: "Past fact, with no idea who reacts." },
-          {
-            id: "cancel",
-            text: "CancelOrder",
-            col: "cmd",
-            why: "A request that can be rejected, for example if already shipped.",
-          },
-          {
-            id: "delay",
-            text: "ShipmentDelayed",
-            col: "evt",
-            why: "A fact announced for whoever cares, such as support or email.",
-          },
-          {
-            id: "updated",
-            text: "OrderUpdated (id only)",
-            col: "evt",
-            why: "Grey: past tense, so an event, but vague. A thin event makes consumers call back for details; a fat one carries them.",
-          },
-        ],
-      },
+      metrics: { addr: ["1"], lag: ["—"], risk: ["Vague event names"] },
     }),
     base({
-      short: "One event",
+      short: "Work through it",
       tag: "TECHNIQUE",
-      title: "What happens to one event?",
-      sim: FANOUT_SIM,
-      text: [
-        "Follow <code>OrderPlaced</code> from publish to three subscribers: <b>publish, store, deliver to A, B and C, subscriber down, catch-up</b>. There are <b>8 frames</b>. Press the arrow to step through them.",
-        "Watch two things. Each subscriber acks on its own. And when Inventory (B) is down, the others still finish and B's copy waits.",
+      title: "One order, three subscribers, one of them in trouble",
+      simChapters: [
+        {
+          label: "Follow one event",
+          instruction:
+            "Step through 8 frames: publish, store, deliver to A, B and C, B down, catch-up. Watch each subscriber ack on its own, and B’s copy wait while the others finish.",
+          sim: FANOUT_SIM,
+        },
+        {
+          label: "Compare with calls",
+          instruction:
+            "Try the event switches first, then the sync ones. Compare Producer latency, B’s backlog and Copies delivered on time. Events keep latency flat; sync calls climb and fail when B is slow or down.",
+          sim: EVENT_TRADE_SIM,
+        },
+        {
+          label: "Delivery risks",
+          instruction:
+            "Step through 6 frames, two per risk: duplicates, ordering and a schema change. Read the fix in each second frame.",
+          sim: RISK_SIM,
+        },
       ],
-      learned: 3,
+      text: [
+        "Follow <code>OrderPlaced</code> to three subscribers while Inventory (B) goes down, then compare the same flow built with direct calls. Every number is <b>illustrative</b>; the backlog bar is a snapshot of a queue that keeps growing while B is slow.",
+        "The price of events is lag and eventual consistency, plus three delivery risks: <b>duplicates</b> (make consumers idempotent), <b>order only per key</b>, and the <b>schema contract</b>. Writing the event and the database safely is the dual-write problem (transactional-outbox-cdc).",
+      ],
       note: {
         type: "tip",
         title: "Say it",
         text: "A down consumer delays only itself. The broker keeps its copy until it returns.",
       },
-    }),
-    base({
-      short: "The trade",
-      tag: "TECHNIQUE",
-      title: "What do you gain, and give up?",
-      sim: EVENT_TRADE_SIM,
-      text: [
-        "Every number here is <b>illustrative</b>. Compare three counters: <b>Producer latency</b>, <b>B's backlog</b> and <b>Copies delivered on time</b>. In a real system the backlog keeps growing while B is slow; the bar is a snapshot.",
-        "Start with <b>Events, 3 subscribers</b>: latency stays flat. Then <b>Events, 3 subs, B slow</b> and <b>Events, 3 subs, B down</b>: backlog grows but the producer does not care. <b>Events, 3 subs, B recovered</b> drains it.",
-        "Now <b>Sync calls, 1 subscriber</b>, <b>Sync calls, 3 subscribers</b>, <b>Sync calls, 3 subs, B slow</b> and <b>Sync calls, 3 subs, B down</b>: latency climbs and requests fail. The price of events is lag and eventual consistency.",
-      ],
-      learned: 4,
-    }),
-    base({
-      short: "Risks",
-      tag: "TECHNIQUE",
-      title: "Duplicates, order and schema",
-      sim: RISK_SIM,
-      text: [
-        "Three risks, each with a fix. <b>At-least-once</b> means duplicates, so make consumers idempotent with the event id. <b>Order</b> holds only within a key. The <b>schema</b> is a contract: add fields, do not remove them.",
-        "There are <b>6 frames</b>, two per risk. Press the arrow to step through them. Writing the event and the database change safely is the dual-write problem, in transactional-outbox-cdc.",
-      ],
       learned: 5,
+      metrics: { addr: ["1"], lag: ["B lags alone"], risk: ["Duplicates, order, schema"] },
     }),
     base({
-      short: "Decide",
+      short: "Choose",
       tag: "SOLUTION",
       title: "Would you make this event-driven?",
+      compare: {
+        subject: "The shop",
+        question: "Who needs the message, and do they need an answer?",
+        cases: [
+          {
+            title: "Price check right now",
+            signal: "Caller needs an answer",
+            bestFit: "Direct call",
+            situation: "The cart must show the current price before the shopper pays.",
+            rationale:
+              "Events give no immediate reply. A query call is simpler; accept that the cart depends on Pricing being up.",
+            reconsider: "If the price can be a few seconds old, cache it from PriceChanged events instead.",
+            exchange: exchanges.query,
+          },
+          {
+            title: "Order placed",
+            signal: "Many react, nobody replies",
+            bestFit: "Pub/sub topic",
+            situation: "Email, Inventory and Analytics react to every order, and Fraud joins next month.",
+            rationale:
+              "One publish keeps Order fast and open to new subscribers. Accept lag, duplicates and harder tracing; add a correlation id.",
+            reconsider: "If Order must know that stock was reserved before confirming, that step needs a command or a saga.",
+            exchange: exchanges.fanout,
+          },
+          {
+            title: "Image jobs",
+            signal: "Workers share the work",
+            bestFit: "Work queue",
+            situation: "Three workers resize uploaded images; each image must be resized once.",
+            rationale:
+              "A queue hands each job to one worker. Pub/sub would resize it once per subscriber. See message-queues-async-processing.",
+            reconsider: "If other services also need to know an image was uploaded, publish ImageUploaded as well.",
+            exchange: exchanges.work,
+          },
+          {
+            title: "Audit that needs replay",
+            signal: "New readers need history",
+            bestFit: "Retained log",
+            situation: "Auditors and a future service must read every order event since launch.",
+            rationale:
+              "A log with retention keeps history for replay. Accept the storage and the old schemas. See kafka-event-streaming.",
+            reconsider: "If nobody reads old events, retention is cost without benefit.",
+            exchange: exchanges.log,
+          },
+        ],
+      },
       text: [
         "Events fit when many consumers react to one fact and nobody needs an answer now. A call fits when the caller needs the answer. A queue fits when workers share jobs.",
-        "Every pick has a cost. Say it: that is what interviewers listen for. Tracing a flow across services is also harder, so add a correlation id to every event.",
-      ],
-      learned: 5,
-      board: {
-        mode: "pick",
-        prompt: "Which scenario do you want to decide?",
-        start: null,
-        options: [
-          {
-            id: "price",
-            label: "User needs a price check right now",
-            rows: [
-              ["Tempting", "Publish PriceRequested and wait for the reply event", "bad"],
-              ["Better", "A direct synchronous call (a query) to the pricing service", "good"],
-              ["Cost accepted", "The caller is coupled to pricing and fails if it is down"],
-            ],
-            verdict:
-              "The user needs an answer in this request, and events give no immediate reply. Use a call and accept the coupling and its failure mode.",
-          },
-          {
-            id: "fanout",
-            label: "Order placed: email, analytics, inventory",
-            rows: [
-              ["Tempting", "The order service calls all three in turn", "bad"],
-              ["Better", "Publish OrderPlaced to a topic, one subscription each", "good"],
-              ["Cost accepted", "Eventual consistency, duplicates to handle, a harder-to-trace flow"],
-            ],
-            verdict:
-              "Many consumers react to one fact and none needs an answer. Events keep the producer fast and open to new subscribers, at the cost of lag and debugging effort.",
-          },
-          {
-            id: "jobs",
-            label: "One worker pool processes image jobs",
-            rows: [
-              ["Tempting", "Pub/sub: every worker gets every job", "bad"],
-              ["Better", "A point-to-point queue where workers share jobs", "good"],
-              ["Cost accepted", "A job is handled by one worker only, with no other readers"],
-            ],
-            verdict:
-              "Each job should run once, not once per subscriber. A queue shares work. Pub/sub would do the job on every worker. Details in message-queues-async-processing.",
-          },
-          {
-            id: "audit",
-            label: "Audit trail that needs replay",
-            rows: [
-              ["Tempting", "Plain pub/sub that drops events after delivery", "bad"],
-              ["Better", "Events on a log with retention, so new readers replay", "good"],
-              ["Cost accepted", "Storage for retained events and schema discipline for old events"],
-            ],
-            verdict:
-              "Replay needs stored history, so delivery-and-forget loses the record. A retained log serves audits and new consumers. Internals are in kafka-event-streaming.",
-          },
-        ],
-      },
-    }),
-    base({
-      short: "Say it",
-      tag: "RECAP",
-      title: "Say it in the interview",
-      text: [
-        'Tap each card to turn it. The 30-second answer: <b>"Events let a producer announce a fact without knowing its consumers, so new ones join without changing it. Each subscription gets its own copy and a slow consumer only lags itself. The cost is eventual consistency, duplicates I handle with idempotent consumers, order only per key, and a schema contract. If the caller needs an answer now, I use a call."</b>',
-        "Next topics: message-queues-async-processing, kafka-event-streaming, transactional-outbox-cdc and saga-pattern-cqrs.",
+        "Select each situation and say the cost you accept: that is what interviewers listen for.",
       ],
       learned: 6,
-      board: {
-        mode: "flip",
-        prompt: "Tap each card to turn it over",
-        cards: [
-          {
-            id: "f1",
-            text: "1. Event vs command",
-            sub: "fact or ask",
-            back: "A command asks one handler to act and may fail. An event states a fact in past tense and anyone may react. A query asks for data.",
-          },
-          {
-            id: "f2",
-            text: "2. Pub/sub vs queue",
-            sub: "copy or share",
-            back: "Pub/sub gives each subscription its own copy. A queue shares work so each message is handled once. A log keeps events for replay.",
-          },
-          {
-            id: "f3",
-            text: "3. Slow or down consumer",
-            sub: "isolation",
-            back: "The broker keeps that subscriber's copy and the others finish. The producer is not blocked. The slow one builds lag and catches up.",
-          },
-          {
-            id: "f4",
-            text: "4. At-least-once",
-            sub: "duplicates",
-            back: "A lost ack means redelivery. Make consumers idempotent: store processed event ids and drop repeats.",
-          },
-          {
-            id: "f5",
-            text: "5. Ordering",
-            sub: "per key only",
-            back: "Order holds within a key or partition, not globally. Key by order id so one order's events stay in sequence.",
-          },
-          {
-            id: "f6",
-            text: "6. Schema contract",
-            sub: "add, do not remove",
-            back: "Decoupled still depends on the event shape. Add optional fields. A breaking change needs a new version.",
-          },
-          {
-            id: "f7",
-            text: "7. The cost list",
-            sub: "what you accept",
-            back: "Eventual consistency, duplicates, no immediate answer, harder tracing and debugging (use a correlation id), and schema coupling.",
-          },
-        ],
-      },
+      metrics: { addr: ["Match the need"], lag: ["Accept or avoid"], risk: ["Name the cost"] },
+    }),
+    base({
+      short: "Interview answer",
+      tag: "RECAP",
+      title: "A short answer that shows your reasoning",
+      exchanges: [exchanges.command, exchanges.event, exchanges.fanout],
+      explain: [
+        {
+          label: "Evidence",
+          question: "What happened when Inventory went down?",
+          example:
+            "With events, Order kept publishing in about 5 ms and Inventory’s copies waited in the broker. With sync calls, checkout slowed and then failed (illustrative).",
+          reasoning:
+            "Events isolate a slow consumer from the producer. The cost is lag: Inventory catches up later, so stock is eventually consistent.",
+        },
+        {
+          label: "Decision",
+          question: "Which messages become events?",
+          example: "OrderPlaced feeds Email, Inventory, Analytics and later Fraud. The cart’s price check needs an answer now.",
+          reasoning: "Publish OrderPlaced to a topic with one subscription per service. Keep the price check a direct call.",
+        },
+        {
+          label: "Change the choice",
+          question: "What if Email sends two receipts?",
+          example: "Email processed order 42 but its ack was lost, so the broker delivered the event again.",
+          reasoning:
+            "Delivery is at least once. Make consumers idempotent: store processed event ids and drop repeats. Key events by order id so one order stays in sequence.",
+        },
+        {
+          label: "Interview answer",
+          question: "How would you say it in 30 seconds?",
+          example:
+            "“Events let a producer announce a fact without knowing its consumers, so new ones join without changing it. Each subscription gets its own copy, and a slow consumer only lags itself.”",
+          reasoning:
+            "Add the cost: “I accept eventual consistency, duplicates handled by idempotent consumers, order only per key, and a schema contract. If the caller needs an answer now, I use a call.” Next: message-queues-async-processing, kafka-event-streaming, transactional-outbox-cdc, saga-pattern-cqrs.",
+        },
+      ],
+      text: [
+        "“Events let a producer announce a fact without knowing its consumers, so new ones join without changing it. Each subscription gets its own copy and a slow consumer only lags itself.”",
+        "“The cost is eventual consistency, duplicates I handle with idempotent consumers, order only per key, and a schema contract. If the caller needs an answer now, I use a call.”",
+      ],
+      learned: 6,
+      metrics: { addr: ["1"], lag: ["Accepted"], risk: ["Idempotent consumers"] },
     }),
   ],
 };
