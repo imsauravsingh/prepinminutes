@@ -1,6 +1,6 @@
-# system-design progress — 2026-12-11 12:50 UTC
+# system-design progress — 2026-12-11 12:58 UTC
 
-Done 16/87 · in progress 1 · legacy 0 · to do 70 · session agent runs 50/60
+Done 17/87 · in progress 0 · legacy 0 · to do 70 · session agent runs 50/60
 
 ## Agents working now
 - Caching Fundamentals: content reviewer + UX reviewer — all 4 automated checks PASS; reviews running (UX opens only full-page shots + 2 steps)
@@ -32,7 +32,7 @@ Done 16/87 · in progress 1 · legacy 0 · to do 70 · session agent runs 50/60
 | 11 | Horizontal vs Vertical Scaling | Done | All gates passed | 2/2 | 12/13 |
 | 12 | Stateful vs Stateless Architecture | Done | All gates passed | 1/2 | 9/13 |
 | 13 | Load Balancers & Traffic Distribution | Done | Built earlier (before the factory); kept as is |  |  |
-| 14 | Relational vs NoSQL & Access Patterns | Review | Waiting: ux | 1/2 | 5/16 |
+| 14 | Relational vs NoSQL & Access Patterns | Done | All gates passed | 1/2 | 5/16 |
 | 15 | Caching Fundamentals | Done | All gates passed | 0/2 | 5/13 |
 | 16 | CDN & Edge Caching Architecture | Todo |  |  |  |
 
@@ -120,15 +120,15 @@ Done 16/87 · in progress 1 · legacy 0 · to do 70 · session agent runs 50/60
 | 87 | Design a Webhook Delivery Platform | Todo |  |  |  |
 
 ## Token usage
-- Orchestrator (this main chat) used 1.9M fresh tokens = 22% of all; subagents 6.6M.
+- Orchestrator (this main chat) used 1.9M fresh tokens = 23% of all; subagents 6.7M.
 - Biggest role: lesson-engineer — 2.6M over 11 runs (237k per run).
-- A finished topic costs about 755k fresh subagent tokens on average (8 topics); 70 topics left → rough remaining 52.8M.
+- A finished topic costs about 740k fresh subagent tokens on average (9 topics); 70 topics left → rough remaining 51.8M.
 - Re-reviews after fixes: 21 runs, 1.5M — every fix round re-runs reviewers.
 
 | Role | Runs | Fresh tokens |
 |---|---|---|
 | lesson-engineer | 11 | 2.6M |
-| ux-interaction-reviewer | 18 | 1.4M |
+| ux-interaction-reviewer | 18 | 1.5M |
 | learning-architect | 9 | 651k |
 | technical-reviewer | 9 | 538k |
 | technical-reviewer + candidate-reviewer | 7 | 523k |
