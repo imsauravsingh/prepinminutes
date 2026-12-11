@@ -1,17 +1,15 @@
-# system-design progress — 2026-12-11 18:19 UTC
+# system-design progress — 2026-12-11 18:24 UTC
 
-Done 28/87 · in progress 1 · legacy 0 · to do 58 · session agent runs 55/60
+Done 29/87 · in progress 0 · legacy 0 · to do 58 · session agent runs 57/60
 
 ## Agents working now
-- undefined: undefined — undefined
-- undefined: undefined — undefined
 - undefined: undefined — undefined
 
 ## Stuck / needs you
 - Engine-wide: diagrams render ~0.55 scale on phone (fit minW 560) — owner approval needed, see backlog
 
 ## Next
-1. distributed-caching-redis
+1. Intermediate 12/20: distributed-caching-redis — next session
 
 ## Fundamentals
 | # | Topic | Phase | Detail | Fix rounds | Agent runs |
@@ -46,7 +44,7 @@ Done 28/87 · in progress 1 · legacy 0 · to do 58 · session agent runs 55/60
 | 24 | Message Queues & Asynchronous Processing | Done | All gates passed | 1/2 | 6/16 |
 | 25 | ACID Properties, Isolation & Transactions | Done | All gates passed | 1/2 | 4/16 |
 | 26 | Database Indexing, Query Optimization & Connection Pooling | Done | All gates passed | 2/2 | 6/16 |
-| 27 | Storage Systems: Block, File & Object Storage Architecture | Review | Waiting: technical, candidate, ux | 0/2 | 2/13 |
+| 27 | Storage Systems: Block, File & Object Storage Architecture | Done | All gates passed | 1/2 | 4/13 |
 | 28 | Distributed Caching: Redis, Strategies, Eviction & Invalidation | Todo |  |  |  |
 | 29 | Rate Limiter, Throttling & Admission Control | Todo |  |  |  |
 | 30 | Circuit Breakers, Retries, Jitter & Bulkheads | Todo |  |  |  |
@@ -117,16 +115,16 @@ Done 28/87 · in progress 1 · legacy 0 · to do 58 · session agent runs 55/60
 | 87 | Design a Webhook Delivery Platform | Todo |  |  |  |
 
 ## Token usage
-- Orchestrator (this main chat) used 2.8M fresh tokens = 24% of all; subagents 8.7M.
+- Orchestrator (this main chat) used 2.8M fresh tokens = 24% of all; subagents 8.8M.
 - Biggest role: lesson-engineer — 3.6M over 23 runs (156k per run).
-- A finished topic costs about 430k fresh subagent tokens on average (20 topics); 58 topics left → rough remaining 24.9M.
+- A finished topic costs about 418k fresh subagent tokens on average (21 topics); 58 topics left → rough remaining 24.3M.
 - Re-reviews after fixes: 21 runs, 1.5M — every fix round re-runs reviewers.
 
 | Role | Runs | Fresh tokens |
 |---|---|---|
 | lesson-engineer | 23 | 3.6M |
 | ux-interaction-reviewer | 21 | 1.6M |
-| technical-reviewer + candidate-reviewer | 18 | 1.1M |
+| technical-reviewer + candidate-reviewer | 19 | 1.1M |
 | learning-architect | 21 | 1.1M |
 | technical-reviewer | 9 | 538k |
 | candidate-reviewer | 9 | 515k |
