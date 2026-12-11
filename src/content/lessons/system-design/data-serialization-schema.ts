@@ -279,6 +279,69 @@ const exchanges = {
   },
 } satisfies Record<string, ExchangeDiagram>;
 
+const recapDiagrams: ExchangeDiagram[] = [
+  {
+    name: "Final design: format follows who reads the bytes",
+    wide: true,
+    topology: {
+      width: 620,
+      height: 220,
+      nodes: [
+        [75, 50, "Partners", "outside teams"],
+        [310, 50, "Public API", "JSON"],
+        [310, 170, "Checkout", "service"],
+        [540, 170, "Inventory", "service"],
+        [540, 50, "Order events", "topic, kept 1 year"],
+        [75, 170, "Registry", "checks schemas"],
+      ],
+      edges: [
+        [0, 1, "JSON over HTTPS"],
+        [1, 2, "Protobuf"],
+        [2, 3, "Protobuf RPC"],
+        [2, 4, "Avro + schema ID"],
+        [2, 5, "check change", true],
+      ],
+      description:
+        "Partners call the public API in JSON. Internal calls from the API to Checkout and Inventory use Protobuf. Checkout publishes Avro events with a schema ID to a topic, and a registry checks each schema change.",
+    },
+    takeaway: "JSON where outsiders read it, Protobuf inside, Avro or Protobuf with a registry for stored events.",
+  },
+  {
+    name: "Rename safely: add, then retire",
+    topology: {
+      nodes: [
+        [65, 40, "Writer v2", "name + full_name"],
+        [282, 40, "Registry"],
+        [282, 135, "Topic"],
+        [65, 135, "Reader v1", "reads name"],
+      ],
+      edges: [
+        [0, 1, "add field"],
+        [0, 2, "writes both"],
+        [2, 3, "still works"],
+      ],
+      description: "The new writer adds full_name beside name, the registry accepts it, and an old reader still finds name.",
+    },
+    takeaway: "Old and new versions run together, so only add optional fields with defaults.",
+  },
+  {
+    name: "Breaking change caught",
+    topology: {
+      nodes: [
+        [65, 40, "Writer v3", "renames name"],
+        [282, 40, "Registry", "BACKWARD rule"],
+        [282, 135, "Deploy", "blocked"],
+      ],
+      edges: [
+        [0, 1, "rename field"],
+        [1, 2, "rejected", true],
+      ],
+      description: "A writer tries to rename a field; the registry rejects the incompatible schema and the deploy stops.",
+    },
+    takeaway: "The registry rejects a rename before any consumer breaks. Reserve removed field numbers.",
+  },
+];
+
 export const dataSerializationLesson: Lesson = {
   slug: "data-serialization-schema",
   title: "Data Serialization, Binary Formats & Schema Evolution",
@@ -660,7 +723,7 @@ export const dataSerializationLesson: Lesson = {
       short: "Interview answer",
       tag: "RECAP",
       title: "A short answer that shows your reasoning",
-      exchanges: [exchanges.json2, exchanges.proto, exchanges.avro],
+      exchanges: recapDiagrams,
       explain: [
         {
           label: "Evidence",

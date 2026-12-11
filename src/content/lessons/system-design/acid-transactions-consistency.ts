@@ -306,6 +306,67 @@ const exchanges = {
   },
 } satisfies Record<string, ExchangeDiagram>;
 
+const recapDiagrams: ExchangeDiagram[] = [
+  {
+    name: "Final design: cheapest tool per race",
+    wide: true,
+    topology: {
+      width: 600,
+      height: 240,
+      nodes: [
+        [85, 40, "Checkout"],
+        [460, 40, "items.stock", "atomic UPDATE"],
+        [85, 120, "Scheduler", "retries 40001"],
+        [460, 120, "On-call roster", "SERIALIZABLE"],
+        [85, 200, "Finance report"],
+        [460, 200, "Balances", "Repeatable Read snapshot"],
+      ],
+      edges: [
+        [0, 1, "stock − 1 WHERE stock > 0"],
+        [2, 3, "check + update"],
+        [4, 5, "one consistent read"],
+      ],
+      description:
+        "Checkout decrements stock with one conditional UPDATE. The on-call scheduler runs at Serializable and retries on error 40001. The finance report reads balances from one Repeatable Read snapshot.",
+    },
+    takeaway:
+      "Name the anomaly first, then pay the smallest price: nothing, retries, or an old-version snapshot. Across services, use a saga.",
+  },
+  {
+    name: "Lost update",
+    topology: {
+      nodes: [
+        [65, 40, "Buyer 1"],
+        [65, 135, "Buyer 2"],
+        [282, 86, "stock = 1"],
+      ],
+      edges: [
+        [0, 2, "read 1, write 0"],
+        [1, 2, "read 1, write 0"],
+      ],
+      description: "Two buyers both read stock 1 and both write 0, so one sale is lost.",
+    },
+    takeaway: "Read then write leaves a gap at Read Committed. One conditional UPDATE closes it.",
+  },
+  {
+    name: "MVCC snapshot",
+    topology: {
+      nodes: [
+        [65, 40, "Writer"],
+        [282, 40, "Row v2", "balance 130"],
+        [65, 135, "Reader"],
+        [282, 135, "Row v1", "balance 100"],
+      ],
+      edges: [
+        [0, 1, "commits"],
+        [2, 3, "still reads v1"],
+      ],
+      description: "A writer commits a new row version while a reader keeps reading the old version from its snapshot.",
+    },
+    takeaway: "Readers and writers do not block each other. Old versions stay until no snapshot needs them.",
+  },
+];
+
 const OVERVIEW = base({
   short: "Start here",
   tag: "PROBLEM",
@@ -730,7 +791,7 @@ export const acidLesson: Lesson = {
       short: "Interview answer",
       tag: "RECAP",
       title: "A short answer that shows your reasoning",
-      exchanges: [exchanges.atomicUpdate, exchanges.forUpdate, exchanges.serial],
+      exchanges: recapDiagrams,
       explain: [
         {
           label: "Evidence",

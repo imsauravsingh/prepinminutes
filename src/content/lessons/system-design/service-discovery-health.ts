@@ -254,6 +254,65 @@ const exchanges = {
   },
 } satisfies Record<string, ExchangeDiagram>;
 
+const recapDiagrams: ExchangeDiagram[] = [
+  {
+    name: "Final design: look up a name, route to ready pods",
+    wide: true,
+    topology: {
+      width: 600,
+      height: 220,
+      nodes: [
+        [75, 110, "Checkout", "cached list"],
+        [290, 110, "payments Service", "ready pods only"],
+        [510, 40, "Pod A"],
+        [510, 110, "Pod B"],
+        [510, 180, "Pod C", "not ready"],
+      ],
+      edges: [
+        [0, 1, "payments:8080"],
+        [1, 2],
+        [1, 3],
+        [1, 4, "held back", true],
+      ],
+      description:
+        "Checkout calls the stable payments name. The platform's Service forwards only to ready pods, so Pod C, which is failing readiness, gets no traffic until it recovers.",
+    },
+    takeaway: "Liveness restarts a stuck pod, readiness holds traffic back. The database stays out of liveness.",
+  },
+  {
+    name: "Register and look up",
+    topology: {
+      nodes: [
+        [65, 40, "Pod B", "new address .9"],
+        [282, 40, "Registry", "TTL 15 s"],
+        [282, 135, "Checkout"],
+      ],
+      edges: [
+        [0, 1, "heartbeat"],
+        [2, 1, "lookup"],
+      ],
+      description: "Pod B registers its new address and sends heartbeats; Checkout looks up the name and gets the current list.",
+    },
+    takeaway: "Miss three heartbeats and the entry expires, so a dead pod is listed for up to one TTL.",
+  },
+  {
+    name: "Registry outage",
+    topology: {
+      nodes: [
+        [65, 40, "Checkout", "cached list"],
+        [282, 40, "Registry", "unreachable"],
+        [65, 135, "Payments"],
+      ],
+      edges: [
+        [0, 1, "times out", true],
+        [0, 2, "last-known"],
+      ],
+      description: "The registry is unreachable, so Checkout keeps calling Payments from its cached last-known list.",
+    },
+    takeaway: "A stale list keeps checkout up. Replicate the registry; tolerate a few calls to dead addresses.",
+  },
+];
+
 const OVERVIEW = base({
   short: "Start here",
   tag: "PROBLEM",
@@ -644,7 +703,7 @@ export const serviceDiscoveryLesson: Lesson = {
       short: "Interview answer",
       tag: "RECAP",
       title: "A short answer that shows your reasoning",
-      exchanges: [exchanges.client, exchanges.readiness, exchanges.cached],
+      exchanges: recapDiagrams,
       explain: [
         {
           label: "Evidence",

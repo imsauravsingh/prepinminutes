@@ -227,6 +227,71 @@ const exchanges = {
   },
 } satisfies Record<string, ExchangeDiagram>;
 
+const recapDiagrams: ExchangeDiagram[] = [
+  {
+    name: "Final design: video platform storage",
+    wide: true,
+    topology: {
+      width: 600,
+      height: 200,
+      nodes: [
+        [85, 40, "Phone"],
+        [300, 40, "App server", "signs, no bytes"],
+        [515, 40, "Metadata DB", "block volume"],
+        [300, 160, "Bucket", "10+4 erasure coded"],
+        [515, 160, "CDN", "viewers GET here"],
+        [85, 160, "Archive tier", "after 1 year"],
+      ],
+      edges: [
+        [0, 1, "ask to upload"],
+        [1, 2, "title, owner"],
+        [0, 3, "multipart PUT"],
+        [3, 2, "saved key", true],
+        [4, 3, "miss only", true],
+        [3, 5, "lifecycle", true],
+      ],
+      description:
+        "The phone asks the app server for presigned URLs, then uploads parts straight to the bucket. A bucket event records the key in the metadata database on block storage. Viewers read through a CDN that only goes to the bucket on a miss, and old videos move to an archive tier.",
+    },
+    takeaway:
+      "Bytes skip the app. Videos live in object storage, facts that change live in a database row that points to the key.",
+  },
+  {
+    name: "Edit in place, or replace whole",
+    topology: {
+      nodes: [
+        [65, 40, "Postgres"],
+        [282, 40, "Block volume"],
+        [65, 135, "Uploads"],
+        [282, 135, "Bucket"],
+      ],
+      edges: [
+        [0, 1, "8 KB page"],
+        [2, 3, "whole object"],
+      ],
+      description:
+        "Postgres overwrites 8 KB pages in place on a block volume; uploads are written to the bucket as whole objects.",
+    },
+    takeaway: "Databases need in-place edits, so block. Write-once files go to object storage.",
+  },
+  {
+    name: "Erasure coding 10+4",
+    topology: {
+      nodes: [
+        [65, 86, "Video"],
+        [282, 40, "10 data", "pieces"],
+        [282, 135, "4 parity", "pieces"],
+      ],
+      edges: [
+        [0, 1, "split"],
+        [0, 2, "encode"],
+      ],
+      description: "A video is split into 10 data pieces and 4 parity pieces on 14 drives.",
+    },
+    takeaway: "1.4x storage instead of 3.0x, and any 4 drives can fail. A rebuild reads 10 pieces.",
+  },
+];
+
 const OVERVIEW = base({
   short: "Start here",
   tag: "PROBLEM",
@@ -626,7 +691,7 @@ export const blockFileObjectLesson: Lesson = {
       short: "Interview answer",
       tag: "RECAP",
       title: "Design storage for a video platform",
-      exchanges: [exchanges.presign, exchanges.multipart, exchanges.cdn],
+      exchanges: recapDiagrams,
       explain: [
         {
           label: "Evidence",

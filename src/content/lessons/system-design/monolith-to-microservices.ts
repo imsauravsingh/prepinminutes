@@ -229,6 +229,66 @@ const exchanges = {
   },
 } satisfies Record<string, ExchangeDiagram>;
 
+const recapDiagrams: ExchangeDiagram[] = [
+  {
+    name: "Final design: modular monolith, extract only what hurts",
+    wide: true,
+    topology: {
+      width: 660,
+      height: 220,
+      nodes: [
+        [60, 110, "Users"],
+        [235, 110, "Router", "strangler facade"],
+        [420, 50, "Monolith", "orders · catalog"],
+        [420, 170, "Payments", "extracted"],
+        [590, 50, "Monolith DB"],
+        [590, 170, "Payments DB"],
+      ],
+      edges: [
+        [0, 1, "requests"],
+        [1, 2, "most paths"],
+        [1, 3, "/payments"],
+        [2, 4],
+        [3, 5],
+        [3, 2, "events", true],
+      ],
+      description:
+        "A router in front sends most paths to the modular monolith and only /payments to the extracted Payments service. Each owns its database, and Payments tells the monolith about changes with events.",
+    },
+    takeaway: "Start with clear module boundaries. Extract the part that needs its own scaling or release pace, behind a router.",
+  },
+  {
+    name: "Inside the monolith",
+    topology: {
+      nodes: [
+        [72, 86, "Orders module"],
+        [266, 86, "Payments module"],
+      ],
+      edges: [[0, 1, "call · µs"]],
+      description: "Inside one process, Orders calls Payments as a function and one transaction covers both.",
+    },
+    takeaway: "Fast and transactional, but one deploy for everything.",
+  },
+  {
+    name: "After the split",
+    topology: {
+      nodes: [
+        [65, 40, "Orders"],
+        [282, 40, "Payments"],
+        [65, 135, "Orders DB"],
+        [282, 135, "Payments DB"],
+      ],
+      edges: [
+        [0, 1, "HTTP · ms"],
+        [0, 2],
+        [1, 3],
+      ],
+      description: "After the split, Orders calls Payments over the network and each has its own database.",
+    },
+    takeaway: "Independent deploys, paid for with network failures and no shared transaction.",
+  },
+];
+
 const OVERVIEW = base({
   short: "Start here",
   tag: "PROBLEM",
@@ -615,7 +675,7 @@ export const monolithToMicroservicesLesson: Lesson = {
       short: "Interview answer",
       tag: "RECAP",
       title: "A short answer that shows your reasoning",
-      exchanges: [exchanges.inproc, exchanges.net, exchanges.strangler],
+      exchanges: recapDiagrams,
       explain: [
         {
           label: "Evidence",

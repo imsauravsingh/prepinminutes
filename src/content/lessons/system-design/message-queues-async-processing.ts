@@ -307,6 +307,68 @@ const exchanges = {
   },
 } satisfies Record<string, ExchangeDiagram>;
 
+const recapDiagrams: ExchangeDiagram[] = [
+  {
+    name: "Final design: reply now, workers finish later",
+    wide: true,
+    topology: {
+      width: 660,
+      height: 220,
+      nodes: [
+        [55, 55, "User"],
+        [205, 55, "Web app", "202 in 20 ms"],
+        [385, 55, "Queue", "depth + age"],
+        [570, 55, "Workers ×3", "idempotent"],
+        [385, 170, "Dead-letter", "alert + redrive"],
+        [570, 170, "Database", "limit 30/s"],
+      ],
+      edges: [
+        [0, 1, "upload"],
+        [1, 2, "enqueue"],
+        [2, 3, "deliver"],
+        [3, 5, "write"],
+        [2, 4, "after 3 tries", true],
+      ],
+      description:
+        "The web app enqueues the job and replies 202 at once. Three idempotent workers take messages from the queue and write to the database. Messages that fail three times go to a dead-letter queue that alerts someone.",
+    },
+    takeaway: "Scale workers on queue depth and age, up to the database's limit. The user is accepted, not done.",
+  },
+  {
+    name: "Worker crash",
+    topology: {
+      nodes: [
+        [65, 40, "Queue"],
+        [282, 40, "Worker 2", "crashes"],
+        [282, 135, "Worker 3", "gets it again"],
+      ],
+      edges: [
+        [0, 1, "msg-42, hidden"],
+        [0, 2, "no ack → redeliver", true],
+      ],
+      description:
+        "The queue hides msg-42 while Worker 2 works. Worker 2 crashes before acking, so after the timeout the message goes to Worker 3.",
+    },
+    takeaway: "Ack only after success, with a visibility timeout longer than the job.",
+  },
+  {
+    name: "Idempotent payment",
+    topology: {
+      nodes: [
+        [65, 40, "Queue"],
+        [282, 40, "Pay worker"],
+        [282, 135, "Processed keys"],
+      ],
+      edges: [
+        [0, 1, "pay-9 twice"],
+        [1, 2, "seen → skip"],
+      ],
+      description: "The queue delivers pay-9 twice; the payment worker finds the key already processed and skips it.",
+    },
+    takeaway: "Exactly-once is at-least-once delivery plus a consumer that skips keys it has seen.",
+  },
+];
+
 const OVERVIEW = base({
   short: "Start here",
   tag: "PROBLEM",
@@ -692,7 +754,7 @@ export const messageQueuesLesson: Lesson = {
       short: "Interview answer",
       tag: "RECAP",
       title: "A short answer that shows your reasoning",
-      exchanges: [exchanges.enqueue, exchanges.ack, exchanges.idem],
+      exchanges: recapDiagrams,
       explain: [
         {
           label: "Evidence",

@@ -342,6 +342,68 @@ const exchanges = {
   },
 } satisfies Record<string, ExchangeDiagram>;
 
+const recapDiagrams: ExchangeDiagram[] = [
+  {
+    name: "Final design: publish once, subscribers decide",
+    wide: true,
+    topology: {
+      width: 600,
+      height: 240,
+      nodes: [
+        [75, 120, "Order service"],
+        [290, 120, "Broker", "OrderPlaced topic"],
+        [510, 30, "Email"],
+        [510, 90, "Inventory"],
+        [510, 150, "Analytics"],
+        [510, 210, "Fraud", "joins later"],
+      ],
+      edges: [
+        [0, 1, "publish once"],
+        [1, 2],
+        [1, 3],
+        [1, 4],
+        [1, 5, "new subscription", true],
+      ],
+      description:
+        "The order service publishes OrderPlaced once to a broker topic. Email, Inventory and Analytics each get their own copy, and Fraud subscribes later without any change to the producer.",
+    },
+    takeaway:
+      "The producer knows one address. Each subscription lags on its own; consumers are idempotent and keyed by order id.",
+  },
+  {
+    name: "Command, then event",
+    topology: {
+      nodes: [
+        [65, 40, "Checkout"],
+        [282, 40, "Payments"],
+        [282, 135, "Topic"],
+      ],
+      edges: [
+        [0, 1, "ChargeCard"],
+        [1, 2, "PaymentCharged"],
+      ],
+      description: "Checkout sends the ChargeCard command to Payments, which then publishes the PaymentCharged event.",
+    },
+    takeaway: "A command names one handler and can be refused. The event that follows is a fact anyone may react to.",
+  },
+  {
+    name: "Duplicate delivery",
+    topology: {
+      nodes: [
+        [65, 40, "Broker"],
+        [282, 40, "Email"],
+        [282, 135, "Processed ids"],
+      ],
+      edges: [
+        [0, 1, "e-981 twice"],
+        [1, 2, "seen → skip"],
+      ],
+      description: "The broker delivers event e-981 twice; Email checks its processed ids and skips the repeat.",
+    },
+    takeaway: "Delivery is at least once. Storing processed event ids sends one receipt, not two.",
+  },
+];
+
 const OVERVIEW = base({
   short: "Start here",
   tag: "PROBLEM",
@@ -756,7 +818,7 @@ export const eventDrivenLesson: Lesson = {
       short: "Interview answer",
       tag: "RECAP",
       title: "A short answer that shows your reasoning",
-      exchanges: [exchanges.command, exchanges.event, exchanges.fanout],
+      exchanges: recapDiagrams,
       explain: [
         {
           label: "Evidence",

@@ -435,6 +435,66 @@ const exchanges = {
   },
 } satisfies Record<string, ExchangeDiagram>;
 
+const recapDiagrams: ExchangeDiagram[] = [
+  {
+    name: "Final design: pooled connections, indexed reads",
+    wide: true,
+    topology: {
+      width: 620,
+      height: 220,
+      nodes: [
+        [75, 55, "App ×50", "pool 20 each"],
+        [300, 55, "PgBouncer", "90 server conns"],
+        [530, 55, "Postgres", "max 100"],
+        [530, 170, "Index", "customer_id, created_at"],
+        [300, 170, "orders", "1,000,000 rows"],
+      ],
+      edges: [
+        [0, 1, "1,000 clients"],
+        [1, 2, "pooled"],
+        [2, 3, "seek ~3 pages"],
+        [3, 4, "48 rows"],
+      ],
+      description:
+        "Fifty app pods share about 90 server connections through PgBouncer. Postgres answers the orders query by seeking a composite index and fetching only the 48 matching rows.",
+    },
+    takeaway: "Measure with EXPLAIN ANALYZE, index equality before range, and keep instances × pool under max connections.",
+  },
+  {
+    name: "N+1 against batched",
+    topology: {
+      nodes: [
+        [70, 40, "Orders page"],
+        [282, 40, "Postgres"],
+        [70, 135, "Batched page"],
+        [282, 135, "Postgres"],
+      ],
+      edges: [
+        [0, 1, "51 queries", true],
+        [2, 3, "2 queries"],
+      ],
+      description: "The naive page sends 51 queries; the batched page sends two, using an IN list.",
+    },
+    takeaway: "Fast queries still cost round trips. Batch with IN or a join and index the foreign key.",
+  },
+  {
+    name: "OFFSET against keyset",
+    topology: {
+      nodes: [
+        [65, 40, "OFFSET page"],
+        [65, 135, "Keyset page"],
+        [282, 86, "orders", "index on id"],
+      ],
+      edges: [
+        [0, 2, "1,000,020 rows", true],
+        [1, 2, "20 rows"],
+      ],
+      description: "A deep OFFSET page reads and discards over a million rows; a keyset page seeks the index and reads 20.",
+    },
+    takeaway: "Keyset reads only the page, at the cost of no jump-to-page.",
+  },
+];
+
 const OVERVIEW = base({
   short: "Start here",
   tag: "PROBLEM",
@@ -778,7 +838,7 @@ export const databaseIndexingLesson: Lesson = {
       short: "Interview answer",
       tag: "RECAP",
       title: "A short answer that shows your reasoning",
-      exchanges: [exchanges.seqScan, exchanges.indexScan, exchanges.keyset],
+      exchanges: recapDiagrams,
       explain: [
         {
           label: "Evidence",

@@ -215,6 +215,72 @@ const exchanges = {
   },
 } satisfies Record<string, ExchangeDiagram>;
 
+const recapDiagrams: ExchangeDiagram[] = [
+  {
+    name: "Final design: one front door, logic stays in services",
+    wide: true,
+    topology: {
+      width: 600,
+      height: 220,
+      nodes: [
+        [70, 60, "Web app"],
+        [70, 160, "Mobile app"],
+        [270, 110, "API gateway", "TLS · auth · limits · 2+"],
+        [500, 40, "Orders"],
+        [500, 110, "Payments"],
+        [500, 180, "Catalog"],
+      ],
+      edges: [
+        [0, 2, "HTTPS"],
+        [1, 2, "HTTPS"],
+        [2, 3, "/orders"],
+        [2, 4, "/pay"],
+        [2, 5, "/catalog"],
+      ],
+      description:
+        "Web and mobile clients call one API gateway, run as at least two replicas. It does TLS, coarse auth and rate limits, then routes by path to the Orders, Payments and Catalog services.",
+    },
+    takeaway: "Clients know one address. Edge work happens once; pricing and per-record permissions stay in the services.",
+  },
+  {
+    name: "Rejected at the edge",
+    topology: {
+      nodes: [
+        [65, 40, "Client"],
+        [282, 40, "Gateway", "checks token"],
+        [282, 135, "Orders", "never called"],
+      ],
+      edges: [
+        [0, 1, "no token → 401"],
+        [1, 2, "not forwarded", true],
+      ],
+      description: "A request without a token is answered 401 by the gateway and never reaches the Orders service.",
+    },
+    takeaway: "Bad requests stop at the door, so services spend nothing on them.",
+  },
+  {
+    name: "Mobile BFF aggregates",
+    topology: {
+      nodes: [
+        [52, 86, "Mobile"],
+        [172, 86, "Mobile BFF"],
+        [292, 30, "Orders"],
+        [292, 86, "Profile"],
+        [292, 142, "Stock"],
+      ],
+      edges: [
+        [0, 1, "1 call"],
+        [1, 2],
+        [1, 3],
+        [1, 4],
+      ],
+      description:
+        "The phone makes one call to its backend-for-frontend, which calls Orders, Profile and Stock and returns one shaped response.",
+    },
+    takeaway: "One round trip over the mobile network; the fan-out happens inside the data centre.",
+  },
+];
+
 const OVERVIEW = base({
   short: "Start here",
   tag: "PROBLEM",
@@ -613,7 +679,7 @@ export const apiGatewayLesson: Lesson = {
       short: "Interview answer",
       tag: "RECAP",
       title: "A short answer that shows your reasoning",
-      exchanges: [exchanges.gateway, exchanges.rejected, exchanges.bff],
+      exchanges: recapDiagrams,
       explain: [
         {
           label: "Evidence",

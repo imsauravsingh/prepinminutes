@@ -259,12 +259,29 @@ export interface ExplanationOverview {
   stages: { label: string; summary: string }[];
 }
 
+/**
+ * A box-and-arrow picture drawn by ScalingTopology. Coordinates are in a viewBox (default 345 x 172) and are box centres.
+ * A node is [x, y, label, sub?]; an edge is [fromIndex, toIndex, label?, dashed?]. Keep edges horizontal or vertical where you can.
+ */
+export interface TopologyLayout {
+  nodes: [number, number, string, string?][];
+  edges: [number, number, string?, boolean?][];
+  /** Read by screen readers and shown as the SVG title. */
+  description: string;
+  width?: number;
+  height?: number;
+}
+
 export interface ExchangeDiagram {
-  topology?: "cache" | "replica" | "queue" | "shard";
+  /** A built-in scaling picture, or a custom layout such as the finished design. Replaces the message list when set. */
+  topology?: "cache" | "replica" | "queue" | "shard" | TopologyLayout;
+  /** Span the whole row of the diagram grid, for a final-design picture. */
+  wide?: boolean;
   name: string;
-  caller: string;
-  service: string;
-  messages: { direction: "send" | "receive"; label: string }[];
+  /** Message-diagram fields; not needed when `topology` is set. */
+  caller?: string;
+  service?: string;
+  messages?: { direction: "send" | "receive"; label: string }[];
   takeaway: string;
 }
 
