@@ -11,21 +11,33 @@ const ok = (name, fn) => {
   console.log("ok -", name);
 };
 const nodes = new Set(L.nodes.map((x) => x.id));
-const engine = (s) => (s.board ? `board:${s.board.mode}` : s.sim ? `prepsim:${s.sim.kind}` : s.config ? "tryit" : "diagram");
+const engine = (s) =>
+  [
+    s.overview && "overview",
+    s.exchanges && "exchanges",
+    s.explain && "explain",
+    s.compare && "compare",
+    s.simChapters && "chapters",
+    s.board && `board:${s.board.mode}`,
+    s.sim && `prepsim:${s.sim.kind}`,
+  ]
+    .filter(Boolean)
+    .join("+") || "diagram";
 const labels = (v) =>
   (v.flows ?? []).filter((f) => f.label).length + Object.keys(v.badges ?? {}).length + Object.keys(v.captions ?? {}).length;
 const words = (t) => t.trim().split(/\s+/).length;
 const plain = (t) => t.replace(/<[^>]+>/g, "");
 
-ok("7 steps with the planned engines, RECAP last", () => {
+ok("8 steps in the owner's engine pattern, one diagram step for the moved instance, RECAP last", () => {
   assert.deepEqual(L.steps.map(engine), [
+    "overview",
     "diagram",
     "prepsim:trace",
-    "board:columns",
-    "board:sort",
+    "exchanges+board:columns",
+    "exchanges+explain",
     "prepsim:live",
-    "board:pick",
-    "board:flip",
+    "compare",
+    "exchanges+explain",
   ]);
   assert.equal(L.steps.at(-1).tag, "RECAP");
 });
@@ -43,7 +55,7 @@ ok("shown nodes exist, at most 3 labels per view, text sizes", () => {
   for (const l of L.links) assert.ok(nodes.has(l.a) && nodes.has(l.b));
 });
 ok("step 1: fixed call ok, replaced call fails, registry stage succeeds", () => {
-  const [f, r, g] = L.steps[0].focus;
+  const [f, r, g] = L.steps[1].focus;
   assert.ok(f.view.flows.every((x) => x.kind === "request"));
   assert.ok(r.view.flows.some((x) => x.kind === "fail" && x.to === "b"));
   assert.equal(r.view.state.reg, "ghost");
@@ -54,7 +66,7 @@ ok("step 1: fixed call ok, replaced call fails, registry stage succeeds", () => 
 });
 ok("lifecycle trace: 8 frames, stale entry returned, then expired and absent", () => {
   assert.equal(T.frames.length, 8);
-  assert.ok(/8 frames/.test(L.steps[1].text.join("")) && /press the arrow/i.test(L.steps[1].text.join("")));
+  assert.ok(/8 frames/.test(L.steps[2].text.join("")) && /press the arrow/i.test(L.steps[2].text.join("")));
   const v = T.frames.map((x) => x.vars);
   for (const k of ["Register", "Heartbeat", "Lookup", "crash", "TTL expiry", "Lookup again"])
     assert.ok(
@@ -70,7 +82,7 @@ ok("lifecycle trace: 8 frames, stale entry returned, then expired and absent", (
   assert.match(JSON.stringify(T.frames), /circuit-breaker-bulkhead/);
 });
 ok("columns board: 3 rows x 3 columns, short cells, DNS TTL cost, named examples", () => {
-  const b = L.steps[2].board;
+  const b = L.steps[3].board;
   for (const c of b.columns) assert.equal(b.cards.filter((x) => x.col === c.id).length, 3);
   assert.deepEqual(
     b.columns.map((c) => c.label),
@@ -85,17 +97,15 @@ ok("columns board: 3 rows x 3 columns, short cells, DNS TTL cost, named examples
       /cloud load balancers/.test(JSON.stringify(b)),
   );
 });
-ok("sort board: 8+ situations, db out of liveness with restart reason, warm-up and drain in readiness", () => {
-  const b = L.steps[3].board;
-  assert.ok(b.cards.length >= 8);
-  const col = Object.fromEntries(b.cards.map((c) => [c.id, c.col]));
-  assert.equal(col.dead, "live");
-  assert.equal(col.warm, "ready");
-  assert.equal(col.drain, "ready");
-  assert.equal(col.db, "out");
-  assert.match(b.cards.find((c) => c.id === "db").why, /restarting every instance/);
-  for (const c of b.cards) assert.ok(c.why && words(c.why) < 30);
-  assert.ok(b.cards.length === 9 && /9 situations/.test(L.steps[3].text.join("")));
+ok("check cards: stuck → liveness, warming → readiness, database out of both, optional feature degrades", () => {
+  const e = L.steps[4].explain;
+  assert.deepEqual(
+    e.map((c) => c.label),
+    ["Stuck", "Not ready yet", "Shared dependency", "Optional feature"],
+  );
+  assert.match(e[0].reasoning, /Liveness/);
+  assert.match(e[1].reasoning, /readiness/);
+  assert.match(e[2].reasoning, /out of liveness/);
 });
 ok("sim spec passes validateSim", () => {
   for (const s of [T, S]) assert.deepEqual(validateSim(s), []);
@@ -154,33 +164,25 @@ ok("notes carry the numbers, text names switches and counters, says illustrative
       raw.S1s.note.includes("95%"),
   );
   assert.ok(raw.L3c.down.includes("dead"));
-  const t = plain(L.steps[4].text.join(" "));
+  const t = plain(L.steps[5].text.join(" "));
   assert.ok(/illustrative/i.test(t) && /illustrative/i.test(S.title));
   for (const k of ["Detection time", "Requests sent to the dead instance", "Healthy instances wrongly removed"])
     assert.ok(t.includes(k), k);
   for (const id of ["L3c", "S1c", "L1s", "S1s", "S3s"]) assert.ok(t.includes(raw[id].label), id);
 });
-ok("pick board: 4+ scenarios, unanswered, each names a cost accepted, no AI", () => {
-  const b = L.steps[5].board;
-  assert.equal(b.start, null);
-  assert.ok(b.options.length >= 4);
-  for (const o of b.options) {
-    assert.ok(o.rows.some((r) => r[0] === "Cost accepted") && o.rows.some((r) => r[2] === "bad") && o.verdict);
-    assert.ok(!/\b(AI|LLM)\b/.test(JSON.stringify(o)));
-  }
+ok("choose: 4 situations with revisit conditions, no AI", () => {
+  const c = L.steps[6].compare.cases;
+  assert.equal(c.length, 4);
+  for (const x of c) assert.ok(x.reconsider && x.rationale && !/\b(AI|LLM)\b/.test(JSON.stringify(x)));
 });
-ok("flip board covers definitions, lifecycle, check types and pointers", () => {
-  const b = L.steps[6].board;
-  assert.ok(b.cards.length >= 5 && b.cards.every((c) => c.back));
-  const all = (JSON.stringify(b) + L.steps[6].text.join(" ")).toLowerCase();
-  for (const k of [
-    "register, heartbeat, lookup",
-    "liveness",
-    "readiness",
-    "fault-tolerance-failover",
-    "circuit-breaker-bulkhead",
-    "cached",
-  ])
+ok("recap covers lifecycle, check types and pointers", () => {
+  const e = L.steps[7].explain;
+  assert.deepEqual(
+    e.map((c) => c.label),
+    ["Evidence", "Decision", "Change the choice", "Interview answer"],
+  );
+  const all = (JSON.stringify(e) + L.steps[7].text.join(" ")).toLowerCase();
+  for (const k of ["register", "liveness", "readiness", "fault-tolerance-failover", "circuit-breaker-bulkhead", "cached"])
     assert.ok(all.includes(k), k);
 });
 console.log(`${n} checks passed`);
