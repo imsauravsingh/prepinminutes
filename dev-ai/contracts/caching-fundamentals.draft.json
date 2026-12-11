@@ -1,0 +1,227 @@
+{
+  "topic": "caching-fundamentals",
+  "id": "CMP018",
+  "title": "Caching Fundamentals",
+  "domain": "system-design",
+  "section": "Fundamentals",
+  "category": "Data & Caching Basics",
+  "priority": "P1",
+  "type": "B",
+  "audience": "Beginner to mid-level. Has seen latency-vs-throughput (latency numbers, utilisation) and stateful-vs-stateless (a shared store is outside the app server). Knows 'put Redis in front of the database' as a slogan but cannot say what hit ratio buys, which write strategy to pick, or why a cache can serve wrong data.",
+  "objectives": [
+    {
+      "id": "O1",
+      "text": "Explain why we cache (cut latency and protect the database) and trace one hit and one miss.",
+      "acceptance": "A diagram step shows user, app, cache, database. A hit flow ends at the cache with a short ms pill; a miss flow continues to the database and writes the result back into the cache. Step text says caching works because data is read far more often than it changes and a nearby copy is faster than the source. Max 3 floating labels.",
+      "interview": "Why would you add a cache in front of the database?"
+    },
+    {
+      "id": "O2",
+      "text": "Name where caches live (client, CDN, app in-process, shared cache, database buffer) and what each one is good and bad at.",
+      "acceptance": "A Board columns step lists five layers revealed row by row with columns: where it sits, what it holds, shared across users?, main risk. The candidate can say that in-process is fastest but each server has its own copy, and that the shared cache fixes that at the cost of a network hop. CDN is one row pointing to cdn-edge-caching; no CDN depth.",
+      "interview": "Where can you cache in a web system? What is the difference between a local and a shared cache?"
+    },
+    {
+      "id": "O3",
+      "text": "Compute average latency and database load from the hit ratio, and see why 90% to 99% matters more than 0% to 50%.",
+      "acceptance": "In a Try It the reader sets hit ratio and traffic; readouts show average latency = hit ms + miss share x database ms, and database queries/s = traffic x (1 - hit ratio), compared with database capacity. At 10,000 req/s: 0% -> 21 ms (a useless cache adds its 1 ms lookup; no cache is 20 ms) and 10,000 DB/s; 80% -> 5 ms and 2,000 DB/s; 90% -> 3 ms and 1,000 DB/s; 99% -> 1.2 ms and 100 DB/s. Text numbers equal the readouts. Data is labelled illustrative.",
+      "interview": "Hit ratio is 90%, cache 1 ms, DB 20 ms. What is the average latency and how much traffic reaches the database?"
+    },
+    {
+      "id": "O4",
+      "text": "Choose a basic caching pattern: cache-aside, read-through, write-through, write-back, and state each one's risk.",
+      "acceptance": "A Board columns step compares the four rows by: who reads/writes the database, read path, write path, main risk. The reader can say cache-aside is the default (app owns the logic, lazy fill), write-through keeps cache and DB in step at a slower write, write-back is fastest but can lose data if the cache dies before flushing. Cells under 8 words.",
+      "interview": "Explain cache-aside versus write-through. When is write-back acceptable?"
+    },
+    {
+      "id": "O5",
+      "text": "Explain staleness: TTL bounds how wrong a cached value can be, and invalidation on write is hard; add eviction (LRU, LFU) for when the cache is full.",
+      "acceptance": "A PrepSim trace shows a value updated in the database while the cache still returns the old value until the TTL ends, with a frame where the app deletes the key on write and the next read is fresh. A second trace shows a 3-slot cache with LRU evicting the least recently used key and LFU evicting the least frequently used for the same access list. Text states 'a TTL is the maximum staleness you accept'.",
+      "interview": "How do you keep the cache consistent with the database? What gets evicted when the cache is full?"
+    },
+    {
+      "id": "O6",
+      "text": "Recognise a cache stampede (thundering herd) and name two basic defences, then say what not to cache.",
+      "acceptance": "A PrepSim live step with switches (hot key expires now / one request rebuilds / spread expiry times) shows database queries per second spiking when a hot key expires and many requests miss at once; the defences visibly flatten the spike. A Board sort step classifies 6 items as good to cache or leave uncached with a reason each. A closing flip step gives the interview answer.",
+      "interview": "A popular key expires and the database falls over. What happened and how do you prevent it? What should you not cache?"
+    }
+  ],
+  "mandatoryConcepts": [
+    "Why cache: latency and load on the source; works because reads dominate and data repeats (hot keys)",
+    "Hit, miss, hit ratio",
+    "Where caches live: client/browser, CDN, app in-process, shared cache (Redis/Memcached as examples), database buffer",
+    "Average latency = hit time + miss share x source time; database load = traffic x (1 - hit ratio)",
+    "Cache-aside (lazy loading), read-through, write-through, write-back (write-behind) at a basic level",
+    "TTL and staleness; invalidation on write (delete key) and why it is hard",
+    "Eviction when full: LRU, LFU (FIFO named at most)",
+    "Cache stampede / thundering herd intro: expiry of a hot key, defences (single rebuild/coalescing, jittered TTL)",
+    "What not to cache: highly personalised or rarely repeated data, fast-changing data needing strong consistency, money/inventory truth, large cold objects"
+  ],
+  "supportingConcepts": [
+    "Cache warming and cold start (one line)",
+    "Negative caching and cache penetration (named only)",
+    "In-process cache is per server, so copies can disagree (link to stateless lesson)",
+    "A cache is an optimisation, not the source of truth; the system must still work on a miss",
+    "Cache failure: all traffic falls to the database (name; why the database must survive it)"
+  ],
+  "prerequisites": [
+    "latency-vs-throughput",
+    "stateful-vs-stateless"
+  ],
+  "misconceptions": [
+    "A cache makes everything faster (a low hit ratio adds a lookup cost and can make misses slower)",
+    "Hit ratio 50% is half as good as 100% (database load halves, but 99% vs 90% cuts it 10x)",
+    "The cache is always correct (it can be stale up to the TTL, or longer if invalidation is missed)",
+    "Cache is a place to store data (data can disappear at any time; the database holds the truth)",
+    "Bigger TTL is always better (more hits, more stale reads)",
+    "Write-back is as safe as write-through"
+  ],
+  "interviewQuestions": [
+    "Why add a cache and where would you put it?",
+    "Hit ratio is 90%, cache 1 ms, database 20 ms: average latency and database load?",
+    "Cache-aside versus write-through versus write-back?",
+    "How do you handle stale data and invalidation?",
+    "LRU or LFU, and what happens when the cache is full?",
+    "What is a cache stampede and how do you prevent it?",
+    "What should you not cache?"
+  ],
+  "steps": [
+    {
+      "n": 1,
+      "goal": "Why cache: one request hits the cache and returns fast; the next misses, reads the database and fills the cache (O1).",
+      "engine": "diagram",
+      "why": "Something flows. 4 nodes: user, app, cache, database. Max 3 labels: 'hit' ms pill, 'miss' ms pill, 'fills cache' flow label. Use stored stage focus for hit then miss; ms values match step 3 (cache 1 ms, database 20 ms, illustrative); do not restate the memory/SSD/hop table from latency-vs-throughput, only point back."
+    },
+    {
+      "n": 2,
+      "goal": "Where caches live: browser, CDN, app in-process, shared cache, database buffer (O2).",
+      "engine": "board:columns",
+      "why": "Compare five layers row by row: sits where, shared by whom, main risk. Cells under 8 words. CDN row says 'next topics' only."
+    },
+    {
+      "n": 3,
+      "goal": "Hit ratio calculator: average latency and database load at 10,000 req/s (O3).",
+      "engine": "tryit",
+      "why": "'What happens if' with real maths needs a rules module: new additive module `cache` (see assumptions). Reader sets hit ratio, traffic; sees avg ms, DB queries/s, database utilisation against a stated capacity."
+    },
+    {
+      "n": 4,
+      "goal": "Four patterns compared: cache-aside, read-through, write-through, write-back (O4).",
+      "engine": "board:columns",
+      "why": "Pure comparison; row-by-row reveal; highlight cache-aside as the usual default."
+    },
+    {
+      "n": 5,
+      "goal": "Stale data: database changes, cache still holds old value until TTL ends; delete-on-write makes the next read fresh; why invalidation is hard (O5).",
+      "engine": "prepsim:trace",
+      "why": "State over time (database value, cache value, TTL remaining, what the reader sees). Illustrative values; frames end with 'staleness is bounded by TTL, or by your invalidation being right'."
+    },
+    {
+      "n": 6,
+      "goal": "Eviction: 3-slot cache, same access list, LRU vs LFU evict different keys (O5).",
+      "engine": "prepsim:trace",
+      "why": "Slots change over frames. Keep one short access list (about 8 accesses) with a deliberate case where LRU and LFU differ; no policy beyond these two."
+    },
+    {
+      "n": 7,
+      "goal": "Stampede: a hot key expires, hundreds of requests miss together and hit the database; fix by one rebuild or spread TTLs (O6).",
+      "engine": "prepsim:live",
+      "why": "Weighted traffic with counters and switches shows the DB queries/s spike and its removal. Paths: hit, miss rebuilds, waits for rebuild. 4 nodes: users, app, cache, database."
+    },
+    {
+      "n": 8,
+      "goal": "What not to cache: classify 6 items (product page, user's cart total, bank balance, search autocomplete top terms, one-off report, session-less static asset) as cache it or leave it (O6).",
+      "engine": "board:sort",
+      "why": "Classification with a reason each; includes at least one nuance (cart can be cached per user with short TTL)."
+    },
+    {
+      "n": 9,
+      "goal": "Say it: 4-sentence interview answer and recall cards; pointers to distributed-caching-redis (cluster, advanced invalidation) and cdn-edge-caching (O6).",
+      "engine": "board:flip",
+      "why": "Facts to recall; plain text acceptable if flip fits poorly."
+    }
+  ],
+  "engines": [
+    "diagram",
+    "board:columns",
+    "tryit",
+    "prepsim:trace",
+    "prepsim:live",
+    "board:sort",
+    "board:flip"
+  ],
+  "scenarios": [
+    {
+      "id": "S1",
+      "change": "Step 1: play hit then miss",
+      "expect": "hit ends at cache with 1 ms pill; miss goes to the database with 20 ms and fills the cache; next request for the same key hits"
+    },
+    {
+      "id": "S2",
+      "change": "Step 3: traffic 10,000 req/s, hit ratio 0 -> 50 -> 80 -> 90 -> 99",
+      "expect": "avg 21/11/5/3/1.2 ms (1 + miss share x 20); database load 10,000/5,000/2,000/1,000/100 queries/s; with DB capacity 2,000/s the database shows overloaded at 0% and 50%, at limit at 80%, healthy at 90%+"
+    },
+    {
+      "id": "S3",
+      "change": "Step 3: traffic 5,000 -> 10,000 at hit ratio 90%",
+      "expect": "DB load 500 -> 1,000 queries/s; average latency unchanged at 3 ms; text notes the cache absorbs load, not just latency"
+    },
+    {
+      "id": "S4",
+      "change": "Step 4: reveal rows",
+      "expect": "cache-aside marked as default; write-back row names data loss on cache failure; write-through row names slower writes"
+    },
+    {
+      "id": "S5",
+      "change": "Step 5: play the trace",
+      "expect": "after the DB update the cache still serves the old value with TTL counting down; reader sees stale; delete-on-write frame shows next read fetching the new value; one frame shows a race (old value re-cached) named as why invalidation is hard"
+    },
+    {
+      "id": "S6",
+      "change": "Step 6: play the trace",
+      "expect": "cache full on the 4th distinct key; LRU evicts the key untouched longest; LFU evicts the key used fewest times; a frame shows them evicting different keys"
+    },
+    {
+      "id": "S7",
+      "change": "Step 7: switches off, then 'key expires', then 'one request rebuilds', then 'spread expiry'",
+      "expect": "expiry spikes DB queries/s sharply (hundreds of simultaneous rebuilds); single-rebuild keeps DB near one query for that key; spread expiry shows lower, staggered load; labelled illustrative"
+    },
+    {
+      "id": "S8",
+      "change": "Step 8: sort the six items",
+      "expect": "each item shows verdict and reason; at least one nuance shown"
+    }
+  ],
+  "outOfScope": [
+    "Redis internals, data structures, persistence, clustering, replication, hot-key sharding (distributed-caching-redis, Intermediate)",
+    "Advanced invalidation: versioned keys, event-driven invalidation, change data capture, cache consistency models (distributed-caching-redis)",
+    "CDN, edge caching, HTTP cache headers (cdn-edge-caching, next topic); mentioned only",
+    "Consistent hashing for cache sharding (consistent-hashing already covers it)",
+    "Latency numbers table (latency-vs-throughput); only referenced",
+    "Database indexing and query optimisation",
+    "AI/LLM caching topics"
+  ],
+  "files": [
+    "src/content/lessons/system-design/caching-fundamentals.ts",
+    "src/content/lessons/system-design/caching-fundamentals.check.mjs",
+    "src/components/lessons/rules/cache.ts",
+    "src/components/lessons/rules/cache.check.mjs"
+  ],
+  "assumptions": [
+    "Research skipped (0 of 2 rounds used): cache-aside, read/write-through, write-back, TTL, LRU/LFU and stampede mitigation are standard, stable material; no company or product claims are made. Redis and Memcached appear only as examples of a shared cache. Sources list is empty on purpose; if the owner wants citations, one round on the AWS Caching Best Practices / Redis docs would suffice.",
+    "Illustrative numbers, labelled as such in the lesson: shared cache lookup 1 ms (includes the network hop), database read 20 ms, traffic 10,000 req/s, database capacity 2,000 queries/s. Average latency = 1 + (1 - hit ratio) x 20 ms; DB load = traffic x (1 - hit ratio). A miss pays the lookup and then the database (21 ms); a hit is 1 ms; so average = 1 + miss share x 20 (e.g. 90%: 0.9x1 + 0.1x21 = 3.0). The builder's check file must prove the Try It, sim defaults and text agree. No-cache baseline is 20 ms and 10,000 DB queries/s.",
+    "Latency-number reuse: do not repeat the memory/SSD/hop/cross-region table; step 1 and step 3 use only the two illustrative values above and one sentence pointing back to latency-vs-throughput (a shared cache costs a network hop, not just a memory read).",
+    "New Try It rules module `cache` (additive, registered in rules/index.ts, existing modules untouched, as the `latency` module was): controls hitRatio (0-99 %, steps 0/50/80/90/95/99), traffic (1,000 | 5,000 | 10,000 req/s); fixed cacheMs 1, dbMs 20, dbCapacity 2,000/s; metrics avgMs, dbQps, dbUtilisation, speedup vs no cache. Engine-selection treats new module as an engine change that is backward-compatible (owner rule 2026-12-11), so no owner approval is needed; orchestrator records it in engines.md after regression. If the orchestrator prefers no new module, fallback is PrepSim live with a hit-ratio switch (30/90/99%) and counters 'avg ms' and 'DB queries/s'; this loses free slider input.",
+    "Stampede sim (step 7) illustrative: hot key traffic about 5,000 req/s; at expiry about 500 requests miss within the 20 ms rebuild window and all query the database (spike); with single rebuild one request queries and the rest wait about 20 ms; with spread expiry keys expire at different moments so no single spike. Builder fixes weights; check file proves the direction of each counter.",
+    "Eviction trace (step 6) uses a 3-slot cache and a fixed access list so LRU and LFU choose different victims; check file simulates both policies and compares to frame data.",
+    "Step count is 9 (one more than sibling lessons) because the topic has a mandatory list of nine concepts; if the builder must stay at 8, merge steps 5 and 6 into one trace with a 'phase' variable, not by dropping eviction.",
+    "Phone readability: step 1 diagram max 4 nodes and 3 floating labels; Try It readouts are tiles, not floating labels; step 7 sim is the likely crowded phone step (dots hidden on phone, so counters must carry the lesson); see backlog crowded-step list.",
+    "Length about 10 minutes, Beginner, P1, curriculum id CMP018 taken from dev-ai/state/curriculum/system-design.json.",
+    "No AI/LLM examples (no semantic or LLM-response caching)."
+  ],
+  "engineChange": {
+    "approvedBy": "orchestrator",
+    "rule": "backward-compatible engine improvements need no owner approval (owner, 2026-12-11)",
+    "what": "new additive Try It rules module `cache` in rules/index.ts; existing modules untouched"
+  }
+}

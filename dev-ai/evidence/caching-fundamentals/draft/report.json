@@ -1,0 +1,65 @@
+{
+  "slug": "caching-fundamentals",
+  "rev": "draft",
+  "at": "2026-12-11T12:30:05.085Z",
+  "desktop": "FAIL",
+  "phone": "FAIL",
+  "detail": {
+    "desktop": {
+      "total": 0,
+      "steps": [
+        {
+          "step": 1,
+          "file": "/Users/saurav/Library/Application Support/Claude/scratch-workspaces/92f6c719-4a0e-4e43-ba24-2310b43680fc/b81d53c5-c622-4738-9f55-be5fb46988d5/scratch-2026-11-21-09b26a/prepinminutes/dev-ai/evidence/caching-fundamentals/draft/desktop-step1.jpg",
+          "overflow": false,
+          "label": ""
+        }
+      ],
+      "components": [
+        {
+          "step": 1,
+          "name": "stage",
+          "pass": true,
+          "detail": "no stage"
+        },
+        {
+          "step": 1,
+          "name": "stepper",
+          "pass": false,
+          "detail": "stepper not found"
+        }
+      ],
+      "errors": [
+        "Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
+      ]
+    },
+    "phone": {
+      "total": 0,
+      "steps": [
+        {
+          "step": 1,
+          "file": "/Users/saurav/Library/Application Support/Claude/scratch-workspaces/92f6c719-4a0e-4e43-ba24-2310b43680fc/b81d53c5-c622-4738-9f55-be5fb46988d5/scratch-2026-11-21-09b26a/prepinminutes/dev-ai/evidence/caching-fundamentals/draft/phone-step1.jpg",
+          "overflow": false,
+          "label": ""
+        }
+      ],
+      "components": [
+        {
+          "step": 1,
+          "name": "stage",
+          "pass": true,
+          "detail": "no stage"
+        },
+        {
+          "step": 1,
+          "name": "stepper",
+          "pass": false,
+          "detail": "stepper not found"
+        }
+      ],
+      "errors": [
+        "Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
+      ]
+    }
+  }
+}

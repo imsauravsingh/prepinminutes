@@ -1,0 +1,16 @@
+{
+  "status": "PASS",
+  "revision": "bda26545a9",
+  "summary": "All six previous findings are fixed and nothing regressed: balancer active-active/active-passive wording is reconciled, the 30% load in the shared-fate sim is visible, the Machines tile now counts consistently (3,4,5,6,6,6+ excluding DNS), and N, N+1, N+2 are explained with correct numbers (3x60=180 units, 90% per survivor, 1-100/180=44% failed, 4 copies lose 2 = 90%). One LOW nit remains and all simulated numbers are labelled illustrative with no engine change.",
+  "objectives": { "O1": "MET", "O2": "MET", "O3": "MET", "O4": "MET", "O5": "MET", "O6": "MET" },
+  "findings": [
+    {
+      "severity": "LOW", "category": "accuracy", "objective": "O6", "step": 9,
+      "expected": "The Machines (excl. DNS) tile follows its own label after the last move.",
+      "actual": "Move 5 shows '6+' although adding a second DNS provider adds no machine under the 'excl. DNS' definition; the count stays 6.",
+      "evidence": "spof-redundancy.ts:634 (boxes [\"6+\"]) vs :623 (\"6\")",
+      "fix": "Show '6' on move 5, or relabel the tile 'Machines' and count DNS everywhere."
+    }
+  ],
+  "inspected": {}
+}

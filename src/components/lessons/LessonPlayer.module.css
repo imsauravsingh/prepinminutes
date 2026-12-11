@@ -1308,6 +1308,10 @@
   gap: 10px;
   animation: boardIn 0.35s ease-out;
 }
+/* Children keep their natural height; the board scrolls instead of squashing them (phone sort board overlap). */
+.board > * {
+  flex: none;
+}
 @keyframes boardIn {
   from {
     opacity: 0;

@@ -1,0 +1,32 @@
+ok - 8 steps with the planned engines
+ok - every shown node, flow end, badge, caption, state and link end exists and is shown
+ok - diagram steps: at most 5 nodes and at most 3 floating labels per view; no callouts
+ok - step base view equals its first focus view; every focus view sets all three tiles
+ok - tiles show — for concepts not yet taught
+ok - O1 step 1: 4 blocks, 3 sample rows, foreign key labels, join flows, three stages
+ok - sim specs are valid
+ok - O1 transfer: A + B + in flight is 150 in every frame, never committed with money in flight, ends rolled back
+ok - O2 step 3: 4 families x 4 rows, cells under 8 words, products named, notes for every row
+ok - O3 step 4: 3 queries, key paths, a copy label, order of work and both costs in the text
+ok - O4 partition sim: counter tracks partition 1, which is the busiest in every case; throttling starts above the 40% limit
+ok - O4 order_id baseline: even 25%, throttled 0, 40 ms; help names the 25%
+ok - O4 country: busiest 60%, throttled 20%, avg 92 ms; note states all three and low cardinality
+ok - O4 product_id on a normal day: busiest 35% under the limit, nothing throttles
+ok - O4 flash sale + product_id: one partition takes 75%, throttled 35%, avg 131 ms; fix is the key, not a bigger box
+ok - O4 flash sale + order_id: stays even at 25%, nothing throttles
+ok - O5 step 6: 3 blocks, four stages; relational undoes both, denormalised shows 'stale copy', fixes named
+ok - O6 step 7: pick board, start null, 4 cases each with a pick and at least 2 reasoned wrong choices, no verdict before choosing
+ok - O6 step 8: 6 tree cards, 3 mistakes, a 4-sentence Say it in the text, and mention-next cards
+ok - no AI topics; products only as examples; learned counters are monotonic and end at the last learn item
+20 checks passed
+LOOK - step 1 (Relational) step: 4 labels
+LOOK - step 1 (Relational) focus "1 · Tables": 4 labels
+LOOK - step 1 (Relational) focus "2 · Keys": 6 labels
+LOOK - step 1 (Relational) focus "3 · Join": 6 labels
+LOOK - step 4 (Access patterns) focus "3 · Store it twice": 4 labels
+LOOK - step 6 (Copies stay in sync?) step: 5 labels
+LOOK - step 6 (Copies stay in sync?) focus "1 · One transaction": 5 labels
+LOOK - step 6 (Copies stay in sync?) focus "2 · Write 2 fails": 5 labels
+LOOK - step 6 (Copies stay in sync?) focus "3 · Two separate writes": 5 labels
+LOOK - step 6 (Copies stay in sync?) focus "4 · Fix it": 4 labels
+layout-lint: ok (8 steps)

@@ -1,0 +1,51 @@
+{
+  "status": "PASS",
+  "revision": "07139788c9",
+  "summary": "The 8 steps run in a sound order (definitions, Little's Law, utilisation knee, percentiles, numbers, batching trade, pick, recall), and a beginner and a mid-level candidate could answer all six interview questions from it. All six objectives are met, with two MEDIUM clarity issues and no CRITICAL or HIGH findings. This is a proxy review of the text and screenshots, not a measurement with real users.",
+  "objectives": { "O1": "MET", "O2": "MET", "O3": "MET", "O4": "MET", "O5": "MET", "O6": "MET" },
+  "findings": [
+    {
+      "severity": "MEDIUM", "category": "clarity", "objective": "O3", "step": 3,
+      "expected": "Step text matches the numbers the reader sees when moving the slider.",
+      "actual": "Text says 'Up to about 50% it stays near 20 ms', but the model (and the next sentence's formula) gives 40 ms at 50%, which is double the 20 ms service time. A candidate who sets traffic 100 sees 40 ms and may doubt the rule.",
+      "evidence": "src/content/lessons/system-design/latency-vs-throughput.ts:298; src/components/lessons/rules/latency.ts (W = serviceMs/(1-u)); desktop-step3.jpg",
+      "fix": "Reword to 'At 10% it is 22 ms, at 50% it is 40 ms (twice the time alone), at 80% 100 ms, at 90% 200 ms, at 97.5% 800 ms'. Keep the 'near service time' claim only for low utilisation."
+    },
+    {
+      "severity": "MEDIUM", "category": "clarity", "objective": "O5", "step": 5,
+      "expected": "Guidance text is true of the table.",
+      "actual": "Step text says 'each row is roughly 10 times, or more, slower than the one before'. The rows are 100 ns, 100 µs, 0.5 ms, 1 ms, 5 ms, 10 ms, 100 ms, so several steps are only 2-5x. A candidate may memorise a false rule.",
+      "evidence": "src/content/lessons/system-design/latency-vs-throughput.ts:339 and 359-393; desktop-step5.jpg",
+      "fix": "Replace with 'Memory to cross-region spans about six orders of magnitude (100 ns to 100 ms); the big jumps are memory to SSD to network hop to cross-region.'"
+    },
+    {
+      "severity": "LOW", "category": "coverage", "objective": "O6", "step": 6,
+      "expected": "Throughput counter visibly rises with batch size (contract acceptance).",
+      "actual": "The two live counters are 'Items done' and 'Avg time per item'. Throughput appears only in the switch note (667 then 952/s) and in the static top tile '167 to 952'. The trade is still clear, so the objective is met.",
+      "evidence": "desktop-step6.jpg; latency-vs-throughput.ts:105-108, 115, 122, 413",
+      "fix": "Optionally add a counter such as 'Max items/s' whose value follows the active switch."
+    },
+    {
+      "severity": "LOW", "category": "clarity", "objective": "O1", "step": 1,
+      "expected": "Tiles on step 1 are all explained.",
+      "actual": "The p95 tile shows '?' on step 1 before percentiles are taught, and the 'In flight' tile (8) appears before Little's Law. A beginner may find the unexplained tiles noisy.",
+      "evidence": "latency-vs-throughput.ts:216, 229, 242",
+      "fix": "Show '—' for tiles not yet taught, or mention that they are explained in later steps."
+    },
+    {
+      "severity": "LOW", "category": "accuracy", "objective": "O4", "step": 4,
+      "expected": "Median definition consistent with the data.",
+      "actual": "'The 10th of 20 is 40 ms' treats the median as the 10th value. With 20 values the median is between the 10th and 11th (40.5 ms). The difference is harmless for the lesson.",
+      "evidence": "latency-vs-throughput.ts:55",
+      "fix": "Say 'about 40 ms' or 'the middle of the sorted list'."
+    },
+    {
+      "severity": "SUGGESTION", "category": "coverage", "objective": "O3", "step": 3,
+      "expected": "Misconception 'adding servers cuts latency' is addressed.",
+      "actual": "It is only reachable through the Try It prompt ('add workers at 160') and the log line 'One request still takes N ms alone'. No step text states it.",
+      "evidence": "latency-vs-throughput.ts:312; rules/latency.ts onChange workers",
+      "fix": "Add one sentence to the step 3 text: more workers cut waiting, not the time one request takes."
+    }
+  ],
+  "inspected": {}
+}

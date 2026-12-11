@@ -1,0 +1,17 @@
+{
+  "status": "PASS",
+  "revision": "e04e861328",
+  "summary": "All three LOW findings from 6e01064bbe are fixed (series log wording, unreachable badge, 'up but wrong' state and flow) and nothing regressed. Numbers recompute correctly, simulated figures stay labelled illustrative, and the availability rules module remains additive and reused.",
+  "objectives": { "O1": "MET", "O2": "MET", "O3": "MET", "O4": "MET", "O5": "MET", "O6": "MET" },
+  "findings": [
+    {
+      "severity": "SUGGESTION", "category": "coverage", "objective": "O4", "step": 5,
+      "expected": "Optional: one clause that MTBF here is mean uptime between failures (some texts measure start to start)",
+      "actual": "Unchanged from round 1: formula and numbers are correct and consistent with the contract; no definitional caveat.",
+      "evidence": "src/content/lessons/system-design/availability-reliability-durability.ts:39-53",
+      "fix": "Optional only; not needed for interview readiness."
+    }
+  ],
+  "inspected": {},
+  "notes": "Round 1 fixes confirmed: (1) availability.ts onChange id==='mode' now says 'In series every part must work, so availabilities multiply'; (2) lesson focus 'unreach' badges now 'unreachable for 10 min' on svc and 'data safe: 11 nines' on rb, with 99.99% kept in metrics tile and text (step 6 screenshot desktop-step6.jpg opened); (3) focus 'wrong' uses app state 'ok' with a normal-speed (0.4) request/response flow and 'wrong total' label. Recomputed: 720/721=99.861%, 720/720.1=99.986%, 7200/7201=99.986% (all shown as 99.86%/99.99%/99.99%); 52.6 min and 4.38 min match 99.99% over 365 days. Engine: rules/index.ts diff is still +4 lines (registration only). e04e861328 lesson-check.log shows 13 passed and availability checks 11 passed; types.log clean."
+}

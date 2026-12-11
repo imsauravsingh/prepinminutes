@@ -1,0 +1,122 @@
+{
+  "status": "PASS",
+  "revision": "1ac10eb811",
+  "summary": "All ten steps render without overflow, the stepper matches the reference on desktop and phone, and automated component checks agree with what is visible. Two MEDIUM layout defects remain (step 3 diagram connectors run off the left edge of the stage; the step 9 'Still at risk' callout covers the Database node), plus LOW polish items; I reviewed static screenshots only and did not drive the toggles.",
+  "objectives": {
+    "O1": "MET",
+    "O2": "MET",
+    "O3": "MET",
+    "O4": "MET",
+    "O5": "MET",
+    "O6": "MET"
+  },
+  "findings": [
+    {
+      "severity": "MEDIUM",
+      "category": "layout",
+      "objective": "O1",
+      "step": 3,
+      "expected": "Every connector between Users, balancers, app and database stays inside the stage",
+      "actual": "Users to Second Balancer connector (with a travelling request dot at x~64) leaves the stage at the left edge and re-enters near the Second Balancer, so the path looks cut off; the Second Balancer sits hard against the left border. Same on phone, where the balancer and its 'Still serving' badge touch the left edge.",
+      "evidence": "desktop-step3.jpg (left edge, y 270-400); phone-step3.jpg (top-left of stage)",
+      "fix": "Shift the diagram layout right or move lb2 inward (for example a larger u/v offset) so the whole route stays within the stage margins."
+    },
+    {
+      "severity": "MEDIUM",
+      "category": "layout",
+      "objective": "O6",
+      "step": 9,
+      "expected": "The 'Still at risk' callout does not cover diagram nodes",
+      "actual": "The callout is anchored bottom-right and hides most of the Database node (only its top and the 'Database' label show) on desktop; on phone it covers the lower half of the stage over the load balancer, app and database.",
+      "evidence": "desktop-step9.jpg (x 683-972, y 545-643); phone-step9.jpg (callout over the diagram)",
+      "fix": "Place the callout in a free corner (top-right, clear of DNS) or below the diagram, and avoid the node and label columns."
+    },
+    {
+      "severity": "LOW",
+      "category": "clarity",
+      "objective": "O3",
+      "step": 5,
+      "expected": "Idle PrepSim shows health-check dots on or beside the connectors",
+      "actual": "Before any toggle, green dots float in empty space above the load balancer and app boxes (steps 5 and 7) rather than on the dashed lines, which reads as stray marks.",
+      "evidence": "desktop-step5.jpg (y~425), desktop-step7.jpg (y~425)",
+      "fix": "Anchor the idle dots to the connector line or hide them until a request is sent."
+    },
+    {
+      "severity": "LOW",
+      "category": "layout",
+      "objective": "O1",
+      "step": 1,
+      "expected": "Crash X marker does not obscure node text",
+      "actual": "The red crash X sits on top of the 'App' label (step 1) and the 'Load Balancer' label (step 3), making the first word hard to read.",
+      "evidence": "desktop-step1.jpg (App), desktop-step3.jpg (Load Balancer)",
+      "fix": "Raise the X above the icon or draw it behind the label."
+    },
+    {
+      "severity": "LOW",
+      "category": "layout",
+      "objective": "O1",
+      "step": 1,
+      "expected": "On phone the 3-node diagram uses the stage",
+      "actual": "Step 1 phone diagram occupies the middle third of the stage with tiny labels (about 6 px) although only three nodes are shown. Overlaps the known label-size backlog, but here crowding is not the reason, so there is room for a bigger boost.",
+      "evidence": "phone-full.jpg (stage), phone-step2.jpg",
+      "fix": "Allow a larger scale or tighter fit for 3-5 node scenes on phone."
+    },
+    {
+      "severity": "SUGGESTION",
+      "category": "interaction",
+      "objective": "O3",
+      "step": 5,
+      "expected": "Toggle results are verifiable from evidence",
+      "actual": "Screenshots only show each step's initial state; none shows Lose 1, Lose 2, Zone outage, Bad config push, a board pick change or reset after toggling. I relied on lesson-check.log (survivor load 90%, shared-fate cases) rather than driving the controls.",
+      "evidence": "dev-ai/evidence/spof-redundancy/1ac10eb811/lesson-check.log; step 5 and 7 screenshots",
+      "fix": "Add toggled-state shots for steps 5 and 7 and a reset check to the browser runner."
+    }
+  ],
+  "inspected": {
+    "header": {
+      "status": "PASS",
+      "evidence": "dev-ai/evidence/spof-redundancy/1ac10eb811/desktop-full.jpg and phone-full.jpg",
+      "reference": "http-https-tls header (components.md); pills wrap under the title on phone, subtitle is one line on desktop"
+    },
+    "metric-tiles": {
+      "status": "PASS",
+      "evidence": "dev-ai/evidence/spof-redundancy/1ac10eb811/desktop-full.jpg, desktop-step2.jpg, desktop-step3.jpg, phone-full.jpg",
+      "reference": "http-https-tls metric tiles; coloured left edges, 2 per row on phone, no mid-number wrap. Dashes on PrepSim and board steps are known backlog"
+    },
+    "stage-controls": {
+      "status": "PASS",
+      "evidence": "dev-ai/evidence/spof-redundancy/1ac10eb811/desktop-step1.jpg, desktop-step5.jpg, phone-full.jpg",
+      "reference": "load-balancers-traffic stage controls; top-right, nothing hidden beneath, icons only on phone, speed radiogroup in the PrepSim head. report.json stage check passes"
+    },
+    "step-panel": {
+      "status": "PASS",
+      "evidence": "dev-ai/evidence/spof-redundancy/1ac10eb811/desktop-step3.jpg, desktop-step10.jpg, phone-step4.jpg, phone-step10.jpg",
+      "reference": "http-https-tls step panel; step n/N, tag pill, title, paragraphs, note, Back/Next naming the next step, below the stage on phone"
+    },
+    "learn-list": {
+      "status": "PASS",
+      "evidence": "dev-ai/evidence/spof-redundancy/1ac10eb811/desktop-step1.jpg through desktop-step10.jpg",
+      "reference": "http-https-tls You'll learn list; ticks go 1,2,2,3,4,4,5,6,6,6 and never un-tick"
+    },
+    "stepper": {
+      "status": "PASS",
+      "evidence": "dev-ai/evidence/spof-redundancy/1ac10eb811/desktop-stepper-step10.png, phone-stepper-step10.png, desktop-stepper-step1.png, phone-stepper-step1.png",
+      "reference": "dev-ai/evidence/_reference/desktop-stepper.png and phone-stepper.png; rail runs centre to centre, circles on one line, labels centred, checkStepper aligned at steps 1 and 10 on both viewports"
+    },
+    "board": {
+      "status": "PASS",
+      "evidence": "dev-ai/evidence/spof-redundancy/1ac10eb811/desktop-step4.jpg, desktop-step6.jpg, desktop-step8.jpg, phone-step4.jpg, phone-step6.jpg, phone-step8.jpg",
+      "reference": "requirements-engineering (columns) and url-shortener (brief); 3D cards, Next point control visible and wraps on phone. Dashed tiles and large empty area are known backlog"
+    },
+    "prepsim": {
+      "status": "PASS",
+      "evidence": "dev-ai/evidence/spof-redundancy/1ac10eb811/desktop-step5.jpg, desktop-step7.jpg, phone-step5.jpg, phone-step7.jpg",
+      "reference": "url-shortener PrepSim; title and speed in the head, counters as 3D cards, 'illustrative' label. Phone inner scroll is known backlog; stray idle dots logged as LOW"
+    },
+    "diagram": {
+      "status": "PASS",
+      "evidence": "dev-ai/evidence/spof-redundancy/1ac10eb811/desktop-step1.jpg, desktop-step2.jpg, desktop-step3.jpg, desktop-step9.jpg, phone-step2.jpg, phone-step3.jpg, phone-step9.jpg",
+      "reference": "load-balancers-traffic diagram; isometric blocks and readable labels on desktop, but step 3 connectors run off the stage edge and step 9 callout covers the Database (both MEDIUM findings, no CRITICAL/HIGH, so component passes with fixes requested)"
+    }
+  }
+}

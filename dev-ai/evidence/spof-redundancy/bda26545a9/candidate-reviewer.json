@@ -1,0 +1,23 @@
+{
+  "status": "PASS",
+  "revision": "bda26545a9",
+  "summary": "Both a beginner and a mid-level candidate can follow the 10 steps in a sensible order and every objective is met against its acceptance criterion. All four previous findings are fixed and nothing regressed: the 'Still at risk' callout no longer covers the database (desktop-step9.jpg, phone-step9.jpg), the 30% load is stated in step 7, the step 5 help line says where to start, and step 9 says 'single-copy risk'. This is a proxy for learning quality, not a test with real users.",
+  "objectives": { "O1": "MET", "O2": "MET", "O3": "MET", "O4": "MET", "O5": "MET", "O6": "MET" },
+  "findings": [
+    {
+      "severity": "LOW", "category": "clarity", "objective": "O3", "step": 5,
+      "expected": "Help line guides the candidate on every switch.",
+      "actual": "The Lose 1 switch carries the 'start here' help line; with the switches shown together the help line text for Lose 2 still reads 'Turn on a problem and watch the counters', so which line shows depends on the active switch and a candidate may see the generic one first.",
+      "evidence": "spof-redundancy.ts:40 vs :49; desktop-step5.jpg",
+      "fix": "Optional: make the default help line the 'Start with Lose 1 of 3, then try Lose 2' text on both switches."
+    },
+    {
+      "severity": "SUGGESTION", "category": "coverage", "objective": "O6", "step": 9,
+      "expected": "The residual-risk callout is the payoff of the walkthrough.",
+      "actual": "Residual risks (shared config, region, human error) now appear only in the move 5 text and the tip note, which is a good ending; no change needed.",
+      "evidence": "spof-redundancy.ts:636, :646-647; desktop-step9.jpg",
+      "fix": "No change needed."
+    }
+  ],
+  "inspected": {}
+}

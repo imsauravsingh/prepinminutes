@@ -1,0 +1,31 @@
+{
+  "status": "PASS",
+  "revision": "4cf1812502",
+  "summary": "All four previous MEDIUM findings and the LOW wording findings are fixed: step 3 and step 5 text now match the numbers, the single-queue simplification is stated, step 6 labels capacity as 'max', and the median wording and sales claim are corrected. I recomputed every figure again (mean 2,014/20 = 100.7, 1,114/19 = 58.6, batching 6/60/600 ms and 167/667/952 items/s, 5,000x, S1-S4) and found no regression; only minor LOW items remain.",
+  "objectives": { "O1": "MET", "O2": "MET", "O3": "MET", "O4": "MET", "O5": "MET", "O6": "MET" },
+  "findings": [
+    {
+      "severity": "LOW", "category": "accuracy", "objective": "O6", "step": 6,
+      "expected": "A throughput figure that visibly follows the batch switch, or a tile label that says it is a maximum.",
+      "actual": "The tile is still titled 'Throughput (req/s)' but now reads 'max 167 to 952' (honest), and the live counters are still 'Items done' and 'Avg time per item'. The per-batch maximum (667, 952) appears only in the switch note, so the contract's 'throughput counter rises' is shown in text, not as a counter. The trade is still clear.",
+      "evidence": "src/content/lessons/system-design/latency-vs-throughput.ts:92-93 (counters), :130-150 (switch notes), :411 (tile); desktop-step6.jpg",
+      "fix": "Optional: add a counter 'Max items/s' that follows the switch."
+    },
+    {
+      "severity": "LOW", "category": "accuracy", "objective": "O2", "step": 2,
+      "expected": "Average latency in step 2 matches the 'requests will queue' summary when workers are too few.",
+      "actual": "At 200 req/s, 40 ms, 4 workers the readout still shows average 40 ms (now tone warn) although requests will queue, so real time would exceed 40 ms. Acceptable for a sizing tool.",
+      "evidence": "src/components/lessons/rules/latency.ts:179 and :108",
+      "fix": "Optional: show '40 ms + queue' when workers < in flight."
+    },
+    {
+      "severity": "LOW", "category": "accuracy", "objective": "O5", "step": 5,
+      "expected": "Rows compared in the same units of effort are consistent.",
+      "actual": "'Cache read over the network' is 1 ms while 'same-datacentre round trip' is 0.5 ms, though the row note says a cache read's cost is mostly the hop. A reader may wonder why the cache read is double the round trip. Both are order-of-magnitude figures and labelled so.",
+      "evidence": "latency-vs-throughput.ts:301-303 (rows), cards t3/t4",
+      "fix": "Optional: use 0.5 ms for both, or say 'about 0.5-1 ms'."
+    }
+  ],
+  "inspected": {},
+  "reason": null
+}

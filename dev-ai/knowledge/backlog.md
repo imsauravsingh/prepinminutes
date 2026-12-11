@@ -26,3 +26,8 @@
 - Tiny phone diagram/ring labels: FIXED for floating labels (label boost). Still small: labels drawn inside blocks (e.g. "App 1" on block tops) — needs a layout change, kept open.
 - Try It log hiding the end of results on phone: FIXED.
 - Phone layout for crowded diagram steps (labels stay small because enlarging would collide). shoot.mjs marks them "boost capped by crowding". As of 2026-12-11: sync 6; scaling 2,3,4,7; url-shortener 5; intro 4–11; load-balancers 1,2,4,6–9; requirements 8; back-of-envelope 4–6; client-server 4; dns 3,8. Needs an owner decision (per-step phone layout vs. simpler phone diagrams vs. accept + Full screen).
+
+## caching-fundamentals (completed 38278a8176) — open MEDIUM polish, non-blocking
+- Step 2 Board: Browser row says "fastest of all" while the text says in-process is fastest — align the wording.
+- Step 7 stampede sim: "spread expiry" shows ~14% reaching the database vs ~2% normal, which reads as worse; spread expiry protects many keys expiring together, not one hot key. Reframe the switch or its note; counters are shares, not queries/s.
+- Step 7 phone: switches sit ~760 px down inside the PrepSim scroller (existing PrepSim phone pattern); consider a scroll hint.

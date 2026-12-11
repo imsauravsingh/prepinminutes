@@ -197,7 +197,12 @@ export type LessonBoard =
       scope?: { inc: string[]; exc: string[] };
       cards: BriefCard[];
     }
-  | { mode: "pick"; prompt?: string; options: BoardOption[]; start?: string };
+  | {
+      mode: "pick";
+      prompt?: string;
+      options: BoardOption[];
+      /** null = nothing selected until the reader taps */ start?: string | null;
+    };
 
 /** Tap targets over the diagram: each one redraws the step with its own badges/states. */
 export interface StepFocus {

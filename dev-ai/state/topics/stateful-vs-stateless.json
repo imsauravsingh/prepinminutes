@@ -1,0 +1,516 @@
+{
+  "slug": "stateful-vs-stateless",
+  "domain": "system-design",
+  "type": "B",
+  "status": "COMPLETED_STATIC",
+  "contract": {
+    "version": 1,
+    "path": "/Users/saurav/Library/Application Support/Claude/scratch-workspaces/92f6c719-4a0e-4e43-ba24-2310b43680fc/b81d53c5-c622-4738-9f55-be5fb46988d5/scratch-2026-11-21-09b26a/prepinminutes/dev-ai/contracts/stateful-vs-stateless.v1.json",
+    "objectives": [
+      "O1",
+      "O2",
+      "O3",
+      "O4",
+      "O5",
+      "O6"
+    ]
+  },
+  "revision": "64ead878bc",
+  "files": [
+    "src/content/lessons/system-design/stateful-vs-stateless.ts",
+    "src/content/lessons/system-design/stateful-vs-stateless.check.mjs"
+  ],
+  "counters": {
+    "invocations": 9,
+    "planning": 1,
+    "planningCorrection": 0,
+    "research": 0,
+    "alternatives": 0,
+    "approaches": 0,
+    "refinement": 1,
+    "arbitration": 0
+  },
+  "invocations": [
+    {
+      "at": "2026-12-11T07:16:43.074Z",
+      "agent": "learning-architect",
+      "task": "plan",
+      "revision": null
+    },
+    {
+      "at": "2026-12-11T07:18:22.454Z",
+      "agent": "lesson-engineer",
+      "task": "build",
+      "revision": null
+    },
+    {
+      "at": "2026-12-11T07:52:37.025Z",
+      "agent": "technical-reviewer",
+      "task": "review",
+      "revision": "53edefab85"
+    },
+    {
+      "at": "2026-12-11T07:52:37.074Z",
+      "agent": "candidate-reviewer",
+      "task": "review",
+      "revision": "53edefab85"
+    },
+    {
+      "at": "2026-12-11T07:55:17.318Z",
+      "agent": "lesson-engineer",
+      "task": "refine",
+      "revision": "53edefab85"
+    },
+    {
+      "at": "2026-12-11T07:59:27.857Z",
+      "agent": "technical-reviewer",
+      "task": "review",
+      "revision": "64ead878bc"
+    },
+    {
+      "at": "2026-12-11T07:59:28.069Z",
+      "agent": "candidate-reviewer",
+      "task": "review",
+      "revision": "64ead878bc"
+    },
+    {
+      "at": "2026-12-11T07:59:28.116Z",
+      "agent": "ux-interaction-reviewer",
+      "task": "review",
+      "revision": "64ead878bc"
+    },
+    {
+      "at": "2026-12-11T08:06:40.911Z",
+      "agent": "ux-interaction-reviewer",
+      "task": "review",
+      "revision": "64ead878bc"
+    }
+  ],
+  "results": {
+    "technical-reviewer": {
+      "status": "PASS",
+      "revision": "64ead878bc",
+      "contentRevision": "1d27f97fa8",
+      "objectives": {
+        "O1": "MET",
+        "O2": "MET",
+        "O3": "MET",
+        "O4": "MET",
+        "O5": "MET",
+        "O6": "MET"
+      },
+      "inspected": {},
+      "reason": null,
+      "at": "2026-12-11T08:01:59.590Z"
+    },
+    "candidate-reviewer": {
+      "status": "PASS",
+      "revision": "64ead878bc",
+      "contentRevision": "1d27f97fa8",
+      "objectives": {
+        "O1": "MET",
+        "O2": "MET",
+        "O3": "MET",
+        "O4": "MET",
+        "O5": "MET",
+        "O6": "MET"
+      },
+      "inspected": {},
+      "reason": null,
+      "at": "2026-12-11T08:01:59.629Z"
+    },
+    "ux-interaction-reviewer": {
+      "status": "PASS",
+      "revision": "64ead878bc",
+      "contentRevision": "1d27f97fa8",
+      "objectives": {},
+      "inspected": {
+        "header": {
+          "status": "PASS",
+          "evidence": "dev-ai/evidence/stateful-vs-stateless/64ead878bc/desktop-full.jpg; phone-full.jpg",
+          "reference": "http-https-tls header (components.md); no overflow, pills right-aligned desktop and wrapped under the title on phone, subtitle 1 line desktop and 3 lines phone"
+        },
+        "metric-tiles": {
+          "status": "PASS",
+          "evidence": "dev-ai/evidence/stateful-vs-stateless/64ead878bc/desktop-step1.jpg; phone-full.jpg",
+          "reference": "http-https-tls metric tiles; coloured left edge, 3 tiles in a row desktop, 2 per row on phone, '—' before they are set, labels readable"
+        },
+        "stage-controls": {
+          "status": "PASS",
+          "evidence": "dev-ai/evidence/stateful-vs-stateless/64ead878bc/desktop-step3.jpg; desktop-step5.jpg",
+          "reference": "load-balancers-traffic stage controls; Replay/Pause/Full screen top-right and clear of content, PrepSim adds the 0.5x/1x/2x radiogroup, icons only on phone (phone-full.jpg)"
+        },
+        "step-panel": {
+          "status": "PASS",
+          "evidence": "dev-ai/evidence/stateful-vs-stateless/64ead878bc/desktop-step8.jpg; phone-step8.jpg; phone-step4.jpg",
+          "reference": "http-https-tls step panel; STEP n / 8, tag pill, title, paragraphs, note, Back/Next naming the next step, 'Start again' on the last; below stage on phone"
+        },
+        "learn-list": {
+          "status": "PASS",
+          "evidence": "dev-ai/evidence/stateful-vs-stateless/64ead878bc/desktop-step1.jpg to desktop-step8.jpg",
+          "reference": "http-https-tls learn list; ticks 1, 1, 3, 4, 4, 5, 5, 6 across steps, never un-tick, all 6 ticked at step 8"
+        },
+        "stepper": {
+          "status": "PASS",
+          "evidence": "dev-ai/evidence/stateful-vs-stateless/64ead878bc/desktop-stepper-step1.png; desktop-stepper-step8.png; phone-stepper-step8.png; report.json components; phone-step3.jpg; phone-step6.jpg (circles 1-5 ticked correctly, current ringed)",
+          "reference": "_reference/desktop-stepper.png; _reference/phone-stepper.png; line runs circle 1 centre to circle 8 centre, labels centred, automated 'aligned (8 steps)' on both viewports agrees (phone crop clipped on the right, LOW)"
+        },
+        "board": {
+          "status": "PASS",
+          "evidence": "dev-ai/evidence/stateful-vs-stateless/64ead878bc/desktop-step2.jpg; desktop-step4.jpg; desktop-step8.jpg; phone-step4.jpg",
+          "reference": "requirements-engineering columns board; 3D cards and tokens only, guided 'Next point (1/5)' and 'Show all' visible and not clipped, sort and flip cards render, prompt wraps on phone"
+        },
+        "prepsim": {
+          "status": "PASS",
+          "evidence": "dev-ai/evidence/stateful-vs-stateless/64ead878bc/desktop-step5.jpg; desktop-step7.jpg",
+          "reference": "url-shortener PrepSim; title and speed in head, 3D counter cards, 'illustrative' label and '1 dot = 1,000 requests' caption, four switches with help text, 1/7 pager on trace; only backlog items apply"
+        },
+        "diagram": {
+          "status": "PASS",
+          "evidence": "dev-ai/evidence/stateful-vs-stateless/64ead878bc/phone-step3.jpg; phone-step6.jpg; phone-step1.jpg; desktop-step1.jpg; desktop-step3.jpg; desktop-step6.jpg",
+          "reference": "load-balancers-traffic diagram; desktop and phone stages fully visible, step labels match, no overlap, lines meet blocks; small phone tail labels are known backlog"
+        }
+      },
+      "reason": null,
+      "at": "2026-12-11T12:26:55.065Z"
+    }
+  },
+  "checks": {
+    "types": {
+      "status": "PASS",
+      "revision": "64ead878bc",
+      "evidence": "dev-ai/evidence/stateful-vs-stateless/64ead878bc/types.log",
+      "at": "2026-12-11T08:06:32.043Z"
+    },
+    "lesson-check": {
+      "status": "PASS",
+      "revision": "64ead878bc",
+      "evidence": "dev-ai/evidence/stateful-vs-stateless/64ead878bc/lesson-check.log",
+      "at": "2026-12-11T08:06:32.127Z"
+    },
+    "browser-desktop": {
+      "status": "PASS",
+      "revision": "64ead878bc",
+      "evidence": "dev-ai/evidence/stateful-vs-stateless/64ead878bc/report.json",
+      "at": "2026-12-11T08:06:32.220Z"
+    },
+    "browser-phone": {
+      "status": "PASS",
+      "revision": "64ead878bc",
+      "evidence": "dev-ai/evidence/stateful-vs-stateless/64ead878bc/report.json",
+      "at": "2026-12-11T08:06:32.310Z"
+    }
+  },
+  "findings": {
+    "9c728403652c": {
+      "id": "9c728403652c",
+      "reviewer": "technical-reviewer",
+      "severity": "MEDIUM",
+      "category": "accuracy",
+      "objective": "O4",
+      "step": 5,
+      "expected": "A baseline that does not imply a user is forced to log in again on two of every three requests forever. With in-memory sessions a user re-logs in on each server they have not yet logged in to, so re-logins are bounded by the number of servers (and the old sessions stay on the other servers).",
+      "actual": "Help text and step text say 'about 2 in 3 requests force a login' with weights rl 2 : ok 1 per server; the sim presents this as a steady state, which overstates the cost and a mid-level candidate may spot it.",
+      "evidence": "stateful-vs-stateless.ts:51 and :538; SESSION_SIM weights ok1..3=1, rl1..3=2 (lines 31-36)",
+      "fix": "Add a clause such as 'worst case: right after login, before the user has hit every server' or label the baseline 'requests right after login', and keep the 'illustrative' label.",
+      "status": "RESOLVED",
+      "repeats": 0,
+      "revision": "53edefab85"
+    },
+    "5d31f7d7719c": {
+      "id": "5d31f7d7719c",
+      "reviewer": "technical-reviewer",
+      "severity": "LOW",
+      "category": "accuracy",
+      "objective": "O4",
+      "step": 5,
+      "expected": "A short reason why sticky load is uneven (heavy or long-lived users, uneven hashing, new sessions piling onto one node).",
+      "actual": "The 50/25/25 split is asserted ('here App 1 holds 50%') with no cause, so it can read as inherent to sticky routing rather than a typical outcome.",
+      "evidence": "stateful-vs-stateless.ts:52-53",
+      "fix": "Add 'for example because some users are far heavier than others' to the sticky switch note.",
+      "status": "RESOLVED",
+      "repeats": 0,
+      "revision": "53edefab85"
+    },
+    "5989b3565dff": {
+      "id": "5989b3565dff",
+      "reviewer": "technical-reviewer",
+      "severity": "LOW",
+      "category": "accuracy",
+      "objective": "O5",
+      "step": 7,
+      "expected": "Resume-from-last-id is conditional on the server keeping a recent message log or replayable source.",
+      "actual": "'Each one resumes from its last seen message id, so nothing is lost' reads as automatic.",
+      "evidence": "stateful-vs-stateless.ts:111 and :641",
+      "fix": "Say 'if the server keeps a short message history, each client resumes from its last seen id'.",
+      "status": "RESOLVED",
+      "repeats": 0,
+      "revision": "53edefab85"
+    },
+    "be0b95db0d95": {
+      "id": "be0b95db0d95",
+      "reviewer": "technical-reviewer",
+      "severity": "LOW",
+      "category": "accuracy",
+      "objective": "O3",
+      "step": 4,
+      "expected": "The 'stolen token works' risk is also true for a stolen session id; the real difference is revocation.",
+      "actual": "It is listed only under the token column's Main risk, which implies it is unique to tokens.",
+      "evidence": "stateful-vs-stateless.ts:521 and :490",
+      "fix": "Reword the cell to 'Stale claims, cannot revoke early' (revocation is already row 4) or note a stolen session id has the same issue until deleted.",
+      "status": "RESOLVED",
+      "repeats": 0,
+      "revision": "53edefab85"
+    },
+    "e3e4598b8f48": {
+      "id": "e3e4598b8f48",
+      "reviewer": "technical-reviewer",
+      "severity": "LOW",
+      "category": "accuracy",
+      "objective": "O4",
+      "step": 5,
+      "expected": "Contract O4 asks for switches 'Sticky sessions', 'Shared session store' and an event switch 'Crash a server'.",
+      "actual": "Implemented as four exclusive switches (sticky, sticky + crash, store, store + crash) because PrepSim switches are exclusive. Behaviour matches S4-S7 and counters move as stated; this is an engine limitation, not a lesson error, and the engine was not duplicated or changed.",
+      "evidence": "stateful-vs-stateless.ts:47-75; lesson-check.log O4 lines",
+      "fix": "None required; keep the note that numbers are illustrative.",
+      "status": "RESOLVED",
+      "repeats": 0,
+      "revision": "53edefab85"
+    },
+    "d00618424d2e": {
+      "id": "d00618424d2e",
+      "reviewer": "candidate-reviewer",
+      "severity": "MEDIUM",
+      "category": "coverage",
+      "objective": "O4",
+      "step": 5,
+      "expected": "Contract O4 and the mandatory concept list name lost sessions on crash or scale-in and harder deploys / a slow path to rebalance.",
+      "actual": "Crash is shown in the sim, but scale-in and rebalancing appear only as three words in the step 4 summary ('crash or scale-in'); the sim, notes and THE TRADE note never show or explain them, and the slow path to rebalance is absent. A candidate asked 'why avoid sticky?' may not be able to explain them.",
+      "evidence": "stateful-vs-stateless.ts:495 (only mention), :53-60 (sticky notes), :545",
+      "fix": "Add one line to the sticky notes or the THE TRADE note: 'Removing a server in scale-in or a deploy also logs out its pinned users, and moving users to rebalance load drops their sessions.'",
+      "status": "RESOLVED",
+      "repeats": 0,
+      "revision": "53edefab85"
+    },
+    "8ebe0c811559": {
+      "id": "8ebe0c811559",
+      "reviewer": "candidate-reviewer",
+      "severity": "MEDIUM",
+      "category": "clarity",
+      "objective": "O4",
+      "step": 5,
+      "expected": "A beginner understands why re-logins are 2 in 3 with everything off.",
+      "actual": "The help text says the request finds its session only if it lands on the server holding it, yet users log in again and then hold a session on the new server too, so the steady 67% is confusing for a mid-level reader who thinks it through. The counters also all show a dash until the sim runs.",
+      "evidence": "stateful-vs-stateless.ts:51; desktop-step5.jpg (counters show '-', Requests 0)",
+      "fix": "Frame the baseline as 'the first request after login, before the user has a session on every server', and say 'press play or a switch' near the counters.",
+      "status": "RESOLVED",
+      "repeats": 0,
+      "revision": "53edefab85"
+    },
+    "0537bea36191": {
+      "id": "0537bea36191",
+      "reviewer": "candidate-reviewer",
+      "severity": "LOW",
+      "category": "clarity",
+      "objective": "O3",
+      "step": 4,
+      "expected": "A beginner knows what a 'signed token' and 'claims' are before the row text uses them.",
+      "actual": "Row 5 uses 'stale claims' and 'deny list' without defining them; note 1 defines the signed token but not claims.",
+      "evidence": "stateful-vs-stateless.ts:486-490 and :521",
+      "fix": "Add 'claims = the user data inside the token' to the first note, or write 'stale user data in the token'.",
+      "status": "RESOLVED",
+      "repeats": 0,
+      "revision": "53edefab85"
+    },
+    "f7d07d050853": {
+      "id": "f7d07d050853",
+      "reviewer": "candidate-reviewer",
+      "severity": "LOW",
+      "category": "clarity",
+      "objective": "O5",
+      "step": 6,
+      "expected": "Stage 3 shows partitioning clearly; the replica from stage 2 is no longer visible.",
+      "actual": "Stage 3 drops the replica badge, so the 'owner + replica + 3 owners' picture is never on screen together; the learner must hold stage 2 in mind. Phone view stacks 3 stage buttons over two lines and shows the lower part of the diagram only at the top of the screenshot.",
+      "evidence": "stateful-vs-stateless.ts:599-612; phone-step6.jpg",
+      "fix": "Keep a small 'replica' badge on Node B in stage 3.",
+      "status": "RESOLVED",
+      "repeats": 0,
+      "revision": "53edefab85"
+    },
+    "50f5323dd376": {
+      "id": "50f5323dd376",
+      "reviewer": "candidate-reviewer",
+      "severity": "LOW",
+      "category": "clarity",
+      "objective": "O5",
+      "step": 7,
+      "expected": "The first frame of the trace explains what to press.",
+      "actual": "Desktop step 7 shows a large empty area above and below the three tiles; the only control is a small '1 / 7' pager, so a beginner may not realise there are seven frames to step through.",
+      "evidence": "desktop-step7.jpg",
+      "fix": "Tell the reader in the step text to press the arrow to advance ('7 frames').",
+      "status": "RESOLVED",
+      "repeats": 0,
+      "revision": "53edefab85"
+    },
+    "6151f76bb025": {
+      "id": "6151f76bb025",
+      "reviewer": "candidate-reviewer",
+      "severity": "SUGGESTION",
+      "category": "coverage",
+      "objective": "O6",
+      "step": 8,
+      "expected": "A single speakable answer.",
+      "actual": "The 'Say it' answer is four separate flip cards, so a candidate must read them in order to assemble one answer; the closing checklist note is a one-line list, not the sentences.",
+      "evidence": "stateful-vs-stateless.ts:655-702",
+      "fix": "Optional: show the four sentences once in the step text as a paragraph.",
+      "status": "RESOLVED",
+      "repeats": 0,
+      "revision": "53edefab85"
+    },
+    "4ff34d70a621": {
+      "id": "4ff34d70a621",
+      "reviewer": "technical-reviewer",
+      "severity": "LOW",
+      "category": "accuracy",
+      "objective": "O4",
+      "step": 5,
+      "expected": "The 'about 2 in 3' baseline is qualified as a right-after-login worst case wherever it is stated.",
+      "actual": "The switch help text (line 51) now says it is the worst case right after login, but the step text (line 538) still reads 'about 2 in 3 requests force a login' unqualified, and the help text only shows below the sim.",
+      "evidence": "stateful-vs-stateless.ts:538; desktop-step5.jpg and phone-step5.jpg step panel",
+      "fix": "Add 'right after login' to line 538, e.g. 'the first requests after login: about 2 in 3 force a login'.",
+      "status": "OPEN",
+      "repeats": 0,
+      "revision": "64ead878bc"
+    },
+    "46c525ef22e9": {
+      "id": "46c525ef22e9",
+      "reviewer": "candidate-reviewer",
+      "severity": "LOW",
+      "category": "clarity",
+      "objective": "O4",
+      "step": 5,
+      "expected": "The step text prepares the reader for why 'about 2 in 3' is a worst case, as the help text does.",
+      "actual": "Step text says 'requests are spread evenly but each session sits in one server's memory: about 2 in 3 requests force a login' with no 'right after login'. The qualifier lives only in the switch help under the sim, so a mid-level reader may still think it is a steady state.",
+      "evidence": "stateful-vs-stateless.ts:538 vs :51; desktop-step5.jpg",
+      "fix": "Add 'right after login' to the step text.",
+      "status": "OPEN",
+      "repeats": 0,
+      "revision": "64ead878bc"
+    },
+    "f11afcaf82b9": {
+      "id": "f11afcaf82b9",
+      "reviewer": "candidate-reviewer",
+      "severity": "LOW",
+      "category": "clarity",
+      "objective": "O6",
+      "step": 8,
+      "expected": "A speakable answer that is quick to scan.",
+      "actual": "The 4-sentence 'Say it' paragraph is now present but is one dense 11-line block on desktop and about 12 lines on phone, and the four flip cards repeat it, so the step reads long for a last-minute reader.",
+      "evidence": "desktop-step8.jpg, phone-step8.jpg",
+      "fix": "Optional: split into four short lines, one per sentence.",
+      "status": "OPEN",
+      "repeats": 0,
+      "revision": "64ead878bc"
+    },
+    "c130c4ee60f7": {
+      "id": "c130c4ee60f7",
+      "reviewer": "candidate-reviewer",
+      "severity": "SUGGESTION",
+      "category": "coverage",
+      "objective": "O4",
+      "step": 5,
+      "expected": "Scale-in and rebalance cost visible without toggling.",
+      "actual": "Scale-in and rebalance appear in the 'Sticky sessions' switch note (line 53) and the step 4 summary, so they are met, but a reader must switch sticky on and read to the end of a long note to meet them.",
+      "evidence": "stateful-vs-stateless.ts:53, :495",
+      "fix": "Optional: one short clause in THE TRADE note (line 545).",
+      "status": "OPEN",
+      "repeats": 0,
+      "revision": "64ead878bc"
+    },
+    "7a9c6fc39f49": {
+      "id": "7a9c6fc39f49",
+      "reviewer": "ux-interaction-reviewer",
+      "severity": "LOW",
+      "category": "layout",
+      "objective": "O1",
+      "step": 3,
+      "expected": "Phone diagram labels legible.",
+      "actual": "On phone step 3 the tail labels are about 7 px; on step 6 the 'room 7' tag on the router link is also tiny. Principal labels (Users, App Servers, Shared Store, Object Storage, Database, Router, Node A/B/C, owns room 7) are readable. Matches the known backlog (small phone labels where boost is capped by crowding), so not counted.",
+      "evidence": "phone-step3.jpg; phone-step6.jpg",
+      "fix": "None required (backlog).",
+      "status": "OPEN",
+      "repeats": 0,
+      "revision": "64ead878bc"
+    },
+    "116b56289117": {
+      "id": "116b56289117",
+      "reviewer": "ux-interaction-reviewer",
+      "severity": "LOW",
+      "category": "layout",
+      "objective": "O1",
+      "step": 8,
+      "expected": "phone-stepper-step8.png shows circle 8 whole.",
+      "actual": "The crop still clips the right edge of circle 8; phone-step8 and the automated 'aligned (8 steps)' check show the stepper itself is fine. Crop-width issue only.",
+      "evidence": "phone-stepper-step8.png",
+      "fix": "Widen the crop a few px on the right.",
+      "status": "OPEN",
+      "repeats": 0,
+      "revision": "64ead878bc"
+    },
+    "6ffcc3a8f742": {
+      "id": "6ffcc3a8f742",
+      "reviewer": "ux-interaction-reviewer",
+      "severity": "SUGGESTION",
+      "category": "a11y",
+      "objective": "O4",
+      "step": 5,
+      "expected": "Keyboard and reduced-motion behaviour confirmed.",
+      "actual": "Keyboard hints and visible focus ring on the active stepper circle are visible; switches, speed radiogroup and trace pager are present (desktop-step5.jpg, desktop-step7.jpg). Not driven from screenshots alone.",
+      "evidence": "desktop-step5.jpg; desktop-step7.jpg",
+      "fix": "None required.",
+      "status": "OPEN",
+      "repeats": 0,
+      "revision": "64ead878bc"
+    }
+  },
+  "blockers": {},
+  "history": [
+    {
+      "at": "2026-12-11T07:16:43.035Z",
+      "event": "started",
+      "type": "B"
+    },
+    {
+      "at": "2026-12-11T07:18:22.413Z",
+      "event": "contract",
+      "version": 1
+    },
+    {
+      "at": "2026-12-11T07:51:35.167Z",
+      "event": "revision",
+      "rev": "53edefab85"
+    },
+    {
+      "at": "2026-12-11T07:55:17.283Z",
+      "event": "round",
+      "kind": "refinement",
+      "n": 1
+    },
+    {
+      "at": "2026-12-11T07:58:22.961Z",
+      "event": "revision",
+      "rev": "64ead878bc"
+    },
+    {
+      "at": "2026-12-11T12:26:55.166Z",
+      "event": "verified",
+      "revision": "64ead878bc"
+    },
+    {
+      "at": "2026-12-11T12:26:55.321Z",
+      "event": "completed",
+      "revision": "64ead878bc"
+    }
+  ],
+  "contentRevision": "1d27f97fa8"
+}

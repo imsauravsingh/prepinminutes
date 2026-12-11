@@ -1,0 +1,45 @@
+{
+  "status": "PASS",
+  "revision": "6e01064bbe",
+  "summary": "As a beginner and as a mid-level candidate I can follow the 8 steps in a sensible order (three failures, compare, nines, series/parallel, MTBF/MTTR, durability, sort, say-it) and every contract objective is met with a clear step. Only MEDIUM/LOW issues remain: a possible phone overlap on the sort step, and a few small clarity and coverage gaps.",
+  "objectives": { "O1": "MET", "O2": "MET", "O3": "MET", "O4": "MET", "O5": "MET", "O6": "MET" },
+  "findings": [
+    {
+      "severity": "MEDIUM", "category": "layout", "objective": "O6", "step": 7,
+      "expected": "On phone the sort board cards and the prompt line sit apart so the candidate can read and tap them",
+      "actual": "phone-step7.jpg shows cards ('Returns a wrong total', 'Lost the user's upload') drawn over the prompt text 'Where does ... go? Tap a column.', so the text is unreadable in that capture. It may be a mid-transition frame, but it is the only phone capture of this step.",
+      "evidence": "dev-ai/evidence/availability-reliability-durability/6e01064bbe/phone-step7.jpg (desktop-step7.jpg is clean)",
+      "fix": "Re-capture phone step 7 after layout settles; if the overlap persists, fix the board spacing on phone."
+    },
+    {
+      "severity": "LOW", "category": "clarity", "objective": "O1", "step": 1,
+      "expected": "'Not reliable' state looks like the text says: up, answering, wrong",
+      "actual": "The 'wrong' focus uses a busy app and a slow flow while the text says it answers quickly. A beginner may read it as slowness, which is a different problem.",
+      "evidence": "availability-reliability-durability.ts:243-250",
+      "fix": "Use state ok and a normal-speed response labelled 'wrong total'."
+    },
+    {
+      "severity": "LOW", "category": "clarity", "objective": "O5", "step": 6,
+      "expected": "'Durable, not available' shows one clear contrast",
+      "actual": "The badge 'unreachable: 99.99% available' reads as contradictory to a beginner; the point appears only in the focus text.",
+      "evidence": "availability-reliability-durability.ts:463-467",
+      "fix": "Badge 'unreachable for 10 min' on the service and keep '11 nines durable' on the copy."
+    },
+    {
+      "severity": "LOW", "category": "coverage", "objective": "O3", "step": 4,
+      "expected": "The shared-dependency cap (scenario S4) is discoverable without being told the number",
+      "actual": "The cap is stated in text and available via the load balancer toggle, but the default view (series, 3 parts) never shows it; a candidate who does not follow the 'Try it' hint sees it only as text. The interview note (A calls B and C, 99.8%) is dense for a beginner.",
+      "evidence": "desktop-step4.jpg; lesson .ts step 4 text and note",
+      "fix": "Optional: one worked line for the pool plus balancer (about 99.89%) next to the toggle."
+    },
+    {
+      "severity": "LOW", "category": "coverage", "objective": "O4", "step": 5,
+      "expected": "Candidate sees a year of failures building up",
+      "actual": "Step opens with an empty stage area above the variable tiles and a 6-frame stepper that must be tapped; first frame shows nothing but '720 h'. It works, but the first view is sparse and the downtime-per-year is hidden until frame 3.",
+      "evidence": "desktop-step5.jpg",
+      "fix": "Optional: autoplay is on, so only consider showing the empty tape slots with labels earlier. Not required."
+    }
+  ],
+  "inspected": {},
+  "notes": "Interview readiness check at both levels. What: step 1 and 2 define each word in one line. Why needed: step 1 shows the three failure kinds; step 3 note ties the target to business cost. How it works: steps 3-6 give the formulas with worked numbers (8.76 h, 99.7%, 99.99%, 99.86% to 99.99%, 11 nines). When to use: step 7 sort and step 8 s1-s4 pick a target per system (checkout 99.99%, ledger/archive durability). Limits: independence assumption (step 4), planned maintenance and request-based counting (step 3), replication is not backup (step 6). Trade-offs: each nine costs far more than 10x (step 3), MTTR before MTBF (step 5). Real system: object storage 99.99% available / 11 nines durable (step 6, no provider named). Misconceptions covered: words as synonyms, 99.9% is almost 100%, chains multiply, two 99% replicas, replication is backup, durability implies availability, more nines always better, must stop failures. Load: steps 3 and 4 are the heaviest (formula plus controls plus note); acceptable for a 9 minute lesson. This is a proxy for learning quality, not a measurement with real users."
+}

@@ -1,0 +1,386 @@
+{
+  "slug": "caching-fundamentals",
+  "domain": "system-design",
+  "type": "B",
+  "status": "COMPLETED_STATIC",
+  "contract": {
+    "version": 1,
+    "path": "/Users/saurav/Library/Application Support/Claude/scratch-workspaces/92f6c719-4a0e-4e43-ba24-2310b43680fc/b81d53c5-c622-4738-9f55-be5fb46988d5/scratch-2026-11-21-09b26a/prepinminutes/dev-ai/contracts/caching-fundamentals.v1.json",
+    "objectives": [
+      "O1",
+      "O2",
+      "O3",
+      "O4",
+      "O5",
+      "O6"
+    ]
+  },
+  "revision": "38278a8176",
+  "files": [
+    "src/content/lessons/system-design/caching-fundamentals.ts",
+    "src/content/lessons/system-design/caching-fundamentals.check.mjs",
+    "src/components/lessons/rules/cache.ts",
+    "src/components/lessons/rules/cache.check.mjs"
+  ],
+  "counters": {
+    "invocations": 5,
+    "planning": 1,
+    "planningCorrection": 0,
+    "research": 0,
+    "alternatives": 0,
+    "approaches": 0,
+    "refinement": 0,
+    "arbitration": 0
+  },
+  "invocations": [
+    {
+      "at": "2026-12-11T08:00:45.253Z",
+      "agent": "learning-architect",
+      "task": "plan",
+      "revision": null
+    },
+    {
+      "at": "2026-12-11T08:03:26.035Z",
+      "agent": "lesson-engineer",
+      "task": "build",
+      "revision": null
+    },
+    {
+      "at": "2026-12-11T12:44:00.151Z",
+      "agent": "technical-reviewer",
+      "task": "review",
+      "revision": "38278a8176"
+    },
+    {
+      "at": "2026-12-11T12:44:00.203Z",
+      "agent": "candidate-reviewer",
+      "task": "review",
+      "revision": "38278a8176"
+    },
+    {
+      "at": "2026-12-11T12:44:00.242Z",
+      "agent": "ux-interaction-reviewer",
+      "task": "review",
+      "revision": "38278a8176"
+    }
+  ],
+  "results": {
+    "technical-reviewer": {
+      "status": "PASS",
+      "revision": "38278a8176",
+      "contentRevision": "505f1d1ebf",
+      "objectives": {},
+      "inspected": null,
+      "reason": null,
+      "at": "2026-12-11T12:45:46.435Z"
+    },
+    "candidate-reviewer": {
+      "status": "PASS",
+      "revision": "38278a8176",
+      "contentRevision": "505f1d1ebf",
+      "objectives": {
+        "O1": "MET",
+        "O2": "MET",
+        "O3": "MET",
+        "O4": "MET",
+        "O5": "MET",
+        "O6": "MET"
+      },
+      "inspected": null,
+      "reason": null,
+      "at": "2026-12-11T12:45:46.475Z"
+    },
+    "ux-interaction-reviewer": {
+      "status": "PASS",
+      "revision": "38278a8176",
+      "contentRevision": "505f1d1ebf",
+      "objectives": {},
+      "inspected": {
+        "header": {
+          "status": "PASS",
+          "evidence": "desktop-full.jpg, phone-full.jpg",
+          "reference": "_reference (http-https-tls header)"
+        },
+        "metric-tiles": {
+          "status": "PASS",
+          "evidence": "desktop-full.jpg, phone-full.jpg (baseline dashes before step 3 sets them; scripted run: 90%/3 ms/1,000 -> 0%/21 ms/10,000 -> 99%/1.2 ms/100; traffic 5,000 -> 500, 1,000 -> 100)",
+          "reference": "http-https-tls tiles"
+        },
+        "stage-controls": {
+          "status": "PASS",
+          "evidence": "desktop-full.jpg, phone-full.jpg, phone-step3.jpg, phone-step7.jpg (icons only on phone, top-right, nothing hidden; report.json stage check PASS)",
+          "reference": "load-balancers-traffic stage controls"
+        },
+        "step-panel": {
+          "status": "PASS",
+          "evidence": "desktop-full.jpg, phone-full.jpg",
+          "reference": "http-https-tls step panel"
+        },
+        "learn-list": {
+          "status": "PASS",
+          "evidence": "desktop-full.jpg, phone-full.jpg (1 of 6 ticked at step 1)",
+          "reference": "http-https-tls learn list"
+        },
+        "stepper": {
+          "status": "PASS",
+          "evidence": "desktop-stepper-step1.png, desktop-stepper-step9.png, phone-stepper-step1.png, phone-stepper-step9.png; report.json checkStepper aligned (9 steps)",
+          "reference": "_reference/desktop-stepper.png"
+        },
+        "board": {
+          "status": "PASS",
+          "evidence": "report.json (all steps render, no overflow, no errors); Board columns/sort/flip are existing modes, not opened per task scope",
+          "reference": "requirements-engineering board"
+        },
+        "prepsim": {
+          "status": "PASS",
+          "evidence": "phone-step7.jpg + scripted run: base 0%/0%/1.0 ms; Hot key expires now 100%/0%/145 ms; One request rebuilds 14%/86%/21 ms; Spread expiry times 14%/0%/5.6 ms; R replay resets counters to dashes",
+          "reference": "url-shortener PrepSim"
+        },
+        "diagram": {
+          "status": "PASS",
+          "evidence": "desktop-full.jpg, phone-full.jpg, phone-step3.jpg (labels readable, isometric blocks, caption not overlapped)",
+          "reference": "load-balancers-traffic diagram"
+        }
+      },
+      "reason": null,
+      "at": "2026-12-11T12:50:23.530Z"
+    }
+  },
+  "checks": {
+    "types": {
+      "status": "PASS",
+      "revision": "38278a8176",
+      "evidence": "dev-ai/evidence/caching-fundamentals/38278a8176/types.log",
+      "at": "2026-12-11T12:42:37.289Z"
+    },
+    "lesson-check": {
+      "status": "PASS",
+      "revision": "38278a8176",
+      "evidence": "dev-ai/evidence/caching-fundamentals/38278a8176/lesson-check.log",
+      "at": "2026-12-11T12:42:37.956Z"
+    },
+    "browser-desktop": {
+      "status": "PASS",
+      "revision": "38278a8176",
+      "evidence": "dev-ai/evidence/caching-fundamentals/38278a8176/report.json",
+      "at": "2026-12-11T12:42:38.476Z"
+    },
+    "browser-phone": {
+      "status": "PASS",
+      "revision": "38278a8176",
+      "evidence": "dev-ai/evidence/caching-fundamentals/38278a8176/report.json",
+      "at": "2026-12-11T12:42:39.019Z"
+    }
+  },
+  "findings": {
+    "ebf462dd940b": {
+      "id": "ebf462dd940b",
+      "reviewer": "technical-reviewer",
+      "severity": "MEDIUM",
+      "category": "accuracy",
+      "objective": "O2",
+      "step": 2,
+      "expected": "One consistent claim about which cache layer is fastest; the contract wants 'in-process is fastest but per-server'.",
+      "actual": "The Browser row note says 'the fastest of all', while the step text, summary and note say in-process is the fastest. A candidate may repeat either.",
+      "evidence": "src/content/lessons/system-design/caching-fundamentals.ts:372 vs :362, :382, :420",
+      "fix": "Reword the Browser note, e.g. 'Closest to the user, so no network trip at all' without a superlative.",
+      "status": "OPEN",
+      "repeats": 0,
+      "revision": "38278a8176"
+    },
+    "0e486df77711": {
+      "id": "0e486df77711",
+      "reviewer": "technical-reviewer",
+      "severity": "MEDIUM",
+      "category": "accuracy",
+      "objective": "O6",
+      "step": 7,
+      "expected": "Spread-expiry defence is explained so a mid-level engineer does not conclude that jitter fixes a single hot key. The counters show DB load falling against the stampede.",
+      "actual": "The spread switch models 10% of requests reaching the database (higher than the normal 2% and the single-rebuild case) and the note says the benefit applies 'when many keys are cached at the same moment'. A single hot key's TTL jitter does not reduce its own rebuild herd; only coalescing does. The sim counters show a percentage, not DB queries/s as the contract asks.",
+      "evidence": "caching-fundamentals.ts:221-227 (weights hit 90/herd 10), :202-206 (pct counters)",
+      "fix": "Say explicitly in the spread note that jitter helps many keys avoid expiring together, and that for one hot key you use a single rebuild. Optionally add a 'DB queries/s' counter (about 100 normal, about 5,000 expire, 1 single).",
+      "status": "OPEN",
+      "repeats": 0,
+      "revision": "38278a8176"
+    },
+    "b511e9c772c0": {
+      "id": "b511e9c772c0",
+      "reviewer": "technical-reviewer",
+      "severity": "LOW",
+      "category": "accuracy",
+      "objective": "O6",
+      "step": 7,
+      "expected": "Miss paths use the lesson's 21 ms convention (1 ms lookup + 20 ms database).",
+      "actual": "The herd path is 145 ms (20 + 125) and the spread herd path 33 ms (20 + 12.5), both leaving out the 1 ms lookup that every other miss figure includes (146 and 34.5). Minor, and the numbers are labelled illustrative.",
+      "evidence": "caching-fundamentals.ts:175-182, :199, :225",
+      "fix": "Either add the 1 ms (146 / 34 ms) or state that queueing time is approximate.",
+      "status": "OPEN",
+      "repeats": 0,
+      "revision": "38278a8176"
+    },
+    "488ec2734e03": {
+      "id": "488ec2734e03",
+      "reviewer": "technical-reviewer",
+      "severity": "LOW",
+      "category": "accuracy",
+      "objective": "O4",
+      "step": 4,
+      "expected": "Write-through read path is not overstated.",
+      "actual": "'Always served from a fresh cache' is only true for keys that have been written or loaded; write-through is normally paired with read-through for cold keys.",
+      "evidence": "caching-fundamentals.ts:506",
+      "fix": "Use 'Served from the cache, fresh after a write'.",
+      "status": "OPEN",
+      "repeats": 0,
+      "revision": "38278a8176"
+    },
+    "217a23f077af": {
+      "id": "217a23f077af",
+      "reviewer": "technical-reviewer",
+      "severity": "SUGGESTION",
+      "category": "coverage",
+      "objective": "O5",
+      "step": 6,
+      "expected": "Supporting concept: negative caching / penetration named only.",
+      "actual": "Not named anywhere in the lesson (supporting, not mandatory).",
+      "evidence": "caching-fundamentals.ts (no match)",
+      "fix": "Optionally add one clause to the 'what not to cache' step or the flip cards.",
+      "status": "OPEN",
+      "repeats": 0,
+      "revision": "38278a8176"
+    },
+    "0335d9656253": {
+      "id": "0335d9656253",
+      "reviewer": "candidate-reviewer",
+      "severity": "MEDIUM",
+      "category": "clarity",
+      "objective": "O6",
+      "step": 7,
+      "expected": "A beginner sees the defences visibly reduce database pressure.",
+      "actual": "Normal state reaches the database 2%, 'Spread expiry' shows 10% and about 4 ms average, which looks worse than normal; four paths, three counters and three switches on a phone-sized step with a 5,000 req/s vs 2,000 queries/s capacity to hold in mind. The candidate may not see why spreading 'flattens' anything.",
+      "evidence": "caching-fundamentals.ts:196-228",
+      "fix": "Add a DB queries/s counter or state in the spread note that it is compared with the all-at-once spike (100%), not with the normal moment. Keep the switch note to two sentences.",
+      "status": "OPEN",
+      "repeats": 0,
+      "revision": "38278a8176"
+    },
+    "07d308c8c584": {
+      "id": "07d308c8c584",
+      "reviewer": "candidate-reviewer",
+      "severity": "MEDIUM",
+      "category": "clarity",
+      "objective": "O2",
+      "step": 2,
+      "expected": "One answer to 'which layer is fastest'.",
+      "actual": "Browser row says 'the fastest of all'; step text and summary say in-process is fastest. A candidate memorising the interview line gets two answers.",
+      "evidence": "caching-fundamentals.ts:372 vs :362/:382",
+      "fix": "Remove the superlative from the browser note.",
+      "status": "OPEN",
+      "repeats": 0,
+      "revision": "38278a8176"
+    },
+    "87686c245d91": {
+      "id": "87686c245d91",
+      "reviewer": "candidate-reviewer",
+      "severity": "LOW",
+      "category": "clarity",
+      "objective": "O5",
+      "step": 5,
+      "expected": "A beginner can follow why invalidation is hard in the race frames.",
+      "actual": "Frames 8-10 introduce Reader R, a slow reader and an interleaving in three frames after seven easy ones; a beginner may need a replay. The explanation is correct but dense.",
+      "evidence": "caching-fundamentals.ts:67-94",
+      "fix": "Optional: one plain sentence in frame 8 such as 'R read the old value before the write and is about to save it'.",
+      "status": "OPEN",
+      "repeats": 0,
+      "revision": "38278a8176"
+    },
+    "d02c027c4e82": {
+      "id": "d02c027c4e82",
+      "reviewer": "candidate-reviewer",
+      "severity": "LOW",
+      "category": "coverage",
+      "objective": "O6",
+      "step": 8,
+      "expected": "Contract mandatory list: 'fast-changing data needing strong consistency, money/inventory truth, large cold objects'.",
+      "actual": "Money and stock are covered (balance, quick-test note); 'large cold objects' is not named, though the one-off report covers the rarely-repeated case.",
+      "evidence": "caching-fundamentals.ts:586-639",
+      "fix": "Optional: mention 'large rarely-read files' in the one-off report reason.",
+      "status": "OPEN",
+      "repeats": 0,
+      "revision": "38278a8176"
+    },
+    "b661f60af631": {
+      "id": "b661f60af631",
+      "reviewer": "candidate-reviewer",
+      "severity": "SUGGESTION",
+      "category": "coverage",
+      "objective": "O1",
+      "step": 1,
+      "expected": "Misconception 'a cache makes everything faster' addressed early.",
+      "actual": "It is addressed in step 3's warning note (0% hit ratio is slower than no cache), which is well placed; no change needed unless the owner wants a one-line forward pointer in step 1.",
+      "evidence": "caching-fundamentals.ts:443-447",
+      "fix": "None required.",
+      "status": "OPEN",
+      "repeats": 0,
+      "revision": "38278a8176"
+    },
+    "2801fbe09c80": {
+      "id": "2801fbe09c80",
+      "reviewer": "ux-interaction-reviewer",
+      "severity": "LOW",
+      "category": "layout",
+      "objective": "",
+      "step": 7,
+      "expected": "Live-sim switches visible or clearly reachable on phone",
+      "actual": "On 390 px the PrepSim box is a 378 px tall inner scroller (scrollHeight 940): the three switches sit at ~y+760 inside it and the diagram is cut at the box edge, so first view shows only title, speed and counters; the switches need a nested scroll.",
+      "evidence": "phone-step7.jpg; DOM measurement at 390x844 (PrepSim_sim overflow auto, 940 vs 378)",
+      "fix": "Optional: if url-shortener's phone live sim behaves the same, accept as the approved PrepSim pattern. Otherwise add a scroll hint or let the sim grow on phone.",
+      "status": "OPEN",
+      "repeats": 0,
+      "revision": "38278a8176"
+    },
+    "991dbeafd3eb": {
+      "id": "991dbeafd3eb",
+      "reviewer": "ux-interaction-reviewer",
+      "severity": "SUGGESTION",
+      "category": "interaction",
+      "objective": "",
+      "step": 3,
+      "expected": "Slider values readable",
+      "actual": "Hit ratio is a 6-notch stepped slider (aria-valuetext 0/50/80/90/95?/99%) and Traffic 3 notches (1,000/5,000/10,000). Works and announces values correctly.",
+      "evidence": "scripted run",
+      "fix": "None needed.",
+      "status": "OPEN",
+      "repeats": 0,
+      "revision": "38278a8176"
+    }
+  },
+  "blockers": {},
+  "history": [
+    {
+      "at": "2026-12-11T08:00:45.217Z",
+      "event": "started",
+      "type": "B"
+    },
+    {
+      "at": "2026-12-11T08:03:25.974Z",
+      "event": "contract",
+      "version": 1
+    },
+    {
+      "at": "2026-12-11T12:32:55.833Z",
+      "event": "revision",
+      "rev": "38278a8176"
+    },
+    {
+      "at": "2026-12-11T12:50:23.578Z",
+      "event": "verified",
+      "revision": "38278a8176"
+    },
+    {
+      "at": "2026-12-11T12:50:23.625Z",
+      "event": "completed",
+      "revision": "38278a8176"
+    }
+  ],
+  "contentRevision": "505f1d1ebf"
+}

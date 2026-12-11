@@ -1,0 +1,94 @@
+{
+  "status": "PASS",
+  "revision": "64ead878bc",
+  "summary": "Re-judged from the retaken shots. Phone step 6 now shows 'Step 6 of 8' with the whole stage (Players, Router, Nodes A/B/C, 'owns room 7' and 'room 7 -> Node A' labels), no overlap or clipping. Phone step 3 shows the whole 5-node stage; the small tail labels ('via load balancer', 'sessions, cache', 'uploads', 'durable data') are small because the stage is crowded, which is the known backlog item. All report.json step labels match, stage and stepper automated checks pass, and every component matches its reference.",
+  "objectives": {},
+  "findings": [
+    {
+      "severity": "LOW",
+      "category": "layout",
+      "objective": "O1",
+      "step": 3,
+      "expected": "Phone diagram labels legible.",
+      "actual": "On phone step 3 the tail labels are about 7 px; on step 6 the 'room 7' tag on the router link is also tiny. Principal labels (Users, App Servers, Shared Store, Object Storage, Database, Router, Node A/B/C, owns room 7) are readable. Matches the known backlog (small phone labels where boost is capped by crowding), so not counted.",
+      "evidence": "phone-step3.jpg; phone-step6.jpg",
+      "fix": "None required (backlog)."
+    },
+    {
+      "severity": "LOW",
+      "category": "layout",
+      "objective": "O1",
+      "step": 8,
+      "expected": "phone-stepper-step8.png shows circle 8 whole.",
+      "actual": "The crop still clips the right edge of circle 8; phone-step8 and the automated 'aligned (8 steps)' check show the stepper itself is fine. Crop-width issue only.",
+      "evidence": "phone-stepper-step8.png",
+      "fix": "Widen the crop a few px on the right."
+    },
+    {
+      "severity": "SUGGESTION",
+      "category": "a11y",
+      "objective": "O4",
+      "step": 5,
+      "expected": "Keyboard and reduced-motion behaviour confirmed.",
+      "actual": "Keyboard hints and visible focus ring on the active stepper circle are visible; switches, speed radiogroup and trace pager are present (desktop-step5.jpg, desktop-step7.jpg). Not driven from screenshots alone.",
+      "evidence": "desktop-step5.jpg; desktop-step7.jpg",
+      "fix": "None required."
+    }
+  ],
+  "known_backlog_not_reported": [
+    "PrepSim inner scroll on phone",
+    "dashed tiles on PrepSim and board steps (desktop-step2/4/5/7/8 tiles show a dash)",
+    "small phone labels where boost is capped",
+    "half-empty wide stages (desktop-step4, desktop-step7, desktop-step8)",
+    "idle PrepSim dots off lanes (desktop-step5 dots above lanes)",
+    "PrepSim duplicate-key dev Issues badge",
+    "Next.js dev indicator badge (phone-step3/6 bottom-left)"
+  ],
+  "inspected": {
+    "header": {
+      "status": "PASS",
+      "evidence": "dev-ai/evidence/stateful-vs-stateless/64ead878bc/desktop-full.jpg; phone-full.jpg",
+      "reference": "http-https-tls header (components.md); no overflow, pills right-aligned desktop and wrapped under the title on phone, subtitle 1 line desktop and 3 lines phone"
+    },
+    "metric-tiles": {
+      "status": "PASS",
+      "evidence": "dev-ai/evidence/stateful-vs-stateless/64ead878bc/desktop-step1.jpg; phone-full.jpg",
+      "reference": "http-https-tls metric tiles; coloured left edge, 3 tiles in a row desktop, 2 per row on phone, '\u2014' before they are set, labels readable"
+    },
+    "stage-controls": {
+      "status": "PASS",
+      "evidence": "dev-ai/evidence/stateful-vs-stateless/64ead878bc/desktop-step3.jpg; desktop-step5.jpg",
+      "reference": "load-balancers-traffic stage controls; Replay/Pause/Full screen top-right and clear of content, PrepSim adds the 0.5x/1x/2x radiogroup, icons only on phone (phone-full.jpg)"
+    },
+    "step-panel": {
+      "status": "PASS",
+      "evidence": "dev-ai/evidence/stateful-vs-stateless/64ead878bc/desktop-step8.jpg; phone-step8.jpg; phone-step4.jpg",
+      "reference": "http-https-tls step panel; STEP n / 8, tag pill, title, paragraphs, note, Back/Next naming the next step, 'Start again' on the last; below stage on phone"
+    },
+    "learn-list": {
+      "status": "PASS",
+      "evidence": "dev-ai/evidence/stateful-vs-stateless/64ead878bc/desktop-step1.jpg to desktop-step8.jpg",
+      "reference": "http-https-tls learn list; ticks 1, 1, 3, 4, 4, 5, 5, 6 across steps, never un-tick, all 6 ticked at step 8"
+    },
+    "stepper": {
+      "status": "PASS",
+      "evidence": "dev-ai/evidence/stateful-vs-stateless/64ead878bc/desktop-stepper-step1.png; desktop-stepper-step8.png; phone-stepper-step8.png; report.json components; phone-step3.jpg; phone-step6.jpg (circles 1-5 ticked correctly, current ringed)",
+      "reference": "_reference/desktop-stepper.png; _reference/phone-stepper.png; line runs circle 1 centre to circle 8 centre, labels centred, automated 'aligned (8 steps)' on both viewports agrees (phone crop clipped on the right, LOW)"
+    },
+    "board": {
+      "status": "PASS",
+      "evidence": "dev-ai/evidence/stateful-vs-stateless/64ead878bc/desktop-step2.jpg; desktop-step4.jpg; desktop-step8.jpg; phone-step4.jpg",
+      "reference": "requirements-engineering columns board; 3D cards and tokens only, guided 'Next point (1/5)' and 'Show all' visible and not clipped, sort and flip cards render, prompt wraps on phone"
+    },
+    "prepsim": {
+      "status": "PASS",
+      "evidence": "dev-ai/evidence/stateful-vs-stateless/64ead878bc/desktop-step5.jpg; desktop-step7.jpg",
+      "reference": "url-shortener PrepSim; title and speed in head, 3D counter cards, 'illustrative' label and '1 dot = 1,000 requests' caption, four switches with help text, 1/7 pager on trace; only backlog items apply"
+    },
+    "diagram": {
+      "status": "PASS",
+      "evidence": "dev-ai/evidence/stateful-vs-stateless/64ead878bc/phone-step3.jpg; phone-step6.jpg; phone-step1.jpg; desktop-step1.jpg; desktop-step3.jpg; desktop-step6.jpg",
+      "reference": "load-balancers-traffic diagram; desktop and phone stages fully visible, step labels match, no overlap, lines meet blocks; small phone tail labels are known backlog"
+    }
+  }
+}

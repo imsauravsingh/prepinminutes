@@ -11,6 +11,12 @@ import { urlShortenerLesson } from "./system-design/url-shortener";
 import { syncAsyncLesson } from "./system-design/sync-vs-async-communication";
 import { scalingLesson } from "./system-design/horizontal-vs-vertical-scaling";
 import { consistentHashingLesson } from "./system-design/consistent-hashing";
+import { spofRedundancyLesson } from "./system-design/spof-redundancy";
+import { latencyThroughputLesson } from "./system-design/latency-vs-throughput";
+import { availabilityLesson } from "./system-design/availability-reliability-durability";
+import { statefulStatelessLesson } from "./system-design/stateful-vs-stateless";
+import { sqlNosqlLesson } from "./system-design/sql-vs-nosql-modeling";
+import { cachingFundamentalsLesson } from "./system-design/caching-fundamentals";
 
 /** Lessons keyed by curriculum topic slug. */
 const LESSONS: Record<string, Lesson> = {
@@ -26,6 +32,12 @@ const LESSONS: Record<string, Lesson> = {
   [syncAsyncLesson.slug]: syncAsyncLesson,
   [scalingLesson.slug]: scalingLesson,
   [consistentHashingLesson.slug]: consistentHashingLesson,
+  [spofRedundancyLesson.slug]: spofRedundancyLesson,
+  [latencyThroughputLesson.slug]: latencyThroughputLesson,
+  [availabilityLesson.slug]: availabilityLesson,
+  [statefulStatelessLesson.slug]: statefulStatelessLesson,
+  [sqlNosqlLesson.slug]: sqlNosqlLesson,
+  [cachingFundamentalsLesson.slug]: cachingFundamentalsLesson,
 };
 
 export function getLesson(topicSlug: string | null | undefined): Lesson | null {

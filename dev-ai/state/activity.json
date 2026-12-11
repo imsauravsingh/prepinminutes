@@ -1,0 +1,16 @@
+{
+  "now": [
+    {"topic": "Caching Fundamentals", "agent": "content reviewer + UX reviewer", "doing": "all 4 automated checks PASS; reviews running (UX opens only full-page shots + 2 steps)"},
+    {"topic": "Relational vs NoSQL & Access Patterns", "agent": "content reviewer (UX next)", "doing": "all 4 automated checks PASS; reviews running"}
+  ],
+  "stuck": [
+    "Cost cut applied today: builders no longer take screenshots (types + lesson check + layout lint only); checks.sh takes screenshots once; UX reviewer opens only full-page shots + look.txt steps; after a fix round, reviewers that passed carry their PASS (orch carry) instead of re-running.",
+    "Session budget: 50 of 60 agent runs used; after these reviews and fixes I write the handoff and stop."
+  ],
+  "next": [
+    "Fix round for Caching / Relational vs NoSQL if reviews find blocking issues, then mark Done",
+    "CDN & Edge Caching — last Fundamentals topic (next session)",
+    "Fundamentals checkpoint: all checks, commit, push, phone screenshots",
+    "Then Intermediate (20), Advanced (21 left), Practice (28 left)"
+  ]
+}

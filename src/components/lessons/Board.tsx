@@ -365,8 +365,9 @@ function Flip({ cards }: { cards: BoardCard[] }) {
 }
 
 function Pick({ board }: { board: Extract<LessonBoard, { mode: "pick" }> }) {
-  const [cur, setCur] = useState(board.start ?? board.options[0].id);
-  const opt = board.options.find((o) => o.id === cur) ?? board.options[0];
+  // start: null opens with nothing selected so the reader decides before the answer shows
+  const [cur, setCur] = useState<string | null>(board.start === null ? null : (board.start ?? board.options[0].id));
+  const opt = cur === null ? null : (board.options.find((o) => o.id === cur) ?? board.options[0]);
   return (
     <div className={styles.bPick}>
       <div className={styles.bOpts} role="radiogroup">
@@ -383,15 +384,18 @@ function Pick({ board }: { board: Extract<LessonBoard, { mode: "pick" }> }) {
           </button>
         ))}
       </div>
-      <dl key={cur} className={styles.bRows}>
-        {opt.rows.map(([k, v, tone]) => (
-          <div key={k} className={tone ? styles[tone] : ""}>
-            <dt>{k}</dt>
-            <dd className={v.length > 14 ? styles.bLong : undefined}>{v}</dd>
-          </div>
-        ))}
-      </dl>
-      {opt.verdict && <p className={styles.bVerdict}>{opt.verdict}</p>}
+      {!opt && <p className={styles.bVerdict}>Decide first, then tap a case to see the answer.</p>}
+      {opt && (
+        <dl key={cur} className={styles.bRows}>
+          {opt.rows.map(([k, v, tone]) => (
+            <div key={k} className={tone ? styles[tone] : ""}>
+              <dt>{k}</dt>
+              <dd className={v.length > 14 ? styles.bLong : undefined}>{v}</dd>
+            </div>
+          ))}
+        </dl>
+      )}
+      {opt?.verdict && <p className={styles.bVerdict}>{opt.verdict}</p>}
     </div>
   );
 }
