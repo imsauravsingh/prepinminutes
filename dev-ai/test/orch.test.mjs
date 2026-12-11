@@ -333,3 +333,36 @@ test("a shared engine file listed in a topic's contract does not invalidate cont
   assert.match(g, /"technical-reviewer": "PASS"/);
   assert.match(g, /"ux-interaction-reviewer": "FAIL: review is for an older revision"/);
 });
+
+test("carry: a passing reviewer skips the re-run after a fix round, only with green checks and no open findings", () => {
+  const e = env();
+  const rev = ready(e);
+  allGreen(e, rev);
+  writeFileSync(e.lesson, "export const lesson = { v: 2 };\n");
+  e.run("revision", "fx");
+  assert.equal(e.run("carry", "fx", "technical-reviewer", "--reason", "x").code, 4, "no fix round yet");
+  e.run("round", "fx", "refinement");
+  assert.equal(e.run("carry", "fx", "technical-reviewer").code, 2, "reason required");
+  assert.equal(e.run("carry", "fx", "technical-reviewer", "--reason", "x").code, 4, "checks not green yet");
+  for (const c of ["types", "lesson-check", "browser-desktop", "browser-phone"])
+    e.run("check", "fx", c, "PASS", "--evidence", "x.log");
+  for (const rv of ["technical-reviewer", "candidate-reviewer", "ux-interaction-reviewer"])
+    assert.equal(e.run("carry", "fx", rv, "--reason", "only copy changed").code, 0);
+  const g = e.run("gates", "fx");
+  assert.equal(g.code, 0, g.out);
+});
+
+test("carry is refused for a reviewer with an open HIGH finding", () => {
+  const e = env();
+  const rev = ready(e);
+  for (const c of ["types", "lesson-check", "browser-desktop", "browser-phone"])
+    e.run("check", "fx", c, "PASS", "--evidence", "x.log");
+  e.run("invoke", "fx", "technical-reviewer");
+  e.run("result", "fx", "technical-reviewer", e.file("h.json", high(rev)));
+  writeFileSync(e.lesson, "export const lesson = { v: 2 };\n");
+  e.run("revision", "fx");
+  e.run("round", "fx", "refinement");
+  for (const c of ["types", "lesson-check", "browser-desktop", "browser-phone"])
+    e.run("check", "fx", c, "PASS", "--evidence", "x.log");
+  assert.equal(e.run("carry", "fx", "technical-reviewer", "--reason", "x").code, 4);
+});

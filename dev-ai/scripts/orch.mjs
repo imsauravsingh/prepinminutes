@@ -8,6 +8,7 @@
 //
 // Exit codes: 0 ok · 1 gates not passed · 2 bad input · 3 budget exhausted · 4 stale or refused · 5 blocker retry refused
 import { createHash } from "node:crypto";
+import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync, readdirSync, copyFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -360,6 +361,38 @@ cmd["result"] = ({ pos }) =>
     return { stored: true, findings: r.findings.length, repeated, status: t.status };
   });
 
+// After a fix round, a reviewer whose last review PASSED and who has no open blocking finding does not need to run
+// again just because other reviewers' findings changed the files: its PASS carries to the new revision. Saves a full
+// reviewer run per fix round. Only allowed when every automated check (types, lesson check + layout lint, browser
+// desktop/phone) already PASSES at the new revision, and it needs a reason naming what changed.
+cmd["carry"] = ({ pos, opt }) =>
+  withLock(() => {
+    const [slug, agent] = pos;
+    const t = loadTopic(slug);
+    if (!opt.reason) fail(2, 'carry <slug> <reviewer> --reason "<what changed and why this review still holds>"');
+    if (!CONFIG.types[t.type].reviewers.includes(agent)) fail(2, `${agent} is not a reviewer for type ${t.type}.`);
+    if (TERMINAL.has(t.status)) fail(4, `Topic is ${t.status}.`);
+    if ((t.counters.refinement ?? 0) < 1) fail(4, "Carry is only for re-reviews after a fix round.");
+    const r = t.results[agent];
+    if (!r || r.status !== "PASS") fail(4, `${agent} has no PASS to carry; it must review this revision.`);
+    if (r.revision === t.revision) fail(4, `${agent} already reviewed this revision.`);
+    const open = Object.values(t.findings).filter(
+      (f) => f.reviewer === agent && f.status === "OPEN" && CONFIG.blockingSeverities.includes(f.severity),
+    );
+    if (open.length) fail(4, `${agent} has open blocking findings (${open.map((f) => f.id).join(", ")}); it must re-review.`);
+    const notGreen = CONFIG.checks.filter((c) => t.checks[c]?.revision !== t.revision || t.checks[c]?.status !== "PASS");
+    if (notGreen.length) fail(4, `Automated checks must PASS at this revision first: ${notGreen.join(", ")}.`);
+    t.results[agent] = {
+      ...r,
+      revision: t.revision,
+      contentRevision: t.contentRevision ?? null,
+      carried: { from: r.revision, reason: opt.reason, at: now() },
+    };
+    log(t, "carry", { agent, from: r.revision, to: t.revision, reason: opt.reason });
+    saveTopic(t);
+    return { carried: agent, from: r.revision, to: t.revision };
+  });
+
 cmd["blocker"] = ({ pos, opt }) =>
   withLock(() => {
     const [slug] = pos;
@@ -564,6 +597,12 @@ cmd["handoff"] = () =>
     return { written: join(STATE, "handoff.md"), topics: topics.length };
   });
 
+// Keep the progress board (dev-ai/state/progress.html) in sync with every state change. Never fails the command.
+function refreshProgress() {
+  if (process.env.DEV_AI_NO_PROGRESS) return;
+  spawnSync(process.execPath, [join(dirname(fileURLToPath(import.meta.url)), "progress.mjs")], { stdio: "ignore" });
+}
+
 // ---------- main ----------
 const [name, ...rest] = process.argv.slice(2);
 if (!name || !cmd[name]) {
@@ -573,6 +612,7 @@ if (!name || !cmd[name]) {
 try {
   const out = cmd[name](parse(rest));
   console.log(JSON.stringify(out, null, 2));
+  refreshProgress();
 } catch (e) {
   if (!(e instanceof Stop)) throw e;
   (e.quiet ? console.log : console.error)(e.message);

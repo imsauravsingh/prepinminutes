@@ -18,13 +18,19 @@ Claude Code subagents cannot start other subagents, so the main session is the o
 1. **Classify** A concept · B interactive · C complex · D practice. `O topic:start <slug> --type T --domain D` (resumes if it exists — budgets carry over).
 2. **Plan**: `O invoke <slug> learning-architect --task plan` → subagent `learning-architect`. Read its draft contract; fix obvious gaps yourself; `O contract <slug> dev-ai/contracts/<slug>.draft.json` (frozen; a second freeze is the one allowed correction).
 3. **Build**: `O invoke <slug> lesson-engineer --task build` → subagent. Engine changes: only small, backward-compatible; anything breaking → NEEDS_APPROVAL to the owner.
-4. **Deterministic checks**: `O revision <slug>`, then run `browser-validation` and record each: `O check <slug> <name> PASS|FAIL --evidence <file>`. Broken build → back to the engineer once before any reviewer runs.
-5. **Review in parallel** — give the UX reviewer the full-page shots, every step shot, the component crops and `dev-ai/knowledge/components.md`. A reviewer's PASS is not evidence by itself: the gate requires the UX result to list every required component with the file inspected, and the browser checks include measured component assertions.
+4. **Deterministic checks**: `dev-ai/scripts/checks.sh <slug> [rules-module]` computes the revision, runs types, lesson check + layout lint and the screenshots once, and records all 4 checks. Builders never take screenshots. Broken build → back to the engineer once before any reviewer runs.
+5. **Review in parallel** — give the UX reviewer report.json, the full-page shots, the stepper crops, `look.txt` (the only step shots it opens, plus steps using an engine/mode no completed lesson uses) and `dev-ai/knowledge/components.md`. A reviewer's PASS is not evidence by itself: the gate requires the UX result to list every required component with the file inspected, and the browser checks include measured component assertions.
    Run them (max 3 at once, same revision): invoke `technical-reviewer`, `candidate-reviewer`, `ux-interaction-reviewer` with the revision, file list, contract and screenshot paths. Save each JSON to `dev-ai/evidence/<slug>/<rev>/<agent>.json`; `O result <slug> <agent> <file>`.
 6. **Consolidate**: dedupe findings, settle conflicts (authoritative source > deterministic check > opinion; one `O round <slug> arbitration` max). One combined fix task.
-7. **Refine**: `O round <slug> refinement` (2 total, ever) → engineer fixes → new revision → re-run checks → re-review only what changed.
+7. **Refine**: `O round <slug> refinement` (2 total, ever) → engineer fixes → `checks.sh` → only reviewers with open findings re-review, told "re-review" and given the changed steps. A reviewer that already PASSED with no open findings is not re-run: `O carry <slug> <reviewer> --reason "..."` (refused unless all checks pass at the new revision).
 8. **Decide**: `O gates <slug>`. Exit 0 → `O complete <slug>`. Otherwise: blocker (skill `blocker-resolution`), or stop if the script stopped it. Stop refining the moment gates pass.
 9. **Persist**: research notes, gallery entry, `O handoff`.
+
+## Token budget (owner's rule: finish every domain without burning tokens)
+- Screenshots and image reads are the most expensive thing an agent does: only `checks.sh` takes screenshots; only the UX reviewer opens them, and only the `look.txt` steps + full-page shots.
+- Briefs stay short: slug, contract path, one or two pattern lessons, file scope, known pitfalls. No conversation history.
+- Fix rounds: one combined fix task; re-review only reviewers with open findings; carry the others.
+- Check "Where the tokens go" in `dev-ai/state/progress.html` after each topic.
 
 ## Routing
 - Every topic: learning-architect, lesson-engineer, the 3 reviewers.

@@ -110,7 +110,14 @@ export default async (page) => {
   const res = {};
   for (const [name, w, h] of [["desktop", 1400, 900], ["phone", 390, 844]]) {
     const errors = [];
-    page.on("console", (m) => { if (m.type() === "error") errors.push(m.text()); });
+    // The backend API (NEXT_PUBLIC_API_URL, e.g. :8787) is not part of a static lesson; when it is not running,
+    // its refused requests are environment noise, not lesson errors.
+    page.on("console", (m) => {
+      if (m.type() !== "error") return;
+      const url = m.location()?.url ?? "";
+      if (m.text().includes("ERR_CONNECTION_REFUSED") && /(localhost|127.0.0.1):8787/.test(url)) return;
+      errors.push(m.text());
+    });
     page.on("pageerror", (e) => errors.push(String(e)));
     await page.setViewportSize({ width: w, height: h });
     await page.goto(${JSON.stringify(`${base}/login-dev/lesson/${slug}`)}, { waitUntil: "networkidle" });
@@ -134,6 +141,9 @@ export default async (page) => {
     const stepper = page.locator('[class*="LessonPlayer_stepper__"]').first();
     for (let i = 1; i <= Math.max(total, 1); i++) {
       await page.waitForTimeout(1800);
+      // Show the stage itself in the step shot (on phone it sits above the step panel).
+      await page.evaluate(() => document.querySelector('[class*="LessonPlayer_stage__"]')?.scrollIntoView({ block: "start" }));
+      await page.waitForTimeout(200);
       const file = out + "/" + name + "-step" + i + ".jpg";
       await page.screenshot({ path: file, quality: 70, type: "jpeg" });
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
@@ -189,9 +199,12 @@ const verdict = (v) =>
         ? "FAIL"
         : v.steps.some((s) => s.overflow)
           ? "FAIL"
-          : (v.components ?? []).some((c) => !c.pass)
+          : // the page reloaded mid-run if a shot's label is not its own step: the evidence is wrong, not the lesson
+            v.steps.some((s) => s.label && !new RegExp("^Step\\s+" + s.step + "\\s+of\\s+" + v.total + "$", "i").test(s.label))
             ? "FAIL"
-            : "PASS";
+            : (v.components ?? []).some((c) => !c.pass)
+              ? "FAIL"
+              : "PASS";
 const report = {
   slug,
   rev,
