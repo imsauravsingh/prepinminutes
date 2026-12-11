@@ -1,0 +1,16 @@
+{
+  "status": "PASS",
+  "revision": "1b79d26924",
+  "summary": "The PgBouncer HIGH and all MEDIUMs are fixed: pooler switch now 8% served and 92% waiting (40/0.02 = 2,000 req/s versus 25,000 demand), counts reconcile (5, 50, 50,000), fixed-pool caveat, loops and ANALYZE wording, rare-value partial index. Only a LOW wording nit remains.",
+  "objectives": { "O1": "MET", "O2": "MET", "O3": "MET", "O4": "MET", "O5": "MET", "O6": "MET" },
+  "findings": [
+    {
+      "severity": "LOW", "category": "accuracy", "objective": "O3", "step": 8,
+      "expected": "Flip card 4 distinguishes plain EXPLAIN from EXPLAIN ANALYZE.",
+      "actual": "Back says 'ANALYZE runs the query' while step 4 now uses ANALYZE for the stats command too.",
+      "evidence": "database-indexing-optimization.ts:637",
+      "fix": "Seq Scan reads all. Index Scan seeks. Index Only Scan skips the table. EXPLAIN ANALYZE runs the query."
+    }
+  ],
+  "inspected": {}
+}

@@ -1,14 +1,13 @@
 {
   "now": [
-    "Intermediate 5/20: monolith-to-microservices — UX check of step 1",
-    "Intermediate 6/20: event-driven-pub-sub — reviews",
-    "Intermediate 7/20: service-discovery-health — planning"
+    "Intermediate 9/20 done",
+    "Intermediate 10/20: database-indexing-optimization — building",
+    "Intermediate 11/20: block-file-object-storage — planning"
   ],
   "stuck": [
-    "Port 3000 was serving another checkout (codex/prepinminutes); this repo now runs on :3100 for checks"
+    "Engine-wide: diagrams render ~0.55 scale on phone (fit minW 560) — owner approval needed, see backlog"
   ],
   "next": [
-    "message-queues-async-processing",
-    "Checkpoint commit after topic 5"
+    "distributed-caching-redis"
   ]
 }

@@ -1,0 +1,94 @@
+{
+  "slug": "block-file-object-storage",
+  "domain": "system-design",
+  "type": "B",
+  "status": "IMPLEMENTING",
+  "contract": {
+    "version": 1,
+    "path": "/Users/saurav/Library/Application Support/Claude/scratch-workspaces/92f6c719-4a0e-4e43-ba24-2310b43680fc/b81d53c5-c622-4738-9f55-be5fb46988d5/scratch-2026-11-21-09b26a/prepinminutes/dev-ai/contracts/block-file-object-storage.v1.json",
+    "objectives": [
+      "O1",
+      "O2",
+      "O3",
+      "O4",
+      "O5",
+      "O6"
+    ]
+  },
+  "revision": "5202281b32",
+  "files": [
+    "src/content/lessons/system-design/block-file-object-storage.ts",
+    "src/content/lessons/system-design/block-file-object-storage.check.mjs"
+  ],
+  "counters": {
+    "invocations": 2,
+    "planning": 1,
+    "planningCorrection": 0,
+    "research": 0,
+    "alternatives": 0,
+    "approaches": 0,
+    "refinement": 0,
+    "arbitration": 0
+  },
+  "invocations": [
+    {
+      "at": "2026-12-11T18:11:49.666Z",
+      "agent": "learning-architect",
+      "task": "plan",
+      "revision": null
+    },
+    {
+      "at": "2026-12-11T18:13:26.807Z",
+      "agent": "lesson-engineer",
+      "task": "build",
+      "revision": null
+    }
+  ],
+  "results": {},
+  "checks": {
+    "types": {
+      "status": "PASS",
+      "revision": "5202281b32",
+      "evidence": "dev-ai/evidence/block-file-object-storage/5202281b32/types.log",
+      "at": "2026-12-11T18:19:23.342Z"
+    },
+    "lesson-check": {
+      "status": "PASS",
+      "revision": "5202281b32",
+      "evidence": "dev-ai/evidence/block-file-object-storage/5202281b32/lesson-check.log",
+      "at": "2026-12-11T18:19:24.144Z"
+    },
+    "browser-desktop": {
+      "status": "PASS",
+      "revision": "5202281b32",
+      "evidence": "dev-ai/evidence/block-file-object-storage/5202281b32/report.json",
+      "at": "2026-12-11T18:19:24.836Z"
+    },
+    "browser-phone": {
+      "status": "PASS",
+      "revision": "5202281b32",
+      "evidence": "dev-ai/evidence/block-file-object-storage/5202281b32/report.json",
+      "at": "2026-12-11T18:19:25.520Z"
+    }
+  },
+  "findings": {},
+  "blockers": {},
+  "history": [
+    {
+      "at": "2026-12-11T18:11:48.334Z",
+      "event": "started",
+      "type": "B"
+    },
+    {
+      "at": "2026-12-11T18:13:25.683Z",
+      "event": "contract",
+      "version": 1
+    },
+    {
+      "at": "2026-12-11T18:18:08.640Z",
+      "event": "revision",
+      "rev": "5202281b32"
+    }
+  ],
+  "contentRevision": "e5f41826c3"
+}

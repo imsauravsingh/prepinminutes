@@ -1,0 +1,102 @@
+{
+  "topic": "acid-transactions-consistency",
+  "id": "FND007",
+  "title": "ACID Properties, Isolation & Transactions",
+  "domain": "system-design",
+  "section": "Intermediate",
+  "category": "Data & Storage",
+  "priority": "P1",
+  "type": "C",
+  "audience": "Beginner to mid-level. Knows what a relational table and a transaction (BEGIN/COMMIT) are, and has seen the atomic transfer trace in sql-vs-nosql-modeling. Often says 'use a transaction' or 'use serializable' without knowing which concurrent bugs remain at the default level, or what it costs.",
+  "objectives": [
+    { "id": "O1", "text": "State what each ACID letter promises and who provides it, including that Consistency means application invariants kept by constraints plus the other three, and that Isolation is the one with levels.", "acceptance": "A compare board has columns for Atomicity, Consistency, Isolation, Durability (promise, what breaks without it, how it is done: undo/rollback, constraints, concurrency control, write-ahead log) with row reveal. A text line points to sql-vs-nosql-modeling for the atomic transfer trace and does not repeat it. The candidate can say 'ACID C is not CAP C'.", "interview": "What does ACID stand for, and which letter is the hard one?" },
+    { "id": "O2", "text": "Recognise the five concurrency anomalies by sequence: dirty read, non-repeatable read, phantom, lost update, write skew.", "acceptance": "Two traces with a frame per statement of two sessions (T1, T2) over time. Trace A (at least 6 frames): dirty read, non-repeatable read, phantom, each with a flagged frame showing the wrong value seen. Trace B (at least 6 frames): lost update on a counter or balance (both read 100, both write, one effect lost) and write skew (two on-call doctors each see 2 on call, each goes off, 0 left). Each anomaly named in the frame stage label. Trace vars with phrases use text: true.", "interview": "Give an example of a lost update. What is write skew and how does it differ?" },
+    { "id": "O3", "text": "Explain how MVCC lets readers and writers not block each other: each write creates a new row version, each transaction reads from a snapshot.", "acceptance": "A diagram with at most 5 nodes and 3 labels per stage shows a row with versions v1, v2, a reader holding an older snapshot and a writer committing v2. A later stage shows the reader still seeing v1 until it ends; a final stage names the cost (old versions kept, cleaned later). Text says Postgres and InnoDB both use versions, no vacuum or undo-log internals.", "interview": "How can a database let readers and writers work at once?" },
+    { "id": "O4", "text": "Say which anomalies each isolation level allows and the real defaults: Postgres Read Committed, MySQL InnoDB Repeatable Read; Postgres Read Uncommitted acts as Read Committed; Postgres Repeatable Read is snapshot isolation and still allows write skew.", "acceptance": "A compare board (rows reveal) with Read Committed, Repeatable Read, Serializable against dirty read, non-repeatable, phantom, lost update, write skew, with a Postgres and a MySQL note per level; marks the Postgres default and the MySQL default. Cells carry the doc-verified answers: PG RC allows non-repeatable, phantom, write skew; PG RR blocks phantom but allows write skew; Serializable blocks all but aborts with a retryable error (SQLSTATE 40001). Text says the SQL standard table differs from engine behaviour, check your engine.", "interview": "What is the default isolation level in Postgres or MySQL, and what can still go wrong at it?" },
+    { "id": "O5", "text": "Choose a fix for a given race: atomic update, SELECT ... FOR UPDATE (pessimistic lock), optimistic version check with retry, or higher isolation with retry, and name the cost of each.", "acceptance": "A live sim with switches for isolation level (Read Committed, Repeatable Read, Serializable), strategy (none, row lock, optimistic version) and contention (low, high). Counters: anomalies (lost updates or write skew), aborts/retries, lock waits, throughput. Check file proves direction: RC with no strategy loses updates; row lock removes them but waits rise with contention; optimistic removes them but retries rise with contention; Serializable removes write skew with the most aborts. Text says every number is illustrative.", "interview": "Two users buy the last item at the same time. How do you stop overselling?" },
+    { "id": "O6", "text": "Decide and say it: pick the cheapest tool that stops the specific anomaly, when low isolation is fine, and where a single-database transaction stops (pointer to distributed transactions).", "acceptance": "A pick board has at least 4 scenarios with plausible wrong options (last ticket sold twice, report reading while writes run, on-call minimum of one, money moved across two services with two databases). Explanations state choice, reason and cost. The cross-service scenario points to saga and 2PC topics, no mechanics. A flip board recalls ACID letters, anomaly definitions, defaults and fix costs.", "interview": "Which isolation level would you use for this feature, and why not the strictest?" }
+  ],
+  "mandatoryConcepts": [
+    "ACID: atomicity, consistency (application invariants, not CAP C), isolation, durability",
+    "Transaction boundary: BEGIN, COMMIT, ROLLBACK; undo and write-ahead log named only",
+    "Dirty read, non-repeatable read, phantom read, lost update, write skew",
+    "Isolation levels: Read Uncommitted, Read Committed, Repeatable Read, Serializable",
+    "Defaults: Postgres Read Committed; MySQL InnoDB Repeatable Read; Postgres Read Uncommitted behaves as Read Committed",
+    "MVCC: row versions and snapshots; readers do not block writers",
+    "Pessimistic locking (SELECT FOR UPDATE) vs optimistic concurrency (version column, retry on conflict)",
+    "Serializable and snapshot conflicts abort one transaction; the app must retry (Postgres SQLSTATE 40001)",
+    "Isolation trades anomalies against concurrency and abort rate"
+  ],
+  "supportingConcepts": [
+    "Atomic single statement UPDATE x = x + 1 as the cheapest lost-update fix",
+    "Deadlock named: lock order, timeout, one victim aborted",
+    "Gap or next-key locks in InnoDB block phantoms for locking reads, one sentence",
+    "Long transactions hold locks or old versions, keep them short",
+    "Constraints (unique, foreign key, check) as the way the database enforces C",
+    "Real system: ticket or inventory last-item purchase, bank transfer, on-call roster",
+    "Single-node transaction scope: NoSQL stores may offer limited or per-item transactions, one line"
+  ],
+  "prerequisites": ["sql-vs-nosql-modeling", "availability-reliability-durability"],
+  "misconceptions": [
+    "A transaction makes concurrent code safe (default levels still allow lost updates and write skew in some engines).",
+    "Serializable is the default or free (it costs aborts and retries; defaults are Read Committed in Postgres, Repeatable Read in MySQL).",
+    "ACID consistency and CAP consistency are the same (ACID C is invariants; CAP C is replica agreement).",
+    "Repeatable Read means no anomalies (write skew survives in snapshot isolation; phantom handling differs by engine).",
+    "Read Uncommitted in Postgres allows dirty reads (it behaves as Read Committed).",
+    "Optimistic concurrency means no conflicts (it detects them and retries, which hurts under high contention).",
+    "Locks and MVCC are alternatives only (engines combine them: MVCC reads, locks for writes).",
+    "A database transaction spans services (it covers one database, cross-service needs sagas or 2PC)."
+  ],
+  "interviewQuestions": [
+    "What does ACID mean, and which property is hardest to get?",
+    "Explain dirty read, non-repeatable read and phantom read.",
+    "What is a lost update and how do you prevent it?",
+    "What is write skew? Does Repeatable Read stop it?",
+    "What is the default isolation level in Postgres and MySQL?",
+    "How does MVCC work and what does it cost?",
+    "Pessimistic vs optimistic locking: when each?",
+    "How do you avoid overselling the last item?"
+  ],
+  "steps": [
+    { "n": 1, "goal": "ACID letter by letter: promise, what breaks without it, how it is done (O1).", "engine": "board:columns", "why": "Pure comparison, row reveal. Points to the sql-vs-nosql-modeling trace for atomic rollback instead of repeating it. Opens with the recall hook the interview starts from." },
+    { "n": 2, "goal": "Read anomalies in sequence: dirty read, non-repeatable read, phantom (O2).", "engine": "prepsim:trace", "why": "State over time with two sessions interleaved; a flagged frame shows the wrong value. Distinct from the previous topic transfer trace (this is about two readers and writers, not one failing transaction)." },
+    { "n": 3, "goal": "Write anomalies in sequence: lost update, then write skew (O2).", "engine": "prepsim:trace", "why": "Second trace, different question: two writers both succeed yet the result is wrong. Write skew uses the on-call example; fixes only named, shown in step 6." },
+    { "n": 4, "goal": "MVCC: versions and snapshots let readers and writers proceed, at the cost of old versions (O3).", "engine": "diagram", "why": "Something is built up and flows: new version appears, reader stays on its snapshot. At most 5 nodes, 3 labels per stage." },
+    { "n": 5, "goal": "Isolation levels against anomalies, with Postgres and MySQL defaults and the Postgres Read Uncommitted quirk (O4).", "engine": "board:columns", "why": "Matrix comparison reveals row by row; doc-verified cells. Includes the cost column (aborts, retries)." },
+    { "n": 6, "goal": "Race the strategies: level, lock, optimistic version, contention; watch anomalies, aborts, waits, throughput (O5).", "engine": "prepsim:live", "why": "Switches and counters show the price of each fix better than prose. No Try It: no rules module models a database. Numbers illustrative." },
+    { "n": 7, "goal": "Pick the cheapest correct tool for four scenarios, including one that crosses services (O6).", "engine": "board:pick", "why": "Applied judgment with plausible wrong options; explanations name the cost; cross-service case points to later topics." },
+    { "n": 8, "goal": "Say it: ACID letters, five anomalies, defaults, fix costs, 30-second answer (O1, O4, O5, O6).", "engine": "board:flip", "why": "Recall cards for the definitions, the default levels and the fix trade-offs. Ends with pointers to distributed transaction topics." }
+  ],
+  "engines": ["board:columns", "prepsim:trace", "diagram", "prepsim:live", "board:pick", "board:flip"],
+  "scenarios": [
+    { "id": "S1", "change": "Step 1: reveal all rows", "expect": "four letters each with promise, failure and mechanism; consistency row says application invariants; pointer to sql-vs-nosql-modeling present" },
+    { "id": "S2", "change": "Step 2: advance through all frames", "expect": "dirty, non-repeatable and phantom each flagged in a frame with the wrong value visible; phrase vars render as text" },
+    { "id": "S3", "change": "Step 3: advance through all frames", "expect": "lost update ends with one increment missing; write skew ends with zero doctors on call though each check passed" },
+    { "id": "S4", "change": "Step 4: advance through the stages", "expect": "writer adds v2 while reader still sees v1; cost stage names kept old versions; max 5 nodes, 3 labels per stage" },
+    { "id": "S5", "change": "Step 5: reveal all rows", "expect": "Postgres Read Committed and MySQL Repeatable Read marked default; Postgres Read Uncommitted noted as Read Committed; write skew listed as allowed below Serializable" },
+    { "id": "S6", "change": "Step 6: Read Committed no strategy, then row lock, then optimistic, then Serializable, at high contention", "expect": "anomalies nonzero then zero; lock waits rise with lock; retries rise with optimistic; Serializable shows most aborts; throughput drops as safety rises" },
+    { "id": "S7", "change": "Step 7: choose a wrong option", "expect": "feedback names the anomaly the option leaves open or the cost it adds; cross-service case points to saga/2PC topics" }
+  ],
+  "outOfScope": [
+    "Distributed transactions, 2PC, sagas, outbox (later topics: pointer only)",
+    "Storage engine internals: WAL format, undo logs, vacuum, B-tree locking",
+    "Replication lag and read-your-writes (replication topic)",
+    "CAP and consistency models (distributed consistency topic)",
+    "Database indexing and query tuning (database-indexing-optimization)",
+    "Vendor-specific syntax beyond SELECT FOR UPDATE and SET TRANSACTION",
+    "AI/LLM content"
+  ],
+  "files": [
+    "src/content/lessons/system-design/acid-transactions-consistency.ts",
+    "src/content/lessons/system-design/acid-transactions-consistency.check.mjs"
+  ],
+  "assumptions": [
+    "Research done in 1 round: Postgres and MySQL docs confirm defaults and the anomaly table (dev-ai/knowledge/research/acid-transactions-consistency.md).",
+    "Docs do not state MySQL lost-update behaviour directly; the lesson claims only what is stated: InnoDB RR snapshot reads plus locking reads see latest committed. Lost update is shown as a read-then-write pattern prevented by atomic update, lock or version, engine-agnostic.",
+    "Postgres RR aborts the second concurrent updater with a serialization error, so the live sim models RR per engine note, flagged illustrative; builder keeps the engine note explicit.",
+    "Skeleton deliberately not columns+pick+flip only: two traces, a diagram and a live sim carry the teaching.",
+    "Priority P1 and id FND007 from dev-ai/state/curriculum/system-design.json.",
+    "No engine change."
+  ],
+  "engineChange": null
+}

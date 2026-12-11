@@ -1,0 +1,457 @@
+{
+  "slug": "database-indexing-optimization",
+  "domain": "system-design",
+  "type": "C",
+  "status": "COMPLETED_STATIC",
+  "contract": {
+    "version": 1,
+    "path": "/Users/saurav/Library/Application Support/Claude/scratch-workspaces/92f6c719-4a0e-4e43-ba24-2310b43680fc/b81d53c5-c622-4738-9f55-be5fb46988d5/scratch-2026-11-21-09b26a/prepinminutes/dev-ai/contracts/database-indexing-optimization.v1.json",
+    "objectives": [
+      "O1",
+      "O2",
+      "O3",
+      "O4",
+      "O5",
+      "O6"
+    ]
+  },
+  "revision": "1b79d26924",
+  "files": [
+    "src/content/lessons/system-design/database-indexing-optimization.ts",
+    "src/content/lessons/system-design/database-indexing-optimization.check.mjs"
+  ],
+  "counters": {
+    "invocations": 6,
+    "planning": 1,
+    "planningCorrection": 0,
+    "research": 0,
+    "alternatives": 0,
+    "approaches": 0,
+    "refinement": 2,
+    "arbitration": 0
+  },
+  "invocations": [
+    {
+      "at": "2026-12-11T18:06:35.497Z",
+      "agent": "learning-architect",
+      "task": "plan",
+      "revision": null
+    },
+    {
+      "at": "2026-12-11T18:08:48.974Z",
+      "agent": "lesson-engineer",
+      "task": "build",
+      "revision": null
+    },
+    {
+      "at": "2026-12-11T18:13:31.268Z",
+      "agent": "technical-reviewer",
+      "task": "review",
+      "revision": "d23886a025"
+    },
+    {
+      "at": "2026-12-11T18:13:31.935Z",
+      "agent": "candidate-reviewer",
+      "task": "review",
+      "revision": "d23886a025"
+    },
+    {
+      "at": "2026-12-11T18:15:50.883Z",
+      "agent": "lesson-engineer",
+      "task": "fix",
+      "revision": "1115b50e0c"
+    },
+    {
+      "at": "2026-12-11T18:18:00.912Z",
+      "agent": "technical-reviewer",
+      "task": "re-review",
+      "revision": "1b79d26924"
+    }
+  ],
+  "results": {
+    "ux-interaction-reviewer": {
+      "status": "PASS",
+      "revision": "1b79d26924",
+      "contentRevision": "54c2352191",
+      "objectives": {},
+      "inspected": {
+        "header": {
+          "status": "PASS",
+          "evidence": "dev-ai/evidence/database-indexing-optimization/1b79d26924/report.json (automated: all steps render, no errors, no overflow, measured checks PASS, no LOOK steps)"
+        },
+        "metric-tiles": {
+          "status": "PASS",
+          "evidence": "dev-ai/evidence/database-indexing-optimization/1b79d26924/report.json (automated: all steps render, no errors, no overflow, measured checks PASS, no LOOK steps)"
+        },
+        "stage-controls": {
+          "status": "PASS",
+          "evidence": "dev-ai/evidence/database-indexing-optimization/1b79d26924/report.json (automated: all steps render, no errors, no overflow, measured checks PASS, no LOOK steps)"
+        },
+        "step-panel": {
+          "status": "PASS",
+          "evidence": "dev-ai/evidence/database-indexing-optimization/1b79d26924/report.json (automated: all steps render, no errors, no overflow, measured checks PASS, no LOOK steps)"
+        },
+        "learn-list": {
+          "status": "PASS",
+          "evidence": "dev-ai/evidence/database-indexing-optimization/1b79d26924/report.json (automated: all steps render, no errors, no overflow, measured checks PASS, no LOOK steps)"
+        },
+        "stepper": {
+          "status": "PASS",
+          "evidence": "dev-ai/evidence/database-indexing-optimization/1b79d26924/report.json (automated: all steps render, no errors, no overflow, measured checks PASS, no LOOK steps)"
+        }
+      },
+      "reason": null,
+      "auto": true,
+      "at": "2026-12-11T18:19:20.171Z"
+    },
+    "technical-reviewer": {
+      "status": "PASS",
+      "revision": "1b79d26924",
+      "contentRevision": "54c2352191",
+      "objectives": {
+        "O1": "MET",
+        "O2": "MET",
+        "O3": "MET",
+        "O4": "MET",
+        "O5": "MET",
+        "O6": "MET"
+      },
+      "inspected": {},
+      "reason": null,
+      "at": "2026-12-11T18:19:18.082Z"
+    },
+    "candidate-reviewer": {
+      "status": "PASS",
+      "revision": "1b79d26924",
+      "contentRevision": "54c2352191",
+      "objectives": {
+        "O1": "MET",
+        "O2": "MET",
+        "O3": "MET",
+        "O4": "MET",
+        "O5": "MET",
+        "O6": "MET"
+      },
+      "inspected": {},
+      "reason": null,
+      "at": "2026-12-11T18:15:49.233Z",
+      "carried": {
+        "from": "1115b50e0c",
+        "reason": "Builder fix pass applied candidate MEDIUMs (loops/ANALYZE wording, phone-book analogy before rule) and LOW step 7 order; technical reviewer re-verified at 1b79d26924",
+        "at": "2026-12-11T18:19:19.235Z"
+      }
+    }
+  },
+  "checks": {
+    "types": {
+      "status": "PASS",
+      "revision": "1b79d26924",
+      "evidence": "dev-ai/evidence/database-indexing-optimization/1b79d26924/types.log",
+      "at": "2026-12-11T18:17:52.647Z"
+    },
+    "lesson-check": {
+      "status": "PASS",
+      "revision": "1b79d26924",
+      "evidence": "dev-ai/evidence/database-indexing-optimization/1b79d26924/lesson-check.log",
+      "at": "2026-12-11T18:17:53.597Z"
+    },
+    "browser-desktop": {
+      "status": "PASS",
+      "revision": "1b79d26924",
+      "evidence": "dev-ai/evidence/database-indexing-optimization/1b79d26924/report.json",
+      "at": "2026-12-11T18:17:54.396Z"
+    },
+    "browser-phone": {
+      "status": "PASS",
+      "revision": "1b79d26924",
+      "evidence": "dev-ai/evidence/database-indexing-optimization/1b79d26924/report.json",
+      "at": "2026-12-11T18:17:55.151Z"
+    }
+  },
+  "findings": {
+    "950f32dce425": {
+      "id": "950f32dce425",
+      "reviewer": "technical-reviewer",
+      "severity": "HIGH",
+      "category": "accuracy",
+      "objective": "O5",
+      "step": 6,
+      "expected": "Numbers follow the step's own rule: concurrency = throughput x query time. 50 pods x 500 req/s x 20 ms = 500 busy connections; a pooler with 40 server connections caps at about 40/0.02 = 2,000 req/s, so busy pods still queue.",
+      "actual": "Switch 'pooler' shows weights ok 100, wait 0, err 0 at 22 ms, i.e. a 40-connection pooler serves 25,000 req/s with no waiting. A candidate learns PgBouncer adds capacity.",
+      "evidence": "database-indexing-optimization.ts:323-330 (pooler), :589-590 (pick verdict)",
+      "fix": "pooler switch: label \"50 pods through PgBouncer (busy)\"; help \"About 40 server connections: 40 / 0.02 s = 2,000 req/s.\"; weights { ok: 8, wait: 92, err: 0 }; ms { ok: 20, wait: 500, err: 5 }; note \"PgBouncer ends the refusals: pods hold cheap client connections, only about 40 reach Postgres. It does not add capacity, so busy pods queue.\" Pick verdict 'pool': append \"A pooler stops refusals; it does not add capacity.\"",
+      "status": "RESOLVED",
+      "repeats": 0,
+      "revision": "1115b50e0c"
+    },
+    "f8042c5ba2d7": {
+      "id": "f8042c5ba2d7",
+      "reviewer": "technical-reviewer",
+      "severity": "MEDIUM",
+      "category": "accuracy",
+      "objective": "O2",
+      "step": 2,
+      "expected": "Counts agree across frames. a=5 -> 1,000 rows; b=7 -> 5,000 rows implies 200 distinct b; a=5 AND b=7 -> 5; b in 10..19 with a=5 -> 50; (b,a) range scan -> 50,000.",
+      "actual": "a=5 AND b=7 shows 10; range frame shows 200 (should be 10 values x that count = 100 at 10, or 50 at 5). 10 and 200 cannot both hold with 5,000 per b value. A candidate who recomputes sees contradictory numbers.",
+      "evidence": "database-indexing-optimization.ts:45-46, 77-79, 90-91, 103",
+      "fix": "Frame 3: exam \"5\", heap \"5\", note \"only <b>5</b> entries examined\". Frame 7: exam \"50\", heap \"50\", note \"only the 50 matching entries are walked\". Frame 8: heap \"50\". Frame 9: exam \"5\".",
+      "status": "RESOLVED",
+      "repeats": 0,
+      "revision": "1115b50e0c"
+    },
+    "b409764b2c1b": {
+      "id": "b409764b2c1b",
+      "reviewer": "technical-reviewer",
+      "severity": "MEDIUM",
+      "category": "accuracy",
+      "objective": "O5",
+      "step": 6,
+      "expected": "Say that errors from an oversized pool occur because pools hold (or open up to) their max connections; many pools open lazily, so 200 per pod only exceeds max if connections are actually opened.",
+      "actual": "'Pool 200 per pod' is presented as 600 connections wanted and 83% errors with no caveat; a candidate may claim any large max pool setting breaks the database.",
+      "evidence": "database-indexing-optimization.ts:307-314",
+      "fix": "huge note: \"Fixed-size pools (HikariCP default) hold all 200 per pod: 600 connections wanted, 100 allowed. Bigger is not faster: the database refuses most.\"",
+      "status": "RESOLVED",
+      "repeats": 0,
+      "revision": "1115b50e0c"
+    },
+    "4c36dcda7a7d": {
+      "id": "4c36dcda7a7d",
+      "reviewer": "technical-reviewer",
+      "severity": "MEDIUM",
+      "category": "accuracy",
+      "objective": "O2",
+      "step": 3,
+      "expected": "Inserts and deletes touch every index; an update touches indexes only if indexed columns change (Postgres HOT updates skip them).",
+      "actual": "Says every insert, update and delete must change every index that covers the touched columns; the 13 writes per insert figure is right only for inserts. Also 'low-selectivity' advice omits that a rare value of a skewed column is worth indexing.",
+      "evidence": "database-indexing-optimization.ts:450-451, 483",
+      "fix": "Text para 1: \"Every insert and delete changes every index. An update does too unless it leaves the indexed columns alone.\" Para 2: \"Do not index a <b>low-selectivity</b> column (a boolean, a status with 3 values) when most rows match: the planner will scan anyway. A rare value can still earn a partial index.\"",
+      "status": "RESOLVED",
+      "repeats": 0,
+      "revision": "1115b50e0c"
+    },
+    "e7f9705ea4d4": {
+      "id": "e7f9705ea4d4",
+      "reviewer": "technical-reviewer",
+      "severity": "MEDIUM",
+      "category": "accuracy",
+      "objective": "O3",
+      "step": 4,
+      "expected": "Distinguish the ANALYZE command (refreshes statistics) from EXPLAIN ANALYZE (runs the query); explain loops (actual rows are per loop; multiply by loops).",
+      "actual": "Frame 7 fix says 'Run ANALYZE to refresh stats' one frame before 'ANALYZE executes', which is confusable. Loops are named but never explained. 'Big gaps mean stale statistics' omits correlated columns. Heap Fetches line only appears under EXPLAIN ANALYZE.",
+      "evidence": "database-indexing-optimization.ts:150, 193-199",
+      "fix": "Frame 7 fix: \"ANALYZE orders (the stats command)\"; note: \"<b>EXPLAIN ANALYZE</b> adds actual rows and loops (actual rows are per loop; multiply by loops). Big gaps often mean stale statistics, so refresh them with ANALYZE.\" Frame 3 note: \"Only indexed columns were selected, so no table visit. EXPLAIN ANALYZE reports Heap Fetches; it rises if rows changed recently.\"",
+      "status": "RESOLVED",
+      "repeats": 0,
+      "revision": "1115b50e0c"
+    },
+    "1f517d7d2ee8": {
+      "id": "1f517d7d2ee8",
+      "reviewer": "technical-reviewer",
+      "severity": "LOW",
+      "category": "accuracy",
+      "objective": "O6",
+      "step": 7,
+      "expected": "Board cells at most 8 words; page size stated for the offset figure.",
+      "actual": "'Add an index that leads with the filtered column' is 9 words; 'Batch: IN list or join, plus index on the foreign key' is 11. Offset page 50,000 reading 1,000,000 rows assumes 20 per page, unstated.",
+      "evidence": "database-indexing-optimization.ts:553, 564, 579",
+      "fix": "\"Index leading with the filtered column\"; \"Batch with IN or join; index the foreign key\"; verdict: \"OFFSET reads and discards about 1,000,000 rows (20 per page).\"",
+      "status": "RESOLVED",
+      "repeats": 0,
+      "revision": "1115b50e0c"
+    },
+    "0e5b85686ab5": {
+      "id": "0e5b85686ab5",
+      "reviewer": "technical-reviewer",
+      "severity": "LOW",
+      "category": "accuracy",
+      "objective": "O1",
+      "step": 1,
+      "expected": "log100(1,000) = 1.5, so 1,000x more rows adds 1 to 2 page reads.",
+      "actual": "States 'about 2'.",
+      "evidence": "database-indexing-optimization.ts:387",
+      "fix": "\"1,000 times more rows adds only 1 or 2 more page reads to a lookup.\"",
+      "status": "RESOLVED",
+      "repeats": 0,
+      "revision": "1115b50e0c"
+    },
+    "b5c6f202f0fc": {
+      "id": "b5c6f202f0fc",
+      "reviewer": "technical-reviewer",
+      "severity": "LOW",
+      "category": "coverage",
+      "objective": "O5",
+      "step": 6,
+      "expected": "Contract counters: active connections vs DB max, waiting, p95 wait, errors.",
+      "actual": "Counters are average latency, waiting %, errors %; active-vs-max appears only in notes. Presets are exclusive, not independent switches. Acceptable for the live engine but a deviation.",
+      "evidence": "database-indexing-optimization.ts:293-297",
+      "fix": "Accept, or rename switch labels to include 'x conn of 100' (for example \"Pool 5 x 3 pods = 15 of 100\").",
+      "status": "RESOLVED",
+      "repeats": 0,
+      "revision": "1115b50e0c"
+    },
+    "e2a5c90fa043": {
+      "id": "e2a5c90fa043",
+      "reviewer": "candidate-reviewer",
+      "severity": "MEDIUM",
+      "category": "clarity",
+      "objective": "O3",
+      "step": 4,
+      "expected": "A candidate can explain 'estimated vs actual rows and loops'.",
+      "actual": "Loops is named in the text and frame 7 but never explained; 'Run ANALYZE' next to 'ANALYZE executes' confuses beginners.",
+      "evidence": "database-indexing-optimization.ts:193-199",
+      "fix": "Frame 7 note: \"<b>EXPLAIN ANALYZE</b> adds actual rows and loops (actual rows are per loop; multiply by loops). Big gaps often mean stale statistics: refresh with ANALYZE.\"",
+      "status": "OPEN",
+      "repeats": 0,
+      "revision": "1115b50e0c"
+    },
+    "0d15d95b7c8a": {
+      "id": "0d15d95b7c8a",
+      "reviewer": "candidate-reviewer",
+      "severity": "MEDIUM",
+      "category": "clarity",
+      "objective": "O2",
+      "step": 2,
+      "expected": "Beginner sees why b alone fails before being given the rule.",
+      "actual": "The leftmost-prefix rule is stated in text before frame 4-5 show it, and 'heap fetch' and 'visibility map' are introduced in one dense paragraph. No picture of the sorted (a, b) order (phone book idea) explains why b alone cannot seek.",
+      "evidence": "database-indexing-optimization.ts:438-441",
+      "fix": "Para 2: \"Think of a phone book sorted by last name, then first name: you can look up a last name, or both, but not a first name alone. That is the <b>leftmost prefix</b>: (a, b) serves a, and a with b, not b alone. Put <b>equality columns first</b>, the range column last.\"",
+      "status": "OPEN",
+      "repeats": 0,
+      "revision": "1115b50e0c"
+    },
+    "0327f4612f8a": {
+      "id": "0327f4612f8a",
+      "reviewer": "candidate-reviewer",
+      "severity": "LOW",
+      "category": "coverage",
+      "objective": "O6",
+      "step": 7,
+      "expected": "'Right order' of fixes is applied: connection errors are a first-fix symptom, not a late step.",
+      "actual": "Intro lists pool after cache as the typical order, while the pool scenario treats it as the first fix; a candidate may recite the wrong order.",
+      "evidence": "database-indexing-optimization.ts:539, 582-591",
+      "fix": "\"Typical order for a slow query: <b>index or rewrite</b>, <b>batch</b>, <b>cache</b>, then <b>replicas</b> or <b>sharding</b>. Connection errors are a separate symptom: fix the <b>pool</b> first.\"",
+      "status": "OPEN",
+      "repeats": 0,
+      "revision": "1115b50e0c"
+    },
+    "d8ae88c475fd": {
+      "id": "d8ae88c475fd",
+      "reviewer": "candidate-reviewer",
+      "severity": "LOW",
+      "category": "coverage",
+      "objective": "O2",
+      "step": 2,
+      "expected": "Interview question 'which queries use (a, b)?' includes SELECT of only a and b.",
+      "actual": "Covering is shown only with INCLUDE; a candidate may think INCLUDE is required for any index-only scan.",
+      "evidence": "database-indexing-optimization.ts:98-109",
+      "fix": "Frame 9 note: \"<b>Covering</b>: c is stored in the index (INCLUDE), so zero heap fetches. Selecting only a and b would also work. Recently changed rows still need a visit (visibility map).\"",
+      "status": "OPEN",
+      "repeats": 0,
+      "revision": "1115b50e0c"
+    },
+    "4c346359591a": {
+      "id": "4c346359591a",
+      "reviewer": "candidate-reviewer",
+      "severity": "SUGGESTION",
+      "category": "clarity",
+      "objective": "O5",
+      "step": 6,
+      "expected": "Candidate can say why PgBouncer helps and its limit.",
+      "actual": "Technical review flags the pooler numbers; once corrected, add one line that a pooler multiplexes many client connections onto few server ones but adds no query capacity.",
+      "evidence": "database-indexing-optimization.ts:529",
+      "fix": "\"At scale use an external pooler (PgBouncer, RDS Proxy): it shares few server connections among many clients, but adds no capacity. A bigger pool never fixes a slow query.\"",
+      "status": "OPEN",
+      "repeats": 0,
+      "revision": "1115b50e0c"
+    },
+    "5b7cdc3a980b": {
+      "id": "5b7cdc3a980b",
+      "reviewer": "technical-reviewer",
+      "severity": "LOW",
+      "category": "accuracy",
+      "objective": "O3",
+      "step": 8,
+      "expected": "Flip card 4 distinguishes plain EXPLAIN from EXPLAIN ANALYZE.",
+      "actual": "Back says 'ANALYZE runs the query' while step 4 now uses ANALYZE for the stats command too.",
+      "evidence": "database-indexing-optimization.ts:637",
+      "fix": "Seq Scan reads all. Index Scan seeks. Index Only Scan skips the table. EXPLAIN ANALYZE runs the query.",
+      "status": "OPEN",
+      "repeats": 0,
+      "revision": "1b79d26924"
+    }
+  },
+  "blockers": {},
+  "history": [
+    {
+      "at": "2026-12-11T18:06:34.669Z",
+      "event": "started",
+      "type": "C"
+    },
+    {
+      "at": "2026-12-11T18:08:48.094Z",
+      "event": "contract",
+      "version": 1
+    },
+    {
+      "at": "2026-12-11T18:12:12.860Z",
+      "event": "revision",
+      "rev": "d23886a025"
+    },
+    {
+      "at": "2026-12-11T18:13:55.936Z",
+      "event": "round",
+      "kind": "refinement",
+      "n": 1
+    },
+    {
+      "at": "2026-12-11T18:13:56.942Z",
+      "event": "revision",
+      "rev": "1115b50e0c"
+    },
+    {
+      "at": "2026-12-11T18:15:18.789Z",
+      "event": "ux-auto",
+      "revision": "1115b50e0c"
+    },
+    {
+      "at": "2026-12-11T18:15:49.958Z",
+      "event": "round",
+      "kind": "refinement",
+      "n": 2
+    },
+    {
+      "at": "2026-12-11T18:16:48.818Z",
+      "event": "revision",
+      "rev": "1b79d26924"
+    },
+    {
+      "at": "2026-12-11T18:19:19.236Z",
+      "event": "carry",
+      "agent": "candidate-reviewer",
+      "from": "1115b50e0c",
+      "to": "1b79d26924",
+      "reason": "Builder fix pass applied candidate MEDIUMs (loops/ANALYZE wording, phone-book analogy before rule) and LOW step 7 order; technical reviewer re-verified at 1b79d26924"
+    },
+    {
+      "at": "2026-12-11T18:19:20.171Z",
+      "event": "ux-auto",
+      "revision": "1b79d26924"
+    },
+    {
+      "at": "2026-12-11T18:19:21.179Z",
+      "event": "verified",
+      "revision": "1b79d26924"
+    },
+    {
+      "at": "2026-12-11T18:19:22.045Z",
+      "event": "verified",
+      "revision": "1b79d26924"
+    },
+    {
+      "at": "2026-12-11T18:19:23.122Z",
+      "event": "completed",
+      "revision": "1b79d26924"
+    }
+  ],
+  "contentRevision": "54c2352191"
+}

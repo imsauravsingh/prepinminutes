@@ -1,0 +1,33 @@
+{
+  "status": "PASS",
+  "revision": "a2367d85a1",
+  "summary": "Defaults, anomaly table, PG RR first-updater abort and 40001 retry match the Postgres and MySQL docs; all trace values and sim averages recompute. Two accuracy simplifications (RR lost-update cell blurring MySQL, MVCC snapshot at Read Committed) could mislead in an interview.",
+  "objectives": { "O1": "MET", "O2": "MET", "O3": "MET", "O4": "MET", "O5": "MET", "O6": "MET" },
+  "findings": [
+    { "severity": "MEDIUM", "category": "accuracy", "objective": "O4", "step": 5,
+      "expected": "Repeatable Read lost-update cell is correct per engine: Postgres aborts the second updater (40001); InnoDB RR still loses a read-then-write update.",
+      "actual": "Card rr4 'PG aborts the second updater; engine-specific' sits in the Lost update row under the column labelled 'MySQL default'; a candidate may conclude MySQL RR stops lost updates.",
+      "evidence": "acid-transactions-consistency.ts card rr4; MySQL InnoDB consistent-read docs",
+      "fix": "rr4 text: 'PG aborts 2nd updater (40001). InnoDB: read-then-write still loses updates'" },
+    { "severity": "MEDIUM", "category": "accuracy", "objective": "O3", "step": 4,
+      "expected": "Reader keeps v1 until its transaction ends only for a per-transaction snapshot (Repeatable Read); at Read Committed each statement takes a fresh snapshot.",
+      "actual": "Stage 3 'The reader keeps seeing v1 until it ends' is unqualified, contradicting step 2 non-repeatable read at the Postgres default.",
+      "evidence": "focus stage 'still', text[0]",
+      "fix": "Stage 3 text: 'At Repeatable Read the reader keeps v1 until it ends. At Read Committed each statement gets a fresh snapshot.'" },
+    { "severity": "LOW", "category": "accuracy", "objective": "O3", "step": 4,
+      "expected": "Misconception 'locks and MVCC are alternatives' addressed: writers still block other writers.",
+      "actual": "Only 'readers do not block writers' is stated.",
+      "evidence": "step 4 text[1]",
+      "fix": "Append: 'Two writers on the same row still wait for each other: engines combine versions with locks.'" },
+    { "severity": "LOW", "category": "accuracy", "objective": "O5", "step": 6,
+      "expected": "Atomic update caveat: in Postgres at Repeatable Read or Serializable it can still raise 40001 and needs retry.",
+      "actual": "Step 5 row note says an atomic update stops lost update 'at any level' with no retry caveat.",
+      "evidence": "step 5 compare notes[3]",
+      "fix": "'An atomic update or lock stops it at any level; at PG Repeatable Read or Serializable be ready to retry on 40001.'" },
+    { "severity": "SUGGESTION", "category": "coverage", "objective": "O6", "step": 8,
+      "expected": "Supporting concepts: deadlock named, NoSQL limited transactions one line.",
+      "actual": "Neither appears.",
+      "evidence": "grep of lesson file",
+      "fix": "Add one sentence to step 6 text: 'Row locks can deadlock: keep lock order consistent; the database aborts one victim.'" }
+  ]
+}

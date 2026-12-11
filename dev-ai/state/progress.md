@@ -1,6 +1,6 @@
-# system-design progress — 2026-12-11 17:51 UTC
+# system-design progress — 2026-12-11 18:19 UTC
 
-Done 24/87 · in progress 1 · legacy 0 · to do 62 · session agent runs 35/60
+Done 28/87 · in progress 1 · legacy 0 · to do 58 · session agent runs 55/60
 
 ## Agents working now
 - undefined: undefined — undefined
@@ -8,11 +8,10 @@ Done 24/87 · in progress 1 · legacy 0 · to do 62 · session agent runs 35/60
 - undefined: undefined — undefined
 
 ## Stuck / needs you
-- Port 3000 was serving another checkout (codex/prepinminutes); this repo now runs on :3100 for checks
+- Engine-wide: diagrams render ~0.55 scale on phone (fit minW 560) — owner approval needed, see backlog
 
 ## Next
-1. message-queues-async-processing
-2. Checkpoint commit after topic 5
+1. distributed-caching-redis
 
 ## Fundamentals
 | # | Topic | Phase | Detail | Fix rounds | Agent runs |
@@ -43,11 +42,11 @@ Done 24/87 · in progress 1 · legacy 0 · to do 62 · session agent runs 35/60
 | 20 | API Gateway & Reverse Proxy Architecture | Done | All gates passed | 1/2 | 4/13 |
 | 21 | Architecture Styles: Monolith to Microservices | Done | All gates passed | 1/2 | 9/16 |
 | 22 | Event-Driven Architecture & Pub/Sub Brokers | Done | All gates passed | 1/2 | 8/16 |
-| 23 | Service Discovery & Health Checking | Build | Lesson engineer building | 0/2 | 2/13 |
-| 24 | Message Queues & Asynchronous Processing | Todo |  |  |  |
-| 25 | ACID Properties, Isolation & Transactions | Todo |  |  |  |
-| 26 | Database Indexing, Query Optimization & Connection Pooling | Todo |  |  |  |
-| 27 | Storage Systems: Block, File & Object Storage Architecture | Todo |  |  |  |
+| 23 | Service Discovery & Health Checking | Done | All gates passed | 1/2 | 4/13 |
+| 24 | Message Queues & Asynchronous Processing | Done | All gates passed | 1/2 | 6/16 |
+| 25 | ACID Properties, Isolation & Transactions | Done | All gates passed | 1/2 | 4/16 |
+| 26 | Database Indexing, Query Optimization & Connection Pooling | Done | All gates passed | 2/2 | 6/16 |
+| 27 | Storage Systems: Block, File & Object Storage Architecture | Review | Waiting: technical, candidate, ux | 0/2 | 2/13 |
 | 28 | Distributed Caching: Redis, Strategies, Eviction & Invalidation | Todo |  |  |  |
 | 29 | Rate Limiter, Throttling & Admission Control | Todo |  |  |  |
 | 30 | Circuit Breakers, Retries, Jitter & Bulkheads | Todo |  |  |  |
@@ -118,17 +117,17 @@ Done 24/87 · in progress 1 · legacy 0 · to do 62 · session agent runs 35/60
 | 87 | Design a Webhook Delivery Platform | Todo |  |  |  |
 
 ## Token usage
-- Orchestrator (this main chat) used 2.6M fresh tokens = 25% of all; subagents 8.0M.
-- Biggest role: lesson-engineer — 3.2M over 19 runs (168k per run).
-- A finished topic costs about 494k fresh subagent tokens on average (16 topics); 62 topics left → rough remaining 30.6M.
+- Orchestrator (this main chat) used 2.8M fresh tokens = 24% of all; subagents 8.7M.
+- Biggest role: lesson-engineer — 3.6M over 23 runs (156k per run).
+- A finished topic costs about 430k fresh subagent tokens on average (20 topics); 58 topics left → rough remaining 24.9M.
 - Re-reviews after fixes: 21 runs, 1.5M — every fix round re-runs reviewers.
 
 | Role | Runs | Fresh tokens |
 |---|---|---|
-| lesson-engineer | 19 | 3.2M |
-| ux-interaction-reviewer | 20 | 1.5M |
-| learning-architect | 17 | 916k |
-| technical-reviewer + candidate-reviewer | 14 | 885k |
+| lesson-engineer | 23 | 3.6M |
+| ux-interaction-reviewer | 21 | 1.6M |
+| technical-reviewer + candidate-reviewer | 18 | 1.1M |
+| learning-architect | 21 | 1.1M |
 | technical-reviewer | 9 | 538k |
 | candidate-reviewer | 9 | 515k |
 | lesson-engineer + technical-reviewer + candidate-reviewer + ux-interaction-reviewer | 2 | 155k |

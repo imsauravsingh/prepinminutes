@@ -1,0 +1,35 @@
+{
+ "status": "PASS",
+ "revision": "2f0f4c96e6",
+ "summary": "All six objectives are met in order with low load; candidate can answer what, why, how, when, limits and trade-offs. Remaining issues are a confusing trace branch and one false note (shared with the technical review). Proxy judgement, not measured with real users. The autoscale 'still falling' error is reported once in the technical review.",
+ "objectives": {
+  "O1": "MET",
+  "O2": "MET",
+  "O3": "MET",
+  "O4": "MET",
+  "O5": "MET",
+  "O6": "MET"
+ },
+ "findings": [
+  {
+   "severity": "MEDIUM",
+   "category": "clarity",
+   "objective": "O3",
+   "step": 3,
+   "expected": "Frames read as one timeline or clearly as two alternatives",
+   "actual": "Frame 4 shows '2 charges, bad', then frame 5 shows '1 charge' with no cue that it is a replay with an idempotent worker; a beginner may think the charge was undone",
+   "evidence": "message-queues-async-processing.ts:105-111",
+   "fix": "Frame 5 stage '5 Replay: idempotent worker'; note start 'Replay with the fix: ...'"
+  },
+  {
+   "severity": "SUGGESTION",
+   "category": "coverage",
+   "objective": "O6",
+   "step": 8,
+   "expected": "Optional one line on 202 Accepted plus job id for the client to poll",
+   "actual": "Not mentioned (supporting concept only)",
+   "evidence": "step 8 text",
+   "fix": "Optional: add 'Return 202 with a job id; the client polls.' to the 30-second answer"
+  }
+ ]
+}

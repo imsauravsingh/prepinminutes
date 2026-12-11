@@ -23,6 +23,11 @@ import { apiGatewayLesson } from "./system-design/api-gateway-reverse-proxy";
 import { monolithToMicroservicesLesson } from "./system-design/monolith-to-microservices";
 import { dataSerializationLesson } from "./system-design/data-serialization-schema";
 import { eventDrivenLesson } from "./system-design/event-driven-pub-sub";
+import { messageQueuesLesson } from "./system-design/message-queues-async-processing";
+import { acidLesson } from "./system-design/acid-transactions-consistency";
+import { databaseIndexingLesson } from "./system-design/database-indexing-optimization";
+import { serviceDiscoveryLesson } from "./system-design/service-discovery-health";
+import { blockFileObjectLesson } from "./system-design/block-file-object-storage";
 import { tradeoffsLesson } from "./system-design/tradeoffs-technology-selection";
 
 /** Lessons keyed by curriculum topic slug. */
@@ -50,8 +55,13 @@ const LESSONS: Record<string, Lesson> = {
   [apiCommunicationLesson.slug]: apiCommunicationLesson,
   [apiGatewayLesson.slug]: apiGatewayLesson,
   [eventDrivenLesson.slug]: eventDrivenLesson,
+  [messageQueuesLesson.slug]: messageQueuesLesson,
+  [acidLesson.slug]: acidLesson,
+  [databaseIndexingLesson.slug]: databaseIndexingLesson,
+  [serviceDiscoveryLesson.slug]: serviceDiscoveryLesson,
   [monolithToMicroservicesLesson.slug]: monolithToMicroservicesLesson,
   [dataSerializationLesson.slug]: dataSerializationLesson,
+  [blockFileObjectLesson.slug]: blockFileObjectLesson,
 };
 
 export function getLesson(topicSlug: string | null | undefined): Lesson | null {
