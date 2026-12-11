@@ -12,21 +12,33 @@ const ok = (name, fn) => {
   console.log("ok -", name);
 };
 const nodes = new Set(L.nodes.map((x) => x.id));
-const engine = (s) => (s.board ? `board:${s.board.mode}` : s.sim ? `prepsim:${s.sim.kind}` : s.config ? "tryit" : "diagram");
+const engine = (s) =>
+  [
+    s.overview && "overview",
+    s.exchanges && "exchanges",
+    s.explain && "explain",
+    s.compare && "compare",
+    s.simChapters && "chapters",
+    s.board && `board:${s.board.mode}`,
+    s.sim && `prepsim:${s.sim.kind}`,
+  ]
+    .filter(Boolean)
+    .join("+") || "diagram";
 const labels = (v) =>
   (v.flows ?? []).filter((f) => f.label).length + Object.keys(v.badges ?? {}).length + Object.keys(v.captions ?? {}).length;
 const words = (t) => t.trim().split(/\s+/).length;
 const plain = (t) => t.replace(/<[^>]+>/g, "");
 
-ok("7 steps with the planned engines, RECAP last", () => {
+ok("8 steps in the owner's engine pattern, one diagram step for the two shapes, RECAP last", () => {
   assert.deepEqual(L.steps.map(engine), [
+    "overview",
     "diagram",
-    "board:columns",
+    "exchanges+board:columns",
     "prepsim:live",
-    "board:sort",
+    "exchanges+explain",
     "prepsim:trace",
-    "board:pick",
-    "board:flip",
+    "compare",
+    "exchanges+explain",
   ]);
   assert.equal(L.steps.at(-1).tag, "RECAP");
 });
@@ -45,13 +57,13 @@ ok("shown nodes exist, at most 3 labels per view, text sizes", () => {
   for (const l of L.links) assert.ok(nodes.has(l.a) && nodes.has(l.b));
 });
 ok("step 1: monolith 1 DB, split 3 DBs and network lines", () => {
-  const [m, s] = L.steps[0].focus;
+  const [m, s] = L.steps[1].focus;
   assert.equal(m.view.metrics.dbs[0], "1");
   assert.equal(s.view.metrics.dbs[0], "3");
   assert.ok(m.view.flows.some((f) => f.kind === "request") && s.view.flows.every((f) => f.kind !== "request"));
 });
 ok("columns board: 8 rows, 3 columns, cells under 10 words, at least 3 monolith wins", () => {
-  const b = L.steps[1].board;
+  const b = L.steps[2].board;
   for (const c of b.columns) assert.equal(b.cards.filter((x) => x.col === c.id).length, 8);
   for (const c of b.cards) assert.ok(words(c.text) < 10, c.text);
   assert.equal(b.compare.rows.length, 8);
@@ -91,17 +103,29 @@ ok("trace: 7 frames, stage label, data cost, rollback trigger", () => {
   assert.ok(/dual write/i.test(T.frames[4].vars.data) && /cost/i.test(T.frames[4].note));
   assert.ok(/rollback/i.test(T.frames.at(-1).note));
 });
-ok("sort board: 8 cards, each with col and why, bad ones named", () => {
-  const b = L.steps[3].board;
-  assert.equal(b.cards.length, 8);
-  for (const c of b.cards) assert.ok(c.col && c.why);
-  assert.ok(b.cards.filter((c) => c.col === "bad").length >= 3);
+ok("overview: 3 shapes with every field and an exercise", () => {
+  const o = L.steps[0].overview;
+  assert.deepEqual(
+    o.options.map((x) => x.name),
+    ["Monolith", "Modular monolith", "Microservices"],
+  );
+  for (const x of o.options)
+    for (const k of ["interaction", "useWhen", "poorFit", "example", "benefit", "cost", "limitation"]) assert.ok(x[k], k);
+  assert.ok(o.comparisons[0].exercise.choices.length >= 3);
 });
-ok("pick board: 4 scenarios, start null; flip board cards", () => {
-  const p = L.steps[5].board;
-  assert.equal(p.start, null);
-  assert.equal(p.options.length, 4);
-  for (const o of p.options) assert.ok(/Cost accepted/.test(JSON.stringify(o.rows)));
-  assert.ok(L.steps[6].board.cards.length >= 6);
+ok("boundary cards name the distributed monolith; choose has 4 signals with revisit conditions", () => {
+  assert.equal(L.steps[4].explain.length, 4);
+  assert.match(JSON.stringify(L.steps[4].explain), /distributed monolith/);
+  const c = L.steps[6].compare.cases;
+  assert.equal(c.length, 4);
+  for (const x of c) assert.ok(x.signal && x.reconsider && x.rationale);
+});
+ok("recap: evidence → answer, mentions saga", () => {
+  const e = L.steps[7].explain;
+  assert.deepEqual(
+    e.map((c) => c.label),
+    ["Evidence", "Decision", "Change the choice", "Interview answer"],
+  );
+  assert.match(JSON.stringify(e), /saga/);
 });
 console.log(`${n} checks passed`);

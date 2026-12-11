@@ -1,10 +1,11 @@
-import type { Lesson, LessonStep } from "@/components/lessons/types";
+import type { ExchangeDiagram, Lesson, LessonStep } from "@/components/lessons/types";
 import type { LiveSim, TraceSim } from "@/components/sim/types";
 
 /*
  * Monolith to microservices. The candidate leaves able to say what splitting buys and costs, where to cut, how to migrate
  * with a strangler, and when to stay monolith.
- * Engines per step: 1 diagram + focus · 2 Board columns · 3 PrepSim live · 4 Board sort · 5 PrepSim trace · 6 Board pick · 7 Board flip.
+ * Engines per step (owner's pattern): 1 overview · 2 diagram + focus (one DB vs DB per service is the lesson) · 3 exchanges + columns ·
+ * 4 PrepSim live · 5 exchanges + explain · 6 PrepSim trace · 7 PrepCompare · 8 exchanges + explain recap.
  * All simulated numbers are illustrative.
  */
 const base = (s: Omit<LessonStep, "show" | "metrics"> & Partial<Pick<LessonStep, "show" | "metrics">>): LessonStep => ({
@@ -173,6 +174,171 @@ export const MIGRATION_SIM: TraceSim = {
   ],
 };
 
+/** Message diagrams reused across steps: the shop's Orders, Payments, Inventory and Catalog. */
+const exchanges = {
+  inproc: {
+    name: "Monolith: function call",
+    caller: "Orders module",
+    service: "Inventory module",
+    messages: [
+      { direction: "send", label: "reserve(sku 42, qty 2) · same process" },
+      { direction: "receive", label: "Reserved · same transaction as the order row" },
+    ],
+    takeaway: "Nanoseconds, no network to fail, and one database transaction covers the order and the stock.",
+  },
+  net: {
+    name: "Microservices: network call",
+    caller: "Orders service",
+    service: "Inventory service",
+    messages: [
+      { direction: "send", label: "POST /reservations · sku 42, qty 2, timeout 500 ms" },
+      { direction: "receive", label: "201 Created · or a timeout, a 503, or no answer" },
+    ],
+    takeaway:
+      "Milliseconds, and a new way to fail. The order and the reservation now commit in two databases, so no single transaction covers both.",
+  },
+  capability: {
+    name: "Capability boundary",
+    caller: "Orders service",
+    service: "Payments service",
+    messages: [
+      { direction: "send", label: "Charge order 42 · one call" },
+      { direction: "receive", label: "Charged · Payments wrote its own payments table" },
+    ],
+    takeaway: "One call per business action. Payments owns its data, so its team changes the schema without asking Orders.",
+  },
+  chatty: {
+    name: "Nano-services",
+    caller: "Orders service",
+    service: "5 tiny services",
+    messages: [
+      { direction: "send", label: "getPrice, getTax, getDiscount, getStock, getShipping" },
+      { direction: "receive", label: "5 replies · the order waits for the slowest, and fails if any fails" },
+    ],
+    takeaway: "Latency and failure multiply with every hop. If they always deploy together, they are one service in five pieces.",
+  },
+  strangler: {
+    name: "Strangler router",
+    caller: "Router",
+    service: "Reviews service / monolith",
+    messages: [
+      { direction: "send", label: "5% of GET /reviews/* to the new Reviews service" },
+      { direction: "receive", label: "Errors above baseline? Route 100% back to the monolith" },
+    ],
+    takeaway: "The router makes every step reversible. Data moves last, after the new service has proven itself.",
+  },
+} satisfies Record<string, ExchangeDiagram>;
+
+const OVERVIEW = base({
+  short: "Start here",
+  tag: "PROBLEM",
+  title: "One deployable or many?",
+  overview: {
+    title: "How should a growing shop be structured?",
+    context:
+      "A shop sells products, takes payments and tracks stock. It started with five engineers and now has two hundred. One shape makes calls and transactions easy; the other makes releases and scaling independent. Ask what hurts today: load on one part, teams blocking each other, or neither.",
+    options: [
+      {
+        name: "Monolith",
+        interaction: "One codebase, one deployable, usually one database.",
+        useWhen: "A small team is still learning the domain.",
+        poorFit: "Many teams block each other on one release train.",
+        example: "Orders calls inventory as a function, and one transaction writes the order and the stock change.",
+        benefit: "Simple calls, one transaction, one log, one thing to run.",
+        cost: "Every change ships the whole app, and the whole app scales together.",
+        limitation: "Without discipline, modules reach into each other and the code tangles.",
+      },
+      {
+        name: "Modular monolith",
+        interaction: "One deployable with enforced module boundaries.",
+        useWhen: "You want clean boundaries now and the option to split later.",
+        poorFit: "One part needs ten times the capacity or a separate release cadence today.",
+        example: "Shopify runs a large modular monolith: modules talk only through small interfaces.",
+        benefit: "Most of the clarity of services with none of the network cost.",
+        cost: "Boundaries need tooling and review to stay enforced.",
+        limitation: "Still one release and one scaling unit.",
+      },
+      {
+        name: "Microservices",
+        interaction: "Independent deployables, each owning its data, calling over the network.",
+        useWhen: "Teams must ship on their own, or one capability scales very differently.",
+        poorFit: "A small team with no tracing, alerts or on-call practice.",
+        example: "Payments ships three times a day without waiting for the Catalog team.",
+        benefit: "Independent releases, independent scaling, contained failures.",
+        cost: "Network calls, partial failure, no cross-service transaction, more to operate.",
+        limitation: "A shared database or chatty calls turn it into a distributed monolith.",
+      },
+    ],
+    stages: [
+      { label: "Two shapes", summary: "One deployable and one DB, or many deployables each owning data." },
+      { label: "Trade-offs", summary: "Independence costs network failure, transactions and operations." },
+      { label: "Boundaries", summary: "Cut by business capability; never share a database." },
+      { label: "Migration", summary: "Strangle one capability at a time; move data last." },
+    ],
+    comparisons: [
+      {
+        label: "What hurts today",
+        question: "Is the pain load, teams, or nothing yet?",
+        cases: [
+          {
+            situation: "Three engineers are building an MVP. The domain changes every week.",
+            choice: "Modular monolith",
+            path: ["One codebase", "Enforced modules", "One deploy"],
+            benefit: "Fast changes and one transaction. Boundaries keep a later split possible.",
+            cost: "One release for everything, and a shared scaling limit later.",
+          },
+          {
+            situation: "Two hundred engineers wait on one release train every week.",
+            choice: "Split by capability",
+            path: ["Team per capability", "Own service + data", "Independent deploys"],
+            benefit: "Each team ships without waiting for the others.",
+            cost: "Sagas instead of transactions, distributed tracing and a platform team.",
+          },
+        ],
+        exercise: {
+          prompt:
+            "The MVP grows. Image resizing now uses ten times more CPU than everything else, but there are still only six engineers. What would you change?",
+          choices: [
+            {
+              label: "Extract only image resizing",
+              consequence:
+                "The hot part scales on its own and the rest stays simple. You accept one network hop and one more thing to run.",
+            },
+            {
+              label: "Split everything into services",
+              consequence: "Six engineers would run many pipelines and dashboards to solve a problem in one component.",
+            },
+            {
+              label: "Scale the whole monolith up",
+              consequence:
+                "It works for a while and costs no design effort, but you pay for capacity the other parts do not need.",
+            },
+          ],
+        },
+      },
+    ],
+  },
+  text: [
+    "A <b>monolith</b> ships as one deployable on one database. <b>Microservices</b> make each capability its own deployable that owns its data.",
+    "Neither is the modern default. Segment merged services back, and Amazon Prime Video moved one monitoring service back into a monolith. Compare the shapes, then try the scenario.",
+  ],
+  metrics: { deploys: ["1 or many"], dbs: ["1 or one each"] },
+  learned: 0,
+});
+
+const STRANGLER = base({
+  short: "Strangler",
+  tag: "TECHNIQUE",
+  title: "Migrate one piece at a time",
+  text: [
+    "The <b>strangler</b> approach grows the new system around the old one, capability by capability, until the old code can be removed. This sim has 7 frames: press the arrow to advance.",
+    "Watch the stage label, the traffic split and the data row. The data move is the risky bit, so it comes last and its cost is stated. A modular monolith first is also a fine place to stop.",
+  ],
+  learned: 4,
+  sim: MIGRATION_SIM,
+  metrics: { deploys: ["1 → 2, one slice at a time"], dbs: ["Data moves last"] },
+});
+
 export const monolithToMicroservicesLesson: Lesson = {
   slug: "monolith-to-microservices",
   title: "Architecture Styles: Monolith to Microservices",
@@ -205,9 +371,10 @@ export const monolithToMicroservicesLesson: Lesson = {
     "Migrate one capability at a time behind a router, move data last, and decide with the cost accepted.",
   ],
   steps: [
+    OVERVIEW,
     base({
       short: "Two shapes",
-      tag: "PROBLEM",
+      tag: "TECHNIQUE",
       title: "Same shop, two shapes",
       show: ["orders", "pay", "cat", "odb", "pdb", "cdb"],
       flows: [
@@ -268,10 +435,12 @@ export const monolithToMicroservicesLesson: Lesson = {
       tag: "TECHNIQUE",
       title: "What splitting buys and what it costs",
       text: [
-        "Press next to reveal one quality at a time. Microservices win on independent deploys, scaling and fault isolation. The monolith wins on data changes, debugging, call cost and operations.",
+        "Compare the same call in both shapes, then open <b>Comparison table</b> and reveal one quality at a time. Microservices win on independent deploys, scaling and fault isolation. The monolith wins on data changes, debugging, call cost and operations.",
         'Say both sides. The honest answer to "what are the downsides?" is network calls, partial failure, no cross-service transaction, harder debugging and more to operate.',
       ],
       learned: 2,
+      exchanges: [exchanges.inproc, exchanges.net],
+      metrics: { deploys: ["1 vs many"], dbs: ["1 vs one each"] },
       board: {
         mode: "columns",
         columns: [
@@ -332,7 +501,7 @@ export const monolithToMicroservicesLesson: Lesson = {
     }),
     base({
       short: "Feel the cost",
-      tag: "PROBLEM",
+      tag: "TECHNIQUE",
       title: "Make the call cross the network",
       text: [
         "Try the five switches in order and compare <b>Request latency</b>, <b>Error rate</b> and <b>Checkouts that cross the network</b>. Every number is illustrative.",
@@ -341,192 +510,150 @@ export const monolithToMicroservicesLesson: Lesson = {
       ],
       learned: 2,
       sim: SPLIT_COST_SIM,
+      metrics: { deploys: ["Same logic"], dbs: ["Now a network hop"] },
     }),
     base({
       short: "Where to cut",
       tag: "TECHNIQUE",
       title: "Good boundary or bad boundary?",
+      exchanges: [exchanges.capability, exchanges.chatty],
+      explain: [
+        {
+          label: "By capability",
+          question: "What makes Payments a good service?",
+          example:
+            "Payments owns the payments table and exposes one API: charge, refund, status. Orders calls it once per order.",
+          reasoning:
+            "One business capability, one owner, one reason to change. Its team can change its schema or release without asking anyone.",
+        },
+        {
+          label: "Shared database",
+          question: "Orders and Payments are separate services but share one database. Is that a split?",
+          example: "Payments renames a column. The Orders release that reads it must ship at the same time.",
+          reasoning:
+            "No. A shared database couples schemas and releases. You pay for network calls and get none of the independence: a distributed monolith.",
+        },
+        {
+          label: "By layer",
+          question: "Why not a UI service, a logic service and a DB service?",
+          example:
+            "Adding a gift-wrap option changes the screen, the rule and the table, so all three services change and deploy together.",
+          reasoning:
+            "Every feature crosses every layer. Cut along business capabilities so one feature usually lands in one service.",
+        },
+        {
+          label: "Too small",
+          question: "What about one service per function?",
+          example: "Placing an order calls price, tax, discount, stock and shipping services: five network hops.",
+          reasoning:
+            "Latency and failures multiply, and the pieces still deploy together. Start bigger; split later when the domain is clear. Reviews, with few dependencies and its own table, is a safe first extraction.",
+        },
+      ],
       text: [
-        "Cut along <b>business capabilities</b> (bounded contexts) and let each service <b>own its data</b>. Do not cut along technical layers.",
-        "Sort all 8 designs. Bad cuts give a <b>distributed monolith</b>: the pain of network calls with none of the independence, because services share a database or must deploy together.",
+        "Cut along <b>business capabilities</b> and let each service <b>own its data</b>. Do not cut along technical layers or into tiny functions.",
+        "Open <b>Worked example</b> and walk four proposed cuts. A bad cut gives a <b>distributed monolith</b>: services that share a database or must deploy together.",
       ],
       learned: 3,
-      board: {
-        mode: "sort",
-        prompt: "Sort each proposed split.",
-        columns: [
-          { id: "good", label: "Good boundary", tone: "good" },
-          { id: "bad", label: "Bad boundary", tone: "bad" },
-        ],
-        cards: [
-          {
-            id: "c1",
-            text: "Payments service that owns its payment data",
-            col: "good",
-            why: "A business capability with its own data. Others call its API.",
-          },
-          {
-            id: "c2",
-            text: "A UI service, a logic service and a DB service",
-            col: "bad",
-            why: "Layer split. Every feature needs all three, so they deploy together.",
-          },
-          {
-            id: "c3",
-            text: "Orders and Payments sharing one database",
-            col: "bad",
-            why: "A shared DB couples releases and schemas: a distributed monolith.",
-          },
-          {
-            id: "c4",
-            text: "Catalog service owning product data and search",
-            col: "good",
-            why: "One capability, one owner, one reason to change.",
-          },
-          {
-            id: "c5",
-            text: "One service per function, 5 calls per request",
-            col: "bad",
-            why: "Nano-services are chatty: latency and failures multiply.",
-          },
-          {
-            id: "c6",
-            text: "Shipping service with its own store, events out",
-            col: "good",
-            why: "Own data, loose coupling, teams can ship alone.",
-          },
-          {
-            id: "c7",
-            text: "Split day one, before the domain is understood",
-            col: "bad",
-            why: "Wrong cuts are costly to move across network and data.",
-          },
-          {
-            id: "c8",
-            text: "Reviews service, few dependencies, own table",
-            col: "good",
-            why: "Low coupling and clear ownership make a safe first extraction.",
-          },
-        ],
-      },
+      metrics: { deploys: ["One per capability"], dbs: ["Owned, not shared"] },
     }),
+    STRANGLER,
     base({
-      short: "Strangler",
-      tag: "TECHNIQUE",
-      title: "Migrate one piece at a time",
-      text: [
-        "The <b>strangler</b> approach grows the new system around the old one, capability by capability, until the old code can be removed. This sim has 7 frames: press the arrow to advance.",
-        "Watch the stage label, the traffic split and the data row. The data move is the risky bit, so it comes last and its cost is stated. A modular monolith first is also a fine place to stop.",
-      ],
-      learned: 4,
-      sim: MIGRATION_SIM,
-    }),
-    base({
-      short: "Decide",
+      short: "Choose",
       tag: "SOLUTION",
       title: "Stay, go modular, or split?",
-      text: ["Pick a scenario, then read the signal and the cost you accept. The wrong answers are the tempting ones."],
-      learned: 4,
-      board: {
-        mode: "pick",
-        prompt: "Which scenario do you want to decide?",
-        start: null,
-        options: [
+      compare: {
+        subject: "The shop",
+        question: "What signal do you actually see?",
+        cases: [
           {
-            id: "mvp",
-            label: "3-person startup building an MVP",
-            rows: [
-              ["Tempting", "Microservices from day one", "bad"],
-              ["Better", "A modular monolith, one deploy", "good"],
-              ["Cost accepted", "One release for all, and a shared scale limit later"],
-            ],
-            verdict:
-              "No team or scale pressure, and the domain is still unclear. Splitting now adds network and ops cost for nothing. Keep module boundaries so you can split later.",
+            title: "3-person MVP",
+            signal: "No load or team pressure",
+            bestFit: "Modular monolith",
+            situation: "Three engineers ship an MVP and the domain changes every week.",
+            rationale:
+              "Splitting now adds network and operations cost for nothing. Keep module boundaries so a later split is cheap.",
+            reconsider: "When one module needs its own scaling or its own team, extract that one.",
+            exchange: exchanges.inproc,
           },
           {
-            id: "hot",
-            label: "One component needs 10x the capacity of the rest",
-            rows: [
-              ["Tempting", "Rewrite everything as services", "bad"],
-              ["Better", "Extract only the hot component", "good"],
-              ["Cost accepted", "One network hop and one more thing to run"],
-            ],
-            verdict:
-              "The signal is different scaling needs for one part. Extract that capability and leave the rest alone. You accept a network call and its failure modes.",
+            title: "One hot component",
+            signal: "One part needs 10x capacity",
+            bestFit: "Extract that part",
+            situation: "Image resizing uses ten times more CPU than the rest of the app.",
+            rationale: "Extract only that capability and scale it alone. You accept one network call and its failure modes.",
+            reconsider: "If the extracted service keeps calling back into the monolith, the cut is in the wrong place.",
+            exchange: exchanges.net,
           },
           {
-            id: "teams",
-            label: "200 engineers block each other's releases",
-            rows: [
-              ["Tempting", "More release meetings on the monolith", "bad"],
-              ["Better", "Split by business capability, one team each", "good"],
-              ["Cost accepted", "Distributed data, tracing and platform work"],
-            ],
-            verdict:
-              "The signal is team coordination, not load. Independent deploys fix it. You accept saga-style data work and a platform team (see saga-pattern-cqrs).",
+            title: "200 engineers blocked",
+            signal: "Teams wait on one release train",
+            bestFit: "Split by capability",
+            situation: "Every release needs sign-off from eight teams and ships once a week.",
+            rationale:
+              "Independent deploys fix team coordination. You accept sagas instead of transactions and a platform team (see saga-pattern-cqrs).",
+            reconsider: "If calls per request keep growing or teams deploy together anyway, merge services back.",
+            exchange: exchanges.strangler,
           },
           {
-            id: "ops",
-            label: "Team with no monitoring or on-call maturity",
-            rows: [
-              ["Tempting", "Split now to look modern", "bad"],
-              ["Better", "Delay the split, build observability first", "good"],
-              ["Cost accepted", "Living with the shared release a while longer"],
-            ],
-            verdict:
-              "Without tracing, logs and alerts, a failure across services cannot be found. The missing signal is ops maturity. Delay the split and accept the slower release.",
+            title: "No monitoring yet",
+            signal: "No tracing, alerts or on-call",
+            bestFit: "Delay the split",
+            situation: "The team wants services, but a failure today is found by customers.",
+            rationale: "Without tracing and alerts, a failure across services cannot be found. Build observability first.",
+            reconsider: "Once traces and alerts exist and a real split signal appears, start with one capability.",
           },
         ],
       },
-    }),
-    base({
-      short: "Say it",
-      tag: "RECAP",
-      title: "Say it in the interview",
       text: [
-        '<b>Say it:</b> "I would start as a modular monolith. I would split a capability only when team coordination or different scaling needs justify it, along business capabilities with each service owning its data. I accept network failure, no cross-service transactions and more ops. I would migrate with a strangler, one piece at a time, and revisit if calls per request or deploy coupling grow."',
-        "Next: api-gateway-reverse-proxy, event-driven-pub-sub, service-discovery-health, saga-pattern-cqrs.",
+        "Choose from the signal, not from fashion. Select each situation to see what fits and the cost you accept.",
+        "The tempting answer in every case is a full split. Notice how often it is wrong.",
       ],
       learned: 4,
-      board: {
-        mode: "flip",
-        prompt: "Flip each card to check yourself.",
-        cards: [
-          {
-            id: "ftx",
-            text: "Transaction across two services?",
-            back: "No shared ACID. Use a saga (steps with compensations) or keep the data in one service.",
-          },
-          {
-            id: "f1",
-            text: "Signals to split?",
-            back: "Teams blocking each other's releases, or one part with very different scaling needs.",
-          },
-          {
-            id: "f2",
-            text: "Costs of splitting?",
-            back: "Network latency and partial failure, no cross-service ACID, harder debugging, more ops.",
-          },
-          { id: "f3", text: "Boundary rule?", back: "By business capability, each service owning its data. No shared DB." },
-          {
-            id: "f4",
-            text: "Distributed monolith?",
-            back: "Services that share a DB or must deploy together: all the cost, none of the independence.",
-          },
-          {
-            id: "f5",
-            text: "Migration steps?",
-            back: "Modular monolith, router, extract one, route a slice, move data, retire old code.",
-          },
-          { id: "f6", text: "Cost of moving data?", back: "A dual-write or sync period, with drift risk. Do it last." },
-          {
-            id: "f7",
-            text: "Rollback or revisit trigger?",
-            back: "Errors or latency worse than baseline, or calls per request keep growing.",
-          },
-          { id: "f8", text: "Answer template?", back: "Choice, reason, cost accepted, revisit trigger." },
-        ],
-      },
+      metrics: { deploys: ["Match the signal"], dbs: ["Name the cost"] },
+    }),
+    base({
+      short: "Interview answer",
+      tag: "RECAP",
+      title: "A short answer that shows your reasoning",
+      exchanges: [exchanges.inproc, exchanges.net, exchanges.strangler],
+      explain: [
+        {
+          label: "Evidence",
+          question: "What changed when the call crossed the network?",
+          example:
+            "The same reserve call went from about 25 ms in-process to about 90 ms over the network. With a slow inventory and no timeout, latency passed 3,000 ms and 40% of checkouts failed (illustrative).",
+          reasoning:
+            "A split adds latency and a new failure mode. Timeouts and fallbacks bring errors down, but they are work you now own.",
+        },
+        {
+          label: "Decision",
+          question: "Where would you start?",
+          example: "A modular monolith with enforced boundaries, one deployable and one database.",
+          reasoning:
+            "Split a capability only when team coordination or different scaling needs justify it, along business capabilities with each service owning its data.",
+        },
+        {
+          label: "Change the choice",
+          question: "What if one checkout must update orders and payments together?",
+          example: "Orders and Payments now live in different databases, so no single ACID transaction covers both.",
+          reasoning:
+            "Use a saga with compensating steps, or keep that data in one service. If the two always change together, they may belong in one service.",
+        },
+        {
+          label: "Interview answer",
+          question: "How would you say it in 30 seconds?",
+          example:
+            "“I’d start as a modular monolith. I’d split a capability only when teams block each other or one part scales very differently, cutting by business capability with each service owning its data.”",
+          reasoning:
+            "Add the cost and the path: “I accept network failure, no cross-service transactions and more operations. I’d migrate with a strangler, move data last, and roll back if errors pass the baseline.” Next: event-driven-pub-sub, service-discovery-health, saga-pattern-cqrs.",
+        },
+      ],
+      text: [
+        "“I would start as a modular monolith and split a capability only when team coordination or different scaling needs justify it, along business capabilities with each service owning its data.”",
+        "“I accept network failure, no cross-service transactions and more operations. I would migrate with a strangler, one piece at a time, and revisit if calls per request or deploy coupling grow.”",
+      ],
+      learned: 4,
+      metrics: { deploys: ["Signal first"], dbs: ["Owned per service"] },
     }),
   ],
 };
