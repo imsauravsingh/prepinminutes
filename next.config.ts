@@ -13,15 +13,9 @@ if (isCloudflareCI && cfBranch && cfBranch !== "main") {
   );
 }
 
-const activeAuthProvider = (
-  process.env.NEXT_PUBLIC_AUTH_PROVIDER || "google"
-).toLowerCase();
+const activeAuthProvider = (process.env.NEXT_PUBLIC_AUTH_PROVIDER || "google").toLowerCase();
 
-if (
-  process.env.NODE_ENV === "production" &&
-  activeAuthProvider === "clerk" &&
-  !process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY
-) {
+if (process.env.NODE_ENV === "production" && activeAuthProvider === "clerk" && !process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY) {
   throw new Error(
     "NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY is missing at build time while NEXT_PUBLIC_AUTH_PROVIDER='clerk'. " +
       "Set NEXT_PUBLIC_AUTH_PROVIDER='google' (default) to use Google SSO, or provide Clerk build-time keys.",
