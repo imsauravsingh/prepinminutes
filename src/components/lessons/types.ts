@@ -199,6 +199,7 @@ export type LessonBoard =
     }
   | {
       mode: "pick";
+      guided?: boolean;
       prompt?: string;
       options: BoardOption[];
       /** null = nothing selected until the reader taps */ start?: string | null;
@@ -214,7 +215,87 @@ export interface StepFocus {
   text: string;
 }
 
+export interface ExplanationCard {
+  label: string;
+  question: string;
+  example: string;
+  reasoning: string;
+}
+
+export interface DesignScenario {
+  situation: string;
+  choice: string;
+  path: string[];
+  benefit: string;
+  cost: string;
+}
+
+export interface ScenarioPair {
+  label: string;
+  question: string;
+  cases: [DesignScenario, DesignScenario];
+  exercise?: {
+    prompt: string;
+    choices: { label: string; consequence: string }[];
+  };
+}
+
+export interface ComparisonOption {
+  name: string;
+  interaction: string;
+  useWhen: string;
+  poorFit: string;
+  example: string;
+  benefit: string;
+  cost: string;
+  limitation: string;
+}
+
+export interface ExplanationOverview {
+  options?: [ComparisonOption, ...ComparisonOption[]];
+  comparisons?: [ScenarioPair, ...ScenarioPair[]];
+  title: string;
+  context: string;
+  stages: { label: string; summary: string }[];
+}
+
+export interface ExchangeDiagram {
+  topology?: "cache" | "replica" | "queue" | "shard";
+  name: string;
+  caller: string;
+  service: string;
+  messages: { direction: "send" | "receive"; label: string }[];
+  takeaway: string;
+}
+
+export interface ComparisonCase {
+  exchange?: ExchangeDiagram;
+  title: string;
+  situation: string;
+  bestFit: string;
+  signal: string;
+  rationale: string;
+  reconsider: string;
+}
+
+export interface ComparisonSpec {
+  question: string;
+  subject: string;
+  cases: [ComparisonCase, ...ComparisonCase[]];
+}
+
+export interface SimulationChapter {
+  label: string;
+  instruction: string;
+  sim: SimSpec;
+}
+
 export interface LessonStep {
+  compare?: ComparisonSpec;
+  exchanges?: ExchangeDiagram[];
+  overview?: ExplanationOverview;
+  /** A candidate-paced explanation. Supply one or more cards in teaching order. */
+  explain?: [ExplanationCard, ...ExplanationCard[]];
   short: string;
   tag: "PROBLEM" | "TECHNIQUE" | "SOLUTION" | "RECAP";
   title: string;
@@ -253,6 +334,7 @@ export interface LessonStep {
   focus?: StepFocus[];
   /** PrepSim: a simulation drawn in the stage instead of the diagram. */
   sim?: SimSpec;
+  simChapters?: [SimulationChapter, ...SimulationChapter[]];
 }
 
 export interface Lesson {

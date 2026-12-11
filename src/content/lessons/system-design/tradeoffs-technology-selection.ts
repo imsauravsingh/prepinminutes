@@ -1,501 +1,415 @@
-import type { Lesson, LessonStep } from "@/components/lessons/types";
-import type { LiveSim, TraceSim } from "@/components/sim/types";
+import type { ComparisonSpec, Lesson, LessonStep } from "@/components/lessons/types";
 
-/*
- * Trade-offs & Technology Selection (FND021). The candidate leaves able to name the core trade-off axes, show that one
- * decision moves several qualities, run a selection framework, justify with requirements, evolve at measured triggers
- * and say the decision in one breath (choice, reason, cost, revisit).
- * Engines per step: 1 Board columns · 2 PrepSim live · 3 PrepSim trace · 4 Board sort · 5 diagram + focus · 6 Board pick · 7 Board flip.
- * All numbers are illustrative.
- */
-const base = (s: Omit<LessonStep, "show" | "metrics"> & Partial<Pick<LessonStep, "show" | "metrics">>): LessonStep => ({
+const step = (s: Omit<LessonStep, "show" | "metrics"> & Partial<Pick<LessonStep, "show" | "metrics">>): LessonStep => ({
   show: [],
   metrics: {},
   ...s,
 });
 
-/** Step 2: replication mode. Weights and ms per switch are exported so the check can recompute the counters. */
-export const REPLICATION_SIM: LiveSim = {
-  v: 1,
-  kind: "live",
-  title: "Orders database with one copy (all numbers illustrative)",
-  rate: 2.4,
-  scale: "1 dot ≈ 100 requests",
-  nodes: [
-    { id: "app", label: "App", color: "server" },
-    { id: "primary", label: "Primary", sub: "takes writes", color: "db" },
-    { id: "replica", label: "Replica", sub: "copy", color: "db" },
-  ],
-  paths: [
-    { id: "write", label: "Write acknowledged", weight: 1, hops: ["app", "primary", "replica"], ms: 90, tone: "good" },
-    { id: "lost", label: "Write lost on failover", weight: 0, hops: ["app", "primary"], ms: 12, tone: "bad" },
-    { id: "read", label: "Read: latest data", weight: 1, hops: ["app", "replica"], ms: 10, tone: "good" },
-    { id: "stale", label: "Read: old data", weight: 0, hops: ["app", "replica"], ms: 10, tone: "warn" },
-  ],
-  counters: [
-    { label: "Avg latency (ms)", value: "avg", warnAbove: 40 },
-    { label: "Writes lost", value: { path: "lost", as: "pct" }, warnAbove: 0.5 },
-    { label: "Old reads", value: { path: "stale", as: "pct" }, warnAbove: 5 },
-  ],
-  switches: [
+const scalingChoices = {
+  subject: "Marketplace",
+  question: "Which part of the workload is under pressure?",
+  cases: [
     {
-      id: "async",
-      label: "Async copy",
-      help: "Everything off is synchronous: a write waits for the replica.",
-      weights: { write: 1, lost: 0, read: 0.7, stale: 0.3 },
-      ms: { write: 12 },
-      note: "The primary answers <b>at once</b> and copies later. Writes drop from 90 ms to 12 ms and the average from 50 to <b>11 ms</b>. The price: the replica lags, so <b>15%</b> of requests are reads of old data.",
-    },
-    {
-      id: "syncfail",
-      label: "Sync, primary fails",
-      weights: { write: 1, lost: 0, read: 1, stale: 0 },
-      ms: { write: 95 },
-      down: ["primary"],
-      note: "Every acknowledged write already sits on the replica, so promoting it loses <b>nothing</b>. Writes pause briefly (95 ms here) and the average is about <b>53 ms</b>. Safe, and slow all the time.",
-    },
-    {
-      id: "asyncfail",
-      label: "Async, primary fails",
-      weights: { write: 0.85, lost: 0.15, read: 0.7, stale: 0.3 },
-      ms: { write: 12 },
-      down: ["primary"],
-      note: "Writes the primary acknowledged but had not copied are <b>gone</b>: <b>7.5%</b> of requests here. You bought speed with durability. No free lunch.",
-    },
-  ],
-};
-
-/** Step 3: one worked choice, six stages. The tape is the shrinking candidate list. */
-export const SELECT_SIM: TraceSim = {
-  v: 1,
-  kind: "trace",
-  title: "Order history: choosing a database (illustrative numbers)",
-  tapeLabel: "Candidates still in play",
-  tapeWide: true,
-  pace: 3.2,
-  vars: [
-    { id: "stage", label: "Stage", text: true },
-    { id: "constraint", label: "Dominant constraint", text: true },
-    { id: "left", label: "Candidates left" },
-    { id: "trigger", label: "Revisit trigger", text: true },
-  ],
-  frames: [
-    {
-      vars: { stage: "1 of 6 · Requirements", constraint: "—", left: "4", trigger: "—" },
-      tape: ["Relational", "Document", "Wide-column", "Key-value"],
-      hot: "stage",
-      note: "Order history: <b>5,000 reads/s</b> and <b>200 writes/s</b> at peak. Reads are 5,000 / 200 = <b>25x</b> writes. Users list their orders newest first and filter by date range. An order and its payment must commit together.",
-    },
-    {
-      vars: { stage: "2 of 6 · Constraint", constraint: "Date-range queries, consistent writes", left: "4", trigger: "—" },
-      tape: ["Relational", "Document", "Wide-column", "Key-value"],
-      hot: "constraint",
-      note: "The dominant constraint is <b>query shape plus consistency</b>, not scale. 5,200 requests a second is small enough for one primary with a replica, so size does not decide this.",
-    },
-    {
-      vars: { stage: "3 of 6 · Shortlist", constraint: "Date-range queries, consistent writes", left: "2", trigger: "—" },
-      tape: ["Relational", "Document", "", ""],
-      hot: "left",
-      tone: "warn",
-      note: "<b>Key-value out</b>: range queries by date need a sort key designed up front, and ad-hoc filters are hard. <b>Wide-column out</b>: it wants one table per query, and support also asks for orders by status and date, which we cannot predict.",
-    },
-    {
-      vars: { stage: "4 of 6 · Pick", constraint: "Date-range queries, consistent writes", left: "1", trigger: "—" },
-      tape: ["Relational", "", "", ""],
-      tapeHot: 0,
-      hot: "left",
-      tone: "good",
-      note: "<b>Document out</b>: reading a whole order is easy, and multi-document transactions exist, but order and payment commit together most naturally in a relational transaction. <b>Pick relational</b> with an index on (user, date) and one read replica.",
-    },
-    {
-      vars: { stage: "5 of 6 · Cost accepted", constraint: "Date-range queries, consistent writes", left: "1", trigger: "—" },
-      tape: ["Relational", "", "", ""],
-      tapeHot: 0,
-      hot: "stage",
-      tone: "warn",
-      note: "<b>Cost accepted</b>: writes stay on one primary, so growing them later means sharding, which is hard. Replica reads can lag by about a second (illustrative). Schema changes need migrations.",
-    },
-    {
-      vars: {
-        stage: "6 of 6 · Revisit",
-        constraint: "Date-range queries, consistent writes",
-        left: "1",
-        trigger: "Writes over 2,000/s or table over 2 TB",
+      title: "Popular descriptions", signal: "The same keys dominate database reads", bestFit: "Cache",
+      situation: "Most shoppers open the same ten products during a sale.",
+      rationale: "A cache hit avoids repeating a database read. Check hit rate and page latency, and agree how long an edited description may stay stale.",
+      reconsider: "If each shopper looks up a different item, measure whether enough reads still hit the cache.",
+      exchange: {
+        name: "Cache hit", caller: "Catalog service", service: "Cache",
+        messages: [{ direction: "send", label: "Look up description for product 42" }, { direction: "receive", label: "Hit · return cached description" }],
+        takeaway: "On a miss, the catalog service reads the database and fills the cache. A hit skips that trip.",
       },
-      tape: ["Relational", "", "", ""],
-      tapeHot: 0,
-      hot: "trigger",
-      tone: "good",
-      note: "<b>Revisit trigger</b>: sustained writes past <b>2,000/s</b> (10x today's 200) or a table past <b>2 TB</b>. Until a number says so, we do not shard.",
+    },
+    {
+      title: "Long-tail catalog", signal: "Many distinct reads saturate the primary", bestFit: "Read replica",
+      situation: "Part-number lookups rarely repeat. The primary is busy serving reads while write volume is modest.",
+      rationale: "Route eligible reads to a replica to share the load. Monitor replication lag and reserve fresh reads for a source that meets the consistency requirement.",
+      reconsider: "If the primary is saturated by writes, another read copy will leave that bottleneck in place.",
+      exchange: {
+        name: "Replica read", caller: "Catalog service", service: "Read replica",
+        messages: [{ direction: "send", label: "Find part 781 in the replica" }, { direction: "receive", label: "Return last replicated record" }],
+        takeaway: "The primary accepts writes separately. A recent edit may still be travelling to the replica.",
+      },
+    },
+    {
+      title: "Slow sales report", signal: "The caller can collect the result later", bestFit: "Queue",
+      situation: "Generating a sales report takes twenty seconds. A merchant can continue working while it runs.",
+      rationale: "Enqueue the job and return a tracking ID. Workers process it later. Monitor the oldest waiting job and make retries safe.",
+      reconsider: "If the merchant needs the result before continuing, moving the wait to a queue will not meet that deadline.",
+      exchange: {
+        name: "Job handoff", caller: "Report API", service: "Job queue",
+        messages: [{ direction: "send", label: "Enqueue report job 83" }, { direction: "receive", label: "Acknowledge durable enqueue" }],
+        takeaway: "The API can now return the job ID. A worker still has to generate the report; the acknowledgement only confirms handoff.",
+      },
+    },
+    {
+      title: "Orders exceed one node", signal: "Sustained writes exceed a tuned database", bestFit: "Shard",
+      situation: "Order writes exceed one node’s capacity. Measurements show that order IDs distribute the writes evenly.",
+      rationale: "Route each order to its owning shard so independent writes can run on different machines. Budget for rebalancing and cross-shard reporting.",
+      reconsider: "If most writes hit a single key, revisit the partition key before adding shards.",
+      exchange: {
+        name: "Routed write", caller: "Order router", service: "Owning shard",
+        messages: [{ direction: "send", label: "Write order 83 to its assigned partition" }, { direction: "receive", label: "Confirm committed order" }],
+        takeaway: "The routing rule chooses the owner before the write. Other shards handle orders assigned to their partitions.",
+      },
     },
   ],
-};
+} satisfies ComparisonSpec;
 
-export const tradeoffsLesson: Lesson = {
+const scalingDiagrams = scalingChoices.cases.map(item => item.exchange);
+
+export const tradeoffsTechnologySelectionLesson: Lesson = {
   slug: "tradeoffs-technology-selection",
-  title: "Trade-offs & Technology Selection",
-  subtitle:
-    "No technology is best. Learn to pick one for stated requirements, name what it costs and say when you would change it.",
+  title: "System Design Trade-offs & Technology Selection",
+  subtitle: "Diagnose the constraint, choose the smallest useful lever, and defend the cost you accept.",
   level: "Intermediate",
-  minutes: 11,
-  nodes: [
-    { id: "users", label: "Users", shape: "crowd", color: "client", u: 0, v: 4, size: 1.0 },
-    { id: "app", label: "App", shape: "hex", color: "server", icon: "server", u: 7, v: 4, size: 1.0 },
-    { id: "cache", label: "Cache", shape: "hex", color: "cache", u: 7, v: -1, size: 1.0 },
-    { id: "db", label: "Database", sub: "primary", shape: "cyl", color: "db", u: 14, v: 4, size: 1.0 },
-    { id: "db2", label: "Shard B", sub: "half the users", shape: "cyl", color: "db", u: 14, v: 9, size: 1.0 },
-  ],
-  links: [
-    { a: "users", b: "app" },
-    { a: "app", b: "cache" },
-    { a: "app", b: "db" },
-    { a: "app", b: "db2", via: [[7, 9]] },
-  ],
+  minutes: 10,
+  nodes: [],
+  links: [],
+  noLegend: true,
   metricsSpec: [
-    { id: "load", label: "Load", icon: "users" },
-    { id: "dbbusy", label: "Database busy", icon: "gauge" },
+    { id: "signal", label: "Start with", icon: "gauge" },
+    { id: "choice", label: "Decision", icon: "activity" },
+    { id: "cost", label: "Cost to name", icon: "alert" },
   ],
   learn: [
-    "Name the five trade-off axes and what each choice costs",
-    "Show that one decision moves several qualities at once",
-    "Run the selection framework: requirement, constraint, shortlist, pick, cost, revisit",
-    "Tell a reason tied to a requirement from hype",
-    "Start simple and add a part only at a measured trigger",
-    "Say the decision in one breath: choice, reason, cost, revisit",
+    "Measure the bottleneck before choosing a technology",
+    "Match cache, queue, replicas, or shards to the symptom",
+    "Compare Build vs Buy using product fit and ownership",
+    "Estimate lifecycle cost and state when you would revisit the choice",
   ],
   steps: [
-    base({
-      short: "Five axes",
+    step({
+      short: "Start here",
       tag: "PROBLEM",
-      title: "Every choice buys something and costs something",
+      title: "What makes a technology choice defensible?",
       text: [
-        "An interviewer asking <b>what trade-offs did you make?</b> wants a choice and its price, not a list of pros and cons. Tap <b>Next point</b> to reveal one axis at a time.",
-        "Each row names the side you picked and what you pay for it. Latency against throughput is covered in its own lesson: here it is one row among five.",
+        "A trade-off is a benefit you gain in exchange for a cost you can accept. Here the benefit is faster product pages. The cost is that a shopper may briefly see yesterday’s description.",
+        "Read the decision once. In the next step, follow the evidence that would justify it.",
+      ],
+      overview: {
+        title: "How would you choose technology for a marketplace?",
+        context: "A trade-off is what you gain and what you agree to give up. During a sale, shoppers want fast pages and correct checkout prices. Your team also has a launch deadline and a budget. Each constraint changes which choice makes sense.",
+        comparisons: [
+          {
+            label: "Product reads",
+            exercise: {
+              prompt: "Suppose the sneaker store caches descriptions and prices together for one minute. Sale prices now have to appear as soon as they change. Descriptions can still be a minute old. What would you change?",
+              choices: [
+                { label: "Remove the page cache", consequence: "Reading both fields from their current source meets the price requirement. During the drop, every page view also fetches the same description again, increasing database load." },
+                { label: "Cache both for ten seconds", consequence: "Imagine a price drops just after the cache fills. The next shopper could still see the old price for nearly ten seconds. A shorter expiry still misses the freshness requirement." },
+                { label: "Cache only the description", consequence: "Read the current price from the authoritative source on each view and reuse the description. This keeps descriptions cheap to serve. Check whether the price service can handle peak traffic." },
+              ],
+            },
+            question: "Two stores have slow product pages. What are shoppers reading?",
+            cases: [
+              { situation: "A sneaker drop sends most shoppers to the same ten descriptions.", choice: "Cache popular descriptions", path: ["Page", "Cache hit", "Saved description"], benefit: "Repeat views skip a database query.", cost: "An edit may stay invisible until the cached copy expires or is invalidated." },
+              { situation: "A parts supplier serves thousands of different part numbers. Few lookups repeat.", choice: "Share reads across replicas", path: ["Page", "Read replica", "Product record"], benefit: "More lookups can run at once across database copies.", cost: "Replication adds expense and delay. A checkout that needs the latest price must use a current source." },
+            ],
+          },
+          {
+            label: "Checkout",
+            question: "An order takes too long. Which work is holding it up?",
+            cases: [
+              { situation: "The order is saved in 80 ms. Email delivery adds two seconds to confirmation.", choice: "Queue the receipt", path: ["Saved order", "Receipt queue", "Email worker"], benefit: "The shopper can see confirmation while a worker sends the receipt.", cost: "Mail can arrive late. Workers must handle retries without sending duplicate receipts." },
+              { situation: "Email is already deferred. One database is at its write limit even after tuning.", choice: "Partition order writes", path: ["Order ID", "Shard lookup", "Owning database"], benefit: "Independent orders can be written on different machines.", cost: "Reports spanning shards need extra coordination, and uneven keys can overload one shard." },
+            ],
+          },
+          {
+            label: "Search launch",
+            question: "Who should own product search for the next three years?",
+            cases: [
+              { situation: "A small team has six weeks to launch. A provider already meets its search requirements.", choice: "Buy hosted search", path: ["Catalog feed", "Provider index", "Search results"], benefit: "The team can launch while the provider operates the index.", cost: "Query fees grow with traffic. Include the cost of moving the index later." },
+              { situation: "Specialized ranking wins orders. Provider trials miss the target and the team can operate search.", choice: "Build the ranking service", path: ["Catalog feed", "Team-owned index", "Custom ranking"], benefit: "The team can tune results against its own purchase data.", cost: "Budget for engineering, infrastructure and on-call support over the same three-year period." },
+            ],
+          },
+        ],
+        stages: [
+          { label: "Find the constraint", summary: "Product pages slow down during a sale. Trace a slow request: is time spent reading descriptions, writing orders, or sending receipts? Each points to a different fix." },
+          { label: "Scale reads", summary: "Cache popular descriptions to avoid repeated reads. For reads spread across many products, a replica can share the load. Both copies can lag behind updates, so verify the price at checkout." },
+          { label: "Handle more work", summary: "Queue receipt emails so checkout can finish sooner, accepting delayed delivery. If order writes exceed one database’s capacity, sharding can spread writes but makes cross-shard queries harder." },
+          { label: "Build or buy", summary: "A hosted catalog search service could meet a six-week launch deadline. Building gives you control over ranking and makes your team responsible for outages and upgrades." },
+          { label: "Compare costs", summary: "Over three years, compare provider fees and migration costs with engineering time, infrastructure and on-call support. Run the comparison again with a higher traffic estimate." },
+          { label: "Defend the decision", summary: "“I’d cache descriptions for one minute because traces show repeated reads. I’d measure page latency and database load. If corrections must appear immediately, I’d revisit how we invalidate cached copies.”" },
+        ],
+      },
+      metrics: { signal: ["Slow product pages"], choice: ["Catalog cache?"], cost: ["Freshness"] },
+      learned: 0,
+    }),
+    step({
+      short: "Work through the case",
+      simChapters: [
+        {
+          label: "Trace the delay",
+          instruction: "Compare the before-sale and sale frames. Watch which timing rises while the other stays flat.",
+          sim: {
+            v: 1, kind: "trace", title: "Where did the extra second go?", pace: 5,
+            vars: [{ id: "app", label: "App + network" }, { id: "db", label: "Description read" }, { id: "total", label: "Page time" }],
+            frames: [
+              { vars: { app: "80 ms", db: "100 ms", total: "180 ms" }, hot: "total", note: "Before the sale, this sample request spends 100 ms reading a product description. The other 80 ms is application and network time." },
+              { vars: { app: "80 ms", db: "1,320 ms", total: "1,400 ms" }, hot: "db", tone: "warn", note: "During the sale, a slow trace spends 1,320 ms waiting on the catalog database. The extra 1,220 ms is entirely in that read." },
+              { vars: { app: "80 ms", db: "1,320 ms", total: "1,400 ms" }, hot: "db", note: "Across the sale traces, nine in ten reads target the same ten descriptions. That repetition makes caching worth trying. Open <b>Test the cache</b> to see which requests still reach the database." },
+            ],
+          },
+        },
+        {
+          label: "Test the cache",
+          instruction: "Start with direct reads. Turn on “Cache popular products”, then try “mostly unique products”. Watch how often a view still reaches the database.",
+          sim: {
+            v: 1, kind: "live", title: "Which reads reach the database?", scale: "One dot per page view", rate: 3,
+            nodes: [{ id: "app", label: "App", color: "client" }, { id: "cache", label: "Cache", color: "cache" }, { id: "db", label: "Catalog DB", color: "db" }],
+            paths: [
+              { id: "direct", label: "Direct read", hops: ["app", "db"], weight: 1, ms: 1400 },
+              { id: "hit", label: "Hit", hops: ["app", "cache"], weight: 0, ms: 85, tone: "good" },
+              { id: "miss", label: "Miss + DB read", hops: ["app", "cache", "db"], weight: 0, ms: 1405, tone: "warn" },
+            ],
+            counters: [{ label: "Views completed", value: "total" }, { label: "Views reading DB", value: { path: ["miss", "direct"], as: "pct" } }, { label: "Mean page time", value: "avg" }],
+            switches: [
+              { id: "warm", label: "Cache popular products", weights: { direct: 0, hit: 9, miss: 1 }, help: "Every view currently reads the database. Enable caching and watch where the dots turn back.", note: "With a warm cache and 90% hits, most views save a database read. The remaining misses still pay for the database and a 5 ms cache lookup." },
+              { id: "cold", label: "Try mostly unique products", weights: { direct: 0, hit: 1, miss: 9 }, note: "With only 10% hits, most requests take the long path. Compare database traffic and mean latency before deciding whether the cache earns its cost." },
+            ],
+          },
+        },
+        {
+          label: "Change the price",
+          instruction: "Follow the sale clock from 0 to 11 seconds. Compare the cached and current prices before deciding what checkout should read.",
+          sim: {
+            v: 1, kind: "trace", title: "Can checkout trust the cached page?", pace: 5,
+            vars: [{ id: "time", label: "Sale clock" }, { id: "cached", label: "Cached price" }, { id: "source", label: "Current price" }],
+            frames: [
+              { vars: { time: "0 s", cached: "₹1,000", source: "₹1,000" }, hot: "cached", note: "Suppose we cache the entire product for 60 seconds. At first the cached price matches the catalog." },
+              { vars: { time: "10 s", cached: "₹1,000", source: "₹800" }, hot: "source", tone: "warn", note: "The sale starts. The price changes at the source. A shopper opening the cached page could see the old price for another 50 seconds." },
+              { vars: { time: "11 s", cached: "Bypassed", source: "₹800" }, hot: "source", tone: "good", note: "Change the policy: keep only the description in cache and fetch the current price for checkout. The shopper pays ₹800. Now measure peak load on the price service." },
+            ],
+          },
+        },
+      ],
+      tag: "PROBLEM",
+      title: "A slow product page during a sale",
+      text: [
+        "Start with two example traces for the same product. Identify the part of the request that grew slower, then test a cache against two different shopping patterns.",
+        "The simulation counts database reads and reports <b>mean page time</b>. Watch the misses too: a better average can still leave the slowest shoppers waiting.",
+      ],
+      note: { type: "tip", title: "Your interview decision", text: "Which field would you cache, how would you measure the gain, and which freshness promise would make you change the design?" },
+      metrics: { signal: ["Repeated reads"], choice: ["Test a cache"], cost: ["Freshness"] },
+      learned: 1,
+    }),
+    step({
+      short: "Reads",
+      exchanges: scalingDiagrams.slice(0, 2),
+      tag: "TECHNIQUE",
+      title: "Cache or replicate? Both help reads, in different ways",
+      text: [
+        "A <b>cache</b> keeps a reusable copy close to the application. A <b>read replica</b> keeps another database copy that can serve reads. Neither automatically fixes a write bottleneck.",
+        "Reveal each row. Ask: are the same values requested repeatedly, or are many different reads saturating the primary?",
       ],
       board: {
         mode: "columns",
-        prompt: "Five axes: what you gain, what you pay, when to lean this way",
+        prompt: "Two read-scaling choices",
         columns: [
-          { id: "gain", label: "You gain" },
-          { id: "pay", label: "You pay" },
-          { id: "lean", label: "Lean this way when" },
+          { id: "cache", label: "Cache", tone: "good" },
+          { id: "replica", label: "Read replica", tone: "warn" },
+        ],
+        cards: [
+          { id: "c1", text: "Hot, repeated reads", col: "cache" },
+          { id: "r1", text: "Many distinct reads", col: "replica" },
+          { id: "c2", text: "Fast hit; primary spared", col: "cache", tone: "good" },
+          { id: "r2", text: "More read capacity", col: "replica", tone: "good" },
+          { id: "c3", text: "Stale copy; invalidation", col: "cache", tone: "warn" },
+          { id: "r3", text: "Replication lag; writes stay primary", col: "replica", tone: "warn" },
         ],
         compare: {
-          rows: [
-            "Consistency over availability",
-            "Low latency over throughput",
-            "Read speed over write speed",
-            "Performance over cost",
-            "Simplicity over flexibility",
-          ],
+          rows: ["Best signal", "What improves", "Cost to accept"],
           reveal: true,
           guided: true,
           notes: [
-            "Money and stock must not conflict. CAP and PACELC name this choice; the detail comes in later lessons.",
-            "Interactive paths feel fast one by one. Batching raises total work per second but makes each item wait.",
-            "Indexes, copies and caches speed reads. Each extra copy must be kept up to date on every write.",
-            "Headroom and speed cost machines, money and on-call time. Cheap setups are slow at the peak.",
-            "Few parts are easy to run and debug. A rigid shape is expensive to change once data and users grow.",
+            "Cache when a small set of keys is read again and again. A cache with no reuse adds work instead of removing it.",
+            "Replica when read throughput is the constraint and the workload can tolerate replicas serving slightly old data.",
+            "Name invalidation and staleness for cache; name replication lag and primary-only writes for replicas.",
           ],
           summary: {
-            title: "In short: what to say in an interview",
+            title: "The deciding signal",
             points: [
-              "There is no best option, only a fit to the stated requirements.",
-              "Name the side you chose <b>and what you pay for it</b>.",
-              "The axes interact: one decision usually moves several at once.",
+              "Repeated hot keys → <b>cache</b>; broad read pressure → <b>read replicas</b>.",
+              "Neither is a write-scaling answer. Measure write pressure separately.",
             ],
           },
         },
-        cards: [
-          { id: "g1", text: "Every read sees the latest write", col: "gain", tone: "good" },
-          { id: "g2", text: "Each request answered fast", col: "gain" },
-          { id: "g3", text: "Fast reads from indexes and copies", col: "gain" },
-          { id: "g4", text: "Headroom and quick responses", col: "gain" },
-          { id: "g5", text: "Few parts, easy to debug", col: "gain" },
-          { id: "p1", text: "Slower writes; errors in a partition", col: "pay", tone: "good" },
-          { id: "p2", text: "Less batching, lower total throughput", col: "pay" },
-          { id: "p3", text: "Slower writes; copies to keep fresh", col: "pay" },
-          { id: "p4", text: "Bigger bill and more to operate", col: "pay" },
-          { id: "p5", text: "Hard to reshape later", col: "pay" },
-          { id: "l1", text: "Payments, stock, anything that conflicts", col: "lean", tone: "good" },
-          { id: "l2", text: "Clicks, checkout, search as you type", col: "lean" },
-          { id: "l3", text: "Reads far outnumber writes, like 25 to 1", col: "lean" },
-          { id: "l4", text: "Revenue paths where delay loses money", col: "lean" },
-          { id: "l5", text: "Early product, small team, unclear needs", col: "lean" },
-        ],
       },
-      learned: 1,
-    }),
-    base({
-      short: "No free lunch",
-      tag: "TECHNIQUE",
-      title: "One decision, three qualities move",
-      text: [
-        "Why not make every write synchronous and every read strongly consistent? Because it costs. Replication shows it: the primary can wait for its copy (sync) or answer first and copy later (async).",
-        "Everything off is <b>sync</b>. Turn on <b>Async copy</b> to compare speed. Then flip <b>Sync, primary fails</b>, then <b>Async, primary fails</b>, and compare <b>Writes lost</b>. Watch three counters: average latency, writes lost and reads of old data. All numbers here are <b>illustrative</b>; only the direction matters.",
-      ],
-      sim: REPLICATION_SIM,
-      note: {
-        type: "insight",
-        title: "THE ANSWER TO 'WHY NOT ALWAYS SYNC?'",
-        text: "Sync is safer but slower on every write, and it stalls when the copy is unreachable. Async is fast but can lose recent writes and serve old reads.",
-      },
+      metrics: { signal: ["Read pattern"], choice: ["Cache / replica"], cost: ["Staleness"] },
       learned: 2,
     }),
-    base({
-      short: "Framework",
+    step({
+      short: "Work + data",
+      exchanges: scalingDiagrams.slice(2),
       tag: "TECHNIQUE",
-      title: "Pick a database for order history",
+      title: "Queue or shard? Move work, or split the dataset",
       text: [
-        "Use the same six stages every time: <b>requirements and numbers, dominant constraint, shortlist, pick, cost accepted, revisit trigger</b>.",
-        "This trace has 6 frames. Press the arrow to step through. The stage label shows where you are and the candidate list shrinks as you reject options for a stated reason. The numbers are illustrative.",
-      ],
-      sim: SELECT_SIM,
-      learned: 3,
-    }),
-    base({
-      short: "Weak vs strong",
-      tag: "TECHNIQUE",
-      title: "Which reasons would you accept?",
-      text: [
-        "Tap a card, then place it. A strong reason ties to a <b>requirement or a number</b>. A weak one points at hype or habit.",
-        "Watch the last strong card: team familiarity is a real constraint <b>when you state it as one</b>, with the cost of ignoring it.",
+        "A <b>queue</b> moves slow, non-urgent work out of the user's request. <b>Sharding</b> splits data across nodes when one node cannot carry the dataset or write load.",
+        "A queue changes <b>when</b> the work finishes; sharding changes <b>where</b> the data lives. Neither is free capacity: each creates operational work.",
       ],
       board: {
-        mode: "sort",
-        prompt: "Tap a justification, then say if it ties to a requirement.",
+        mode: "columns",
+        prompt: "Choose the lever that matches the constraint",
         columns: [
-          { id: "strong", label: "Ties to a requirement", help: "A need, a number or a stated constraint", tone: "good" },
-          { id: "weak", label: "Weak reason", help: "Hype, habit or an unstated assumption", tone: "bad" },
+          { id: "queue", label: "Queue", tone: "good" },
+          { id: "shard", label: "Shard", tone: "warn" },
         ],
         cards: [
-          {
-            id: "tx",
-            text: "We need multi-row transactions for orders and payments",
-            col: "strong",
-            why: "A named requirement that rules out stores without cross-row atomic writes.",
+          { id: "q1", text: "Slow work can finish later", col: "queue" },
+          { id: "s1", text: "Data/write capacity exceeds one node", col: "shard" },
+          { id: "q2", text: "Return a job ID; process async", col: "queue", tone: "good" },
+          { id: "s2", text: "Partition by a stable key", col: "shard", tone: "good" },
+          { id: "q3", text: "Backlog, retries, duplicate work", col: "queue", tone: "warn" },
+          { id: "s3", text: "Routing, hot keys, cross-shard joins", col: "shard", tone: "warn" },
+        ],
+        compare: {
+          rows: ["Use when", "What changes", "Cost to accept"],
+          reveal: true,
+          guided: true,
+          notes: [
+            "The caller does not need the result immediately: accept the job, return an ID, and expose status or completion.",
+            "One machine is at its data or write limit: split ownership so work lands on multiple nodes.",
+            "Queue: monitor backlog, retries, idempotency, and delivery. Shard: route keys and handle cross-shard work.",
+          ],
+          summary: {
+            title: "Keep the problem straight",
+            points: [
+              "Slow but deferrable task → <b>queue</b>; insufficient single-node data/write capacity → <b>consider sharding</b>.",
+              "Shard late: first check query/index fixes, vertical headroom, and whether reads—not writes—are the real issue.",
+            ],
           },
-          {
-            id: "ratio",
-            text: "Reads are 100x writes, so add a cache",
-            col: "strong",
-            why: "A measured ratio points at the read path as the place to spend.",
-          },
-          {
-            id: "p99",
-            text: "p99 must stay under 200 ms, so no cross-region sync writes",
-            col: "strong",
-            why: "A latency budget with a number turns a vague worry into a limit.",
-          },
-          {
-            id: "team",
-            text: "Team of 3 has no Kafka experience, so use a managed queue",
-            col: "strong",
-            why: "Operations skill is a real constraint when stated as one, with the cost of ignoring it: on-call burden.",
-          },
-          {
-            id: "netflix",
-            text: "Netflix uses it",
-            col: "weak",
-            why: "Their traffic, team and budget are not ours. Show which of our requirements it meets.",
-          },
-          {
-            id: "modern",
-            text: "It is modern and everyone is talking about it",
-            col: "weak",
-            why: "Fashion is not a requirement. It also hides the costs.",
-          },
-          {
-            id: "infinite",
-            text: "It scales infinitely",
-            col: "weak",
-            why: "Nothing does. Scale we do not need is cost we do pay.",
-          },
-          {
-            id: "lastjob",
-            text: "I used it at my last job",
-            col: "weak",
-            why: "Familiarity alone is habit. Say 'our team knows it and migration costs weeks' and it becomes a constraint.",
-          },
+        },
+      },
+      metrics: { signal: ["Task or capacity"], choice: ["Queue / shard"], cost: ["Complexity"] },
+      learned: 2,
+    }),
+    step({
+      short: "Diagnose",
+      tag: "SOLUTION",
+      title: "Match the symptom before naming the component",
+      text: [
+        "Select a workload to trace its data path. Say the <b>signal</b>, the <b>lever</b>, and one <b>cost</b>. Some systems need more than one lever, but start with the constraint the evidence supports.",
+      ],
+      compare: scalingChoices,
+      metrics: { signal: ["Observe"], choice: ["Match the lever"], cost: ["State one risk"] },
+      note: { type: "insight", title: "Interview habit", text: "If the prompt does not reveal the bottleneck, ask for read/write mix, hot-key distribution, latency target, and growth." },
+      learned: 2,
+    }),
+    step({
+      short: "Build / Buy",
+      tag: "TECHNIQUE",
+      title: "Build what differentiates you; buy what safely does not",
+      text: [
+        "There is no universal rule. Build when the capability is strategic, requirements are unusual, and the team can own it. Buy when a mature service meets the need and time-to-market matters.",
+        "“Buy” still has integration, security, support, and exit work. “Build” still has maintenance, on-call, upgrades, and opportunity cost. Compare the whole ownership boundary.",
+      ],
+      compare: {
+        subject: "Catalog search",
+        question: "Who should own search for this launch?",
+        cases: [
+          { title: "Launch in six weeks", signal: "Provider meets relevance and privacy needs", bestFit: "Buy",
+            situation: "Two engineers need to launch standard catalog search. A provider trial meets the agreed search quality target.",
+            rationale: "The provider runs and upgrades the index. Your team still owns the catalog feed, access controls, integration and vendor bill.",
+            reconsider: "If fees grow with queries, compare three-year costs including the engineering work to migrate away." },
+          { title: "Specialized ranking", signal: "Provider trials miss a measured product need", bestFit: "Build",
+            situation: "Matching compatible parts drives purchases. Trials miss important matches, and the team can operate its own ranking service.",
+            rationale: "Owning ranking lets the team tune for compatibility. Include index operations, upgrades, on-call and the features delayed by this work.",
+            reconsider: "If better ranking produces little measurable benefit, compare a simpler hosted option against continuing ownership." },
         ],
       },
-      learned: 4,
+      metrics: { signal: ["Product fit"], choice: ["Build / Buy"], cost: ["Ownership"] },
+      learned: 3,
     }),
-    base({
-      short: "Evolve",
-      tag: "SOLUTION",
-      title: "Start simple, add parts at triggers",
-      show: ["users", "app", "cache", "db", "db2"],
-      state: { app: "ok", db: "ok", cache: "ghost", db2: "ghost" },
-      captions: { db: "one database" },
-      flows: [
-        { from: "users", to: "app", kind: "request", count: 1, speed: 0.4 },
-        { from: "app", to: "db", kind: "request", count: 1, speed: 0.4 },
-      ],
-      meters: { db: 35 },
-      metrics: { load: ["500 req/s"], dbbusy: ["35%", "good"] },
+    step({
+      short: "Three-year cost",
+      tag: "TECHNIQUE",
+      title: "Compare TCO, not just the first invoice",
       text: [
-        "Design for today's load plus a named trigger, not for imaginary scale. Tap the three stages: each part appears only after a number says it is needed. Numbers are illustrative.",
-        "Every part has a price. A cache adds <b>stale data and invalidation</b>. A shard adds <b>cross-shard queries and a painful resharding</b>. A single database costs almost nothing to run.",
-      ],
-      focus: [
-        {
-          id: "one",
-          label: "1 · One database",
-          view: {
-            state: { app: "ok", db: "ok", cache: "ghost", db2: "ghost" },
-            badges: { db: { text: "35% busy", tone: "good" } },
-            captions: { db: "one database" },
-            metrics: { load: ["500 req/s"], dbbusy: ["35%", "good"] },
-          },
-          text: "Start here. One database, simple to run and consistent. Nothing is added until a measurement says so.",
-        },
-        {
-          id: "cache",
-          label: "2 · Add a cache",
-          view: {
-            state: { app: "ok", db: "busy", cache: "ok", db2: "ghost" },
-            badges: { db: { text: "90% busy: reads", tone: "bad" } },
-            flows: [
-              { from: "users", to: "app", kind: "request", count: 2, speed: 0.4 },
-              { from: "app", to: "cache", kind: "lookup", count: 1, speed: 0.4, label: "reads move here" },
-            ],
-            captions: { cache: "cost: stale data" },
-            metrics: { load: ["3,000 req/s"], dbbusy: ["90%", "bad"] },
-          },
-          text: "<b>Trigger:</b> reads are 25x writes and the database hits 90% busy. Add a cache or replica for reads. Cost: stale reads and invalidation.",
-        },
-        {
-          id: "shard",
-          label: "3 · Shard",
-          view: {
-            state: { app: "ok", db: "busy", db2: "ok", cache: "ok" },
-            badges: { db: { text: "writes 95% busy", tone: "bad" } },
-            flows: [{ from: "app", to: "db2", kind: "request", count: 1, speed: 0.4, label: "split by user" }],
-            captions: { db2: "cost: cross-shard queries" },
-            metrics: { load: ["12,000 req/s"], dbbusy: ["95%", "bad"] },
-          },
-          text: "<b>Trigger:</b> writes alone fill one primary even with the cache. Only now split by user. Cost: cross-shard queries and hard resharding.",
-        },
-      ],
-      learned: 5,
-    }),
-    base({
-      short: "Decide four",
-      tag: "SOLUTION",
-      title: "Choose, then say what it costs",
-      text: [
-        "Four scenarios. Tap one, read the tempting answer, the better one, and the cost you accept by taking it.",
-        "Every good answer has the same shape: <b>choice, reason, cost</b>.",
+        "Illustrative planning assumptions, not market quotes: building costs <b>$60k</b> up front plus <b>$6k/month</b> for infrastructure and operations. Buying costs <b>$15k</b> to integrate plus <b>$8k/month</b> for subscription and internal support.",
+        "Over 36 months: build = <b>$60k + 36 × $6k = $276k</b>. Buy = <b>$15k + 36 × $8k = $303k</b>, before any exit cost. The cheaper estimate is not automatically the better choice: check the assumptions and strategic value.",
       ],
       board: {
         mode: "pick",
-        prompt: "Which scenario do you want to decide?",
-        start: null,
+        guided: true,
+        prompt: "Which option would you recommend for this three-year plan?",
         options: [
           {
-            id: "ledger",
-            label: "A payments ledger",
+            id: "build",
+            label: "Build",
             rows: [
-              ["Tempting", "Always-available replicas with eventual consistency", "bad"],
-              ["Better", "Strong consistency on one primary with sync replication", "good"],
-              ["Cost accepted", "Slower writes; refuse writes during a partition"],
+              ["Illustrative TCO", "$276k before team growth", "good"],
+              ["Includes", "$60k build + $216k run cost"],
+              ["Risk", "Reliability work can consume roadmap time", "warn"],
             ],
-            verdict:
-              "Money must not conflict, so consistency beats availability here. Revisit if write latency breaks the checkout budget.",
+            verdict: "Build is $27k lower under these assumptions and may be right if the capability differentiates the product and the team can own on-call.",
           },
           {
-            id: "feed",
-            label: "An activity feed",
+            id: "buy",
+            label: "Buy",
             rows: [
-              ["Tempting", "Strongly consistent reads everywhere", "bad"],
-              ["Better", "Cached, async-replicated reads", "good"],
-              ["Cost accepted", "A post can show up seconds late"],
+              ["Illustrative TCO", "$303k before exit cost", "warn"],
+              ["Includes", "$15k integration + $288k recurring"],
+              ["Risk", "Vendor lock-in and price changes", "warn"],
             ],
-            verdict:
-              "Nobody is harmed by a feed that is a few seconds old, and low latency keeps users. Revisit if freshness becomes a complaint.",
+            verdict: "Buy costs $27k more in this model, but can still win if faster launch or reduced operational risk is worth the premium. Add exit and migration costs before deciding.",
           },
           {
-            id: "mvp",
-            label: "A startup MVP with 3 engineers",
+            id: "revisit",
+            label: "Re-check the assumptions",
             rows: [
-              ["Tempting", "Microservices plus a sharded database", "bad"],
-              ["Better", "One managed relational database in a monolith", "good"],
-              ["Cost accepted", "A harder split later and one failure domain"],
+              ["Build case", "Add hiring, upgrades, and opportunity cost", "warn"],
+              ["Buy case", "Add exit, migration, and vendor increases", "warn"],
+              ["Decision", "Recalculate when these costs change"],
             ],
-            verdict:
-              "Needs are unclear and the team is small, so simplicity wins. Revisit when a number such as 70% database busy says so.",
-          },
-          {
-            id: "export",
-            label: "A nightly analytics export",
-            rows: [
-              ["Tempting", "Real-time streaming pipeline", "bad"],
-              ["Better", "A batch job that runs once a night", "good"],
-              ["Cost accepted", "Data is up to a day old"],
-            ],
-            verdict: "Nobody needs it sooner, and batch is cheaper and simpler to run. Revisit if a team needs hourly numbers.",
+            verdict: "Correct when estimates hide ownership. Include engineering and operations for build, plus integration and exit for buy; revisit as volume and team capacity change.",
           },
         ],
       },
-      learned: 6,
+      metrics: { signal: ["36 months"], choice: ["$276k / $303k*"], cost: ["Exit excluded"] },
+      note: { type: "tip", title: "TCO checklist", text: "Implementation + infrastructure + support/on-call + migration + exit + opportunity cost. The figures above are illustrative assumptions only." },
+      learned: 4,
     }),
-    base({
-      short: "Say it",
-      tag: "RECAP",
-      title: "Say it in an interview",
+    step({
+      short: "Defend it",
+      tag: "SOLUTION",
+      title: "Make a choice, name its cost, and set a revisit trigger",
       text: [
-        "The 30-second answer: <b>I chose X because the requirement is Y at about N per second. I accept cost Z. I would revisit if N passes a named limit.</b>",
-        "Tap each card to check yourself, then the pointers for what to mention next.",
+        "A strong interview answer is conditional: <b>“Given this bottleneck, I would start with X because it improves Y. I accept Z as the cost, measure A, and revisit if B crosses the limit.”</b>",
+        "Choose the answer that is specific about evidence and the trade-off. Avoid claiming one technology is always best.",
       ],
       board: {
-        mode: "flip",
-        prompt: "Tap each card to turn it over",
-        cards: [
-          {
-            id: "a1",
-            text: "1. The 4-part answer",
-            sub: "choice, reason, cost, revisit",
-            back: "Name the choice, tie the reason to a requirement or number, state the cost you accept and say what would make you revisit, with a number. Listing pros and cons is not an answer.",
-          },
-          {
-            id: "a2",
-            text: "2. The five axes",
-            sub: "what each choice costs",
-            back: "Consistency vs availability and latency, latency vs throughput, read vs write speed, performance vs cost, simplicity vs flexibility. Pick a side and name its price.",
-          },
-          {
-            id: "a3",
-            text: "3. The framework",
-            sub: "six stages",
-            back: "Requirements and numbers, dominant constraint, shortlist, pick, cost accepted, revisit trigger. Reject each option for a reason tied to a requirement.",
-          },
-          {
-            id: "a4",
-            text: "4. Start simple",
-            sub: "evolve at triggers",
-            back: "One database first. Add a cache or replica when reads dominate and the database is busy, and shard only past a single-node write ceiling. Each part has a cost.",
-          },
-          {
-            id: "n1",
-            text: "Mention next: consistency",
-            sub: "CAP and PACELC",
-            back: "CAP and PACELC are vocabulary for the consistency axis, mainly during partitions. They are one axis, not the whole discussion. Details come in the consistency and CAP lessons.",
-          },
-          {
-            id: "n2",
-            text: "Mention next: sharding",
-            sub: "hard to reverse",
-            back: "Data models and shard keys are costly to change, so justify them most carefully. Sharding mechanics come in a later lesson.",
-          },
+        mode: "pick",
+        guided: true,
+        prompt: "A read replica has 80 ms lag, but checkout needs read-your-writes. What do you do?",
+        options: [
+          { id: "force", label: "Send every read to replicas", rows: [["Latency", "More capacity", "good"], ["Correctness", "Can violate read-your-writes", "bad"]], verdict: "Do not send correctness-sensitive checkout reads to a lagging replica without a consistency strategy." },
+          { id: "route", label: "Keep critical reads on primary", rows: [["Checkout", "Read your own write", "good"], ["Other reads", "Use replicas where lag is acceptable", "good"], ["Cost", "More primary load", "warn"]], verdict: "Route by consistency need; measure primary capacity and replica lag, then add a better fit only if needed." },
+          { id: "shard", label: "Shard immediately", rows: [["Bottleneck", "Not shown to be data/write capacity", "bad"], ["Complexity", "Routing + cross-shard work", "warn"]], verdict: "Sharding does not address the stated consistency issue. Diagnose before increasing complexity." },
         ],
       },
-      note: {
-        type: "next",
-        title: "INTERVIEW CHECKLIST",
-        text: "Five axes · cost of each choice · six-stage framework · reasons tied to numbers · start simple · choice, reason, cost, revisit.",
-      },
-      learned: 6,
+      metrics: { signal: ["Evidence"], choice: ["Conditional"], cost: ["Revisit trigger"] },
+      note: { type: "next", title: "Next", text: "Use this same sequence in component choices: identify the constraint, compare options, and defend the cost." },
+      learned: 4,
+    }),
+    step({
+      short: "Interview answer",
+      exchanges: scalingDiagrams.map((diagram, i) => ({ ...diagram, topology: (["cache", "replica", "queue", "shard"] as const)[i] })),
+      explain: [
+        { label: "Evidence", question: "What did the trace establish?", example: "During the sale, a sample page took 1,400 ms. The catalog read used 1,320 ms. Nine in ten reads targeted the same ten descriptions.", reasoning: "Repeated reads make reuse plausible. I would check the key distribution across many requests before choosing a cache." },
+        { label: "Decision", question: "Which data would you cache?", example: "Descriptions can be one minute old. Checkout must use the price that is current when the order is placed.", reasoning: "I would cache descriptions by product ID for up to a minute and read the authoritative price at checkout. I would measure cache hits, database reads and p95 page latency under similar traffic." },
+        { label: "Change the choice", question: "What if traffic spreads across many products?", example: "The hit rate drops and database reads rise. A replica could serve catalog browsing, but it trails the primary by 80 ms.", reasoning: "Measure replica lag against the browsing freshness target. Route reads that must see a just-committed update to the primary and check that it can handle that load." },
+        { label: "Interview answer", question: "How would you defend this in an interview?", example: "“I’d start with a description cache because a small set of keys drives our database wait. I accept a minute of stale descriptions. I’d verify that DB reads and p95 fall while checkout prices stay current.”", reasoning: "Add an exit condition: “If reuse falls and distinct reads saturate the primary, I’d evaluate a read replica. I’d reserve sharding for a measured single-node capacity limit.”" },
+      ],
+      tag: "RECAP",
+      title: "A short answer that shows your reasoning",
+      text: [
+        "“I would first confirm whether the bottleneck is repeated reads, broad read throughput, deferred work, or single-node data/write capacity. I would choose cache, replicas, a queue, or sharding only when the signal supports it, and name staleness, lag, backlog, or routing complexity as the cost.”",
+        "“For Build vs Buy, I would compare differentiation, team ownership, and multi-year TCO—including operations and exit cost. I would state the assumptions and the metric or cost threshold that would make me revisit the decision.”",
+      ],
+      metrics: { signal: ["Diagnose"], choice: ["Explain why"], cost: ["Name what you accept"] },
+      learned: 4,
     }),
   ],
 };

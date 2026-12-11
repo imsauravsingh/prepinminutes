@@ -1,0 +1,4 @@
+.caseStage { padding-top: 2.8rem; }
+.instruction { margin: 0; padding: 0 .85rem .65rem; }
+.advance { padding: .45rem .75rem; border-top: 1px solid var(--line); }
+.advance button { background: var(--green); border: 1px solid var(--line-2); border-radius: .5rem; padding: .4rem .7rem; }

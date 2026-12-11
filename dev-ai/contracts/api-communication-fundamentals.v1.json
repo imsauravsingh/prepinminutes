@@ -1,97 +1,39 @@
 {
   "topic": "api-communication-fundamentals",
-  "id": "FND005",
   "title": "REST, GraphQL, gRPC, WebSockets & API Protocols",
   "domain": "system-design",
   "section": "Intermediate",
-  "category": "APIs & Communication",
-  "priority": "P1",
-  "type": "C",
-  "audience": "Beginner to mid-level. Knows client-server request flow and sync vs async from earlier topics, has called a JSON API, may never have chosen a protocol or thought about idempotency.",
+  "type": "B",
+  "audience": "Beginner to mid-level candidate who understands HTTP basics and needs to select an API style for a product scenario.",
   "objectives": [
-    { "id": "O1", "text": "Explain REST: resources as nouns, HTTP methods as verbs, status codes, stateless requests, and why the contract (URLs, shapes) is the product.", "acceptance": "A diagram step shows client and API with a request flow (GET /orders/42) and a response flow with a 200 pill, then a second stage with a 404 or 201 pill. Step text says resource, method, status code and stateless. Max 3 floating labels.", "interview": "How would you design the API for an orders service?" },
-    { "id": "O2", "text": "Say which methods are safe and idempotent and why that matters for retries; name idempotency keys for POST and cursor pagination for lists.", "acceptance": "A sort board places GET, PUT, DELETE, POST, PATCH into 'safe to retry', 'retry only with an idempotency key' with a one-line reason each, including the nuance that DELETE is idempotent though it changes state and PATCH depends on the operation. Cells under 12 words.", "interview": "A payment request times out and the client retries. How do you avoid charging twice?" },
-    { "id": "O3", "text": "Explain GraphQL: one endpoint, the client names the fields, solving over-fetching and many round trips, and its costs (caching, N+1, query cost, complexity).", "acceptance": "A trace compares loading one screen with REST (3 calls, extra fields, running round-trip and KB counters) and with GraphQL (1 query, only needed fields), then a frame showing N+1 resolver calls and the batching fix, and a frame showing a deep query that needs a cost limit. Counters update per frame.", "interview": "Why would a mobile team want GraphQL, and what problems does it bring?" },
-    { "id": "O4", "text": "Explain gRPC: contract-first protobuf, binary payloads, HTTP/2 multiplexing, four call types, and where it fits (internal service-to-service) and where it does not (browsers, public APIs without a proxy).", "acceptance": "A diagram step shows two services with several concurrent calls on one HTTP/2 connection and a smaller payload pill than the JSON equivalent (labelled illustrative). Step text names protobuf, schema first, streaming and 'internal east-west'. Max 3 labels.", "interview": "When would you pick gRPC over REST for service-to-service calls?" },
-    { "id": "O5", "text": "Choose a real-time delivery style: polling, long polling, Server-Sent Events, WebSockets, and what each costs in requests, delay, open connections and scaling.", "acceptance": "A live sim has a switch for the mode (polling, long polling, SSE, WebSocket) and a client-count control. Counters show requests/s, average update delay and open connections. Polling shows highest requests/s and delay about half the interval; WebSocket shows few requests, low delay, many open connections. A check file proves the direction of each counter. Text notes sticky or stateful connections complicate load balancing.", "interview": "How would you build live notifications or a chat? Polling or WebSockets?" },
-    { "id": "O6", "text": "Pick the right protocol for a scenario and justify it, including public vs internal, browsers, caching and streaming needs.", "acceptance": "A compare board has one row per option (REST, GraphQL, gRPC, SSE, WebSocket) with columns for best fit, strength, main cost. A pick board gives at least 4 scenarios with plausible wrong options (for example WebSocket for a rarely updated dashboard, gRPC straight to a browser). Each pick shows a reason.", "interview": "Which protocol would you use for X, and why not the others?" }
+    { "id": "O1", "text": "Describe how REST, GraphQL, gRPC, and WebSockets communicate and what each is good at.", "acceptance": "A separate step explains the core interaction model, strengths, and limits of each protocol in plain language.", "interview": "Walk me through the API protocol you would choose for this product." },
+    { "id": "O2", "text": "Compare REST with GraphQL for client/server data needs.", "acceptance": "The candidate distinguishes resource endpoints from client-selected graph queries and names caching/tooling versus query/resolver complexity.", "interview": "Why choose GraphQL instead of REST for a multi-client application?" },
+    { "id": "O3", "text": "Distinguish gRPC from WebSockets and select for service RPC versus persistent bidirectional updates.", "acceptance": "The candidate identifies typed RPC/streaming versus an open full-duplex connection and gives a valid fit and trade-off for each.", "interview": "Would you use gRPC or WebSockets for live updates between these components?" },
+    { "id": "O4", "text": "Choose a protocol for real scenarios and explain the trade-off.", "acceptance": "The candidate classifies browser resource reads, flexible mobile screens, internal typed service calls, and live collaboration, while acknowledging valid alternatives and constraints.", "interview": "Which protocol fits each client and interaction pattern, and what would make you change your choice?" }
   ],
-  "mandatoryConcepts": [
-    "REST: resources, HTTP methods, status codes, statelessness",
-    "Idempotency and safe methods; idempotency keys for retried POSTs",
-    "Pagination (offset vs cursor), API versioning, one-line each",
-    "GraphQL: single endpoint, client-chosen fields, over/under-fetching, N+1 and query cost",
-    "gRPC: protobuf, HTTP/2, streaming call types, internal service use",
-    "Polling vs long polling vs SSE vs WebSockets",
-    "Protocol trade-offs: caching, browser support, payload size, coupling, tooling"
-  ],
-  "supportingConcepts": [
-    "HTTP caching of GET (ETag, Cache-Control) as a REST advantage, one line, link to cdn-edge-caching",
-    "Rate limiting returns 429 with Retry-After, one line, details belong to rate limiting topic",
-    "Webhooks as server-to-server push, one line",
-    "gRPC-Web or gateway for browsers, one line",
-    "Backward-compatible evolution: add fields, do not remove; protobuf field numbers",
-    "Real systems as examples only: GitHub (REST and GraphQL), Stripe idempotency keys, Slack and trading UIs on WebSockets"
-  ],
-  "prerequisites": ["client-server-request-lifecycle", "sync-vs-async-communication"],
-  "misconceptions": [
-    "REST means JSON over HTTP (it is a resource-and-method style; JSON is only the usual format).",
-    "GraphQL replaces REST everywhere (it moves cost to the server, weakens HTTP caching and needs query limits).",
-    "gRPC is always faster, so use it everywhere (gains show on internal chatty calls; browsers and public APIs need a gateway).",
-    "WebSockets are always better than polling (they hold connections, complicate scaling and reconnects; polling or SSE is often enough).",
-    "PUT and DELETE are unsafe to retry (they are idempotent; POST is the risky one).",
-    "Idempotent means no side effects (it means repeating gives the same end state).",
-    "Offset pagination is fine at any scale (deep offsets are slow and rows shift under inserts)."
-  ],
-  "interviewQuestions": [
-    "REST vs GraphQL vs gRPC: how do you choose?",
-    "What does idempotent mean and how do you make a payment API safe to retry?",
-    "What problems does GraphQL solve and create?",
-    "Why is gRPC popular between microservices?",
-    "Polling, SSE or WebSockets for live updates, and why?",
-    "How do you paginate a large, changing list?",
-    "How do you version an API without breaking clients?"
-  ],
+  "mandatoryConcepts": ["REST resources and HTTP semantics", "GraphQL schema and client-selected fields", "gRPC IDL, generated clients, Protocol Buffers, unary and streaming RPC", "WebSocket persistent full-duplex connection", "strengths, limits, and scenario selection"],
+  "supportingConcepts": ["HTTP caching and status codes", "over-fetching and under-fetching", "GraphQL resolver N+1 and query limits", "gRPC browser compatibility and HTTP/2", "WebSocket connection state and fan-out"],
+  "prerequisites": ["networking-protocols", "http-https-tls", "data-serialization-schema"],
+  "misconceptions": ["GraphQL automatically makes every API faster.", "gRPC is only for microservices and cannot stream.", "WebSockets are just faster REST requests.", "One protocol must be used for every interaction in a product.", "WebSocket connection upgrades remove the need for authentication and authorization."],
+  "interviewQuestions": ["REST or GraphQL for a mobile product with many screen-specific views?", "When does GraphQL add more complexity than value?", "When would you pick gRPC over REST?", "When does a WebSocket make sense?", "Could one product use more than one protocol?"],
   "steps": [
-    { "n": 1, "goal": "REST in one picture: a resource URL, a method, a status code; every request carries what the server needs (O1).", "engine": "diagram", "why": "A request/response flow between two places. 2-3 nodes: client, API, optional database. Stage 1 GET /orders/42 with 200 pill, stage 2 POST /orders with 201 and a 404 for a missing id. Max 3 labels. Link back to client-server-request-lifecycle in one line; no handshake detail." },
-    { "n": 2, "goal": "Safe retries: which methods can be repeated, and idempotency keys for POST; cursor pagination and versioning as one-line add-ons (O2).", "engine": "board:sort", "why": "Classification with a reason each: GET, PUT, DELETE, POST, PATCH, POST with idempotency key into 'safe to repeat' or 'needs a key'. Not a comparison table, and a trace would add little. Pagination and versioning go in the step text, not a new engine." },
-    { "n": 3, "goal": "One screen, three REST calls with extra fields vs one GraphQL query; then N+1 and the deep-query risk (O3).", "engine": "prepsim:trace", "why": "State over time: calls made, KB transferred, resolver calls per frame. Frames: REST x3, GraphQL x1, N+1 (1 + 20 resolver calls), batching fix, deep nested query rejected by a cost limit. A diagram cannot show the counters changing. Numbers illustrative." },
-    { "n": 4, "goal": "gRPC: schema-first protobuf contract, binary payload, many calls multiplexed on one HTTP/2 connection, streaming types, best for internal calls (O4).", "engine": "diagram", "why": "Flow between two services with concurrent flows on one link and a payload size pill (illustrative, for example JSON 1 KB vs protobuf 0.3 KB). Browser limits stated in text. Different diagram purpose from step 1: connection reuse, not request shape." },
-    { "n": 5, "goal": "Real-time delivery: switch between polling, long polling, SSE and WebSocket and watch requests/s, update delay and open connections (O5).", "engine": "prepsim:live", "why": "Weighted traffic with counters and a mode switch is the clearest what-if (pattern: live sim with switches). Controls: mode, clients 1k to 100k, poll interval. Counters must carry the lesson on phone (dots hidden). Illustrative numbers; check file proves counter directions." },
-    { "n": 6, "goal": "Side by side: REST, GraphQL, gRPC, SSE, WebSocket by best fit, strength, main cost (O6).", "engine": "board:columns", "why": "Pure comparison with row-by-row reveal. Highlight the default (REST for public APIs, gRPC internal, WebSocket only for two-way). Cells under 10 words." },
-    { "n": 7, "goal": "Decide: public partner API, mobile feed with many fields, internal chatty services, live scoreboard, collaborative editor, retried payment (O2-O6).", "engine": "board:pick", "why": "Scenario to decision with plausible wrong options such as WebSocket for a rarely updated dashboard, gRPC direct to a browser, GraphQL for a simple internal CRUD. Tests judgment." },
-    { "n": 8, "goal": "Say it: 30-second answer plus recall of idempotent, cursor, N+1, protobuf, HTTP/2, SSE vs WebSocket (O1-O6).", "engine": "board:flip", "why": "Facts to recall; end with interview-ready summary and pointers to sync-vs-async-communication and cdn-edge-caching." }
+    { "n": 1, "goal": "Frame APIs as a contract between a client and a service.", "engine": "text", "why": "Start from the interaction need rather than acronyms." },
+    { "n": 2, "goal": "Explain REST one point at a time: resource, method, response, cacheability, and fit.", "engine": "text", "why": "A concise example anchors each property before comparison." },
+    { "n": 3, "goal": "Explain GraphQL one point at a time: schema, query, resolver, benefit, and operational cost.", "engine": "text", "why": "Show how the client selects fields, then surface N+1 and query governance." },
+    { "n": 4, "goal": "Compare REST and GraphQL across request shape, caching, client flexibility, and complexity.", "engine": "board:columns", "why": "Reveal one difference at a time instead of asking candidates to memorize a feature list." },
+    { "n": 5, "goal": "Explain gRPC: typed contract, code generation, binary payload, RPC styles, and fit.", "engine": "text", "why": "Make the service-to-service contract and streaming option concrete." },
+    { "n": 6, "goal": "Explain WebSockets: upgrade, persistent full-duplex messages, live use cases, and operational costs.", "engine": "text", "why": "Contrast a connection that stays open with request/response APIs." },
+    { "n": 7, "goal": "Choose REST, GraphQL, gRPC, or WebSockets for realistic workloads.", "engine": "board:sort", "why": "The candidate applies the distinctions to scenarios after seeing each protocol individually." },
+    { "n": 8, "goal": "Summarize protocol choice in an interview-ready answer.", "engine": "text", "why": "A short recommendation names the interaction, benefit, cost, and fallback." }
   ],
-  "engines": ["diagram", "board:sort", "prepsim:trace", "prepsim:live", "board:columns", "board:pick", "board:flip"],
+  "engines": ["board:columns", "board:sort"],
   "scenarios": [
-    { "id": "S1", "change": "Step 1: play both stages", "expect": "GET shows 200 with the resource; POST shows 201; the missing id shows 404" },
-    { "id": "S2", "change": "Step 2: place all items", "expect": "GET, PUT, DELETE go to safe to repeat; POST and PATCH need a key; each shows its reason" },
-    { "id": "S3", "change": "Step 3: step through REST, GraphQL, N+1, batching, deep query", "expect": "REST shows 3 calls and more KB; GraphQL shows 1 call and fewer KB; N+1 raises resolver calls; batching lowers them; deep query is rejected" },
-    { "id": "S4", "change": "Step 5: switch from polling to WebSocket at 10k clients", "expect": "requests/s and delay fall; open connections rise to about the client count" },
-    { "id": "S5", "change": "Step 5: raise clients from 1k to 100k under long polling and WebSocket", "expect": "open connections scale with clients and the lesson text flags the connection-scaling cost" },
-    { "id": "S6", "change": "Step 7: answer all scenarios", "expect": "correct picks show reasons; wrong options show why they fail" }
+    { "id": "S1", "change": "A public browser client reads stable product resources and benefits from HTTP caching.", "expect": "REST is a straightforward default; explain resource semantics and cache headers." },
+    { "id": "S2", "change": "Mobile screens need different combinations of nested fields and over-fetching is material.", "expect": "GraphQL may help; name resolver N+1, query complexity, and caching costs." },
+    { "id": "S3", "change": "Internal services need a typed contract and efficient unary calls or streams.", "expect": "gRPC is a strong fit; acknowledge browser support and operational/tooling constraints." },
+    { "id": "S4", "change": "A collaboration client and server exchange events continuously in both directions.", "expect": "WebSockets fit; discuss auth, connection lifecycle, fan-out, and scaling." }
   ],
-  "outOfScope": [
-    "Sync vs async messaging, queues, 202 job pattern (sync-vs-async-communication; one-line link only)",
-    "Rate limiting algorithms, API gateway internals",
-    "Authentication and authorization (OAuth, JWT)",
-    "HTTP/2 and HTTP/3 frame internals, TLS",
-    "GraphQL schema design and federation details",
-    "Message brokers and event streaming",
-    "WebSocket server scaling beyond a mention",
-    "AI/LLM topics"
-  ],
-  "files": [
-    "src/content/lessons/system-design/api-communication-fundamentals.ts",
-    "src/content/lessons/system-design/api-communication-fundamentals.check.mjs"
-  ],
-  "assumptions": [
-    "Research rounds 0 used: REST semantics (RFC 9110 idempotent methods), GraphQL, gRPC on HTTP/2 and SSE vs WebSocket are stable standard material; sources list empty.",
-    "Illustrative numbers, labelled: payload sizes, call counts, client counts. Check file proves direction of counters only.",
-    "No Try It step: no rules module fits and polling maths is covered better by PrepSim live. No engine change needed.",
-    "Skeleton deliberately differs from columns+pick+flip: sort leads to idempotency, trace shows GraphQL counters, live sim shows real-time cost; the closing columns/pick/flip carry the decision objective only.",
-    "Length about 10 to 12 minutes; step 5 is the crowded step, counters carry the lesson on phone.",
-    "Curriculum id FND005, P1, section Intermediate, category APIs & Communication from dev-ai/state/curriculum/system-design.json."
-  ],
-  "engineChange": null
+  "outOfScope": ["full OpenAPI or GraphQL schema syntax", "protocol benchmark claims", "vendor-specific framework setup", "WebRTC media transport"],
+  "files": ["src/content/lessons/system-design/api-communication-fundamentals.ts", "src/content/lessons/index.ts"],
+  "assumptions": ["REST/GraphQL, gRPC, and WebSockets are each taught in their own step before explicit comparisons and scenario sorting.", "No PrepFlow diagram is needed because the learning goal is protocol behavior and selection, not a multi-component architecture flow.", "The lesson allows more than one technically valid choice when constraints differ."]
 }

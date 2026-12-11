@@ -1,553 +1,359 @@
-import type { Lesson, LessonStep } from "@/components/lessons/types";
-import type { LiveSim, TraceSim } from "@/components/sim/types";
+import type { ExchangeDiagram, Lesson, LessonStep } from "@/components/lessons/types";
 
-/*
- * REST, GraphQL, gRPC, WebSockets & API Protocols (FND005). The candidate leaves able to explain REST semantics, retry safely with
- * idempotency keys, paginate and version, compare GraphQL and gRPC with their costs, choose a real-time delivery style and pick a
- * protocol for a scenario with a reason.
- * Engines per step: 1 diagram + focus · 2 Board sort · 3 PrepSim trace · 4 diagram + focus · 5 PrepSim live · 6 Board columns ·
- * 7 Board pick · 8 Board flip.
- * All numbers are illustrative.
- */
-const base = (s: Omit<LessonStep, "show" | "metrics"> & Partial<Pick<LessonStep, "show" | "metrics">>): LessonStep => ({
+const step = (s: Omit<LessonStep, "show" | "metrics"> & Partial<Pick<LessonStep, "show" | "metrics">>): LessonStep => ({
   show: [],
   metrics: {},
   ...s,
 });
 
-/** Step 3: one screen, REST vs GraphQL. Vars per frame are exported so the check can recompute the direction of each counter. */
-export const SCREEN_SIM: TraceSim = {
-  v: 1,
-  kind: "trace",
-  title: "Loading one order screen (all numbers illustrative)",
-  pace: 2.6,
-  vars: [
-    { id: "trips", label: "Round trips" },
-    { id: "kb", label: "Data (KB)" },
-    { id: "work", label: "Server lookups" },
-  ],
-  frames: [
-    {
-      vars: { trips: "3", kb: "14", work: "3" },
-      hot: "trips",
-      note: "<b>REST x3</b>: /orders/42, /users/7, /alerts. Three round trips, 14 KB, and most fields are never shown.",
-      tone: "warn",
-    },
-    {
-      vars: { trips: "1", kb: "4", work: "3" },
-      hot: "kb",
-      note: "<b>GraphQL x1</b>: one query names the 6 fields the screen needs. One round trip, 4 KB.",
-      tone: "good",
-    },
-    {
-      vars: { trips: "1", kb: "4", work: "21" },
-      hot: "work",
-      note: "<b>N+1</b>: 20 orders, each author fetched alone. 1 list lookup + 20 author lookups = 21.",
-      tone: "bad",
-    },
-    {
-      vars: { trips: "1", kb: "4", work: "2" },
-      hot: "work",
-      note: "<b>Batching</b> (a loader groups the 20 author ids): 1 list lookup + 1 batched author lookup = 2.",
-      tone: "good",
-    },
-    {
-      vars: { trips: "1", kb: "0", work: "0" },
-      hot: "trips",
-      note: "<b>Deep query</b>: orders, items, products, reviews, authors. Cost 4,800 is over the limit of 1,000, so it is rejected.",
-      tone: "warn",
-    },
-  ],
-};
-
-/** Step 5: delivery styles. The model drives the numbers in the notes; the check recomputes them. */
-export const REALTIME_MODEL = {
-  pollIntervalS: 10,
-  newsEveryS: 30,
-  modes: {
-    poll: { reqPerClientS: 1 / 10, delayMs: 5000, holds: false },
-    longpoll: { reqPerClientS: 1 / 30, delayMs: 200, holds: true },
-    sse: { reqPerClientS: 0, delayMs: 50, holds: true },
-    ws: { reqPerClientS: 0, delayMs: 40, holds: true },
+const exchanges = {
+  rest: {
+    name: "REST", caller: "Shopper’s browser", service: "Catalog API",
+    messages: [
+      { direction: "send", label: "GET /products/42" },
+      { direction: "receive", label: "200 OK · product description + cache headers" },
+    ],
+    takeaway: "The URL identifies a resource. Its cache headers tell the browser when it can reuse this response.",
   },
-} as const;
-
-export const REALTIME_SIM: LiveSim = {
-  v: 1,
-  kind: "live",
-  title: "Live updates to 10,000 clients (all numbers illustrative)",
-  rate: 2.2,
-  scale: "1 dot ≈ 100 requests or updates",
-  nodes: [
-    { id: "clients", label: "Clients", sub: "10k or 100k", color: "client" },
-    { id: "lb", label: "Load balancer", color: "lb" },
-    { id: "server", label: "Server", color: "server" },
-  ],
-  paths: [
-    { id: "pollEmpty", label: "Poll, nothing new", weight: 67, hops: ["clients", "lb", "server"], ms: 5000, tone: "bad" },
-    { id: "pollHit", label: "Poll, update found", weight: 33, hops: ["clients", "lb", "server"], ms: 5000, tone: "warn" },
-    { id: "lp", label: "Long poll answered", weight: 0, hops: ["clients", "lb", "server"], ms: 200, tone: "warn" },
-    { id: "sse", label: "Pushed on an open stream", weight: 0, hops: ["clients", "lb", "server"], ms: 50, tone: "good" },
-    { id: "ws", label: "Pushed on an open socket", weight: 0, hops: ["clients", "lb", "server"], ms: 40, tone: "good" },
-  ],
-  counters: [
-    { label: "Avg update delay", value: "avg", warnAbove: 1000 },
-    { label: "Empty polls", value: { path: "pollEmpty", as: "pct" }, warnAbove: 20 },
-    { label: "Holds a connection open", value: { path: ["lp", "sse", "ws"], as: "pct" } },
-  ],
-  switches: [
-    {
-      id: "poll100",
-      label: "Polling, 100k clients",
-      weights: { pollEmpty: 67, pollHit: 33, lp: 0, sse: 0, ws: 0 },
-      note: "Every client asks every 10 s: <b>10,000 requests/s</b>, two in three find nothing. Delay is about half the interval, <b>5 s</b>. Almost no connection stays open.",
-    },
-    {
-      id: "lp10",
-      label: "Long polling, 10k clients",
-      weights: { pollEmpty: 0, pollHit: 0, lp: 100, sse: 0, ws: 0 },
-      note: "The server holds each request until news arrives. About <b>333 requests/s</b>, delay <b>0.2 s</b>, but <b>10,000 connections</b> stay open.",
-    },
-    {
-      id: "lp100",
-      label: "Long polling, 100k clients",
-      weights: { pollEmpty: 0, pollHit: 0, lp: 100, sse: 0, ws: 0 },
-      note: "About <b>3,333 requests/s</b> and <b>100,000 open connections</b>. Held connections are the new cost, and a balancer needs a sticky or shared-state plan.",
-    },
-    {
-      id: "sse10",
-      label: "SSE, 10k clients",
-      weights: { pollEmpty: 0, pollHit: 0, lp: 0, sse: 100, ws: 0 },
-      note: "One open one-way stream per client. About <b>0 requests/s</b> after connecting, delay <b>50 ms</b>, <b>10,000 open connections</b>. It reconnects by itself.",
-    },
-    {
-      id: "sse100",
-      label: "SSE, 100k clients",
-      weights: { pollEmpty: 0, pollHit: 0, lp: 0, sse: 100, ws: 0 },
-      note: "<b>100,000 open streams</b>. Cheap per update, but every stream holds memory and a socket on some server.",
-    },
-    {
-      id: "ws10",
-      label: "WebSocket, 10k clients",
-      weights: { pollEmpty: 0, pollHit: 0, lp: 0, sse: 0, ws: 100 },
-      note: "Two-way open socket. About <b>0 requests/s</b>, delay <b>40 ms</b>, <b>10,000 open connections</b>. Needed only if clients also send often.",
-    },
-    {
-      id: "ws100",
-      label: "WebSocket, 100k clients",
-      weights: { pollEmpty: 0, pollHit: 0, lp: 0, sse: 0, ws: 100 },
-      note: "<b>100,000 stateful connections</b>. Load balancing is harder: a client stays on one server, so a restart means a reconnect storm.",
-    },
-  ],
-};
+  graphql: {
+    name: "GraphQL", caller: "Mobile order screen", service: "GraphQL API",
+    messages: [
+      { direction: "send", label: 'order(id: "42") { total deliveryEstimate }' },
+      { direction: "receive", label: "data.order · total + deliveryEstimate" },
+    ],
+    takeaway: "Resolvers load the selected fields. One client query may require several backend reads.",
+  },
+  grpc: {
+    name: "gRPC", caller: "Checkout service", service: "Inventory service",
+    messages: [
+      { direction: "send", label: "ReserveStock · product 42, quantity 2" },
+      { direction: "receive", label: "Reservation reply · reservation ID" },
+    ],
+    takeaway: "This method returns one typed reply. A streaming method can send several typed messages during one call.",
+  },
+  websocket: {
+    name: "WebSocket", caller: "Shopper’s browser", service: "Delivery chat service",
+    messages: [
+      { direction: "send", label: "Request a WebSocket connection" },
+      { direction: "receive", label: "Accept connection" },
+      { direction: "receive", label: "Courier message · I’m outside" },
+      { direction: "send", label: "Shopper message · Coming down" },
+    ],
+    takeaway: "After setup, either side can send first. Both chat messages travel on the same open connection.",
+  },
+} satisfies Record<string, ExchangeDiagram>;
 
 export const apiCommunicationLesson: Lesson = {
   slug: "api-communication-fundamentals",
-  title: "REST, GraphQL, gRPC, WebSockets & API Protocols",
-  subtitle:
-    "Pick how services and clients talk: REST semantics, safe retries, GraphQL and gRPC costs, and polling vs SSE vs WebSockets.",
+  title: "REST, GraphQL, gRPC & WebSockets",
+  subtitle: "Learn each interaction model, compare the trade-offs, then choose by client and workload.",
   level: "Intermediate",
   minutes: 11,
-  nodes: [
-    { id: "client", label: "Client", shape: "phone", color: "client", u: 0, v: 4, size: 1.0 },
-    { id: "api", label: "Orders API", shape: "hex", color: "server", icon: "server", u: 7, v: 4, size: 1.0 },
-    { id: "db", label: "Database", shape: "cyl", color: "db", u: 14, v: 4, size: 1.0 },
-    { id: "svcA", label: "Orders service", shape: "hex", color: "server", icon: "server", u: 0, v: 4, size: 1.0 },
-    { id: "svcB", label: "Payments service", shape: "hex", color: "server", icon: "server", u: 10, v: 4, size: 1.0 },
+  nodes: [],
+  links: [],
+  noLegend: true,
+  metricsSpec: [
+    { id: "model", label: "Interaction", icon: "activity" },
+    { id: "fit", label: "Strong fit", icon: "gauge" },
+    { id: "cost", label: "Watch for", icon: "alert" },
   ],
-  links: [
-    { a: "client", b: "api" },
-    { a: "api", b: "db" },
-    { a: "svcA", b: "svcB" },
-  ],
-  metricsSpec: [{ id: "status", label: "Status", icon: "activity" }],
   learn: [
-    "Explain REST: resource, method, status code, stateless",
-    "Know which methods are safe to retry, and use idempotency keys, cursors and versions",
-    "Say what GraphQL fixes and the N+1 and query-cost problems it brings",
-    "Say why gRPC suits internal calls and where it does not fit",
-    "Choose polling, long polling, SSE or WebSockets by cost",
-    "Pick a protocol for a scenario and justify it in one breath",
+    "Explain REST resource requests and HTTP behavior",
+    "Explain GraphQL schemas, client-selected fields, and resolver costs",
+    "Explain gRPC typed RPC and streaming",
+    "Explain WebSocket full-duplex connections",
+    "Choose and justify a protocol for a client and workload",
   ],
   steps: [
-    base({
-      short: "REST",
+    step({
+      short: "The contract",
+      overview: {
+        title: "How does one order travel through a shopping app?",
+        context: "A shopper opens a product, checks an order on mobile, reserves stock and messages the courier. At each boundary, ask who calls, who chooses the data, and whether either side must send another message later.",
+        options: [
+          {
+            name: "REST", interaction: "Operate on resources using HTTP methods.",
+            useWhen: "Clients share a stable resource shape and can reuse cacheable reads.",
+            poorFit: "Many screens need different slices of deeply related data.",
+            example: "GET /products/42 returns a public description. A cache can serve later shoppers while the response is fresh.",
+            benefit: "Resource URLs, status codes and cache headers work with familiar HTTP tools.",
+            cost: "A screen may need several round trips or a new endpoint tailored to it.",
+            limitation: "A completed GET cannot deliver the next price change. Updates need another request or a separate event channel.",
+          },
+          {
+            name: "GraphQL", interaction: "Select fields and relationships from a typed schema.",
+            useWhen: "Mobile, web and support screens need different views of the same data.",
+            poorFit: "A single stable public resource already meets the clients’ needs.",
+            example: "The mobile order card requests total and deliveryEstimate. Support adds items and shipment history to its own query.",
+            benefit: "Each client can fetch its chosen fields in one request.",
+            cost: "Nested fields can multiply backend reads. Batch loads, authorize fields and limit query cost.",
+            limitation: "Clients can request only what the schema exposes. One network call gives no guarantee of one database query.",
+          },
+          {
+            name: "gRPC", interaction: "Invoke a typed method, with one reply or a stream.",
+            useWhen: "Teams control both ends and want generated clients across languages.",
+            poorFit: "Third-party browser clients need a directly accessible public HTTP API.",
+            example: "Checkout calls ReserveStock on inventory. If the reply times out, it retries with the same reservation key.",
+            benefit: "The service definition keeps method names and message types consistent across clients.",
+            cost: "Coordinate schema evolution, deadlines and safe retries across services.",
+            limitation: "Native gRPC requires transport support that browser JavaScript lacks. Browser clients typically use gRPC-Web with compatible infrastructure.",
+          },
+          {
+            name: "WebSocket", interaction: "Either peer sends messages on an open connection.",
+            useWhen: "A browser and service need frequent updates in both directions.",
+            poorFit: "The screen needs one snapshot, or only occasional server updates.",
+            example: "A shopper sends a message to a courier. The courier’s reply reaches the open chat without a refresh.",
+            benefit: "Both sides can send immediately over the same connection.",
+            cost: "Operate long-lived connections and manage authentication, slow clients and reconnects.",
+            limitation: "A reconnect does not replay missed messages. Store messages and resume from a known message ID when recovery matters.",
+          },
+        ],
+        stages: [
+          { label: "REST", summary: "Read a named resource with an HTTP method. Product 42 has a URL that different shoppers can request." },
+          { label: "GraphQL", summary: "Select fields from a typed schema. A mobile order card can request just the total and delivery estimate." },
+          { label: "gRPC", summary: "Call a typed service method. Checkout can ask inventory to reserve two units and receive a reservation ID." },
+          { label: "WebSocket", summary: "Keep a two-way connection open. A shopper and courier can send messages whenever either has an update." },
+        ],
+        comparisons: [
+          {
+            label: "Browsing and orders",
+            question: "Who decides which fields reach the screen?",
+            cases: [
+              { situation: "Every visitor sees the same public product description.", choice: "REST resource", path: ["Browser", "GET /products/42", "Product representation"], benefit: "A shared HTTP cache can reuse the response when its cache rules allow it.", cost: "The server owns the response shape. A new screen may need another request or endpoint." },
+              { situation: "The phone shows two order fields. The support console also needs item names and shipment details.", choice: "GraphQL query", path: ["Client selects fields", "Schema and resolvers", "Requested order fields"], benefit: "Each screen asks for its own shape in one request.", cost: "One query can trigger many backend reads. Bound its cost and check access to the order." },
+            ],
+            exercise: {
+              prompt: "Tomorrow the mobile app needs an order total and delivery estimate together. It is the only screen with this need. What would you ship?",
+              choices: [
+                { label: "A REST order summary", consequence: "A small summary endpoint can meet this stable requirement in one call. The server owns that shape and must evolve it when the screen changes." },
+                { label: "A GraphQL query", consequence: "If both fields already exist in your schema, the client can select them today. Introducing a new GraphQL layer for one screen also adds resolver and authorization work." },
+                { label: "A WebSocket connection", consequence: "An open socket can carry the fields, but the screen only asked for one snapshot. You would take on connection management without a need for ongoing updates." },
+              ],
+            },
+          },
+          {
+            label: "Checkout and delivery",
+            question: "Is this a service command or an ongoing conversation?",
+            cases: [
+              { situation: "Checkout and inventory are team-owned services with generated clients.", choice: "gRPC method", path: ["Checkout", "ReserveStock", "Reservation ID"], benefit: "Both services share a typed request and response contract.", cost: "Evolve the schema compatibly. A timeout can hide a successful reservation, so retries need a stable request ID." },
+              { situation: "After checkout, the shopper and courier exchange live messages in a browser.", choice: "WebSocket session", path: ["Open session", "Either peer sends", "Reconnect if dropped"], benefit: "Either side can send as soon as a message is ready.", cost: "Define message types, authenticate participants and recover missed messages after a disconnect." },
+            ],
+            exercise: {
+              prompt: "Delivery chat becomes a read-only status feed. The browser needs prompt updates, and only the server sends them. Which design would you consider?",
+              choices: [
+                { label: "Server-sent events", consequence: "An HTTP event stream fits this one-way feed. Keep event IDs so a reconnecting client can request missed updates." },
+                { label: "Keep WebSocket", consequence: "The existing connection supports this feed and may be worth keeping if already operated reliably. Its two-way messaging is now optional." },
+                { label: "Poll every minute", consequence: "Polling is simple, but a status change can take almost a minute to appear. Check whether that delay meets the delivery promise." },
+              ],
+            },
+          },
+        ],
+      },
       tag: "PROBLEM",
-      title: "REST: nouns, verbs and status codes",
-      show: ["client", "api", "db"],
-      flows: [
-        { from: "client", to: "api", kind: "request", count: 1, speed: 0.4, label: "GET /orders/42" },
-        { from: "api", to: "db", kind: "lookup", count: 1, speed: 0.4 },
-        { from: "api", to: "client", kind: "response", count: 1, speed: 0.4, label: "200 OK" },
-      ],
-      badges: { api: { text: "stateless", tone: "good" } },
-      metrics: { status: ["200", "good"] },
+      title: "An API is a contract between a caller and a service",
       text: [
-        "REST is a style: the <b>resource</b> is a noun in the URL (<code>/orders/42</code>), the <b>method</b> is the verb (GET, POST, PUT, DELETE) and the <b>status code</b> is the result (200, 201, 404, 429). JSON is only the usual format.",
-        "Each request is <b>stateless</b>: it carries everything the server needs, so any server can answer it. The URLs and shapes are the <b>contract</b> clients depend on, so they are the real product.",
-        "Request flow was covered in client-server-request-lifecycle. Tap the three stages.",
+        "A shopping product has a public website, a mobile app, internal services, and live order updates. They do not all need the same interaction style.",
+        "Before choosing a protocol, ask: <b>who calls, what data moves, is the exchange request/response or continuous, and what must the system optimize?</b>",
       ],
+      metrics: { model: ["Request or stream?"], fit: ["Client + workload"], cost: ["Complexity"] },
+      learned: 0,
+    }),
+    step({
+      short: "REST",
+      exchanges: [exchanges.rest],
+      explain: [{ label: "Read a product", question: "Can the second shopper reuse the first response?", example: "GET /products/42 returns a public description with Cache-Control: public, max-age=60.", reasoning: "A shared cache may serve it for sixty seconds. Keep private order details outside this public response." }],
+      tag: "TECHNIQUE",
+      title: "REST: resources with familiar HTTP semantics",
+      text: [
+        "A client addresses a resource such as <code>/orders/42</code>. HTTP methods describe the action: <b>GET</b> reads, <b>POST</b> creates or submits, <b>PUT/PATCH</b> updates, and <b>DELETE</b> removes.",
+        "Use HTTP status codes, headers, and cache rules. REST is easy to inspect and works well for public APIs and resource-shaped data. But clients may make several calls or receive fields they do not need; one style does not fit every real-time interaction.",
+      ],
+      note: { type: "tip", title: "Think resource first", text: "A browser reading a cacheable product page is a natural REST fit. Use GET and HTTP caching deliberately." },
+      metrics: { model: ["Resource + HTTP"], fit: ["Public / cacheable"], cost: ["Several calls / fixed shape"] },
       learned: 1,
-      focus: [
-        {
-          id: "get",
-          label: "1 · GET 200",
-          view: {
-            flows: [
-              { from: "client", to: "api", kind: "request", count: 1, speed: 0.4, label: "GET /orders/42" },
-              { from: "api", to: "db", kind: "lookup", count: 1, speed: 0.4 },
-              { from: "api", to: "client", kind: "response", count: 1, speed: 0.4, label: "200 OK" },
-            ],
-            badges: { api: { text: "stateless", tone: "good" } },
-            metrics: { status: ["200", "good"] },
-          },
-          text: "A read: method GET on a resource. 200 means found. GET changes nothing, so it can be cached (ETag, Cache-Control).",
-        },
-        {
-          id: "post",
-          label: "2 · POST 201",
-          view: {
-            flows: [
-              { from: "client", to: "api", kind: "request", count: 1, speed: 0.4, label: "POST /orders" },
-              { from: "api", to: "db", kind: "heavy", count: 1, speed: 0.4 },
-              { from: "api", to: "client", kind: "response", count: 1, speed: 0.4, label: "201 Created" },
-            ],
-            badges: { api: { text: "new order 43", tone: "good" } },
-            metrics: { status: ["201", "good"] },
-          },
-          text: "A create: POST to the collection. 201 says a new resource exists, and the reply gives its URL.",
-        },
-        {
-          id: "miss",
-          label: "3 · GET 404",
-          view: {
-            flows: [
-              { from: "client", to: "api", kind: "request", count: 1, speed: 0.4, label: "GET /orders/99" },
-              { from: "api", to: "db", kind: "lookup", count: 1, speed: 0.4 },
-              { from: "api", to: "client", kind: "fail", count: 1, speed: 0.4, label: "404 Not Found" },
-            ],
-            badges: { api: { text: "no order 99", tone: "bad" } },
-            metrics: { status: ["404", "bad"] },
-          },
-          text: "A missing id gets 404, a client error. 5xx would mean the server failed. Too many calls gets 429 with Retry-After.",
-        },
-      ],
     }),
-    base({
-      short: "Safe retries",
-      tag: "TECHNIQUE",
-      title: "Which calls can you retry after a timeout?",
-      text: [
-        "<b>Safe</b> means it changes nothing (GET). <b>Idempotent</b> means repeating it leaves the same end state (GET, PUT, DELETE). It does not mean no side effects. POST creates something new each time, so a retry can charge twice.",
-        "Fix POST with an <b>idempotency key</b>: the client sends a unique key, the server stores the first result and replays it for the same key (Stripe does this).",
-        "Two add-ons. <b>Pagination</b>: offset (<code>?page=500</code>) gets slow when deep and shifts under inserts, so use a <b>cursor</b> (<code>?after=id</code>). <b>Versioning</b>: put it in the path (<code>/v2</code>), add fields never remove them.",
-      ],
-      learned: 2,
-      board: {
-        mode: "sort",
-        prompt: "Tap a method, then say if a blind retry is safe.",
-        columns: [
-          { id: "safe", label: "Safe to retry", help: "Same end state when repeated", tone: "good" },
-          { id: "key", label: "Retry only with an idempotency key", help: "A repeat can do the work twice", tone: "bad" },
-        ],
-        cards: [
-          { id: "get", text: "GET", col: "safe", why: "A read changes nothing, so repeating it is harmless." },
-          { id: "put", text: "PUT", col: "safe", why: "Replaces the whole resource, so the end state is the same each time." },
-          {
-            id: "delete",
-            text: "DELETE",
-            col: "safe",
-            why: "It changes state, yet idempotent: the second call leaves it gone (a 404 is fine).",
-          },
-          { id: "post", text: "POST", col: "key", why: "Each call may create another order or charge, so send a key." },
-          {
-            id: "patch",
-            text: "PATCH",
-            col: "key",
-            why: "Depends: 'set status' repeats fine, 'add 1' does not. Assume it needs a key.",
-          },
-        ],
-      },
-      note: {
-        type: "tip",
-        title: "Interview line",
-        text: "A payment times out: retry with the same idempotency key, so the server returns the first result instead of charging twice.",
-      },
-    }),
-    base({
+    step({
       short: "GraphQL",
+      exchanges: [exchanges.graphql],
+      explain: [{ label: "Shape the order", question: "Which fields does the phone actually need?", example: "The app sends { order(id: \"42\") { total deliveryEstimate } }.", reasoning: "Resolvers supply the selected fields after checking the caller can access this order. Measure backend calls as well as response size." }],
       tag: "TECHNIQUE",
-      title: "GraphQL: ask for exactly the fields",
-      sim: SCREEN_SIM,
+      title: "GraphQL: the client asks for the fields it needs",
       text: [
-        "A mobile screen needs an order, its user and alerts. REST makes <b>3 round trips</b> and sends fields the screen ignores. GraphQL has <b>one endpoint</b> and the client names the fields: <b>1 round trip</b>, less data.",
-        "The cost moves to the server. A list resolved item by item gives <b>N+1</b> lookups (fix: batch them). A deep query can be huge (fix: a query cost limit). Plain GET caching also weakens.",
-        "Five frames: press the arrow and watch the counters. Numbers are illustrative.",
+        "A GraphQL API exposes a typed <b>schema</b>. The client sends a query for selected fields, for example an order plus the names of its items, and resolvers fetch those fields.",
+        "This can reduce over-fetching and combine screen-specific reads. It also moves work to resolvers: watch for N+1 database calls, expensive nested queries, authorization at field boundaries, and query limits. HTTP caching is possible, but less automatic than a simple cacheable GET resource.",
       ],
-      learned: 3,
+      note: { type: "warn", title: "Flexible query ≠ free query", text: "Batch or share resolver loads (for example with DataLoader), cap query depth/cost, and measure resolver work." },
+      metrics: { model: ["Client-selected fields"], fit: ["Many UI shapes"], cost: ["Resolver / query control"] },
+      learned: 2,
     }),
-    base({
-      short: "gRPC",
+    step({
+      short: "REST / GraphQL",
+      exchanges: [exchanges.rest, exchanges.graphql],
       tag: "TECHNIQUE",
-      title: "gRPC: one connection, many binary calls",
-      show: ["svcA", "svcB"],
-      flows: [
-        { from: "svcA", to: "svcB", kind: "request", count: 3, speed: 0.5, label: "3 calls, 1 connection" },
-        { from: "svcB", to: "svcA", kind: "response", count: 3, speed: 0.5 },
-      ],
-      metrics: { status: ["HTTP/2", "good"] },
+      title: "REST or GraphQL? Compare the client and the cost",
       text: [
-        "gRPC is <b>contract first</b>: you write a <b>protobuf</b> schema, and clients and servers are generated from it. Payloads are binary, so smaller and faster to parse. Compatible changes add fields with new numbers.",
-        "It runs on <b>HTTP/2</b>: many calls share one connection (multiplexing). Four call types: unary, server streaming, client streaming and two-way streaming.",
-        "It fits <b>internal east-west</b> calls between services. Browsers cannot call it directly, so public APIs need gRPC-Web or a gateway.",
+        "Neither is automatically faster. REST makes resource and HTTP behavior visible; GraphQL lets clients ask for a precise shape. Reveal one dimension at a time and connect it to your actual clients.",
       ],
-      learned: 4,
-      focus: [
-        {
-          id: "mux",
-          label: "1 · One connection",
-          view: {
-            flows: [
-              { from: "svcA", to: "svcB", kind: "request", count: 3, speed: 0.5, label: "3 calls, 1 connection" },
-              { from: "svcB", to: "svcA", kind: "response", count: 3, speed: 0.5 },
-            ],
-            captions: { svcA: "schema first (.proto)" },
-            badges: { svcB: { text: "internal east-west", tone: "good" } },
-          },
-          text: "Three calls in flight at once on a single HTTP/2 connection, with no new handshake per call.",
-        },
-        {
-          id: "size",
-          label: "2 · Payload size",
-          view: {
-            flows: [
-              { from: "svcA", to: "svcB", kind: "heavy", count: 1, speed: 0.5, label: "as JSON: 1 KB (illustr.)" },
-              { from: "svcA", to: "svcB", kind: "request", count: 1, speed: 0.5, label: "as protobuf: 0.3 KB" },
-            ],
-          },
-          text: "Same message, two encodings: JSON text versus protobuf binary is roughly a third of the bytes here (illustrative).",
-        },
-        {
-          id: "stream",
-          label: "3 · Streaming",
-          view: {
-            flows: [
-              { from: "svcA", to: "svcB", kind: "request", count: 1, speed: 0.5, label: "stream in" },
-              { from: "svcB", to: "svcA", kind: "response", count: 4, speed: 0.5, label: "stream out" },
-            ],
-          },
-          text: "One request, many replies on the same call: a feed or progress updates, with no polling.",
-        },
-      ],
-    }),
-    base({
-      short: "Real-time",
-      tag: "TECHNIQUE",
-      title: "Polling, long polling, SSE or WebSocket?",
-      sim: REALTIME_SIM,
-      text: [
-        "Default is <b>polling</b> at 10 s: 10,000 clients make <b>1,000 requests/s</b>, most find nothing, and the delay is about half the interval (<b>5 s</b>). Tap a switch for another style and client count.",
-        "Pushing styles cut requests and delay but <b>hold connections open</b>: long polling, SSE (one-way) and WebSocket (two-way). Sticky or stateful connections complicate load balancing.",
-        "The counters show delay and waste. Requests/s and open connection counts are in the note under each switch: Polling, 100k clients gives 10,000 requests/s; at 10k clients it is 1,000. Numbers are illustrative.",
-      ],
-      learned: 5,
-    }),
-    base({
-      short: "Compare",
-      tag: "SOLUTION",
-      title: "Five options side by side",
-      text: [
-        "Tap <b>Next point</b> to reveal one option at a time. The default is boring on purpose: <b>REST for public APIs</b>, <b>gRPC inside</b>, and a WebSocket <b>only when both sides send often</b>.",
-        "Each row names where it fits, what it is good at and what it costs you.",
-      ],
-      learned: 6,
       board: {
         mode: "columns",
-        prompt: "Five options: best fit, strength, main cost",
+        prompt: "Two ways to serve product data",
         columns: [
-          { id: "fit", label: "Best fit" },
-          { id: "strength", label: "Strength" },
-          { id: "cost", label: "Main cost" },
+          { id: "rest", label: "REST", tone: "good" },
+          { id: "gql", label: "GraphQL", tone: "warn" },
         ],
         cards: [
-          { id: "r1", text: "Public APIs, CRUD", col: "fit" },
-          { id: "r2", text: "Mobile screens, many clients", col: "fit" },
-          { id: "r3", text: "Internal service calls", col: "fit" },
-          { id: "r4", text: "Live feeds, one way", col: "fit" },
-          { id: "r5", text: "Chat, collaboration, two way", col: "fit" },
-          { id: "s1", text: "HTTP caching, simple tooling", col: "strength" },
-          { id: "s2", text: "Client picks fields, one trip", col: "strength" },
-          { id: "s3", text: "Small, fast, typed contract", col: "strength" },
-          { id: "s4", text: "Plain HTTP, auto reconnect", col: "strength" },
-          { id: "s5", text: "Lowest delay, both directions", col: "strength" },
-          { id: "c1", text: "Over-fetching, many round trips", col: "cost" },
-          { id: "c2", text: "N+1, query cost, weak caching", col: "cost" },
-          { id: "c3", text: "Browsers need a gateway", col: "cost" },
-          { id: "c4", text: "One-way only, open connections", col: "cost" },
-          { id: "c5", text: "Stateful, hard to scale", col: "cost" },
+          { id: "r1", text: "Resource URL + HTTP method", col: "rest" },
+          { id: "g1", text: "Typed schema + selected fields", col: "gql" },
+          { id: "r2", text: "HTTP caching/tooling is familiar", col: "rest", tone: "good" },
+          { id: "g2", text: "Flexible screen-specific shape", col: "gql", tone: "good" },
+          { id: "r3", text: "May need several endpoints/calls", col: "rest", tone: "warn" },
+          { id: "g3", text: "Resolver N+1 and query-cost controls", col: "gql", tone: "warn" },
         ],
         compare: {
-          rows: ["REST", "GraphQL", "gRPC", "SSE", "WebSocket"],
+          rows: ["Request model", "Strength", "Cost to manage"],
           reveal: true,
           guided: true,
           notes: [
-            "The default for public and partner APIs. Version it and paginate with cursors.",
-            "Pick it when many clients need different shapes (GitHub offers REST and GraphQL). Add batching and a cost limit.",
-            "Pick it between your own services. Use a gateway for browsers.",
-            "Enough for notifications and scoreboards. Often better than a WebSocket.",
-            "Use it when the client also sends often, as in Slack or trading UIs. It holds a connection per user.",
+            "REST organizes around resources and standard HTTP semantics. GraphQL organizes around a typed graph of fields and relationships.",
+            "REST benefits from straightforward HTTP caching. GraphQL can return exactly the fields a view needs and combine related reads.",
+            "REST can require multiple calls or fixed response shapes. GraphQL needs resolver efficiency, authorization, and query complexity controls.",
           ],
           summary: {
-            title: "Default and exceptions",
+            title: "Choose from client needs",
             points: [
-              "Public API: REST. Internal chatty calls: gRPC.",
-              "Many client shapes: GraphQL. One-way live data: SSE.",
-              "Two-way and frequent: WebSocket. Not for a rarely updated dashboard.",
+              "Stable resource API and cacheable reads → REST is a strong default.",
+              "Many clients need different field combinations → GraphQL may help if the team can govern resolver and query cost.",
             ],
           },
         },
       },
+      metrics: { model: ["Resource / query"], fit: ["HTTP / flexible views"], cost: ["Calls / resolvers"] },
+      learned: 2,
     }),
-    base({
-      short: "Decide six",
-      tag: "SOLUTION",
-      title: "Pick the protocol, say why not the others",
+    step({
+      short: "gRPC",
+      exchanges: [exchanges.grpc],
+      explain: [{ label: "Reserve stock", question: "What if checkout times out waiting for inventory?", example: "ReserveStock receives an order ID, a product ID and a quantity. The inventory service records the reservation, but the reply arrives late.", reasoning: "A deadline limits how long checkout waits. Retry with the same operation ID and deduplicate at inventory so the retry cannot reserve stock twice." }],
+      tag: "TECHNIQUE",
+      title: "gRPC: a typed contract for service calls",
       text: [
-        "Six scenarios. Tap one, read the tempting answer, the better one and the cost you accept.",
-        "Interviewers want the <b>choice, the reason and why not the others</b>.",
+        "Teams define service methods and messages in a <b>Protocol Buffers</b> contract. Code generation gives callers and servers matching types; gRPC commonly runs over HTTP/2 and supports unary calls plus client, server, and bidirectional streaming.",
+        "It fits internal service-to-service calls where a strict contract, generated clients, and efficient messages help. The binary wire format is less human-readable than JSON, and ordinary browsers need a compatible path such as gRPC-Web with proxy/support; do not assume browser support is transparent.",
       ],
-      learned: 6,
+      note: { type: "insight", title: "Service contract", text: "Use compatibility rules when fields evolve. A typed contract helps catch mismatches; it does not remove rollout coordination." },
+      metrics: { model: ["Typed RPC"], fit: ["Internal services"], cost: ["Tooling / browser path"] },
+      learned: 3,
+    }),
+    step({
+      short: "WebSockets",
+      exchanges: [exchanges.websocket],
+      tag: "TECHNIQUE",
+      title: "WebSockets: keep a two-way connection open",
+      text: [
+        "A WebSocket starts with an HTTP upgrade, then keeps a connection open so client and server can send messages in either direction. That suits chat, collaboration, presence, or live order updates when the server must push changes without repeated polling.",
+        "The application now owns connection lifecycle, authentication, reconnects, fan-out across servers, and slow-client handling. WebSockets are a transport connection, not a pub/sub broker or message store; those capabilities need separate design.",
+      ],
       board: {
-        mode: "pick",
-        prompt: "Which scenario do you want to decide?",
-        start: null,
-        options: [
-          {
-            id: "partner",
-            label: "A public partner API",
-            rows: [
-              ["Tempting", "gRPC, because it is faster", "bad"],
-              ["Better", "REST, versioned at /v2, cursor pagination", "good"],
-              ["Cost accepted", "Some over-fetching; you maintain old versions"],
-            ],
-            verdict:
-              "Partners use browsers and plain HTTP tools, and GET caches. Add fields, never remove them, and version for breaking changes. Paginate with a cursor so rows added mid-scroll do not shift pages.",
-          },
-          {
-            id: "feed",
-            label: "A mobile feed with many fields",
-            rows: [
-              ["Tempting", "REST with one endpoint per widget", "bad"],
-              ["Better", "GraphQL with batching and a cost limit", "good"],
-              ["Cost accepted", "Weaker HTTP caching; query cost and N+1 to manage"],
-            ],
-            verdict:
-              "Slow networks punish many round trips. One query returns only the needed fields, paged with a cursor. Revisit if the schema stays simple.",
-          },
-          {
-            id: "internal",
-            label: "Internal chatty services",
-            rows: [
-              ["Tempting", "GraphQL between services", "bad"],
-              ["Better", "gRPC with protobuf contracts", "good"],
-              ["Cost accepted", "Needs tooling, and a gateway for browsers"],
-            ],
-            verdict:
-              "East-west calls are many and small. Binary payloads and one multiplexed HTTP/2 connection cut overhead. Plain REST also works if volume is low.",
-          },
-          {
-            id: "score",
-            label: "A live scoreboard",
-            rows: [
-              ["Tempting", "WebSocket, since it is real time", "bad"],
-              ["Better", "SSE, or polling every few seconds", "good"],
-              ["Cost accepted", "One way only; open connections per viewer"],
-            ],
-            verdict:
-              "Viewers only receive updates. SSE is plain HTTP and reconnects itself. A WebSocket adds stateful two-way scaling you do not need.",
-          },
-          {
-            id: "editor",
-            label: "A collaborative editor",
-            rows: [
-              ["Tempting", "Polling every second", "bad"],
-              ["Better", "WebSocket", "good"],
-              ["Cost accepted", "Stateful connections, reconnect handling, harder balancing"],
-            ],
-            verdict:
-              "Both sides send many small edits and need low delay. Polling wastes requests and still lags. Plan sticky routing and reconnects.",
-          },
-          {
-            id: "payment",
-            label: "A payment request that may be retried",
-            rows: [
-              ["Tempting", "Retry the POST until it answers", "bad"],
-              ["Better", "POST with an idempotency key", "good"],
-              ["Cost accepted", "The server stores keys and first results for a while"],
-            ],
-            verdict:
-              "A timeout does not say if the charge happened. The same key returns the stored result, so the customer is charged once.",
-          },
+        mode: "columns",
+        prompt: "gRPC streaming or WebSocket? Compare the interaction",
+        columns: [
+          { id: "grpc", label: "gRPC stream", tone: "good" },
+          { id: "ws", label: "WebSocket", tone: "warn" },
         ],
-      },
-    }),
-    base({
-      short: "Say it",
-      tag: "RECAP",
-      title: "Say it in an interview",
-      text: [
-        "The 30-second answer: <b>I use REST for public APIs, with idempotency keys on POST, cursor pagination and versioning. GraphQL when clients need different shapes, with batching and a cost limit. gRPC between internal services. SSE for one-way live data, WebSocket only when two-way and frequent.</b>",
-        "Tap each card to check yourself. Next: sync-vs-async-communication and cdn-edge-caching.",
-      ],
-      learned: 6,
-      board: {
-        mode: "flip",
-        prompt: "Tap each card to turn it over",
         cards: [
+          { id: "g1", text: "Typed service method + protobuf messages", col: "grpc" },
+          { id: "w1", text: "Persistent client/server message channel", col: "ws" },
+          { id: "g2", text: "Strong internal service tooling", col: "grpc", tone: "good" },
+          { id: "w2", text: "Natural browser live updates", col: "ws", tone: "good" },
+          { id: "g3", text: "Browser needs compatible gateway/support", col: "grpc", tone: "warn" },
+          { id: "w3", text: "Own reconnect, fan-out, and connection state", col: "ws", tone: "warn" },
+        ],
+        compare: {
+          rows: ["Contract", "Strong fit", "Cost to plan"],
+          reveal: true,
+          guided: true,
+          notes: [
+            "Both can stream. gRPC streams are defined as RPC methods with typed messages; WebSocket is a persistent message connection.",
+            "gRPC is a strong internal service contract. WebSocket is a direct fit for browser clients with ongoing two-way updates.",
+            "For browser gRPC, check client/proxy support. For WebSockets, design auth, reconnect, fan-out, and backpressure explicitly.",
+          ],
+          summary: {
+            title: "Do not confuse the two",
+            points: [
+              "Typed service RPC and streaming → <b>gRPC</b>.",
+              "Persistent browser-to-server two-way events → <b>WebSocket</b>; add a broker/store separately if the product needs it.",
+            ],
+          },
+        },
+      },
+      metrics: { model: ["Open, full-duplex"], fit: ["Live browser updates"], cost: ["Connection operations"] },
+      learned: 4,
+    }),
+    step({
+      short: "Choose",
+      tag: "SOLUTION",
+      title: "Choose the protocol that fits each interaction",
+      text: [
+        "Start with the caller and the job it needs to finish. Does it need one answer, a choice of fields, a typed service call, or an ongoing conversation?",
+        "Select a branch to trace the requirement to its protocol. Then consider what change would make you revisit that choice.",
+      ],
+      compare: {
+        subject: "Shopping app",
+        question: "What does this interaction need?",
+        cases: [
           {
-            id: "f1",
-            text: "1. Idempotent",
-            sub: "what does it mean",
-            back: "Repeating the call leaves the same end state. GET, PUT and DELETE are. POST is not, so use an idempotency key.",
+            title: "Open a public product page",
+            situation: "Thousands of shoppers open the same product description. Everyone sees the same fields, and a shared cache may reuse each response for a minute.",
+            bestFit: "REST",
+            exchange: exchanges.rest,
+            signal: "Shared, cacheable resource",
+            rationale: "A GET on the product URL with explicit cache headers lets a shared HTTP cache serve repeat views.",
+            reconsider: "If several screens start needing different combinations of related fields, evaluate GraphQL.",
           },
           {
-            id: "f2",
-            text: "2. Cursor pagination",
-            sub: "vs offset",
-            back: "A cursor says 'after this row'. Offset gets slow when deep and shifts when rows are inserted.",
+            title: "Serve three order screens",
+            situation: "Mobile needs a total, support needs item history, and the web app needs shipments. The screens evolve independently and share an existing order schema.",
+            bestFit: "GraphQL",
+            exchange: exchanges.graphql,
+            signal: "Different fields per screen",
+            rationale: "Each screen can select its own fields from the schema. Limit expensive nested queries and check access to each order.",
+            reconsider: "If all screens settle on one cacheable representation, a REST resource may be simpler.",
           },
           {
-            id: "f3",
-            text: "3. Versioning",
-            sub: "without breaking clients",
-            back: "Version in the path (/v2) for breaking changes. Otherwise add fields and never remove or rename them.",
+            title: "Reserve stock at checkout",
+            situation: "Checkout calls inventory inside your network. The teams use different languages and want generated clients from a shared method contract.",
+            bestFit: "gRPC",
+            exchange: exchanges.grpc,
+            signal: "Typed service method",
+            rationale: "Define ReserveStock once and generate the client and server types. Give retries a stable operation ID to avoid reserving twice.",
+            reconsider: "If third-party browser clients become the main callers, evaluate a public HTTP API.",
           },
           {
-            id: "f4",
-            text: "4. N+1",
-            sub: "GraphQL cost",
-            back: "One list plus one lookup per item. Fix with batching, and add a query cost limit for deep queries.",
-          },
-          {
-            id: "f5",
-            text: "5. protobuf and HTTP/2",
-            sub: "why gRPC",
-            back: "Schema-first binary payloads and many calls on one connection. Best for internal calls; browsers need a gateway.",
-          },
-          {
-            id: "f6",
-            text: "6. SSE vs WebSocket",
-            sub: "live updates",
-            back: "SSE is one-way over plain HTTP and reconnects itself. WebSocket is two-way but stateful and harder to scale.",
-          },
-          {
-            id: "f7",
-            text: "7. Extra points",
-            sub: "if time remains",
-            back: "GET caches with ETag and Cache-Control. Rate limits return 429 with Retry-After. Webhooks are server-to-server push.",
+            title: "Message the courier",
+            situation: "The shopper and courier both send messages during delivery. A browser must receive a new message immediately, even if it has no request pending.",
+            bestFit: "WebSocket",
+            exchange: exchanges.websocket,
+            signal: "Live messages both ways",
+            rationale: "Either side can send on the open session. Plan for reconnects and use message IDs to recover missed replies.",
+            reconsider: "If shoppers only receive occasional status updates, consider server-sent events or polling instead.",
           },
         ],
       },
+      metrics: { model: ["Match interaction"], fit: ["Pick by constraint"], cost: ["Name one risk"] },
+      learned: 4,
+    }),
+    step({
+      short: "Interview answer",
+      exchanges: [exchanges.rest, exchanges.graphql, exchanges.grpc, exchanges.websocket],
+      explain: [{ label: "Defend a choice", question: "What change would make you reconsider polling?", example: "A shopper currently refreshes delivery status once a minute. Tomorrow the courier and shopper must exchange messages immediately.", reasoning: "State the new two-way requirement, propose a WebSocket session, then explain how reconnecting clients retrieve missed messages." }],
+      tag: "RECAP",
+      title: "Recommend a protocol, then explain the boundary",
+      text: [
+        "“For cacheable public resources I would start with REST. If multiple clients need different nested fields, I would consider GraphQL and control resolver/query cost. For typed internal RPC and streams I would consider gRPC; for continuous two-way browser events I would use WebSockets.”",
+        "“I would not force one protocol across the product. I would verify client support, caching, traffic shape, authorization, and operating cost, then use the simplest contract that meets the interaction.”",
+      ],
+      metrics: { model: ["Need first"], fit: ["Then choose"], cost: ["Explain the trade"] },
+      learned: 5,
     }),
   ],
 };

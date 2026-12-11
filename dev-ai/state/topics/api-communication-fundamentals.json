@@ -1,458 +1,54 @@
 {
   "slug": "api-communication-fundamentals",
   "domain": "system-design",
-  "type": "C",
-  "status": "COMPLETED_STATIC",
+  "type": "B",
+  "status": "IMPLEMENTING",
   "contract": {
     "version": 1,
-    "path": "/Users/saurav/Library/Application Support/Claude/scratch-workspaces/92f6c719-4a0e-4e43-ba24-2310b43680fc/b81d53c5-c622-4738-9f55-be5fb46988d5/scratch-2026-11-21-09b26a/prepinminutes/dev-ai/contracts/api-communication-fundamentals.v1.json",
+    "path": "/Users/saurav/Desktop/development/codex/prepinminutes/dev-ai/contracts/api-communication-fundamentals.v1.json",
     "objectives": [
       "O1",
       "O2",
       "O3",
-      "O4",
-      "O5",
-      "O6"
+      "O4"
     ]
   },
-  "revision": "facaa985bc",
+  "revision": "caa0f9030b",
   "files": [
     "src/content/lessons/system-design/api-communication-fundamentals.ts",
-    "src/content/lessons/system-design/api-communication-fundamentals.check.mjs"
+    "src/content/lessons/index.ts"
   ],
   "counters": {
-    "invocations": 4,
+    "invocations": 0,
     "planning": 1,
     "planningCorrection": 0,
     "research": 0,
     "alternatives": 0,
     "approaches": 0,
-    "refinement": 2,
+    "refinement": 0,
     "arbitration": 0
   },
-  "invocations": [
-    {
-      "at": "2026-12-11T13:26:34.123Z",
-      "agent": "learning-architect",
-      "task": "plan",
-      "revision": null
-    },
-    {
-      "at": "2026-12-11T13:31:46.563Z",
-      "agent": "lesson-engineer",
-      "task": "build",
-      "revision": null
-    },
-    {
-      "at": "2026-12-11T13:36:44.803Z",
-      "agent": "technical-reviewer",
-      "task": "review",
-      "revision": "e8819c4b01"
-    },
-    {
-      "at": "2026-12-11T13:36:45.530Z",
-      "agent": "candidate-reviewer",
-      "task": "review",
-      "revision": "e8819c4b01"
-    }
-  ],
-  "results": {
-    "ux-interaction-reviewer": {
-      "status": "PASS",
-      "revision": "facaa985bc",
-      "contentRevision": "fd80d9257d",
-      "objectives": {},
-      "inspected": {
-        "header": {
-          "status": "PASS",
-          "evidence": "dev-ai/evidence/api-communication-fundamentals/facaa985bc/report.json (automated: all steps render, no errors, no overflow, measured checks PASS, no LOOK steps)"
-        },
-        "metric-tiles": {
-          "status": "PASS",
-          "evidence": "dev-ai/evidence/api-communication-fundamentals/facaa985bc/report.json (automated: all steps render, no errors, no overflow, measured checks PASS, no LOOK steps)"
-        },
-        "stage-controls": {
-          "status": "PASS",
-          "evidence": "dev-ai/evidence/api-communication-fundamentals/facaa985bc/report.json (automated: all steps render, no errors, no overflow, measured checks PASS, no LOOK steps)"
-        },
-        "step-panel": {
-          "status": "PASS",
-          "evidence": "dev-ai/evidence/api-communication-fundamentals/facaa985bc/report.json (automated: all steps render, no errors, no overflow, measured checks PASS, no LOOK steps)"
-        },
-        "learn-list": {
-          "status": "PASS",
-          "evidence": "dev-ai/evidence/api-communication-fundamentals/facaa985bc/report.json (automated: all steps render, no errors, no overflow, measured checks PASS, no LOOK steps)"
-        },
-        "stepper": {
-          "status": "PASS",
-          "evidence": "dev-ai/evidence/api-communication-fundamentals/facaa985bc/report.json (automated: all steps render, no errors, no overflow, measured checks PASS, no LOOK steps)"
-        }
-      },
-      "reason": null,
-      "auto": true,
-      "at": "2026-12-11T17:38:30.200Z"
-    },
-    "technical-reviewer": {
-      "status": "PASS",
-      "revision": "facaa985bc",
-      "contentRevision": "fd80d9257d",
-      "objectives": {
-        "O1": "MET",
-        "O2": "MET",
-        "O3": "MET",
-        "O4": "MET",
-        "O5": "MET",
-        "O6": "MET"
-      },
-      "inspected": {},
-      "reason": null,
-      "at": "2026-12-11T13:37:53.987Z",
-      "carried": {
-        "from": "caae8d4846",
-        "reason": "Content files unchanged; only shared engine opt-in flags changed the revision",
-        "at": "2026-12-11T17:38:28.132Z"
-      }
-    },
-    "candidate-reviewer": {
-      "status": "PASS",
-      "revision": "facaa985bc",
-      "contentRevision": "fd80d9257d",
-      "objectives": {
-        "O1": "MET",
-        "O2": "MET",
-        "O3": "MET",
-        "O4": "MET",
-        "O5": "MET",
-        "O6": "MET"
-      },
-      "inspected": {},
-      "reason": null,
-      "at": "2026-12-11T13:37:54.838Z",
-      "carried": {
-        "from": "caae8d4846",
-        "reason": "Content files unchanged; only shared engine opt-in flags changed the revision",
-        "at": "2026-12-11T17:38:29.506Z"
-      }
-    }
-  },
-  "checks": {
-    "types": {
-      "status": "PASS",
-      "revision": "facaa985bc",
-      "evidence": "dev-ai/evidence/api-communication-fundamentals/facaa985bc/types.log",
-      "at": "2026-12-11T17:38:25.602Z"
-    },
-    "lesson-check": {
-      "status": "PASS",
-      "revision": "facaa985bc",
-      "evidence": "dev-ai/evidence/api-communication-fundamentals/facaa985bc/lesson-check.log",
-      "at": "2026-12-11T17:38:26.341Z"
-    },
-    "browser-desktop": {
-      "status": "PASS",
-      "revision": "facaa985bc",
-      "evidence": "dev-ai/evidence/api-communication-fundamentals/facaa985bc/report.json",
-      "at": "2026-12-11T17:38:26.896Z"
-    },
-    "browser-phone": {
-      "status": "PASS",
-      "revision": "facaa985bc",
-      "evidence": "dev-ai/evidence/api-communication-fundamentals/facaa985bc/report.json",
-      "at": "2026-12-11T17:38:27.509Z"
-    }
-  },
-  "findings": {
-    "ea3fc0e1c21c": {
-      "id": "ea3fc0e1c21c",
-      "reviewer": "technical-reviewer",
-      "severity": "MEDIUM",
-      "category": "coverage",
-      "objective": "O5",
-      "step": 5,
-      "expected": "Counters show requests/s, average delay and open connections",
-      "actual": "Live counters are Avg update delay, Empty polls %, Holds a connection open %. Requests/s and open connection counts appear only in switch note text; text line 351 says they are 'in the line under the switches'.",
-      "evidence": "src/content/lessons/system-design/api-communication-fundamentals.ts:93-97, 349-351",
-      "fix": "Add counters for requests/s and open connections if the LiveSim type allows; otherwise keep notes but reword line 351 to 'Requests/s and open connection counts are in the note under the switches.'",
-      "status": "OPEN",
-      "repeats": 0,
-      "revision": "e8819c4b01"
-    },
-    "b789e511b2ca": {
-      "id": "b789e511b2ca",
-      "reviewer": "technical-reviewer",
-      "severity": "MEDIUM",
-      "category": "accuracy",
-      "objective": "O4",
-      "step": 4,
-      "expected": "Same message shown as JSON vs protobuf size",
-      "actual": "Focus 2 labels the request svcA->svcB 'JSON 1 KB' and the response 'protobuf 0.3 KB', which reads as one call using two formats.",
-      "evidence": "src/content/lessons/system-design/api-communication-fundamentals.ts:322-327",
-      "fix": "Use one flow per payload (two same-direction flows labelled 'JSON 1 KB (illustr.)' and 'protobuf 0.3 KB (illustr.)') and text 'Same message, two encodings'.",
-      "status": "OPEN",
-      "repeats": 0,
-      "revision": "e8819c4b01"
-    },
-    "aef1a259fa68": {
-      "id": "aef1a259fa68",
-      "reviewer": "technical-reviewer",
-      "severity": "LOW",
-      "category": "accuracy",
-      "objective": "O4",
-      "step": 4,
-      "expected": "Streaming focus labels match server streaming",
-      "actual": "'stream in' on the request is confusing for server streaming.",
-      "evidence": "src/content/lessons/system-design/api-communication-fundamentals.ts:335",
-      "fix": "Label request 'one request' and responses 'stream of replies'.",
-      "status": "OPEN",
-      "repeats": 0,
-      "revision": "e8819c4b01"
-    },
-    "37aae9829347": {
-      "id": "37aae9829347",
-      "reviewer": "technical-reviewer",
-      "severity": "LOW",
-      "category": "accuracy",
-      "objective": "O6",
-      "step": 6,
-      "expected": "No overclaim",
-      "actual": "WebSocket strength 'Lowest delay' while the model has SSE at 50 ms vs 40 ms.",
-      "evidence": "src/content/lessons/system-design/api-communication-fundamentals.ts:382",
-      "fix": "Change to 'Two-way, low delay'.",
-      "status": "OPEN",
-      "repeats": 0,
-      "revision": "e8819c4b01"
-    },
-    "f2a65cca36f1": {
-      "id": "f2a65cca36f1",
-      "reviewer": "technical-reviewer",
-      "severity": "LOW",
-      "category": "clarity",
-      "objective": "O2",
-      "step": 2,
-      "expected": "Sort cells under 12 words",
-      "actual": "DELETE (15), PATCH (14), PUT (13) reasons exceed 12 words.",
-      "evidence": "src/content/lessons/system-design/api-communication-fundamentals.ts:255-267",
-      "fix": "DELETE: 'Changes state, yet idempotent: a repeat leaves it gone.' PATCH: 'Set status repeats fine; add 1 does not. Use a key.' PUT: 'Replaces the whole resource: same end state each time.'",
-      "status": "OPEN",
-      "repeats": 0,
-      "revision": "e8819c4b01"
-    },
-    "5df41d839dd1": {
-      "id": "5df41d839dd1",
-      "reviewer": "technical-reviewer",
-      "severity": "SUGGESTION",
-      "category": "coverage",
-      "objective": "O3",
-      "step": 3,
-      "expected": "Cost limit shown as illustrative",
-      "actual": "'Cost 4,800 over limit 1,000' has no derivation; fine as illustrative but never says how cost is computed.",
-      "evidence": "src/content/lessons/system-design/api-communication-fundamentals.ts:57",
-      "fix": "Add 'cost = fields times nested list sizes (illustrative)'.",
-      "status": "OPEN",
-      "repeats": 0,
-      "revision": "e8819c4b01"
-    },
-    "a1ad5bc2b2e6": {
-      "id": "a1ad5bc2b2e6",
-      "reviewer": "candidate-reviewer",
-      "severity": "MEDIUM",
-      "category": "coverage",
-      "objective": "O6",
-      "step": 6,
-      "expected": "Real systems as examples (GitHub REST and GraphQL, Slack and trading UIs on WebSockets) so the candidate can ground answers",
-      "actual": "Only Stripe is named (step 2). No GitHub, Slack or trading example anywhere.",
-      "evidence": "src/content/lessons/system-design/api-communication-fundamentals.ts:242, 360-408",
-      "fix": "Add to notes: GraphQL 'GitHub offers both REST and GraphQL'; WebSocket 'Slack and trading UIs use it for two-way live data'.",
-      "status": "OPEN",
-      "repeats": 0,
-      "revision": "e8819c4b01"
-    },
-    "6eb792574325": {
-      "id": "6eb792574325",
-      "reviewer": "candidate-reviewer",
-      "severity": "MEDIUM",
-      "category": "clarity",
-      "objective": "O5",
-      "step": 5,
-      "expected": "Beginner can read the sim at first glance",
-      "actual": "Default shows polling at 100k only while text quotes 10k and 1,000 req/s; counters are percentages (Holds a connection open %), so a beginner cannot see connection or request counts without reading notes.",
-      "evidence": "src/content/lessons/system-design/api-communication-fundamentals.ts:103, 349-351",
-      "fix": "Make the text say 'Switch Polling, 100k clients gives 10,000 requests/s; at 10k clients it is 1,000.' and show counts in the counters if possible.",
-      "status": "OPEN",
-      "repeats": 0,
-      "revision": "e8819c4b01"
-    },
-    "3045a9193f50": {
-      "id": "3045a9193f50",
-      "reviewer": "candidate-reviewer",
-      "severity": "LOW",
-      "category": "clarity",
-      "objective": "O2",
-      "step": 2,
-      "expected": "Misconception 'idempotent = no side effects' and PATCH nuance clear",
-      "actual": "PATCH is placed in 'key' column with 'Assume it needs a key', which a mid-level may read as PATCH is never idempotent.",
-      "evidence": "src/content/lessons/system-design/api-communication-fundamentals.ts:263-268",
-      "fix": "PATCH why: 'Depends on the operation: set status is idempotent, add 1 is not. Use a key to be safe.'",
-      "status": "OPEN",
-      "repeats": 0,
-      "revision": "e8819c4b01"
-    },
-    "d1510c3bf6e4": {
-      "id": "d1510c3bf6e4",
-      "reviewer": "candidate-reviewer",
-      "severity": "LOW",
-      "category": "coverage",
-      "objective": "O2",
-      "step": 2,
-      "expected": "Interviewers ask what the server does with the key",
-      "actual": "Key lifetime and concurrent duplicates are only touched in step 7 cost row.",
-      "evidence": "src/content/lessons/system-design/api-communication-fundamentals.ts:242, 486",
-      "fix": "Add to step 2 text: 'The server keeps the key and result for a limited time (for example 24 hours).'",
-      "status": "OPEN",
-      "repeats": 0,
-      "revision": "e8819c4b01"
-    },
-    "98a5f85b2c7e": {
-      "id": "98a5f85b2c7e",
-      "reviewer": "candidate-reviewer",
-      "severity": "LOW",
-      "category": "clarity",
-      "objective": "O6",
-      "step": 7,
-      "expected": "Plain verdict",
-      "actual": "Feed verdict ends 'Revisit if the schema stays simple.' which is unclear.",
-      "evidence": "src/content/lessons/system-design/api-communication-fundamentals.ts:445",
-      "fix": "'If every client needs the same simple shape, plain REST is enough.'",
-      "status": "OPEN",
-      "repeats": 0,
-      "revision": "e8819c4b01"
-    },
-    "dc12bed9a58c": {
-      "id": "dc12bed9a58c",
-      "reviewer": "candidate-reviewer",
-      "severity": "SUGGESTION",
-      "category": "coverage",
-      "objective": "O6",
-      "step": 6,
-      "expected": "Mention SSE limits",
-      "actual": "SSE one-way limit only; no note that browsers cap open connections per host over HTTP/1.1.",
-      "evidence": "src/content/lessons/system-design/api-communication-fundamentals.ts:386",
-      "fix": "Optional: one-line note in SSE row.",
-      "status": "OPEN",
-      "repeats": 0,
-      "revision": "e8819c4b01"
-    }
-  },
+  "invocations": [],
+  "results": {},
+  "checks": {},
+  "findings": {},
   "blockers": {},
   "history": [
     {
-      "at": "2026-12-11T13:26:33.357Z",
+      "at": "2026-12-11T14:55:07.830Z",
       "event": "started",
-      "type": "C"
+      "type": "B"
     },
     {
-      "at": "2026-12-11T13:27:39.457Z",
+      "at": "2026-12-11T14:56:53.980Z",
       "event": "contract",
       "version": 1
     },
     {
-      "at": "2026-12-11T13:35:25.416Z",
+      "at": "2026-12-11T15:02:39.337Z",
       "event": "revision",
-      "rev": "e8819c4b01"
-    },
-    {
-      "at": "2026-12-11T13:37:03.248Z",
-      "event": "ux-auto",
-      "revision": "e8819c4b01"
-    },
-    {
-      "at": "2026-12-11T13:37:55.643Z",
-      "event": "verified",
-      "revision": "e8819c4b01"
-    },
-    {
-      "at": "2026-12-11T13:38:11.546Z",
-      "event": "round",
-      "kind": "refinement",
-      "n": 1
-    },
-    {
-      "at": "2026-12-11T13:38:12.498Z",
-      "event": "revision",
-      "rev": "caae8d4846"
-    },
-    {
-      "at": "2026-12-11T13:39:21.274Z",
-      "event": "carry",
-      "agent": "technical-reviewer",
-      "from": "e8819c4b01",
-      "to": "caae8d4846",
-      "reason": "MEDIUM text fixes applied as specified (step 4 two same-direction payload flows, step 5 counts wording, step 6 GitHub/Slack examples); no other change"
-    },
-    {
-      "at": "2026-12-11T13:39:22.088Z",
-      "event": "carry",
-      "agent": "candidate-reviewer",
-      "from": "e8819c4b01",
-      "to": "caae8d4846",
-      "reason": "MEDIUM text fixes applied as specified (step 4 two same-direction payload flows, step 5 counts wording, step 6 GitHub/Slack examples); no other change"
-    },
-    {
-      "at": "2026-12-11T13:39:22.740Z",
-      "event": "ux-auto",
-      "revision": "caae8d4846"
-    },
-    {
-      "at": "2026-12-11T13:39:23.398Z",
-      "event": "verified",
-      "revision": "caae8d4846"
-    },
-    {
-      "at": "2026-12-11T13:39:23.970Z",
-      "event": "completed",
-      "revision": "caae8d4846"
-    },
-    {
-      "at": "2026-12-11T17:31:27.439Z",
-      "event": "revision",
-      "rev": "facaa985bc"
-    },
-    {
-      "at": "2026-12-11T17:36:18.490Z",
-      "event": "reopened",
-      "reason": "Shared PrepSim engine got opt-in flags (tapeWide/var text); revision moved. Re-shot on this repo's server (:3100); content unchanged."
-    },
-    {
-      "at": "2026-12-11T17:38:28.132Z",
-      "event": "carry",
-      "agent": "technical-reviewer",
-      "from": "caae8d4846",
-      "to": "facaa985bc",
-      "reason": "Content files unchanged; only shared engine opt-in flags changed the revision"
-    },
-    {
-      "at": "2026-12-11T17:38:29.507Z",
-      "event": "carry",
-      "agent": "candidate-reviewer",
-      "from": "caae8d4846",
-      "to": "facaa985bc",
-      "reason": "Content files unchanged; only shared engine opt-in flags changed the revision"
-    },
-    {
-      "at": "2026-12-11T17:38:30.200Z",
-      "event": "ux-auto",
-      "revision": "facaa985bc"
-    },
-    {
-      "at": "2026-12-11T17:38:30.858Z",
-      "event": "verified",
-      "revision": "facaa985bc"
-    },
-    {
-      "at": "2026-12-11T17:38:31.429Z",
-      "event": "completed",
-      "revision": "facaa985bc"
+      "rev": "caa0f9030b"
     }
   ],
-  "contentRevision": "fd80d9257d"
+  "contentRevision": "a04b5fc468"
 }

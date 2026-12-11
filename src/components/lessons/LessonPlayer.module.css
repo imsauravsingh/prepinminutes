@@ -2177,3 +2177,15 @@ button.bCard:hover {
     transition: none;
   }
 }
+
+.root.overviewPage { grid-template-columns: minmax(0, 1fr); }
+.overviewPage .metrics, .root.overviewPage .stage { display: none; }
+.overviewPage .nav { align-self: flex-start; margin-block: 1rem; }
+
+.walkthroughSpeed { display: flex; gap: 2px; }
+.stageBtns .walkthroughSpeed button { padding-inline: .4rem; }
+.walkthroughSpeed button[aria-pressed="true"] { background: var(--green); }
+
+.guidedNav { display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; margin-top: .8rem; }
+.guidedNav button { border: 1px solid var(--line-2); border-radius: .5rem; padding: .4rem .7rem; background: var(--card); }
+.guidedNav button:last-child { background: var(--green); }

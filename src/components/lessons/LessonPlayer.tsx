@@ -23,6 +23,10 @@ import {
 } from "lucide-react";
 import { LessonScene } from "./scene";
 import { TryIt } from "./TryIt";
+import { PrepExplain, PrepExplainOverview } from "./PrepExplain";
+import { SimulationWalkthrough } from "./SimulationWalkthrough";
+import { PrepCompare } from "./PrepCompare";
+import { ExchangeView } from "./ExchangeView";
 import { Board } from "./Board";
 import { PrepSim } from "@/components/sim/PrepSim";
 import { useLessonConfig } from "./useLessonConfig";
@@ -84,6 +88,7 @@ export function LessonPlayer({ lesson, crumb, onFinish, finishLabel = "Start the
   const [cur, setCur] = useState(0);
   const [prev, setPrev] = useState(0);
   const [paused, setPaused] = useState(false);
+  const [walkthroughSpeed, setWalkthroughSpeed] = useState(1);
   const [simRun, setSimRun] = useState(0);
   const total = lesson.steps.length;
   const cfg = useLessonConfig(lesson, cur, paused);
@@ -100,7 +105,7 @@ export function LessonPlayer({ lesson, crumb, onFinish, finishLabel = "Start the
       }
     : cfg.view;
   const override = activeFocus ? s : cfg.override;
-  const isBoard = !!s.board;
+  const showTrafficControls = !s.board && !s.explain && !s.overview && !s.compare;
   useEffect(() => setFocusId(null), [cur]);
   // metrics flash when their value differs from what was on screen a moment ago
   const [shown, setShown] = useState(s.metrics);
@@ -183,9 +188,10 @@ export function LessonPlayer({ lesson, crumb, onFinish, finishLabel = "Start the
 
   const next = lesson.steps[cur + 1];
   const isLast = cur === total - 1;
+  const intro = cur === 0 && next ? s.overview : undefined;
 
   return (
-    <div className={`${styles.root} ${mono.variable}`} ref={rootRef}>
+    <div className={`${styles.root} ${mono.variable} ${intro ? styles.overviewPage : ""}`} ref={rootRef}>
       <section className={`${styles.card} ${styles.sceneCard}`}>
         <div className={styles.head}>
           <div>
@@ -209,6 +215,16 @@ export function LessonPlayer({ lesson, crumb, onFinish, finishLabel = "Start the
           </div>
         </div>
 
+        {intro && (
+          <>
+            <PrepExplainOverview overview={intro} />
+            <div className={styles.nav}>
+              <button type="button" className={styles.next} onClick={() => go(1)}>
+                Next: {next.short} →
+              </button>
+            </div>
+          </>
+        )}
         <div className={styles.metrics}>
           {lesson.metricsSpec.map((m) => {
             const [v, tone] = s.metrics[m.id] || ["—"];
@@ -232,8 +248,21 @@ export function LessonPlayer({ lesson, crumb, onFinish, finishLabel = "Start the
         </div>
 
         <div className={styles.stage} ref={stageRef}>
-          <svg ref={svgRef} preserveAspectRatio="xMidYMid meet" aria-label="Animated diagram" />
-          {s.board && <Board key={cur} board={s.board} />}
+          <svg aria-hidden={s.explain || s.overview || s.compare ? true : undefined} ref={svgRef} preserveAspectRatio="xMidYMid meet" aria-label="Animated diagram" />
+          {s.overview && !intro && <PrepExplainOverview overview={s.overview} />}
+          {s.compare && <PrepCompare key={cur} comparison={s.compare} />}
+          {s.exchanges ? (
+            <ExchangeView key={cur} diagrams={s.exchanges} activityLabel={s.board ? "Comparison table" : "Worked example"}>
+              {s.explain && <PrepExplain cards={s.explain} />}
+              {s.board && <Board board={s.board} />}
+            </ExchangeView>
+          ) : (
+            <>
+              {s.explain && <PrepExplain key={cur} cards={s.explain} />}
+              {s.board && <Board key={cur} board={s.board} />}
+            </>
+          )}
+          {s.simChapters && <SimulationWalkthrough key={cur} chapters={s.simChapters} paused={paused} replay={simRun} speed={walkthroughSpeed} />}
           {s.sim && <PrepSim key={`${cur}-${simRun}`} sim={s.sim} paused={paused} />}
           {s.callout && (
             <div key={cur} className={`${styles.callout} ${styles[s.callout.pos || "br"]}`}>
@@ -248,13 +277,22 @@ export function LessonPlayer({ lesson, crumb, onFinish, finishLabel = "Start the
             </div>
           )}
           <div className={styles.stageBtns}>
-            {!isBoard && (
+            {s.simChapters && (
+              <div className={styles.walkthroughSpeed} role="group" aria-label="Walkthrough speed">
+                {[0.5, 1, 2].map(rate => (
+                  <button type="button" key={rate} aria-pressed={walkthroughSpeed === rate}
+                    onKeyDown={event => { if (event.key === " ") event.stopPropagation(); }}
+                    onClick={() => setWalkthroughSpeed(rate)}>{rate}×</button>
+                ))}
+              </div>
+            )}
+            {showTrafficControls && (
               <button type="button" onClick={replay} aria-label="Replay this step (R)" title="Replay this step (R)">
                 <RotateCcw size={14} />
                 <span className={styles.btnText}>Replay</span>
               </button>
             )}
-            {!isBoard && (
+            {showTrafficControls && (
               <button
                 type="button"
                 onClick={togglePause}
@@ -319,7 +357,7 @@ export function LessonPlayer({ lesson, crumb, onFinish, finishLabel = "Start the
           </div>
         )}
 
-        <div className={styles.stepper}>
+        {!intro && <div className={styles.stepper}>
           <div className={styles.stepperHead}>
             <span>IN THIS LESSON</span>
             <span>
@@ -343,10 +381,10 @@ export function LessonPlayer({ lesson, crumb, onFinish, finishLabel = "Start the
               </li>
             ))}
           </ol>
-        </div>
+        </div>}
       </section>
 
-      <aside className={styles.side}>
+      {!intro && <aside className={styles.side}>
         <div className={`${styles.card} ${styles.panel}`}>
           <div className={styles.panelTop}>
             <span>
@@ -422,7 +460,7 @@ export function LessonPlayer({ lesson, crumb, onFinish, finishLabel = "Start the
             ))}
           </ul>
         </div>
-      </aside>
+      </aside>}
     </div>
   );
 }

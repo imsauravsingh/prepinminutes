@@ -28,7 +28,7 @@ import { acidLesson } from "./system-design/acid-transactions-consistency";
 import { databaseIndexingLesson } from "./system-design/database-indexing-optimization";
 import { serviceDiscoveryLesson } from "./system-design/service-discovery-health";
 import { blockFileObjectLesson } from "./system-design/block-file-object-storage";
-import { tradeoffsLesson } from "./system-design/tradeoffs-technology-selection";
+import { tradeoffsTechnologySelectionLesson } from "./system-design/tradeoffs-technology-selection";
 
 /** Lessons keyed by curriculum topic slug. */
 const LESSONS: Record<string, Lesson> = {
@@ -51,7 +51,7 @@ const LESSONS: Record<string, Lesson> = {
   [sqlNosqlLesson.slug]: sqlNosqlLesson,
   [cachingFundamentalsLesson.slug]: cachingFundamentalsLesson,
   [cdnEdgeCachingLesson.slug]: cdnEdgeCachingLesson,
-  [tradeoffsLesson.slug]: tradeoffsLesson,
+  [tradeoffsTechnologySelectionLesson.slug]: tradeoffsTechnologySelectionLesson,
   [apiCommunicationLesson.slug]: apiCommunicationLesson,
   [apiGatewayLesson.slug]: apiGatewayLesson,
   [eventDrivenLesson.slug]: eventDrivenLesson,

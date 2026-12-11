@@ -12,10 +12,11 @@ import styles from "./PrepSim.module.css";
  * Same look as PrepFlow (cream stage, ink borders, amber highlight, 3D blocks).
  * Pauses with the lesson's Pause button, when scrolled off-screen, and honours reduced motion.
  */
-export function PrepSim({ sim, paused }: { sim: SimSpec; paused: boolean }) {
+export function PrepSim({ sim, paused, playbackSpeed }: { sim: SimSpec; paused: boolean; playbackSpeed?: number }) {
   const ref = useRef<HTMLDivElement>(null);
   const [visible, setVisible] = useState(true);
-  const [speed, setSpeed] = useState(1);
+  const [localSpeed, setSpeed] = useState(1);
+  const speed = playbackSpeed ?? localSpeed;
   const [reduced, setReduced] = useState(false);
   const errors = useMemo(() => validateSim(sim), [sim]);
 
@@ -31,15 +32,15 @@ export function PrepSim({ sim, paused }: { sim: SimSpec; paused: boolean }) {
   const running = !paused && visible;
   return (
     <div ref={ref} className={styles.sim} role="group" aria-label={sim.title}>
-      <div className={styles.head}>
+      <div className={styles.head} style={playbackSpeed === undefined ? undefined : { paddingRight: 0 }}>
         <b>{sim.title}</b>
-        <div className={styles.speed} role="radiogroup" aria-label="Speed">
+        {playbackSpeed === undefined && <div className={styles.speed} role="radiogroup" aria-label="Speed">
           {[0.5, 1, 2].map((v) => (
             <button key={v} type="button" role="radio" aria-checked={speed === v} onClick={() => setSpeed(v)}>
               {v}×
             </button>
           ))}
-        </div>
+        </div>}
       </div>
       {errors.length ? (
         <div className={styles.err}>This simulation can&apos;t be shown: {errors.join("; ")}</div>

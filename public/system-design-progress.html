@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta http-equiv="refresh" content="30" />
+    <title>System Design · Progress</title>
+    <style>
+      :root{color-scheme:light;--paper:#f7f2e9;--card:#fff;--ink:#29231d;--muted:#756b60;--line:#e9dfd2;--green:#24804a;--blue:#315fba;--amber:#a7610b}
+      *{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:14px/1.5 system-ui,-apple-system,sans-serif}main{max-width:1100px;margin:auto;padding:28px 18px 64px}h1{font-size:clamp(24px,4vw,36px);line-height:1.15;margin:0}h2{font-size:20px;margin:30px 0 10px}.muted{color:var(--muted)}.top{display:flex;justify-content:space-between;gap:16px;align-items:flex-start}.stamp{font-size:12px;color:var(--muted);text-align:right}.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:22px 0}.card,.notice,.topic{background:var(--card);border:1px solid var(--line);border-radius:12px}.card{padding:15px}.card b{display:block;font-size:23px}.card span{font-size:12px;color:var(--muted)}.notice{padding:14px 16px;color:#554a3f}.notice strong{color:var(--ink)}.bar{height:10px;background:#e9dfd2;border-radius:9px;overflow:hidden;margin-top:9px}.bar i{display:block;height:100%;background:var(--green)}.group{display:grid;gap:7px}.topic{padding:11px 13px;display:grid;grid-template-columns:42px minmax(0,1fr) auto;gap:12px;align-items:center}.id{font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums}.title{font-weight:650}.meta{font-size:11px;color:var(--muted)}.status{white-space:nowrap;border-radius:99px;padding:4px 9px;font-size:11px;font-weight:700;background:#f1ece5;color:#665c51}.status.done{background:#e3f3e8;color:#1d6b3d}.status.lesson{background:#e5edfc;color:#294f9c}.status.todo{background:#f1ece5;color:#665c51}.pill{display:inline-block;border:1px solid var(--line);border-radius:99px;padding:1px 7px;margin-left:5px;font-size:10px;color:var(--muted)}.plan{padding-left:20px}.plan li{margin:8px 0}.small{font-size:12px;color:var(--muted)}.error{padding:24px;background:white;border-radius:12px;color:#9a271d}
+      @media(max-width:700px){main{padding:20px 12px}.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.topic{grid-template-columns:34px minmax(0,1fr);gap:8px}.status{grid-column:2;justify-self:start}.top{display:block}.stamp{text-align:left;margin-top:7px}}
+    </style>
+  </head>
+  <body>
+    <main>
+      <header class="top"><div><h1>System Design</h1><div class="muted">Curriculum inventory · lesson implementation progress</div></div><div id="stamp" class="stamp">Loading live progress…</div></header>
+      <section id="summary" class="cards" aria-label="Progress summary"></section>
+      <div class="notice"><strong>Progress meaning:</strong> “Lesson complete” means the repo’s authoring gate passed. It does not mean a learner completed the topic. Personal learner progress is not connected to this dashboard.</div>
+      <div id="sections"></div>
+      <section><h2>Next plan</h2><div class="notice"><ol class="plan"><li>Review <a href="/practice/session/system-design?topic=tradeoffs-technology-selection&amp;tab=learn#step-1">the marketplace overview</a>, the <a href="/practice/session/system-design?topic=tradeoffs-technology-selection&amp;tab=learn#step-2">animated cache case</a> and the <a href="/practice/session/system-design?topic=tradeoffs-technology-selection&amp;tab=learn#step-5">animated scaling choices</a>, then compare Build vs Buy and three-year costs.</li><li>Review the <a href="/practice/session/system-design?topic=api-communication-fundamentals&amp;tab=learn#step-1">API protocol diagrams and animated choice map with message playback</a>: REST, GraphQL, gRPC, and WebSockets taught individually, compared, then applied to scenarios.</li><li>Use your feedback to refine both examples before moving through the remaining Intermediate topics.</li><li>Choose each lesson's visual engine only when it helps the candidate understand that topic.</li></ol><p class="small">No database seed or migration is included in this plan.</p></div></section>
+    </main>
+    <script>
+      const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+      async function refresh(){
+        try{
+          const r=await fetch(`/api/dev-progress/system-design?t=${Date.now()}`,{cache:"no-store"});if(!r.ok)throw new Error(`Status ${r.status}`);const d=await r.json();
+          const sections=[...new Set(d.topics.map(t=>t.section))];const count=s=>d.topics.filter(t=>t.section===s).length;const done=s=>d.topics.filter(t=>t.section===s&&t.authoringStatus==="COMPLETED_STATIC").length;const built=s=>d.topics.filter(t=>t.section===s&&t.hasLesson).length;
+          const fdone=done("Fundamentals"),ftotal=count("Fundamentals"),idone=done("Intermediate"),itotal=count("Intermediate");
+          document.querySelector("#summary").innerHTML=`<div class="card"><b>${d.topics.length}</b><span>Total curriculum topics</span></div><div class="card"><b>${fdone}/${ftotal}</b><span>Fundamentals authoring complete</span><div class="bar"><i style="width:${ftotal?fdone/ftotal*100:0}%"></i></div></div><div class="card"><b>${idone}/${itotal}</b><span>Intermediate authoring complete</span><div class="bar"><i style="width:${itotal?idone/itotal*100:0}%"></i></div></div><div class="card"><b>${d.domain?.approved?"Approved":"Not approved"}</b><span>Domain build approval</span></div>`;
+          document.querySelector("#sections").innerHTML=sections.map(s=>`<section><h2>${esc(s)} <span class="small">· ${done(s)}/${count(s)} authoring complete · ${built(s)} lesson files</span></h2><div class="group">${d.topics.filter(t=>t.section===s).map(t=>{const completed=t.authoringStatus==="COMPLETED_STATIC";const active=["PLANNING","CONTRACT_READY","IMPLEMENTING","BUILDING","REVIEWING","IN_REVIEW","IN_PROGRESS"].includes(t.authoringStatus);const label=completed?"Authoring complete":active?t.authoringStatus.replaceAll("_"," "):t.hasLesson?"Lesson exists · gate pending":"Not started";return `<article class="topic"><span class="id">${esc(t.id)}</span><div><div class="title">${esc(t.title)}<span class="pill">${esc(t.priority)}</span></div><div class="meta">${esc(t.category)} · ${esc(t.slug)}</div></div><span class="status ${completed?"done":t.hasLesson?"lesson":"todo"}">${esc(label)}</span></article>`}).join("")}</div></section>`).join("");
+          document.querySelector("#stamp").textContent=`Live source: repo curriculum + lesson state · Updated ${new Date(d.updatedAt).toLocaleString()}`;
+        }catch(e){document.querySelector("#sections").innerHTML=`<div class="error">Could not load live progress: ${esc(e.message)}. Check that the local Next.js server is running.</div>`;document.querySelector("#stamp").textContent="Progress unavailable"}
+      }
+      refresh();setInterval(refresh,15000);
+    </script>
+  </body>
+</html>
