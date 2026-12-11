@@ -1,0 +1,11 @@
+ok - 7 steps with the planned engines, RECAP last
+ok - shown nodes exist, at most 3 labels per view, text sizes
+ok - step 1: monolith 1 DB, split 3 DBs and network lines
+ok - columns board: 8 rows, 3 columns, cells under 10 words, at least 3 monolith wins
+ok - live sim validates and directions hold
+ok - trace: 7 frames, stage label, data cost, rollback trigger
+ok - sort board: 8 cards, each with col and why, bad ones named
+ok - pick board: 4 scenarios, start null; flip board cards
+8 checks passed
+LOOK - step 1 (Two shapes): 6 nodes in one stage
+layout-lint: ok (7 steps)

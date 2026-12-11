@@ -18,6 +18,12 @@ import { statefulStatelessLesson } from "./system-design/stateful-vs-stateless";
 import { sqlNosqlLesson } from "./system-design/sql-vs-nosql-modeling";
 import { cachingFundamentalsLesson } from "./system-design/caching-fundamentals";
 import { cdnEdgeCachingLesson } from "./system-design/cdn-edge-caching";
+import { apiCommunicationLesson } from "./system-design/api-communication-fundamentals";
+import { apiGatewayLesson } from "./system-design/api-gateway-reverse-proxy";
+import { monolithToMicroservicesLesson } from "./system-design/monolith-to-microservices";
+import { dataSerializationLesson } from "./system-design/data-serialization-schema";
+import { eventDrivenLesson } from "./system-design/event-driven-pub-sub";
+import { tradeoffsLesson } from "./system-design/tradeoffs-technology-selection";
 
 /** Lessons keyed by curriculum topic slug. */
 const LESSONS: Record<string, Lesson> = {
@@ -40,6 +46,12 @@ const LESSONS: Record<string, Lesson> = {
   [sqlNosqlLesson.slug]: sqlNosqlLesson,
   [cachingFundamentalsLesson.slug]: cachingFundamentalsLesson,
   [cdnEdgeCachingLesson.slug]: cdnEdgeCachingLesson,
+  [tradeoffsLesson.slug]: tradeoffsLesson,
+  [apiCommunicationLesson.slug]: apiCommunicationLesson,
+  [apiGatewayLesson.slug]: apiGatewayLesson,
+  [eventDrivenLesson.slug]: eventDrivenLesson,
+  [monolithToMicroservicesLesson.slug]: monolithToMicroservicesLesson,
+  [dataSerializationLesson.slug]: dataSerializationLesson,
 };
 
 export function getLesson(topicSlug: string | null | undefined): Lesson | null {

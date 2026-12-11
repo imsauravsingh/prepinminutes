@@ -1,0 +1,63 @@
+{
+  "slug": "service-discovery-health",
+  "domain": "system-design",
+  "type": "B",
+  "status": "CONTRACT_READY",
+  "contract": {
+    "version": 1,
+    "path": "/Users/saurav/Library/Application Support/Claude/scratch-workspaces/92f6c719-4a0e-4e43-ba24-2310b43680fc/b81d53c5-c622-4738-9f55-be5fb46988d5/scratch-2026-11-21-09b26a/prepinminutes/dev-ai/contracts/service-discovery-health.v1.json",
+    "objectives": [
+      "O1",
+      "O2",
+      "O3",
+      "O4",
+      "O5",
+      "O6"
+    ]
+  },
+  "revision": null,
+  "files": [
+    "src/content/lessons/system-design/service-discovery-health.ts",
+    "src/content/lessons/system-design/service-discovery-health.check.mjs"
+  ],
+  "counters": {
+    "invocations": 2,
+    "planning": 1,
+    "planningCorrection": 0,
+    "research": 0,
+    "alternatives": 0,
+    "approaches": 0,
+    "refinement": 0,
+    "arbitration": 0
+  },
+  "invocations": [
+    {
+      "at": "2026-12-11T17:43:13.826Z",
+      "agent": "learning-architect",
+      "task": "plan",
+      "revision": null
+    },
+    {
+      "at": "2026-12-11T17:50:34.602Z",
+      "agent": "lesson-engineer",
+      "task": "build",
+      "revision": null
+    }
+  ],
+  "results": {},
+  "checks": {},
+  "findings": {},
+  "blockers": {},
+  "history": [
+    {
+      "at": "2026-12-11T17:43:12.996Z",
+      "event": "started",
+      "type": "B"
+    },
+    {
+      "at": "2026-12-11T17:45:14.759Z",
+      "event": "contract",
+      "version": 1
+    }
+  ]
+}

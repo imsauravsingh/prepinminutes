@@ -1,6 +1,7 @@
 #!/bin/zsh
 # Run and record the 4 automated gates for one topic: types, lesson checks, desktop + phone screenshots.
-# Usage: dev-ai/scripts/checks.sh <slug> [rules-module]   (dev server must be up on :3000, `npm run dev`)
+# Usage: dev-ai/scripts/checks.sh <slug> [rules-module]   (dev server must be up on :3000, `npm run dev`;
+# set LESSON_BASE=http://localhost:<port> when :3000 is taken by another checkout — check with lsof that it serves THIS repo)
 # Retries the screenshot run up to 3 times: a busy dev server can reload the page mid-run.
 cd "$(dirname "$0")/../.."
 s=$1; O=(node dev-ai/scripts/orch.mjs)
@@ -15,7 +16,7 @@ node --no-warnings --import ./src/components/motion/test/ts-resolve.mjs dev-ai/s
 cat $E/layout-lint.log >> $E/lesson-check.log; grep "^LOOK" $E/layout-lint.log > $E/look.txt
 echo types $T lesson $L "(look: $(wc -l < $E/look.txt | tr -d ' ') steps)"
 for i in 1 2 3; do
-  out=$(node dev-ai/scripts/shoot.mjs $s $R 2>&1 | tail -1); echo $out | grep -q "NEEDS_EVIDENCE\|FAIL" || break; done
+  out=$(node dev-ai/scripts/shoot.mjs $s $R --base ${LESSON_BASE:-http://localhost:3000} 2>&1 | tail -1); echo $out | grep -q "NEEDS_EVIDENCE\|FAIL" || break; done
 D=$(echo $out | grep -o '"desktop":"[A-Z_]*"' | cut -d'"' -f4); P=$(echo $out | grep -o '"phone":"[A-Z_]*"' | cut -d'"' -f4)
 echo desktop $D phone $P
 $O check $s types $T --evidence $E/types.log >/dev/null; $O check $s lesson-check $L --evidence $E/lesson-check.log >/dev/null

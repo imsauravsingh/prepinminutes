@@ -1,0 +1,11 @@
+ok - 7 steps with the planned engines, RECAP last
+ok - shown nodes exist, at most 3 labels per view, text sizes
+ok - sim specs are valid
+ok - async lowers latency and raises old reads; failover loses writes only when async
+ok - trace: 6 frames, stage advances, candidates only shrink, ends with one choice and a numeric trigger
+ok - columns board: 5 rows x 3 columns, cells under 10 words, no 'best'/'always'
+ok - sort board: 8 cards, both sides, a reason each, unplaced
+ok - diagram: three stages, no shard before its trigger, meters/metrics rise
+ok - pick board: starts unanswered, 4 scenarios; flip board has the template and pointers
+9 checks passed
+layout-lint: ok (7 steps)

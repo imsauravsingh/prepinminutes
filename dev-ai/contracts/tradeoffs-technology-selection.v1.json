@@ -1,0 +1,91 @@
+{
+  "topic": "tradeoffs-technology-selection",
+  "id": "FND021",
+  "title": "System Design Trade-offs & Technology Selection Framework",
+  "domain": "system-design",
+  "section": "Intermediate",
+  "category": "Trade-offs",
+  "priority": "P0",
+  "type": "B",
+  "audience": "Beginner to mid-level. Has seen requirements-engineering, estimation, scaling, caching, SQL vs NoSQL and sync vs async as separate topics, but tends to name a technology first and justify it later. Knows consistency and availability by name; may not say what a choice costs.",
+  "objectives": [
+    { "id": "O1", "text": "Name the core trade-off axes and say what each choice buys and what it costs: consistency vs availability/latency, latency vs throughput, read vs write optimisation, cost vs performance, simplicity vs flexibility.", "acceptance": "A compare board has one row per axis with columns 'you gain', 'you pay', 'lean this way when'. At least 5 rows, cells under 10 words, row-by-row reveal. Every row states a cost, none says 'best' or 'always'.", "interview": "What trade-offs did you make in this design?" },
+    { "id": "O2", "text": "Show that a single decision moves several qualities at once: no free lunch, shown with replication mode as a worked case.", "acceptance": "A live sim has switches for replication (sync vs async) and a primary-failure event. Counters for write latency, data lost on failover and read staleness change in opposite directions between the two modes, and the direction is proven by the check file. Text says every counter is illustrative.", "interview": "Why not just make every write synchronous and every read strongly consistent?" },
+    { "id": "O3", "text": "Apply a repeatable selection framework: requirements and numbers, dominant constraint, shortlist, pick, cost accepted, revisit trigger.", "acceptance": "A trace walks one worked choice (database for an order-history feature) through at least 6 frames, one per framework stage. Frame text names the dominant constraint, shows one candidate rejected with a reason tied to a requirement or number, and ends with the cost accepted and a revisit trigger with a number. A stage counter or label shows where we are.", "interview": "How do you decide between two technologies?" },
+    { "id": "O4", "text": "Tell strong justifications from weak ones: tie each choice to a requirement or number, not to hype, familiarity or 'Big Company uses it'.", "acceptance": "A sort board classifies at least 8 justification statements into 'ties to a requirement' / 'weak reason', one-line reason each. Includes the nuance that team familiarity is a legitimate operational constraint when stated as one.", "interview": "Why did you choose X over Y?" },
+    { "id": "O5", "text": "Start simple and evolve at measured triggers (one DB, then replicas, cache, sharding), rather than designing for imaginary scale.", "acceptance": "A diagram step shows the same system at 2-3 stages with a load meter that rises; each stage adds one component only after its trigger is named (for example read-heavy, then replica or cache; write or storage ceiling, then shard). Max 3 floating labels per stage. Step text says what the added piece costs.", "interview": "How would this design change at 10x the traffic? When would you add sharding?" },
+    { "id": "O6", "text": "Say the decision out loud: state the choice, the reason, the cost and when you would revisit, in one breath.", "acceptance": "A pick board has at least 4 scenarios, each with plausible wrong options, and the explanation of the right one names choice, reason and cost. A flip board recalls the 4-part answer template and the key axes.", "interview": "Give me your decision and what you gave up." }
+  ],
+  "mandatoryConcepts": [
+    "Every choice has a cost; there is no best technology, only fit to requirements",
+    "Core axes: consistency vs availability/latency, latency vs throughput, read vs write optimisation, cost vs performance, simplicity vs flexibility",
+    "Selection framework: requirements and numbers, dominant constraint, shortlist, pick, cost accepted, revisit trigger",
+    "Justify with requirements and numbers, not hype",
+    "Start simple, evolve at measured triggers",
+    "Stating the trade-off aloud in an interview (choice, reason, cost, revisit)"
+  ],
+  "supportingConcepts": [
+    "CAP/PACELC as vocabulary only, one sentence, pointing to later topics",
+    "Reversible vs hard-to-reverse decisions (data model and sharding key are costly to change)",
+    "Operational cost: team skill, managed vs self-hosted, on-call burden",
+    "Build vs buy, one sentence",
+    "Non-functional requirements ranking from requirements-engineering"
+  ],
+  "prerequisites": ["requirements-engineering", "back-of-envelope-estimation", "horizontal-vs-vertical-scaling", "caching-fundamentals", "sql-vs-nosql-modeling", "sync-vs-async-communication"],
+  "misconceptions": [
+    "There is a best database or best technology (only a best fit for stated requirements).",
+    "A trade-off answer lists pros and cons (it picks one and states the cost accepted).",
+    "Design for the largest imaginable scale from day one (it adds cost and complexity before a trigger).",
+    "If a big company uses it, it is right for us (their constraints are not ours).",
+    "Strong consistency everywhere is safest (it costs latency and availability during failures).",
+    "Naming CAP is the trade-off discussion (it is one axis among several, and applies mainly during partitions).",
+    "Trade-offs are only technical (team skill and operating cost are real constraints)."
+  ],
+  "interviewQuestions": [
+    "What trade-offs did you make in this design?",
+    "Why did you choose X over Y?",
+    "How do you decide between SQL and NoSQL, or sync and async, for this feature?",
+    "What would make you change this choice later?",
+    "When would you add a cache, replicas or sharding?",
+    "What did you give up with this decision?"
+  ],
+  "steps": [
+    { "n": 1, "goal": "Core trade-off axes: what each choice buys and what it costs (O1).", "engine": "board:columns", "why": "Pure comparison, row-by-row reveal. Rows: consistency vs availability/latency, latency vs throughput, read vs write optimisation, cost vs performance, simplicity vs flexibility. Columns: you gain, you pay, lean this way when. Highlight the consistency row. Cells under 10 words, no 'best'. Points back to latency-vs-throughput rather than redoing it." },
+    { "n": 2, "goal": "No free lunch: flip replication between sync and async and watch write latency, data lost on failover and read staleness move in opposite directions (O2).", "engine": "prepsim:live", "why": "Switches and counters are the clearest way to show one choice moving several qualities (pattern: live sim with switches). Switches: replication sync/async, primary fails. Counters: write latency, data lost on failover, read staleness. Counters carry the lesson on phone. All values illustrative; check file proves direction only." },
+    { "n": 3, "goal": "The selection framework applied once: requirements and numbers, dominant constraint, shortlist, pick, cost accepted, revisit trigger, for an order-history feature (O3).", "engine": "prepsim:trace", "why": "State over time: the decision builds up frame by frame with a stage label and a shrinking candidate list. Frames: ~6 stages. Worked case uses illustrative numbers (for example 5k reads/s, 200 writes/s, queries by user and date, relational candidate kept, wide-column rejected for ad-hoc query need). Ends with revisit trigger tied to a number." },
+    { "n": 4, "goal": "Strong vs weak reasons: sort 8 justification statements (O4).", "engine": "board:sort", "why": "Classification with a reason each. Strong: 'we need multi-row transactions', 'reads are 100x writes so cache', 'p99 under 200 ms rules out cross-region sync', 'team of 3 has no Kafka experience, so managed queue' (stated as constraint). Weak: 'Netflix uses it', 'it is modern', 'it scales infinitely', 'I used it last job' (unstated). Teaches that familiarity counts only when named as a constraint." },
+    { "n": 5, "goal": "Start simple, evolve at triggers: one DB, then read replica or cache when reads dominate, then shard only past a single-node ceiling (O5).", "engine": "diagram", "why": "Something is built up and load flows. Same app shown at 2-3 stages with a load meter; each stage adds one component, label names the trigger. Max 3 labels per stage. Each added piece is shown with its cost (staleness, invalidation, resharding). Does not teach sharding mechanics (separate topics)." },
+    { "n": 6, "goal": "Decide four scenarios and state choice, reason and cost (O3-O6).", "engine": "board:pick", "why": "Applied judgment with plausible wrong options, for example: payments ledger (consistency over availability), activity feed (availability and low latency over freshness), small startup MVP (single managed DB over microservices and sharding), analytics export (batch over real-time). Explanations name the cost accepted. No AI/LLM scenarios." },
+    { "n": 7, "goal": "Say it: the 4-part answer (choice, reason, cost, revisit) and the key axes (O1, O6).", "engine": "board:flip", "why": "Facts to recall: template, axes, framework stages, the 'start simple' rule. Ends with the interview-ready 30-second answer and pointers to deeper topics (consistency models, CAP, sharding)." }
+  ],
+  "engines": ["board:columns", "prepsim:live", "prepsim:trace", "board:sort", "diagram", "board:pick", "board:flip"],
+  "scenarios": [
+    { "id": "S1", "change": "Step 1: reveal all rows", "expect": "five axes each show gain, cost and when to lean; no row claims a best option" },
+    { "id": "S2", "change": "Step 2: switch replication from sync to async, then fail the primary", "expect": "write latency drops, data lost on failover rises from 0, read staleness rises; switching back reverses all three" },
+    { "id": "S3", "change": "Step 3: advance through all frames", "expect": "stage label advances, candidate list shrinks, a rejection cites a number or requirement, final frame shows cost accepted and a numeric revisit trigger" },
+    { "id": "S4", "change": "Step 4: place all 8 statements", "expect": "requirement-tied statements are accepted with reasons; hype statements are flagged weak; familiarity placement explains the stated-constraint nuance" },
+    { "id": "S5", "change": "Step 5: move through stages", "expect": "meter rises, one component is added per trigger, each with its named cost; no stage adds sharding before the trigger" },
+    { "id": "S6", "change": "Step 6: choose a wrong option", "expect": "feedback explains which requirement the option violates and what the right option costs" }
+  ],
+  "outOfScope": [
+    "Detailed CAP/PACELC theory and consistency models (separate topics)",
+    "Sharding, replication and consensus mechanics",
+    "Database internals and vendor feature or pricing comparisons",
+    "Full SQL vs NoSQL modeling (sql-vs-nosql-modeling)",
+    "Capacity maths (back-of-envelope-estimation)",
+    "AI/LLM topics"
+  ],
+  "files": [
+    "src/content/lessons/system-design/tradeoffs-technology-selection.ts",
+    "src/content/lessons/system-design/tradeoffs-technology-selection.check.mjs"
+  ],
+  "assumptions": [
+    "No research: trade-off axes and selection frameworks are standard interview material; CAP/PACELC kept to vocabulary. Sources empty.",
+    "All numbers illustrative and labelled; check file proves direction of counters, not real figures.",
+    "No Try It: existing rules modules (estimation, requirements, load balancers, cache) do not fit; PrepSim live covers the what-if instead.",
+    "Skeleton deliberately avoids columns+pick+flip only: two PrepSim, a sort, a diagram and one columns/pick/flip each.",
+    "Prerequisites assumed present in curriculum; if one is not yet built, the lesson only references it by name.",
+    "P0 and id FND021 taken from dev-ai/state/curriculum/system-design.json."
+  ],
+  "engineChange": null
+}

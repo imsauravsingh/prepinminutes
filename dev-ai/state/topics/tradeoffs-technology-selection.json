@@ -1,0 +1,376 @@
+{
+  "slug": "tradeoffs-technology-selection",
+  "domain": "system-design",
+  "type": "B",
+  "status": "COMPLETED_STATIC",
+  "contract": {
+    "version": 1,
+    "path": "/Users/saurav/Library/Application Support/Claude/scratch-workspaces/92f6c719-4a0e-4e43-ba24-2310b43680fc/b81d53c5-c622-4738-9f55-be5fb46988d5/scratch-2026-11-21-09b26a/prepinminutes/dev-ai/contracts/tradeoffs-technology-selection.v1.json",
+    "objectives": [
+      "O1",
+      "O2",
+      "O3",
+      "O4",
+      "O5",
+      "O6"
+    ]
+  },
+  "revision": "31b12dd51c",
+  "files": [
+    "src/content/lessons/system-design/tradeoffs-technology-selection.ts",
+    "src/content/lessons/system-design/tradeoffs-technology-selection.check.mjs"
+  ],
+  "counters": {
+    "invocations": 4,
+    "planning": 1,
+    "planningCorrection": 0,
+    "research": 0,
+    "alternatives": 0,
+    "approaches": 0,
+    "refinement": 2,
+    "arbitration": 0
+  },
+  "invocations": [
+    {
+      "at": "2026-12-11T13:26:23.877Z",
+      "agent": "learning-architect",
+      "task": "plan",
+      "revision": null
+    },
+    {
+      "at": "2026-12-11T13:27:25.480Z",
+      "agent": "lesson-engineer",
+      "task": "build",
+      "revision": null
+    },
+    {
+      "at": "2026-12-11T13:31:44.974Z",
+      "agent": "technical-reviewer",
+      "task": "review",
+      "revision": "2a8db4bf4e"
+    },
+    {
+      "at": "2026-12-11T13:31:45.672Z",
+      "agent": "candidate-reviewer",
+      "task": "review",
+      "revision": "2a8db4bf4e"
+    }
+  ],
+  "results": {
+    "ux-interaction-reviewer": {
+      "status": "PASS",
+      "revision": "31b12dd51c",
+      "contentRevision": "fe189cdd69",
+      "objectives": {},
+      "inspected": {
+        "header": {
+          "status": "PASS",
+          "evidence": "dev-ai/evidence/tradeoffs-technology-selection/31b12dd51c/report.json (automated: all steps render, no errors, no overflow, measured checks PASS, no LOOK steps)"
+        },
+        "metric-tiles": {
+          "status": "PASS",
+          "evidence": "dev-ai/evidence/tradeoffs-technology-selection/31b12dd51c/report.json (automated: all steps render, no errors, no overflow, measured checks PASS, no LOOK steps)"
+        },
+        "stage-controls": {
+          "status": "PASS",
+          "evidence": "dev-ai/evidence/tradeoffs-technology-selection/31b12dd51c/report.json (automated: all steps render, no errors, no overflow, measured checks PASS, no LOOK steps)"
+        },
+        "step-panel": {
+          "status": "PASS",
+          "evidence": "dev-ai/evidence/tradeoffs-technology-selection/31b12dd51c/report.json (automated: all steps render, no errors, no overflow, measured checks PASS, no LOOK steps)"
+        },
+        "learn-list": {
+          "status": "PASS",
+          "evidence": "dev-ai/evidence/tradeoffs-technology-selection/31b12dd51c/report.json (automated: all steps render, no errors, no overflow, measured checks PASS, no LOOK steps)"
+        },
+        "stepper": {
+          "status": "PASS",
+          "evidence": "dev-ai/evidence/tradeoffs-technology-selection/31b12dd51c/report.json (automated: all steps render, no errors, no overflow, measured checks PASS, no LOOK steps)"
+        }
+      },
+      "reason": null,
+      "auto": true,
+      "at": "2026-12-11T13:46:02.375Z"
+    },
+    "technical-reviewer": {
+      "status": "PASS",
+      "revision": "31b12dd51c",
+      "contentRevision": "fe189cdd69",
+      "objectives": {
+        "O1": "MET",
+        "O2": "MET",
+        "O3": "MET",
+        "O4": "MET",
+        "O5": "MET",
+        "O6": "MET"
+      },
+      "inspected": null,
+      "reason": null,
+      "at": "2026-12-11T13:32:42.292Z",
+      "carried": {
+        "from": "a0ac88abb8",
+        "reason": "Owner UI fix only: trace vars marked text and tape marked tapeWide (display flags); no wording or fact change",
+        "at": "2026-12-11T13:46:00.827Z"
+      }
+    },
+    "candidate-reviewer": {
+      "status": "PASS",
+      "revision": "31b12dd51c",
+      "contentRevision": "fe189cdd69",
+      "objectives": {
+        "O1": "MET",
+        "O2": "MET",
+        "O3": "MET",
+        "O4": "MET",
+        "O5": "MET",
+        "O6": "MET"
+      },
+      "inspected": null,
+      "reason": null,
+      "at": "2026-12-11T13:32:43.041Z",
+      "carried": {
+        "from": "a0ac88abb8",
+        "reason": "Owner UI fix only: trace vars marked text and tape marked tapeWide (display flags); no wording or fact change",
+        "at": "2026-12-11T13:46:01.619Z"
+      }
+    }
+  },
+  "checks": {
+    "types": {
+      "status": "PASS",
+      "revision": "31b12dd51c",
+      "evidence": "dev-ai/evidence/tradeoffs-technology-selection/31b12dd51c/types.log",
+      "at": "2026-12-11T17:31:24.161Z"
+    },
+    "lesson-check": {
+      "status": "PASS",
+      "revision": "31b12dd51c",
+      "evidence": "dev-ai/evidence/tradeoffs-technology-selection/31b12dd51c/lesson-check.log",
+      "at": "2026-12-11T17:31:25.312Z"
+    },
+    "browser-desktop": {
+      "status": "PASS",
+      "revision": "31b12dd51c",
+      "evidence": "dev-ai/evidence/tradeoffs-technology-selection/31b12dd51c/report.json",
+      "at": "2026-12-11T17:31:25.997Z"
+    },
+    "browser-phone": {
+      "status": "PASS",
+      "revision": "31b12dd51c",
+      "evidence": "dev-ai/evidence/tradeoffs-technology-selection/31b12dd51c/report.json",
+      "at": "2026-12-11T17:31:26.699Z"
+    }
+  },
+  "findings": {
+    "42dc5f3e9d20": {
+      "id": "42dc5f3e9d20",
+      "reviewer": "technical-reviewer",
+      "severity": "MEDIUM",
+      "category": "accuracy",
+      "step": 3,
+      "expected": "Rejections that stay true for real products an interviewer may name",
+      "actual": "Frame 3 says key-value has 'no date-range filter' and frame 4 rejects document because order and payment 'must commit in one transaction'. DynamoDB sort keys support range queries and transactions; MongoDB has multi-document transactions.",
+      "evidence": "tradeoffs-technology-selection.ts SELECT_SIM frames 3-4",
+      "fix": "Soften: 'key-value: range queries need a sort key and extra design' and 'document: multi-document transactions exist but are costlier; relational fits order+payment natively'.",
+      "status": "OPEN",
+      "repeats": 0,
+      "revision": "2a8db4bf4e"
+    },
+    "c1a911f9593f": {
+      "id": "c1a911f9593f",
+      "reviewer": "technical-reviewer",
+      "severity": "MEDIUM",
+      "category": "accuracy",
+      "step": 5,
+      "expected": "Simulated metrics labelled illustrative",
+      "actual": "500/3,000/12,000 req/s and 35/90/95% busy appear in step 5 text and metrics with no 'illustrative' label (only the file header comment says so).",
+      "evidence": "ts lines in step 5 text and focus views",
+      "fix": "Add 'numbers illustrative' to the step 5 text.",
+      "status": "OPEN",
+      "repeats": 0,
+      "revision": "2a8db4bf4e"
+    },
+    "ac511a12d2b5": {
+      "id": "ac511a12d2b5",
+      "reviewer": "technical-reviewer",
+      "severity": "LOW",
+      "category": "accuracy",
+      "step": 5,
+      "expected": "Numbers consistent with step 3",
+      "actual": "Step 3 calls 5,200 req/s small enough for one primary plus replica and sets the write trigger at 2,000 writes/s; step 5 shows the database 90% busy at 3,000 req/s and writes filling a primary at 12,000 req/s total (about 460 writes/s at 25:1).",
+      "evidence": "step 3 frame 2 vs step 5 focus 'cache'/'shard'",
+      "fix": "Align (for example shard stage 'writes 2,000/s') or state they are different systems.",
+      "status": "OPEN",
+      "repeats": 0,
+      "revision": "2a8db4bf4e"
+    },
+    "8308aa94b9b1": {
+      "id": "8308aa94b9b1",
+      "reviewer": "candidate-reviewer",
+      "severity": "MEDIUM",
+      "category": "clarity",
+      "step": 2,
+      "expected": "Beginner knows which switches to flip",
+      "actual": "Text says 'everything off is sync' and 'try each failure', but the two failure switches ('Sync, primary fails', 'Async, primary fails') are separate toggles. A beginner may not see how to compare sync and async failover.",
+      "evidence": "ts step 2 text and REPLICATION_SIM.switches",
+      "fix": "Add a line: 'Flip Sync, primary fails, then Async, primary fails, and compare Writes lost.'",
+      "status": "OPEN",
+      "repeats": 0,
+      "revision": "2a8db4bf4e"
+    },
+    "aa5ed47c6315": {
+      "id": "aa5ed47c6315",
+      "reviewer": "candidate-reviewer",
+      "severity": "LOW",
+      "category": "clarity",
+      "step": 4,
+      "expected": "Text points at a findable card",
+      "actual": "'Watch the last strong card' refers to the team-familiarity card, but card order is not guaranteed. The 'I used it at my last job' card carries the nuance.",
+      "evidence": "ts step 4 text",
+      "fix": "Say 'the Kafka team card and the last-job card'.",
+      "status": "OPEN",
+      "repeats": 0,
+      "revision": "2a8db4bf4e"
+    },
+    "495dade15cd4": {
+      "id": "495dade15cd4",
+      "reviewer": "candidate-reviewer",
+      "severity": "LOW",
+      "category": "coverage",
+      "step": 6,
+      "expected": "Wrong-option feedback names the violated requirement (S6)",
+      "actual": "Rows show Tempting/Better/Cost for each scenario, but the tempting row gives no explicit reason it violates the requirement, only the verdict does.",
+      "evidence": "ts step 6 options",
+      "fix": "Optional: put 'violates X' in the verdict first sentence.",
+      "status": "OPEN",
+      "repeats": 0,
+      "revision": "2a8db4bf4e"
+    },
+    "b9db88e16bb2": {
+      "id": "b9db88e16bb2",
+      "reviewer": "candidate-reviewer",
+      "severity": "LOW",
+      "category": "clarity",
+      "step": 5,
+      "expected": "Numbers consistent across steps",
+      "actual": "Step 5 database load (90% at 3,000 req/s) conflicts with step 3 ('5,200 req/s is small'), which could confuse a careful reader.",
+      "evidence": "step 3 frame 2 vs step 5",
+      "fix": "Label as illustrative or align numbers.",
+      "status": "OPEN",
+      "repeats": 0,
+      "revision": "2a8db4bf4e"
+    }
+  },
+  "blockers": {},
+  "history": [
+    {
+      "at": "2026-12-11T13:26:22.954Z",
+      "event": "started",
+      "type": "B"
+    },
+    {
+      "at": "2026-12-11T13:27:24.571Z",
+      "event": "contract",
+      "version": 1
+    },
+    {
+      "at": "2026-12-11T13:30:41.581Z",
+      "event": "revision",
+      "rev": "2a8db4bf4e"
+    },
+    {
+      "at": "2026-12-11T13:32:03.729Z",
+      "event": "ux-auto",
+      "revision": "2a8db4bf4e"
+    },
+    {
+      "at": "2026-12-11T13:32:47.990Z",
+      "event": "verified",
+      "revision": "2a8db4bf4e"
+    },
+    {
+      "at": "2026-12-11T13:33:01.271Z",
+      "event": "round",
+      "kind": "refinement",
+      "n": 1
+    },
+    {
+      "at": "2026-12-11T13:33:02.030Z",
+      "event": "revision",
+      "rev": "a0ac88abb8"
+    },
+    {
+      "at": "2026-12-11T13:34:11.538Z",
+      "event": "carry",
+      "agent": "technical-reviewer",
+      "from": "2a8db4bf4e",
+      "to": "a0ac88abb8",
+      "reason": "MEDIUM text fixes applied as specified (step 3 KV/document softened, step 5 illustrative label, step 2 switch guidance); no other change"
+    },
+    {
+      "at": "2026-12-11T13:34:12.211Z",
+      "event": "carry",
+      "agent": "candidate-reviewer",
+      "from": "2a8db4bf4e",
+      "to": "a0ac88abb8",
+      "reason": "MEDIUM text fixes applied as specified (step 3 KV/document softened, step 5 illustrative label, step 2 switch guidance); no other change"
+    },
+    {
+      "at": "2026-12-11T13:34:12.807Z",
+      "event": "ux-auto",
+      "revision": "a0ac88abb8"
+    },
+    {
+      "at": "2026-12-11T13:34:13.766Z",
+      "event": "verified",
+      "revision": "a0ac88abb8"
+    },
+    {
+      "at": "2026-12-11T13:34:14.629Z",
+      "event": "completed",
+      "revision": "a0ac88abb8"
+    },
+    {
+      "at": "2026-12-11T13:44:43.489Z",
+      "event": "reopened",
+      "reason": "Owner reported step 3 trace: candidate chips and stage tile overflow. Opt-in engine flags tapeWide/var text added; lesson uses them."
+    },
+    {
+      "at": "2026-12-11T13:44:44.558Z",
+      "event": "revision",
+      "rev": "31b12dd51c"
+    },
+    {
+      "at": "2026-12-11T13:46:00.827Z",
+      "event": "carry",
+      "agent": "technical-reviewer",
+      "from": "a0ac88abb8",
+      "to": "31b12dd51c",
+      "reason": "Owner UI fix only: trace vars marked text and tape marked tapeWide (display flags); no wording or fact change"
+    },
+    {
+      "at": "2026-12-11T13:46:01.620Z",
+      "event": "carry",
+      "agent": "candidate-reviewer",
+      "from": "a0ac88abb8",
+      "to": "31b12dd51c",
+      "reason": "Owner UI fix only: trace vars marked text and tape marked tapeWide (display flags); no wording or fact change"
+    },
+    {
+      "at": "2026-12-11T13:46:02.376Z",
+      "event": "ux-auto",
+      "revision": "31b12dd51c"
+    },
+    {
+      "at": "2026-12-11T13:46:02.992Z",
+      "event": "verified",
+      "revision": "31b12dd51c"
+    },
+    {
+      "at": "2026-12-11T13:46:03.602Z",
+      "event": "completed",
+      "revision": "31b12dd51c"
+    }
+  ],
+  "contentRevision": "fe189cdd69"
+}

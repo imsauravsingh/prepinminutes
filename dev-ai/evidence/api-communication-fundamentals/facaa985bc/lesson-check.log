@@ -1,0 +1,13 @@
+ok - 8 steps with the planned engines, RECAP last
+ok - shown nodes exist, at most 3 labels per view, text sizes
+ok - REST step shows 200, 201 and 404
+ok - sim specs are valid
+ok - trace: REST 3 calls and more KB than GraphQL 1; N+1 up, batching down, deep query rejected
+ok - real-time: polling has most empty polls and highest delay (about half the interval); pushes hold connections
+ok - notes carry the numbers the model gives
+ok - sort board: GET, PUT, DELETE safe; POST, PATCH need a key; reasons under 20 words
+ok - columns board: 5 rows x 3 columns, cells under 10 words
+ok - pick board: 6 scenarios, start null, reasons, pagination and versioning present
+ok - flip board covers idempotent, cursor, N+1, protobuf, HTTP/2, SSE vs WebSocket
+11 checks passed
+layout-lint: ok (8 steps)

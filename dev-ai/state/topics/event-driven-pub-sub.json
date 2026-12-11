@@ -1,0 +1,363 @@
+{
+  "slug": "event-driven-pub-sub",
+  "domain": "system-design",
+  "type": "C",
+  "status": "COMPLETED_STATIC",
+  "contract": {
+    "version": 1,
+    "path": "/Users/saurav/Library/Application Support/Claude/scratch-workspaces/92f6c719-4a0e-4e43-ba24-2310b43680fc/b81d53c5-c622-4738-9f55-be5fb46988d5/scratch-2026-11-21-09b26a/prepinminutes/dev-ai/contracts/event-driven-pub-sub.v1.json",
+    "objectives": [
+      "O1",
+      "O2",
+      "O3",
+      "O4",
+      "O5",
+      "O6"
+    ]
+  },
+  "revision": "9e83ca5e70",
+  "files": [
+    "src/content/lessons/system-design/event-driven-pub-sub.ts",
+    "src/content/lessons/system-design/event-driven-pub-sub.check.mjs"
+  ],
+  "counters": {
+    "invocations": 8,
+    "planning": 1,
+    "planningCorrection": 0,
+    "research": 0,
+    "alternatives": 0,
+    "approaches": 0,
+    "refinement": 1,
+    "arbitration": 0
+  },
+  "invocations": [
+    {
+      "at": "2026-12-11T13:50:34.683Z",
+      "agent": "learning-architect",
+      "task": "plan",
+      "revision": null
+    },
+    {
+      "at": "2026-12-11T17:28:45.680Z",
+      "agent": "lesson-engineer",
+      "task": "build",
+      "revision": null
+    },
+    {
+      "at": "2026-12-11T17:42:49.356Z",
+      "agent": "ux-interaction-reviewer",
+      "task": "review",
+      "revision": "37f3bfca77"
+    },
+    {
+      "at": "2026-12-11T17:42:49.931Z",
+      "agent": "technical-reviewer",
+      "task": "review",
+      "revision": "37f3bfca77"
+    },
+    {
+      "at": "2026-12-11T17:42:50.483Z",
+      "agent": "candidate-reviewer",
+      "task": "review",
+      "revision": "37f3bfca77"
+    },
+    {
+      "at": "2026-12-11T17:50:14.633Z",
+      "agent": "technical-reviewer",
+      "task": "re-review",
+      "revision": "9e83ca5e70"
+    },
+    {
+      "at": "2026-12-11T17:50:15.263Z",
+      "agent": "candidate-reviewer",
+      "task": "re-review",
+      "revision": "9e83ca5e70"
+    },
+    {
+      "at": "2026-12-11T17:50:15.885Z",
+      "agent": "ux-interaction-reviewer",
+      "task": "re-review",
+      "revision": "9e83ca5e70"
+    }
+  ],
+  "results": {
+    "ux-interaction-reviewer": {
+      "status": "PASS",
+      "revision": "9e83ca5e70",
+      "contentRevision": "74cb0c9ebd",
+      "objectives": {},
+      "inspected": {
+        "stage": {
+          "status": "PASS",
+          "evidence": "9e83ca5e70/phone-step1.jpg, desktop-step1.jpg",
+          "reference": "components.md"
+        },
+        "header": {
+          "status": "PASS",
+          "evidence": "phone-full.jpg",
+          "reference": "components.md"
+        },
+        "metric-tiles": {
+          "status": "PASS",
+          "evidence": "desktop-full.jpg",
+          "reference": "components.md"
+        },
+        "stage-controls": {
+          "status": "PASS",
+          "evidence": "phone-full.jpg",
+          "reference": "components.md"
+        },
+        "step-panel": {
+          "status": "PASS",
+          "evidence": "desktop-full.jpg",
+          "reference": "components.md"
+        },
+        "learn-list": {
+          "status": "PASS",
+          "evidence": "phone-full.jpg",
+          "reference": "components.md"
+        },
+        "stepper": {
+          "status": "PASS",
+          "evidence": "desktop-full.jpg, report.json stepper aligned",
+          "reference": "components.md"
+        },
+        "diagram": {
+          "status": "PASS",
+          "evidence": "9e83ca5e70/phone-step1.jpg, desktop-step1.jpg",
+          "reference": "components.md"
+        }
+      },
+      "reason": null,
+      "at": "2026-12-11T17:50:43.084Z"
+    },
+    "technical-reviewer": {
+      "status": "PASS",
+      "revision": "9e83ca5e70",
+      "contentRevision": "74cb0c9ebd",
+      "objectives": {
+        "O1": "MET",
+        "O2": "MET",
+        "O3": "MET",
+        "O4": "MET",
+        "O5": "MET",
+        "O6": "MET"
+      },
+      "inspected": {},
+      "reason": null,
+      "at": "2026-12-11T17:50:55.868Z"
+    },
+    "candidate-reviewer": {
+      "status": "PASS",
+      "revision": "9e83ca5e70",
+      "contentRevision": "74cb0c9ebd",
+      "objectives": {
+        "O1": "MET",
+        "O2": "MET",
+        "O3": "MET",
+        "O4": "MET",
+        "O5": "MET",
+        "O6": "MET"
+      },
+      "inspected": {},
+      "reason": null,
+      "at": "2026-12-11T17:50:56.678Z"
+    }
+  },
+  "checks": {
+    "types": {
+      "status": "PASS",
+      "revision": "9e83ca5e70",
+      "evidence": "dev-ai/evidence/event-driven-pub-sub/9e83ca5e70/types.log",
+      "at": "2026-12-11T17:49:56.640Z"
+    },
+    "lesson-check": {
+      "status": "PASS",
+      "revision": "9e83ca5e70",
+      "evidence": "dev-ai/evidence/event-driven-pub-sub/9e83ca5e70/lesson-check.log",
+      "at": "2026-12-11T17:49:57.380Z"
+    },
+    "browser-desktop": {
+      "status": "PASS",
+      "revision": "9e83ca5e70",
+      "evidence": "dev-ai/evidence/event-driven-pub-sub/9e83ca5e70/report.json",
+      "at": "2026-12-11T17:49:57.947Z"
+    },
+    "browser-phone": {
+      "status": "PASS",
+      "revision": "9e83ca5e70",
+      "evidence": "dev-ai/evidence/event-driven-pub-sub/9e83ca5e70/report.json",
+      "at": "2026-12-11T17:49:58.611Z"
+    }
+  },
+  "findings": {
+    "f11650fc4d7c": {
+      "id": "f11650fc4d7c",
+      "reviewer": "ux-interaction-reviewer",
+      "severity": "LOW",
+      "category": "layout",
+      "step": 1,
+      "expected": "Broker label clear",
+      "actual": "Broker label is faint and sits near an edge but remains readable; node labels are small on phone but legible.",
+      "fix": "Optional: none needed.",
+      "status": "OPEN",
+      "repeats": 0,
+      "revision": "9e83ca5e70"
+    },
+    "6b9d25f211d2": {
+      "id": "6b9d25f211d2",
+      "reviewer": "technical-reviewer",
+      "severity": "LOW",
+      "category": "accuracy",
+      "objective": "O4",
+      "step": 5,
+      "expected": "Switch note matches the relabelled counter (% of B's copies).",
+      "actual": "ev3slow note still says '33% of events sit in B's backlog'.",
+      "evidence": "event-driven-pub-sub.ts:166",
+      "fix": "'about 33% of B's copies sit in its backlog'",
+      "status": "OPEN",
+      "repeats": 0,
+      "revision": "9e83ca5e70"
+    },
+    "76ccf8c38fe2": {
+      "id": "76ccf8c38fe2",
+      "reviewer": "technical-reviewer",
+      "severity": "LOW",
+      "category": "accuracy",
+      "objective": "O2",
+      "step": 2,
+      "expected": "Queue delivery is at-least-once in practice; log order is per partition.",
+      "actual": "'each handled once' and 'events kept in order' overstate, conflicting with step 6.",
+      "evidence": "event-driven-pub-sub.ts:376",
+      "fix": "'Queue: workers share the messages, each message goes to one worker.' and 'Log: events kept in order per key so readers can replay.'",
+      "status": "OPEN",
+      "repeats": 0,
+      "revision": "9e83ca5e70"
+    },
+    "21f5e77fc0c8": {
+      "id": "21f5e77fc0c8",
+      "reviewer": "technical-reviewer",
+      "severity": "LOW",
+      "category": "coverage",
+      "objective": "O5",
+      "step": 8,
+      "expected": "Misconception 'exactly-once is the default' and event sourcing named (supporting).",
+      "actual": "Not stated explicitly; step 6 only says at-least-once means duplicates.",
+      "evidence": "event-driven-pub-sub.ts:224,605",
+      "fix": "Flip card f4 back: add 'Most brokers do not give exactly-once by default.' Optional: name event sourcing with pointer to saga-pattern-cqrs.",
+      "status": "OPEN",
+      "repeats": 0,
+      "revision": "9e83ca5e70"
+    },
+    "08519e347a20": {
+      "id": "08519e347a20",
+      "reviewer": "candidate-reviewer",
+      "severity": "LOW",
+      "category": "clarity",
+      "objective": "O1",
+      "step": 1,
+      "expected": "Beginner meets 'broker' and 'subscription' defined once before use.",
+      "actual": "Step 1 uses broker, subscriptions and topic without a definition.",
+      "evidence": "event-driven-pub-sub.ts:309-310",
+      "fix": "Add to text 2: 'A broker is a middleman service that stores events and hands a copy to each subscriber.'",
+      "status": "OPEN",
+      "repeats": 0,
+      "revision": "9e83ca5e70"
+    },
+    "4a9c1e8f2e63": {
+      "id": "4a9c1e8f2e63",
+      "reviewer": "candidate-reviewer",
+      "severity": "LOW",
+      "category": "clarity",
+      "objective": "O3",
+      "step": 4,
+      "expected": "Named stages for retries/DLQ appear, or jargon is not promised.",
+      "actual": "Frame 4 says retries and dead-letter queue 'are named stages here' but no such stage exists; beginner may search for it.",
+      "evidence": "event-driven-pub-sub.ts:49",
+      "fix": "'Real brokers retry, then park failures in a dead-letter queue (message-queues-async-processing).'",
+      "status": "OPEN",
+      "repeats": 0,
+      "revision": "9e83ca5e70"
+    },
+    "d3c60bcea47b": {
+      "id": "d3c60bcea47b",
+      "reviewer": "candidate-reviewer",
+      "severity": "LOW",
+      "category": "clarity",
+      "objective": "O3",
+      "step": 4,
+      "expected": "Each frame adds something.",
+      "actual": "Frames 5 and 6 show identical variables; frame 6 repeats the point.",
+      "evidence": "event-driven-pub-sub.ts:52-63",
+      "fix": "Merge frame 6 text into frame 5 note, or keep and shorten to 'B still down; order service unaware.'",
+      "status": "OPEN",
+      "repeats": 0,
+      "revision": "9e83ca5e70"
+    },
+    "343bec436b4d": {
+      "id": "343bec436b4d",
+      "reviewer": "candidate-reviewer",
+      "severity": "LOW",
+      "category": "coverage",
+      "objective": "O2",
+      "step": 2,
+      "expected": "Choreography vs orchestration as a row (mandatory concept) and 'exactly-once is not default' misconception stated.",
+      "actual": "Choreography/orchestration appears only as a text line and summary point; exactly-once not stated.",
+      "evidence": "event-driven-pub-sub.ts:377,416",
+      "fix": "Keep summary line; add to flip card f4: 'Most brokers do not give exactly-once by default.'",
+      "status": "OPEN",
+      "repeats": 0,
+      "revision": "9e83ca5e70"
+    }
+  },
+  "blockers": {},
+  "history": [
+    {
+      "at": "2026-12-11T13:50:33.751Z",
+      "event": "started",
+      "type": "C"
+    },
+    {
+      "at": "2026-12-11T13:52:42.495Z",
+      "event": "contract",
+      "version": 1
+    },
+    {
+      "at": "2026-12-11T17:38:40.041Z",
+      "event": "revision",
+      "rev": "37f3bfca77"
+    },
+    {
+      "at": "2026-12-11T17:44:03.851Z",
+      "event": "round",
+      "kind": "refinement",
+      "n": 1
+    },
+    {
+      "at": "2026-12-11T17:45:11.228Z",
+      "event": "revision",
+      "rev": "1b98b13c56"
+    },
+    {
+      "at": "2026-12-11T17:48:02.918Z",
+      "event": "revision",
+      "rev": "9e83ca5e70"
+    },
+    {
+      "at": "2026-12-11T17:50:57.416Z",
+      "event": "verified",
+      "revision": "9e83ca5e70"
+    },
+    {
+      "at": "2026-12-11T17:50:57.989Z",
+      "event": "verified",
+      "revision": "9e83ca5e70"
+    },
+    {
+      "at": "2026-12-11T17:50:58.554Z",
+      "event": "completed",
+      "revision": "9e83ca5e70"
+    }
+  ],
+  "contentRevision": "74cb0c9ebd"
+}

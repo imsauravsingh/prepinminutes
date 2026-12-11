@@ -1,0 +1,13 @@
+ok - 8 steps with the planned engines, RECAP last
+ok - shown nodes exist, at most 3 labels per view, text sizes
+ok - sim specs are valid
+ok - diagram: three focus views, encode then cross then decode
+ok - record bytes: JSON 37, Protobuf 10, 73% smaller, 150 is 08 96 01
+ok - bytes trace: 7 frames, running totals match, JSON counter then Protobuf counter, final totals side by side
+ok - evolution trace: 6 frames, add/remove safe, reuse/required broken, both directions named
+ok - additive change: 0 errors and 0 misreads in either order; breaking changes fail in both orders
+ok - columns board: 4 formats x 4 columns, cells under 10 words, Protobuf and Avro rows say their key fact
+ok - sort board: 7 cards, JSON for public API and config, Avro for Kafka, Parquet for the lake, reasons, unplaced
+ok - pick board starts unanswered with 4 scenarios; flip board has the pointers
+11 checks passed
+layout-lint: ok (8 steps)

@@ -68,7 +68,7 @@ function Trace({ sim, running, speed }: { sim: TraceSim; running: boolean; speed
     <div className={styles.trace}>
       <div className={styles.vars}>
         {sim.vars.map((v) => (
-          <div key={v.id} className={`${styles.var} ${f.hot === v.id ? styles.hot : ""}`}>
+          <div key={v.id} className={`${styles.var} ${v.text ? styles.varText : ""} ${f.hot === v.id ? styles.hot : ""}`}>
             <small>{v.label}</small>
             <b key={`${i}-${f.vars[v.id]}`}>{f.vars[v.id] ?? "—"}</b>
           </div>
@@ -77,7 +77,7 @@ function Trace({ sim, running, speed }: { sim: TraceSim; running: boolean; speed
       {f.tape && (
         <div className={styles.tapeWrap}>
           {sim.tapeLabel && <small>{sim.tapeLabel}</small>}
-          <div className={styles.tape}>
+          <div className={`${styles.tape} ${sim.tapeWide ? styles.tapeWide : ""}`}>
             {f.tape.map((c, k) => (
               <span key={k} className={`${c ? styles.filled : ""} ${k === f.tapeHot ? styles.hot : ""}`}>
                 {c || "·"}

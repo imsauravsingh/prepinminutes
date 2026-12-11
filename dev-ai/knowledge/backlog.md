@@ -31,3 +31,5 @@
 - Step 2 Board: Browser row says "fastest of all" while the text says in-process is fastest — align the wording.
 - Step 7 stampede sim: "spread expiry" shows ~14% reaching the database vs ~2% normal, which reads as worse; spread expiry protects many keys expiring together, not one hot key. Reframe the switch or its note; counters are shares, not queries/s.
 - Step 7 phone: switches sit ~760 px down inside the PrepSim scroller (existing PrepSim phone pattern); consider a scroll hint.
+
+- (2026-12-11, Intermediate run) Diagram engine `fit()` in src/components/lessons/scene.ts frames at least 560×340 px, so on a ~330px phone stage every diagram renders at ~0.55 scale (node labels ~6px). Engine-wide, not lesson-fixable; changing it alters every lesson's visuals → needs owner approval. Proposal: minW = max(360, stage aspect-based) on narrow stages.

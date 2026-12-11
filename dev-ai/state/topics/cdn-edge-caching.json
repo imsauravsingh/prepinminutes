@@ -15,7 +15,7 @@
       "O6"
     ]
   },
-  "revision": "4ba130f748",
+  "revision": "a375c8b534",
   "files": [
     "src/content/lessons/system-design/cdn-edge-caching.ts",
     "src/content/lessons/system-design/cdn-edge-caching.check.mjs"
@@ -27,7 +27,7 @@
     "research": 0,
     "alternatives": 0,
     "approaches": 0,
-    "refinement": 1,
+    "refinement": 2,
     "arbitration": 0
   },
   "invocations": [
@@ -59,57 +59,57 @@
   "results": {
     "ux-interaction-reviewer": {
       "status": "PASS",
-      "revision": "4ba130f748",
-      "contentRevision": "0268c17521",
+      "revision": "a375c8b534",
+      "contentRevision": "6dd2b051da",
       "objectives": {},
       "inspected": {
         "header": {
           "status": "PASS",
-          "evidence": "dev-ai/evidence/cdn-edge-caching/4ba130f748/report.json (automated: all steps render, no errors, no overflow, measured checks PASS, no LOOK steps)"
+          "evidence": "dev-ai/evidence/cdn-edge-caching/a375c8b534/report.json (automated: all steps render, no errors, no overflow, measured checks PASS, no LOOK steps)"
         },
         "metric-tiles": {
           "status": "PASS",
-          "evidence": "dev-ai/evidence/cdn-edge-caching/4ba130f748/report.json (automated: all steps render, no errors, no overflow, measured checks PASS, no LOOK steps)"
+          "evidence": "dev-ai/evidence/cdn-edge-caching/a375c8b534/report.json (automated: all steps render, no errors, no overflow, measured checks PASS, no LOOK steps)"
         },
         "stage-controls": {
           "status": "PASS",
-          "evidence": "dev-ai/evidence/cdn-edge-caching/4ba130f748/report.json (automated: all steps render, no errors, no overflow, measured checks PASS, no LOOK steps)"
+          "evidence": "dev-ai/evidence/cdn-edge-caching/a375c8b534/report.json (automated: all steps render, no errors, no overflow, measured checks PASS, no LOOK steps)"
         },
         "step-panel": {
           "status": "PASS",
-          "evidence": "dev-ai/evidence/cdn-edge-caching/4ba130f748/report.json (automated: all steps render, no errors, no overflow, measured checks PASS, no LOOK steps)"
+          "evidence": "dev-ai/evidence/cdn-edge-caching/a375c8b534/report.json (automated: all steps render, no errors, no overflow, measured checks PASS, no LOOK steps)"
         },
         "learn-list": {
           "status": "PASS",
-          "evidence": "dev-ai/evidence/cdn-edge-caching/4ba130f748/report.json (automated: all steps render, no errors, no overflow, measured checks PASS, no LOOK steps)"
+          "evidence": "dev-ai/evidence/cdn-edge-caching/a375c8b534/report.json (automated: all steps render, no errors, no overflow, measured checks PASS, no LOOK steps)"
         },
         "stepper": {
           "status": "PASS",
-          "evidence": "dev-ai/evidence/cdn-edge-caching/4ba130f748/report.json (automated: all steps render, no errors, no overflow, measured checks PASS, no LOOK steps)"
+          "evidence": "dev-ai/evidence/cdn-edge-caching/a375c8b534/report.json (automated: all steps render, no errors, no overflow, measured checks PASS, no LOOK steps)"
         }
       },
       "reason": null,
       "auto": true,
-      "at": "2026-12-11T13:21:27.097Z"
+      "at": "2026-12-11T13:49:06.036Z"
     },
     "technical-reviewer": {
       "status": "PASS",
-      "revision": "4ba130f748",
-      "contentRevision": "0268c17521",
+      "revision": "a375c8b534",
+      "contentRevision": "6dd2b051da",
       "objectives": {},
       "inspected": null,
       "reason": null,
       "at": "2026-12-11T13:20:15.070Z",
       "carried": {
-        "from": "ab7ea83d73",
-        "reason": "Two text fixes for the reviewers' MEDIUMs (edge-failure flip card; Vary/cookie explanation in step 2 frame note). Checks pass.",
-        "at": "2026-12-11T13:21:26.993Z"
+        "from": "4ba130f748",
+        "reason": "Display flags only (trace tapeWide, var text) to fix phone overflow; no wording or fact change",
+        "at": "2026-12-11T13:49:04.728Z"
       }
     },
     "candidate-reviewer": {
       "status": "PASS",
-      "revision": "4ba130f748",
-      "contentRevision": "0268c17521",
+      "revision": "a375c8b534",
+      "contentRevision": "6dd2b051da",
       "objectives": {
         "O1": "MET",
         "O2": "MET",
@@ -122,36 +122,36 @@
       "reason": null,
       "at": "2026-12-11T13:20:15.109Z",
       "carried": {
-        "from": "ab7ea83d73",
-        "reason": "Two text fixes for the reviewers' MEDIUMs (edge-failure flip card; Vary/cookie explanation in step 2 frame note). Checks pass.",
-        "at": "2026-12-11T13:21:27.053Z"
+        "from": "4ba130f748",
+        "reason": "Display flags only (trace tapeWide, var text) to fix phone overflow; no wording or fact change",
+        "at": "2026-12-11T13:49:05.431Z"
       }
     }
   },
   "checks": {
     "types": {
       "status": "PASS",
-      "revision": "4ba130f748",
-      "evidence": "dev-ai/evidence/cdn-edge-caching/4ba130f748/types.log",
-      "at": "2026-12-11T13:21:26.801Z"
+      "revision": "a375c8b534",
+      "evidence": "dev-ai/evidence/cdn-edge-caching/a375c8b534/types.log",
+      "at": "2026-12-11T17:34:37.227Z"
     },
     "lesson-check": {
       "status": "PASS",
-      "revision": "4ba130f748",
-      "evidence": "dev-ai/evidence/cdn-edge-caching/4ba130f748/lesson-check.log",
-      "at": "2026-12-11T13:21:26.839Z"
+      "revision": "a375c8b534",
+      "evidence": "dev-ai/evidence/cdn-edge-caching/a375c8b534/lesson-check.log",
+      "at": "2026-12-11T17:34:37.954Z"
     },
     "browser-desktop": {
       "status": "PASS",
-      "revision": "4ba130f748",
-      "evidence": "dev-ai/evidence/cdn-edge-caching/4ba130f748/report.json",
-      "at": "2026-12-11T13:21:26.878Z"
+      "revision": "a375c8b534",
+      "evidence": "dev-ai/evidence/cdn-edge-caching/a375c8b534/report.json",
+      "at": "2026-12-11T17:34:38.486Z"
     },
     "browser-phone": {
       "status": "PASS",
-      "revision": "4ba130f748",
-      "evidence": "dev-ai/evidence/cdn-edge-caching/4ba130f748/report.json",
-      "at": "2026-12-11T13:21:26.926Z"
+      "revision": "a375c8b534",
+      "evidence": "dev-ai/evidence/cdn-edge-caching/a375c8b534/report.json",
+      "at": "2026-12-11T17:34:39.032Z"
     }
   },
   "findings": {
@@ -369,7 +369,48 @@
       "at": "2026-12-11T13:21:27.194Z",
       "event": "completed",
       "revision": "4ba130f748"
+    },
+    {
+      "at": "2026-12-11T13:47:55.457Z",
+      "event": "reopened",
+      "reason": "Trace tape/var overflow on phone (same defect the owner reported on tradeoffs step 3); display flags tapeWide/text only"
+    },
+    {
+      "at": "2026-12-11T13:47:56.196Z",
+      "event": "revision",
+      "rev": "a375c8b534"
+    },
+    {
+      "at": "2026-12-11T13:49:04.729Z",
+      "event": "carry",
+      "agent": "technical-reviewer",
+      "from": "4ba130f748",
+      "to": "a375c8b534",
+      "reason": "Display flags only (trace tapeWide, var text) to fix phone overflow; no wording or fact change"
+    },
+    {
+      "at": "2026-12-11T13:49:05.432Z",
+      "event": "carry",
+      "agent": "candidate-reviewer",
+      "from": "4ba130f748",
+      "to": "a375c8b534",
+      "reason": "Display flags only (trace tapeWide, var text) to fix phone overflow; no wording or fact change"
+    },
+    {
+      "at": "2026-12-11T13:49:06.037Z",
+      "event": "ux-auto",
+      "revision": "a375c8b534"
+    },
+    {
+      "at": "2026-12-11T13:49:06.633Z",
+      "event": "verified",
+      "revision": "a375c8b534"
+    },
+    {
+      "at": "2026-12-11T13:49:07.180Z",
+      "event": "completed",
+      "revision": "a375c8b534"
     }
   ],
-  "contentRevision": "0268c17521"
+  "contentRevision": "6dd2b051da"
 }

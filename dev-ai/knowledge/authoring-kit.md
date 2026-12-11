@@ -66,6 +66,7 @@ Focus (tap targets over the diagram; the first one starts on):
 
 `{ id, label, sub?, caption?, shape?: "box"|"hex"|"cyl"|"crowd"|"laptop"|"phone"|"zone"|"panel"|"queue"|"ring", color?: "client"|"server"|"cache"|"db"|"lb"|"dns"|"cdn", u, v }`.
 The grid is isometric: u runs down-right and v runs down-left. Keep the nodes of a step inside about 0–8 on both.
+On screen x = (u−v)·26px and y = (u+v)·15px. Nodes on one row need ≥5 apart in (u−v); a node below another needs ≥7 more in (u+v), or they overlap (layout-lint cannot see this). A focus view inherits step-level state: if the step ghosts a node, a view that uses it must set its state back (layout-lint fails this).
 Links: `{ a, b, via?: [[u,v],…], dash?, until? }`. Waypoints share u or v with the previous point.
 
 ## Board (step `board`)
@@ -79,7 +80,8 @@ Links: `{ a, b, via?: [[u,v],…], dash?, until? }`. Waypoints share u or v with
 ## PrepSim (step `sim`)
 
 Trace, for a value that changes frame by frame:
-`{ v: 1, kind: "trace", title, vars: [{id,label}], tapeLabel?, pace?, frames: [{ vars: {id: "…"}, tape?, tapeHot?, hot?, note, tone? }] }`.
+`{ v: 1, kind: "trace", title, vars: [{id,label,text?}], tapeLabel?, tapeWide?, pace?, frames: [{ vars: {id: "…"}, tape?, tapeHot?, hot?, note, tone? }] }`.
+Tape cells are 46px slots for ≤3 characters: words need `tapeWide: true`. A var whose values are phrases (any word over 10 chars) needs `text: true`, else it overflows the phone tile. layout-lint fails both.
 The step text says how many frames there are and "press the arrow".
 
 Live, for requests flowing with counters:

@@ -42,6 +42,24 @@ export function lintLayout(L) {
       for (const [k, v] of [["step", s], ...(s.focus ?? []).map((f) => [`focus "${f.label}"`, { ...s, ...f.view }])])
         if (labels(v) > MAX_LABELS) look.add(`${at} ${k}: ${labels(v)} labels`);
     }
+    // a focus view inherits step-level state: a node ghosted at step level stays ghosted unless the view resets it
+    // (a ghost the view sets itself is deliberate, e.g. a copy being rebuilt)
+    for (const f of s.focus ?? []) {
+      const st = { ...(s.state ?? {}), ...(f.view?.state ?? {}) };
+      const used = new Set((f.view?.flows ?? []).flatMap((x) => [x.from, x.to]).concat(Object.keys(f.view?.badges ?? {})));
+      for (const id of used)
+        if (st[id] === "ghost" && !(id in (f.view?.state ?? {})))
+          p.push(`${at} focus "${f.label}": node "${id}" has flows/badges but is ghost (set state.${id} in the view)`);
+    }
+    if (s.sim?.kind === "trace") {
+      // tape cells are 46px slots (≤3 chars) unless tapeWide; a big mono var value overflows its phone tile when one word is over 10 chars
+      const sim = s.sim;
+      if (!sim.tapeWide && sim.frames.some((f) => (f.tape ?? []).some((c) => c.length > 3)))
+        p.push(`${at}: trace tape holds words; set tapeWide: true (cells are single-character slots)`);
+      for (const v of sim.vars)
+        if (!v.text && sim.frames.some((f) => (f.vars[v.id] ?? "").split(/\s+/).some((w) => w.length > 10)))
+          p.push(`${at}: trace var "${v.id}" has a word over 10 chars (overflows on phone); set text: true on the var`);
+    }
     if (s.sim && (s.sim.nodes?.length ?? 0) > MAX_NODES) look.add(`${at}: sim has ${s.sim.nodes.length} nodes`);
     if (!APPROVED_MODES.has(modeOf(s))) look.add(`${at}: new engine mode ${modeOf(s)}`);
     const b = s.board;

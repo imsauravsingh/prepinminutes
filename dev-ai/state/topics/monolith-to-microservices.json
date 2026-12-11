@@ -1,0 +1,463 @@
+{
+  "slug": "monolith-to-microservices",
+  "domain": "system-design",
+  "type": "C",
+  "status": "COMPLETED_STATIC",
+  "contract": {
+    "version": 1,
+    "path": "/Users/saurav/Library/Application Support/Claude/scratch-workspaces/92f6c719-4a0e-4e43-ba24-2310b43680fc/b81d53c5-c622-4738-9f55-be5fb46988d5/scratch-2026-11-21-09b26a/prepinminutes/dev-ai/contracts/monolith-to-microservices.v1.json",
+    "objectives": [
+      "O1",
+      "O2",
+      "O3",
+      "O4",
+      "O5",
+      "O6"
+    ]
+  },
+  "revision": "91edbd137d",
+  "files": [
+    "src/content/lessons/system-design/monolith-to-microservices.ts",
+    "src/content/lessons/system-design/monolith-to-microservices.check.mjs"
+  ],
+  "counters": {
+    "invocations": 9,
+    "planning": 1,
+    "planningCorrection": 0,
+    "research": 0,
+    "alternatives": 0,
+    "approaches": 0,
+    "refinement": 1,
+    "arbitration": 1
+  },
+  "invocations": [
+    {
+      "at": "2026-12-11T13:39:32.794Z",
+      "agent": "learning-architect",
+      "task": "plan",
+      "revision": null
+    },
+    {
+      "at": "2026-12-11T13:50:16.577Z",
+      "agent": "lesson-engineer",
+      "task": "build",
+      "revision": null
+    },
+    {
+      "at": "2026-12-11T17:38:28.250Z",
+      "agent": "technical-reviewer",
+      "task": "review",
+      "revision": "3a54a736cb"
+    },
+    {
+      "at": "2026-12-11T17:38:29.624Z",
+      "agent": "candidate-reviewer",
+      "task": "review",
+      "revision": "3a54a736cb"
+    },
+    {
+      "at": "2026-12-11T17:42:48.696Z",
+      "agent": "ux-interaction-reviewer",
+      "task": "review",
+      "revision": "8790a30234"
+    },
+    {
+      "at": "2026-12-11T17:50:12.663Z",
+      "agent": "technical-reviewer",
+      "task": "re-review",
+      "revision": "91edbd137d"
+    },
+    {
+      "at": "2026-12-11T17:50:13.480Z",
+      "agent": "candidate-reviewer",
+      "task": "re-review",
+      "revision": "91edbd137d"
+    },
+    {
+      "at": "2026-12-11T17:50:14.050Z",
+      "agent": "ux-interaction-reviewer",
+      "task": "re-review",
+      "revision": "91edbd137d"
+    },
+    {
+      "at": "2026-12-11T17:51:14.178Z",
+      "agent": "ux-interaction-reviewer",
+      "task": "arbitration",
+      "revision": "91edbd137d"
+    }
+  ],
+  "results": {
+    "technical-reviewer": {
+      "status": "PASS",
+      "revision": "91edbd137d",
+      "contentRevision": "9c2fa66b24",
+      "objectives": {
+        "O1": "MET",
+        "O2": "MET",
+        "O3": "MET",
+        "O4": "MET",
+        "O5": "MET",
+        "O6": "MET"
+      },
+      "inspected": {},
+      "reason": null,
+      "at": "2026-12-11T17:50:59.189Z"
+    },
+    "candidate-reviewer": {
+      "status": "PASS",
+      "revision": "91edbd137d",
+      "contentRevision": "9c2fa66b24",
+      "objectives": {
+        "O1": "MET",
+        "O2": "MET",
+        "O3": "MET",
+        "O4": "MET",
+        "O5": "MET",
+        "O6": "MET"
+      },
+      "inspected": {},
+      "reason": null,
+      "at": "2026-12-11T17:50:59.858Z"
+    },
+    "ux-interaction-reviewer": {
+      "status": "PASS",
+      "revision": "91edbd137d",
+      "contentRevision": "9c2fa66b24",
+      "objectives": {},
+      "inspected": {
+        "header": {
+          "status": "PASS",
+          "evidence": "8790a30234/phone-full.jpg (carried)",
+          "reference": "http-https-tls"
+        },
+        "metric-tiles": {
+          "status": "PASS",
+          "evidence": "8790a30234/desktop-full.jpg (carried)",
+          "reference": "http-https-tls"
+        },
+        "stage-controls": {
+          "status": "PASS",
+          "evidence": "91edbd137d/phone-step1.jpg",
+          "reference": "load-balancers-traffic"
+        },
+        "step-panel": {
+          "status": "PASS",
+          "evidence": "91edbd137d/desktop-step1.jpg",
+          "reference": "http-https-tls"
+        },
+        "learn-list": {
+          "status": "PASS",
+          "evidence": "91edbd137d/desktop-step1.jpg",
+          "reference": "http-https-tls"
+        },
+        "stepper": {
+          "status": "PASS",
+          "evidence": "91edbd137d/desktop-step1.jpg",
+          "reference": "http-https-tls"
+        },
+        "diagram": {
+          "status": "PASS",
+          "evidence": "91edbd137d/phone-step1.jpg, desktop-step1.jpg",
+          "reference": "load-balancers-traffic"
+        }
+      },
+      "reason": null,
+      "at": "2026-12-11T17:51:33.104Z"
+    }
+  },
+  "checks": {
+    "types": {
+      "status": "PASS",
+      "revision": "91edbd137d",
+      "evidence": "dev-ai/evidence/monolith-to-microservices/91edbd137d/types.log",
+      "at": "2026-12-11T17:48:00.484Z"
+    },
+    "lesson-check": {
+      "status": "PASS",
+      "revision": "91edbd137d",
+      "evidence": "dev-ai/evidence/monolith-to-microservices/91edbd137d/lesson-check.log",
+      "at": "2026-12-11T17:48:01.218Z"
+    },
+    "browser-desktop": {
+      "status": "PASS",
+      "revision": "91edbd137d",
+      "evidence": "dev-ai/evidence/monolith-to-microservices/91edbd137d/report.json",
+      "at": "2026-12-11T17:48:01.780Z"
+    },
+    "browser-phone": {
+      "status": "PASS",
+      "revision": "91edbd137d",
+      "evidence": "dev-ai/evidence/monolith-to-microservices/91edbd137d/report.json",
+      "at": "2026-12-11T17:48:02.328Z"
+    }
+  },
+  "findings": {
+    "8208618fa5c0": {
+      "id": "8208618fa5c0",
+      "reviewer": "technical-reviewer",
+      "severity": "MEDIUM",
+      "category": "accuracy",
+      "objective": "O1",
+      "step": 1,
+      "expected": "Accurate real-world examples",
+      "actual": "'Amazon and Shopify run big monoliths or modular ones alongside services' - Amazon is known for service-oriented architecture; the known case is Prime Video moving one monitoring pipeline back to a monolith (2023).",
+      "evidence": "monolith-to-microservices.ts step 1 text[2]",
+      "fix": "Neither is the modern default: Shopify runs a large modular monolith, Segment merged services back, and Amazon Prime Video moved one monitoring service back into a monolith.",
+      "status": "RESOLVED",
+      "repeats": 0,
+      "revision": "3a54a736cb"
+    },
+    "a30f056a757d": {
+      "id": "a30f056a757d",
+      "reviewer": "technical-reviewer",
+      "severity": "MEDIUM",
+      "category": "accuracy",
+      "objective": "O5",
+      "step": 5,
+      "expected": "Safe data-migration order",
+      "actual": "Frame 5 data 'dual write, then copy, then cut over': dual writes started before the backfill copy is the unusual order and can let old copied rows overwrite newer writes.",
+      "evidence": "MIGRATION_SIM frame 5 vars.data and note",
+      "fix": "data: 'copy, dual write, verify, cut over'; note: 'Cost: for a sync period every write goes to both stores, they can drift, and you verify them before the old copy is dropped.'",
+      "status": "RESOLVED",
+      "repeats": 0,
+      "revision": "3a54a736cb"
+    },
+    "1e4ae201dcf9": {
+      "id": "1e4ae201dcf9",
+      "reviewer": "technical-reviewer",
+      "severity": "MEDIUM",
+      "category": "coverage",
+      "objective": "O2",
+      "step": 2,
+      "expected": "Mandatory concepts: tech freedom benefit and versioning of APIs between services",
+      "actual": "Neither appears anywhere in the lesson.",
+      "evidence": "whole file (grep tech freedom / version)",
+      "fix": "Add to row 'Team coordination' note or a 9th row: 'Services can pick their own stack, but every API change must stay compatible with its callers (versioning).'",
+      "status": "RESOLVED",
+      "repeats": 0,
+      "revision": "3a54a736cb"
+    },
+    "acffe24edb55": {
+      "id": "acffe24edb55",
+      "reviewer": "technical-reviewer",
+      "severity": "LOW",
+      "category": "accuracy",
+      "objective": "O5",
+      "step": 5,
+      "expected": "Shared DB read flagged as temporary",
+      "actual": "Frame 3 'service reads the shared DB' contradicts the step 4 rule 'no shared DB' without saying it is temporary.",
+      "evidence": "MIGRATION_SIM frame 3 note",
+      "fix": "Append to frame 3 note: 'Reading the shared DB is a temporary step; step 5 gives the service its own data.'",
+      "status": "OPEN",
+      "repeats": 0,
+      "revision": "91edbd137d"
+    },
+    "6def9c226afa": {
+      "id": "6def9c226afa",
+      "reviewer": "technical-reviewer",
+      "severity": "LOW",
+      "category": "coverage",
+      "objective": "O3",
+      "step": 3,
+      "expected": "Counter 'calls per checkout' and independent switches (call style, slow inventory, fallback on/off)",
+      "actual": "Five presets and a '% crossing the network' counter instead; no calls-per-checkout counter.",
+      "evidence": "SPLIT_COST_SIM switches/counters",
+      "fix": "Optional: rename the third counter or add a calls-per-checkout counter if the PrepSim supports it.",
+      "status": "RESOLVED",
+      "repeats": 0,
+      "revision": "3a54a736cb"
+    },
+    "336a04d529db": {
+      "id": "336a04d529db",
+      "reviewer": "candidate-reviewer",
+      "severity": "MEDIUM",
+      "category": "clarity",
+      "objective": "O1",
+      "step": 1,
+      "expected": "Monolith shown as one box with one DB",
+      "actual": "Monolith view still draws Orders, Payments, Catalog as three separate hexes; a beginner may not see one deployable.",
+      "evidence": "step 1 focus 'mono' view",
+      "fix": "Add a badge on pay and cat in the mono view: 'same deploy'; reword mono focus text: 'One deployable holding all three, one database.'",
+      "status": "RESOLVED",
+      "repeats": 0,
+      "revision": "3a54a736cb"
+    },
+    "c3c47294611c": {
+      "id": "c3c47294611c",
+      "reviewer": "candidate-reviewer",
+      "severity": "MEDIUM",
+      "category": "coverage",
+      "objective": "O6",
+      "step": 7,
+      "expected": "Candidate can answer 'How do you handle a transaction that spans two services?'",
+      "actual": "Only a pointer to saga-pattern-cqrs in step 2 and 6; no recall card.",
+      "evidence": "step 7 flip cards",
+      "fix": "Add card: front 'Transaction across two services?' back 'No shared ACID. Use a saga (steps with compensations) or move the data into one service.'",
+      "status": "RESOLVED",
+      "repeats": 0,
+      "revision": "3a54a736cb"
+    },
+    "cd10a5650a3c": {
+      "id": "cd10a5650a3c",
+      "reviewer": "candidate-reviewer",
+      "severity": "MEDIUM",
+      "category": "coverage",
+      "objective": "O2",
+      "step": 2,
+      "expected": "Tech freedom and API versioning named as benefit and cost",
+      "actual": "Absent; candidate lists only four benefits.",
+      "evidence": "step 2 board",
+      "fix": "Add to Team coordination note: 'Own stack per service is a plus; versioned APIs between services are a cost.'",
+      "status": "RESOLVED",
+      "repeats": 0,
+      "revision": "3a54a736cb"
+    },
+    "f7d5e90a42d0": {
+      "id": "f7d5e90a42d0",
+      "reviewer": "candidate-reviewer",
+      "severity": "LOW",
+      "category": "clarity",
+      "objective": "O5",
+      "step": 5,
+      "expected": "Clear stage numbering",
+      "actual": "Labels read 1 of 6 but there are 7 frames; the final frame has no number.",
+      "evidence": "MIGRATION_SIM frame 7; step 5 text",
+      "fix": "Frame 7 stage: '6 of 6 done: keep watching'; text: 'This sim has 7 frames' to 'The last frame lists the triggers'.",
+      "status": "OPEN",
+      "repeats": 0,
+      "revision": "91edbd137d"
+    },
+    "c63c4dff1d8e": {
+      "id": "c63c4dff1d8e",
+      "reviewer": "candidate-reviewer",
+      "severity": "LOW",
+      "category": "clarity",
+      "objective": "O3",
+      "step": 3,
+      "expected": "Learner knows why 'no timeout' gives 40% errors",
+      "actual": "'Waiting requests pile up' is brief for a beginner.",
+      "evidence": "switch netSlow note",
+      "fix": "Waiting requests hold threads, so new ones queue and time out. This is the cascade.",
+      "status": "RESOLVED",
+      "repeats": 0,
+      "revision": "3a54a736cb"
+    },
+    "3a49bd06b2b8": {
+      "id": "3a49bd06b2b8",
+      "reviewer": "technical-reviewer",
+      "severity": "LOW",
+      "category": "coverage",
+      "objective": "O3",
+      "step": 3,
+      "expected": "Counter 'calls per checkout'",
+      "actual": "Counter is '% crossing the network' instead.",
+      "evidence": "SPLIT_COST_SIM counters",
+      "fix": "Optional: add a calls-per-checkout counter if PrepSim supports it.",
+      "status": "OPEN",
+      "repeats": 0,
+      "revision": "91edbd137d"
+    },
+    "6d032a2963c5": {
+      "id": "6d032a2963c5",
+      "reviewer": "candidate-reviewer",
+      "severity": "LOW",
+      "category": "clarity",
+      "objective": "O3",
+      "step": 3,
+      "expected": "Why no timeout gives 40% errors",
+      "actual": "'Waiting requests pile up' is brief for a beginner.",
+      "evidence": "switch netSlow note",
+      "fix": "Waiting requests hold threads, so new ones queue and time out. This is the cascade.",
+      "status": "OPEN",
+      "repeats": 0,
+      "revision": "91edbd137d"
+    },
+    "bff18b839fdf": {
+      "id": "bff18b839fdf",
+      "reviewer": "ux-interaction-reviewer",
+      "severity": "LOW",
+      "category": "phone-legibility",
+      "step": 1,
+      "expected": "Diagram labels >= 8 px on phone",
+      "actual": "About 6 px; cause is engine-wide scene.ts fit() minW 560 / minH 340 (checked)",
+      "fix": "engine-wide, see dev-ai/knowledge/backlog.md; not a lesson change",
+      "status": "OPEN",
+      "repeats": 0,
+      "revision": "91edbd137d"
+    },
+    "5cb02800a6f0": {
+      "id": "5cb02800a6f0",
+      "reviewer": "ux-interaction-reviewer",
+      "severity": "LOW",
+      "category": "overlap",
+      "step": 1,
+      "expected": "Chips clear of nodes",
+      "actual": "'one DB' chip clips the bottom edge of Orders; faded 'in-process calls' chip over Payments DB tag",
+      "fix": "Optional nudge of chip positions",
+      "status": "OPEN",
+      "repeats": 0,
+      "revision": "91edbd137d"
+    }
+  },
+  "blockers": {},
+  "history": [
+    {
+      "at": "2026-12-11T13:39:31.835Z",
+      "event": "started",
+      "type": "C"
+    },
+    {
+      "at": "2026-12-11T13:41:08.569Z",
+      "event": "contract",
+      "version": 1
+    },
+    {
+      "at": "2026-12-11T17:34:39.584Z",
+      "event": "revision",
+      "rev": "3a54a736cb"
+    },
+    {
+      "at": "2026-12-11T17:40:18.842Z",
+      "event": "round",
+      "kind": "refinement",
+      "n": 1
+    },
+    {
+      "at": "2026-12-11T17:40:19.618Z",
+      "event": "revision",
+      "rev": "c871d101f5"
+    },
+    {
+      "at": "2026-12-11T17:41:35.631Z",
+      "event": "revision",
+      "rev": "8790a30234"
+    },
+    {
+      "at": "2026-12-11T17:44:04.705Z",
+      "event": "revision",
+      "rev": "8ad881a96f"
+    },
+    {
+      "at": "2026-12-11T17:46:04.569Z",
+      "event": "revision",
+      "rev": "91edbd137d"
+    },
+    {
+      "at": "2026-12-11T17:51:13.296Z",
+      "event": "round",
+      "kind": "arbitration",
+      "n": 1
+    },
+    {
+      "at": "2026-12-11T17:51:33.906Z",
+      "event": "verified",
+      "revision": "91edbd137d"
+    },
+    {
+      "at": "2026-12-11T17:51:34.549Z",
+      "event": "completed",
+      "revision": "91edbd137d"
+    }
+  ],
+  "contentRevision": "9c2fa66b24"
+}

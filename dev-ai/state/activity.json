@@ -1,10 +1,14 @@
 {
-  "now": [],
+  "now": [
+    "Intermediate 5/20: monolith-to-microservices — UX check of step 1",
+    "Intermediate 6/20: event-driven-pub-sub — reviews",
+    "Intermediate 7/20: service-discovery-health — planning"
+  ],
   "stuck": [
-    "Every subagent started with ~46k tokens of fixed context because it was launched as general-purpose (all session tools loaded). Fix ready: factory agents registered as real agent types with restricted tools — takes effect in the next session."
+    "Port 3000 was serving another checkout (codex/prepinminutes); this repo now runs on :3100 for checks"
   ],
   "next": [
-    "Next session: confirm lean agent types load (subagent_type lesson-engineer etc.), then Intermediate section (20 topics) once the owner allows the full run",
-    "Candidate lens: switch on after owner OK; widget slot needs owner approval"
+    "message-queues-async-processing",
+    "Checkpoint commit after topic 5"
   ]
 }

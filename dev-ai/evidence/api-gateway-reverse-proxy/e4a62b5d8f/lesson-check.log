@@ -1,0 +1,33 @@
+ok - 7 steps with the planned engines, RECAP last
+ok - shown nodes exist, at most 3 labels per view, text sizes
+ok - step 1: direct view has 3 lines and 3 addresses, gateway view one address
+ok - columns board: 5 rows x 3 columns, cells under 10 words, overlap stated
+ok - trace: 7 frames, stage advances, 401 never reaches the service, 504 after timeout, pointers only
+ok - sim specs pass validateSim
+ok - cost sim: one replica failing drops success to 0, two replicas stay high
+ok - cost sim: heavy work raises added latency and gateway load; one replica is worse than two; switching back reverses
+ok - notes and text carry the model's numbers and the step names the switches and counters
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+
+  assert.ok(c.why && words(c.why) < 20)
+
+    at file:///Users/saurav/Library/Application%20Support/Claude/scratch-workspaces/92f6c719-4a0e-4e43-ba24-2310b43680fc/b81d53c5-c622-4738-9f55-be5fb46988d5/scratch-2026-11-21-09b26a/prepinminutes/src/content/lessons/system-design/api-gateway-reverse-proxy.check.mjs:127:35
+    at ok (file:///Users/saurav/Library/Application%20Support/Claude/scratch-workspaces/92f6c719-4a0e-4e43-ba24-2310b43680fc/b81d53c5-c622-4738-9f55-be5fb46988d5/scratch-2026-11-21-09b26a/prepinminutes/src/content/lessons/system-design/api-gateway-reverse-proxy.check.mjs:10:3)
+    at file:///Users/saurav/Library/Application%20Support/Claude/scratch-workspaces/92f6c719-4a0e-4e43-ba24-2310b43680fc/b81d53c5-c622-4738-9f55-be5fb46988d5/scratch-2026-11-21-09b26a/prepinminutes/src/content/lessons/system-design/api-gateway-reverse-proxy.check.mjs:121:1
+    at ModuleJob.run (node:internal/modules/esm/module_job:569:25)
+    at async node:internal/modules/esm/loader:650:26
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5) {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: false,
+  expected: true,
+  operator: '==',
+  diff: 'simple'
+}
+
+Node.js v26.8.1
+layout-lint: ok (7 steps)
