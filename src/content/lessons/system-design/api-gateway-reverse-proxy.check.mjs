@@ -12,21 +12,33 @@ const ok = (name, fn) => {
   console.log("ok -", name);
 };
 const nodes = new Set(L.nodes.map((x) => x.id));
-const engine = (s) => (s.board ? `board:${s.board.mode}` : s.sim ? `prepsim:${s.sim.kind}` : s.config ? "tryit" : "diagram");
+const engine = (s) =>
+  [
+    s.overview && "overview",
+    s.exchanges && "exchanges",
+    s.explain && "explain",
+    s.compare && "compare",
+    s.simChapters && "chapters",
+    s.board && `board:${s.board.mode}`,
+    s.sim && `prepsim:${s.sim.kind}`,
+  ]
+    .filter(Boolean)
+    .join("+") || "diagram";
 const labels = (v) =>
   (v.flows ?? []).filter((f) => f.label).length + Object.keys(v.badges ?? {}).length + Object.keys(v.captions ?? {}).length;
 const words = (t) => t.trim().split(/\s+/).length;
 const plain = (t) => t.replace(/<[^>]+>/g, "");
 
-ok("7 steps with the planned engines, RECAP last", () => {
+ok("8 steps in the owner's engine pattern, one diagram step for the topology, RECAP last", () => {
   assert.deepEqual(L.steps.map(engine), [
+    "overview",
     "diagram",
-    "board:columns",
+    "exchanges+board:columns",
     "prepsim:trace",
-    "board:sort",
+    "exchanges+explain",
     "prepsim:live",
-    "board:pick",
-    "board:flip",
+    "compare",
+    "exchanges+explain",
   ]);
   assert.equal(L.steps.at(-1).tag, "RECAP");
 });
@@ -39,29 +51,29 @@ ok("shown nodes exist, at most 3 labels per view, text sizes", () => {
       assert.ok(labels(f.view) <= 3, f.id);
       for (const fl of f.view.flows ?? []) assert.ok(nodes.has(fl.from) && nodes.has(fl.to));
     }
-    assert.ok(s.text.length >= 2 && s.text.length <= 4);
+    assert.ok(s.text.length >= 1 && s.text.length <= 4, s.short);
     assert.ok(plain(s.text.join(" ")).length <= 900, `${s.title} ${plain(s.text.join(" ")).length}`);
   }
   for (const l of L.links) assert.ok(nodes.has(l.a) && nodes.has(l.b));
 });
 ok("step 1: direct view has 3 lines and 3 addresses, gateway view one address", () => {
-  const [d, g] = L.steps[0].focus;
+  const [d, g] = L.steps[1].focus;
   assert.equal(d.view.flows.filter((f) => f.to !== "gw").length, 3);
   assert.equal(d.view.metrics.addr[0], "3");
   assert.equal(g.view.metrics.addr[0], "1");
   assert.ok(g.view.flows.some((f) => f.from === "client" && f.to === "gw"));
 });
 ok("columns board: 5 rows x 3 columns, cells under 10 words, overlap stated", () => {
-  const b = L.steps[1].board;
+  const b = L.steps[2].board;
   for (const c of b.columns) assert.equal(b.cards.filter((x) => x.col === c.id).length, 5);
   for (const c of b.cards) assert.ok(words(c.text) < 10);
   assert.equal(b.compare.rows.length, 5);
-  assert.ok(/one product/i.test(L.steps[1].text.join(" ")));
+  assert.ok(/one product/i.test(L.steps[2].text.join(" ")));
 });
 ok("trace: 7 frames, stage advances, 401 never reaches the service, 504 after timeout, pointers only", () => {
   assert.equal(T.frames.length, 7);
-  assert.ok(L.steps[2].text.join("").includes("7 frames"));
-  assert.ok(/press the arrow/i.test(L.steps[2].text.join("")));
+  assert.ok(L.steps[3].text.join("").includes("7 frames"));
+  assert.ok(/press the arrow/i.test(L.steps[3].text.join("")));
   const f = T.frames.map((x) => x.vars);
   assert.deepEqual(
     f.map((v) => v.stage),
@@ -113,33 +125,45 @@ ok("notes and text carry the model's numbers and the step names the switches and
   assert.ok(sw.twoFail.note.includes(`${M.twoReplicaFailPct}%`));
   assert.ok(sw.oneHeavy.note.includes(`${M.queuedMs} ms`));
   assert.ok(sw.twoHeavy.note.includes(`${M.heavyMs} ms`));
-  const t = plain(L.steps[4].text.join(" "));
+  const t = plain(L.steps[5].text.join(" "));
   assert.ok(/illustrative/i.test(t) && /illustrative/i.test(G.title));
-  for (const s of G.switches.filter((x) => x.id !== "one")) assert.ok(t.includes(s.label), s.label);
-  for (const c of ["Success rate", "Added latency", "Gateway load: heavy work"]) assert.ok(t.includes(c), c);
+  for (const id of ["oneFail", "twoFail"]) assert.ok(t.includes(sw[id].label), id);
+  for (const c of ["Success rate", "Added latency"]) assert.ok(t.includes(c), c);
 });
-ok("sort board: 8+ cards, gateway vs service, aggregation nuance", () => {
-  const b = L.steps[3].board;
-  assert.ok(b.cards.length >= 8);
-  const col = Object.fromEntries(b.cards.map((c) => [c.id, c.col]));
-  for (const id of ["tls", "route", "log", "proto", "auth", "rate", "agg"]) assert.equal(col[id], "gateway", id);
-  for (const id of ["price", "valid", "perm", "join"]) assert.equal(col[id], "service", id);
-  for (const c of b.cards) assert.ok(c.why && words(c.why) < 20);
-  assert.match(L.steps[3].text.join(" "), /god gateway/);
+ok("overview: 4 roles with every field and a scenario pair with an exercise", () => {
+  const o = L.steps[0].overview;
+  assert.deepEqual(
+    o.options.map((x) => x.name),
+    ["Reverse proxy", "Load balancer", "API gateway", "BFF"],
+  );
+  for (const x of o.options)
+    for (const k of ["interaction", "useWhen", "poorFit", "example", "benefit", "cost", "limitation"]) assert.ok(x[k], k);
+  assert.ok(o.comparisons[0].exercise.choices.length >= 3);
 });
-ok("pick board: 4+ scenarios, unanswered, each names a cost accepted, no AI", () => {
-  const b = L.steps[5].board;
-  assert.equal(b.start, null);
-  assert.ok(b.options.length >= 4);
-  for (const o of b.options) {
-    assert.ok(o.rows.some((r) => r[0] === "Cost accepted") && o.rows.some((r) => r[2] === "bad") && o.verdict);
-    assert.ok(!/\b(AI|LLM)\b/.test(JSON.stringify(o)));
-  }
+ok("boundary cards: edge work, aggregation nuance, business rules out, per-record permissions in the service", () => {
+  const e = L.steps[4].explain;
+  assert.deepEqual(
+    e.map((c) => c.label),
+    ["Edge work", "Aggregation", "Business rules", "Permissions"],
+  );
+  assert.match(JSON.stringify(e), /slowest/);
+  assert.match(JSON.stringify(e), /god gateway/);
 });
-ok("flip board covers definitions, pipeline, costs, rule", () => {
-  const b = L.steps[6].board;
-  assert.ok(b.cards.length >= 5 && b.cards.every((c) => c.back));
-  const all = JSON.stringify(b);
+ok("choose: 4 traffic types with an exchange each, each with a revisit condition, no AI", () => {
+  const c = L.steps[6].compare;
+  assert.deepEqual(
+    c.cases.map((x) => x.bestFit),
+    ["Reverse proxy", "API gateway", "Gateway + BFF", "Direct or mesh"],
+  );
+  for (const x of c.cases) assert.ok(x.exchange && x.reconsider && !/\b(AI|LLM)\b/.test(JSON.stringify(x)));
+});
+ok("recap: evidence → answer, covers TLS, single point of failure, business logic, service discovery", () => {
+  const e = L.steps[7].explain;
+  assert.deepEqual(
+    e.map((c) => c.label),
+    ["Evidence", "Decision", "Change the choice", "Interview answer"],
+  );
+  const all = JSON.stringify(e) + L.steps[7].text.join(" ");
   for (const k of ["TLS", "single point of failure", "business logic", "service discovery"]) assert.ok(all.includes(k), k);
 });
 console.log(`${n} checks passed`);
