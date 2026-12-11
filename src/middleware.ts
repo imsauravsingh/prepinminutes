@@ -15,6 +15,12 @@ const PUBLIC_PATHS = [
 function isPublicPath(pathname: string): boolean {
   if (PUBLIC_PATHS.includes(pathname)) return true;
   if (
+    process.env.NODE_ENV !== "production" &&
+    pathname === "/api/dev-progress/system-design"
+  ) {
+    return true;
+  }
+  if (
     pathname.startsWith("/login") ||
     pathname.startsWith("/sign-up") ||
     pathname.startsWith("/forgot-password") ||

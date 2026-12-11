@@ -367,9 +367,11 @@ function Flip({ cards }: { cards: BoardCard[] }) {
 function Pick({ board }: { board: Extract<LessonBoard, { mode: "pick" }> }) {
   // start: null opens with nothing selected so the reader decides before the answer shows
   const [cur, setCur] = useState<string | null>(board.start === null ? null : (board.start ?? board.options[0].id));
+  const position = board.options.findIndex(option => option.id === cur);
+  const next = board.options[position + 1];
   const opt = cur === null ? null : (board.options.find((o) => o.id === cur) ?? board.options[0]);
   return (
-    <div className={styles.bPick}>
+    <div className={styles.bPick} onKeyDown={event => { if (event.key === " ") event.stopPropagation(); }}>
       <div className={styles.bOpts} role="radiogroup">
         {board.options.map((o) => (
           <button
@@ -395,7 +397,15 @@ function Pick({ board }: { board: Extract<LessonBoard, { mode: "pick" }> }) {
           ))}
         </dl>
       )}
-      {opt?.verdict && <p className={styles.bVerdict}>{opt.verdict}</p>}
+      {opt?.verdict && <p className={styles.bVerdict} aria-live="polite">{opt.verdict}</p>}
+      {board.guided && (
+        <div className={styles.guidedNav}>
+          <span>Option {position + 1} of {board.options.length}</span>
+          <button type="button" disabled={position <= 0} onClick={() => setCur(board.options[position - 1].id)}>Previous option</button>
+          {next ? <button type="button" onClick={() => setCur(next.id)}>Next: {next.label} →</button>
+            : <button type="button" onClick={() => setCur(board.options[0].id)}>Review from start</button>}
+        </div>
+      )}
     </div>
   );
 }
