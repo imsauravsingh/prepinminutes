@@ -393,6 +393,41 @@ cmd["carry"] = ({ pos, opt }) =>
     return { carried: agent, from: r.revision, to: t.revision };
   });
 
+// Automated UX pass: when a lesson only reuses approved layouts (layout lint has no LOOK lines: no crowded views, no new
+// engine modes) and every automated check passed, the UX reviewer agent is not run. The measured browser checks
+// (every step renders, no console errors, no phone overflow, stage and stepper measurements) stand in for it.
+cmd["ux:auto"] = ({ pos, opt }) =>
+  withLock(() => {
+    const [slug] = pos;
+    const t = loadTopic(slug);
+    const rv = "ux-interaction-reviewer";
+    if (!opt.report || !opt.look) fail(2, "ux:auto <slug> --report <report.json> --look <look.txt>");
+    if (TERMINAL.has(t.status)) fail(4, `Topic is ${t.status}.`);
+    const notGreen = CONFIG.checks.filter((c) => t.checks[c]?.revision !== t.revision || t.checks[c]?.status !== "PASS");
+    if (notGreen.length) fail(4, `Automated checks must PASS at this revision first: ${notGreen.join(", ")}.`);
+    if (!existsSync(opt.look) || readFileSync(opt.look, "utf8").trim())
+      fail(4, "Layout lint flagged steps (look.txt is not empty): run the UX reviewer on those steps.");
+    const rep = JSON.parse(readFileSync(opt.report, "utf8"));
+    if (rep.rev !== t.revision) fail(4, `report.json is for ${rep.rev}, current revision is ${t.revision}.`);
+    const comps = ["desktop", "phone"].flatMap((v) => rep.detail?.[v]?.components ?? []);
+    if (rep.desktop !== "PASS" || rep.phone !== "PASS" || !comps.length || comps.some((c) => !c.pass))
+      fail(4, "Browser report is not a clean PASS with measured component checks.");
+    const ev = `${opt.report} (automated: all steps render, no errors, no overflow, measured checks PASS, no LOOK steps)`;
+    t.results[rv] = {
+      status: "PASS",
+      revision: t.revision,
+      contentRevision: t.contentRevision ?? null,
+      objectives: {},
+      inspected: Object.fromEntries((CONFIG.uxRequiredComponents ?? []).map((c) => [c, { status: "PASS", evidence: ev }])),
+      reason: null,
+      auto: true,
+      at: now(),
+    };
+    log(t, "ux-auto", { revision: t.revision });
+    saveTopic(t);
+    return { uxAuto: true, revision: t.revision };
+  });
+
 cmd["blocker"] = ({ pos, opt }) =>
   withLock(() => {
     const [slug] = pos;

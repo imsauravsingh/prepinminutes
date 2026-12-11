@@ -13,6 +13,22 @@ const labels = (v) =>
 
 // FAIL = a rule every lesson must meet. LOOK = crowded-risk steps: not a failure, but the UX reviewer must look at
 // exactly these steps (phone shot) — so the review covers the risky steps, not every screenshot.
+// Engine modes already used in completed, UX-approved lessons. A step using anything else is new: the UX reviewer must see it.
+const APPROVED_MODES = new Set([
+  "diagram",
+  "focus",
+  "tryit",
+  "board:columns",
+  "board:sort",
+  "board:pick",
+  "board:flip",
+  "board:brief",
+  "prepsim:trace",
+  "prepsim:live",
+]);
+const modeOf = (s) =>
+  s.board ? `board:${s.board.mode}` : s.sim ? `prepsim:${s.sim.kind}` : s.config ? "tryit" : s.focus ? "focus" : "diagram";
+
 export function lintLayout(L) {
   const p = [];
   const look = new Set();
@@ -27,6 +43,7 @@ export function lintLayout(L) {
         if (labels(v) > MAX_LABELS) look.add(`${at} ${k}: ${labels(v)} labels`);
     }
     if (s.sim && (s.sim.nodes?.length ?? 0) > MAX_NODES) look.add(`${at}: sim has ${s.sim.nodes.length} nodes`);
+    if (!APPROVED_MODES.has(modeOf(s))) look.add(`${at}: new engine mode ${modeOf(s)}`);
     const b = s.board;
     if (b?.mode === "pick" && b.start !== null) p.push(`${at}: pick board must start with nothing selected (start: null)`);
     if (b?.mode === "sort" && b.cards.some((c) => !c.col)) p.push(`${at}: every sort card needs its right column (col)`);

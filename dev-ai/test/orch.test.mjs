@@ -366,3 +366,28 @@ test("carry is refused for a reviewer with an open HIGH finding", () => {
     e.run("check", "fx", c, "PASS", "--evidence", "x.log");
   assert.equal(e.run("carry", "fx", "technical-reviewer", "--reason", "x").code, 4);
 });
+
+test("ux:auto passes UX only with green checks, an empty look list and a clean report for this revision", () => {
+  const e = env();
+  const rev = ready(e);
+  const report = (r, comp = true) =>
+    e.file("report.json", {
+      rev: r,
+      desktop: "PASS",
+      phone: "PASS",
+      detail: { phone: { components: [{ name: "stepper", pass: comp }] } },
+    });
+  assert.equal(e.run("ux:auto", "fx", "--report", report(rev), "--look", e.file("look.txt", "")).code, 4, "checks not green");
+  for (const c of ["types", "lesson-check", "browser-desktop", "browser-phone"])
+    e.run("check", "fx", c, "PASS", "--evidence", "x.log");
+  assert.equal(e.run("ux:auto", "fx", "--report", report(rev), "--look", e.file("look2.txt", "LOOK - step 1\n")).code, 4);
+  assert.equal(e.run("ux:auto", "fx", "--report", report("old"), "--look", e.file("look3.txt", "")).code, 4);
+  assert.equal(e.run("ux:auto", "fx", "--report", report(rev, false), "--look", e.file("look4.txt", "")).code, 4);
+  assert.equal(e.run("ux:auto", "fx", "--report", report(rev), "--look", e.file("look5.txt", "")).code, 0);
+  e.run("invoke", "fx", "technical-reviewer");
+  e.run("result", "fx", "technical-reviewer", e.file("t.json", pass(rev)));
+  e.run("invoke", "fx", "candidate-reviewer");
+  e.run("result", "fx", "candidate-reviewer", e.file("c.json", pass(rev, { objectives: { O1: "MET" } })));
+  const g = e.run("gates", "fx");
+  assert.equal(g.code, 0, g.out);
+});
