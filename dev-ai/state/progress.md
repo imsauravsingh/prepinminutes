@@ -1,18 +1,16 @@
-# system-design progress — 2026-12-11 13:07 UTC
+# system-design progress — 2026-12-11 13:21 UTC
 
-Done 17/87 · in progress 0 · legacy 0 · to do 70 · session agent runs 50/60
+Done 18/87 · in progress 0 · legacy 0 · to do 69 · session agent runs 4/60
 
 ## Agents working now
 - none
 
 ## Stuck / needs you
-- Session agent budget used (60). Next session starts from dev-ai/state/handoff.md.
-- Waiting on owner: lesson design plan (engine vs custom UI) and widget slot approval — see dev-ai/knowledge/lesson-design-plan-demo.html
+- Every subagent started with ~46k tokens of fixed context because it was launched as general-purpose (all session tools loaded). Fix ready: factory agents registered as real agent types with restricted tools — takes effect in the next session.
 
 ## Next
-1. CDN & Edge Caching with the new token plan (authoring kit, read limits, ux:auto) — measure cost vs targets (architect ≤50k, builder ≤130k, content ≤60k, UX 0–60k)
-2. If on target: switch on the candidate lens in the architect contract
-3. Fundamentals checkpoint (16/16), then Intermediate (20)
+1. Next session: confirm lean agent types load (subagent_type lesson-engineer etc.), then Intermediate section (20 topics) once the owner allows the full run
+2. Candidate lens: switch on after owner OK; widget slot needs owner approval
 
 ## Fundamentals
 | # | Topic | Phase | Detail | Fix rounds | Agent runs |
@@ -32,7 +30,7 @@ Done 17/87 · in progress 0 · legacy 0 · to do 70 · session agent runs 50/60
 | 13 | Load Balancers & Traffic Distribution | Done | Built earlier (before the factory); kept as is |  |  |
 | 14 | Relational vs NoSQL & Access Patterns | Done | All gates passed | 1/2 | 5/16 |
 | 15 | Caching Fundamentals | Done | All gates passed | 0/2 | 5/13 |
-| 16 | CDN & Edge Caching Architecture | Todo |  |  |  |
+| 16 | CDN & Edge Caching Architecture | Done | All gates passed | 1/2 | 4/13 |
 
 ## Intermediate
 | # | Topic | Phase | Detail | Fix rounds | Agent runs |
@@ -118,18 +116,18 @@ Done 17/87 · in progress 0 · legacy 0 · to do 70 · session agent runs 50/60
 | 87 | Design a Webhook Delivery Platform | Todo |  |  |  |
 
 ## Token usage
-- Orchestrator (this main chat) used 2.0M fresh tokens = 23% of all; subagents 6.7M.
-- Biggest role: lesson-engineer — 2.6M over 11 runs (237k per run).
-- A finished topic costs about 740k fresh subagent tokens on average (9 topics); 70 topics left → rough remaining 51.8M.
+- Orchestrator (this main chat) used 2.0M fresh tokens = 23% of all; subagents 6.9M.
+- Biggest role: lesson-engineer — 2.7M over 12 runs (225k per run).
+- A finished topic costs about 689k fresh subagent tokens on average (10 topics); 69 topics left → rough remaining 47.5M.
 - Re-reviews after fixes: 21 runs, 1.5M — every fix round re-runs reviewers.
 
 | Role | Runs | Fresh tokens |
 |---|---|---|
-| lesson-engineer | 11 | 2.6M |
+| lesson-engineer | 12 | 2.7M |
 | ux-interaction-reviewer | 18 | 1.5M |
-| learning-architect | 9 | 651k |
+| learning-architect | 10 | 726k |
+| technical-reviewer + candidate-reviewer | 8 | 581k |
 | technical-reviewer | 9 | 538k |
-| technical-reviewer + candidate-reviewer | 7 | 523k |
 | candidate-reviewer | 9 | 515k |
 | lesson-engineer + technical-reviewer + candidate-reviewer + ux-interaction-reviewer | 2 | 155k |
 | technical-reviewer + candidate-reviewer + ux-interaction-reviewer | 1 | 107k |

@@ -20,3 +20,7 @@ git commit -m "dev-ai: back to v2"
 ```
 
 To see what a version changed: `git diff dev-ai-v2 dev-ai-v3 -- .claude dev-ai/scripts dev-ai/config.json`.
+
+## Measured: v3 on cdn-edge-caching (2026-12-11)
+Planner 68k · builder 99k · content review (both) 81k · UX 0 (ux:auto) · fix round 0 agent tokens (orchestrator text fixes + carry) = **~248k**, vs ~570k on v2-era topics.
+Remaining overhead found: each subagent starts with ~46k fixed context when launched as general-purpose (all tools). Next: launch the factory's own agent types (restricted tools).

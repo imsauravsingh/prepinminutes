@@ -1,12 +1,10 @@
 {
   "now": [],
   "stuck": [
-    "Session agent budget used (60). Next session starts from dev-ai/state/handoff.md.",
-    "Waiting on owner: lesson design plan (engine vs custom UI) and widget slot approval — see dev-ai/knowledge/lesson-design-plan-demo.html"
+    "Every subagent started with ~46k tokens of fixed context because it was launched as general-purpose (all session tools loaded). Fix ready: factory agents registered as real agent types with restricted tools — takes effect in the next session."
   ],
   "next": [
-    "CDN & Edge Caching with the new token plan (authoring kit, read limits, ux:auto) — measure cost vs targets (architect ≤50k, builder ≤130k, content ≤60k, UX 0–60k)",
-    "If on target: switch on the candidate lens in the architect contract",
-    "Fundamentals checkpoint (16/16), then Intermediate (20)"
+    "Next session: confirm lean agent types load (subagent_type lesson-engineer etc.), then Intermediate section (20 topics) once the owner allows the full run",
+    "Candidate lens: switch on after owner OK; widget slot needs owner approval"
   ]
 }

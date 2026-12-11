@@ -17,6 +17,7 @@ import { availabilityLesson } from "./system-design/availability-reliability-dur
 import { statefulStatelessLesson } from "./system-design/stateful-vs-stateless";
 import { sqlNosqlLesson } from "./system-design/sql-vs-nosql-modeling";
 import { cachingFundamentalsLesson } from "./system-design/caching-fundamentals";
+import { cdnEdgeCachingLesson } from "./system-design/cdn-edge-caching";
 
 /** Lessons keyed by curriculum topic slug. */
 const LESSONS: Record<string, Lesson> = {
@@ -38,6 +39,7 @@ const LESSONS: Record<string, Lesson> = {
   [statefulStatelessLesson.slug]: statefulStatelessLesson,
   [sqlNosqlLesson.slug]: sqlNosqlLesson,
   [cachingFundamentalsLesson.slug]: cachingFundamentalsLesson,
+  [cdnEdgeCachingLesson.slug]: cdnEdgeCachingLesson,
 };
 
 export function getLesson(topicSlug: string | null | undefined): Lesson | null {
