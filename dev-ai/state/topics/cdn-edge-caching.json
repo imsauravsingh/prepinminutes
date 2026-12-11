@@ -1,0 +1,375 @@
+{
+  "slug": "cdn-edge-caching",
+  "domain": "system-design",
+  "type": "B",
+  "status": "COMPLETED_STATIC",
+  "contract": {
+    "version": 1,
+    "path": "/Users/saurav/Library/Application Support/Claude/scratch-workspaces/92f6c719-4a0e-4e43-ba24-2310b43680fc/b81d53c5-c622-4738-9f55-be5fb46988d5/scratch-2026-11-21-09b26a/prepinminutes/dev-ai/contracts/cdn-edge-caching.v1.json",
+    "objectives": [
+      "O1",
+      "O2",
+      "O3",
+      "O4",
+      "O5",
+      "O6"
+    ]
+  },
+  "revision": "4ba130f748",
+  "files": [
+    "src/content/lessons/system-design/cdn-edge-caching.ts",
+    "src/content/lessons/system-design/cdn-edge-caching.check.mjs"
+  ],
+  "counters": {
+    "invocations": 4,
+    "planning": 1,
+    "planningCorrection": 0,
+    "research": 0,
+    "alternatives": 0,
+    "approaches": 0,
+    "refinement": 1,
+    "arbitration": 0
+  },
+  "invocations": [
+    {
+      "at": "2026-12-11T13:13:19.729Z",
+      "agent": "learning-architect",
+      "task": "plan",
+      "revision": null
+    },
+    {
+      "at": "2026-12-11T13:14:34.564Z",
+      "agent": "lesson-engineer",
+      "task": "build",
+      "revision": null
+    },
+    {
+      "at": "2026-12-11T13:18:59.227Z",
+      "agent": "technical-reviewer",
+      "task": "review",
+      "revision": "ab7ea83d73"
+    },
+    {
+      "at": "2026-12-11T13:18:59.263Z",
+      "agent": "candidate-reviewer",
+      "task": "review",
+      "revision": "ab7ea83d73"
+    }
+  ],
+  "results": {
+    "ux-interaction-reviewer": {
+      "status": "PASS",
+      "revision": "4ba130f748",
+      "contentRevision": "0268c17521",
+      "objectives": {},
+      "inspected": {
+        "header": {
+          "status": "PASS",
+          "evidence": "dev-ai/evidence/cdn-edge-caching/4ba130f748/report.json (automated: all steps render, no errors, no overflow, measured checks PASS, no LOOK steps)"
+        },
+        "metric-tiles": {
+          "status": "PASS",
+          "evidence": "dev-ai/evidence/cdn-edge-caching/4ba130f748/report.json (automated: all steps render, no errors, no overflow, measured checks PASS, no LOOK steps)"
+        },
+        "stage-controls": {
+          "status": "PASS",
+          "evidence": "dev-ai/evidence/cdn-edge-caching/4ba130f748/report.json (automated: all steps render, no errors, no overflow, measured checks PASS, no LOOK steps)"
+        },
+        "step-panel": {
+          "status": "PASS",
+          "evidence": "dev-ai/evidence/cdn-edge-caching/4ba130f748/report.json (automated: all steps render, no errors, no overflow, measured checks PASS, no LOOK steps)"
+        },
+        "learn-list": {
+          "status": "PASS",
+          "evidence": "dev-ai/evidence/cdn-edge-caching/4ba130f748/report.json (automated: all steps render, no errors, no overflow, measured checks PASS, no LOOK steps)"
+        },
+        "stepper": {
+          "status": "PASS",
+          "evidence": "dev-ai/evidence/cdn-edge-caching/4ba130f748/report.json (automated: all steps render, no errors, no overflow, measured checks PASS, no LOOK steps)"
+        }
+      },
+      "reason": null,
+      "auto": true,
+      "at": "2026-12-11T13:21:27.097Z"
+    },
+    "technical-reviewer": {
+      "status": "PASS",
+      "revision": "4ba130f748",
+      "contentRevision": "0268c17521",
+      "objectives": {},
+      "inspected": null,
+      "reason": null,
+      "at": "2026-12-11T13:20:15.070Z",
+      "carried": {
+        "from": "ab7ea83d73",
+        "reason": "Two text fixes for the reviewers' MEDIUMs (edge-failure flip card; Vary/cookie explanation in step 2 frame note). Checks pass.",
+        "at": "2026-12-11T13:21:26.993Z"
+      }
+    },
+    "candidate-reviewer": {
+      "status": "PASS",
+      "revision": "4ba130f748",
+      "contentRevision": "0268c17521",
+      "objectives": {
+        "O1": "MET",
+        "O2": "MET",
+        "O3": "MET",
+        "O4": "MET",
+        "O5": "MET",
+        "O6": "MET"
+      },
+      "inspected": null,
+      "reason": null,
+      "at": "2026-12-11T13:20:15.109Z",
+      "carried": {
+        "from": "ab7ea83d73",
+        "reason": "Two text fixes for the reviewers' MEDIUMs (edge-failure flip card; Vary/cookie explanation in step 2 frame note). Checks pass.",
+        "at": "2026-12-11T13:21:27.053Z"
+      }
+    }
+  },
+  "checks": {
+    "types": {
+      "status": "PASS",
+      "revision": "4ba130f748",
+      "evidence": "dev-ai/evidence/cdn-edge-caching/4ba130f748/types.log",
+      "at": "2026-12-11T13:21:26.801Z"
+    },
+    "lesson-check": {
+      "status": "PASS",
+      "revision": "4ba130f748",
+      "evidence": "dev-ai/evidence/cdn-edge-caching/4ba130f748/lesson-check.log",
+      "at": "2026-12-11T13:21:26.839Z"
+    },
+    "browser-desktop": {
+      "status": "PASS",
+      "revision": "4ba130f748",
+      "evidence": "dev-ai/evidence/cdn-edge-caching/4ba130f748/report.json",
+      "at": "2026-12-11T13:21:26.878Z"
+    },
+    "browser-phone": {
+      "status": "PASS",
+      "revision": "4ba130f748",
+      "evidence": "dev-ai/evidence/cdn-edge-caching/4ba130f748/report.json",
+      "at": "2026-12-11T13:21:26.926Z"
+    }
+  },
+  "findings": {
+    "5ec7e5f02244": {
+      "id": "5ec7e5f02244",
+      "reviewer": "technical-reviewer",
+      "severity": "MEDIUM",
+      "category": "accuracy",
+      "objective": "O6",
+      "step": 8,
+      "expected": "Recap cards only restate what the lesson taught and are technically sound.",
+      "actual": "Card n2 'If the edge fails' says requests 'fall back to the origin'. In practice a failed PoP is routed around to another (cold) PoP, which then misses to the origin or shield. The lesson never taught failover or warm-up.",
+      "evidence": "src/content/lessons/system-design/cdn-edge-caching.ts:599-604",
+      "fix": "Reword to 'Traffic shifts to another PoP, which is cold, so its misses hit the origin or shield' or remove the card.",
+      "status": "OPEN",
+      "repeats": 0,
+      "revision": "ab7ea83d73"
+    },
+    "d17aeb624025": {
+      "id": "d17aeb624025",
+      "reviewer": "technical-reviewer",
+      "severity": "LOW",
+      "category": "accuracy",
+      "objective": "O5",
+      "step": 5,
+      "expected": "Step note 'origin sees about one request per object' matches what the sim shows; contract asks for an origin req/s counter.",
+      "actual": "Counter 'Reach the origin' is a percentage of requests (60% to 6%), so shield on still shows 6%, not about one request in total. The direction is right but the numbers do not show 'one'.",
+      "evidence": "cdn-edge-caching.ts:206, 221, 425",
+      "fix": "Say in the note that 6% is the cold-fill share of traffic, or add an origin-requests counter.",
+      "status": "OPEN",
+      "repeats": 0,
+      "revision": "ab7ea83d73"
+    },
+    "9c50b65afd39": {
+      "id": "9c50b65afd39",
+      "reviewer": "technical-reviewer",
+      "severity": "LOW",
+      "category": "accuracy",
+      "objective": "O1",
+      "step": 5,
+      "expected": "One set of illustrative latencies across steps.",
+      "actual": "Miss is 200 ms in step 1 and flip card 1 but 220 ms (260 ms with shield) in the step 5 sim.",
+      "evidence": "cdn-edge-caching.ts:289 vs 194",
+      "fix": "Use 200 ms for the direct miss path, or add a note that the sim adds the shield hop.",
+      "status": "OPEN",
+      "repeats": 0,
+      "revision": "ab7ea83d73"
+    },
+    "31d05c9d89b2": {
+      "id": "31d05c9d89b2",
+      "reviewer": "technical-reviewer",
+      "severity": "LOW",
+      "category": "accuracy",
+      "objective": "O3",
+      "step": 3,
+      "expected": "stale-while-revalidate claim is bounded.",
+      "actual": "'Users never wait on a refresh' and 'Browser and CDN' overstate it: it applies only within the stale window, and support varies by CDN and browser.",
+      "evidence": "cdn-edge-caching.ts:349, 377",
+      "fix": "Say 'within the stale window' and 'where supported'.",
+      "status": "OPEN",
+      "repeats": 0,
+      "revision": "ab7ea83d73"
+    },
+    "4b6b20fd76b5": {
+      "id": "4b6b20fd76b5",
+      "reviewer": "technical-reviewer",
+      "severity": "LOW",
+      "category": "accuracy",
+      "objective": "O1",
+      "step": 8,
+      "expected": "Illustrative numbers stay labelled where they are repeated.",
+      "actual": "Flip card a1 states '20 ms instead of 200 ms' and step text says 'Use the numbers' without saying they are illustrative.",
+      "evidence": "cdn-edge-caching.ts:573, 563",
+      "fix": "Add 'for example' or 'illustrative' to the card and the line.",
+      "status": "OPEN",
+      "repeats": 0,
+      "revision": "ab7ea83d73"
+    },
+    "1312f16df8de": {
+      "id": "1312f16df8de",
+      "reviewer": "candidate-reviewer",
+      "severity": "MEDIUM",
+      "category": "coverage",
+      "objective": "O2",
+      "step": 2,
+      "expected": "Mandatory concept 'cache key (URL, query string, headers, Vary)' is understandable to a beginner and mid-level reader.",
+      "actual": "Only the query string is demonstrated. Cookies and Vary appear in one sentence each (frame 5 and the warn note); the lesson never says what Vary does or which Vary values are safe (Accept-Encoding) and which fragment (Cookie, User-Agent). A mid-level candidate asked 'what do you check first at 30% hit ratio' would lack the Vary half.",
+      "evidence": "cdn-edge-caching.ts:71, 324",
+      "fix": "Add one sentence to step 2 text or the note: Vary adds a request header to the key, so Vary: Cookie or User-Agent splits the cache per value.",
+      "status": "OPEN",
+      "repeats": 0,
+      "revision": "ab7ea83d73"
+    },
+    "39333b8e7171": {
+      "id": "39333b8e7171",
+      "reviewer": "candidate-reviewer",
+      "severity": "LOW",
+      "category": "clarity",
+      "objective": "O3",
+      "step": 3,
+      "expected": "Every term used is explained.",
+      "actual": "'immutable' appears in the recipe (twice) and the summary but is never defined; a beginner may not know it tells browsers not to revalidate.",
+      "evidence": "cdn-edge-caching.ts:356, 390",
+      "fix": "Add 'immutable: never revalidate' to the recipe note.",
+      "status": "OPEN",
+      "repeats": 0,
+      "revision": "ab7ea83d73"
+    },
+    "6bb8b385eaca": {
+      "id": "6bb8b385eaca",
+      "reviewer": "candidate-reviewer",
+      "severity": "LOW",
+      "category": "clarity",
+      "objective": "O5",
+      "step": 5,
+      "expected": "A beginner sees the shield effect as 'many PoPs, one origin request'.",
+      "actual": "The sim shows percentages (60% to 6%) from two separate 'cold' switches, with the warm baseline hidden in help text; 6% does not read as 'one request'.",
+      "evidence": "cdn-edge-caching.ts:206, 210-223",
+      "fix": "Add one line to the step text: 'the 6% is the single collapsed fill per object plus stragglers'.",
+      "status": "OPEN",
+      "repeats": 0,
+      "revision": "ab7ea83d73"
+    },
+    "999ab7e18873": {
+      "id": "999ab7e18873",
+      "reviewer": "candidate-reviewer",
+      "severity": "LOW",
+      "category": "coverage",
+      "objective": "O6",
+      "step": 8,
+      "expected": "Recap holds only taught material.",
+      "actual": "Card 'If the edge fails' introduces failover and warm-up that was never taught; it costs reading time and is loosely worded.",
+      "evidence": "cdn-edge-caching.ts:599-604",
+      "fix": "Remove it or move a one-line version into step 5.",
+      "status": "OPEN",
+      "repeats": 0,
+      "revision": "ab7ea83d73"
+    },
+    "f01c421b0ed9": {
+      "id": "f01c421b0ed9",
+      "reviewer": "candidate-reviewer",
+      "severity": "SUGGESTION",
+      "category": "clarity",
+      "objective": "O1",
+      "step": 1,
+      "expected": "The diagram makes 'far away' obvious.",
+      "actual": "The edge sits midway between user and origin on the grid (u 0/10/20), so the picture does not show the edge as near the user; the text carries the idea.",
+      "evidence": "cdn-edge-caching.ts:235-237",
+      "fix": "Optional: place the edge closer to the user (for example u 4).",
+      "status": "OPEN",
+      "repeats": 0,
+      "revision": "ab7ea83d73"
+    }
+  },
+  "blockers": {},
+  "history": [
+    {
+      "at": "2026-12-11T13:13:19.683Z",
+      "event": "started",
+      "type": "B"
+    },
+    {
+      "at": "2026-12-11T13:14:34.499Z",
+      "event": "contract",
+      "version": 1
+    },
+    {
+      "at": "2026-12-11T13:17:45.207Z",
+      "event": "revision",
+      "rev": "ab7ea83d73"
+    },
+    {
+      "at": "2026-12-11T13:19:39.882Z",
+      "event": "ux-auto",
+      "revision": "ab7ea83d73"
+    },
+    {
+      "at": "2026-12-11T13:20:23.861Z",
+      "event": "round",
+      "kind": "refinement",
+      "n": 1
+    },
+    {
+      "at": "2026-12-11T13:20:25.253Z",
+      "event": "revision",
+      "rev": "4ba130f748"
+    },
+    {
+      "at": "2026-12-11T13:21:26.995Z",
+      "event": "carry",
+      "agent": "technical-reviewer",
+      "from": "ab7ea83d73",
+      "to": "4ba130f748",
+      "reason": "Two text fixes for the reviewers' MEDIUMs (edge-failure flip card; Vary/cookie explanation in step 2 frame note). Checks pass."
+    },
+    {
+      "at": "2026-12-11T13:21:27.054Z",
+      "event": "carry",
+      "agent": "candidate-reviewer",
+      "from": "ab7ea83d73",
+      "to": "4ba130f748",
+      "reason": "Two text fixes for the reviewers' MEDIUMs (edge-failure flip card; Vary/cookie explanation in step 2 frame note). Checks pass."
+    },
+    {
+      "at": "2026-12-11T13:21:27.098Z",
+      "event": "ux-auto",
+      "revision": "4ba130f748"
+    },
+    {
+      "at": "2026-12-11T13:21:27.144Z",
+      "event": "verified",
+      "revision": "4ba130f748"
+    },
+    {
+      "at": "2026-12-11T13:21:27.194Z",
+      "event": "completed",
+      "revision": "4ba130f748"
+    }
+  ],
+  "contentRevision": "0268c17521"
+}

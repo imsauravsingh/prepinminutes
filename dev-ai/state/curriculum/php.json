@@ -1,0 +1,2082 @@
+[
+  {
+    "slug": "how-php-runs-request-lifecycle-and-the-zend-engine",
+    "title": "How PHP Runs: Request Lifecycle & the Zend Engine",
+    "id": "PHN001",
+    "priority": "P1",
+    "section": "PHP Fundamentals & Ecosystem",
+    "category": "Platform"
+  },
+  {
+    "slug": "php-versions-7-4-8-5-release-cycle-and-end-of-life",
+    "title": "PHP Versions 7.4–8.5, Release Cycle & End of Life",
+    "id": "PHN002",
+    "priority": "P1",
+    "section": "PHP Fundamentals & Ecosystem",
+    "category": "Platform"
+  },
+  {
+    "slug": "php-runtimes-php-fpm-cli-and-long-running-servers",
+    "title": "PHP Runtimes: PHP-FPM, CLI & Long-Running Servers",
+    "id": "PHN003",
+    "priority": "P1",
+    "section": "PHP Fundamentals & Ecosystem",
+    "category": "Platform"
+  },
+  {
+    "slug": "php-use-cases-and-limitations",
+    "title": "PHP Use Cases & Limitations",
+    "id": "PHN004",
+    "priority": "P1",
+    "section": "PHP Fundamentals & Ecosystem",
+    "category": "Platform"
+  },
+  {
+    "slug": "composer-require-lockfile-and-autoloading",
+    "title": "Composer: require, Lockfile & Autoloading",
+    "id": "PHN005",
+    "priority": "P1",
+    "section": "PHP Fundamentals & Ecosystem",
+    "category": "Composer & Packages"
+  },
+  {
+    "slug": "psr-4-autoloading-and-namespaces",
+    "title": "PSR-4 Autoloading & Namespaces",
+    "id": "PHN006",
+    "priority": "P1",
+    "section": "PHP Fundamentals & Ecosystem",
+    "category": "Composer & Packages"
+  },
+  {
+    "slug": "semantic-versioning-and-dependency-constraints",
+    "title": "Semantic Versioning & Dependency Constraints",
+    "id": "PHN007",
+    "priority": "P1",
+    "section": "PHP Fundamentals & Ecosystem",
+    "category": "Composer & Packages"
+  },
+  {
+    "slug": "private-packages-and-packagist",
+    "title": "Private Packages & Packagist",
+    "id": "PHN008",
+    "priority": "P1",
+    "section": "PHP Fundamentals & Ecosystem",
+    "category": "Composer & Packages"
+  },
+  {
+    "slug": "php-extensions-and-pecl",
+    "title": "PHP Extensions & PECL",
+    "id": "PHN009",
+    "priority": "P1",
+    "section": "PHP Fundamentals & Ecosystem",
+    "category": "Composer & Packages"
+  },
+  {
+    "slug": "php-ini-configuration-essentials",
+    "title": "php.ini Configuration Essentials",
+    "id": "PHN010",
+    "priority": "P1",
+    "section": "PHP Fundamentals & Ecosystem",
+    "category": "Composer & Packages"
+  },
+  {
+    "slug": "variables-types-and-type-juggling",
+    "title": "Variables, Types & Type Juggling",
+    "id": "PHN011",
+    "priority": "P1",
+    "section": "PHP Fundamentals & Ecosystem",
+    "category": "Language Basics"
+  },
+  {
+    "slug": "strict-types-and-scalar-type-declarations",
+    "title": "Strict Types & Scalar Type Declarations",
+    "id": "PHN012",
+    "priority": "P1",
+    "section": "PHP Fundamentals & Ecosystem",
+    "category": "Language Basics"
+  },
+  {
+    "slug": "strings-heredoc-and-multibyte-mbstring",
+    "title": "Strings, Heredoc & Multibyte (mbstring)",
+    "id": "PHN013",
+    "priority": "P1",
+    "section": "PHP Fundamentals & Ecosystem",
+    "category": "Language Basics"
+  },
+  {
+    "slug": "arrays-indexed-associative-and-copy-on-write",
+    "title": "Arrays: Indexed, Associative & Copy-on-Write",
+    "id": "PHN014",
+    "priority": "P1",
+    "section": "PHP Fundamentals & Ecosystem",
+    "category": "Language Basics"
+  },
+  {
+    "slug": "comparisons-vs-and-null-coalescing",
+    "title": "Comparisons: == vs === & Null Coalescing",
+    "id": "PHN015",
+    "priority": "P1",
+    "section": "PHP Fundamentals & Ecosystem",
+    "category": "Language Basics"
+  },
+  {
+    "slug": "references-in-php",
+    "title": "References in PHP",
+    "id": "PHN016",
+    "priority": "P1",
+    "section": "PHP Fundamentals & Ecosystem",
+    "category": "Language Basics"
+  },
+  {
+    "slug": "php-classes-objects-and-constructors",
+    "title": "Classes, Objects & Constructors",
+    "id": "PHN017",
+    "priority": "P1",
+    "section": "Core PHP & OOP",
+    "category": "Object-Oriented PHP"
+  },
+  {
+    "slug": "constructor-property-promotion-and-readonly-properties",
+    "title": "Constructor Property Promotion & Readonly Properties",
+    "id": "PHN018",
+    "priority": "P1",
+    "section": "Core PHP & OOP",
+    "category": "Object-Oriented PHP"
+  },
+  {
+    "slug": "php-inheritance-abstract-classes-and-interfaces",
+    "title": "Inheritance, Abstract Classes & Interfaces",
+    "id": "PHN019",
+    "priority": "P1",
+    "section": "Core PHP & OOP",
+    "category": "Object-Oriented PHP"
+  },
+  {
+    "slug": "traits",
+    "title": "Traits",
+    "id": "PHN020",
+    "priority": "P1",
+    "section": "Core PHP & OOP",
+    "category": "Object-Oriented PHP"
+  },
+  {
+    "slug": "visibility-static-and-late-static-binding",
+    "title": "Visibility, Static & Late Static Binding",
+    "id": "PHN021",
+    "priority": "P1",
+    "section": "Core PHP & OOP",
+    "category": "Object-Oriented PHP"
+  },
+  {
+    "slug": "magic-methods",
+    "title": "Magic Methods",
+    "id": "PHN022",
+    "priority": "P1",
+    "section": "Core PHP & OOP",
+    "category": "Object-Oriented PHP"
+  },
+  {
+    "slug": "enums-8-1",
+    "title": "Enums (8.1)",
+    "id": "PHN023",
+    "priority": "P1",
+    "section": "Core PHP & OOP",
+    "category": "Object-Oriented PHP"
+  },
+  {
+    "slug": "readonly-classes-8-2-and-immutability",
+    "title": "Readonly Classes (8.2) & Immutability",
+    "id": "PHN024",
+    "priority": "P1",
+    "section": "Core PHP & OOP",
+    "category": "Object-Oriented PHP"
+  },
+  {
+    "slug": "property-hooks-and-asymmetric-visibility-8-4",
+    "title": "Property Hooks & Asymmetric Visibility (8.4)",
+    "id": "PHN025",
+    "priority": "P1",
+    "section": "Core PHP & OOP",
+    "category": "Object-Oriented PHP"
+  },
+  {
+    "slug": "object-cloning-and-comparison",
+    "title": "Object Cloning & Comparison",
+    "id": "PHN026",
+    "priority": "P1",
+    "section": "Core PHP & OOP",
+    "category": "Object-Oriented PHP"
+  },
+  {
+    "slug": "functions-default-and-named-arguments",
+    "title": "Functions, Default & Named Arguments",
+    "id": "PHN027",
+    "priority": "P1",
+    "section": "Core PHP & OOP",
+    "category": "Functions & Types"
+  },
+  {
+    "slug": "variadics-and-argument-unpacking",
+    "title": "Variadics & Argument Unpacking",
+    "id": "PHN028",
+    "priority": "P1",
+    "section": "Core PHP & OOP",
+    "category": "Functions & Types"
+  },
+  {
+    "slug": "closures-arrow-functions-and-use",
+    "title": "Closures, Arrow Functions & use",
+    "id": "PHN029",
+    "priority": "P1",
+    "section": "Core PHP & OOP",
+    "category": "Functions & Types"
+  },
+  {
+    "slug": "first-class-callable-syntax",
+    "title": "First-Class Callable Syntax",
+    "id": "PHN030",
+    "priority": "P1",
+    "section": "Core PHP & OOP",
+    "category": "Functions & Types"
+  },
+  {
+    "slug": "union-intersection-and-nullable-types",
+    "title": "Union, Intersection & Nullable Types",
+    "id": "PHN031",
+    "priority": "P1",
+    "section": "Core PHP & OOP",
+    "category": "Functions & Types"
+  },
+  {
+    "slug": "never-mixed-and-return-types",
+    "title": "never, mixed & Return Types",
+    "id": "PHN032",
+    "priority": "P1",
+    "section": "Core PHP & OOP",
+    "category": "Functions & Types"
+  },
+  {
+    "slug": "exceptions-and-the-throwable-hierarchy",
+    "title": "Exceptions & the Throwable Hierarchy",
+    "id": "PHN033",
+    "priority": "P1",
+    "section": "Core PHP & OOP",
+    "category": "Errors & Modern Features"
+  },
+  {
+    "slug": "errors-vs-exceptions-and-error-handlers",
+    "title": "Errors vs Exceptions & Error Handlers",
+    "id": "PHN034",
+    "priority": "P1",
+    "section": "Core PHP & OOP",
+    "category": "Errors & Modern Features"
+  },
+  {
+    "slug": "custom-exception-design-and-finally",
+    "title": "Custom Exception Design & finally",
+    "id": "PHN035",
+    "priority": "P1",
+    "section": "Core PHP & OOP",
+    "category": "Errors & Modern Features"
+  },
+  {
+    "slug": "match-expression",
+    "title": "match Expression",
+    "id": "PHN036",
+    "priority": "P1",
+    "section": "Core PHP & OOP",
+    "category": "Errors & Modern Features"
+  },
+  {
+    "slug": "attributes-8-0",
+    "title": "Attributes (8.0)",
+    "id": "PHN037",
+    "priority": "P1",
+    "section": "Core PHP & OOP",
+    "category": "Errors & Modern Features"
+  },
+  {
+    "slug": "php-generators-and-yield",
+    "title": "Generators & yield",
+    "id": "PHN038",
+    "priority": "P1",
+    "section": "Core PHP & OOP",
+    "category": "Errors & Modern Features"
+  },
+  {
+    "slug": "array-functions-map-filter-reduce-and-sort",
+    "title": "Array Functions: map, filter, reduce & sort",
+    "id": "PHN039",
+    "priority": "P1",
+    "section": "Data Handling & Standard Library",
+    "category": "Arrays & Iteration"
+  },
+  {
+    "slug": "array-internals-the-hashtable-implementation",
+    "title": "Array Internals: The HashTable Implementation",
+    "id": "PHN040",
+    "priority": "P1",
+    "section": "Data Handling & Standard Library",
+    "category": "Arrays & Iteration"
+  },
+  {
+    "slug": "iterators-and-iteratoraggregate",
+    "title": "Iterators & IteratorAggregate",
+    "id": "PHN041",
+    "priority": "P1",
+    "section": "Data Handling & Standard Library",
+    "category": "Arrays & Iteration"
+  },
+  {
+    "slug": "spl-data-structures",
+    "title": "SPL Data Structures",
+    "id": "PHN042",
+    "priority": "P1",
+    "section": "Data Handling & Standard Library",
+    "category": "Arrays & Iteration"
+  },
+  {
+    "slug": "arrayaccess-and-countable",
+    "title": "ArrayAccess & Countable",
+    "id": "PHN043",
+    "priority": "P1",
+    "section": "Data Handling & Standard Library",
+    "category": "Arrays & Iteration"
+  },
+  {
+    "slug": "laravel-collections-vs-plain-arrays",
+    "title": "Laravel Collections vs Plain Arrays",
+    "id": "PHN044",
+    "priority": "P1",
+    "section": "Data Handling & Standard Library",
+    "category": "Arrays & Iteration"
+  },
+  {
+    "slug": "date-and-time-datetimeimmutable-and-time-zones",
+    "title": "Date & Time: DateTimeImmutable & Time Zones",
+    "id": "PHN045",
+    "priority": "P1",
+    "section": "Data Handling & Standard Library",
+    "category": "Standard Library"
+  },
+  {
+    "slug": "json-encoding-decoding-and-errors",
+    "title": "JSON Encoding, Decoding & Errors",
+    "id": "PHN046",
+    "priority": "P1",
+    "section": "Data Handling & Standard Library",
+    "category": "Standard Library"
+  },
+  {
+    "slug": "regular-expressions-with-pcre",
+    "title": "Regular Expressions with PCRE",
+    "id": "PHN047",
+    "priority": "P1",
+    "section": "Data Handling & Standard Library",
+    "category": "Standard Library"
+  },
+  {
+    "slug": "file-system-functions-and-streams",
+    "title": "File System Functions & Streams",
+    "id": "PHN048",
+    "priority": "P1",
+    "section": "Data Handling & Standard Library",
+    "category": "Standard Library"
+  },
+  {
+    "slug": "serialization-and-unserialize-risks",
+    "title": "Serialization & unserialize Risks",
+    "id": "PHN049",
+    "priority": "P1",
+    "section": "Data Handling & Standard Library",
+    "category": "Standard Library"
+  },
+  {
+    "slug": "bcmath-and-money",
+    "title": "BCMath & Money",
+    "id": "PHN050",
+    "priority": "P1",
+    "section": "Data Handling & Standard Library",
+    "category": "Standard Library"
+  },
+  {
+    "slug": "http-clients-curl-and-guzzle",
+    "title": "HTTP Clients: cURL & Guzzle",
+    "id": "PHN051",
+    "priority": "P1",
+    "section": "Data Handling & Standard Library",
+    "category": "Standard Library"
+  },
+  {
+    "slug": "environment-and-configuration-handling",
+    "title": "Environment & Configuration Handling",
+    "id": "PHN052",
+    "priority": "P1",
+    "section": "Data Handling & Standard Library",
+    "category": "Standard Library"
+  },
+  {
+    "slug": "zend-engine-compilation-to-opcodes",
+    "title": "Zend Engine: Compilation to Opcodes",
+    "id": "PHN053",
+    "priority": "P1",
+    "section": "PHP Engine Internals",
+    "category": "Execution"
+  },
+  {
+    "slug": "opcache-and-opcode-caching",
+    "title": "OPcache & Opcode Caching",
+    "id": "PHN054",
+    "priority": "P1",
+    "section": "PHP Engine Internals",
+    "category": "Execution"
+  },
+  {
+    "slug": "opcache-preloading",
+    "title": "OPcache Preloading",
+    "id": "PHN055",
+    "priority": "P1",
+    "section": "PHP Engine Internals",
+    "category": "Execution"
+  },
+  {
+    "slug": "jit-compiler-8-0-when-it-helps",
+    "title": "JIT Compiler (8.0+): When It Helps",
+    "id": "PHN056",
+    "priority": "P1",
+    "section": "PHP Engine Internals",
+    "category": "Execution"
+  },
+  {
+    "slug": "zval-and-value-representation",
+    "title": "zval & Value Representation",
+    "id": "PHN057",
+    "priority": "P1",
+    "section": "PHP Engine Internals",
+    "category": "Execution"
+  },
+  {
+    "slug": "copy-on-write-internals",
+    "title": "Copy-on-Write Internals",
+    "id": "PHN058",
+    "priority": "P1",
+    "section": "PHP Engine Internals",
+    "category": "Execution"
+  },
+  {
+    "slug": "reference-counting-in-php",
+    "title": "Reference Counting in PHP",
+    "id": "PHN059",
+    "priority": "P1",
+    "section": "PHP Engine Internals",
+    "category": "Memory"
+  },
+  {
+    "slug": "garbage-collection-of-cycles",
+    "title": "Garbage Collection of Cycles",
+    "id": "PHN060",
+    "priority": "P1",
+    "section": "PHP Engine Internals",
+    "category": "Memory"
+  },
+  {
+    "slug": "memory-limit-and-memory-management",
+    "title": "memory_limit & Memory Management",
+    "id": "PHN061",
+    "priority": "P1",
+    "section": "PHP Engine Internals",
+    "category": "Memory"
+  },
+  {
+    "slug": "memory-leaks-in-long-running-php",
+    "title": "Memory Leaks in Long-Running PHP",
+    "id": "PHN062",
+    "priority": "P1",
+    "section": "PHP Engine Internals",
+    "category": "Memory"
+  },
+  {
+    "slug": "weakmap-and-weak-references",
+    "title": "WeakMap & Weak References",
+    "id": "PHN063",
+    "priority": "P1",
+    "section": "PHP Engine Internals",
+    "category": "Memory"
+  },
+  {
+    "slug": "php-fpm-process-manager-static-dynamic-and-ondemand",
+    "title": "PHP-FPM Process Manager: static, dynamic & ondemand",
+    "id": "PHN064",
+    "priority": "P1",
+    "section": "PHP Engine Internals",
+    "category": "Runtime Models"
+  },
+  {
+    "slug": "shared-nothing-architecture",
+    "title": "Shared-Nothing Architecture",
+    "id": "PHN065",
+    "priority": "P1",
+    "section": "PHP Engine Internals",
+    "category": "Runtime Models"
+  },
+  {
+    "slug": "long-running-php-swoole-roadrunner-and-frankenphp",
+    "title": "Long-Running PHP: Swoole, RoadRunner & FrankenPHP",
+    "id": "PHN066",
+    "priority": "P1",
+    "section": "PHP Engine Internals",
+    "category": "Runtime Models"
+  },
+  {
+    "slug": "laravel-octane",
+    "title": "Laravel Octane",
+    "id": "PHN067",
+    "priority": "P1",
+    "section": "PHP Engine Internals",
+    "category": "Runtime Models"
+  },
+  {
+    "slug": "fibers-8-1",
+    "title": "Fibers (8.1)",
+    "id": "PHN068",
+    "priority": "P1",
+    "section": "PHP Engine Internals",
+    "category": "Runtime Models"
+  },
+  {
+    "slug": "concurrency-models-in-php",
+    "title": "Concurrency Models in PHP",
+    "id": "PHN069",
+    "priority": "P1",
+    "section": "Concurrency, Async & Queues",
+    "category": "Async PHP"
+  },
+  {
+    "slug": "fibers-in-practice",
+    "title": "Fibers in Practice",
+    "id": "PHN070",
+    "priority": "P1",
+    "section": "Concurrency, Async & Queues",
+    "category": "Async PHP"
+  },
+  {
+    "slug": "reactphp-and-amp-event-loops",
+    "title": "ReactPHP & Amp Event Loops",
+    "id": "PHN071",
+    "priority": "P1",
+    "section": "Concurrency, Async & Queues",
+    "category": "Async PHP"
+  },
+  {
+    "slug": "swoole-coroutines",
+    "title": "Swoole Coroutines",
+    "id": "PHN072",
+    "priority": "P1",
+    "section": "Concurrency, Async & Queues",
+    "category": "Async PHP"
+  },
+  {
+    "slug": "parallel-http-requests-with-guzzle-and-curl-multi",
+    "title": "Parallel HTTP Requests with Guzzle & curl_multi",
+    "id": "PHN073",
+    "priority": "P1",
+    "section": "Concurrency, Async & Queues",
+    "category": "Async PHP"
+  },
+  {
+    "slug": "process-control-pcntl-and-forking",
+    "title": "Process Control: pcntl & Forking",
+    "id": "PHN074",
+    "priority": "P1",
+    "section": "Concurrency, Async & Queues",
+    "category": "Async PHP"
+  },
+  {
+    "slug": "laravel-queues-drivers-jobs-and-workers",
+    "title": "Laravel Queues: Drivers, Jobs & Workers",
+    "id": "PHN075",
+    "priority": "P1",
+    "section": "Concurrency, Async & Queues",
+    "category": "Queues & Background Work"
+  },
+  {
+    "slug": "job-retries-failures-and-idempotency",
+    "title": "Job Retries, Failures & Idempotency",
+    "id": "PHN076",
+    "priority": "P1",
+    "section": "Concurrency, Async & Queues",
+    "category": "Queues & Background Work"
+  },
+  {
+    "slug": "laravel-horizon",
+    "title": "Laravel Horizon",
+    "id": "PHN077",
+    "priority": "P1",
+    "section": "Concurrency, Async & Queues",
+    "category": "Queues & Background Work"
+  },
+  {
+    "slug": "laravel-scheduler-and-cron",
+    "title": "Laravel Scheduler & Cron",
+    "id": "PHN078",
+    "priority": "P1",
+    "section": "Concurrency, Async & Queues",
+    "category": "Queues & Background Work"
+  },
+  {
+    "slug": "symfony-messenger",
+    "title": "Symfony Messenger",
+    "id": "PHN079",
+    "priority": "P1",
+    "section": "Concurrency, Async & Queues",
+    "category": "Queues & Background Work"
+  },
+  {
+    "slug": "race-conditions-and-atomic-locks-in-php-apps",
+    "title": "Race Conditions & Atomic Locks in PHP Apps",
+    "id": "PHN080",
+    "priority": "P1",
+    "section": "Concurrency, Async & Queues",
+    "category": "Queues & Background Work"
+  },
+  {
+    "slug": "laravel-request-lifecycle",
+    "title": "Laravel Request Lifecycle",
+    "id": "PHN081",
+    "priority": "P1",
+    "section": "Laravel",
+    "category": "Laravel Core"
+  },
+  {
+    "slug": "service-container-and-dependency-injection",
+    "title": "Service Container & Dependency Injection",
+    "id": "PHN082",
+    "priority": "P1",
+    "section": "Laravel",
+    "category": "Laravel Core"
+  },
+  {
+    "slug": "service-providers-and-bootstrapping",
+    "title": "Service Providers & Bootstrapping",
+    "id": "PHN083",
+    "priority": "P1",
+    "section": "Laravel",
+    "category": "Laravel Core"
+  },
+  {
+    "slug": "facades-how-they-work-and-trade-offs",
+    "title": "Facades: How They Work & Trade-offs",
+    "id": "PHN084",
+    "priority": "P1",
+    "section": "Laravel",
+    "category": "Laravel Core"
+  },
+  {
+    "slug": "configuration-environment-and-config-caching",
+    "title": "Configuration, Environment & Config Caching",
+    "id": "PHN085",
+    "priority": "P1",
+    "section": "Laravel",
+    "category": "Laravel Core"
+  },
+  {
+    "slug": "routing-and-route-model-binding",
+    "title": "Routing & Route Model Binding",
+    "id": "PHN086",
+    "priority": "P1",
+    "section": "Laravel",
+    "category": "Laravel Core"
+  },
+  {
+    "slug": "middleware-in-laravel",
+    "title": "Middleware in Laravel",
+    "id": "PHN087",
+    "priority": "P1",
+    "section": "Laravel",
+    "category": "Laravel Core"
+  },
+  {
+    "slug": "laravel-versions-and-upgrades",
+    "title": "Laravel Versions & Upgrades",
+    "id": "PHN088",
+    "priority": "P1",
+    "section": "Laravel",
+    "category": "Laravel Core"
+  },
+  {
+    "slug": "controllers-and-form-requests",
+    "title": "Controllers & Form Requests",
+    "id": "PHN089",
+    "priority": "P1",
+    "section": "Laravel",
+    "category": "HTTP & APIs"
+  },
+  {
+    "slug": "validation-in-laravel",
+    "title": "Validation in Laravel",
+    "id": "PHN090",
+    "priority": "P1",
+    "section": "Laravel",
+    "category": "HTTP & APIs"
+  },
+  {
+    "slug": "api-resources-and-transformers",
+    "title": "API Resources & Transformers",
+    "id": "PHN091",
+    "priority": "P1",
+    "section": "Laravel",
+    "category": "HTTP & APIs"
+  },
+  {
+    "slug": "laravel-sanctum-and-passport",
+    "title": "Laravel Sanctum & Passport",
+    "id": "PHN092",
+    "priority": "P1",
+    "section": "Laravel",
+    "category": "HTTP & APIs"
+  },
+  {
+    "slug": "rate-limiting-in-laravel",
+    "title": "Rate Limiting in Laravel",
+    "id": "PHN093",
+    "priority": "P1",
+    "section": "Laravel",
+    "category": "HTTP & APIs"
+  },
+  {
+    "slug": "exception-handling-and-reporting-in-laravel",
+    "title": "Exception Handling & Reporting in Laravel",
+    "id": "PHN094",
+    "priority": "P1",
+    "section": "Laravel",
+    "category": "HTTP & APIs"
+  },
+  {
+    "slug": "blade-and-server-rendered-views",
+    "title": "Blade & Server-Rendered Views",
+    "id": "PHN095",
+    "priority": "P1",
+    "section": "Laravel",
+    "category": "HTTP & APIs"
+  },
+  {
+    "slug": "eloquent-basics-and-active-record",
+    "title": "Eloquent Basics & Active Record",
+    "id": "PHN096",
+    "priority": "P1",
+    "section": "Laravel",
+    "category": "Eloquent ORM"
+  },
+  {
+    "slug": "eloquent-relationships",
+    "title": "Eloquent Relationships",
+    "id": "PHN097",
+    "priority": "P1",
+    "section": "Laravel",
+    "category": "Eloquent ORM"
+  },
+  {
+    "slug": "eager-loading-and-n-1-in-eloquent",
+    "title": "Eager Loading & N+1 in Eloquent",
+    "id": "PHN098",
+    "priority": "P1",
+    "section": "Laravel",
+    "category": "Eloquent ORM"
+  },
+  {
+    "slug": "query-builder-vs-eloquent",
+    "title": "Query Builder vs Eloquent",
+    "id": "PHN099",
+    "priority": "P1",
+    "section": "Laravel",
+    "category": "Eloquent ORM"
+  },
+  {
+    "slug": "casts-accessors-and-mutators",
+    "title": "Casts, Accessors & Mutators",
+    "id": "PHN100",
+    "priority": "P1",
+    "section": "Laravel",
+    "category": "Eloquent ORM"
+  },
+  {
+    "slug": "scopes-and-model-events",
+    "title": "Scopes & Model Events",
+    "id": "PHN101",
+    "priority": "P1",
+    "section": "Laravel",
+    "category": "Eloquent ORM"
+  },
+  {
+    "slug": "chunking-lazy-collections-and-large-datasets",
+    "title": "Chunking, Lazy Collections & Large Datasets",
+    "id": "PHN102",
+    "priority": "P1",
+    "section": "Laravel",
+    "category": "Eloquent ORM"
+  },
+  {
+    "slug": "transactions-and-locking-in-laravel",
+    "title": "Transactions & Locking in Laravel",
+    "id": "PHN103",
+    "priority": "P1",
+    "section": "Laravel",
+    "category": "Eloquent ORM"
+  },
+  {
+    "slug": "migrations-and-seeders",
+    "title": "Migrations & Seeders",
+    "id": "PHN104",
+    "priority": "P1",
+    "section": "Laravel",
+    "category": "Eloquent ORM"
+  },
+  {
+    "slug": "events-listeners-and-observers",
+    "title": "Events, Listeners & Observers",
+    "id": "PHN105",
+    "priority": "P1",
+    "section": "Laravel",
+    "category": "Laravel Ecosystem"
+  },
+  {
+    "slug": "notifications-and-mail",
+    "title": "Notifications & Mail",
+    "id": "PHN106",
+    "priority": "P1",
+    "section": "Laravel",
+    "category": "Laravel Ecosystem"
+  },
+  {
+    "slug": "caching-in-laravel",
+    "title": "Caching in Laravel",
+    "id": "PHN107",
+    "priority": "P1",
+    "section": "Laravel",
+    "category": "Laravel Ecosystem"
+  },
+  {
+    "slug": "broadcasting-and-laravel-reverb",
+    "title": "Broadcasting & Laravel Reverb",
+    "id": "PHN108",
+    "priority": "P1",
+    "section": "Laravel",
+    "category": "Laravel Ecosystem"
+  },
+  {
+    "slug": "symfony-architecture-and-httpkernel",
+    "title": "Symfony Architecture & HttpKernel",
+    "id": "PHN109",
+    "priority": "P1",
+    "section": "Symfony & Other Frameworks",
+    "category": "Symfony"
+  },
+  {
+    "slug": "symfony-di-container-and-autowiring",
+    "title": "Symfony DI Container & Autowiring",
+    "id": "PHN110",
+    "priority": "P1",
+    "section": "Symfony & Other Frameworks",
+    "category": "Symfony"
+  },
+  {
+    "slug": "symfony-routing-and-controllers",
+    "title": "Symfony Routing & Controllers",
+    "id": "PHN111",
+    "priority": "P1",
+    "section": "Symfony & Other Frameworks",
+    "category": "Symfony"
+  },
+  {
+    "slug": "event-dispatcher-and-kernel-events",
+    "title": "Event Dispatcher & Kernel Events",
+    "id": "PHN112",
+    "priority": "P1",
+    "section": "Symfony & Other Frameworks",
+    "category": "Symfony"
+  },
+  {
+    "slug": "doctrine-orm-entities-and-unit-of-work",
+    "title": "Doctrine ORM: Entities & Unit of Work",
+    "id": "PHN113",
+    "priority": "P1",
+    "section": "Symfony & Other Frameworks",
+    "category": "Symfony"
+  },
+  {
+    "slug": "doctrine-relations-lazy-loading-and-n-1",
+    "title": "Doctrine Relations, Lazy Loading & N+1",
+    "id": "PHN114",
+    "priority": "P1",
+    "section": "Symfony & Other Frameworks",
+    "category": "Symfony"
+  },
+  {
+    "slug": "symfony-forms-validation-and-serializer",
+    "title": "Symfony Forms, Validation & Serializer",
+    "id": "PHN115",
+    "priority": "P1",
+    "section": "Symfony & Other Frameworks",
+    "category": "Symfony"
+  },
+  {
+    "slug": "symfony-security-component",
+    "title": "Symfony Security Component",
+    "id": "PHN116",
+    "priority": "P1",
+    "section": "Symfony & Other Frameworks",
+    "category": "Symfony"
+  },
+  {
+    "slug": "choosing-laravel-vs-symfony-vs-slim",
+    "title": "Choosing Laravel vs Symfony vs Slim",
+    "id": "PHN117",
+    "priority": "P1",
+    "section": "Symfony & Other Frameworks",
+    "category": "Standards & Other Frameworks"
+  },
+  {
+    "slug": "psr-standards-psr-7-psr-15-and-psr-11",
+    "title": "PSR Standards: PSR-7, PSR-15 & PSR-11",
+    "id": "PHN118",
+    "priority": "P1",
+    "section": "Symfony & Other Frameworks",
+    "category": "Standards & Other Frameworks"
+  },
+  {
+    "slug": "wordpress-architecture-for-engineers",
+    "title": "WordPress Architecture for Engineers",
+    "id": "PHN119",
+    "priority": "P1",
+    "section": "Symfony & Other Frameworks",
+    "category": "Standards & Other Frameworks"
+  },
+  {
+    "slug": "api-platform-for-symfony",
+    "title": "API Platform for Symfony",
+    "id": "PHN120",
+    "priority": "P1",
+    "section": "Symfony & Other Frameworks",
+    "category": "Standards & Other Frameworks"
+  },
+  {
+    "slug": "pdo-connections-prepared-statements-and-errors",
+    "title": "PDO: Connections, Prepared Statements & Errors",
+    "id": "PHN121",
+    "priority": "P1",
+    "section": "Data Access & Integrations",
+    "category": "Persistence"
+  },
+  {
+    "slug": "database-connections-in-php-fpm",
+    "title": "Database Connections in PHP-FPM",
+    "id": "PHN122",
+    "priority": "P1",
+    "section": "Data Access & Integrations",
+    "category": "Persistence"
+  },
+  {
+    "slug": "transactions-in-php",
+    "title": "Transactions in PHP",
+    "id": "PHN123",
+    "priority": "P1",
+    "section": "Data Access & Integrations",
+    "category": "Persistence"
+  },
+  {
+    "slug": "database-migrations-in-php-projects",
+    "title": "Database Migrations in PHP Projects",
+    "id": "PHN124",
+    "priority": "P1",
+    "section": "Data Access & Integrations",
+    "category": "Persistence"
+  },
+  {
+    "slug": "redis-with-php-phpredis-and-predis",
+    "title": "Redis with PHP: phpredis & Predis",
+    "id": "PHN125",
+    "priority": "P1",
+    "section": "Data Access & Integrations",
+    "category": "Persistence"
+  },
+  {
+    "slug": "session-storage-and-scaling",
+    "title": "Session Storage & Scaling",
+    "id": "PHN126",
+    "priority": "P1",
+    "section": "Data Access & Integrations",
+    "category": "Persistence"
+  },
+  {
+    "slug": "search-laravel-scout-meilisearch-and-elasticsearch",
+    "title": "Search: Laravel Scout, Meilisearch & Elasticsearch",
+    "id": "PHN127",
+    "priority": "P1",
+    "section": "Data Access & Integrations",
+    "category": "Persistence"
+  },
+  {
+    "slug": "mongodb-with-php",
+    "title": "MongoDB with PHP",
+    "id": "PHN128",
+    "priority": "P1",
+    "section": "Data Access & Integrations",
+    "category": "Persistence"
+  },
+  {
+    "slug": "kafka-and-rabbitmq-with-php",
+    "title": "Kafka & RabbitMQ with PHP",
+    "id": "PHN129",
+    "priority": "P1",
+    "section": "Data Access & Integrations",
+    "category": "Integrations"
+  },
+  {
+    "slug": "php-calling-external-apis-timeouts-retries-and-pooling",
+    "title": "Calling External APIs: Timeouts, Retries & Pooling",
+    "id": "PHN130",
+    "priority": "P1",
+    "section": "Data Access & Integrations",
+    "category": "Integrations"
+  },
+  {
+    "slug": "php-receiving-and-verifying-webhooks",
+    "title": "Receiving & Verifying Webhooks",
+    "id": "PHN131",
+    "priority": "P1",
+    "section": "Data Access & Integrations",
+    "category": "Integrations"
+  },
+  {
+    "slug": "file-storage-with-flysystem-and-s3",
+    "title": "File Storage with Flysystem & S3",
+    "id": "PHN132",
+    "priority": "P1",
+    "section": "Data Access & Integrations",
+    "category": "Integrations"
+  },
+  {
+    "slug": "sending-email-at-scale",
+    "title": "Sending Email at Scale",
+    "id": "PHN133",
+    "priority": "P1",
+    "section": "Data Access & Integrations",
+    "category": "Integrations"
+  },
+  {
+    "slug": "payment-gateway-integration",
+    "title": "Payment Gateway Integration",
+    "id": "PHN134",
+    "priority": "P1",
+    "section": "Data Access & Integrations",
+    "category": "Integrations"
+  },
+  {
+    "slug": "aws-sdk-for-php",
+    "title": "AWS SDK for PHP",
+    "id": "PHN135",
+    "priority": "P1",
+    "section": "Data Access & Integrations",
+    "category": "Integrations"
+  },
+  {
+    "slug": "generating-pdfs-and-exports",
+    "title": "Generating PDFs & Exports",
+    "id": "PHN136",
+    "priority": "P1",
+    "section": "Data Access & Integrations",
+    "category": "Integrations"
+  },
+  {
+    "slug": "structuring-large-laravel-applications",
+    "title": "Structuring Large Laravel Applications",
+    "id": "PHN137",
+    "priority": "P1",
+    "section": "Architecture & Design Patterns",
+    "category": "Application Architecture"
+  },
+  {
+    "slug": "service-layer-and-actions-pattern",
+    "title": "Service Layer & Actions Pattern",
+    "id": "PHN138",
+    "priority": "P1",
+    "section": "Architecture & Design Patterns",
+    "category": "Application Architecture"
+  },
+  {
+    "slug": "repository-pattern-in-laravel-when-it-helps",
+    "title": "Repository Pattern in Laravel: When It Helps",
+    "id": "PHN139",
+    "priority": "P1",
+    "section": "Architecture & Design Patterns",
+    "category": "Application Architecture"
+  },
+  {
+    "slug": "hexagonal-and-clean-architecture-in-php",
+    "title": "Hexagonal & Clean Architecture in PHP",
+    "id": "PHN140",
+    "priority": "P1",
+    "section": "Architecture & Design Patterns",
+    "category": "Application Architecture"
+  },
+  {
+    "slug": "domain-driven-design-in-php",
+    "title": "Domain-Driven Design in PHP",
+    "id": "PHN141",
+    "priority": "P1",
+    "section": "Architecture & Design Patterns",
+    "category": "Application Architecture"
+  },
+  {
+    "slug": "modular-monolith-in-laravel",
+    "title": "Modular Monolith in Laravel",
+    "id": "PHN142",
+    "priority": "P1",
+    "section": "Architecture & Design Patterns",
+    "category": "Application Architecture"
+  },
+  {
+    "slug": "dependency-injection-and-ioc-in-php",
+    "title": "Dependency Injection & IoC in PHP",
+    "id": "PHN143",
+    "priority": "P1",
+    "section": "Architecture & Design Patterns",
+    "category": "PHP Patterns"
+  },
+  {
+    "slug": "factory-and-builder-patterns-in-php",
+    "title": "Factory & Builder Patterns in PHP",
+    "id": "PHN144",
+    "priority": "P1",
+    "section": "Architecture & Design Patterns",
+    "category": "PHP Patterns"
+  },
+  {
+    "slug": "strategy-and-pipeline-patterns",
+    "title": "Strategy & Pipeline Patterns",
+    "id": "PHN145",
+    "priority": "P1",
+    "section": "Architecture & Design Patterns",
+    "category": "PHP Patterns"
+  },
+  {
+    "slug": "observer-and-event-driven-design-in-php",
+    "title": "Observer & Event-Driven Design in PHP",
+    "id": "PHN146",
+    "priority": "P1",
+    "section": "Architecture & Design Patterns",
+    "category": "PHP Patterns"
+  },
+  {
+    "slug": "decorators-and-middleware-pipelines",
+    "title": "Decorators & Middleware Pipelines",
+    "id": "PHN147",
+    "priority": "P1",
+    "section": "Architecture & Design Patterns",
+    "category": "PHP Patterns"
+  },
+  {
+    "slug": "value-objects-and-dtos-in-php",
+    "title": "Value Objects & DTOs in PHP",
+    "id": "PHN148",
+    "priority": "P1",
+    "section": "Architecture & Design Patterns",
+    "category": "PHP Patterns"
+  },
+  {
+    "slug": "microservices-in-php",
+    "title": "Microservices in PHP",
+    "id": "PHN149",
+    "priority": "P1",
+    "section": "Architecture & Design Patterns",
+    "category": "Service Architecture"
+  },
+  {
+    "slug": "event-driven-php-services",
+    "title": "Event-Driven PHP Services",
+    "id": "PHN150",
+    "priority": "P1",
+    "section": "Architecture & Design Patterns",
+    "category": "Service Architecture"
+  },
+  {
+    "slug": "transactional-outbox-implementation-in-php",
+    "title": "Transactional Outbox Implementation in PHP",
+    "id": "PHN151",
+    "priority": "P1",
+    "section": "Architecture & Design Patterns",
+    "category": "Service Architecture"
+  },
+  {
+    "slug": "idempotent-message-consumers-in-php",
+    "title": "Idempotent Message Consumers in PHP",
+    "id": "PHN152",
+    "priority": "P1",
+    "section": "Architecture & Design Patterns",
+    "category": "Service Architecture"
+  },
+  {
+    "slug": "multi-tenancy-in-laravel",
+    "title": "Multi-Tenancy in Laravel",
+    "id": "PHN153",
+    "priority": "P1",
+    "section": "Architecture & Design Patterns",
+    "category": "Service Architecture"
+  },
+  {
+    "slug": "modernising-legacy-php-applications",
+    "title": "Modernising Legacy PHP Applications",
+    "id": "PHN154",
+    "priority": "P1",
+    "section": "Architecture & Design Patterns",
+    "category": "Service Architecture"
+  },
+  {
+    "slug": "authentication-in-laravel-and-symfony",
+    "title": "Authentication in Laravel & Symfony",
+    "id": "PHN155",
+    "priority": "P1",
+    "section": "Security",
+    "category": "Authentication & Authorisation"
+  },
+  {
+    "slug": "authorisation-gates-policies-and-voters",
+    "title": "Authorisation: Gates, Policies & Voters",
+    "id": "PHN156",
+    "priority": "P1",
+    "section": "Security",
+    "category": "Authentication & Authorisation"
+  },
+  {
+    "slug": "password-hashing-with-password-hash",
+    "title": "Password Hashing with password_hash",
+    "id": "PHN157",
+    "priority": "P1",
+    "section": "Security",
+    "category": "Authentication & Authorisation"
+  },
+  {
+    "slug": "jwt-and-oauth2-in-php",
+    "title": "JWT & OAuth2 in PHP",
+    "id": "PHN158",
+    "priority": "P1",
+    "section": "Security",
+    "category": "Authentication & Authorisation"
+  },
+  {
+    "slug": "sql-injection-and-prepared-statements-in-php",
+    "title": "SQL Injection & Prepared Statements in PHP",
+    "id": "PHN159",
+    "priority": "P1",
+    "section": "Security",
+    "category": "PHP Vulnerabilities"
+  },
+  {
+    "slug": "xss-and-output-escaping",
+    "title": "XSS & Output Escaping",
+    "id": "PHN160",
+    "priority": "P1",
+    "section": "Security",
+    "category": "PHP Vulnerabilities"
+  },
+  {
+    "slug": "csrf-protection-in-php-frameworks",
+    "title": "CSRF Protection in PHP Frameworks",
+    "id": "PHN161",
+    "priority": "P1",
+    "section": "Security",
+    "category": "PHP Vulnerabilities"
+  },
+  {
+    "slug": "file-upload-vulnerabilities",
+    "title": "File Upload Vulnerabilities",
+    "id": "PHN162",
+    "priority": "P1",
+    "section": "Security",
+    "category": "PHP Vulnerabilities"
+  },
+  {
+    "slug": "insecure-deserialization-and-object-injection",
+    "title": "Insecure Deserialization & Object Injection",
+    "id": "PHN163",
+    "priority": "P1",
+    "section": "Security",
+    "category": "PHP Vulnerabilities"
+  },
+  {
+    "slug": "remote-code-execution-eval-include-and-type-juggling-bugs",
+    "title": "Remote Code Execution: eval, include & Type Juggling Bugs",
+    "id": "PHN164",
+    "priority": "P1",
+    "section": "Security",
+    "category": "PHP Vulnerabilities"
+  },
+  {
+    "slug": "mass-assignment-in-eloquent",
+    "title": "Mass Assignment in Eloquent",
+    "id": "PHN165",
+    "priority": "P1",
+    "section": "Security",
+    "category": "PHP Vulnerabilities"
+  },
+  {
+    "slug": "session-security-and-cookie-flags",
+    "title": "Session Security & Cookie Flags",
+    "id": "PHN166",
+    "priority": "P1",
+    "section": "Security",
+    "category": "Hardening"
+  },
+  {
+    "slug": "security-headers-and-cors-in-php",
+    "title": "Security Headers & CORS in PHP",
+    "id": "PHN167",
+    "priority": "P1",
+    "section": "Security",
+    "category": "Hardening"
+  },
+  {
+    "slug": "secrets-and-env-safety",
+    "title": "Secrets & .env Safety",
+    "id": "PHN168",
+    "priority": "P1",
+    "section": "Security",
+    "category": "Hardening"
+  },
+  {
+    "slug": "composer-supply-chain-security-composer-audit",
+    "title": "Composer Supply Chain Security: composer audit",
+    "id": "PHN169",
+    "priority": "P1",
+    "section": "Security",
+    "category": "Hardening"
+  },
+  {
+    "slug": "hardening-php-configuration",
+    "title": "Hardening PHP Configuration",
+    "id": "PHN170",
+    "priority": "P1",
+    "section": "Security",
+    "category": "Hardening"
+  },
+  {
+    "slug": "phpunit-fundamentals",
+    "title": "PHPUnit Fundamentals",
+    "id": "PHN171",
+    "priority": "P1",
+    "section": "Testing & Code Quality",
+    "category": "Testing"
+  },
+  {
+    "slug": "pest-testing-framework",
+    "title": "Pest Testing Framework",
+    "id": "PHN172",
+    "priority": "P1",
+    "section": "Testing & Code Quality",
+    "category": "Testing"
+  },
+  {
+    "slug": "data-providers-and-test-organisation",
+    "title": "Data Providers & Test Organisation",
+    "id": "PHN173",
+    "priority": "P1",
+    "section": "Testing & Code Quality",
+    "category": "Testing"
+  },
+  {
+    "slug": "mocking-with-mockery-and-phpunit",
+    "title": "Mocking with Mockery & PHPUnit",
+    "id": "PHN174",
+    "priority": "P1",
+    "section": "Testing & Code Quality",
+    "category": "Testing"
+  },
+  {
+    "slug": "laravel-feature-and-http-tests",
+    "title": "Laravel Feature & HTTP Tests",
+    "id": "PHN175",
+    "priority": "P1",
+    "section": "Testing & Code Quality",
+    "category": "Testing"
+  },
+  {
+    "slug": "database-testing-factories-and-refreshdatabase",
+    "title": "Database Testing: Factories & RefreshDatabase",
+    "id": "PHN176",
+    "priority": "P1",
+    "section": "Testing & Code Quality",
+    "category": "Testing"
+  },
+  {
+    "slug": "testing-queues-events-and-mail-with-fakes",
+    "title": "Testing Queues, Events & Mail with Fakes",
+    "id": "PHN177",
+    "priority": "P1",
+    "section": "Testing & Code Quality",
+    "category": "Testing"
+  },
+  {
+    "slug": "symfony-functional-tests",
+    "title": "Symfony Functional Tests",
+    "id": "PHN178",
+    "priority": "P1",
+    "section": "Testing & Code Quality",
+    "category": "Testing"
+  },
+  {
+    "slug": "mutation-testing-with-infection",
+    "title": "Mutation Testing with Infection",
+    "id": "PHN179",
+    "priority": "P1",
+    "section": "Testing & Code Quality",
+    "category": "Testing"
+  },
+  {
+    "slug": "static-analysis-phpstan-and-psalm",
+    "title": "Static Analysis: PHPStan & Psalm",
+    "id": "PHN180",
+    "priority": "P1",
+    "section": "Testing & Code Quality",
+    "category": "Code Quality"
+  },
+  {
+    "slug": "coding-standards-psr-12-php-cs-fixer-and-pint",
+    "title": "Coding Standards: PSR-12, PHP-CS-Fixer & Pint",
+    "id": "PHN181",
+    "priority": "P1",
+    "section": "Testing & Code Quality",
+    "category": "Code Quality"
+  },
+  {
+    "slug": "rector-and-automated-refactoring",
+    "title": "Rector & Automated Refactoring",
+    "id": "PHN182",
+    "priority": "P1",
+    "section": "Testing & Code Quality",
+    "category": "Code Quality"
+  },
+  {
+    "slug": "phpdoc-and-generics-annotations",
+    "title": "PHPDoc & Generics Annotations",
+    "id": "PHN183",
+    "priority": "P1",
+    "section": "Testing & Code Quality",
+    "category": "Code Quality"
+  },
+  {
+    "slug": "php-best-practices-and-code-review",
+    "title": "PHP Best Practices & Code Review",
+    "id": "PHN184",
+    "priority": "P1",
+    "section": "Testing & Code Quality",
+    "category": "Code Quality"
+  },
+  {
+    "slug": "profiling-with-xdebug-and-blackfire",
+    "title": "Profiling with Xdebug & Blackfire",
+    "id": "PHN185",
+    "priority": "P1",
+    "section": "Performance & Debugging",
+    "category": "Performance"
+  },
+  {
+    "slug": "opcache-tuning-in-production",
+    "title": "OPcache Tuning in Production",
+    "id": "PHN186",
+    "priority": "P1",
+    "section": "Performance & Debugging",
+    "category": "Performance"
+  },
+  {
+    "slug": "php-fpm-pool-tuning",
+    "title": "PHP-FPM Pool Tuning",
+    "id": "PHN187",
+    "priority": "P1",
+    "section": "Performance & Debugging",
+    "category": "Performance"
+  },
+  {
+    "slug": "laravel-config-route-and-view-caching",
+    "title": "Laravel Config, Route & View Caching",
+    "id": "PHN188",
+    "priority": "P1",
+    "section": "Performance & Debugging",
+    "category": "Performance"
+  },
+  {
+    "slug": "query-performance-in-eloquent-and-doctrine",
+    "title": "Query Performance in Eloquent & Doctrine",
+    "id": "PHN189",
+    "priority": "P1",
+    "section": "Performance & Debugging",
+    "category": "Performance"
+  },
+  {
+    "slug": "caching-strategies-in-php-apps",
+    "title": "Caching Strategies in PHP Apps",
+    "id": "PHN190",
+    "priority": "P1",
+    "section": "Performance & Debugging",
+    "category": "Performance"
+  },
+  {
+    "slug": "response-time-and-memory-optimisation",
+    "title": "Response Time & Memory Optimisation",
+    "id": "PHN191",
+    "priority": "P1",
+    "section": "Performance & Debugging",
+    "category": "Performance"
+  },
+  {
+    "slug": "octane-and-long-running-performance-gains",
+    "title": "Octane & Long-Running Performance Gains",
+    "id": "PHN192",
+    "priority": "P1",
+    "section": "Performance & Debugging",
+    "category": "Performance"
+  },
+  {
+    "slug": "composer-autoloader-optimisation",
+    "title": "Composer Autoloader Optimisation",
+    "id": "PHN193",
+    "priority": "P1",
+    "section": "Performance & Debugging",
+    "category": "Performance"
+  },
+  {
+    "slug": "xdebug-step-debugging",
+    "title": "Xdebug Step Debugging",
+    "id": "PHN194",
+    "priority": "P1",
+    "section": "Performance & Debugging",
+    "category": "Debugging"
+  },
+  {
+    "slug": "laravel-telescope-and-debugbar",
+    "title": "Laravel Telescope & Debugbar",
+    "id": "PHN195",
+    "priority": "P1",
+    "section": "Performance & Debugging",
+    "category": "Debugging"
+  },
+  {
+    "slug": "reading-php-error-logs-and-stack-traces",
+    "title": "Reading PHP Error Logs & Stack Traces",
+    "id": "PHN196",
+    "priority": "P1",
+    "section": "Performance & Debugging",
+    "category": "Debugging"
+  },
+  {
+    "slug": "php-diagnosing-memory-leaks-in-production",
+    "title": "Diagnosing Memory Leaks in Production",
+    "id": "PHN197",
+    "priority": "P1",
+    "section": "Performance & Debugging",
+    "category": "Debugging"
+  },
+  {
+    "slug": "debugging-slow-requests-and-timeouts",
+    "title": "Debugging Slow Requests & Timeouts",
+    "id": "PHN198",
+    "priority": "P1",
+    "section": "Performance & Debugging",
+    "category": "Debugging"
+  },
+  {
+    "slug": "debugging-queue-workers",
+    "title": "Debugging Queue Workers",
+    "id": "PHN199",
+    "priority": "P1",
+    "section": "Performance & Debugging",
+    "category": "Debugging"
+  },
+  {
+    "slug": "diagnosing-php-fpm-502-and-504-errors",
+    "title": "Diagnosing PHP-FPM 502 & 504 Errors",
+    "id": "PHN200",
+    "priority": "P1",
+    "section": "Performance & Debugging",
+    "category": "Debugging"
+  },
+  {
+    "slug": "logging-with-monolog",
+    "title": "Logging with Monolog",
+    "id": "PHN201",
+    "priority": "P1",
+    "section": "Production Engineering",
+    "category": "Observability"
+  },
+  {
+    "slug": "metrics-and-apm-for-php",
+    "title": "Metrics & APM for PHP",
+    "id": "PHN202",
+    "priority": "P1",
+    "section": "Production Engineering",
+    "category": "Observability"
+  },
+  {
+    "slug": "opentelemetry-in-php",
+    "title": "OpenTelemetry in PHP",
+    "id": "PHN203",
+    "priority": "P1",
+    "section": "Production Engineering",
+    "category": "Observability"
+  },
+  {
+    "slug": "php-health-and-readiness-checks",
+    "title": "Health & Readiness Checks",
+    "id": "PHN204",
+    "priority": "P1",
+    "section": "Production Engineering",
+    "category": "Observability"
+  },
+  {
+    "slug": "nginx-and-php-fpm-setup",
+    "title": "Nginx & PHP-FPM Setup",
+    "id": "PHN205",
+    "priority": "P1",
+    "section": "Production Engineering",
+    "category": "Deployment & Delivery"
+  },
+  {
+    "slug": "docker-images-for-php",
+    "title": "Docker Images for PHP",
+    "id": "PHN206",
+    "priority": "P1",
+    "section": "Production Engineering",
+    "category": "Deployment & Delivery"
+  },
+  {
+    "slug": "php-on-kubernetes",
+    "title": "PHP on Kubernetes",
+    "id": "PHN207",
+    "priority": "P1",
+    "section": "Production Engineering",
+    "category": "Deployment & Delivery"
+  },
+  {
+    "slug": "serverless-php-with-bref",
+    "title": "Serverless PHP with Bref",
+    "id": "PHN208",
+    "priority": "P1",
+    "section": "Production Engineering",
+    "category": "Deployment & Delivery"
+  },
+  {
+    "slug": "zero-downtime-deploys-for-laravel",
+    "title": "Zero-Downtime Deploys for Laravel",
+    "id": "PHN209",
+    "priority": "P1",
+    "section": "Production Engineering",
+    "category": "Deployment & Delivery"
+  },
+  {
+    "slug": "ci-pipelines-for-php-projects",
+    "title": "CI Pipelines for PHP Projects",
+    "id": "PHN210",
+    "priority": "P1",
+    "section": "Production Engineering",
+    "category": "Deployment & Delivery"
+  },
+  {
+    "slug": "php-and-framework-upgrades-in-production",
+    "title": "PHP & Framework Upgrades in Production",
+    "id": "PHN211",
+    "priority": "P1",
+    "section": "Production Engineering",
+    "category": "Deployment & Delivery"
+  },
+  {
+    "slug": "timeouts-retries-and-circuit-breakers-in-php",
+    "title": "Timeouts, Retries & Circuit Breakers in PHP",
+    "id": "PHN212",
+    "priority": "P1",
+    "section": "Production Engineering",
+    "category": "Reliability"
+  },
+  {
+    "slug": "graceful-worker-restarts-and-deploys",
+    "title": "Graceful Worker Restarts & Deploys",
+    "id": "PHN213",
+    "priority": "P1",
+    "section": "Production Engineering",
+    "category": "Reliability"
+  },
+  {
+    "slug": "load-testing-php-applications",
+    "title": "Load Testing PHP Applications",
+    "id": "PHN214",
+    "priority": "P1",
+    "section": "Production Engineering",
+    "category": "Reliability"
+  },
+  {
+    "slug": "incident-debugging-for-php-services",
+    "title": "Incident Debugging for PHP Services",
+    "id": "PHN215",
+    "priority": "P1",
+    "section": "Production Engineering",
+    "category": "Reliability"
+  },
+  {
+    "slug": "practice-php-build-a-simple-dependency-injection-container",
+    "title": "Build a Simple Dependency Injection Container",
+    "id": "PHN216",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Core PHP Challenges"
+  },
+  {
+    "slug": "practice-php-immutable-value-object-with-readonly",
+    "title": "Immutable Value Object with Readonly",
+    "id": "PHN217",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Core PHP Challenges"
+  },
+  {
+    "slug": "practice-php-array-transformations-with-functions-and-collections",
+    "title": "Array Transformations with Functions & Collections",
+    "id": "PHN218",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Core PHP Challenges"
+  },
+  {
+    "slug": "practice-php-predict-the-output-type-juggling-and-comparisons",
+    "title": "Predict the Output: Type Juggling & Comparisons",
+    "id": "PHN219",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Core PHP Challenges"
+  },
+  {
+    "slug": "practice-php-iterator-and-generator-pipeline",
+    "title": "Iterator & Generator Pipeline",
+    "id": "PHN220",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Core PHP Challenges"
+  },
+  {
+    "slug": "practice-php-enum-based-state-machine",
+    "title": "Enum-Based State Machine",
+    "id": "PHN221",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Core PHP Challenges"
+  },
+  {
+    "slug": "practice-php-parse-a-large-csv-with-generators",
+    "title": "Parse a Large CSV with Generators",
+    "id": "PHN222",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Core PHP Challenges"
+  },
+  {
+    "slug": "practice-php-custom-exception-hierarchy",
+    "title": "Custom Exception Hierarchy",
+    "id": "PHN223",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Core PHP Challenges"
+  },
+  {
+    "slug": "practice-php-implement-a-psr-15-middleware",
+    "title": "Implement a PSR-15 Middleware",
+    "id": "PHN224",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Core PHP Challenges"
+  },
+  {
+    "slug": "practice-php-crud-rest-api-with-laravel",
+    "title": "CRUD REST API with Laravel",
+    "id": "PHN225",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Laravel & API Challenges"
+  },
+  {
+    "slug": "practice-php-form-request-validation-and-error-responses",
+    "title": "Form Request Validation & Error Responses",
+    "id": "PHN226",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Laravel & API Challenges"
+  },
+  {
+    "slug": "practice-php-api-auth-with-sanctum",
+    "title": "API Auth with Sanctum",
+    "id": "PHN227",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Laravel & API Challenges"
+  },
+  {
+    "slug": "practice-php-pagination-and-filtering-api",
+    "title": "Pagination & Filtering API",
+    "id": "PHN228",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Laravel & API Challenges"
+  },
+  {
+    "slug": "practice-php-fix-n-1-in-an-eloquent-endpoint",
+    "title": "Fix N+1 in an Eloquent Endpoint",
+    "id": "PHN229",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Laravel & API Challenges"
+  },
+  {
+    "slug": "practice-php-idempotent-payment-endpoint",
+    "title": "Idempotent Payment Endpoint",
+    "id": "PHN230",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Laravel & API Challenges"
+  },
+  {
+    "slug": "practice-php-file-upload-to-s3-with-flysystem",
+    "title": "File Upload to S3 with Flysystem",
+    "id": "PHN231",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Laravel & API Challenges"
+  },
+  {
+    "slug": "practice-php-webhook-receiver-with-signature-check",
+    "title": "Webhook Receiver with Signature Check",
+    "id": "PHN232",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Laravel & API Challenges"
+  },
+  {
+    "slug": "practice-php-per-user-api-rate-limiting",
+    "title": "Per-User API Rate Limiting",
+    "id": "PHN233",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Laravel & API Challenges"
+  },
+  {
+    "slug": "practice-php-send-emails-with-queued-jobs",
+    "title": "Send Emails with Queued Jobs",
+    "id": "PHN234",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Async & Queue Challenges"
+  },
+  {
+    "slug": "practice-php-retry-failed-jobs-with-backoff",
+    "title": "Retry Failed Jobs with Backoff",
+    "id": "PHN235",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Async & Queue Challenges"
+  },
+  {
+    "slug": "practice-php-prevent-duplicate-job-processing",
+    "title": "Prevent Duplicate Job Processing",
+    "id": "PHN236",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Async & Queue Challenges"
+  },
+  {
+    "slug": "practice-php-batch-processing-with-job-batches",
+    "title": "Batch Processing with Job Batches",
+    "id": "PHN237",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Async & Queue Challenges"
+  },
+  {
+    "slug": "practice-php-scheduled-report-generation",
+    "title": "Scheduled Report Generation",
+    "id": "PHN238",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Async & Queue Challenges"
+  },
+  {
+    "slug": "practice-php-parallel-api-calls-with-guzzle-promises",
+    "title": "Parallel API Calls with Guzzle Promises",
+    "id": "PHN239",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Async & Queue Challenges"
+  },
+  {
+    "slug": "practice-php-long-running-worker-with-graceful-shutdown",
+    "title": "Long-Running Worker with Graceful Shutdown",
+    "id": "PHN240",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Async & Queue Challenges"
+  },
+  {
+    "slug": "practice-php-real-time-notifications-with-broadcasting",
+    "title": "Real-Time Notifications with Broadcasting",
+    "id": "PHN241",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Async & Queue Challenges"
+  },
+  {
+    "slug": "practice-php-import-a-million-rows-without-running-out-of-memory",
+    "title": "Import a Million Rows Without Running Out of Memory",
+    "id": "PHN242",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Async & Queue Challenges"
+  },
+  {
+    "slug": "practice-php-refactor-a-fat-controller-into-actions",
+    "title": "Refactor a Fat Controller into Actions",
+    "id": "PHN243",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Architecture & Scaling Challenges"
+  },
+  {
+    "slug": "practice-php-repository-and-service-layer-in-laravel",
+    "title": "Repository & Service Layer in Laravel",
+    "id": "PHN244",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Architecture & Scaling Challenges"
+  },
+  {
+    "slug": "practice-php-multi-tenant-laravel-application",
+    "title": "Multi-Tenant Laravel Application",
+    "id": "PHN245",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Architecture & Scaling Challenges"
+  },
+  {
+    "slug": "practice-php-event-driven-order-workflow",
+    "title": "Event-Driven Order Workflow",
+    "id": "PHN246",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Architecture & Scaling Challenges"
+  },
+  {
+    "slug": "practice-php-caching-layer-with-redis",
+    "title": "Caching Layer with Redis",
+    "id": "PHN247",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Architecture & Scaling Challenges"
+  },
+  {
+    "slug": "practice-php-circuit-breaker-for-external-apis",
+    "title": "Circuit Breaker for External APIs",
+    "id": "PHN248",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Architecture & Scaling Challenges"
+  },
+  {
+    "slug": "practice-php-modularise-a-legacy-laravel-app",
+    "title": "Modularise a Legacy Laravel App",
+    "id": "PHN249",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Architecture & Scaling Challenges"
+  },
+  {
+    "slug": "practice-php-move-sessions-to-redis-for-scaling",
+    "title": "Move Sessions to Redis for Scaling",
+    "id": "PHN250",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Architecture & Scaling Challenges"
+  },
+  {
+    "slug": "practice-php-plugin-system-with-service-providers",
+    "title": "Plugin System with Service Providers",
+    "id": "PHN251",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Architecture & Scaling Challenges"
+  },
+  {
+    "slug": "practice-php-find-a-memory-leak-in-a-queue-worker",
+    "title": "Find a Memory Leak in a Queue Worker",
+    "id": "PHN252",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Debugging & Production Challenges"
+  },
+  {
+    "slug": "practice-php-fix-502-errors-from-php-fpm",
+    "title": "Fix 502 Errors from PHP-FPM",
+    "id": "PHN253",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Debugging & Production Challenges"
+  },
+  {
+    "slug": "practice-php-diagnose-a-slow-endpoint-with-blackfire",
+    "title": "Diagnose a Slow Endpoint with Blackfire",
+    "id": "PHN254",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Debugging & Production Challenges"
+  },
+  {
+    "slug": "practice-php-tune-opcache-and-fpm-for-traffic-spikes",
+    "title": "Tune OPcache & FPM for Traffic Spikes",
+    "id": "PHN255",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Debugging & Production Challenges"
+  },
+  {
+    "slug": "practice-php-fix-database-connection-exhaustion",
+    "title": "Fix Database Connection Exhaustion",
+    "id": "PHN256",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Debugging & Production Challenges"
+  },
+  {
+    "slug": "practice-php-zero-downtime-laravel-deploy",
+    "title": "Zero-Downtime Laravel Deploy",
+    "id": "PHN257",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Debugging & Production Challenges"
+  },
+  {
+    "slug": "practice-php-debug-stuck-horizon-queues",
+    "title": "Debug Stuck Horizon Queues",
+    "id": "PHN258",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Debugging & Production Challenges"
+  },
+  {
+    "slug": "practice-php-upgrade-from-php-7-4-to-8-4",
+    "title": "Upgrade from PHP 7.4 to 8.4",
+    "id": "PHN259",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Debugging & Production Challenges"
+  },
+  {
+    "slug": "practice-php-fix-session-loss-behind-a-load-balancer",
+    "title": "Fix Session Loss Behind a Load Balancer",
+    "id": "PHN260",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Debugging & Production Challenges"
+  }
+]

@@ -1,0 +1,11 @@
+LOOK - step 1 (Relational) step: 4 labels
+LOOK - step 1 (Relational) focus "1 · Tables": 4 labels
+LOOK - step 1 (Relational) focus "2 · Keys": 6 labels
+LOOK - step 1 (Relational) focus "3 · Join": 6 labels
+LOOK - step 4 (Access patterns) focus "3 · Store it twice": 4 labels
+LOOK - step 6 (Copies stay in sync?) step: 5 labels
+LOOK - step 6 (Copies stay in sync?) focus "1 · One transaction": 5 labels
+LOOK - step 6 (Copies stay in sync?) focus "2 · Write 2 fails": 5 labels
+LOOK - step 6 (Copies stay in sync?) focus "3 · Two separate writes": 5 labels
+LOOK - step 6 (Copies stay in sync?) focus "4 · Fix it": 4 labels
+layout-lint: ok (8 steps)

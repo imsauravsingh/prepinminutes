@@ -1,0 +1,2154 @@
+[
+  {
+    "slug": "what-go-is-and-where-it-fits",
+    "title": "What Go Is & Where It Fits",
+    "id": "GON001",
+    "priority": "P1",
+    "section": "Go Fundamentals & Toolchain",
+    "category": "Platform"
+  },
+  {
+    "slug": "how-go-programs-compile-and-run",
+    "title": "How Go Programs Compile & Run",
+    "id": "GON002",
+    "priority": "P1",
+    "section": "Go Fundamentals & Toolchain",
+    "category": "Platform"
+  },
+  {
+    "slug": "go-versions-release-cycle-and-the-compatibility-promise",
+    "title": "Go Versions, Release Cycle & the Compatibility Promise",
+    "id": "GON003",
+    "priority": "P1",
+    "section": "Go Fundamentals & Toolchain",
+    "category": "Platform"
+  },
+  {
+    "slug": "go-use-cases-and-limitations",
+    "title": "Go Use Cases & Limitations",
+    "id": "GON004",
+    "priority": "P1",
+    "section": "Go Fundamentals & Toolchain",
+    "category": "Platform"
+  },
+  {
+    "slug": "the-go-command-build-run-test-and-vet",
+    "title": "The go Command: build, run, test & vet",
+    "id": "GON005",
+    "priority": "P1",
+    "section": "Go Fundamentals & Toolchain",
+    "category": "Toolchain & Modules"
+  },
+  {
+    "slug": "go-modules-go-mod-go-sum-and-versioning",
+    "title": "Go Modules: go.mod, go.sum & Versioning",
+    "id": "GON006",
+    "priority": "P1",
+    "section": "Go Fundamentals & Toolchain",
+    "category": "Toolchain & Modules"
+  },
+  {
+    "slug": "module-proxy-checksum-db-and-private-modules",
+    "title": "Module Proxy, Checksum DB & Private Modules",
+    "id": "GON007",
+    "priority": "P1",
+    "section": "Go Fundamentals & Toolchain",
+    "category": "Toolchain & Modules"
+  },
+  {
+    "slug": "workspaces-go-work-and-multi-module-repos",
+    "title": "Workspaces (go work) & Multi-Module Repos",
+    "id": "GON008",
+    "priority": "P1",
+    "section": "Go Fundamentals & Toolchain",
+    "category": "Toolchain & Modules"
+  },
+  {
+    "slug": "packages-imports-and-exported-names",
+    "title": "Packages, Imports & Exported Names",
+    "id": "GON009",
+    "priority": "P1",
+    "section": "Go Fundamentals & Toolchain",
+    "category": "Toolchain & Modules"
+  },
+  {
+    "slug": "build-tags-cross-compilation-and-cgo-basics",
+    "title": "Build Tags, Cross-Compilation & cgo Basics",
+    "id": "GON010",
+    "priority": "P1",
+    "section": "Go Fundamentals & Toolchain",
+    "category": "Toolchain & Modules"
+  },
+  {
+    "slug": "variables-constants-iota-and-zero-values",
+    "title": "Variables, Constants, iota & Zero Values",
+    "id": "GON011",
+    "priority": "P1",
+    "section": "Go Fundamentals & Toolchain",
+    "category": "Language Basics"
+  },
+  {
+    "slug": "basic-types-conversions-and-untyped-constants",
+    "title": "Basic Types, Conversions & Untyped Constants",
+    "id": "GON012",
+    "priority": "P1",
+    "section": "Go Fundamentals & Toolchain",
+    "category": "Language Basics"
+  },
+  {
+    "slug": "strings-bytes-and-runes",
+    "title": "Strings, Bytes & Runes",
+    "id": "GON013",
+    "priority": "P1",
+    "section": "Go Fundamentals & Toolchain",
+    "category": "Language Basics"
+  },
+  {
+    "slug": "control-flow-for-switch-and-loop-variable-semantics-1-22",
+    "title": "Control Flow: for, switch & Loop Variable Semantics (1.22)",
+    "id": "GON014",
+    "priority": "P1",
+    "section": "Go Fundamentals & Toolchain",
+    "category": "Language Basics"
+  },
+  {
+    "slug": "functions-multiple-returns-and-named-results",
+    "title": "Functions, Multiple Returns & Named Results",
+    "id": "GON015",
+    "priority": "P1",
+    "section": "Go Fundamentals & Toolchain",
+    "category": "Language Basics"
+  },
+  {
+    "slug": "pointers-in-go",
+    "title": "Pointers in Go",
+    "id": "GON016",
+    "priority": "P1",
+    "section": "Go Fundamentals & Toolchain",
+    "category": "Language Basics"
+  },
+  {
+    "slug": "structs-and-struct-embedding",
+    "title": "Structs & Struct Embedding",
+    "id": "GON017",
+    "priority": "P1",
+    "section": "Core Go Language",
+    "category": "Types & Methods"
+  },
+  {
+    "slug": "methods-and-receivers-value-vs-pointer",
+    "title": "Methods & Receivers: Value vs Pointer",
+    "id": "GON018",
+    "priority": "P1",
+    "section": "Core Go Language",
+    "category": "Types & Methods"
+  },
+  {
+    "slug": "interfaces-and-implicit-implementation",
+    "title": "Interfaces & Implicit Implementation",
+    "id": "GON019",
+    "priority": "P1",
+    "section": "Core Go Language",
+    "category": "Types & Methods"
+  },
+  {
+    "slug": "interface-values-nil-interfaces-and-type-assertions",
+    "title": "Interface Values, nil Interfaces & Type Assertions",
+    "id": "GON020",
+    "priority": "P1",
+    "section": "Core Go Language",
+    "category": "Types & Methods"
+  },
+  {
+    "slug": "type-switches",
+    "title": "Type Switches",
+    "id": "GON021",
+    "priority": "P1",
+    "section": "Core Go Language",
+    "category": "Types & Methods"
+  },
+  {
+    "slug": "empty-interface-and-any",
+    "title": "Empty Interface & any",
+    "id": "GON022",
+    "priority": "P1",
+    "section": "Core Go Language",
+    "category": "Types & Methods"
+  },
+  {
+    "slug": "composition-over-inheritance-in-go",
+    "title": "Composition over Inheritance in Go",
+    "id": "GON023",
+    "priority": "P1",
+    "section": "Core Go Language",
+    "category": "Types & Methods"
+  },
+  {
+    "slug": "function-types-and-closures",
+    "title": "Function Types & Closures",
+    "id": "GON024",
+    "priority": "P1",
+    "section": "Core Go Language",
+    "category": "Types & Methods"
+  },
+  {
+    "slug": "arrays-vs-slices",
+    "title": "Arrays vs Slices",
+    "id": "GON025",
+    "priority": "P1",
+    "section": "Core Go Language",
+    "category": "Slices & Maps"
+  },
+  {
+    "slug": "slice-internals-length-capacity-and-growth",
+    "title": "Slice Internals: Length, Capacity & Growth",
+    "id": "GON026",
+    "priority": "P1",
+    "section": "Core Go Language",
+    "category": "Slices & Maps"
+  },
+  {
+    "slug": "slice-aliasing-and-gotchas",
+    "title": "Slice Aliasing & Gotchas",
+    "id": "GON027",
+    "priority": "P1",
+    "section": "Core Go Language",
+    "category": "Slices & Maps"
+  },
+  {
+    "slug": "maps-internals-swiss-tables-1-24-and-iteration-order",
+    "title": "Maps: Internals (Swiss Tables, 1.24) & Iteration Order",
+    "id": "GON028",
+    "priority": "P1",
+    "section": "Core Go Language",
+    "category": "Slices & Maps"
+  },
+  {
+    "slug": "the-slices-and-maps-packages",
+    "title": "The slices & maps Packages",
+    "id": "GON029",
+    "priority": "P1",
+    "section": "Core Go Language",
+    "category": "Slices & Maps"
+  },
+  {
+    "slug": "range-over-func-iterators-1-23",
+    "title": "Range-over-Func Iterators (1.23)",
+    "id": "GON030",
+    "priority": "P1",
+    "section": "Core Go Language",
+    "category": "Slices & Maps"
+  },
+  {
+    "slug": "error-values-and-the-error-interface",
+    "title": "Error Values & the error Interface",
+    "id": "GON031",
+    "priority": "P1",
+    "section": "Core Go Language",
+    "category": "Errors"
+  },
+  {
+    "slug": "wrapping-errors-w-errors-is-and-errors-as",
+    "title": "Wrapping Errors: %w, errors.Is & errors.As",
+    "id": "GON032",
+    "priority": "P1",
+    "section": "Core Go Language",
+    "category": "Errors"
+  },
+  {
+    "slug": "sentinel-errors-vs-error-types",
+    "title": "Sentinel Errors vs Error Types",
+    "id": "GON033",
+    "priority": "P1",
+    "section": "Core Go Language",
+    "category": "Errors"
+  },
+  {
+    "slug": "panic-recover-and-when-to-use-them",
+    "title": "panic, recover & When to Use Them",
+    "id": "GON034",
+    "priority": "P1",
+    "section": "Core Go Language",
+    "category": "Errors"
+  },
+  {
+    "slug": "defer-semantics-and-pitfalls",
+    "title": "defer Semantics & Pitfalls",
+    "id": "GON035",
+    "priority": "P1",
+    "section": "Core Go Language",
+    "category": "Errors"
+  },
+  {
+    "slug": "error-handling-patterns-at-scale",
+    "title": "Error Handling Patterns at Scale",
+    "id": "GON036",
+    "priority": "P1",
+    "section": "Core Go Language",
+    "category": "Errors"
+  },
+  {
+    "slug": "generics-basics-type-parameters",
+    "title": "Generics Basics: Type Parameters",
+    "id": "GON037",
+    "priority": "P1",
+    "section": "Generics & Advanced Types",
+    "category": "Generics"
+  },
+  {
+    "slug": "constraints-and-type-sets",
+    "title": "Constraints & Type Sets",
+    "id": "GON038",
+    "priority": "P1",
+    "section": "Generics & Advanced Types",
+    "category": "Generics"
+  },
+  {
+    "slug": "generic-data-structures-and-functions",
+    "title": "Generic Data Structures & Functions",
+    "id": "GON039",
+    "priority": "P1",
+    "section": "Generics & Advanced Types",
+    "category": "Generics"
+  },
+  {
+    "slug": "generic-type-aliases-1-24",
+    "title": "Generic Type Aliases (1.24)",
+    "id": "GON040",
+    "priority": "P1",
+    "section": "Generics & Advanced Types",
+    "category": "Generics"
+  },
+  {
+    "slug": "when-not-to-use-generics",
+    "title": "When Not to Use Generics",
+    "id": "GON041",
+    "priority": "P1",
+    "section": "Generics & Advanced Types",
+    "category": "Generics"
+  },
+  {
+    "slug": "generics-implementation-and-performance",
+    "title": "Generics Implementation & Performance",
+    "id": "GON042",
+    "priority": "P1",
+    "section": "Generics & Advanced Types",
+    "category": "Generics"
+  },
+  {
+    "slug": "the-reflect-package",
+    "title": "The reflect Package",
+    "id": "GON043",
+    "priority": "P1",
+    "section": "Generics & Advanced Types",
+    "category": "Reflection & Code Generation"
+  },
+  {
+    "slug": "struct-tags-and-encoding",
+    "title": "Struct Tags & Encoding",
+    "id": "GON044",
+    "priority": "P1",
+    "section": "Generics & Advanced Types",
+    "category": "Reflection & Code Generation"
+  },
+  {
+    "slug": "the-unsafe-package-and-its-risks",
+    "title": "The unsafe Package & Its Risks",
+    "id": "GON045",
+    "priority": "P1",
+    "section": "Generics & Advanced Types",
+    "category": "Reflection & Code Generation"
+  },
+  {
+    "slug": "code-generation-with-go-generate",
+    "title": "Code Generation with go generate",
+    "id": "GON046",
+    "priority": "P1",
+    "section": "Generics & Advanced Types",
+    "category": "Reflection & Code Generation"
+  },
+  {
+    "slug": "goroutines-vs-os-threads",
+    "title": "Goroutines vs OS Threads",
+    "id": "GON047",
+    "priority": "P1",
+    "section": "Runtime Internals",
+    "category": "Scheduler"
+  },
+  {
+    "slug": "the-gmp-scheduler-model",
+    "title": "The GMP Scheduler Model",
+    "id": "GON048",
+    "priority": "P1",
+    "section": "Runtime Internals",
+    "category": "Scheduler"
+  },
+  {
+    "slug": "work-stealing-and-preemption",
+    "title": "Work Stealing & Preemption",
+    "id": "GON049",
+    "priority": "P1",
+    "section": "Runtime Internals",
+    "category": "Scheduler"
+  },
+  {
+    "slug": "gomaxprocs-and-container-awareness-1-25",
+    "title": "GOMAXPROCS & Container Awareness (1.25)",
+    "id": "GON050",
+    "priority": "P1",
+    "section": "Runtime Internals",
+    "category": "Scheduler"
+  },
+  {
+    "slug": "syscalls-the-netpoller-and-blocking",
+    "title": "Syscalls, the Netpoller & Blocking",
+    "id": "GON051",
+    "priority": "P1",
+    "section": "Runtime Internals",
+    "category": "Scheduler"
+  },
+  {
+    "slug": "goroutine-stack-growth",
+    "title": "Goroutine Stack Growth",
+    "id": "GON052",
+    "priority": "P1",
+    "section": "Runtime Internals",
+    "category": "Scheduler"
+  },
+  {
+    "slug": "stack-vs-heap-and-escape-analysis",
+    "title": "Stack vs Heap & Escape Analysis",
+    "id": "GON053",
+    "priority": "P1",
+    "section": "Runtime Internals",
+    "category": "Memory"
+  },
+  {
+    "slug": "memory-allocator-mcache-mcentral-and-mheap",
+    "title": "Memory Allocator: mcache, mcentral & mheap",
+    "id": "GON054",
+    "priority": "P1",
+    "section": "Runtime Internals",
+    "category": "Memory"
+  },
+  {
+    "slug": "value-semantics-and-copying-costs",
+    "title": "Value Semantics & Copying Costs",
+    "id": "GON055",
+    "priority": "P1",
+    "section": "Runtime Internals",
+    "category": "Memory"
+  },
+  {
+    "slug": "struct-layout-alignment-and-padding",
+    "title": "Struct Layout, Alignment & Padding",
+    "id": "GON056",
+    "priority": "P1",
+    "section": "Runtime Internals",
+    "category": "Memory"
+  },
+  {
+    "slug": "sync-pool-and-object-reuse",
+    "title": "sync.Pool & Object Reuse",
+    "id": "GON057",
+    "priority": "P1",
+    "section": "Runtime Internals",
+    "category": "Memory"
+  },
+  {
+    "slug": "gomemlimit-and-soft-memory-limits",
+    "title": "GOMEMLIMIT & Soft Memory Limits",
+    "id": "GON058",
+    "priority": "P1",
+    "section": "Runtime Internals",
+    "category": "Memory"
+  },
+  {
+    "slug": "memory-leak-causes-in-go",
+    "title": "Memory Leak Causes in Go",
+    "id": "GON059",
+    "priority": "P1",
+    "section": "Runtime Internals",
+    "category": "Memory"
+  },
+  {
+    "slug": "tri-colour-concurrent-mark-and-sweep",
+    "title": "Tri-Colour Concurrent Mark & Sweep",
+    "id": "GON060",
+    "priority": "P1",
+    "section": "Runtime Internals",
+    "category": "Garbage Collection"
+  },
+  {
+    "slug": "write-barriers-and-gc-pacing",
+    "title": "Write Barriers & GC Pacing",
+    "id": "GON061",
+    "priority": "P1",
+    "section": "Runtime Internals",
+    "category": "Garbage Collection"
+  },
+  {
+    "slug": "gogc-tuning",
+    "title": "GOGC Tuning",
+    "id": "GON062",
+    "priority": "P1",
+    "section": "Runtime Internals",
+    "category": "Garbage Collection"
+  },
+  {
+    "slug": "green-tea-gc-experimental-1-25",
+    "title": "Green Tea GC (Experimental, 1.25)",
+    "id": "GON063",
+    "priority": "P1",
+    "section": "Runtime Internals",
+    "category": "Garbage Collection"
+  },
+  {
+    "slug": "gc-traces-and-pause-analysis",
+    "title": "GC Traces & Pause Analysis",
+    "id": "GON064",
+    "priority": "P1",
+    "section": "Runtime Internals",
+    "category": "Garbage Collection"
+  },
+  {
+    "slug": "inlining-and-bounds-check-elimination",
+    "title": "Inlining & Bounds-Check Elimination",
+    "id": "GON065",
+    "priority": "P1",
+    "section": "Runtime Internals",
+    "category": "Compiler"
+  },
+  {
+    "slug": "profile-guided-optimisation-pgo",
+    "title": "Profile-Guided Optimisation (PGO)",
+    "id": "GON066",
+    "priority": "P1",
+    "section": "Runtime Internals",
+    "category": "Compiler"
+  },
+  {
+    "slug": "goroutine-lifecycle",
+    "title": "Goroutine Lifecycle",
+    "id": "GON067",
+    "priority": "P1",
+    "section": "Concurrency",
+    "category": "Goroutines & Channels"
+  },
+  {
+    "slug": "unbuffered-vs-buffered-channels",
+    "title": "Unbuffered vs Buffered Channels",
+    "id": "GON068",
+    "priority": "P1",
+    "section": "Concurrency",
+    "category": "Goroutines & Channels"
+  },
+  {
+    "slug": "channel-direction-closing-and-ranging",
+    "title": "Channel Direction, Closing & Ranging",
+    "id": "GON069",
+    "priority": "P1",
+    "section": "Concurrency",
+    "category": "Goroutines & Channels"
+  },
+  {
+    "slug": "select-statement-and-timeouts",
+    "title": "select Statement & Timeouts",
+    "id": "GON070",
+    "priority": "P1",
+    "section": "Concurrency",
+    "category": "Goroutines & Channels"
+  },
+  {
+    "slug": "nil-channels-and-channel-axioms",
+    "title": "nil Channels & Channel Axioms",
+    "id": "GON071",
+    "priority": "P1",
+    "section": "Concurrency",
+    "category": "Goroutines & Channels"
+  },
+  {
+    "slug": "goroutine-leaks-and-how-to-prevent-them",
+    "title": "Goroutine Leaks & How to Prevent Them",
+    "id": "GON072",
+    "priority": "P1",
+    "section": "Concurrency",
+    "category": "Goroutines & Channels"
+  },
+  {
+    "slug": "channels-vs-mutexes",
+    "title": "Channels vs Mutexes",
+    "id": "GON073",
+    "priority": "P1",
+    "section": "Concurrency",
+    "category": "Goroutines & Channels"
+  },
+  {
+    "slug": "concurrency-vs-parallelism-in-go",
+    "title": "Concurrency vs Parallelism in Go",
+    "id": "GON074",
+    "priority": "P1",
+    "section": "Concurrency",
+    "category": "Goroutines & Channels"
+  },
+  {
+    "slug": "sync-mutex-and-rwmutex",
+    "title": "sync.Mutex & RWMutex",
+    "id": "GON075",
+    "priority": "P1",
+    "section": "Concurrency",
+    "category": "The sync Package"
+  },
+  {
+    "slug": "sync-waitgroup",
+    "title": "sync.WaitGroup",
+    "id": "GON076",
+    "priority": "P1",
+    "section": "Concurrency",
+    "category": "The sync Package"
+  },
+  {
+    "slug": "sync-once-oncefunc-and-oncevalue",
+    "title": "sync.Once, OnceFunc & OnceValue",
+    "id": "GON077",
+    "priority": "P1",
+    "section": "Concurrency",
+    "category": "The sync Package"
+  },
+  {
+    "slug": "sync-cond",
+    "title": "sync.Cond",
+    "id": "GON078",
+    "priority": "P1",
+    "section": "Concurrency",
+    "category": "The sync Package"
+  },
+  {
+    "slug": "sync-atomic-and-atomic-types",
+    "title": "sync/atomic & Atomic Types",
+    "id": "GON079",
+    "priority": "P1",
+    "section": "Concurrency",
+    "category": "The sync Package"
+  },
+  {
+    "slug": "sync-map-when-it-helps",
+    "title": "sync.Map: When It Helps",
+    "id": "GON080",
+    "priority": "P1",
+    "section": "Concurrency",
+    "category": "The sync Package"
+  },
+  {
+    "slug": "errgroup-and-concurrent-error-handling",
+    "title": "errgroup & Concurrent Error Handling",
+    "id": "GON081",
+    "priority": "P1",
+    "section": "Concurrency",
+    "category": "The sync Package"
+  },
+  {
+    "slug": "worker-pools",
+    "title": "Worker Pools",
+    "id": "GON082",
+    "priority": "P1",
+    "section": "Concurrency",
+    "category": "Concurrency Patterns"
+  },
+  {
+    "slug": "pipelines-and-fan-out-fan-in",
+    "title": "Pipelines & Fan-Out/Fan-In",
+    "id": "GON083",
+    "priority": "P1",
+    "section": "Concurrency",
+    "category": "Concurrency Patterns"
+  },
+  {
+    "slug": "bounded-concurrency-with-semaphores",
+    "title": "Bounded Concurrency with Semaphores",
+    "id": "GON084",
+    "priority": "P1",
+    "section": "Concurrency",
+    "category": "Concurrency Patterns"
+  },
+  {
+    "slug": "rate-limiting-with-x-time-rate",
+    "title": "Rate Limiting with x/time/rate",
+    "id": "GON085",
+    "priority": "P1",
+    "section": "Concurrency",
+    "category": "Concurrency Patterns"
+  },
+  {
+    "slug": "pub-sub-and-broadcast-patterns",
+    "title": "Pub-Sub & Broadcast Patterns",
+    "id": "GON086",
+    "priority": "P1",
+    "section": "Concurrency",
+    "category": "Concurrency Patterns"
+  },
+  {
+    "slug": "graceful-cancellation-patterns",
+    "title": "Graceful Cancellation Patterns",
+    "id": "GON087",
+    "priority": "P1",
+    "section": "Concurrency",
+    "category": "Concurrency Patterns"
+  },
+  {
+    "slug": "go-memory-model-and-happens-before",
+    "title": "Go Memory Model & Happens-Before",
+    "id": "GON088",
+    "priority": "P1",
+    "section": "Concurrency",
+    "category": "Memory Model & Bugs"
+  },
+  {
+    "slug": "data-races-and-the-race-detector",
+    "title": "Data Races & the Race Detector",
+    "id": "GON089",
+    "priority": "P1",
+    "section": "Concurrency",
+    "category": "Memory Model & Bugs"
+  },
+  {
+    "slug": "deadlocks-in-go",
+    "title": "Deadlocks in Go",
+    "id": "GON090",
+    "priority": "P1",
+    "section": "Concurrency",
+    "category": "Memory Model & Bugs"
+  },
+  {
+    "slug": "io-reader-and-io-writer-composition",
+    "title": "io.Reader & io.Writer Composition",
+    "id": "GON091",
+    "priority": "P1",
+    "section": "Standard Library, I/O & Context",
+    "category": "I/O & Encoding"
+  },
+  {
+    "slug": "bufio-and-buffered-i-o",
+    "title": "bufio & Buffered I/O",
+    "id": "GON092",
+    "priority": "P1",
+    "section": "Standard Library, I/O & Context",
+    "category": "I/O & Encoding"
+  },
+  {
+    "slug": "files-and-the-os-package",
+    "title": "Files & the os Package",
+    "id": "GON093",
+    "priority": "P1",
+    "section": "Standard Library, I/O & Context",
+    "category": "I/O & Encoding"
+  },
+  {
+    "slug": "encoding-json-marshalling-and-pitfalls",
+    "title": "encoding/json: Marshalling & Pitfalls",
+    "id": "GON094",
+    "priority": "P1",
+    "section": "Standard Library, I/O & Context",
+    "category": "I/O & Encoding"
+  },
+  {
+    "slug": "streaming-json-and-large-payloads",
+    "title": "Streaming JSON & Large Payloads",
+    "id": "GON095",
+    "priority": "P1",
+    "section": "Standard Library, I/O & Context",
+    "category": "I/O & Encoding"
+  },
+  {
+    "slug": "other-encodings-xml-csv-gob-and-protobuf",
+    "title": "Other Encodings: XML, CSV, gob & Protobuf",
+    "id": "GON096",
+    "priority": "P1",
+    "section": "Standard Library, I/O & Context",
+    "category": "I/O & Encoding"
+  },
+  {
+    "slug": "time-durations-timers-tickers-and-the-monotonic-clock",
+    "title": "time: Durations, Timers, Tickers & the Monotonic Clock",
+    "id": "GON097",
+    "priority": "P1",
+    "section": "Standard Library, I/O & Context",
+    "category": "Core Packages"
+  },
+  {
+    "slug": "structured-logging-with-log-slog",
+    "title": "Structured Logging with log/slog",
+    "id": "GON098",
+    "priority": "P1",
+    "section": "Standard Library, I/O & Context",
+    "category": "Core Packages"
+  },
+  {
+    "slug": "strings-strconv-and-bytes",
+    "title": "strings, strconv & bytes",
+    "id": "GON099",
+    "priority": "P1",
+    "section": "Standard Library, I/O & Context",
+    "category": "Core Packages"
+  },
+  {
+    "slug": "os-exec-and-signals",
+    "title": "os/exec & Signals",
+    "id": "GON100",
+    "priority": "P1",
+    "section": "Standard Library, I/O & Context",
+    "category": "Core Packages"
+  },
+  {
+    "slug": "embed-and-static-assets",
+    "title": "embed & Static Assets",
+    "id": "GON101",
+    "priority": "P1",
+    "section": "Standard Library, I/O & Context",
+    "category": "Core Packages"
+  },
+  {
+    "slug": "context-package-fundamentals",
+    "title": "context Package Fundamentals",
+    "id": "GON102",
+    "priority": "P1",
+    "section": "Standard Library, I/O & Context",
+    "category": "Context"
+  },
+  {
+    "slug": "cancellation-and-deadline-propagation",
+    "title": "Cancellation & Deadline Propagation",
+    "id": "GON103",
+    "priority": "P1",
+    "section": "Standard Library, I/O & Context",
+    "category": "Context"
+  },
+  {
+    "slug": "context-values-use-and-misuse",
+    "title": "Context Values: Use & Misuse",
+    "id": "GON104",
+    "priority": "P1",
+    "section": "Standard Library, I/O & Context",
+    "category": "Context"
+  },
+  {
+    "slug": "context-in-http-and-database-calls",
+    "title": "Context in HTTP & Database Calls",
+    "id": "GON105",
+    "priority": "P1",
+    "section": "Standard Library, I/O & Context",
+    "category": "Context"
+  },
+  {
+    "slug": "common-context-mistakes",
+    "title": "Common context Mistakes",
+    "id": "GON106",
+    "priority": "P1",
+    "section": "Standard Library, I/O & Context",
+    "category": "Context"
+  },
+  {
+    "slug": "net-http-server-architecture",
+    "title": "net/http Server Architecture",
+    "id": "GON107",
+    "priority": "P1",
+    "section": "Networking & Web Development",
+    "category": "net/http"
+  },
+  {
+    "slug": "handlers-handlerfunc-and-servemux-routing-1-22",
+    "title": "Handlers, HandlerFunc & ServeMux Routing (1.22)",
+    "id": "GON108",
+    "priority": "P1",
+    "section": "Networking & Web Development",
+    "category": "net/http"
+  },
+  {
+    "slug": "middleware-in-go",
+    "title": "Middleware in Go",
+    "id": "GON109",
+    "priority": "P1",
+    "section": "Networking & Web Development",
+    "category": "net/http"
+  },
+  {
+    "slug": "http-client-transports-timeouts-and-connection-reuse",
+    "title": "HTTP Client: Transports, Timeouts & Connection Reuse",
+    "id": "GON110",
+    "priority": "P1",
+    "section": "Networking & Web Development",
+    "category": "net/http"
+  },
+  {
+    "slug": "server-timeouts-and-slowloris-protection",
+    "title": "Server Timeouts & Slowloris Protection",
+    "id": "GON111",
+    "priority": "P1",
+    "section": "Networking & Web Development",
+    "category": "net/http"
+  },
+  {
+    "slug": "request-context-and-cancellation",
+    "title": "Request Context & Cancellation",
+    "id": "GON112",
+    "priority": "P1",
+    "section": "Networking & Web Development",
+    "category": "net/http"
+  },
+  {
+    "slug": "http-2-and-tls-in-go",
+    "title": "HTTP/2 & TLS in Go",
+    "id": "GON113",
+    "priority": "P1",
+    "section": "Networking & Web Development",
+    "category": "net/http"
+  },
+  {
+    "slug": "streaming-responses-and-server-sent-events",
+    "title": "Streaming Responses & Server-Sent Events",
+    "id": "GON114",
+    "priority": "P1",
+    "section": "Networking & Web Development",
+    "category": "net/http"
+  },
+  {
+    "slug": "gin",
+    "title": "Gin",
+    "id": "GON115",
+    "priority": "P1",
+    "section": "Networking & Web Development",
+    "category": "Frameworks & Routers"
+  },
+  {
+    "slug": "echo-and-fiber",
+    "title": "Echo & Fiber",
+    "id": "GON116",
+    "priority": "P1",
+    "section": "Networking & Web Development",
+    "category": "Frameworks & Routers"
+  },
+  {
+    "slug": "chi-and-lightweight-routers",
+    "title": "chi & Lightweight Routers",
+    "id": "GON117",
+    "priority": "P1",
+    "section": "Networking & Web Development",
+    "category": "Frameworks & Routers"
+  },
+  {
+    "slug": "choosing-the-standard-library-vs-a-framework",
+    "title": "Choosing the Standard Library vs a Framework",
+    "id": "GON118",
+    "priority": "P1",
+    "section": "Networking & Web Development",
+    "category": "Frameworks & Routers"
+  },
+  {
+    "slug": "request-validation-and-binding",
+    "title": "Request Validation & Binding",
+    "id": "GON119",
+    "priority": "P1",
+    "section": "Networking & Web Development",
+    "category": "Frameworks & Routers"
+  },
+  {
+    "slug": "building-rest-apis-in-go",
+    "title": "Building REST APIs in Go",
+    "id": "GON120",
+    "priority": "P1",
+    "section": "Networking & Web Development",
+    "category": "APIs"
+  },
+  {
+    "slug": "grpc-in-go-protobuf-and-services",
+    "title": "gRPC in Go: Protobuf & Services",
+    "id": "GON121",
+    "priority": "P1",
+    "section": "Networking & Web Development",
+    "category": "APIs"
+  },
+  {
+    "slug": "grpc-interceptors-streaming-and-deadlines",
+    "title": "gRPC Interceptors, Streaming & Deadlines",
+    "id": "GON122",
+    "priority": "P1",
+    "section": "Networking & Web Development",
+    "category": "APIs"
+  },
+  {
+    "slug": "graphql-in-go-with-gqlgen",
+    "title": "GraphQL in Go with gqlgen",
+    "id": "GON123",
+    "priority": "P1",
+    "section": "Networking & Web Development",
+    "category": "APIs"
+  },
+  {
+    "slug": "websockets-in-go",
+    "title": "WebSockets in Go",
+    "id": "GON124",
+    "priority": "P1",
+    "section": "Networking & Web Development",
+    "category": "APIs"
+  },
+  {
+    "slug": "openapi-and-code-generation",
+    "title": "OpenAPI & Code Generation",
+    "id": "GON125",
+    "priority": "P1",
+    "section": "Networking & Web Development",
+    "category": "APIs"
+  },
+  {
+    "slug": "the-net-package-tcp-and-udp-servers",
+    "title": "The net Package: TCP & UDP Servers",
+    "id": "GON126",
+    "priority": "P1",
+    "section": "Networking & Web Development",
+    "category": "Low-Level Networking"
+  },
+  {
+    "slug": "building-a-tcp-server-with-goroutines",
+    "title": "Building a TCP Server with Goroutines",
+    "id": "GON127",
+    "priority": "P1",
+    "section": "Networking & Web Development",
+    "category": "Low-Level Networking"
+  },
+  {
+    "slug": "dns-and-connection-handling-in-go",
+    "title": "DNS & Connection Handling in Go",
+    "id": "GON128",
+    "priority": "P1",
+    "section": "Networking & Web Development",
+    "category": "Low-Level Networking"
+  },
+  {
+    "slug": "database-sql-connections-and-pooling",
+    "title": "database/sql: Connections & Pooling",
+    "id": "GON129",
+    "priority": "P1",
+    "section": "Data Access & Integrations",
+    "category": "Persistence"
+  },
+  {
+    "slug": "prepared-statements-and-query-patterns",
+    "title": "Prepared Statements & Query Patterns",
+    "id": "GON130",
+    "priority": "P1",
+    "section": "Data Access & Integrations",
+    "category": "Persistence"
+  },
+  {
+    "slug": "transactions-in-go",
+    "title": "Transactions in Go",
+    "id": "GON131",
+    "priority": "P1",
+    "section": "Data Access & Integrations",
+    "category": "Persistence"
+  },
+  {
+    "slug": "pgx-for-postgresql",
+    "title": "pgx for PostgreSQL",
+    "id": "GON132",
+    "priority": "P1",
+    "section": "Data Access & Integrations",
+    "category": "Persistence"
+  },
+  {
+    "slug": "sqlc-type-safe-sql",
+    "title": "sqlc: Type-Safe SQL",
+    "id": "GON133",
+    "priority": "P1",
+    "section": "Data Access & Integrations",
+    "category": "Persistence"
+  },
+  {
+    "slug": "gorm-usage-and-pitfalls",
+    "title": "GORM: Usage & Pitfalls",
+    "id": "GON134",
+    "priority": "P1",
+    "section": "Data Access & Integrations",
+    "category": "Persistence"
+  },
+  {
+    "slug": "sqlx-and-query-builders",
+    "title": "sqlx & Query Builders",
+    "id": "GON135",
+    "priority": "P1",
+    "section": "Data Access & Integrations",
+    "category": "Persistence"
+  },
+  {
+    "slug": "database-migrations-in-go",
+    "title": "Database Migrations in Go",
+    "id": "GON136",
+    "priority": "P1",
+    "section": "Data Access & Integrations",
+    "category": "Persistence"
+  },
+  {
+    "slug": "redis-clients-in-go",
+    "title": "Redis Clients in Go",
+    "id": "GON137",
+    "priority": "P1",
+    "section": "Data Access & Integrations",
+    "category": "Persistence"
+  },
+  {
+    "slug": "mongodb-go-driver",
+    "title": "MongoDB Go Driver",
+    "id": "GON138",
+    "priority": "P1",
+    "section": "Data Access & Integrations",
+    "category": "Persistence"
+  },
+  {
+    "slug": "kafka-clients-in-go",
+    "title": "Kafka Clients in Go",
+    "id": "GON139",
+    "priority": "P1",
+    "section": "Data Access & Integrations",
+    "category": "Integrations"
+  },
+  {
+    "slug": "rabbitmq-and-nats-in-go",
+    "title": "RabbitMQ & NATS in Go",
+    "id": "GON140",
+    "priority": "P1",
+    "section": "Data Access & Integrations",
+    "category": "Integrations"
+  },
+  {
+    "slug": "go-calling-external-apis-timeouts-retries-and-pooling",
+    "title": "Calling External APIs: Timeouts, Retries & Pooling",
+    "id": "GON141",
+    "priority": "P1",
+    "section": "Data Access & Integrations",
+    "category": "Integrations"
+  },
+  {
+    "slug": "background-jobs-and-schedulers-in-go",
+    "title": "Background Jobs & Schedulers in Go",
+    "id": "GON142",
+    "priority": "P1",
+    "section": "Data Access & Integrations",
+    "category": "Integrations"
+  },
+  {
+    "slug": "go-receiving-and-verifying-webhooks",
+    "title": "Receiving & Verifying Webhooks",
+    "id": "GON143",
+    "priority": "P1",
+    "section": "Data Access & Integrations",
+    "category": "Integrations"
+  },
+  {
+    "slug": "aws-sdk-for-go-v2",
+    "title": "AWS SDK for Go v2",
+    "id": "GON144",
+    "priority": "P1",
+    "section": "Data Access & Integrations",
+    "category": "Integrations"
+  },
+  {
+    "slug": "object-storage-and-signed-urls",
+    "title": "Object Storage & Signed URLs",
+    "id": "GON145",
+    "priority": "P1",
+    "section": "Data Access & Integrations",
+    "category": "Integrations"
+  },
+  {
+    "slug": "distributed-locks-and-leader-election-in-go",
+    "title": "Distributed Locks & Leader Election in Go",
+    "id": "GON146",
+    "priority": "P1",
+    "section": "Data Access & Integrations",
+    "category": "Integrations"
+  },
+  {
+    "slug": "package-design-and-naming",
+    "title": "Package Design & Naming",
+    "id": "GON147",
+    "priority": "P1",
+    "section": "Architecture & Design Patterns",
+    "category": "Project Structure"
+  },
+  {
+    "slug": "project-layout-for-go-services",
+    "title": "Project Layout for Go Services",
+    "id": "GON148",
+    "priority": "P1",
+    "section": "Architecture & Design Patterns",
+    "category": "Project Structure"
+  },
+  {
+    "slug": "internal-packages-and-api-boundaries",
+    "title": "Internal Packages & API Boundaries",
+    "id": "GON149",
+    "priority": "P1",
+    "section": "Architecture & Design Patterns",
+    "category": "Project Structure"
+  },
+  {
+    "slug": "dependency-injection-in-go-manual-and-wire",
+    "title": "Dependency Injection in Go: Manual & Wire",
+    "id": "GON150",
+    "priority": "P1",
+    "section": "Architecture & Design Patterns",
+    "category": "Project Structure"
+  },
+  {
+    "slug": "configuration-management-in-go",
+    "title": "Configuration Management in Go",
+    "id": "GON151",
+    "priority": "P1",
+    "section": "Architecture & Design Patterns",
+    "category": "Project Structure"
+  },
+  {
+    "slug": "avoiding-import-cycles",
+    "title": "Avoiding Import Cycles",
+    "id": "GON152",
+    "priority": "P1",
+    "section": "Architecture & Design Patterns",
+    "category": "Project Structure"
+  },
+  {
+    "slug": "accept-interfaces-return-structs",
+    "title": "Accept Interfaces, Return Structs",
+    "id": "GON153",
+    "priority": "P1",
+    "section": "Architecture & Design Patterns",
+    "category": "Go Idioms & Patterns"
+  },
+  {
+    "slug": "functional-options-pattern",
+    "title": "Functional Options Pattern",
+    "id": "GON154",
+    "priority": "P1",
+    "section": "Architecture & Design Patterns",
+    "category": "Go Idioms & Patterns"
+  },
+  {
+    "slug": "small-interfaces-and-interface-segregation-in-go",
+    "title": "Small Interfaces & Interface Segregation in Go",
+    "id": "GON155",
+    "priority": "P1",
+    "section": "Architecture & Design Patterns",
+    "category": "Go Idioms & Patterns"
+  },
+  {
+    "slug": "decorators-and-middleware-chains",
+    "title": "Decorators & Middleware Chains",
+    "id": "GON156",
+    "priority": "P1",
+    "section": "Architecture & Design Patterns",
+    "category": "Go Idioms & Patterns"
+  },
+  {
+    "slug": "constructors-and-useful-zero-values",
+    "title": "Constructors & Useful Zero Values",
+    "id": "GON157",
+    "priority": "P1",
+    "section": "Architecture & Design Patterns",
+    "category": "Go Idioms & Patterns"
+  },
+  {
+    "slug": "error-architecture-in-go-services",
+    "title": "Error Architecture in Go Services",
+    "id": "GON158",
+    "priority": "P1",
+    "section": "Architecture & Design Patterns",
+    "category": "Go Idioms & Patterns"
+  },
+  {
+    "slug": "hexagonal-and-clean-architecture-in-go",
+    "title": "Hexagonal & Clean Architecture in Go",
+    "id": "GON159",
+    "priority": "P1",
+    "section": "Architecture & Design Patterns",
+    "category": "Service Architecture"
+  },
+  {
+    "slug": "microservices-in-go",
+    "title": "Microservices in Go",
+    "id": "GON160",
+    "priority": "P1",
+    "section": "Architecture & Design Patterns",
+    "category": "Service Architecture"
+  },
+  {
+    "slug": "event-driven-go-services",
+    "title": "Event-Driven Go Services",
+    "id": "GON161",
+    "priority": "P1",
+    "section": "Architecture & Design Patterns",
+    "category": "Service Architecture"
+  },
+  {
+    "slug": "transactional-outbox-implementation-in-go",
+    "title": "Transactional Outbox Implementation in Go",
+    "id": "GON162",
+    "priority": "P1",
+    "section": "Architecture & Design Patterns",
+    "category": "Service Architecture"
+  },
+  {
+    "slug": "idempotent-message-consumers-in-go",
+    "title": "Idempotent Message Consumers in Go",
+    "id": "GON163",
+    "priority": "P1",
+    "section": "Architecture & Design Patterns",
+    "category": "Service Architecture"
+  },
+  {
+    "slug": "monorepos-and-shared-libraries-in-go",
+    "title": "Monorepos & Shared Libraries in Go",
+    "id": "GON164",
+    "priority": "P1",
+    "section": "Architecture & Design Patterns",
+    "category": "Service Architecture"
+  },
+  {
+    "slug": "jwt-in-go",
+    "title": "JWT in Go",
+    "id": "GON165",
+    "priority": "P1",
+    "section": "Security",
+    "category": "Authentication & Authorisation"
+  },
+  {
+    "slug": "oauth2-and-oidc-in-go",
+    "title": "OAuth2 & OIDC in Go",
+    "id": "GON166",
+    "priority": "P1",
+    "section": "Security",
+    "category": "Authentication & Authorisation"
+  },
+  {
+    "slug": "password-hashing-in-go-bcrypt-and-argon2",
+    "title": "Password Hashing in Go: bcrypt & argon2",
+    "id": "GON167",
+    "priority": "P1",
+    "section": "Security",
+    "category": "Authentication & Authorisation"
+  },
+  {
+    "slug": "service-to-service-authentication-and-mtls-in-go",
+    "title": "Service-to-Service Authentication & mTLS in Go",
+    "id": "GON168",
+    "priority": "P1",
+    "section": "Security",
+    "category": "Authentication & Authorisation"
+  },
+  {
+    "slug": "sql-injection-and-safe-queries-in-go",
+    "title": "SQL Injection & Safe Queries in Go",
+    "id": "GON169",
+    "priority": "P1",
+    "section": "Security",
+    "category": "Go Vulnerabilities"
+  },
+  {
+    "slug": "command-injection-and-os-exec",
+    "title": "Command Injection & os/exec",
+    "id": "GON170",
+    "priority": "P1",
+    "section": "Security",
+    "category": "Go Vulnerabilities"
+  },
+  {
+    "slug": "path-traversal-in-go",
+    "title": "Path Traversal in Go",
+    "id": "GON171",
+    "priority": "P1",
+    "section": "Security",
+    "category": "Go Vulnerabilities"
+  },
+  {
+    "slug": "ssrf-from-go-services",
+    "title": "SSRF from Go Services",
+    "id": "GON172",
+    "priority": "P1",
+    "section": "Security",
+    "category": "Go Vulnerabilities"
+  },
+  {
+    "slug": "resource-exhaustion-body-limits-and-timeouts",
+    "title": "Resource Exhaustion: Body Limits & Timeouts",
+    "id": "GON173",
+    "priority": "P1",
+    "section": "Security",
+    "category": "Go Vulnerabilities"
+  },
+  {
+    "slug": "crypto-packages-and-crypto-rand",
+    "title": "crypto Packages & crypto/rand",
+    "id": "GON174",
+    "priority": "P1",
+    "section": "Security",
+    "category": "Hardening"
+  },
+  {
+    "slug": "tls-configuration-in-go",
+    "title": "TLS Configuration in Go",
+    "id": "GON175",
+    "priority": "P1",
+    "section": "Security",
+    "category": "Hardening"
+  },
+  {
+    "slug": "secrets-management-in-go-services",
+    "title": "Secrets Management in Go Services",
+    "id": "GON176",
+    "priority": "P1",
+    "section": "Security",
+    "category": "Hardening"
+  },
+  {
+    "slug": "supply-chain-security-govulncheck-and-module-verification",
+    "title": "Supply Chain Security: govulncheck & Module Verification",
+    "id": "GON177",
+    "priority": "P1",
+    "section": "Security",
+    "category": "Hardening"
+  },
+  {
+    "slug": "minimal-and-distroless-images-for-go",
+    "title": "Minimal & Distroless Images for Go",
+    "id": "GON178",
+    "priority": "P1",
+    "section": "Security",
+    "category": "Hardening"
+  },
+  {
+    "slug": "the-testing-package-and-table-driven-tests",
+    "title": "The testing Package & Table-Driven Tests",
+    "id": "GON179",
+    "priority": "P1",
+    "section": "Testing & Code Quality",
+    "category": "Testing"
+  },
+  {
+    "slug": "subtests-and-parallel-tests",
+    "title": "Subtests & Parallel Tests",
+    "id": "GON180",
+    "priority": "P1",
+    "section": "Testing & Code Quality",
+    "category": "Testing"
+  },
+  {
+    "slug": "test-helpers-fixtures-and-testdata",
+    "title": "Test Helpers, Fixtures & testdata",
+    "id": "GON181",
+    "priority": "P1",
+    "section": "Testing & Code Quality",
+    "category": "Testing"
+  },
+  {
+    "slug": "mocking-with-interfaces-and-fakes",
+    "title": "Mocking with Interfaces & Fakes",
+    "id": "GON182",
+    "priority": "P1",
+    "section": "Testing & Code Quality",
+    "category": "Testing"
+  },
+  {
+    "slug": "http-testing-with-httptest",
+    "title": "HTTP Testing with httptest",
+    "id": "GON183",
+    "priority": "P1",
+    "section": "Testing & Code Quality",
+    "category": "Testing"
+  },
+  {
+    "slug": "go-integration-tests-with-testcontainers",
+    "title": "Integration Tests with Testcontainers",
+    "id": "GON184",
+    "priority": "P1",
+    "section": "Testing & Code Quality",
+    "category": "Testing"
+  },
+  {
+    "slug": "benchmarks-with-testing-b",
+    "title": "Benchmarks with testing.B",
+    "id": "GON185",
+    "priority": "P1",
+    "section": "Testing & Code Quality",
+    "category": "Testing"
+  },
+  {
+    "slug": "fuzzing-in-go",
+    "title": "Fuzzing in Go",
+    "id": "GON186",
+    "priority": "P1",
+    "section": "Testing & Code Quality",
+    "category": "Testing"
+  },
+  {
+    "slug": "testing-concurrent-code-with-testing-synctest-1-25",
+    "title": "Testing Concurrent Code with testing/synctest (1.25)",
+    "id": "GON187",
+    "priority": "P1",
+    "section": "Testing & Code Quality",
+    "category": "Testing"
+  },
+  {
+    "slug": "golden-files-and-coverage",
+    "title": "Golden Files & Coverage",
+    "id": "GON188",
+    "priority": "P1",
+    "section": "Testing & Code Quality",
+    "category": "Testing"
+  },
+  {
+    "slug": "go-vet-staticcheck-and-golangci-lint",
+    "title": "go vet, staticcheck & golangci-lint",
+    "id": "GON189",
+    "priority": "P1",
+    "section": "Testing & Code Quality",
+    "category": "Code Quality"
+  },
+  {
+    "slug": "gofmt-goimports-and-code-style",
+    "title": "gofmt, goimports & Code Style",
+    "id": "GON190",
+    "priority": "P1",
+    "section": "Testing & Code Quality",
+    "category": "Code Quality"
+  },
+  {
+    "slug": "effective-go-and-idiomatic-code-review",
+    "title": "Effective Go & Idiomatic Code Review",
+    "id": "GON191",
+    "priority": "P1",
+    "section": "Testing & Code Quality",
+    "category": "Code Quality"
+  },
+  {
+    "slug": "documentation-and-godoc",
+    "title": "Documentation & godoc",
+    "id": "GON192",
+    "priority": "P1",
+    "section": "Testing & Code Quality",
+    "category": "Code Quality"
+  },
+  {
+    "slug": "profiling-with-pprof-cpu-and-heap",
+    "title": "Profiling with pprof: CPU & Heap",
+    "id": "GON193",
+    "priority": "P1",
+    "section": "Performance & Debugging",
+    "category": "Performance"
+  },
+  {
+    "slug": "execution-tracer-and-flight-recorder-1-25",
+    "title": "Execution Tracer & Flight Recorder (1.25)",
+    "id": "GON194",
+    "priority": "P1",
+    "section": "Performance & Debugging",
+    "category": "Performance"
+  },
+  {
+    "slug": "reducing-allocations",
+    "title": "Reducing Allocations",
+    "id": "GON195",
+    "priority": "P1",
+    "section": "Performance & Debugging",
+    "category": "Performance"
+  },
+  {
+    "slug": "string-and-byte-slice-performance",
+    "title": "String & Byte Slice Performance",
+    "id": "GON196",
+    "priority": "P1",
+    "section": "Performance & Debugging",
+    "category": "Performance"
+  },
+  {
+    "slug": "benchmark-driven-optimisation",
+    "title": "Benchmark-Driven Optimisation",
+    "id": "GON197",
+    "priority": "P1",
+    "section": "Performance & Debugging",
+    "category": "Performance"
+  },
+  {
+    "slug": "mutex-and-block-contention-profiles",
+    "title": "Mutex & Block Contention Profiles",
+    "id": "GON198",
+    "priority": "P1",
+    "section": "Performance & Debugging",
+    "category": "Performance"
+  },
+  {
+    "slug": "cpu-throttling-and-gomaxprocs-in-production",
+    "title": "CPU Throttling & GOMAXPROCS in Production",
+    "id": "GON199",
+    "priority": "P1",
+    "section": "Performance & Debugging",
+    "category": "Performance"
+  },
+  {
+    "slug": "json-performance-and-alternatives",
+    "title": "JSON Performance & Alternatives",
+    "id": "GON200",
+    "priority": "P1",
+    "section": "Performance & Debugging",
+    "category": "Performance"
+  },
+  {
+    "slug": "startup-time-and-binary-size",
+    "title": "Startup Time & Binary Size",
+    "id": "GON201",
+    "priority": "P1",
+    "section": "Performance & Debugging",
+    "category": "Performance"
+  },
+  {
+    "slug": "debugging-with-delve",
+    "title": "Debugging with Delve",
+    "id": "GON202",
+    "priority": "P1",
+    "section": "Performance & Debugging",
+    "category": "Debugging"
+  },
+  {
+    "slug": "goroutine-dumps-and-stuck-goroutines",
+    "title": "Goroutine Dumps & Stuck Goroutines",
+    "id": "GON203",
+    "priority": "P1",
+    "section": "Performance & Debugging",
+    "category": "Debugging"
+  },
+  {
+    "slug": "go-diagnosing-memory-leaks-in-production",
+    "title": "Diagnosing Memory Leaks in Production",
+    "id": "GON204",
+    "priority": "P1",
+    "section": "Performance & Debugging",
+    "category": "Debugging"
+  },
+  {
+    "slug": "diagnosing-high-cpu-in-go-services",
+    "title": "Diagnosing High CPU in Go Services",
+    "id": "GON205",
+    "priority": "P1",
+    "section": "Performance & Debugging",
+    "category": "Debugging"
+  },
+  {
+    "slug": "debugging-deadlocks-and-races",
+    "title": "Debugging Deadlocks & Races",
+    "id": "GON206",
+    "priority": "P1",
+    "section": "Performance & Debugging",
+    "category": "Debugging"
+  },
+  {
+    "slug": "panic-stack-traces-and-crash-analysis",
+    "title": "Panic Stack Traces & Crash Analysis",
+    "id": "GON207",
+    "priority": "P1",
+    "section": "Performance & Debugging",
+    "category": "Debugging"
+  },
+  {
+    "slug": "debugging-gc-pressure",
+    "title": "Debugging GC Pressure",
+    "id": "GON208",
+    "priority": "P1",
+    "section": "Performance & Debugging",
+    "category": "Debugging"
+  },
+  {
+    "slug": "live-profiling-endpoints-and-their-security",
+    "title": "Live Profiling Endpoints & Their Security",
+    "id": "GON209",
+    "priority": "P1",
+    "section": "Performance & Debugging",
+    "category": "Debugging"
+  },
+  {
+    "slug": "logs-correlation-and-log-levels-in-go-services",
+    "title": "Logs, Correlation & Log Levels in Go Services",
+    "id": "GON210",
+    "priority": "P1",
+    "section": "Production Engineering",
+    "category": "Observability"
+  },
+  {
+    "slug": "metrics-with-prometheus-in-go",
+    "title": "Metrics with Prometheus in Go",
+    "id": "GON211",
+    "priority": "P1",
+    "section": "Production Engineering",
+    "category": "Observability"
+  },
+  {
+    "slug": "opentelemetry-in-go",
+    "title": "OpenTelemetry in Go",
+    "id": "GON212",
+    "priority": "P1",
+    "section": "Production Engineering",
+    "category": "Observability"
+  },
+  {
+    "slug": "go-health-and-readiness-checks",
+    "title": "Health & Readiness Checks",
+    "id": "GON213",
+    "priority": "P1",
+    "section": "Production Engineering",
+    "category": "Observability"
+  },
+  {
+    "slug": "building-static-binaries",
+    "title": "Building Static Binaries",
+    "id": "GON214",
+    "priority": "P1",
+    "section": "Production Engineering",
+    "category": "Deployment & Delivery"
+  },
+  {
+    "slug": "docker-images-for-go",
+    "title": "Docker Images for Go",
+    "id": "GON215",
+    "priority": "P1",
+    "section": "Production Engineering",
+    "category": "Deployment & Delivery"
+  },
+  {
+    "slug": "go-on-kubernetes",
+    "title": "Go on Kubernetes",
+    "id": "GON216",
+    "priority": "P1",
+    "section": "Production Engineering",
+    "category": "Deployment & Delivery"
+  },
+  {
+    "slug": "serverless-go",
+    "title": "Serverless Go",
+    "id": "GON217",
+    "priority": "P1",
+    "section": "Production Engineering",
+    "category": "Deployment & Delivery"
+  },
+  {
+    "slug": "ci-pipelines-for-go-projects",
+    "title": "CI Pipelines for Go Projects",
+    "id": "GON218",
+    "priority": "P1",
+    "section": "Production Engineering",
+    "category": "Deployment & Delivery"
+  },
+  {
+    "slug": "zero-downtime-deploys-for-go-services",
+    "title": "Zero-Downtime Deploys for Go Services",
+    "id": "GON219",
+    "priority": "P1",
+    "section": "Production Engineering",
+    "category": "Deployment & Delivery"
+  },
+  {
+    "slug": "go-version-upgrades-in-production",
+    "title": "Go Version Upgrades in Production",
+    "id": "GON220",
+    "priority": "P1",
+    "section": "Production Engineering",
+    "category": "Deployment & Delivery"
+  },
+  {
+    "slug": "timeouts-retries-and-circuit-breakers-in-go",
+    "title": "Timeouts, Retries & Circuit Breakers in Go",
+    "id": "GON221",
+    "priority": "P1",
+    "section": "Production Engineering",
+    "category": "Reliability"
+  },
+  {
+    "slug": "graceful-shutdown-in-go",
+    "title": "Graceful Shutdown in Go",
+    "id": "GON222",
+    "priority": "P1",
+    "section": "Production Engineering",
+    "category": "Reliability"
+  },
+  {
+    "slug": "load-testing-go-services",
+    "title": "Load Testing Go Services",
+    "id": "GON223",
+    "priority": "P1",
+    "section": "Production Engineering",
+    "category": "Reliability"
+  },
+  {
+    "slug": "incident-debugging-for-go-services",
+    "title": "Incident Debugging for Go Services",
+    "id": "GON224",
+    "priority": "P1",
+    "section": "Production Engineering",
+    "category": "Reliability"
+  },
+  {
+    "slug": "practice-go-implement-a-generic-stack-and-queue",
+    "title": "Implement a Generic Stack & Queue",
+    "id": "GON225",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Core Go Challenges"
+  },
+  {
+    "slug": "practice-go-build-an-lru-cache",
+    "title": "Build an LRU Cache",
+    "id": "GON226",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Core Go Challenges"
+  },
+  {
+    "slug": "practice-go-custom-error-types-with-wrapping",
+    "title": "Custom Error Types with Wrapping",
+    "id": "GON227",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Core Go Challenges"
+  },
+  {
+    "slug": "practice-go-predict-the-output-slices-and-aliasing",
+    "title": "Predict the Output: Slices & Aliasing",
+    "id": "GON228",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Core Go Challenges"
+  },
+  {
+    "slug": "practice-go-predict-the-output-defer-and-closures",
+    "title": "Predict the Output: defer & Closures",
+    "id": "GON229",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Core Go Challenges"
+  },
+  {
+    "slug": "practice-go-implement-an-iterator-with-range-over-func",
+    "title": "Implement an Iterator with Range-over-Func",
+    "id": "GON230",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Core Go Challenges"
+  },
+  {
+    "slug": "practice-go-functional-options-constructor",
+    "title": "Functional Options Constructor",
+    "id": "GON231",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Core Go Challenges"
+  },
+  {
+    "slug": "practice-go-parse-and-aggregate-a-large-log-file",
+    "title": "Parse & Aggregate a Large Log File",
+    "id": "GON232",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Core Go Challenges"
+  },
+  {
+    "slug": "practice-go-struct-tags-and-json-encoding-edge-cases",
+    "title": "Struct Tags & JSON Encoding Edge Cases",
+    "id": "GON233",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Core Go Challenges"
+  },
+  {
+    "slug": "practice-go-worker-pool-with-results",
+    "title": "Worker Pool with Results",
+    "id": "GON234",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Concurrency Challenges"
+  },
+  {
+    "slug": "practice-go-pipeline-with-fan-out-fan-in",
+    "title": "Pipeline with Fan-Out/Fan-In",
+    "id": "GON235",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Concurrency Challenges"
+  },
+  {
+    "slug": "practice-go-concurrent-web-crawler",
+    "title": "Concurrent Web Crawler",
+    "id": "GON236",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Concurrency Challenges"
+  },
+  {
+    "slug": "practice-go-rate-limiter-with-a-token-bucket",
+    "title": "Rate Limiter with a Token Bucket",
+    "id": "GON237",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Concurrency Challenges"
+  },
+  {
+    "slug": "practice-go-bounded-parallel-fetch-with-errgroup",
+    "title": "Bounded Parallel Fetch with errgroup",
+    "id": "GON238",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Concurrency Challenges"
+  },
+  {
+    "slug": "practice-go-pub-sub-broker-with-channels",
+    "title": "Pub-Sub Broker with Channels",
+    "id": "GON239",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Concurrency Challenges"
+  },
+  {
+    "slug": "practice-go-fix-a-goroutine-leak",
+    "title": "Fix a Goroutine Leak",
+    "id": "GON240",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Concurrency Challenges"
+  },
+  {
+    "slug": "practice-go-fix-a-data-race",
+    "title": "Fix a Data Race",
+    "id": "GON241",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Concurrency Challenges"
+  },
+  {
+    "slug": "practice-go-timeout-and-cancellation-with-context",
+    "title": "Timeout & Cancellation with context",
+    "id": "GON242",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Concurrency Challenges"
+  },
+  {
+    "slug": "practice-go-rest-api-with-net-http",
+    "title": "REST API with net/http",
+    "id": "GON243",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Web & API Challenges"
+  },
+  {
+    "slug": "practice-go-jwt-auth-middleware",
+    "title": "JWT Auth Middleware",
+    "id": "GON244",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Web & API Challenges"
+  },
+  {
+    "slug": "practice-go-pagination-and-filtering-api",
+    "title": "Pagination & Filtering API",
+    "id": "GON245",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Web & API Challenges"
+  },
+  {
+    "slug": "practice-go-grpc-service-with-streaming",
+    "title": "gRPC Service with Streaming",
+    "id": "GON246",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Web & API Challenges"
+  },
+  {
+    "slug": "practice-go-idempotent-payment-endpoint",
+    "title": "Idempotent Payment Endpoint",
+    "id": "GON247",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Web & API Challenges"
+  },
+  {
+    "slug": "practice-go-file-upload-and-streaming-download",
+    "title": "File Upload & Streaming Download",
+    "id": "GON248",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Web & API Challenges"
+  },
+  {
+    "slug": "practice-go-webhook-receiver-with-signature-check",
+    "title": "Webhook Receiver with Signature Check",
+    "id": "GON249",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Web & API Challenges"
+  },
+  {
+    "slug": "practice-go-request-logging-and-panic-recovery-middleware",
+    "title": "Request Logging & Panic Recovery Middleware",
+    "id": "GON250",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Web & API Challenges"
+  },
+  {
+    "slug": "practice-go-websocket-chat-server",
+    "title": "WebSocket Chat Server",
+    "id": "GON251",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Web & API Challenges"
+  },
+  {
+    "slug": "practice-go-refactor-a-service-into-hexagonal-layers",
+    "title": "Refactor a Service into Hexagonal Layers",
+    "id": "GON252",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Architecture & Scaling Challenges"
+  },
+  {
+    "slug": "practice-go-plugin-style-handler-registry",
+    "title": "Plugin-Style Handler Registry",
+    "id": "GON253",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Architecture & Scaling Challenges"
+  },
+  {
+    "slug": "practice-go-event-driven-order-service-with-kafka",
+    "title": "Event-Driven Order Service with Kafka",
+    "id": "GON254",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Architecture & Scaling Challenges"
+  },
+  {
+    "slug": "practice-go-distributed-job-scheduler-with-leader-election",
+    "title": "Distributed Job Scheduler with Leader Election",
+    "id": "GON255",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Architecture & Scaling Challenges"
+  },
+  {
+    "slug": "practice-go-multi-tenant-api-with-per-tenant-limits",
+    "title": "Multi-Tenant API with Per-Tenant Limits",
+    "id": "GON256",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Architecture & Scaling Challenges"
+  },
+  {
+    "slug": "practice-go-caching-layer-with-redis",
+    "title": "Caching Layer with Redis",
+    "id": "GON257",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Architecture & Scaling Challenges"
+  },
+  {
+    "slug": "practice-go-circuit-breaker-for-external-apis",
+    "title": "Circuit Breaker for External APIs",
+    "id": "GON258",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Architecture & Scaling Challenges"
+  },
+  {
+    "slug": "practice-go-build-a-reverse-proxy",
+    "title": "Build a Reverse Proxy",
+    "id": "GON259",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Architecture & Scaling Challenges"
+  },
+  {
+    "slug": "practice-go-in-memory-key-value-store-over-tcp",
+    "title": "In-Memory Key-Value Store over TCP",
+    "id": "GON260",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Architecture & Scaling Challenges"
+  },
+  {
+    "slug": "practice-go-find-a-memory-leak-with-pprof",
+    "title": "Find a Memory Leak with pprof",
+    "id": "GON261",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Debugging & Production Challenges"
+  },
+  {
+    "slug": "practice-go-diagnose-high-cpu-from-a-cpu-profile",
+    "title": "Diagnose High CPU from a CPU Profile",
+    "id": "GON262",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Debugging & Production Challenges"
+  },
+  {
+    "slug": "practice-go-fix-gc-pressure-in-a-hot-path",
+    "title": "Fix GC Pressure in a Hot Path",
+    "id": "GON263",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Debugging & Production Challenges"
+  },
+  {
+    "slug": "practice-go-fix-connection-pool-exhaustion",
+    "title": "Fix Connection Pool Exhaustion",
+    "id": "GON264",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Debugging & Production Challenges"
+  },
+  {
+    "slug": "practice-go-graceful-shutdown-for-an-http-server",
+    "title": "Graceful Shutdown for an HTTP Server",
+    "id": "GON265",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Debugging & Production Challenges"
+  },
+  {
+    "slug": "practice-go-fix-cpu-throttling-in-kubernetes",
+    "title": "Fix CPU Throttling in Kubernetes",
+    "id": "GON266",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Debugging & Production Challenges"
+  },
+  {
+    "slug": "practice-go-reduce-allocations-in-a-json-api",
+    "title": "Reduce Allocations in a JSON API",
+    "id": "GON267",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Debugging & Production Challenges"
+  },
+  {
+    "slug": "practice-go-debug-a-deadlocked-service-from-a-goroutine-dump",
+    "title": "Debug a Deadlocked Service from a Goroutine Dump",
+    "id": "GON268",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Debugging & Production Challenges"
+  },
+  {
+    "slug": "practice-go-upgrade-a-service-to-a-new-go-version",
+    "title": "Upgrade a Service to a New Go Version",
+    "id": "GON269",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Debugging & Production Challenges"
+  }
+]

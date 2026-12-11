@@ -176,6 +176,7 @@ export function evaluateCandidateProfileDomains({
       return {
         identifiedKeys: [
           "dsa",
+          "system-design",
           "ai-system-design",
           "cs-fundamentals",
           "nodejs-runtime",
@@ -197,6 +198,7 @@ export function evaluateCandidateProfileDomains({
           "frontend-engineering",
           "nodejs-runtime",
           "dsa",
+          "system-design",
           "ai-system-design",
           "cs-fundamentals",
           "behavioral",
@@ -214,6 +216,7 @@ export function evaluateCandidateProfileDomains({
     return {
       identifiedKeys: [
         "dsa",
+        "system-design",
         "ai-system-design",
         "cs-fundamentals",
         "nodejs-runtime",
@@ -266,6 +269,8 @@ export function evaluateCandidateProfileDomains({
         "nodejs-runtime",
         "dsa",
         "lld",
+        // Frontend loops (Google, Meta, etc.) include a system design round: HLD basics + frontend system design.
+        "system-design",
         "ai-system-design",
         "behavioral",
       ],
@@ -276,6 +281,7 @@ export function evaluateCandidateProfileDomains({
         "Frontend & Web Architecture (React Fiber, SSR, Core Web Vitals, Micro-frontends)",
         "JavaScript & TypeScript Core Engine Runtime Internals",
         "Low-Level Design (Design Systems, State Machines & Component Contracts)",
+        "System Design (HLD): caching, CDNs, APIs and scaling behind the UI",
         "AI System Design (Client-side AI streaming, local models & tool calling)",
         "DSA targeted at client-side tree traversals & memory optimization",
       ],

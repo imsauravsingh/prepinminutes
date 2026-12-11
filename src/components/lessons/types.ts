@@ -42,8 +42,8 @@ export interface LessonNode {
   /** queue: messages waiting until a step overrides it with `queues`. */
   count?: number;
   /** ring: arcs owned by each node, in order around the ring, plus key dots (0–1 around the ring). */
-  arcs?: { label: string; color?: string }[];
-  keys?: number[];
+  arcs?: { label: string; color?: string; /** relative weight; absent = equal slices */ size?: number }[];
+  keys?: (number | { at: number; tone?: "default" | "moved" | "hot" | "focus"; label?: string })[];
   /** Grid position: u runs down-right, v runs down-left on screen. For a panel it's the card centre. */
   u: number;
   v: number;
@@ -197,7 +197,12 @@ export type LessonBoard =
       scope?: { inc: string[]; exc: string[] };
       cards: BriefCard[];
     }
-  | { mode: "pick"; prompt?: string; options: BoardOption[]; start?: string };
+  | {
+      mode: "pick";
+      prompt?: string;
+      options: BoardOption[];
+      /** null = nothing selected until the reader taps */ start?: string | null;
+    };
 
 /** Tap targets over the diagram: each one redraws the step with its own badges/states. */
 export interface StepFocus {
@@ -225,6 +230,15 @@ export interface LessonStep {
   queues?: Record<string, number>;
   /** CPU meter chips above blocks: 0–100. */
   meters?: Record<string, number>;
+  /** Ring arcs/keys for this step (replaces the node's own); `focus` is the index of a key to ring-highlight. */
+  rings?: Record<
+    string,
+    {
+      arcs?: { label: string; color?: string; size?: number }[];
+      keys?: (number | { at: number; tone?: "default" | "moved" | "hot" | "focus"; label?: string })[];
+      focus?: number;
+    }
+  >;
   metrics: Record<string, [string, Tone?]>;
   text: string[];
   note?: { type: "tip" | "insight" | "warn" | "next"; title: string; text: string };

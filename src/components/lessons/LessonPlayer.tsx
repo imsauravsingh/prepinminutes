@@ -326,8 +326,14 @@ export function LessonPlayer({ lesson, crumb, onFinish, finishLabel = "Start the
               Step {cur + 1} of {total}
             </span>
           </div>
-          <ol>
-            <span className={styles.rail} style={{ width: `${total > 1 ? (cur / (total - 1)) * 92 : 0}%` }} aria-hidden />
+          {/* The track runs from the centre of the first circle to the centre of the last: each circle sits
+              mid-column, so the inset is half a column (50% / steps), whatever the step count. */}
+          <ol style={{ "--steps": total } as CSSProperties}>
+            <span
+              className={styles.rail}
+              style={{ width: total > 1 ? `calc((100% - 100% / ${total}) * ${cur / (total - 1)})` : 0 }}
+              aria-hidden
+            />
             {lesson.steps.map((st, k) => (
               <li key={k} className={`${k < cur ? styles.done : k === cur ? styles.now : ""} ${styles["t_" + st.tag]}`}>
                 <button type="button" onClick={() => go(k)} title={st.title}>

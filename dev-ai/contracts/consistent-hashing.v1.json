@@ -1,0 +1,191 @@
+{
+  "topic": "consistent-hashing",
+  "id": "CMP024",
+  "title": "Consistent Hashing & Virtual Nodes",
+  "domain": "system-design",
+  "section": "Advanced",
+  "category": "Distributed Data",
+  "priority": "P1",
+  "type": "C",
+  "audience": "Beginner to mid-level. Knows what a cache or a database shard is and what a hash function does; has not seen why hash(key) mod N breaks when N changes.",
+  "objectives": [
+    {
+      "id": "O1",
+      "text": "Explain why hash(key) mod N is a bad way to spread keys when servers come and go.",
+      "acceptance": "A step shows 4 servers going to 5 with a counter of keys that change server; the on-screen number is about 80% for mod N, and the text states the 'almost everything moves, so a cache goes cold' consequence.",
+      "interview": "We shard a cache across 4 nodes with hash(key) % 4. What happens when we add a fifth?"
+    },
+    {
+      "id": "O2",
+      "text": "Describe the ring: nodes and keys hashed onto the same circle, a key belongs to the next node clockwise.",
+      "acceptance": "The ring diagram shows nodes and key dots; a step highlights one key and the node that owns it; the text states the clockwise rule and the wrap-around.",
+      "interview": "Walk me through how consistent hashing decides which server holds a key."
+    },
+    {
+      "id": "O3",
+      "text": "Show that adding or removing a node moves only about 1/N of keys, all to or from its neighbours.",
+      "acceptance": "Two ring views (before / after adding a node) with the same key dots; the moved keys are named in the text and the moved share is shown next to the mod-N share (about 20% vs about 80% for 4 to 5 nodes). A removal step shows the dead node's keys all landing on the next node clockwise.",
+      "interview": "Why is consistent hashing 'consistent'? How many keys move when a node dies?"
+    },
+    {
+      "id": "O4",
+      "text": "Explain why one point per node gives uneven load and how virtual nodes fix it.",
+      "acceptance": "One step shows a seeded uneven split (largest node several times the smallest); the next shows the same nodes with many points each and a much smaller spread; a third point states that a dead node's load is spread over many survivors, and that weights = number of points.",
+      "interview": "What are virtual nodes and what problem do they solve? How would you handle a bigger machine?"
+    },
+    {
+      "id": "O5",
+      "text": "Name where it is used and the trade-offs to mention.",
+      "acceptance": "A recall board or table names Dynamo/Cassandra (data partitioning), memcached clients via ketama and ring-hash load balancers (Envoy) with a one-line purpose each; trade-offs listed: more vnodes = better balance but more metadata and more peers per node, hot keys still hot, replication walks clockwise to N distinct physical nodes.",
+      "interview": "Where have you seen consistent hashing used, and what are its downsides?"
+    }
+  ],
+  "mandatoryConcepts": [
+    "hash(key) mod N remaps most keys when N changes",
+    "hash ring (circular key space) with nodes and keys placed by the same hash",
+    "key owned by the next node clockwise, with wrap-around",
+    "adding/removing a node moves about 1/N of keys",
+    "virtual nodes (many points per physical node) for balance",
+    "real systems: Dynamo/Cassandra, memcached ketama, ring-hash load balancers"
+  ],
+  "supportingConcepts": [
+    "weighted nodes via point counts",
+    "replication: next N distinct physical nodes clockwise (one line, defers to db-replication-sharding)",
+    "hot keys are not fixed by hashing",
+    "ring metadata must be known to every client or coordinator",
+    "alternatives exist (rendezvous hashing, jump hash, fixed partitions as in later Dynamo) - name only"
+  ],
+  "prerequisites": [
+    "load-balancers-traffic",
+    "back-of-envelope-estimation"
+  ],
+  "misconceptions": [
+    "Consistent hashing guarantees even load (it does not without vnodes, and never fixes hot keys)",
+    "Nodes get equal arcs by default",
+    "Only the new node's keys move and nothing else changes is false for removal without vnodes: one neighbour absorbs everything",
+    "The ring is a physical network topology (it is only a hash space)",
+    "Replicas are the next vnodes (they must be distinct physical nodes)"
+  ],
+  "interviewQuestions": [
+    "Why not hash(key) % N?",
+    "What happens to the cache hit rate when you add a node, with and without consistent hashing?",
+    "What are virtual nodes and how many would you use?",
+    "How do you handle a node with twice the capacity?",
+    "How does a lookup work and what data structure would you use? (sorted array of points + binary search)",
+    "Where is it used in real systems?"
+  ],
+  "steps": [
+    {
+      "n": 1,
+      "goal": "The problem: hash mod N and what happens at 4 to 5 servers (counter of moved keys, cache goes cold).",
+      "engine": "prepsim:trace",
+      "why": "A value changing frame by frame (key id, hash, mod 4 owner, mod 5 owner, running moved count). Numbers are computed by the check script, so the 80% is real, not drawn."
+    },
+    {
+      "n": 2,
+      "goal": "The idea: put keys and nodes on the same circle; a key belongs to the next node clockwise.",
+      "engine": "diagram",
+      "why": "PrepFlow `ring` shape with arcs and key dots. Needs engine capability confirmation (see concerns)."
+    },
+    {
+      "n": 3,
+      "goal": "Look up a key: hash it, walk clockwise, wrap around at the end.",
+      "engine": "diagram",
+      "why": "Ring plus a focus/callout on one key. Reuse the ring node from step 2."
+    },
+    {
+      "n": 4,
+      "goal": "Add a node: only the keys just before it move, from one neighbour. Compare with step 1 (about 20% vs 80%).",
+      "engine": "diagram",
+      "why": "Two ring nodes at the same position, one with 3 arcs and one with 4, shown on different steps (the ring cannot change arcs inside one step). Metrics show the moved share."
+    },
+    {
+      "n": 5,
+      "goal": "Remove or lose a node: its keys all go to the next node clockwise; that neighbour is now overloaded.",
+      "engine": "diagram",
+      "why": "Third ring state (arcs unequal cannot be drawn: see concerns), so this step relies on key colours/captions and the callout; the doubling of one neighbour is shown in metrics."
+    },
+    {
+      "n": 6,
+      "goal": "Imbalance with one point per node, then virtual nodes: many small interleaved arcs per node (A B C A C B ...).",
+      "engine": "prepsim:trace",
+      "why": "Frames of seeded per-node key counts for 1 point, 10 points, 100 points per node (spread shrinks), plus the failure case. Can also be shown as a ring with 12 equal arcs labelled A/B/C interleaved (step 6b, diagram) because equal arcs fit vnodes well."
+    },
+    {
+      "n": 7,
+      "goal": "Where it is used and what to say about trade-offs.",
+      "engine": "board:columns",
+      "why": "Compare systems (Dynamo/Cassandra, memcached ketama, Envoy ring hash): what is hashed, why, notes. Then trade-offs."
+    },
+    {
+      "n": 8,
+      "goal": "Recall check: which of these is true / which would you choose.",
+      "engine": "board:flip",
+      "why": "Facts to recall: 1/N, clockwise, vnodes, hot key limits."
+    }
+  ],
+  "engines": [
+    "prepsim:trace",
+    "diagram",
+    "board:columns",
+    "board:flip"
+  ],
+  "scenarios": [
+    {
+      "id": "S1",
+      "change": "step 1: play frames from 4 to 5 servers",
+      "expect": "final moved-keys counter equals the value computed in the check script (about 80% of the sample keys) and the cache-cold note appears"
+    },
+    {
+      "id": "S2",
+      "change": "step 4: switch from the 3-node ring to the 4-node ring",
+      "expect": "all moved keys belong to the new node; moved share shown (about 25% for 3 to 4; text uses the generic ~1/N)"
+    },
+    {
+      "id": "S3",
+      "change": "step 6: points per node 1 to 100",
+      "expect": "spread between most and least loaded node shrinks; numbers match the seeded check-script run"
+    },
+    {
+      "id": "S4",
+      "change": "step 5: node removed",
+      "expect": "its keys show on the next node clockwise only"
+    }
+  ],
+  "outOfScope": [
+    "Replication and quorum details (db-replication-sharding)",
+    "Redis Cluster hash slots and cache eviction (distributed-caching-redis)",
+    "Rendezvous hashing, jump hash, Maglev beyond one-line mention",
+    "Hash function internals (MD5, Murmur) beyond 'uniform and stable'",
+    "Gossip / membership protocols",
+    "Karger proof and the O(log N) bound (not verified; do not cite)"
+  ],
+  "files": [
+    "src/content/lessons/system-design/consistent-hashing.ts",
+    "src/content/lessons/system-design/consistent-hashing.check.mjs",
+    "src/components/lessons/types.ts",
+    "src/components/lessons/scene.ts",
+    "src/components/lessons/LessonPlayer.module.css"
+  ],
+  "assumptions": [
+    "Orchestrator will decide on the ring capability gap (see engine concerns) before the build.",
+    "Sample numbers (keys moved, per-node counts) come from a seeded script run in the check file and are labelled illustrative.",
+    "Cassandra 4.0 default num_tokens=16 may be mentioned; older defaults (256) disputed between sources, so omit or hedge.",
+    "Lesson length about 8 steps, about 10-12 minutes."
+  ],
+  "sources": [
+    "https://www.cs.cornell.edu/courses/cs5414/2017fa/papers/dynamo.pdf",
+    "https://cassandra.apache.org/doc/4.0/cassandra/configuration/cass_yaml_file.html",
+    "https://cassandra.apache.org/doc/4.0/cassandra/getting_started/production.html",
+    "https://www.metabrew.com/article/libketama-consistent-hashing-algo-memcached-clients",
+    "https://www.envoyproxy.io/docs/envoy/latest/intro/arch_overview/upstream/load_balancing/load_balancers"
+  ],
+  "engineChange": {
+    "approvedBy": "orchestrator",
+    "blocker": "8cafa8ba3be0",
+    "what": "Additive PrepFlow ring extension: optional arc size weights; keys as numbers or {at,tone,label}; LessonStep.rings per-step override. Old ring path unchanged; no lesson used ring before."
+  },
+  "notes": [
+    "Steps 4-6 use one ring node with per-step rings overrides (blocker resolution, option b)."
+  ]
+}

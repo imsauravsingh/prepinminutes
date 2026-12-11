@@ -1,0 +1,222 @@
+{
+  "topic": "availability-reliability-durability",
+  "id": "FND028",
+  "title": "Availability, Reliability & Durability",
+  "domain": "system-design",
+  "section": "Fundamentals",
+  "category": "Performance & Reliability",
+  "priority": "P1",
+  "type": "B",
+  "audience": "Beginner to mid-level. Has seen requirements-engineering (non-functional requirements), back-of-envelope-estimation and horizontal-vs-vertical-scaling. Likely uses the three words as synonyms, says 'five nines' without knowing the downtime, and assumes two 99% servers give 98%.",
+  "objectives": [
+    {
+      "id": "O1",
+      "text": "Define availability, reliability and durability as three different questions: is it up now, does it work correctly over time, is the stored data still there.",
+      "acceptance": "A diagram step on one small system (app plus data store) shows three states in turn: app down with data intact (unavailable, durable), app up but returning wrong or failing results (available, unreliable), data lost (not durable). A columns step compares the three on question asked, how it is measured, what failure looks like and how it is improved. The candidate can give a one-line definition of each.",
+      "interview": "What is the difference between availability, reliability and durability?"
+    },
+    {
+      "id": "O2",
+      "text": "Convert nines to downtime and back, and say what each level costs the business.",
+      "acceptance": "A Try It calculator sets a target (99%, 99.9%, 99.99%, 99.999%) and shows allowed downtime per year, month and day: 3.65 days, 8.76 h, 52.6 min, 5.26 min per year, with a per-month figure too. A note states the rule of thumb that each extra nine cuts downtime by 10x and that planned maintenance counts unless the SLA excludes it.",
+      "interview": "How much downtime per year is 99.9%? What about five nines?"
+    },
+    {
+      "id": "O3",
+      "text": "Compute the availability of components in series (multiplies down) and in parallel (redundancy multiplies the failure chance), with the independence assumption stated.",
+      "acceptance": "A Try It sets component availability, count and mode (serial or parallel): three 99.9% in series show 99.7% (about 26 h per year), two 99% in parallel show 99.99%, two 99.9% in parallel show 99.9999%. The summary states that independent failures are assumed and that a shared dependency (one load balancer, one region) caps the result.",
+      "interview": "Service A calls B and C, each 99.9%. What is the availability of A? How does adding a replica change it?"
+    },
+    {
+      "id": "O4",
+      "text": "Relate availability to MTBF and MTTR and explain why faster recovery is often cheaper than fewer failures.",
+      "acceptance": "A PrepSim trace shows a year timeline with failures and repairs and the formula MTBF / (MTBF + MTTR) updating: 720 h MTBF with 1 h MTTR gives 99.86%, with 6 min MTTR gives 99.99%. The candidate can say that cutting MTTR tenfold gains about one nine and name detection and automatic recovery as the levers.",
+      "interview": "Your service fails about once a month. How do you improve availability without stopping failures?"
+    },
+    {
+      "id": "O5",
+      "text": "Explain durability: data survives disk, machine and zone loss through replication, what eleven nines means, and why durability and availability are not the same number.",
+      "acceptance": "A diagram step shows a write copied to 3 places in different zones, one copy lost, the data still readable, and a new copy rebuilt. The step text states that 99.999999999% durability means about one object lost per 10 million objects every 10,000 years (a design target, not a promise), and shows a storage service that is 99.99% available but 11 nines durable. Backups against human error and replication lag are named as limits (replication copies a bad delete too).",
+      "interview": "How do you make sure data is never lost? How does S3 get eleven nines?"
+    },
+    {
+      "id": "O6",
+      "text": "Use the vocabulary in an interview: tie each word to the right part of a design, pick the one that matters most for a component, and give a short structured answer with numbers.",
+      "acceptance": "A Board sort step has the reader classify at least 6 statements or components (checkout API, photo archive, bank ledger, search, 'returns a wrong total', 'lost the user's upload') into availability, reliability or durability with a reason. A closing recall step gives a 4-sentence 'Say it' answer that names a target, the downtime it allows and one design move for each of the three.",
+      "interview": "What availability would you target for this system and how would you get there?"
+    }
+  ],
+  "mandatoryConcepts": [
+    "Availability: fraction of time the service is up and usable, uptime / (uptime + downtime)",
+    "Reliability: probability of working correctly for a period without failing; correctness, not just being up",
+    "Durability: probability stored data is not lost or corrupted over time",
+    "Nines to downtime per year: 99% 3.65 days, 99.9% 8.76 h, 99.99% 52.6 min, 99.999% 5.26 min",
+    "Each extra nine is 10x less downtime and usually much more cost",
+    "Serial composition multiplies availabilities (chain is weaker than its weakest part)",
+    "Parallel composition: unavailability multiplies, 1 - (1 - a)^n, assuming independent failures",
+    "MTBF, MTTR and A = MTBF / (MTBF + MTTR); improving MTTR is often easier than raising MTBF",
+    "Durability through replication across disks, machines and zones; eleven nines as a design target",
+    "Availability and durability are independent: data can be safe while the service is down",
+    "Interview phrasing: state a target in nines, convert to minutes, justify with the business cost of downtime"
+  ],
+  "supportingConcepts": [
+    "Measuring availability by successful requests versus by time (request-based fits global services better)",
+    "Planned versus unplanned downtime and maintenance windows",
+    "Common-mode failures (shared database, shared region, bad deploy) break the independence assumption",
+    "Backups and point-in-time recovery protect against human error, which replication does not",
+    "Checksums and scrubbing detect silent corruption (one line)",
+    "Erasure coding as a cheaper way to get durability than full copies (one line, details elsewhere)",
+    "Real systems: object storage quoting eleven nines durability against 99.9 to 99.99% availability; cloud SLAs quoting availability only"
+  ],
+  "prerequisites": [
+    "requirements-engineering",
+    "back-of-envelope-estimation",
+    "horizontal-vs-vertical-scaling"
+  ],
+  "misconceptions": [
+    "Availability, reliability and durability mean the same thing. A service can be up and wrong, or down with data safe.",
+    "99.9% is almost 100%. It is still about 8.8 hours of downtime per year, 43 minutes per month.",
+    "Components in a chain average out. They multiply: three 99.9% parts give about 99.7%.",
+    "Two replicas at 99% give 98%. In parallel they give 99.99%, if failures are independent.",
+    "Replication alone makes data safe. It copies deletes and corruption too; backups and versioning are needed.",
+    "High durability means high availability. Object storage can lose nothing and still be unreachable for minutes.",
+    "More nines is always better. Each nine costs roughly 10x more; pick the target from the business cost of downtime.",
+    "You must stop failures to improve availability. Faster detection and recovery (lower MTTR) is often cheaper."
+  ],
+  "interviewQuestions": [
+    "What is the difference between availability, reliability and durability?",
+    "How much downtime per year is 99.9%? 99.99%? Five nines?",
+    "Three services in a chain are each 99.9%. What is the overall availability?",
+    "How does adding a second instance change availability, and when does it not help?",
+    "What are MTBF and MTTR, and how do they relate to availability?",
+    "How would you get eleven nines of durability for stored data?",
+    "What availability target would you set for a payments API versus a photo archive?",
+    "Is replication a backup?"
+  ],
+  "steps": [
+    {
+      "n": 1,
+      "goal": "Hook and definitions on one tiny system (user, app, data store): app down but data intact, app up but wrong, data gone. Three words, three failures (O1).",
+      "engine": "diagram",
+      "why": "One picture with three states; keep to about 3 labels per stage for phone readability (state pill, one badge, one flow)."
+    },
+    {
+      "n": 2,
+      "goal": "Compare the three row by row: question, measured as, failure looks like, improved by, example (O1).",
+      "engine": "board:columns",
+      "why": "Pure comparison; row-by-row reveal. Short cell text (under 8 words) for phone."
+    },
+    {
+      "n": 3,
+      "goal": "Calc: pick a target in nines and see downtime per year, month and day; feel the cost of the next nine (O2).",
+      "engine": "tryit",
+      "why": "'What happens if' with real numbers; reuses a diagram of a single service with a downtime meter. Needs a new rules module (see engineChange)."
+    },
+    {
+      "n": 4,
+      "goal": "Calc: serial vs parallel composition; chain of 3 at 99.9%, pair at 99%, and the shared-dependency cap (O3).",
+      "engine": "tryit",
+      "why": "Same module and diagram family, mode control serial or parallel plus per-part availability and count; shows result and downtime per year."
+    },
+    {
+      "n": 5,
+      "goal": "MTBF and MTTR: a year timeline of failures and repairs; MTTR cut from 1 h to 6 min gains about one nine (O4).",
+      "engine": "prepsim:trace",
+      "why": "State over time (up and down bars, running availability); frames show the formula changing. Numbers are illustrative."
+    },
+    {
+      "n": 6,
+      "goal": "Durability: write goes to 3 zones, one copy lost, data survives, new copy rebuilt; eleven nines in plain words; durable but unavailable; replication is not backup (O5).",
+      "engine": "diagram",
+      "why": "Data flows to replicas and a failure removes one; max 3 zone blocks to keep labels readable on a phone."
+    },
+    {
+      "n": 7,
+      "goal": "Classify six statements or components into availability, reliability or durability and say why (O6).",
+      "engine": "board:sort",
+      "why": "Classification practice; checks the three words are no longer mixed."
+    },
+    {
+      "n": 8,
+      "goal": "Say it: 4-sentence answer with a target, its downtime and one move per property; recall cards for the nines table and the formulas (O2, O3, O6).",
+      "engine": "board:flip",
+      "why": "Facts to recall (nines table, series/parallel formulas, MTBF formula, eleven nines meaning)."
+    }
+  ],
+  "engines": [
+    "diagram",
+    "board:columns",
+    "tryit",
+    "prepsim:trace",
+    "board:sort",
+    "board:flip"
+  ],
+  "scenarios": [
+    {
+      "id": "S1",
+      "change": "Step 3: target 99% to 99.9% to 99.99% to 99.999%",
+      "expect": "downtime per year 3.65 d, 8.76 h, 52.6 min, 5.26 min; per month about 7.3 h, 43.8 min, 4.4 min, 26 s; each step 10x smaller"
+    },
+    {
+      "id": "S2",
+      "change": "Step 4: serial, 3 components at 99.9%",
+      "expect": "result about 99.7%, about 26 h per year, worse than any single part"
+    },
+    {
+      "id": "S3",
+      "change": "Step 4: parallel, 2 components at 99%",
+      "expect": "result 99.99%, about 52.6 min per year, with the independence note"
+    },
+    {
+      "id": "S4",
+      "change": "Step 4: parallel pair placed behind one shared component at 99.9%",
+      "expect": "result capped at about 99.9% (shared dependency), showing why redundancy needs independent failure"
+    },
+    {
+      "id": "S5",
+      "change": "Step 5: MTTR 1 h to 6 min with MTBF 720 h",
+      "expect": "availability 99.86% to 99.99%; downtime per year about 12 h to about 1.2 h"
+    },
+    {
+      "id": "S6",
+      "change": "Step 6: lose one of three copies",
+      "expect": "read still succeeds, copy rebuilt in another zone; lose all three copies at once is shown as the rare case replication does not cover without backups"
+    },
+    {
+      "id": "S7",
+      "change": "Step 7: classify all items",
+      "expect": "checkout API -> availability; 'returns a wrong total' -> reliability; photo archive and lost upload -> durability; each with a reason"
+    }
+  ],
+  "outOfScope": [
+    "Single points of failure, redundancy patterns, active-active vs active-passive design (topic spof-redundancy; mention only)",
+    "SLI, SLO, SLA and error budgets (Intermediate topic; mention that targets become SLOs)",
+    "Failover mechanics, health checks, leader election, split brain (Intermediate topic; mention only)",
+    "Replication protocols, quorum and consistency (replication topics)",
+    "Erasure coding maths, disk failure rates, scrubbing internals (one-line mention at most)",
+    "Chaos engineering, incident management, disaster recovery RPO and RTO in depth",
+    "Specific cloud SLA numbers beyond one illustrative object-storage example",
+    "AI/LLM topics"
+  ],
+  "files": [
+    "src/content/lessons/system-design/availability-reliability-durability.ts",
+    "src/content/lessons/system-design/availability-reliability-durability.check.mjs",
+    "src/components/lessons/rules/availability.ts",
+    "src/components/lessons/rules/availability.check.mjs"
+  ],
+  "assumptions": [
+    "Research skipped (0 of 2 rounds used): nines table, series/parallel formulas and MTBF/(MTBF+MTTR) are standard textbook material; 365-day year (8,760 h) used. Only fact worth a source check by the builder: object-storage providers state eleven nines durability as a design target (published as 99.999999999%, about one object in 10 million lost per 10,000 years) and lower availability (about 99.9 to 99.99%). Wording in the lesson says 'design target' and names no provider, to avoid a stale or unverified claim.",
+    "Arithmetic checked: 0.999^3 = 0.997003; 1-(0.01)^2 = 0.9999; 1-(0.001)^2 = 0.999999; 720/(720+1) = 0.99861; 720/(720+0.1) = 0.99986; 8760 x 0.001 = 8.76 h; 525,600 min x 0.0001 = 52.56 min; x 0.00001 = 5.26 min.",
+    "Step 3 and 4 use one new Try It rules module 'availability' (a lesson has one config.rules id): controls target/part availability (99, 99.9, 99.99, 99.999), count (1-4), mode (serial | parallel), optional shared component toggle; metrics: availability %, downtime per year, per month. Additive module registered in rules/index.ts, existing modules untouched, with a .check.mjs proving the S1-S4 numbers. If the engineer finds one config cannot serve both steps, report a blocker instead of inventing an engine.",
+    "Step 5 PrepSim trace is data only (frames with up/down state and running availability), seeded and illustrative; if PrepSim cannot express a timeline bar, fall back to a diagram with badges and tell the orchestrator.",
+    "Phone readability: at most about 3 floating labels per diagram step; prefer board and Try It for number-heavy steps; known crowding limits are in dev-ai/knowledge/backlog.md.",
+    "Request-based vs time-based availability and planned maintenance are one-line notes in step 3, not separate steps.",
+    "Lesson length about 9-10 minutes, level Beginner, consistent with sibling Fundamentals lessons. Next topic spof-redundancy takes the redundancy design; step 4 only points to it.",
+    "No AI/LLM examples."
+  ],
+  "engineChange": {
+    "approvedBy": "orchestrator",
+    "rule": "backward-compatible engine improvements need no owner approval (owner, 2026-12-11)",
+    "what": "new Try It rules module `availability`, registered in rules/index.ts; existing modules untouched"
+  }
+}

@@ -1,0 +1,604 @@
+{
+  "slug": "spof-redundancy",
+  "domain": "system-design",
+  "type": "B",
+  "status": "COMPLETED_STATIC",
+  "contract": {
+    "version": 1,
+    "path": "/Users/saurav/Library/Application Support/Claude/scratch-workspaces/92f6c719-4a0e-4e43-ba24-2310b43680fc/b81d53c5-c622-4738-9f55-be5fb46988d5/scratch-2026-11-21-09b26a/prepinminutes/dev-ai/contracts/spof-redundancy.v1.json",
+    "objectives": [
+      "O1",
+      "O2",
+      "O3",
+      "O4",
+      "O5",
+      "O6"
+    ]
+  },
+  "revision": "2f60ce874c",
+  "files": [
+    "src/content/lessons/system-design/spof-redundancy.ts",
+    "src/content/lessons/system-design/spof-redundancy.check.mjs"
+  ],
+  "counters": {
+    "invocations": 10,
+    "planning": 1,
+    "planningCorrection": 0,
+    "research": 0,
+    "alternatives": 0,
+    "approaches": 0,
+    "refinement": 1,
+    "arbitration": 0
+  },
+  "invocations": [
+    {
+      "at": "2026-12-11T06:21:13.942Z",
+      "agent": "learning-architect",
+      "task": "plan",
+      "revision": null
+    },
+    {
+      "at": "2026-12-11T06:23:21.803Z",
+      "agent": "lesson-engineer",
+      "task": "build",
+      "revision": null
+    },
+    {
+      "at": "2026-12-11T07:14:00.606Z",
+      "agent": "technical-reviewer",
+      "task": "review",
+      "revision": "1ac10eb811"
+    },
+    {
+      "at": "2026-12-11T07:14:30.979Z",
+      "agent": "candidate-reviewer",
+      "task": "review",
+      "revision": "1ac10eb811"
+    },
+    {
+      "at": "2026-12-11T07:15:23.278Z",
+      "agent": "ux-interaction-reviewer",
+      "task": "review",
+      "revision": "1ac10eb811"
+    },
+    {
+      "at": "2026-12-11T07:17:34.415Z",
+      "agent": "lesson-engineer",
+      "task": "refine",
+      "revision": "1ac10eb811"
+    },
+    {
+      "at": "2026-12-11T07:51:15.674Z",
+      "agent": "technical-reviewer",
+      "task": "review",
+      "revision": "bda26545a9"
+    },
+    {
+      "at": "2026-12-11T07:51:15.768Z",
+      "agent": "candidate-reviewer",
+      "task": "review",
+      "revision": "bda26545a9"
+    },
+    {
+      "at": "2026-12-11T07:51:15.852Z",
+      "agent": "ux-interaction-reviewer",
+      "task": "review",
+      "revision": "bda26545a9"
+    },
+    {
+      "at": "2026-12-11T07:58:13.635Z",
+      "agent": "ux-interaction-reviewer",
+      "task": "review",
+      "revision": "2f60ce874c"
+    }
+  ],
+  "results": {
+    "technical-reviewer": {
+      "status": "PASS",
+      "revision": "bda26545a9",
+      "contentRevision": "4e99ce51f7",
+      "objectives": {
+        "O1": "MET",
+        "O2": "MET",
+        "O3": "MET",
+        "O4": "MET",
+        "O5": "MET",
+        "O6": "MET"
+      },
+      "inspected": {},
+      "reason": null,
+      "at": "2026-12-11T07:52:18.495Z"
+    },
+    "candidate-reviewer": {
+      "status": "PASS",
+      "revision": "bda26545a9",
+      "contentRevision": "4e99ce51f7",
+      "objectives": {
+        "O1": "MET",
+        "O2": "MET",
+        "O3": "MET",
+        "O4": "MET",
+        "O5": "MET",
+        "O6": "MET"
+      },
+      "inspected": {},
+      "reason": null,
+      "at": "2026-12-11T07:52:18.758Z"
+    },
+    "ux-interaction-reviewer": {
+      "status": "PASS",
+      "revision": "2f60ce874c",
+      "contentRevision": "4e99ce51f7",
+      "objectives": {
+        "O1": "MET",
+        "O2": "MET",
+        "O3": "MET",
+        "O4": "MET",
+        "O5": "MET",
+        "O6": "MET"
+      },
+      "inspected": {
+        "header": {
+          "status": "PASS",
+          "evidence": "dev-ai/evidence/spof-redundancy/2f60ce874c/desktop-full.jpg, phone-full.jpg, desktop-step4.jpg",
+          "reference": "http-https-tls header per components.md"
+        },
+        "metric-tiles": {
+          "status": "PASS",
+          "evidence": "dev-ai/evidence/spof-redundancy/2f60ce874c/desktop-step3.jpg (1 / Not yet / 5), desktop-step9.jpg (4 / Only apps / 4), desktop-step4.jpg (dashes on board steps are known backlog)",
+          "reference": "http-https-tls metric tiles"
+        },
+        "stage-controls": {
+          "status": "PASS",
+          "evidence": "dev-ai/evidence/spof-redundancy/2f60ce874c/desktop-step3.jpg, desktop-step9.jpg (Replay/Pause/Full screen top-right, nothing beneath), desktop-step4.jpg (board's own Next point/Show all plus Full screen, no overlap)",
+          "reference": "load-balancers-traffic stage controls"
+        },
+        "step-panel": {
+          "status": "PASS",
+          "evidence": "dev-ai/evidence/spof-redundancy/2f60ce874c/desktop-step3.jpg, desktop-step4.jpg, desktop-step9.jpg",
+          "reference": "http-https-tls step panel"
+        },
+        "learn-list": {
+          "status": "PASS",
+          "evidence": "dev-ai/evidence/spof-redundancy/2f60ce874c/desktop-step3.jpg (2 ticked), desktop-step4.jpg (3), desktop-step9.jpg (6)",
+          "reference": "http-https-tls learn list"
+        },
+        "stepper": {
+          "status": "PASS",
+          "evidence": "dev-ai/evidence/spof-redundancy/2f60ce874c/desktop-stepper-step10.png, phone-stepper-step10.png, desktop-step4.jpg (10 steps, rail meets circles); report.json aligned",
+          "reference": "dev-ai/evidence/_reference/desktop-stepper.png and phone-stepper.png"
+        },
+        "board": {
+          "status": "PASS",
+          "evidence": "dev-ai/evidence/spof-redundancy/2f60ce874c/desktop-step4.jpg (now renders), desktop-step6.jpg, desktop-step8.jpg",
+          "reference": "requirements-engineering (columns) and url-shortener (brief)"
+        },
+        "prepsim": {
+          "status": "PASS",
+          "evidence": "dev-ai/evidence/spof-redundancy/2f60ce874c/desktop-step5.jpg, desktop-step7.jpg (idle dots and phone inner scroll known backlog)",
+          "reference": "url-shortener PrepSim"
+        },
+        "diagram": {
+          "status": "PASS",
+          "evidence": "dev-ai/evidence/spof-redundancy/2f60ce874c/desktop-step3.jpg (route inside stage, 'Still serving' clear; crash X over label known backlog), desktop-step9.jpg (all nodes visible, no callout)",
+          "reference": "load-balancers-traffic diagram"
+        }
+      },
+      "reason": null,
+      "at": "2026-12-11T07:59:39.353Z"
+    }
+  },
+  "checks": {
+    "types": {
+      "status": "PASS",
+      "revision": "2f60ce874c",
+      "evidence": "dev-ai/evidence/spof-redundancy/2f60ce874c/types.log",
+      "at": "2026-12-11T07:57:44.107Z"
+    },
+    "lesson-check": {
+      "status": "PASS",
+      "revision": "2f60ce874c",
+      "evidence": "dev-ai/evidence/spof-redundancy/2f60ce874c/lesson-check.log",
+      "at": "2026-12-11T07:57:44.155Z"
+    },
+    "browser-desktop": {
+      "status": "PASS",
+      "revision": "2f60ce874c",
+      "evidence": "dev-ai/evidence/spof-redundancy/2f60ce874c/report.json",
+      "at": "2026-12-11T07:57:44.205Z"
+    },
+    "browser-phone": {
+      "status": "PASS",
+      "revision": "2f60ce874c",
+      "evidence": "dev-ai/evidence/spof-redundancy/2f60ce874c/report.json",
+      "at": "2026-12-11T07:57:44.247Z"
+    }
+  },
+  "findings": {
+    "2d217e6c727c": {
+      "id": "2d217e6c727c",
+      "reviewer": "technical-reviewer",
+      "severity": "MEDIUM",
+      "category": "accuracy",
+      "objective": "O3",
+      "step": 6,
+      "expected": "Active-active vs active-passive guidance consistent with how the lesson pairs the load balancer.",
+      "actual": "Step 6 says balancers are usually active-active (row 'Typical use', card a5 'App tier, balancers'), but steps 3 and 9 describe the second balancer as one that 'takes over' with a 'floating address', which is active-passive. A candidate gets two opposite labels for the same component.",
+      "evidence": "spof-redundancy.ts:473 vs :301, :320, :609",
+      "fix": "Change card a5 and the row-5 note to 'App tier, stateless services' and mention in the note that balancer pairs can be either (floating-IP pair is active-passive, managed or DNS-spread balancers are active-active).",
+      "status": "RESOLVED",
+      "repeats": 0,
+      "revision": "1ac10eb811"
+    },
+    "5d5a432242c8": {
+      "id": "5d5a432242c8",
+      "reviewer": "technical-reviewer",
+      "severity": "MEDIUM",
+      "category": "accuracy",
+      "objective": "O4",
+      "step": 7,
+      "expected": "The zone-1 outage note must be backed by a load figure the learner can see.",
+      "actual": "Note says the zone-2 copy keeps serving 'because it had room to spare'. The 30% busy assumption only lives in a code comment; the sim nodes show no load, and step 5 had just taught 60% busy, where one survivor would need 180% and fail. A learner carrying 60% over sees a contradiction.",
+      "evidence": "spof-redundancy.ts:58 (comment only), :70, :92; desktop-step7.jpg",
+      "fix": "Add sub '30% busy' to a1-a3 and put 'each copy about 30% busy, so one can carry all the traffic (3 x 30% = 90%)' in the note or step text.",
+      "status": "RESOLVED",
+      "repeats": 0,
+      "revision": "1ac10eb811"
+    },
+    "680ba77db9e8": {
+      "id": "680ba77db9e8",
+      "reviewer": "technical-reviewer",
+      "severity": "MEDIUM",
+      "category": "accuracy",
+      "objective": "O6",
+      "step": 9,
+      "expected": "Machines tile and single-copy layers count follow one consistent definition across the five moves.",
+      "actual": "Start state shows Machines = 2 although the diagram shows DNS, balancer, app, database (4; or 3 if DNS is excluded). Moves 1-5 then count 4,5,6,6,6+ which excludes DNS, so the start value is off by one against the moves. The tile 'Single-copy layers' counts DNS and zone as layers (5 at start) while Machines ignores DNS.",
+      "evidence": "spof-redundancy.ts:645 (boxes [\"2\"]) vs :596-640; desktop-step9.jpg (Machines 4 after move 1 with DNS drawn)",
+      "fix": "Set the start tile to boxes 3 (balancer, app, database) and rename the tile to 'Machines (excl. DNS)', or count DNS consistently (start 4, then 5,6,7,7,8).",
+      "status": "RESOLVED",
+      "repeats": 0,
+      "revision": "1ac10eb811"
+    },
+    "176e8fa0f2bb": {
+      "id": "176e8fa0f2bb",
+      "reviewer": "technical-reviewer",
+      "severity": "LOW",
+      "category": "accuracy",
+      "objective": "O6",
+      "step": 9,
+      "expected": "Final state consistent with the message 'never say no single point of failure'.",
+      "actual": "After move 5 the tile reads 'Single-copy layers 0', 'Yes, mostly', while the note tells the candidate never to claim no SPOF.",
+      "evidence": "spof-redundancy.ts:640 and :652-653",
+      "fix": "Make the label read 'Single-copy layers (of 5 listed)' or show the final value as '0 listed' in the caption; keep the callout as the headline.",
+      "status": "RESOLVED",
+      "repeats": 0,
+      "revision": "1ac10eb811"
+    },
+    "e5936b108b68": {
+      "id": "e5936b108b68",
+      "reviewer": "technical-reviewer",
+      "severity": "LOW",
+      "category": "accuracy",
+      "objective": "O2",
+      "step": 4,
+      "expected": "DNS fix precise.",
+      "actual": "Row note says 'second provider or anycast DNS'. Anycast on a single provider spreads across sites but is still one provider; and resolver caching (TTL) is not mentioned, so 'nobody finds you' overstates a short outage.",
+      "evidence": "spof-redundancy.ts:371",
+      "fix": "Say 'a second DNS provider (anycast helps within one provider, not across providers)' and optionally 'cached answers hide short outages'.",
+      "status": "RESOLVED",
+      "repeats": 0,
+      "revision": "1ac10eb811"
+    },
+    "68122aecd702": {
+      "id": "68122aecd702",
+      "reviewer": "technical-reviewer",
+      "severity": "LOW",
+      "category": "clarity",
+      "objective": "O3",
+      "step": 5,
+      "expected": "N in N+1 defined for the three-copy sim.",
+      "actual": "Three copies at 60% is N=2 plus 1 spare (180 units needs 2 full copies), but N is never stated. The note says N+2 'would have covered this' without showing a fourth copy (4 copies, lose 2, 2 survivors at 90%).",
+      "evidence": "spof-redundancy.ts:44, :53, :430",
+      "fix": "Add to the lose-1 note: 'The load needs 2 copies (N=2); the third is the spare (N+1)' and to the lose-2 note: 'With 4 copies (N+2), two survivors would sit at 90%'.",
+      "status": "RESOLVED",
+      "repeats": 0,
+      "revision": "1ac10eb811"
+    },
+    "477d2df246c0": {
+      "id": "477d2df246c0",
+      "reviewer": "candidate-reviewer",
+      "severity": "MEDIUM",
+      "category": "layout",
+      "objective": "O6",
+      "step": 9,
+      "expected": "All nodes of the final design stay visible so the candidate sees the database move (move 3) on the diagram.",
+      "actual": "On desktop the 'Still at risk' callout is placed over the Database node, hiding most of it. On phone the callout sits above the diagram and shrinks the drawing.",
+      "evidence": "desktop-step9.jpg (callout over Database at bottom right); phone-step9.jpg",
+      "fix": "Move the callout to a free corner (for example top left under Users) or shrink it so it does not cover the database node.",
+      "status": "RESOLVED",
+      "repeats": 0,
+      "revision": "1ac10eb811"
+    },
+    "36cfd0f46fd8": {
+      "id": "36cfd0f46fd8",
+      "reviewer": "candidate-reviewer",
+      "severity": "LOW",
+      "category": "clarity",
+      "objective": "O4",
+      "step": 7,
+      "expected": "A candidate sees why the single zone-2 copy survives: it had spare room.",
+      "actual": "Step 5 shows copies at 60% busy, but step 7 silently uses about 30% busy (only in a code comment); the zone 1 note says 'it had room to spare' with no number, so a careful reader may ask why one copy copes here and not in step 5.",
+      "evidence": "spof-redundancy.ts SHARED_SIM comment and zone1 note; step 7 text",
+      "fix": "Add 'about 30% busy each' to the step 7 text or node sub-labels.",
+      "status": "RESOLVED",
+      "repeats": 0,
+      "revision": "1ac10eb811"
+    },
+    "0fc66aff20bd": {
+      "id": "0fc66aff20bd",
+      "reviewer": "candidate-reviewer",
+      "severity": "LOW",
+      "category": "clarity",
+      "objective": "O6",
+      "step": 9,
+      "expected": "The residual-risk callout is the payoff after move 5.",
+      "actual": "The 'Still at risk' callout is on screen from the first move, so the ending is visible before the build-up starts; the step text also says 'Each one removes one single-copy layer' while move 4 (second zone) is a failure-domain fix rather than a layer.",
+      "evidence": "desktop-step9.jpg; spof-redundancy.ts step 9 text and m4",
+      "fix": "Optional: reveal the callout only on move 5, and say 'removes one single-copy risk'.",
+      "status": "RESOLVED",
+      "repeats": 0,
+      "revision": "1ac10eb811"
+    },
+    "4ad126363197": {
+      "id": "4ad126363197",
+      "reviewer": "candidate-reviewer",
+      "severity": "LOW",
+      "category": "clarity",
+      "objective": "O3",
+      "step": 5,
+      "expected": "Sim steps show the effect before the learner interacts.",
+      "actual": "Counters read '-' and 0 until a switch is turned on, so the 60% baseline is only in node labels; the help line 'Turn on a problem' does not say which of the two to try first.",
+      "evidence": "desktop-step5.jpg",
+      "fix": "Optional: make the help line say 'Start with Lose 1 of 3'.",
+      "status": "RESOLVED",
+      "repeats": 0,
+      "revision": "1ac10eb811"
+    },
+    "bbbe0a8e976c": {
+      "id": "bbbe0a8e976c",
+      "reviewer": "candidate-reviewer",
+      "severity": "SUGGESTION",
+      "category": "coverage",
+      "objective": "O5",
+      "step": 8,
+      "expected": "Candidate can state the failure modes redundancy adds.",
+      "actual": "Failover bugs, split brain and lag are named in step 8 text in one line and only 'untested standby' is explained; this is enough for the objective and split brain is out of scope.",
+      "evidence": "spof-redundancy.ts step 8 text; step 10 card s4",
+      "fix": "No change needed.",
+      "status": "RESOLVED",
+      "repeats": 0,
+      "revision": "1ac10eb811"
+    },
+    "a3554d76467d": {
+      "id": "a3554d76467d",
+      "reviewer": "ux-interaction-reviewer",
+      "severity": "MEDIUM",
+      "category": "layout",
+      "objective": "O1",
+      "step": 3,
+      "expected": "Every connector between Users, balancers, app and database stays inside the stage",
+      "actual": "Users to Second Balancer connector (with a travelling request dot at x~64) leaves the stage at the left edge and re-enters near the Second Balancer, so the path looks cut off; the Second Balancer sits hard against the left border. Same on phone, where the balancer and its 'Still serving' badge touch the left edge.",
+      "evidence": "desktop-step3.jpg (left edge, y 270-400); phone-step3.jpg (top-left of stage)",
+      "fix": "Shift the diagram layout right or move lb2 inward (for example a larger u/v offset) so the whole route stays within the stage margins.",
+      "status": "RESOLVED",
+      "repeats": 0,
+      "revision": "1ac10eb811"
+    },
+    "2484bae80c45": {
+      "id": "2484bae80c45",
+      "reviewer": "ux-interaction-reviewer",
+      "severity": "MEDIUM",
+      "category": "layout",
+      "objective": "O6",
+      "step": 9,
+      "expected": "The 'Still at risk' callout does not cover diagram nodes",
+      "actual": "The callout is anchored bottom-right and hides most of the Database node (only its top and the 'Database' label show) on desktop; on phone it covers the lower half of the stage over the load balancer, app and database.",
+      "evidence": "desktop-step9.jpg (x 683-972, y 545-643); phone-step9.jpg (callout over the diagram)",
+      "fix": "Place the callout in a free corner (top-right, clear of DNS) or below the diagram, and avoid the node and label columns.",
+      "status": "RESOLVED",
+      "repeats": 0,
+      "revision": "1ac10eb811"
+    },
+    "9f9dc687c57e": {
+      "id": "9f9dc687c57e",
+      "reviewer": "ux-interaction-reviewer",
+      "severity": "LOW",
+      "category": "clarity",
+      "objective": "O3",
+      "step": 5,
+      "expected": "Idle PrepSim shows health-check dots on or beside the connectors",
+      "actual": "Before any toggle, green dots float in empty space above the load balancer and app boxes (steps 5 and 7) rather than on the dashed lines, which reads as stray marks.",
+      "evidence": "desktop-step5.jpg (y~425), desktop-step7.jpg (y~425)",
+      "fix": "Anchor the idle dots to the connector line or hide them until a request is sent.",
+      "status": "RESOLVED",
+      "repeats": 0,
+      "revision": "1ac10eb811"
+    },
+    "28bce650291e": {
+      "id": "28bce650291e",
+      "reviewer": "ux-interaction-reviewer",
+      "severity": "LOW",
+      "category": "layout",
+      "objective": "O1",
+      "step": 1,
+      "expected": "Crash X marker does not obscure node text",
+      "actual": "The red crash X sits on top of the 'App' label (step 1) and the 'Load Balancer' label (step 3), making the first word hard to read.",
+      "evidence": "desktop-step1.jpg (App), desktop-step3.jpg (Load Balancer)",
+      "fix": "Raise the X above the icon or draw it behind the label.",
+      "status": "RESOLVED",
+      "repeats": 0,
+      "revision": "1ac10eb811"
+    },
+    "70dbf4ff56bc": {
+      "id": "70dbf4ff56bc",
+      "reviewer": "ux-interaction-reviewer",
+      "severity": "LOW",
+      "category": "layout",
+      "objective": "O1",
+      "step": 1,
+      "expected": "On phone the 3-node diagram uses the stage",
+      "actual": "Step 1 phone diagram occupies the middle third of the stage with tiny labels (about 6 px) although only three nodes are shown. Overlaps the known label-size backlog, but here crowding is not the reason, so there is room for a bigger boost.",
+      "evidence": "phone-full.jpg (stage), phone-step2.jpg",
+      "fix": "Allow a larger scale or tighter fit for 3-5 node scenes on phone.",
+      "status": "RESOLVED",
+      "repeats": 0,
+      "revision": "1ac10eb811"
+    },
+    "10e3d38678bd": {
+      "id": "10e3d38678bd",
+      "reviewer": "ux-interaction-reviewer",
+      "severity": "SUGGESTION",
+      "category": "interaction",
+      "objective": "O3",
+      "step": 5,
+      "expected": "Toggle results are verifiable from evidence",
+      "actual": "Screenshots only show each step's initial state; none shows Lose 1, Lose 2, Zone outage, Bad config push, a board pick change or reset after toggling. I relied on lesson-check.log (survivor load 90%, shared-fate cases) rather than driving the controls.",
+      "evidence": "dev-ai/evidence/spof-redundancy/1ac10eb811/lesson-check.log; step 5 and 7 screenshots",
+      "fix": "Add toggled-state shots for steps 5 and 7 and a reset check to the browser runner.",
+      "status": "RESOLVED",
+      "repeats": 0,
+      "revision": "1ac10eb811"
+    },
+    "8615f2328e6c": {
+      "id": "8615f2328e6c",
+      "reviewer": "technical-reviewer",
+      "severity": "LOW",
+      "category": "accuracy",
+      "objective": "O6",
+      "step": 9,
+      "expected": "The Machines (excl. DNS) tile follows its own label after the last move.",
+      "actual": "Move 5 shows '6+' although adding a second DNS provider adds no machine under the 'excl. DNS' definition; the count stays 6.",
+      "evidence": "spof-redundancy.ts:634 (boxes [\"6+\"]) vs :623 (\"6\")",
+      "fix": "Show '6' on move 5, or relabel the tile 'Machines' and count DNS everywhere.",
+      "status": "OPEN",
+      "repeats": 0,
+      "revision": "bda26545a9"
+    },
+    "6038464bf1de": {
+      "id": "6038464bf1de",
+      "reviewer": "candidate-reviewer",
+      "severity": "LOW",
+      "category": "clarity",
+      "objective": "O3",
+      "step": 5,
+      "expected": "Help line guides the candidate on every switch.",
+      "actual": "The Lose 1 switch carries the 'start here' help line; with the switches shown together the help line text for Lose 2 still reads 'Turn on a problem and watch the counters', so which line shows depends on the active switch and a candidate may see the generic one first.",
+      "evidence": "spof-redundancy.ts:40 vs :49; desktop-step5.jpg",
+      "fix": "Optional: make the default help line the 'Start with Lose 1 of 3, then try Lose 2' text on both switches.",
+      "status": "OPEN",
+      "repeats": 0,
+      "revision": "bda26545a9"
+    },
+    "d6db8a2599ee": {
+      "id": "d6db8a2599ee",
+      "reviewer": "candidate-reviewer",
+      "severity": "SUGGESTION",
+      "category": "coverage",
+      "objective": "O6",
+      "step": 9,
+      "expected": "The residual-risk callout is the payoff of the walkthrough.",
+      "actual": "Residual risks (shared config, region, human error) now appear only in the move 5 text and the tip note, which is a good ending; no change needed.",
+      "evidence": "spof-redundancy.ts:636, :646-647; desktop-step9.jpg",
+      "fix": "No change needed.",
+      "status": "OPEN",
+      "repeats": 0,
+      "revision": "bda26545a9"
+    },
+    "e9e8b85259f1": {
+      "id": "e9e8b85259f1",
+      "reviewer": "ux-interaction-reviewer",
+      "severity": "LOW",
+      "category": "layout",
+      "objective": "O3",
+      "step": 4,
+      "expected": "Board uses the stage.",
+      "actual": "Board fills the top third; lower stage empty. Known backlog (half-empty wide stages).",
+      "evidence": "desktop-step4.jpg",
+      "fix": "Optional.",
+      "status": "OPEN",
+      "repeats": 0,
+      "revision": "2f60ce874c"
+    },
+    "ac451700abed": {
+      "id": "ac451700abed",
+      "reviewer": "ux-interaction-reviewer",
+      "severity": "SUGGESTION",
+      "category": "interaction",
+      "objective": "O3",
+      "step": 5,
+      "expected": "Toggled states verifiable.",
+      "actual": "Only initial states captured; relied on lesson-check.log (11 checks passed).",
+      "evidence": "lesson-check.log",
+      "fix": "Add toggled-state shots to the runner.",
+      "status": "OPEN",
+      "repeats": 0,
+      "revision": "2f60ce874c"
+    }
+  },
+  "blockers": {},
+  "history": [
+    {
+      "at": "2026-12-11T06:21:13.871Z",
+      "event": "started",
+      "type": "B"
+    },
+    {
+      "at": "2026-12-11T06:23:21.757Z",
+      "event": "contract",
+      "version": 1
+    },
+    {
+      "at": "2026-12-11T06:45:14.995Z",
+      "event": "revision",
+      "rev": "26e72ff781"
+    },
+    {
+      "at": "2026-12-11T06:51:49.051Z",
+      "event": "revision",
+      "rev": "1ac10eb811"
+    },
+    {
+      "at": "2026-12-11T07:17:29.563Z",
+      "event": "verified",
+      "revision": "1ac10eb811"
+    },
+    {
+      "at": "2026-12-11T07:17:34.372Z",
+      "event": "round",
+      "kind": "refinement",
+      "n": 1
+    },
+    {
+      "at": "2026-12-11T07:46:16.740Z",
+      "event": "revision",
+      "rev": "bda26545a9"
+    },
+    {
+      "at": "2026-12-11T07:56:24.570Z",
+      "event": "revision",
+      "rev": "2f60ce874c"
+    },
+    {
+      "at": "2026-12-11T07:59:39.479Z",
+      "event": "verified",
+      "revision": "2f60ce874c"
+    },
+    {
+      "at": "2026-12-11T07:59:39.527Z",
+      "event": "completed",
+      "revision": "2f60ce874c"
+    }
+  ],
+  "contentRevision": "4e99ce51f7"
+}

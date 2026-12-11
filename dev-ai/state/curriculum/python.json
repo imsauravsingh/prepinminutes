@@ -1,0 +1,2354 @@
+[
+  {
+    "slug": "how-python-runs-cpython-bytecode-and-the-interpreter",
+    "title": "How Python Runs: CPython, Bytecode & the Interpreter",
+    "id": "PYN001",
+    "priority": "P1",
+    "section": "Python Fundamentals & Ecosystem",
+    "category": "Platform & Ecosystem"
+  },
+  {
+    "slug": "python-versions-3-8-3-14-release-cycle-and-end-of-life",
+    "title": "Python Versions 3.8–3.14, Release Cycle & End of Life",
+    "id": "PYN002",
+    "priority": "P1",
+    "section": "Python Fundamentals & Ecosystem",
+    "category": "Platform & Ecosystem"
+  },
+  {
+    "slug": "python-implementations-cpython-pypy-and-others",
+    "title": "Python Implementations: CPython, PyPy & Others",
+    "id": "PYN003",
+    "priority": "P1",
+    "section": "Python Fundamentals & Ecosystem",
+    "category": "Platform & Ecosystem"
+  },
+  {
+    "slug": "python-use-cases-and-limitations",
+    "title": "Python Use Cases & Limitations",
+    "id": "PYN004",
+    "priority": "P1",
+    "section": "Python Fundamentals & Ecosystem",
+    "category": "Platform & Ecosystem"
+  },
+  {
+    "slug": "virtual-environments-and-venv",
+    "title": "Virtual Environments & venv",
+    "id": "PYN005",
+    "priority": "P1",
+    "section": "Python Fundamentals & Ecosystem",
+    "category": "Packaging & Environments"
+  },
+  {
+    "slug": "pip-requirements-and-dependency-resolution",
+    "title": "pip, Requirements & Dependency Resolution",
+    "id": "PYN006",
+    "priority": "P1",
+    "section": "Python Fundamentals & Ecosystem",
+    "category": "Packaging & Environments"
+  },
+  {
+    "slug": "pyproject-toml-and-modern-packaging",
+    "title": "pyproject.toml & Modern Packaging",
+    "id": "PYN007",
+    "priority": "P1",
+    "section": "Python Fundamentals & Ecosystem",
+    "category": "Packaging & Environments"
+  },
+  {
+    "slug": "poetry-uv-and-pip-tools",
+    "title": "Poetry, uv & pip-tools",
+    "id": "PYN008",
+    "priority": "P1",
+    "section": "Python Fundamentals & Ecosystem",
+    "category": "Packaging & Environments"
+  },
+  {
+    "slug": "building-and-publishing-packages-wheels-and-sdists",
+    "title": "Building & Publishing Packages: Wheels & sdists",
+    "id": "PYN009",
+    "priority": "P1",
+    "section": "Python Fundamentals & Ecosystem",
+    "category": "Packaging & Environments"
+  },
+  {
+    "slug": "modules-packages-and-import-basics",
+    "title": "Modules, Packages & Import Basics",
+    "id": "PYN010",
+    "priority": "P1",
+    "section": "Python Fundamentals & Ecosystem",
+    "category": "Packaging & Environments"
+  },
+  {
+    "slug": "lockfiles-and-reproducible-builds",
+    "title": "Lockfiles & Reproducible Builds",
+    "id": "PYN011",
+    "priority": "P1",
+    "section": "Python Fundamentals & Ecosystem",
+    "category": "Packaging & Environments"
+  },
+  {
+    "slug": "dynamic-typing-names-vs-objects",
+    "title": "Dynamic Typing: Names vs Objects",
+    "id": "PYN012",
+    "priority": "P1",
+    "section": "Python Fundamentals & Ecosystem",
+    "category": "Language Basics"
+  },
+  {
+    "slug": "mutable-vs-immutable-types",
+    "title": "Mutable vs Immutable Types",
+    "id": "PYN013",
+    "priority": "P1",
+    "section": "Python Fundamentals & Ecosystem",
+    "category": "Language Basics"
+  },
+  {
+    "slug": "numbers-int-float-decimal-and-fraction",
+    "title": "Numbers: int, float, Decimal & Fraction",
+    "id": "PYN014",
+    "priority": "P1",
+    "section": "Python Fundamentals & Ecosystem",
+    "category": "Language Basics"
+  },
+  {
+    "slug": "strings-bytes-and-unicode",
+    "title": "Strings, Bytes & Unicode",
+    "id": "PYN015",
+    "priority": "P1",
+    "section": "Python Fundamentals & Ecosystem",
+    "category": "Language Basics"
+  },
+  {
+    "slug": "truthiness-equality-and-identity-vs-is",
+    "title": "Truthiness, Equality & Identity (== vs is)",
+    "id": "PYN016",
+    "priority": "P1",
+    "section": "Python Fundamentals & Ecosystem",
+    "category": "Language Basics"
+  },
+  {
+    "slug": "scope-legb-global-and-nonlocal",
+    "title": "Scope: LEGB, global & nonlocal",
+    "id": "PYN017",
+    "priority": "P1",
+    "section": "Python Fundamentals & Ecosystem",
+    "category": "Language Basics"
+  },
+  {
+    "slug": "pass-by-object-reference-and-mutable-default-arguments",
+    "title": "Pass-by-Object-Reference & Mutable Default Arguments",
+    "id": "PYN018",
+    "priority": "P1",
+    "section": "Python Fundamentals & Ecosystem",
+    "category": "Language Basics"
+  },
+  {
+    "slug": "functions-args-and-kwargs",
+    "title": "Functions, *args & **kwargs",
+    "id": "PYN019",
+    "priority": "P1",
+    "section": "Core Python & OOP",
+    "category": "Functions"
+  },
+  {
+    "slug": "keyword-only-and-positional-only-parameters",
+    "title": "Keyword-Only & Positional-Only Parameters",
+    "id": "PYN020",
+    "priority": "P1",
+    "section": "Core Python & OOP",
+    "category": "Functions"
+  },
+  {
+    "slug": "closures-and-late-binding",
+    "title": "Closures & Late Binding",
+    "id": "PYN021",
+    "priority": "P1",
+    "section": "Core Python & OOP",
+    "category": "Functions"
+  },
+  {
+    "slug": "decorators-function-and-class-decorators",
+    "title": "Decorators: Function & Class Decorators",
+    "id": "PYN022",
+    "priority": "P1",
+    "section": "Core Python & OOP",
+    "category": "Functions"
+  },
+  {
+    "slug": "functools-partial-wraps-lru-cache-and-cache",
+    "title": "functools: partial, wraps, lru_cache & cache",
+    "id": "PYN023",
+    "priority": "P1",
+    "section": "Core Python & OOP",
+    "category": "Functions"
+  },
+  {
+    "slug": "lambdas-map-filter-and-comprehensions",
+    "title": "Lambdas, map, filter & Comprehensions",
+    "id": "PYN024",
+    "priority": "P1",
+    "section": "Core Python & OOP",
+    "category": "Functions"
+  },
+  {
+    "slug": "classes-instances-and-attributes",
+    "title": "Classes, Instances & Attributes",
+    "id": "PYN025",
+    "priority": "P1",
+    "section": "Core Python & OOP",
+    "category": "Object-Oriented Python"
+  },
+  {
+    "slug": "inheritance-mro-and-super",
+    "title": "Inheritance, MRO & super()",
+    "id": "PYN026",
+    "priority": "P1",
+    "section": "Core Python & OOP",
+    "category": "Object-Oriented Python"
+  },
+  {
+    "slug": "abstract-base-classes-and-protocols",
+    "title": "Abstract Base Classes & Protocols",
+    "id": "PYN027",
+    "priority": "P1",
+    "section": "Core Python & OOP",
+    "category": "Object-Oriented Python"
+  },
+  {
+    "slug": "dunder-methods-and-the-data-model",
+    "title": "Dunder Methods & the Data Model",
+    "id": "PYN028",
+    "priority": "P1",
+    "section": "Core Python & OOP",
+    "category": "Object-Oriented Python"
+  },
+  {
+    "slug": "properties-and-descriptors",
+    "title": "Properties & Descriptors",
+    "id": "PYN029",
+    "priority": "P1",
+    "section": "Core Python & OOP",
+    "category": "Object-Oriented Python"
+  },
+  {
+    "slug": "slots-and-memory",
+    "title": "__slots__ & Memory",
+    "id": "PYN030",
+    "priority": "P1",
+    "section": "Core Python & OOP",
+    "category": "Object-Oriented Python"
+  },
+  {
+    "slug": "classmethod-staticmethod-and-alternative-constructors",
+    "title": "classmethod, staticmethod & Alternative Constructors",
+    "id": "PYN031",
+    "priority": "P1",
+    "section": "Core Python & OOP",
+    "category": "Object-Oriented Python"
+  },
+  {
+    "slug": "dataclasses",
+    "title": "Dataclasses",
+    "id": "PYN032",
+    "priority": "P1",
+    "section": "Core Python & OOP",
+    "category": "Object-Oriented Python"
+  },
+  {
+    "slug": "enums",
+    "title": "Enums",
+    "id": "PYN033",
+    "priority": "P1",
+    "section": "Core Python & OOP",
+    "category": "Object-Oriented Python"
+  },
+  {
+    "slug": "metaclasses-and-init-subclass",
+    "title": "Metaclasses & __init_subclass__",
+    "id": "PYN034",
+    "priority": "P1",
+    "section": "Core Python & OOP",
+    "category": "Object-Oriented Python"
+  },
+  {
+    "slug": "structural-pattern-matching-match",
+    "title": "Structural Pattern Matching (match)",
+    "id": "PYN035",
+    "priority": "P1",
+    "section": "Core Python & OOP",
+    "category": "Modern Python & Errors"
+  },
+  {
+    "slug": "walrus-operator-and-other-3-8-3-12-features",
+    "title": "Walrus Operator & Other 3.8–3.12 Features",
+    "id": "PYN036",
+    "priority": "P1",
+    "section": "Core Python & OOP",
+    "category": "Modern Python & Errors"
+  },
+  {
+    "slug": "python-3-13-and-3-14-free-threading-jit-deferred-annotations-and-template-strings",
+    "title": "Python 3.13 & 3.14: Free-Threading, JIT, Deferred Annotations & Template Strings",
+    "id": "PYN037",
+    "priority": "P1",
+    "section": "Core Python & OOP",
+    "category": "Modern Python & Errors"
+  },
+  {
+    "slug": "exceptions-hierarchy-custom-exceptions-and-chaining",
+    "title": "Exceptions: Hierarchy, Custom Exceptions & Chaining",
+    "id": "PYN038",
+    "priority": "P1",
+    "section": "Core Python & OOP",
+    "category": "Modern Python & Errors"
+  },
+  {
+    "slug": "exception-groups-and-except",
+    "title": "Exception Groups & except*",
+    "id": "PYN039",
+    "priority": "P1",
+    "section": "Core Python & OOP",
+    "category": "Modern Python & Errors"
+  },
+  {
+    "slug": "context-managers-and-contextlib",
+    "title": "Context Managers & contextlib",
+    "id": "PYN040",
+    "priority": "P1",
+    "section": "Core Python & OOP",
+    "category": "Modern Python & Errors"
+  },
+  {
+    "slug": "lists-internals-and-complexity",
+    "title": "Lists: Internals & Complexity",
+    "id": "PYN041",
+    "priority": "P1",
+    "section": "Data Structures, Iteration & Typing",
+    "category": "Built-in Collections"
+  },
+  {
+    "slug": "tuples-and-named-tuples",
+    "title": "Tuples & Named Tuples",
+    "id": "PYN042",
+    "priority": "P1",
+    "section": "Data Structures, Iteration & Typing",
+    "category": "Built-in Collections"
+  },
+  {
+    "slug": "dicts-hash-table-internals-and-ordering",
+    "title": "Dicts: Hash Table Internals & Ordering",
+    "id": "PYN043",
+    "priority": "P1",
+    "section": "Data Structures, Iteration & Typing",
+    "category": "Built-in Collections"
+  },
+  {
+    "slug": "sets-and-frozensets",
+    "title": "Sets & Frozensets",
+    "id": "PYN044",
+    "priority": "P1",
+    "section": "Data Structures, Iteration & Typing",
+    "category": "Built-in Collections"
+  },
+  {
+    "slug": "collections-deque-counter-defaultdict-and-ordereddict",
+    "title": "collections: deque, Counter, defaultdict & OrderedDict",
+    "id": "PYN045",
+    "priority": "P1",
+    "section": "Data Structures, Iteration & Typing",
+    "category": "Built-in Collections"
+  },
+  {
+    "slug": "heapq-and-bisect",
+    "title": "heapq & bisect",
+    "id": "PYN046",
+    "priority": "P1",
+    "section": "Data Structures, Iteration & Typing",
+    "category": "Built-in Collections"
+  },
+  {
+    "slug": "shallow-vs-deep-copy",
+    "title": "Shallow vs Deep Copy",
+    "id": "PYN047",
+    "priority": "P1",
+    "section": "Data Structures, Iteration & Typing",
+    "category": "Built-in Collections"
+  },
+  {
+    "slug": "sorting-sorted-key-functions-and-stability",
+    "title": "Sorting: sorted, Key Functions & Stability",
+    "id": "PYN048",
+    "priority": "P1",
+    "section": "Data Structures, Iteration & Typing",
+    "category": "Built-in Collections"
+  },
+  {
+    "slug": "iterators-and-the-iterator-protocol",
+    "title": "Iterators & the Iterator Protocol",
+    "id": "PYN049",
+    "priority": "P1",
+    "section": "Data Structures, Iteration & Typing",
+    "category": "Iteration"
+  },
+  {
+    "slug": "generators-and-yield",
+    "title": "Generators & yield",
+    "id": "PYN050",
+    "priority": "P1",
+    "section": "Data Structures, Iteration & Typing",
+    "category": "Iteration"
+  },
+  {
+    "slug": "generator-expressions-and-laziness",
+    "title": "Generator Expressions & Laziness",
+    "id": "PYN051",
+    "priority": "P1",
+    "section": "Data Structures, Iteration & Typing",
+    "category": "Iteration"
+  },
+  {
+    "slug": "yield-from-and-generator-delegation",
+    "title": "yield from & Generator Delegation",
+    "id": "PYN052",
+    "priority": "P1",
+    "section": "Data Structures, Iteration & Typing",
+    "category": "Iteration"
+  },
+  {
+    "slug": "itertools-essentials",
+    "title": "itertools Essentials",
+    "id": "PYN053",
+    "priority": "P1",
+    "section": "Data Structures, Iteration & Typing",
+    "category": "Iteration"
+  },
+  {
+    "slug": "comprehensions-vs-loops-readability-and-performance",
+    "title": "Comprehensions vs Loops: Readability & Performance",
+    "id": "PYN054",
+    "priority": "P1",
+    "section": "Data Structures, Iteration & Typing",
+    "category": "Iteration"
+  },
+  {
+    "slug": "type-hints-basics-and-gradual-typing",
+    "title": "Type Hints Basics & Gradual Typing",
+    "id": "PYN055",
+    "priority": "P1",
+    "section": "Data Structures, Iteration & Typing",
+    "category": "Type Hints"
+  },
+  {
+    "slug": "generics-typevar-and-paramspec",
+    "title": "Generics, TypeVar & ParamSpec",
+    "id": "PYN056",
+    "priority": "P1",
+    "section": "Data Structures, Iteration & Typing",
+    "category": "Type Hints"
+  },
+  {
+    "slug": "protocols-and-structural-typing",
+    "title": "Protocols & Structural Typing",
+    "id": "PYN057",
+    "priority": "P1",
+    "section": "Data Structures, Iteration & Typing",
+    "category": "Type Hints"
+  },
+  {
+    "slug": "typeddict-literal-and-final",
+    "title": "TypedDict, Literal & Final",
+    "id": "PYN058",
+    "priority": "P1",
+    "section": "Data Structures, Iteration & Typing",
+    "category": "Type Hints"
+  },
+  {
+    "slug": "type-checkers-mypy-and-pyright",
+    "title": "Type Checkers: mypy & pyright",
+    "id": "PYN059",
+    "priority": "P1",
+    "section": "Data Structures, Iteration & Typing",
+    "category": "Type Hints"
+  },
+  {
+    "slug": "runtime-validation-with-pydantic",
+    "title": "Runtime Validation with Pydantic",
+    "id": "PYN060",
+    "priority": "P1",
+    "section": "Data Structures, Iteration & Typing",
+    "category": "Type Hints"
+  },
+  {
+    "slug": "annotations-at-runtime-and-deferred-evaluation-3-14",
+    "title": "Annotations at Runtime & Deferred Evaluation (3.14)",
+    "id": "PYN061",
+    "priority": "P1",
+    "section": "Data Structures, Iteration & Typing",
+    "category": "Type Hints"
+  },
+  {
+    "slug": "new-generic-and-type-alias-syntax-3-12",
+    "title": "New Generic & type Alias Syntax (3.12+)",
+    "id": "PYN062",
+    "priority": "P1",
+    "section": "Data Structures, Iteration & Typing",
+    "category": "Type Hints"
+  },
+  {
+    "slug": "compilation-to-bytecode-and-the-dis-module",
+    "title": "Compilation to Bytecode & the dis Module",
+    "id": "PYN063",
+    "priority": "P1",
+    "section": "CPython Internals",
+    "category": "Execution"
+  },
+  {
+    "slug": "the-evaluation-loop-and-frames",
+    "title": "The Evaluation Loop & Frames",
+    "id": "PYN064",
+    "priority": "P1",
+    "section": "CPython Internals",
+    "category": "Execution"
+  },
+  {
+    "slug": "specialising-adaptive-interpreter-3-11",
+    "title": "Specialising Adaptive Interpreter (3.11+)",
+    "id": "PYN065",
+    "priority": "P1",
+    "section": "CPython Internals",
+    "category": "Execution"
+  },
+  {
+    "slug": "the-jit-compiler-experimental-3-13",
+    "title": "The JIT Compiler (Experimental, 3.13+)",
+    "id": "PYN066",
+    "priority": "P1",
+    "section": "CPython Internals",
+    "category": "Execution"
+  },
+  {
+    "slug": "import-system-internals-finders-loaders-and-sys-modules",
+    "title": "Import System Internals: Finders, Loaders & sys.modules",
+    "id": "PYN067",
+    "priority": "P1",
+    "section": "CPython Internals",
+    "category": "Execution"
+  },
+  {
+    "slug": "object-model-pyobject-types-and-identity",
+    "title": "Object Model: PyObject, Types & Identity",
+    "id": "PYN068",
+    "priority": "P1",
+    "section": "CPython Internals",
+    "category": "Execution"
+  },
+  {
+    "slug": "reference-counting",
+    "title": "Reference Counting",
+    "id": "PYN069",
+    "priority": "P1",
+    "section": "CPython Internals",
+    "category": "Memory"
+  },
+  {
+    "slug": "cyclic-garbage-collector-and-generations",
+    "title": "Cyclic Garbage Collector & Generations",
+    "id": "PYN070",
+    "priority": "P1",
+    "section": "CPython Internals",
+    "category": "Memory"
+  },
+  {
+    "slug": "the-gc-module-and-tuning",
+    "title": "The gc Module & Tuning",
+    "id": "PYN071",
+    "priority": "P1",
+    "section": "CPython Internals",
+    "category": "Memory"
+  },
+  {
+    "slug": "memory-allocation-pymalloc-and-arenas",
+    "title": "Memory Allocation: pymalloc & Arenas",
+    "id": "PYN072",
+    "priority": "P1",
+    "section": "CPython Internals",
+    "category": "Memory"
+  },
+  {
+    "slug": "interning-and-small-integer-caching",
+    "title": "Interning & Small Integer Caching",
+    "id": "PYN073",
+    "priority": "P1",
+    "section": "CPython Internals",
+    "category": "Memory"
+  },
+  {
+    "slug": "weak-references",
+    "title": "Weak References",
+    "id": "PYN074",
+    "priority": "P1",
+    "section": "CPython Internals",
+    "category": "Memory"
+  },
+  {
+    "slug": "memory-leak-causes-in-python",
+    "title": "Memory Leak Causes in Python",
+    "id": "PYN075",
+    "priority": "P1",
+    "section": "CPython Internals",
+    "category": "Memory"
+  },
+  {
+    "slug": "the-gil-what-it-protects-and-why",
+    "title": "The GIL: What It Protects & Why",
+    "id": "PYN076",
+    "priority": "P1",
+    "section": "CPython Internals",
+    "category": "GIL & Free-Threading"
+  },
+  {
+    "slug": "gil-impact-on-cpu-bound-vs-i-o-bound-work",
+    "title": "GIL Impact on CPU-Bound vs I/O-Bound Work",
+    "id": "PYN077",
+    "priority": "P1",
+    "section": "CPython Internals",
+    "category": "GIL & Free-Threading"
+  },
+  {
+    "slug": "free-threaded-python-pep-703-status-and-trade-offs",
+    "title": "Free-Threaded Python (PEP 703): Status & Trade-offs",
+    "id": "PYN078",
+    "priority": "P1",
+    "section": "CPython Internals",
+    "category": "GIL & Free-Threading"
+  },
+  {
+    "slug": "subinterpreters-3-14",
+    "title": "Subinterpreters (3.14)",
+    "id": "PYN079",
+    "priority": "P1",
+    "section": "CPython Internals",
+    "category": "GIL & Free-Threading"
+  },
+  {
+    "slug": "c-extensions-and-the-c-api",
+    "title": "C Extensions & the C API",
+    "id": "PYN080",
+    "priority": "P1",
+    "section": "CPython Internals",
+    "category": "GIL & Free-Threading"
+  },
+  {
+    "slug": "threading-module-and-thread-lifecycle",
+    "title": "threading Module & Thread Lifecycle",
+    "id": "PYN081",
+    "priority": "P1",
+    "section": "Concurrency & Async",
+    "category": "Threads"
+  },
+  {
+    "slug": "locks-rlock-semaphore-and-condition",
+    "title": "Locks, RLock, Semaphore & Condition",
+    "id": "PYN082",
+    "priority": "P1",
+    "section": "Concurrency & Async",
+    "category": "Threads"
+  },
+  {
+    "slug": "thread-safe-queues-and-producer-consumer",
+    "title": "Thread-Safe Queues & Producer-Consumer",
+    "id": "PYN083",
+    "priority": "P1",
+    "section": "Concurrency & Async",
+    "category": "Threads"
+  },
+  {
+    "slug": "race-conditions-in-python-despite-the-gil",
+    "title": "Race Conditions in Python Despite the GIL",
+    "id": "PYN084",
+    "priority": "P1",
+    "section": "Concurrency & Async",
+    "category": "Threads"
+  },
+  {
+    "slug": "threadpoolexecutor-and-concurrent-futures",
+    "title": "ThreadPoolExecutor & concurrent.futures",
+    "id": "PYN085",
+    "priority": "P1",
+    "section": "Concurrency & Async",
+    "category": "Threads"
+  },
+  {
+    "slug": "thread-local-data-and-contextvars",
+    "title": "Thread-Local Data & contextvars",
+    "id": "PYN086",
+    "priority": "P1",
+    "section": "Concurrency & Async",
+    "category": "Threads"
+  },
+  {
+    "slug": "deadlocks-and-starvation-in-python",
+    "title": "Deadlocks & Starvation in Python",
+    "id": "PYN087",
+    "priority": "P1",
+    "section": "Concurrency & Async",
+    "category": "Threads"
+  },
+  {
+    "slug": "multiprocessing-processes-pools-and-start-methods",
+    "title": "multiprocessing: Processes, Pools & Start Methods",
+    "id": "PYN088",
+    "priority": "P1",
+    "section": "Concurrency & Async",
+    "category": "Multiprocessing"
+  },
+  {
+    "slug": "shared-memory-and-inter-process-communication",
+    "title": "Shared Memory & Inter-Process Communication",
+    "id": "PYN089",
+    "priority": "P1",
+    "section": "Concurrency & Async",
+    "category": "Multiprocessing"
+  },
+  {
+    "slug": "processpoolexecutor-and-pickling-costs",
+    "title": "ProcessPoolExecutor & Pickling Costs",
+    "id": "PYN090",
+    "priority": "P1",
+    "section": "Concurrency & Async",
+    "category": "Multiprocessing"
+  },
+  {
+    "slug": "choosing-threads-vs-processes-vs-async",
+    "title": "Choosing Threads vs Processes vs Async",
+    "id": "PYN091",
+    "priority": "P1",
+    "section": "Concurrency & Async",
+    "category": "Multiprocessing"
+  },
+  {
+    "slug": "python-offloading-cpu-bound-work",
+    "title": "Offloading CPU-Bound Work",
+    "id": "PYN092",
+    "priority": "P1",
+    "section": "Concurrency & Async",
+    "category": "Multiprocessing"
+  },
+  {
+    "slug": "coroutines-async-and-await",
+    "title": "Coroutines, async & await",
+    "id": "PYN093",
+    "priority": "P1",
+    "section": "Concurrency & Async",
+    "category": "asyncio"
+  },
+  {
+    "slug": "the-asyncio-event-loop",
+    "title": "The asyncio Event Loop",
+    "id": "PYN094",
+    "priority": "P1",
+    "section": "Concurrency & Async",
+    "category": "asyncio"
+  },
+  {
+    "slug": "tasks-gather-and-taskgroup",
+    "title": "Tasks, gather & TaskGroup",
+    "id": "PYN095",
+    "priority": "P1",
+    "section": "Concurrency & Async",
+    "category": "asyncio"
+  },
+  {
+    "slug": "cancellation-and-timeouts-in-asyncio",
+    "title": "Cancellation & Timeouts in asyncio",
+    "id": "PYN096",
+    "priority": "P1",
+    "section": "Concurrency & Async",
+    "category": "asyncio"
+  },
+  {
+    "slug": "exception-handling-in-asyncio",
+    "title": "Exception Handling in asyncio",
+    "id": "PYN097",
+    "priority": "P1",
+    "section": "Concurrency & Async",
+    "category": "asyncio"
+  },
+  {
+    "slug": "asyncio-synchronisation-locks-semaphores-and-queues",
+    "title": "asyncio Synchronisation: Locks, Semaphores & Queues",
+    "id": "PYN098",
+    "priority": "P1",
+    "section": "Concurrency & Async",
+    "category": "asyncio"
+  },
+  {
+    "slug": "blocking-calls-in-async-code-and-run-in-executor",
+    "title": "Blocking Calls in Async Code & run_in_executor",
+    "id": "PYN099",
+    "priority": "P1",
+    "section": "Concurrency & Async",
+    "category": "asyncio"
+  },
+  {
+    "slug": "async-context-managers-and-async-generators",
+    "title": "Async Context Managers & Async Generators",
+    "id": "PYN100",
+    "priority": "P1",
+    "section": "Concurrency & Async",
+    "category": "asyncio"
+  },
+  {
+    "slug": "async-clients-aiohttp-httpx-and-asyncpg",
+    "title": "Async Clients: aiohttp, httpx & asyncpg",
+    "id": "PYN101",
+    "priority": "P1",
+    "section": "Concurrency & Async",
+    "category": "asyncio"
+  },
+  {
+    "slug": "uvloop-and-event-loop-performance",
+    "title": "uvloop & Event Loop Performance",
+    "id": "PYN102",
+    "priority": "P1",
+    "section": "Concurrency & Async",
+    "category": "asyncio"
+  },
+  {
+    "slug": "structured-concurrency-in-asyncio",
+    "title": "Structured Concurrency in asyncio",
+    "id": "PYN103",
+    "priority": "P1",
+    "section": "Concurrency & Async",
+    "category": "asyncio"
+  },
+  {
+    "slug": "file-i-o-modes-and-encodings",
+    "title": "File I/O, Modes & Encodings",
+    "id": "PYN104",
+    "priority": "P1",
+    "section": "Standard Library, I/O & Networking",
+    "category": "I/O & Processes"
+  },
+  {
+    "slug": "pathlib-and-os",
+    "title": "pathlib & os",
+    "id": "PYN105",
+    "priority": "P1",
+    "section": "Standard Library, I/O & Networking",
+    "category": "I/O & Processes"
+  },
+  {
+    "slug": "serialization-json-pickle-and-their-risks",
+    "title": "Serialization: json, pickle & Their Risks",
+    "id": "PYN106",
+    "priority": "P1",
+    "section": "Standard Library, I/O & Networking",
+    "category": "I/O & Processes"
+  },
+  {
+    "slug": "csv-and-large-file-processing",
+    "title": "CSV & Large File Processing",
+    "id": "PYN107",
+    "priority": "P1",
+    "section": "Standard Library, I/O & Networking",
+    "category": "I/O & Processes"
+  },
+  {
+    "slug": "subprocess-and-running-external-commands",
+    "title": "subprocess & Running External Commands",
+    "id": "PYN108",
+    "priority": "P1",
+    "section": "Standard Library, I/O & Networking",
+    "category": "I/O & Processes"
+  },
+  {
+    "slug": "logging-module-fundamentals",
+    "title": "logging Module Fundamentals",
+    "id": "PYN109",
+    "priority": "P1",
+    "section": "Standard Library, I/O & Networking",
+    "category": "I/O & Processes"
+  },
+  {
+    "slug": "socket-module-and-low-level-networking",
+    "title": "socket Module & Low-Level Networking",
+    "id": "PYN110",
+    "priority": "P1",
+    "section": "Standard Library, I/O & Networking",
+    "category": "Networking & Core Library"
+  },
+  {
+    "slug": "http-clients-requests-and-httpx",
+    "title": "HTTP Clients: requests & httpx",
+    "id": "PYN111",
+    "priority": "P1",
+    "section": "Standard Library, I/O & Networking",
+    "category": "Networking & Core Library"
+  },
+  {
+    "slug": "datetime-zoneinfo-and-time-zones",
+    "title": "datetime, zoneinfo & Time Zones",
+    "id": "PYN112",
+    "priority": "P1",
+    "section": "Standard Library, I/O & Networking",
+    "category": "Networking & Core Library"
+  },
+  {
+    "slug": "decimal-and-money",
+    "title": "Decimal & Money",
+    "id": "PYN113",
+    "priority": "P1",
+    "section": "Standard Library, I/O & Networking",
+    "category": "Networking & Core Library"
+  },
+  {
+    "slug": "regular-expressions-with-re",
+    "title": "Regular Expressions with re",
+    "id": "PYN114",
+    "priority": "P1",
+    "section": "Standard Library, I/O & Networking",
+    "category": "Networking & Core Library"
+  },
+  {
+    "slug": "configuration-argparse-environment-and-env",
+    "title": "Configuration: argparse, Environment & .env",
+    "id": "PYN115",
+    "priority": "P1",
+    "section": "Standard Library, I/O & Networking",
+    "category": "Networking & Core Library"
+  },
+  {
+    "slug": "introspection-inspect-and-reflection",
+    "title": "Introspection: inspect & Reflection",
+    "id": "PYN116",
+    "priority": "P1",
+    "section": "Standard Library, I/O & Networking",
+    "category": "Networking & Core Library"
+  },
+  {
+    "slug": "building-clis-with-click-and-typer",
+    "title": "Building CLIs with click & Typer",
+    "id": "PYN117",
+    "priority": "P1",
+    "section": "Standard Library, I/O & Networking",
+    "category": "Networking & Core Library"
+  },
+  {
+    "slug": "wsgi-vs-asgi",
+    "title": "WSGI vs ASGI",
+    "id": "PYN118",
+    "priority": "P1",
+    "section": "Web Frameworks & APIs",
+    "category": "WSGI, ASGI & Servers"
+  },
+  {
+    "slug": "application-servers-gunicorn-uvicorn-and-workers",
+    "title": "Application Servers: Gunicorn, Uvicorn & Workers",
+    "id": "PYN119",
+    "priority": "P1",
+    "section": "Web Frameworks & APIs",
+    "category": "WSGI, ASGI & Servers"
+  },
+  {
+    "slug": "request-lifecycle-in-python-web-servers",
+    "title": "Request Lifecycle in Python Web Servers",
+    "id": "PYN120",
+    "priority": "P1",
+    "section": "Web Frameworks & APIs",
+    "category": "WSGI, ASGI & Servers"
+  },
+  {
+    "slug": "choosing-django-vs-fastapi-vs-flask",
+    "title": "Choosing Django vs FastAPI vs Flask",
+    "id": "PYN121",
+    "priority": "P1",
+    "section": "Web Frameworks & APIs",
+    "category": "WSGI, ASGI & Servers"
+  },
+  {
+    "slug": "django-architecture-and-request-response-cycle",
+    "title": "Django Architecture & Request/Response Cycle",
+    "id": "PYN122",
+    "priority": "P1",
+    "section": "Web Frameworks & APIs",
+    "category": "Django"
+  },
+  {
+    "slug": "django-settings-and-project-structure",
+    "title": "Django Settings & Project Structure",
+    "id": "PYN123",
+    "priority": "P1",
+    "section": "Web Frameworks & APIs",
+    "category": "Django"
+  },
+  {
+    "slug": "url-routing-and-views",
+    "title": "URL Routing & Views",
+    "id": "PYN124",
+    "priority": "P1",
+    "section": "Web Frameworks & APIs",
+    "category": "Django"
+  },
+  {
+    "slug": "middleware-in-django",
+    "title": "Middleware in Django",
+    "id": "PYN125",
+    "priority": "P1",
+    "section": "Web Frameworks & APIs",
+    "category": "Django"
+  },
+  {
+    "slug": "django-forms-and-validation",
+    "title": "Django Forms & Validation",
+    "id": "PYN126",
+    "priority": "P1",
+    "section": "Web Frameworks & APIs",
+    "category": "Django"
+  },
+  {
+    "slug": "django-rest-framework-serializers-and-viewsets",
+    "title": "Django REST Framework: Serializers & ViewSets",
+    "id": "PYN127",
+    "priority": "P1",
+    "section": "Web Frameworks & APIs",
+    "category": "Django"
+  },
+  {
+    "slug": "drf-authentication-permissions-and-throttling",
+    "title": "DRF Authentication, Permissions & Throttling",
+    "id": "PYN128",
+    "priority": "P1",
+    "section": "Web Frameworks & APIs",
+    "category": "Django"
+  },
+  {
+    "slug": "django-signals",
+    "title": "Django Signals",
+    "id": "PYN129",
+    "priority": "P1",
+    "section": "Web Frameworks & APIs",
+    "category": "Django"
+  },
+  {
+    "slug": "django-admin-and-management-commands",
+    "title": "Django Admin & Management Commands",
+    "id": "PYN130",
+    "priority": "P1",
+    "section": "Web Frameworks & APIs",
+    "category": "Django"
+  },
+  {
+    "slug": "async-django",
+    "title": "Async Django",
+    "id": "PYN131",
+    "priority": "P1",
+    "section": "Web Frameworks & APIs",
+    "category": "Django"
+  },
+  {
+    "slug": "fastapi-architecture-and-starlette",
+    "title": "FastAPI Architecture & Starlette",
+    "id": "PYN132",
+    "priority": "P1",
+    "section": "Web Frameworks & APIs",
+    "category": "FastAPI"
+  },
+  {
+    "slug": "pydantic-models-and-request-validation",
+    "title": "Pydantic Models & Request Validation",
+    "id": "PYN133",
+    "priority": "P1",
+    "section": "Web Frameworks & APIs",
+    "category": "FastAPI"
+  },
+  {
+    "slug": "dependency-injection-in-fastapi",
+    "title": "Dependency Injection in FastAPI",
+    "id": "PYN134",
+    "priority": "P1",
+    "section": "Web Frameworks & APIs",
+    "category": "FastAPI"
+  },
+  {
+    "slug": "path-operations-responses-and-status-codes",
+    "title": "Path Operations, Responses & Status Codes",
+    "id": "PYN135",
+    "priority": "P1",
+    "section": "Web Frameworks & APIs",
+    "category": "FastAPI"
+  },
+  {
+    "slug": "background-tasks-in-fastapi",
+    "title": "Background Tasks in FastAPI",
+    "id": "PYN136",
+    "priority": "P1",
+    "section": "Web Frameworks & APIs",
+    "category": "FastAPI"
+  },
+  {
+    "slug": "fastapi-middleware-and-exception-handlers",
+    "title": "FastAPI Middleware & Exception Handlers",
+    "id": "PYN137",
+    "priority": "P1",
+    "section": "Web Frameworks & APIs",
+    "category": "FastAPI"
+  },
+  {
+    "slug": "sync-vs-async-endpoints-in-fastapi",
+    "title": "Sync vs Async Endpoints in FastAPI",
+    "id": "PYN138",
+    "priority": "P1",
+    "section": "Web Frameworks & APIs",
+    "category": "FastAPI"
+  },
+  {
+    "slug": "openapi-and-docs-in-fastapi",
+    "title": "OpenAPI & Docs in FastAPI",
+    "id": "PYN139",
+    "priority": "P1",
+    "section": "Web Frameworks & APIs",
+    "category": "FastAPI"
+  },
+  {
+    "slug": "flask-application-and-request-context",
+    "title": "Flask Application & Request Context",
+    "id": "PYN140",
+    "priority": "P1",
+    "section": "Web Frameworks & APIs",
+    "category": "Flask & Other APIs"
+  },
+  {
+    "slug": "flask-blueprints-and-extensions",
+    "title": "Flask Blueprints & Extensions",
+    "id": "PYN141",
+    "priority": "P1",
+    "section": "Web Frameworks & APIs",
+    "category": "Flask & Other APIs"
+  },
+  {
+    "slug": "websockets-in-python",
+    "title": "WebSockets in Python",
+    "id": "PYN142",
+    "priority": "P1",
+    "section": "Web Frameworks & APIs",
+    "category": "Flask & Other APIs"
+  },
+  {
+    "slug": "graphql-in-python-strawberry-and-graphene",
+    "title": "GraphQL in Python: Strawberry & Graphene",
+    "id": "PYN143",
+    "priority": "P1",
+    "section": "Web Frameworks & APIs",
+    "category": "Flask & Other APIs"
+  },
+  {
+    "slug": "grpc-in-python",
+    "title": "gRPC in Python",
+    "id": "PYN144",
+    "priority": "P1",
+    "section": "Web Frameworks & APIs",
+    "category": "Flask & Other APIs"
+  },
+  {
+    "slug": "file-uploads-and-streaming-responses",
+    "title": "File Uploads & Streaming Responses",
+    "id": "PYN145",
+    "priority": "P1",
+    "section": "Web Frameworks & APIs",
+    "category": "Flask & Other APIs"
+  },
+  {
+    "slug": "db-api-and-drivers-psycopg-and-asyncpg",
+    "title": "DB-API & Drivers: psycopg & asyncpg",
+    "id": "PYN146",
+    "priority": "P1",
+    "section": "Data Access & Integrations",
+    "category": "Persistence"
+  },
+  {
+    "slug": "connection-pooling-in-python",
+    "title": "Connection Pooling in Python",
+    "id": "PYN147",
+    "priority": "P1",
+    "section": "Data Access & Integrations",
+    "category": "Persistence"
+  },
+  {
+    "slug": "sqlalchemy-core-vs-orm",
+    "title": "SQLAlchemy Core vs ORM",
+    "id": "PYN148",
+    "priority": "P1",
+    "section": "Data Access & Integrations",
+    "category": "Persistence"
+  },
+  {
+    "slug": "sqlalchemy-sessions-unit-of-work-and-identity-map",
+    "title": "SQLAlchemy Sessions, Unit of Work & Identity Map",
+    "id": "PYN149",
+    "priority": "P1",
+    "section": "Data Access & Integrations",
+    "category": "Persistence"
+  },
+  {
+    "slug": "sqlalchemy-relationships-and-loading-strategies",
+    "title": "SQLAlchemy Relationships & Loading Strategies",
+    "id": "PYN150",
+    "priority": "P1",
+    "section": "Data Access & Integrations",
+    "category": "Persistence"
+  },
+  {
+    "slug": "n-1-queries-in-sqlalchemy-and-django-orm",
+    "title": "N+1 Queries in SQLAlchemy & Django ORM",
+    "id": "PYN151",
+    "priority": "P1",
+    "section": "Data Access & Integrations",
+    "category": "Persistence"
+  },
+  {
+    "slug": "django-orm-querysets-laziness-and-evaluation",
+    "title": "Django ORM: QuerySets, Laziness & Evaluation",
+    "id": "PYN152",
+    "priority": "P1",
+    "section": "Data Access & Integrations",
+    "category": "Persistence"
+  },
+  {
+    "slug": "django-orm-select-related-and-prefetch-related",
+    "title": "Django ORM: select_related & prefetch_related",
+    "id": "PYN153",
+    "priority": "P1",
+    "section": "Data Access & Integrations",
+    "category": "Persistence"
+  },
+  {
+    "slug": "transactions-in-django-and-sqlalchemy",
+    "title": "Transactions in Django & SQLAlchemy",
+    "id": "PYN154",
+    "priority": "P1",
+    "section": "Data Access & Integrations",
+    "category": "Persistence"
+  },
+  {
+    "slug": "async-sqlalchemy",
+    "title": "Async SQLAlchemy",
+    "id": "PYN155",
+    "priority": "P1",
+    "section": "Data Access & Integrations",
+    "category": "Persistence"
+  },
+  {
+    "slug": "migrations-with-alembic-and-django",
+    "title": "Migrations with Alembic & Django",
+    "id": "PYN156",
+    "priority": "P1",
+    "section": "Data Access & Integrations",
+    "category": "Persistence"
+  },
+  {
+    "slug": "redis-clients-in-python",
+    "title": "Redis Clients in Python",
+    "id": "PYN157",
+    "priority": "P1",
+    "section": "Data Access & Integrations",
+    "category": "Persistence"
+  },
+  {
+    "slug": "celery-architecture-brokers-workers-and-results",
+    "title": "Celery Architecture: Brokers, Workers & Results",
+    "id": "PYN158",
+    "priority": "P1",
+    "section": "Data Access & Integrations",
+    "category": "Task Queues & Integrations"
+  },
+  {
+    "slug": "celery-retries-idempotency-and-task-design",
+    "title": "Celery Retries, Idempotency & Task Design",
+    "id": "PYN159",
+    "priority": "P1",
+    "section": "Data Access & Integrations",
+    "category": "Task Queues & Integrations"
+  },
+  {
+    "slug": "celery-beat-and-periodic-tasks",
+    "title": "Celery Beat & Periodic Tasks",
+    "id": "PYN160",
+    "priority": "P1",
+    "section": "Data Access & Integrations",
+    "category": "Task Queues & Integrations"
+  },
+  {
+    "slug": "alternatives-to-celery-rq-dramatiq-and-arq",
+    "title": "Alternatives to Celery: RQ, Dramatiq & Arq",
+    "id": "PYN161",
+    "priority": "P1",
+    "section": "Data Access & Integrations",
+    "category": "Task Queues & Integrations"
+  },
+  {
+    "slug": "kafka-clients-in-python",
+    "title": "Kafka Clients in Python",
+    "id": "PYN162",
+    "priority": "P1",
+    "section": "Data Access & Integrations",
+    "category": "Task Queues & Integrations"
+  },
+  {
+    "slug": "rabbitmq-with-pika-and-aio-pika",
+    "title": "RabbitMQ with pika & aio-pika",
+    "id": "PYN163",
+    "priority": "P1",
+    "section": "Data Access & Integrations",
+    "category": "Task Queues & Integrations"
+  },
+  {
+    "slug": "mongodb-with-pymongo-and-motor",
+    "title": "MongoDB with PyMongo & Motor",
+    "id": "PYN164",
+    "priority": "P1",
+    "section": "Data Access & Integrations",
+    "category": "Task Queues & Integrations"
+  },
+  {
+    "slug": "python-calling-external-apis-timeouts-retries-and-pooling",
+    "title": "Calling External APIs: Timeouts, Retries & Pooling",
+    "id": "PYN165",
+    "priority": "P1",
+    "section": "Data Access & Integrations",
+    "category": "Task Queues & Integrations"
+  },
+  {
+    "slug": "cloud-sdks-boto3-patterns",
+    "title": "Cloud SDKs: boto3 Patterns",
+    "id": "PYN166",
+    "priority": "P1",
+    "section": "Data Access & Integrations",
+    "category": "Task Queues & Integrations"
+  },
+  {
+    "slug": "python-receiving-and-verifying-webhooks",
+    "title": "Receiving & Verifying Webhooks",
+    "id": "PYN167",
+    "priority": "P1",
+    "section": "Data Access & Integrations",
+    "category": "Task Queues & Integrations"
+  },
+  {
+    "slug": "structuring-large-python-projects",
+    "title": "Structuring Large Python Projects",
+    "id": "PYN168",
+    "priority": "P1",
+    "section": "Architecture & Design Patterns",
+    "category": "Application Architecture"
+  },
+  {
+    "slug": "service-layer-architecture-in-python",
+    "title": "Service-Layer Architecture in Python",
+    "id": "PYN169",
+    "priority": "P1",
+    "section": "Architecture & Design Patterns",
+    "category": "Application Architecture"
+  },
+  {
+    "slug": "hexagonal-and-clean-architecture-in-python",
+    "title": "Hexagonal & Clean Architecture in Python",
+    "id": "PYN170",
+    "priority": "P1",
+    "section": "Architecture & Design Patterns",
+    "category": "Application Architecture"
+  },
+  {
+    "slug": "domain-driven-design-in-python",
+    "title": "Domain-Driven Design in Python",
+    "id": "PYN171",
+    "priority": "P1",
+    "section": "Architecture & Design Patterns",
+    "category": "Application Architecture"
+  },
+  {
+    "slug": "repository-and-unit-of-work-patterns",
+    "title": "Repository & Unit of Work Patterns",
+    "id": "PYN172",
+    "priority": "P1",
+    "section": "Architecture & Design Patterns",
+    "category": "Application Architecture"
+  },
+  {
+    "slug": "dependency-injection-in-python",
+    "title": "Dependency Injection in Python",
+    "id": "PYN173",
+    "priority": "P1",
+    "section": "Architecture & Design Patterns",
+    "category": "Application Architecture"
+  },
+  {
+    "slug": "settings-management-with-pydantic-settings",
+    "title": "Settings Management with pydantic-settings",
+    "id": "PYN174",
+    "priority": "P1",
+    "section": "Architecture & Design Patterns",
+    "category": "Application Architecture"
+  },
+  {
+    "slug": "pythonic-design-duck-typing-and-eafp",
+    "title": "Pythonic Design: Duck Typing & EAFP",
+    "id": "PYN175",
+    "priority": "P1",
+    "section": "Architecture & Design Patterns",
+    "category": "Pythonic Patterns"
+  },
+  {
+    "slug": "singletons-and-module-level-state",
+    "title": "Singletons & Module-Level State",
+    "id": "PYN176",
+    "priority": "P1",
+    "section": "Architecture & Design Patterns",
+    "category": "Pythonic Patterns"
+  },
+  {
+    "slug": "factory-and-registry-patterns",
+    "title": "Factory & Registry Patterns",
+    "id": "PYN177",
+    "priority": "P1",
+    "section": "Architecture & Design Patterns",
+    "category": "Pythonic Patterns"
+  },
+  {
+    "slug": "strategy-with-first-class-functions",
+    "title": "Strategy with First-Class Functions",
+    "id": "PYN178",
+    "priority": "P1",
+    "section": "Architecture & Design Patterns",
+    "category": "Pythonic Patterns"
+  },
+  {
+    "slug": "decorator-pattern-vs-python-decorators",
+    "title": "Decorator Pattern vs Python Decorators",
+    "id": "PYN179",
+    "priority": "P1",
+    "section": "Architecture & Design Patterns",
+    "category": "Pythonic Patterns"
+  },
+  {
+    "slug": "observer-pattern-and-signals",
+    "title": "Observer Pattern & Signals",
+    "id": "PYN180",
+    "priority": "P1",
+    "section": "Architecture & Design Patterns",
+    "category": "Pythonic Patterns"
+  },
+  {
+    "slug": "plugin-systems-and-entry-points",
+    "title": "Plugin Systems & Entry Points",
+    "id": "PYN181",
+    "priority": "P1",
+    "section": "Architecture & Design Patterns",
+    "category": "Pythonic Patterns"
+  },
+  {
+    "slug": "microservices-in-python",
+    "title": "Microservices in Python",
+    "id": "PYN182",
+    "priority": "P1",
+    "section": "Architecture & Design Patterns",
+    "category": "Service Architecture"
+  },
+  {
+    "slug": "async-vs-sync-service-architecture-in-python",
+    "title": "Async vs Sync Service Architecture in Python",
+    "id": "PYN183",
+    "priority": "P1",
+    "section": "Architecture & Design Patterns",
+    "category": "Service Architecture"
+  },
+  {
+    "slug": "event-driven-python-services",
+    "title": "Event-Driven Python Services",
+    "id": "PYN184",
+    "priority": "P1",
+    "section": "Architecture & Design Patterns",
+    "category": "Service Architecture"
+  },
+  {
+    "slug": "transactional-outbox-implementation-in-python",
+    "title": "Transactional Outbox Implementation in Python",
+    "id": "PYN185",
+    "priority": "P1",
+    "section": "Architecture & Design Patterns",
+    "category": "Service Architecture"
+  },
+  {
+    "slug": "idempotent-message-consumers-in-python",
+    "title": "Idempotent Message Consumers in Python",
+    "id": "PYN186",
+    "priority": "P1",
+    "section": "Architecture & Design Patterns",
+    "category": "Service Architecture"
+  },
+  {
+    "slug": "monorepos-and-multi-package-projects",
+    "title": "Monorepos & Multi-Package Projects",
+    "id": "PYN187",
+    "priority": "P1",
+    "section": "Architecture & Design Patterns",
+    "category": "Service Architecture"
+  },
+  {
+    "slug": "authentication-in-django",
+    "title": "Authentication in Django",
+    "id": "PYN188",
+    "priority": "P1",
+    "section": "Security",
+    "category": "Authentication & Authorisation"
+  },
+  {
+    "slug": "oauth2-and-jwt-in-fastapi",
+    "title": "OAuth2 & JWT in FastAPI",
+    "id": "PYN189",
+    "priority": "P1",
+    "section": "Security",
+    "category": "Authentication & Authorisation"
+  },
+  {
+    "slug": "password-hashing-in-python-bcrypt-and-argon2",
+    "title": "Password Hashing in Python: bcrypt & argon2",
+    "id": "PYN190",
+    "priority": "P1",
+    "section": "Security",
+    "category": "Authentication & Authorisation"
+  },
+  {
+    "slug": "permissions-and-object-level-authorisation",
+    "title": "Permissions & Object-Level Authorisation",
+    "id": "PYN191",
+    "priority": "P1",
+    "section": "Security",
+    "category": "Authentication & Authorisation"
+  },
+  {
+    "slug": "service-to-service-authentication-and-mtls-in-python",
+    "title": "Service-to-Service Authentication & mTLS in Python",
+    "id": "PYN192",
+    "priority": "P1",
+    "section": "Security",
+    "category": "Authentication & Authorisation"
+  },
+  {
+    "slug": "sql-injection-and-raw-orm-queries",
+    "title": "SQL Injection & Raw ORM Queries",
+    "id": "PYN193",
+    "priority": "P1",
+    "section": "Security",
+    "category": "Python Vulnerabilities"
+  },
+  {
+    "slug": "pickle-and-unsafe-deserialization",
+    "title": "Pickle & Unsafe Deserialization",
+    "id": "PYN194",
+    "priority": "P1",
+    "section": "Security",
+    "category": "Python Vulnerabilities"
+  },
+  {
+    "slug": "code-injection-eval-exec-and-template-injection",
+    "title": "Code Injection: eval, exec & Template Injection",
+    "id": "PYN195",
+    "priority": "P1",
+    "section": "Security",
+    "category": "Python Vulnerabilities"
+  },
+  {
+    "slug": "command-injection-via-subprocess",
+    "title": "Command Injection via subprocess",
+    "id": "PYN196",
+    "priority": "P1",
+    "section": "Security",
+    "category": "Python Vulnerabilities"
+  },
+  {
+    "slug": "path-traversal-and-unsafe-file-handling-in-python",
+    "title": "Path Traversal & Unsafe File Handling in Python",
+    "id": "PYN197",
+    "priority": "P1",
+    "section": "Security",
+    "category": "Python Vulnerabilities"
+  },
+  {
+    "slug": "ssrf-from-python-services",
+    "title": "SSRF from Python Services",
+    "id": "PYN198",
+    "priority": "P1",
+    "section": "Security",
+    "category": "Python Vulnerabilities"
+  },
+  {
+    "slug": "csrf-cors-and-security-headers-in-django-and-fastapi",
+    "title": "CSRF, CORS & Security Headers in Django & FastAPI",
+    "id": "PYN199",
+    "priority": "P1",
+    "section": "Security",
+    "category": "Hardening"
+  },
+  {
+    "slug": "secrets-management-in-python-apps",
+    "title": "Secrets Management in Python Apps",
+    "id": "PYN200",
+    "priority": "P1",
+    "section": "Security",
+    "category": "Hardening"
+  },
+  {
+    "slug": "the-cryptography-library-and-secrets-module",
+    "title": "The cryptography Library & secrets Module",
+    "id": "PYN201",
+    "priority": "P1",
+    "section": "Security",
+    "category": "Hardening"
+  },
+  {
+    "slug": "supply-chain-security-pip-audit-and-typosquatting",
+    "title": "Supply Chain Security: pip-audit & Typosquatting",
+    "id": "PYN202",
+    "priority": "P1",
+    "section": "Security",
+    "category": "Hardening"
+  },
+  {
+    "slug": "django-security-settings-and-deployment-checklist",
+    "title": "Django Security Settings & Deployment Checklist",
+    "id": "PYN203",
+    "priority": "P1",
+    "section": "Security",
+    "category": "Hardening"
+  },
+  {
+    "slug": "pytest-fundamentals",
+    "title": "pytest Fundamentals",
+    "id": "PYN204",
+    "priority": "P1",
+    "section": "Testing & Code Quality",
+    "category": "Testing"
+  },
+  {
+    "slug": "pytest-fixtures-and-scopes",
+    "title": "pytest Fixtures & Scopes",
+    "id": "PYN205",
+    "priority": "P1",
+    "section": "Testing & Code Quality",
+    "category": "Testing"
+  },
+  {
+    "slug": "parametrisation-and-markers",
+    "title": "Parametrisation & Markers",
+    "id": "PYN206",
+    "priority": "P1",
+    "section": "Testing & Code Quality",
+    "category": "Testing"
+  },
+  {
+    "slug": "mocking-with-unittest-mock-and-monkeypatch",
+    "title": "Mocking with unittest.mock & monkeypatch",
+    "id": "PYN207",
+    "priority": "P1",
+    "section": "Testing & Code Quality",
+    "category": "Testing"
+  },
+  {
+    "slug": "testing-async-code-with-pytest-asyncio",
+    "title": "Testing Async Code with pytest-asyncio",
+    "id": "PYN208",
+    "priority": "P1",
+    "section": "Testing & Code Quality",
+    "category": "Testing"
+  },
+  {
+    "slug": "testing-django-applications",
+    "title": "Testing Django Applications",
+    "id": "PYN209",
+    "priority": "P1",
+    "section": "Testing & Code Quality",
+    "category": "Testing"
+  },
+  {
+    "slug": "testing-fastapi-applications",
+    "title": "Testing FastAPI Applications",
+    "id": "PYN210",
+    "priority": "P1",
+    "section": "Testing & Code Quality",
+    "category": "Testing"
+  },
+  {
+    "slug": "python-integration-tests-with-testcontainers",
+    "title": "Integration Tests with Testcontainers",
+    "id": "PYN211",
+    "priority": "P1",
+    "section": "Testing & Code Quality",
+    "category": "Testing"
+  },
+  {
+    "slug": "property-based-testing-with-hypothesis",
+    "title": "Property-Based Testing with Hypothesis",
+    "id": "PYN212",
+    "priority": "P1",
+    "section": "Testing & Code Quality",
+    "category": "Testing"
+  },
+  {
+    "slug": "coverage-and-test-suite-performance",
+    "title": "Coverage & Test Suite Performance",
+    "id": "PYN213",
+    "priority": "P1",
+    "section": "Testing & Code Quality",
+    "category": "Testing"
+  },
+  {
+    "slug": "linting-and-formatting-ruff-and-black",
+    "title": "Linting & Formatting: Ruff & Black",
+    "id": "PYN214",
+    "priority": "P1",
+    "section": "Testing & Code Quality",
+    "category": "Code Quality"
+  },
+  {
+    "slug": "type-checking-in-ci",
+    "title": "Type Checking in CI",
+    "id": "PYN215",
+    "priority": "P1",
+    "section": "Testing & Code Quality",
+    "category": "Code Quality"
+  },
+  {
+    "slug": "docstrings-and-documentation",
+    "title": "Docstrings & Documentation",
+    "id": "PYN216",
+    "priority": "P1",
+    "section": "Testing & Code Quality",
+    "category": "Code Quality"
+  },
+  {
+    "slug": "python-best-practices-pep-8-and-code-review",
+    "title": "Python Best Practices, PEP 8 & Code Review",
+    "id": "PYN217",
+    "priority": "P1",
+    "section": "Testing & Code Quality",
+    "category": "Code Quality"
+  },
+  {
+    "slug": "measuring-with-timeit-and-benchmarks",
+    "title": "Measuring with timeit & Benchmarks",
+    "id": "PYN218",
+    "priority": "P1",
+    "section": "Performance & Debugging",
+    "category": "Performance"
+  },
+  {
+    "slug": "cpu-profiling-cprofile-and-py-spy",
+    "title": "CPU Profiling: cProfile & py-spy",
+    "id": "PYN219",
+    "priority": "P1",
+    "section": "Performance & Debugging",
+    "category": "Performance"
+  },
+  {
+    "slug": "memory-profiling-tracemalloc-and-memray",
+    "title": "Memory Profiling: tracemalloc & memray",
+    "id": "PYN220",
+    "priority": "P1",
+    "section": "Performance & Debugging",
+    "category": "Performance"
+  },
+  {
+    "slug": "optimising-pure-python-code",
+    "title": "Optimising Pure Python Code",
+    "id": "PYN221",
+    "priority": "P1",
+    "section": "Performance & Debugging",
+    "category": "Performance"
+  },
+  {
+    "slug": "choosing-data-structures-for-performance",
+    "title": "Choosing Data Structures for Performance",
+    "id": "PYN222",
+    "priority": "P1",
+    "section": "Performance & Debugging",
+    "category": "Performance"
+  },
+  {
+    "slug": "caching-lru-cache-and-application-caches",
+    "title": "Caching: lru_cache & Application Caches",
+    "id": "PYN223",
+    "priority": "P1",
+    "section": "Performance & Debugging",
+    "category": "Performance"
+  },
+  {
+    "slug": "speeding-up-with-cython-c-extensions-and-rust-pyo3",
+    "title": "Speeding Up with Cython, C Extensions & Rust (PyO3)",
+    "id": "PYN224",
+    "priority": "P1",
+    "section": "Performance & Debugging",
+    "category": "Performance"
+  },
+  {
+    "slug": "vectorisation-with-numpy-for-backend-work",
+    "title": "Vectorisation with NumPy for Backend Work",
+    "id": "PYN225",
+    "priority": "P1",
+    "section": "Performance & Debugging",
+    "category": "Performance"
+  },
+  {
+    "slug": "startup-time-and-import-costs",
+    "title": "Startup Time & Import Costs",
+    "id": "PYN226",
+    "priority": "P1",
+    "section": "Performance & Debugging",
+    "category": "Performance"
+  },
+  {
+    "slug": "pdb-and-debugger-basics",
+    "title": "pdb & Debugger Basics",
+    "id": "PYN227",
+    "priority": "P1",
+    "section": "Performance & Debugging",
+    "category": "Debugging"
+  },
+  {
+    "slug": "production-debugging-with-py-spy-dump",
+    "title": "Production Debugging with py-spy dump",
+    "id": "PYN228",
+    "priority": "P1",
+    "section": "Performance & Debugging",
+    "category": "Debugging"
+  },
+  {
+    "slug": "python-diagnosing-memory-leaks-in-production",
+    "title": "Diagnosing Memory Leaks in Production",
+    "id": "PYN229",
+    "priority": "P1",
+    "section": "Performance & Debugging",
+    "category": "Debugging"
+  },
+  {
+    "slug": "diagnosing-high-cpu-in-python-services",
+    "title": "Diagnosing High CPU in Python Services",
+    "id": "PYN230",
+    "priority": "P1",
+    "section": "Performance & Debugging",
+    "category": "Debugging"
+  },
+  {
+    "slug": "debugging-hanging-processes-and-deadlocks",
+    "title": "Debugging Hanging Processes & Deadlocks",
+    "id": "PYN231",
+    "priority": "P1",
+    "section": "Performance & Debugging",
+    "category": "Debugging"
+  },
+  {
+    "slug": "tracebacks-and-faulthandler",
+    "title": "Tracebacks & faulthandler",
+    "id": "PYN232",
+    "priority": "P1",
+    "section": "Performance & Debugging",
+    "category": "Debugging"
+  },
+  {
+    "slug": "debugging-asyncio-debug-mode-and-event-loop-stalls",
+    "title": "Debugging asyncio: Debug Mode & Event Loop Stalls",
+    "id": "PYN233",
+    "priority": "P1",
+    "section": "Performance & Debugging",
+    "category": "Debugging"
+  },
+  {
+    "slug": "debugging-celery-workers",
+    "title": "Debugging Celery Workers",
+    "id": "PYN234",
+    "priority": "P1",
+    "section": "Performance & Debugging",
+    "category": "Debugging"
+  },
+  {
+    "slug": "structured-logging-in-python",
+    "title": "Structured Logging in Python",
+    "id": "PYN235",
+    "priority": "P1",
+    "section": "Production Engineering",
+    "category": "Observability"
+  },
+  {
+    "slug": "metrics-with-the-prometheus-client",
+    "title": "Metrics with the Prometheus Client",
+    "id": "PYN236",
+    "priority": "P1",
+    "section": "Production Engineering",
+    "category": "Observability"
+  },
+  {
+    "slug": "opentelemetry-in-python",
+    "title": "OpenTelemetry in Python",
+    "id": "PYN237",
+    "priority": "P1",
+    "section": "Production Engineering",
+    "category": "Observability"
+  },
+  {
+    "slug": "health-and-readiness-checks",
+    "title": "Health & Readiness Checks",
+    "id": "PYN238",
+    "priority": "P1",
+    "section": "Production Engineering",
+    "category": "Observability"
+  },
+  {
+    "slug": "ci-pipelines-for-python-projects",
+    "title": "CI Pipelines for Python Projects",
+    "id": "PYN239",
+    "priority": "P1",
+    "section": "Production Engineering",
+    "category": "Deployment & Delivery"
+  },
+  {
+    "slug": "docker-images-for-python",
+    "title": "Docker Images for Python",
+    "id": "PYN240",
+    "priority": "P1",
+    "section": "Production Engineering",
+    "category": "Deployment & Delivery"
+  },
+  {
+    "slug": "gunicorn-and-uvicorn-worker-tuning",
+    "title": "Gunicorn & Uvicorn Worker Tuning",
+    "id": "PYN241",
+    "priority": "P1",
+    "section": "Production Engineering",
+    "category": "Deployment & Delivery"
+  },
+  {
+    "slug": "python-on-kubernetes",
+    "title": "Python on Kubernetes",
+    "id": "PYN242",
+    "priority": "P1",
+    "section": "Production Engineering",
+    "category": "Deployment & Delivery"
+  },
+  {
+    "slug": "serverless-python-and-cold-starts",
+    "title": "Serverless Python & Cold Starts",
+    "id": "PYN243",
+    "priority": "P1",
+    "section": "Production Engineering",
+    "category": "Deployment & Delivery"
+  },
+  {
+    "slug": "zero-downtime-deploys-for-python-services",
+    "title": "Zero-Downtime Deploys for Python Services",
+    "id": "PYN244",
+    "priority": "P1",
+    "section": "Production Engineering",
+    "category": "Deployment & Delivery"
+  },
+  {
+    "slug": "python-version-upgrades-in-production",
+    "title": "Python Version Upgrades in Production",
+    "id": "PYN245",
+    "priority": "P1",
+    "section": "Production Engineering",
+    "category": "Deployment & Delivery"
+  },
+  {
+    "slug": "timeouts-retries-and-circuit-breakers-in-python",
+    "title": "Timeouts, Retries & Circuit Breakers in Python",
+    "id": "PYN246",
+    "priority": "P1",
+    "section": "Production Engineering",
+    "category": "Reliability"
+  },
+  {
+    "slug": "graceful-shutdown-of-servers-and-workers",
+    "title": "Graceful Shutdown of Servers & Workers",
+    "id": "PYN247",
+    "priority": "P1",
+    "section": "Production Engineering",
+    "category": "Reliability"
+  },
+  {
+    "slug": "load-testing-with-locust",
+    "title": "Load Testing with Locust",
+    "id": "PYN248",
+    "priority": "P1",
+    "section": "Production Engineering",
+    "category": "Reliability"
+  },
+  {
+    "slug": "incident-debugging-for-python-services",
+    "title": "Incident Debugging for Python Services",
+    "id": "PYN249",
+    "priority": "P1",
+    "section": "Production Engineering",
+    "category": "Reliability"
+  },
+  {
+    "slug": "practice-python-implement-a-decorator-with-arguments",
+    "title": "Implement a Decorator with Arguments",
+    "id": "PYN250",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Core Python Challenges"
+  },
+  {
+    "slug": "practice-python-build-a-context-manager",
+    "title": "Build a Context Manager",
+    "id": "PYN251",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Core Python Challenges"
+  },
+  {
+    "slug": "practice-python-lru-cache-from-scratch",
+    "title": "LRU Cache from Scratch",
+    "id": "PYN252",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Core Python Challenges"
+  },
+  {
+    "slug": "practice-python-generator-pipeline-for-streaming-data",
+    "title": "Generator Pipeline for Streaming Data",
+    "id": "PYN253",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Core Python Challenges"
+  },
+  {
+    "slug": "practice-python-build-a-validated-field-with-descriptors",
+    "title": "Build a Validated Field with Descriptors",
+    "id": "PYN254",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Core Python Challenges"
+  },
+  {
+    "slug": "practice-python-flatten-nested-structures-with-generators",
+    "title": "Flatten Nested Structures with Generators",
+    "id": "PYN255",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Core Python Challenges"
+  },
+  {
+    "slug": "practice-python-predict-the-output-mutable-defaults-and-late-binding",
+    "title": "Predict the Output: Mutable Defaults & Late Binding",
+    "id": "PYN256",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Core Python Challenges"
+  },
+  {
+    "slug": "practice-python-implement-a-singleton-three-ways",
+    "title": "Implement a Singleton Three Ways",
+    "id": "PYN257",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Core Python Challenges"
+  },
+  {
+    "slug": "practice-python-parse-and-aggregate-a-large-log-file",
+    "title": "Parse & Aggregate a Large Log File",
+    "id": "PYN258",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Core Python Challenges"
+  },
+  {
+    "slug": "practice-python-concurrent-web-fetcher-with-asyncio",
+    "title": "Concurrent Web Fetcher with asyncio",
+    "id": "PYN259",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Concurrency & Async Challenges"
+  },
+  {
+    "slug": "practice-python-rate-limited-async-client-with-semaphores",
+    "title": "Rate-Limited Async Client with Semaphores",
+    "id": "PYN260",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Concurrency & Async Challenges"
+  },
+  {
+    "slug": "practice-python-producer-consumer-with-asyncio-queue",
+    "title": "Producer-Consumer with asyncio.Queue",
+    "id": "PYN261",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Concurrency & Async Challenges"
+  },
+  {
+    "slug": "practice-python-thread-pool-vs-process-pool-benchmark",
+    "title": "Thread Pool vs Process Pool Benchmark",
+    "id": "PYN262",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Concurrency & Async Challenges"
+  },
+  {
+    "slug": "practice-python-parallel-cpu-work-with-multiprocessing",
+    "title": "Parallel CPU Work with multiprocessing",
+    "id": "PYN263",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Concurrency & Async Challenges"
+  },
+  {
+    "slug": "practice-python-async-retry-with-backoff-and-timeout",
+    "title": "Async Retry with Backoff & Timeout",
+    "id": "PYN264",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Concurrency & Async Challenges"
+  },
+  {
+    "slug": "practice-python-cancel-slow-tasks-with-taskgroup",
+    "title": "Cancel Slow Tasks with TaskGroup",
+    "id": "PYN265",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Concurrency & Async Challenges"
+  },
+  {
+    "slug": "practice-python-fix-a-race-condition-in-threaded-code",
+    "title": "Fix a Race Condition in Threaded Code",
+    "id": "PYN266",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Concurrency & Async Challenges"
+  },
+  {
+    "slug": "practice-python-bridge-sync-and-async-code-safely",
+    "title": "Bridge Sync & Async Code Safely",
+    "id": "PYN267",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Concurrency & Async Challenges"
+  },
+  {
+    "slug": "practice-python-crud-api-with-fastapi",
+    "title": "CRUD API with FastAPI",
+    "id": "PYN268",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Web & API Challenges"
+  },
+  {
+    "slug": "practice-python-crud-api-with-django-rest-framework",
+    "title": "CRUD API with Django REST Framework",
+    "id": "PYN269",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Web & API Challenges"
+  },
+  {
+    "slug": "practice-python-jwt-auth-in-fastapi",
+    "title": "JWT Auth in FastAPI",
+    "id": "PYN270",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Web & API Challenges"
+  },
+  {
+    "slug": "practice-python-pagination-and-filtering-api",
+    "title": "Pagination & Filtering API",
+    "id": "PYN271",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Web & API Challenges"
+  },
+  {
+    "slug": "practice-python-fix-n-1-in-a-django-endpoint",
+    "title": "Fix N+1 in a Django Endpoint",
+    "id": "PYN272",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Web & API Challenges"
+  },
+  {
+    "slug": "practice-python-idempotent-payment-endpoint",
+    "title": "Idempotent Payment Endpoint",
+    "id": "PYN273",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Web & API Challenges"
+  },
+  {
+    "slug": "practice-python-file-upload-and-streaming-download",
+    "title": "File Upload & Streaming Download",
+    "id": "PYN274",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Web & API Challenges"
+  },
+  {
+    "slug": "practice-python-background-email-sending-with-celery",
+    "title": "Background Email Sending with Celery",
+    "id": "PYN275",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Web & API Challenges"
+  },
+  {
+    "slug": "practice-python-webhook-receiver-with-signature-check",
+    "title": "Webhook Receiver with Signature Check",
+    "id": "PYN276",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Web & API Challenges"
+  },
+  {
+    "slug": "practice-python-refactor-a-django-app-into-a-service-layer",
+    "title": "Refactor a Django App into a Service Layer",
+    "id": "PYN277",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Architecture & Scaling Challenges"
+  },
+  {
+    "slug": "practice-python-repository-and-unit-of-work-with-sqlalchemy",
+    "title": "Repository & Unit of Work with SQLAlchemy",
+    "id": "PYN278",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Architecture & Scaling Challenges"
+  },
+  {
+    "slug": "practice-python-plugin-system-with-entry-points",
+    "title": "Plugin System with Entry Points",
+    "id": "PYN279",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Architecture & Scaling Challenges"
+  },
+  {
+    "slug": "practice-python-multi-tenant-django-application",
+    "title": "Multi-Tenant Django Application",
+    "id": "PYN280",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Architecture & Scaling Challenges"
+  },
+  {
+    "slug": "practice-python-event-driven-order-service-with-kafka",
+    "title": "Event-Driven Order Service with Kafka",
+    "id": "PYN281",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Architecture & Scaling Challenges"
+  },
+  {
+    "slug": "practice-python-distributed-task-pipeline-with-celery",
+    "title": "Distributed Task Pipeline with Celery",
+    "id": "PYN282",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Architecture & Scaling Challenges"
+  },
+  {
+    "slug": "practice-python-caching-layer-with-redis",
+    "title": "Caching Layer with Redis",
+    "id": "PYN283",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Architecture & Scaling Challenges"
+  },
+  {
+    "slug": "practice-python-circuit-breaker-for-external-apis",
+    "title": "Circuit Breaker for External APIs",
+    "id": "PYN284",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Architecture & Scaling Challenges"
+  },
+  {
+    "slug": "practice-python-rate-limiter-middleware",
+    "title": "Rate Limiter Middleware",
+    "id": "PYN285",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Architecture & Scaling Challenges"
+  },
+  {
+    "slug": "practice-python-find-a-memory-leak-with-tracemalloc",
+    "title": "Find a Memory Leak with tracemalloc",
+    "id": "PYN286",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Debugging & Production Challenges"
+  },
+  {
+    "slug": "practice-python-diagnose-high-cpu-with-py-spy",
+    "title": "Diagnose High CPU with py-spy",
+    "id": "PYN287",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Debugging & Production Challenges"
+  },
+  {
+    "slug": "practice-python-fix-a-blocking-call-in-an-async-service",
+    "title": "Fix a Blocking Call in an Async Service",
+    "id": "PYN288",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Debugging & Production Challenges"
+  },
+  {
+    "slug": "practice-python-fix-stuck-or-duplicated-celery-tasks",
+    "title": "Fix Stuck or Duplicated Celery Tasks",
+    "id": "PYN289",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Debugging & Production Challenges"
+  },
+  {
+    "slug": "practice-python-tune-gunicorn-workers-under-load",
+    "title": "Tune Gunicorn Workers Under Load",
+    "id": "PYN290",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Debugging & Production Challenges"
+  },
+  {
+    "slug": "practice-python-fix-database-connection-exhaustion",
+    "title": "Fix Database Connection Exhaustion",
+    "id": "PYN291",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Debugging & Production Challenges"
+  },
+  {
+    "slug": "practice-python-reduce-cold-start-of-a-python-lambda",
+    "title": "Reduce Cold Start of a Python Lambda",
+    "id": "PYN292",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Debugging & Production Challenges"
+  },
+  {
+    "slug": "practice-python-fix-a-deadlocked-worker-process",
+    "title": "Fix a Deadlocked Worker Process",
+    "id": "PYN293",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Debugging & Production Challenges"
+  },
+  {
+    "slug": "practice-python-upgrade-a-service-to-python-3-13",
+    "title": "Upgrade a Service to Python 3.13",
+    "id": "PYN294",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Debugging & Production Challenges"
+  }
+]

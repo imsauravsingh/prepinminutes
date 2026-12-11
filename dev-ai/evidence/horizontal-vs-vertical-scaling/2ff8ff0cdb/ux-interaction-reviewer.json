@@ -1,0 +1,63 @@
+{
+  "status": "PASS",
+  "revision": "2ff8ff0cdb",
+  "summary": "All previous UX findings fixed; Try It head readable on phone after changes (also load-balancers). LOW polish only.",
+  "findings": [
+    {
+      "severity": "LOW",
+      "category": "layout",
+      "step": 2,
+      "expected": "Try It log fully readable on phone",
+      "actual": "Log capped at 64px; tail scrolls",
+      "evidence": "s2_crash.png",
+      "fix": "Raise max-height on phone or shorten"
+    },
+    {
+      "severity": "LOW",
+      "category": "layout",
+      "step": 4,
+      "expected": "Labels clear of request dots",
+      "actual": "Transient dot over stateless label",
+      "evidence": "desktop-step4.jpg",
+      "fix": "None needed"
+    }
+  ],
+  "inspected": {
+    "header": {
+      "status": "PASS",
+      "evidence": "desktop-full.jpg, phone-full.jpg"
+    },
+    "metric-tiles": {
+      "status": "PASS",
+      "evidence": "phone-full.jpg, s2_post.png"
+    },
+    "stage-controls": {
+      "status": "PASS",
+      "evidence": "desktop-step1.jpg, phone-full.jpg"
+    },
+    "step-panel": {
+      "status": "PASS",
+      "evidence": "desktop-step4.jpg, s7_post.png"
+    },
+    "learn-list": {
+      "status": "PASS",
+      "evidence": "desktop-step4.jpg, s7_post.png"
+    },
+    "stepper": {
+      "status": "PASS",
+      "evidence": "desktop-stepper-step8.png, phone-stepper-step8.png, report.json"
+    },
+    "board": {
+      "status": "PASS",
+      "evidence": "desktop-step8.jpg, phone-step8.jpg"
+    },
+    "diagram": {
+      "status": "PASS",
+      "evidence": "desktop-step4.jpg, phone-full.jpg"
+    },
+    "tryit": {
+      "status": "PASS",
+      "evidence": "s2_post.png, s3_post.png, s7_post.png, lb3.png"
+    }
+  }
+}

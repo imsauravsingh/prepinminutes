@@ -349,6 +349,15 @@
   fill: var(--ink);
   text-anchor: middle;
 }
+/* Floating labels grow on small stages so they stay readable (scene sets --label-boost; 1 on desktop). */
+.stage svg :global(.pill),
+.stage svg :global(.flow-label),
+.stage svg :global(.badge-pill),
+.stage svg :global(text.name) {
+  transform-box: fill-box;
+  transform-origin: center;
+  scale: var(--label-boost, 1);
+}
 .stage :global(.pill rect) {
   fill: #fff;
   stroke: var(--ink);
@@ -491,8 +500,8 @@
 .stepper ol::before {
   content: "";
   position: absolute;
-  left: 4%;
-  right: 4%;
+  left: calc(50% / var(--steps, 12.5));
+  right: calc(50% / var(--steps, 12.5));
   top: 13px;
   height: 1.5px;
   background: var(--line-2);
@@ -890,6 +899,24 @@
   fill: none;
   stroke-width: 14;
 }
+.stage :global(.ring-key) {
+  stroke-width: 1.5;
+  stroke: var(--ink);
+}
+.stage :global(.ring-key-moved) {
+  fill: var(--red-ink);
+}
+.stage :global(.ring-key-hot) {
+  fill: var(--amber);
+}
+.stage :global(.ring-key-focus) {
+  fill: var(--blue-ink);
+}
+.stage :global(.ring-key-halo) {
+  fill: none;
+  stroke: var(--blue-ink);
+  stroke-width: 2;
+}
 
 /* Phase B motion */
 .stage :global(.fx-ring) {
@@ -979,7 +1006,7 @@
 }
 .rail {
   position: absolute;
-  left: 4%;
+  left: calc(50% / var(--steps, 12.5));
   top: 13px;
   height: 1.5px;
   background: var(--ink);
@@ -1070,6 +1097,8 @@
 }
 .tryHead {
   display: flex;
+  flex-wrap: wrap;
+  row-gap: 6px;
   align-items: center;
   gap: 10px;
   font-size: 9.5px;
@@ -1097,7 +1126,8 @@
   color: var(--ink);
 }
 .tryHint {
-  flex: 1;
+  /* Wraps to its own row on narrow screens instead of shrinking to one word per line. */
+  flex: 1 1 220px;
   min-width: 0;
   font-size: 12px;
   letter-spacing: 0;
@@ -1228,6 +1258,12 @@
   max-height: 64px;
   overflow-y: auto;
 }
+@media (max-width: 700px) {
+  /* Lines wrap more on phone; give the newest result room to be read whole. */
+  .tryLog {
+    max-height: 132px;
+  }
+}
 .tryTime {
   font-family: var(--font-lesson-mono), ui-monospace, monospace;
   color: var(--muted);
@@ -1271,6 +1307,10 @@
   flex-direction: column;
   gap: 10px;
   animation: boardIn 0.35s ease-out;
+}
+/* Children keep their natural height; the board scrolls instead of squashing them (phone sort board overlap). */
+.board > * {
+  flex: none;
 }
 @keyframes boardIn {
   from {
@@ -1761,6 +1801,39 @@ button.bCard:hover {
   .boardPrompt {
     right: 60px;
     font-size: 13px;
+  }
+  /* Guided compare on phone: prompt, then Next point / Show all, then the table, all in flow (no overlap). */
+  .board:has(.bGuide) .boardPrompt {
+    position: static;
+    order: -2;
+    margin-right: 44px;
+  }
+  .bGuide {
+    position: static;
+    order: -1;
+    flex-wrap: wrap;
+  }
+  /* Compare table on phone: row labels get their own full-width line so the columns keep their width. */
+  .bCmp {
+    grid-template-columns: repeat(var(--cmp-cols, 3), minmax(0, 1fr)) !important;
+    gap: 6px;
+  }
+  .bCmpRow > [role="columnheader"]:empty {
+    display: none;
+  }
+  .bCmpLabel {
+    grid-column: 1 / -1;
+    margin-top: 4px;
+  }
+  .bCmpHead {
+    padding: 6px 7px;
+    font-size: 12px;
+    overflow-wrap: anywhere;
+  }
+  .bCmpRow .bCard {
+    padding: 6px 7px;
+    font-size: 12px;
+    overflow-wrap: anywhere;
   }
 }
 

@@ -1,0 +1,23 @@
+ok - rules module is registered and there are 8 steps with the planned engines
+ok - every shown node, flow end, link end and badge target exists
+ok - controls: slider values, sizes, 1-4 servers, crash event; every step's start values are valid
+ok - written numbers on every Try It step equal the rules' result at step entry
+ok - O1: step 1 has a traffic slider only and defines both terms
+ok - O2: scale-up step locks servers at 1 and offers size and crash
+ok - O3: scale-out step locks size; step 4 states stateless as a requirement, without teaching it
+ok - O4: comparison has the six rows and 6 cards per column; pick has 3-4 cases each with a reason
+ok - O5: the challenge is solvable two ways and the written numbers agree
+ok - step 5 note numbers: Medium 2x for 2.5x, Large 4x for 6x
+ok - no AI topics, learned counters are monotonic and within the learn list
+11 checks passed
+ok - S1: capacity 1k/2k/4k and cost 1x/2.5x/6x
+ok - S1: load falls with size, cost rises faster than capacity, no balancer
+ok - S2: one large machine at 7,200 is still overloaded, summary says vertical limit
+ok - S3: crashing the only server takes the service down
+ok - S4: 1 -> 3 servers: balancer, even split, 3k capacity, 3x cost, 3 s start delay
+ok - S5: crashing one of 3 keeps the service up; shortfall shows errors
+ok - S6: traffic past capacity drops requests and degrades p95 and errors
+ok - S7: the challenge is solvable two ways, and a single large machine fails
+ok - crash option is disabled only when nothing runs; removing the crashed server clears it
+ok - 144 combinations without contradictions
+10 checks passed

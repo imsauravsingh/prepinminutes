@@ -1,0 +1,199 @@
+{
+  "slug": "back-of-envelope-estimation",
+  "rev": "boostcap",
+  "at": "2026-12-11T00:56:02.321Z",
+  "desktop": "PASS",
+  "phone": "PASS",
+  "detail": {
+    "desktop": {
+      "total": 10,
+      "steps": [
+        {
+          "step": 1,
+          "file": "/Users/saurav/Library/Application Support/Claude/scratch-workspaces/92f6c719-4a0e-4e43-ba24-2310b43680fc/b81d53c5-c622-4738-9f55-be5fb46988d5/scratch-2026-11-21-09b26a/prepinminutes/dev-ai/evidence/back-of-envelope-estimation/boostcap/desktop-step1.jpg",
+          "overflow": false,
+          "label": "Step 1 of 10"
+        },
+        {
+          "step": 2,
+          "file": "/Users/saurav/Library/Application Support/Claude/scratch-workspaces/92f6c719-4a0e-4e43-ba24-2310b43680fc/b81d53c5-c622-4738-9f55-be5fb46988d5/scratch-2026-11-21-09b26a/prepinminutes/dev-ai/evidence/back-of-envelope-estimation/boostcap/desktop-step2.jpg",
+          "overflow": false,
+          "label": "Step 2 of 10"
+        },
+        {
+          "step": 3,
+          "file": "/Users/saurav/Library/Application Support/Claude/scratch-workspaces/92f6c719-4a0e-4e43-ba24-2310b43680fc/b81d53c5-c622-4738-9f55-be5fb46988d5/scratch-2026-11-21-09b26a/prepinminutes/dev-ai/evidence/back-of-envelope-estimation/boostcap/desktop-step3.jpg",
+          "overflow": false,
+          "label": "Step 3 of 10"
+        },
+        {
+          "step": 4,
+          "file": "/Users/saurav/Library/Application Support/Claude/scratch-workspaces/92f6c719-4a0e-4e43-ba24-2310b43680fc/b81d53c5-c622-4738-9f55-be5fb46988d5/scratch-2026-11-21-09b26a/prepinminutes/dev-ai/evidence/back-of-envelope-estimation/boostcap/desktop-step4.jpg",
+          "overflow": false,
+          "label": "Step 4 of 10"
+        },
+        {
+          "step": 5,
+          "file": "/Users/saurav/Library/Application Support/Claude/scratch-workspaces/92f6c719-4a0e-4e43-ba24-2310b43680fc/b81d53c5-c622-4738-9f55-be5fb46988d5/scratch-2026-11-21-09b26a/prepinminutes/dev-ai/evidence/back-of-envelope-estimation/boostcap/desktop-step5.jpg",
+          "overflow": false,
+          "label": "Step 5 of 10"
+        },
+        {
+          "step": 6,
+          "file": "/Users/saurav/Library/Application Support/Claude/scratch-workspaces/92f6c719-4a0e-4e43-ba24-2310b43680fc/b81d53c5-c622-4738-9f55-be5fb46988d5/scratch-2026-11-21-09b26a/prepinminutes/dev-ai/evidence/back-of-envelope-estimation/boostcap/desktop-step6.jpg",
+          "overflow": false,
+          "label": "Step 6 of 10"
+        },
+        {
+          "step": 7,
+          "file": "/Users/saurav/Library/Application Support/Claude/scratch-workspaces/92f6c719-4a0e-4e43-ba24-2310b43680fc/b81d53c5-c622-4738-9f55-be5fb46988d5/scratch-2026-11-21-09b26a/prepinminutes/dev-ai/evidence/back-of-envelope-estimation/boostcap/desktop-step7.jpg",
+          "overflow": false,
+          "label": "Step 7 of 10"
+        },
+        {
+          "step": 8,
+          "file": "/Users/saurav/Library/Application Support/Claude/scratch-workspaces/92f6c719-4a0e-4e43-ba24-2310b43680fc/b81d53c5-c622-4738-9f55-be5fb46988d5/scratch-2026-11-21-09b26a/prepinminutes/dev-ai/evidence/back-of-envelope-estimation/boostcap/desktop-step8.jpg",
+          "overflow": false,
+          "label": "Step 8 of 10"
+        },
+        {
+          "step": 9,
+          "file": "/Users/saurav/Library/Application Support/Claude/scratch-workspaces/92f6c719-4a0e-4e43-ba24-2310b43680fc/b81d53c5-c622-4738-9f55-be5fb46988d5/scratch-2026-11-21-09b26a/prepinminutes/dev-ai/evidence/back-of-envelope-estimation/boostcap/desktop-step9.jpg",
+          "overflow": false,
+          "label": "Step 9 of 10"
+        },
+        {
+          "step": 10,
+          "file": "/Users/saurav/Library/Application Support/Claude/scratch-workspaces/92f6c719-4a0e-4e43-ba24-2310b43680fc/b81d53c5-c622-4738-9f55-be5fb46988d5/scratch-2026-11-21-09b26a/prepinminutes/dev-ai/evidence/back-of-envelope-estimation/boostcap/desktop-step10.jpg",
+          "overflow": false,
+          "label": "Step 10 of 10"
+        }
+      ],
+      "components": [
+        {
+          "step": 1,
+          "name": "stage",
+          "pass": true,
+          "detail": "labels 5, controls inside"
+        },
+        {
+          "step": 1,
+          "name": "stepper",
+          "pass": true,
+          "detail": "aligned (10 steps)"
+        },
+        {
+          "step": 10,
+          "name": "stepper",
+          "pass": true,
+          "detail": "aligned (10 steps)"
+        }
+      ],
+      "errors": []
+    },
+    "phone": {
+      "total": 10,
+      "steps": [
+        {
+          "step": 1,
+          "file": "/Users/saurav/Library/Application Support/Claude/scratch-workspaces/92f6c719-4a0e-4e43-ba24-2310b43680fc/b81d53c5-c622-4738-9f55-be5fb46988d5/scratch-2026-11-21-09b26a/prepinminutes/dev-ai/evidence/back-of-envelope-estimation/boostcap/phone-step1.jpg",
+          "overflow": false,
+          "label": "Step 1 of 10"
+        },
+        {
+          "step": 2,
+          "file": "/Users/saurav/Library/Application Support/Claude/scratch-workspaces/92f6c719-4a0e-4e43-ba24-2310b43680fc/b81d53c5-c622-4738-9f55-be5fb46988d5/scratch-2026-11-21-09b26a/prepinminutes/dev-ai/evidence/back-of-envelope-estimation/boostcap/phone-step2.jpg",
+          "overflow": false,
+          "label": "Step 2 of 10"
+        },
+        {
+          "step": 3,
+          "file": "/Users/saurav/Library/Application Support/Claude/scratch-workspaces/92f6c719-4a0e-4e43-ba24-2310b43680fc/b81d53c5-c622-4738-9f55-be5fb46988d5/scratch-2026-11-21-09b26a/prepinminutes/dev-ai/evidence/back-of-envelope-estimation/boostcap/phone-step3.jpg",
+          "overflow": false,
+          "label": "Step 3 of 10"
+        },
+        {
+          "step": 4,
+          "file": "/Users/saurav/Library/Application Support/Claude/scratch-workspaces/92f6c719-4a0e-4e43-ba24-2310b43680fc/b81d53c5-c622-4738-9f55-be5fb46988d5/scratch-2026-11-21-09b26a/prepinminutes/dev-ai/evidence/back-of-envelope-estimation/boostcap/phone-step4.jpg",
+          "overflow": false,
+          "label": "Step 4 of 10"
+        },
+        {
+          "step": 5,
+          "file": "/Users/saurav/Library/Application Support/Claude/scratch-workspaces/92f6c719-4a0e-4e43-ba24-2310b43680fc/b81d53c5-c622-4738-9f55-be5fb46988d5/scratch-2026-11-21-09b26a/prepinminutes/dev-ai/evidence/back-of-envelope-estimation/boostcap/phone-step5.jpg",
+          "overflow": false,
+          "label": "Step 5 of 10"
+        },
+        {
+          "step": 6,
+          "file": "/Users/saurav/Library/Application Support/Claude/scratch-workspaces/92f6c719-4a0e-4e43-ba24-2310b43680fc/b81d53c5-c622-4738-9f55-be5fb46988d5/scratch-2026-11-21-09b26a/prepinminutes/dev-ai/evidence/back-of-envelope-estimation/boostcap/phone-step6.jpg",
+          "overflow": false,
+          "label": "Step 6 of 10"
+        },
+        {
+          "step": 7,
+          "file": "/Users/saurav/Library/Application Support/Claude/scratch-workspaces/92f6c719-4a0e-4e43-ba24-2310b43680fc/b81d53c5-c622-4738-9f55-be5fb46988d5/scratch-2026-11-21-09b26a/prepinminutes/dev-ai/evidence/back-of-envelope-estimation/boostcap/phone-step7.jpg",
+          "overflow": false,
+          "label": "Step 7 of 10"
+        },
+        {
+          "step": 8,
+          "file": "/Users/saurav/Library/Application Support/Claude/scratch-workspaces/92f6c719-4a0e-4e43-ba24-2310b43680fc/b81d53c5-c622-4738-9f55-be5fb46988d5/scratch-2026-11-21-09b26a/prepinminutes/dev-ai/evidence/back-of-envelope-estimation/boostcap/phone-step8.jpg",
+          "overflow": false,
+          "label": "Step 8 of 10"
+        },
+        {
+          "step": 9,
+          "file": "/Users/saurav/Library/Application Support/Claude/scratch-workspaces/92f6c719-4a0e-4e43-ba24-2310b43680fc/b81d53c5-c622-4738-9f55-be5fb46988d5/scratch-2026-11-21-09b26a/prepinminutes/dev-ai/evidence/back-of-envelope-estimation/boostcap/phone-step9.jpg",
+          "overflow": false,
+          "label": "Step 9 of 10"
+        },
+        {
+          "step": 10,
+          "file": "/Users/saurav/Library/Application Support/Claude/scratch-workspaces/92f6c719-4a0e-4e43-ba24-2310b43680fc/b81d53c5-c622-4738-9f55-be5fb46988d5/scratch-2026-11-21-09b26a/prepinminutes/dev-ai/evidence/back-of-envelope-estimation/boostcap/phone-step10.jpg",
+          "overflow": false,
+          "label": "Step 10 of 10"
+        }
+      ],
+      "components": [
+        {
+          "step": 1,
+          "name": "stage",
+          "pass": true,
+          "detail": "labels 5, controls inside"
+        },
+        {
+          "step": 1,
+          "name": "stepper",
+          "pass": true,
+          "detail": "aligned (10 steps)"
+        },
+        {
+          "step": 4,
+          "name": "stage",
+          "pass": true,
+          "detail": "5 small label(s), boost capped by crowding — needs a phone layout for this step"
+        },
+        {
+          "step": 5,
+          "name": "stage",
+          "pass": true,
+          "detail": "9 small label(s), boost capped by crowding — needs a phone layout for this step"
+        },
+        {
+          "step": 6,
+          "name": "stage",
+          "pass": true,
+          "detail": "7 small label(s), boost capped by crowding — needs a phone layout for this step"
+        },
+        {
+          "step": 10,
+          "name": "stepper",
+          "pass": true,
+          "detail": "aligned (10 steps)"
+        }
+      ],
+      "errors": []
+    }
+  }
+}

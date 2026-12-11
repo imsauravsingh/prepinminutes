@@ -1,0 +1,42 @@
+{
+  "status": "PASS",
+  "revision": "38278a8176",
+  "summary": "All recomputed numbers (hit-ratio table, LRU/LFU slot traces, stampede averages) match the contract and the Try It rules module, and the new additive `cache` rules module is registered without touching existing modules. Remaining issues are medium/low wording and model-consistency points, none of which teach something false enough to block the lesson.",
+  "findings": [
+    {
+      "severity": "MEDIUM", "category": "accuracy", "objective": "O2", "step": 2,
+      "expected": "One consistent claim about which cache layer is fastest; the contract wants 'in-process is fastest but per-server'.",
+      "actual": "The Browser row note says 'the fastest of all', while the step text, summary and note say in-process is the fastest. A candidate may repeat either.",
+      "evidence": "src/content/lessons/system-design/caching-fundamentals.ts:372 vs :362, :382, :420",
+      "fix": "Reword the Browser note, e.g. 'Closest to the user, so no network trip at all' without a superlative."
+    },
+    {
+      "severity": "MEDIUM", "category": "accuracy", "objective": "O6", "step": 7,
+      "expected": "Spread-expiry defence is explained so a mid-level engineer does not conclude that jitter fixes a single hot key. The counters show DB load falling against the stampede.",
+      "actual": "The spread switch models 10% of requests reaching the database (higher than the normal 2% and the single-rebuild case) and the note says the benefit applies 'when many keys are cached at the same moment'. A single hot key's TTL jitter does not reduce its own rebuild herd; only coalescing does. The sim counters show a percentage, not DB queries/s as the contract asks.",
+      "evidence": "caching-fundamentals.ts:221-227 (weights hit 90/herd 10), :202-206 (pct counters)",
+      "fix": "Say explicitly in the spread note that jitter helps many keys avoid expiring together, and that for one hot key you use a single rebuild. Optionally add a 'DB queries/s' counter (about 100 normal, about 5,000 expire, 1 single)."
+    },
+    {
+      "severity": "LOW", "category": "accuracy", "objective": "O6", "step": 7,
+      "expected": "Miss paths use the lesson's 21 ms convention (1 ms lookup + 20 ms database).",
+      "actual": "The herd path is 145 ms (20 + 125) and the spread herd path 33 ms (20 + 12.5), both leaving out the 1 ms lookup that every other miss figure includes (146 and 34.5). Minor, and the numbers are labelled illustrative.",
+      "evidence": "caching-fundamentals.ts:175-182, :199, :225",
+      "fix": "Either add the 1 ms (146 / 34 ms) or state that queueing time is approximate."
+    },
+    {
+      "severity": "LOW", "category": "accuracy", "objective": "O4", "step": 4,
+      "expected": "Write-through read path is not overstated.",
+      "actual": "'Always served from a fresh cache' is only true for keys that have been written or loaded; write-through is normally paired with read-through for cold keys.",
+      "evidence": "caching-fundamentals.ts:506",
+      "fix": "Use 'Served from the cache, fresh after a write'."
+    },
+    {
+      "severity": "SUGGESTION", "category": "coverage", "objective": "O5", "step": 6,
+      "expected": "Supporting concept: negative caching / penetration named only.",
+      "actual": "Not named anywhere in the lesson (supporting, not mandatory).",
+      "evidence": "caching-fundamentals.ts (no match)",
+      "fix": "Optionally add one clause to the 'what not to cache' step or the flip cards."
+    }
+  ]
+}

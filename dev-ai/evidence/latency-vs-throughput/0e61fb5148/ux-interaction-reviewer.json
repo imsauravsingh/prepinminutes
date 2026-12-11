@@ -1,0 +1,94 @@
+{
+  "status": "PASS",
+  "revision": "0e61fb5148",
+  "summary": "The step 7 fix is confirmed: desktop and phone open with only the four case buttons, nothing highlighted, and the line 'Decide first, then tap a case to see the answer' where the answer used to be, so the reader commits before the reason shows. No regressions in steps 3 and 6 or the full-page shots, and report.json components pass on both viewports. Evidence shows initial states only; tapping a case and reset were not driven.",
+  "objectives": {
+    "O1": "MET",
+    "O2": "MET",
+    "O3": "MET",
+    "O4": "MET",
+    "O5": "MET",
+    "O6": "MET"
+  },
+  "findings": [
+    {
+      "severity": "LOW",
+      "category": "layout",
+      "objective": "O6",
+      "step": 7,
+      "expected": "Pick content uses the stage width.",
+      "actual": "Stage is mostly empty below the buttons before a pick. Known backlog (half-empty wide stages).",
+      "evidence": "desktop-step7.jpg",
+      "fix": "Optional."
+    },
+    {
+      "severity": "LOW",
+      "category": "layout",
+      "objective": "O4",
+      "step": 6,
+      "expected": "PrepSim idle frame at rest.",
+      "actual": "Three idle green dots sit off the dashed lanes. Known backlog.",
+      "evidence": "desktop-step6.jpg",
+      "fix": "Optional."
+    }
+  ],
+  "confirmed": {
+    "step7_no_preselect": "CONFIRMED (desktop-step7.jpg and phone-step7.jpg: no case highlighted, no Pick/Why/Nuance/verdict, 'Decide first' line shown; step panel text 'Decide in your head first' now agrees)",
+    "step3_opens_at_160": "still CONFIRMED (160 req/s, 100 ms and 300 ms red)",
+    "regressions": "None. The 'N'/'Rendering' badge is the Next.js dev indicator, not product UI."
+  },
+  "previous_findings": [
+    {
+      "step": 7,
+      "severity": "MEDIUM",
+      "status": "FIXED"
+    }
+  ],
+  "inspected": {
+    "header": {
+      "status": "PASS",
+      "evidence": "dev-ai/evidence/latency-vs-throughput/0e61fb5148/desktop-full.jpg, phone-full.jpg and desktop-step7.jpg",
+      "reference": "http-https-tls header per components.md"
+    },
+    "metric-tiles": {
+      "status": "PASS",
+      "evidence": "dev-ai/evidence/latency-vs-throughput/0e61fb5148/desktop-step3.jpg (160 / 16.0 / 100 ms / 300 ms, red edges), desktop-step6.jpg, desktop-step7.jpg (dashes on PrepSim/board steps are known backlog)",
+      "reference": "http-https-tls metric tiles"
+    },
+    "stage-controls": {
+      "status": "PASS",
+      "evidence": "dev-ai/evidence/latency-vs-throughput/0e61fb5148/desktop-step3.jpg, desktop-step6.jpg (speed 0.5x/1x/2x), desktop-step7.jpg (Full screen only), phone-step7.jpg",
+      "reference": "load-balancers-traffic stage controls"
+    },
+    "step-panel": {
+      "status": "PASS",
+      "evidence": "dev-ai/evidence/latency-vs-throughput/0e61fb5148/desktop-step3.jpg, desktop-step6.jpg, desktop-step7.jpg, phone-step7.jpg",
+      "reference": "http-https-tls step panel"
+    },
+    "learn-list": {
+      "status": "PASS",
+      "evidence": "dev-ai/evidence/latency-vs-throughput/0e61fb5148/desktop-step3.jpg (3 ticked), desktop-step6.jpg (6), desktop-step7.jpg (6), phone-step7.jpg",
+      "reference": "http-https-tls learn list"
+    },
+    "stepper": {
+      "status": "PASS",
+      "evidence": "dev-ai/evidence/latency-vs-throughput/0e61fb5148/desktop-stepper-step8.png, phone-stepper-step8.png, desktop-step7.jpg, phone-step7.jpg; report.json 'aligned (8 steps)'",
+      "reference": "dev-ai/evidence/_reference/desktop-stepper.png and phone-stepper.png"
+    },
+    "board": {
+      "status": "PASS",
+      "evidence": "dev-ai/evidence/latency-vs-throughput/0e61fb5148/desktop-step7.jpg, phone-step7.jpg (buttons only, none selected, prompt line, 3D tokens)",
+      "reference": "requirements-engineering (columns) and url-shortener (brief)"
+    },
+    "prepsim": {
+      "status": "PASS",
+      "evidence": "dev-ai/evidence/latency-vs-throughput/0e61fb5148/desktop-step6.jpg (title and speed, 3D counters, illustrative label, switches; idle dots and phone inner scroll known backlog)",
+      "reference": "url-shortener PrepSim"
+    },
+    "diagram": {
+      "status": "PASS",
+      "evidence": "dev-ai/evidence/latency-vs-throughput/0e61fb5148/desktop-step3.jpg, desktop-full.jpg, phone-full.jpg (3 labels, no overlap)",
+      "reference": "load-balancers-traffic diagram"
+    }
+  }
+}

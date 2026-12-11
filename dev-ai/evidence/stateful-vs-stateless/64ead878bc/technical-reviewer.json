@@ -1,0 +1,22 @@
+{
+  "status": "PASS",
+  "revision": "64ead878bc",
+  "summary": "All five round-1 technical findings are fixed and I recomputed every sim number again: 6/9 = 67% re-login, 50% busiest share, 63% after the crash (50 + 13), 33% and 50/50 with the store, 42 vs 40 ms, and drain frames that always sum to 2,000 with A stopping only at 0. No regressions and no engine change; one LOW wording residue remains in the step text.",
+  "objectives": { "O1": "MET", "O2": "MET", "O3": "MET", "O4": "MET", "O5": "MET", "O6": "MET" },
+  "findings": [
+    { "severity": "LOW", "category": "accuracy", "objective": "O4", "step": 5,
+      "expected": "The 'about 2 in 3' baseline is qualified as a right-after-login worst case wherever it is stated.",
+      "actual": "The switch help text (line 51) now says it is the worst case right after login, but the step text (line 538) still reads 'about 2 in 3 requests force a login' unqualified, and the help text only shows below the sim.",
+      "evidence": "stateful-vs-stateless.ts:538; desktop-step5.jpg and phone-step5.jpg step panel",
+      "fix": "Add 'right after login' to line 538, e.g. 'the first requests after login: about 2 in 3 force a login'." }
+  ],
+  "confirmed_fixes": {
+    "baseline 2 in 3 overstated": "fixed in switch help (line 51, worst case right after login, 'illustrative' kept); residual in step text above",
+    "sticky skew has no cause": "fixed (line 53: 'some users are far heavier than others')",
+    "resume from last id automatic": "fixed (lines 111 and 641: 'if the server keeps a short message history')",
+    "stolen token only under token": "fixed (line 521 now 'Stale user data in token, no early revoke'; line 490 notes a stolen session id also works until deleted)",
+    "scale-in not explained (candidate finding, technical side)": "fixed (line 53: scale-in or a deploy logs out pinned users; rebalancing drops sessions)",
+    "O4 four exclusive switches": "unchanged and acceptable, a PrepSim engine limitation"
+  },
+  "inspected": {}
+}

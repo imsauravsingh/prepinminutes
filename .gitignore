@@ -60,3 +60,7 @@ credentials/
 
 # credentials
 credentials/
+# dev-ai: screenshots stay local, records are committed
+dev-ai/evidence/**/*.jpg
+dev-ai/state/.lock
+dev-ai/state/session.json

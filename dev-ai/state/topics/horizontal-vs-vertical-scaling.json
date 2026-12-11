@@ -1,0 +1,510 @@
+{
+  "slug": "horizontal-vs-vertical-scaling",
+  "domain": "system-design",
+  "type": "B",
+  "status": "COMPLETED_STATIC",
+  "contract": {
+    "version": 1,
+    "path": "/Users/saurav/Library/Application Support/Claude/scratch-workspaces/92f6c719-4a0e-4e43-ba24-2310b43680fc/b81d53c5-c622-4738-9f55-be5fb46988d5/scratch-2026-11-21-09b26a/prepinminutes/dev-ai/contracts/horizontal-vs-vertical-scaling.v1.json",
+    "objectives": [
+      "O1",
+      "O2",
+      "O3",
+      "O4",
+      "O5"
+    ]
+  },
+  "revision": "a7e16cd39a",
+  "files": [
+    "src/content/lessons/system-design/horizontal-vs-vertical-scaling.ts",
+    "src/content/lessons/system-design/horizontal-vs-vertical-scaling.check.mjs",
+    "src/components/lessons/rules/scaling.ts",
+    "src/components/lessons/rules/scaling.check.mjs"
+  ],
+  "counters": {
+    "invocations": 12,
+    "planning": 1,
+    "planningCorrection": 0,
+    "research": 0,
+    "alternatives": 0,
+    "approaches": 0,
+    "refinement": 2,
+    "arbitration": 0
+  },
+  "invocations": [
+    {
+      "at": "2026-12-10T20:14:47.778Z",
+      "agent": "learning-architect",
+      "task": "plan",
+      "revision": null
+    },
+    {
+      "at": "2026-12-10T20:24:04.390Z",
+      "agent": "lesson-engineer",
+      "task": "build",
+      "revision": null
+    },
+    {
+      "at": "2026-12-10T20:50:34.997Z",
+      "agent": "lesson-engineer",
+      "task": "resume-build",
+      "revision": null
+    },
+    {
+      "at": "2026-12-10T20:55:23.117Z",
+      "agent": "technical-reviewer",
+      "task": "review",
+      "revision": "2eeeafd531"
+    },
+    {
+      "at": "2026-12-10T20:55:23.335Z",
+      "agent": "candidate-reviewer",
+      "task": "review",
+      "revision": "2eeeafd531"
+    },
+    {
+      "at": "2026-12-10T20:55:23.382Z",
+      "agent": "ux-interaction-reviewer",
+      "task": "review",
+      "revision": "2eeeafd531"
+    },
+    {
+      "at": "2026-12-10T21:02:27.112Z",
+      "agent": "lesson-engineer",
+      "task": "refine-1",
+      "revision": "2eeeafd531"
+    },
+    {
+      "at": "2026-12-10T21:20:08.460Z",
+      "agent": "technical-reviewer",
+      "task": "review",
+      "revision": "2ff8ff0cdb"
+    },
+    {
+      "at": "2026-12-10T21:20:08.512Z",
+      "agent": "candidate-reviewer",
+      "task": "review",
+      "revision": "2ff8ff0cdb"
+    },
+    {
+      "at": "2026-12-10T21:20:08.578Z",
+      "agent": "ux-interaction-reviewer",
+      "task": "review",
+      "revision": "2ff8ff0cdb"
+    },
+    {
+      "at": "2026-12-10T22:46:01.030Z",
+      "agent": "ux-interaction-reviewer",
+      "task": "re-review-phonefix",
+      "revision": "bb32d77bce"
+    },
+    {
+      "at": "2026-12-11T00:59:51.927Z",
+      "agent": "ux-interaction-reviewer",
+      "task": "re-review-boostcap",
+      "revision": "a7e16cd39a"
+    }
+  ],
+  "results": {
+    "candidate-reviewer": {
+      "status": "PASS",
+      "revision": "2ff8ff0cdb",
+      "contentRevision": "8a474a1424",
+      "objectives": {
+        "O1": "MET",
+        "O2": "MET",
+        "O3": "MET",
+        "O4": "MET",
+        "O5": "MET"
+      },
+      "inspected": null,
+      "reason": null,
+      "at": "2026-12-10T21:21:13.550Z"
+    },
+    "technical-reviewer": {
+      "status": "PASS",
+      "revision": "2ff8ff0cdb",
+      "contentRevision": "8a474a1424",
+      "objectives": {
+        "O1": "MET",
+        "O2": "MET",
+        "O3": "MET",
+        "O4": "MET",
+        "O5": "MET"
+      },
+      "inspected": null,
+      "reason": null,
+      "at": "2026-12-10T21:21:20.172Z"
+    },
+    "ux-interaction-reviewer": {
+      "status": "PASS",
+      "revision": "a7e16cd39a",
+      "contentRevision": "8a474a1424",
+      "objectives": {},
+      "inspected": {
+        "header": {
+          "status": "PASS",
+          "evidence": "phone-full.jpg, desktop-full.jpg, phone step screenshots"
+        },
+        "metric-tiles": {
+          "status": "PASS",
+          "evidence": "phone-full.jpg, desktop-full.jpg, phone step screenshots"
+        },
+        "stage-controls": {
+          "status": "PASS",
+          "evidence": "phone-full.jpg, desktop-full.jpg, phone step screenshots"
+        },
+        "step-panel": {
+          "status": "PASS",
+          "evidence": "phone-full.jpg, desktop-full.jpg, phone step screenshots"
+        },
+        "learn-list": {
+          "status": "PASS",
+          "evidence": "phone-full.jpg, desktop-full.jpg, phone step screenshots"
+        },
+        "stepper": {
+          "status": "PASS",
+          "evidence": "report.json aligned; phone/desktop stepper crops"
+        },
+        "board": {
+          "status": "PASS",
+          "evidence": "phone-full.jpg, desktop-full.jpg, phone step screenshots"
+        },
+        "diagram": {
+          "status": "PASS",
+          "evidence": "phone-full.jpg, desktop-full.jpg, phone step screenshots"
+        },
+        "tryit": {
+          "status": "PASS",
+          "evidence": "phone-full.jpg, desktop-full.jpg, phone step screenshots"
+        }
+      },
+      "reason": null,
+      "at": "2026-12-11T01:04:13.806Z"
+    }
+  },
+  "checks": {
+    "types": {
+      "status": "PASS",
+      "revision": "a7e16cd39a",
+      "evidence": "dev-ai/evidence/horizontal-vs-vertical-scaling/a7e16cd39a/types.log",
+      "at": "2026-12-11T00:46:43.338Z"
+    },
+    "lesson-check": {
+      "status": "PASS",
+      "revision": "a7e16cd39a",
+      "evidence": "dev-ai/evidence/horizontal-vs-vertical-scaling/a7e16cd39a/lesson-check.log",
+      "at": "2026-12-11T00:46:43.587Z"
+    },
+    "browser-desktop": {
+      "status": "PASS",
+      "revision": "a7e16cd39a",
+      "evidence": "dev-ai/evidence/horizontal-vs-vertical-scaling/a7e16cd39a/report.json",
+      "at": "2026-12-11T00:47:37.376Z"
+    },
+    "browser-phone": {
+      "status": "PASS",
+      "revision": "a7e16cd39a",
+      "evidence": "dev-ai/evidence/horizontal-vs-vertical-scaling/a7e16cd39a/report.json",
+      "at": "2026-12-11T00:47:37.412Z"
+    }
+  },
+  "findings": {
+    "5e99a6088398": {
+      "id": "5e99a6088398",
+      "reviewer": "candidate-reviewer",
+      "severity": "LOW",
+      "category": "clarity",
+      "objective": "O1",
+      "step": 1,
+      "expected": "Each term defined in its own line",
+      "actual": "Both definitions share one sentence",
+      "evidence": "step 1 text; desktop-step1.jpg",
+      "fix": "Split into two sentences",
+      "status": "RESOLVED",
+      "repeats": 0,
+      "revision": "2eeeafd531"
+    },
+    "9ad91fc2f034": {
+      "id": "9ad91fc2f034",
+      "reviewer": "candidate-reviewer",
+      "severity": "LOW",
+      "category": "clarity",
+      "objective": "O2",
+      "step": 2,
+      "expected": "Rising cost per unit visible",
+      "actual": "Per-unit cost 1.0/1.25/1.5 never stated",
+      "evidence": "step 2 text; rules/scaling.ts SIZES",
+      "fix": "Add cost per 1,000 req/s line",
+      "status": "RESOLVED",
+      "repeats": 0,
+      "revision": "2eeeafd531"
+    },
+    "acf81cf53a60": {
+      "id": "acf81cf53a60",
+      "reviewer": "candidate-reviewer",
+      "severity": "LOW",
+      "category": "coverage",
+      "objective": "O3",
+      "step": 4,
+      "expected": "Baseline comparable to Try It steps",
+      "actual": "Step 4 uses 3 medium while step 3 locks Small",
+      "evidence": "desktop-step4.jpg",
+      "fix": "Use 3 small servers",
+      "status": "RESOLVED",
+      "repeats": 0,
+      "revision": "2eeeafd531"
+    },
+    "ba57766dc04e": {
+      "id": "ba57766dc04e",
+      "reviewer": "candidate-reviewer",
+      "severity": "SUGGESTION",
+      "category": "coverage",
+      "objective": "O5",
+      "step": 7,
+      "expected": "Hint after failing the challenge",
+      "actual": "Summary lists reasons, not next move",
+      "evidence": "rules/scaling.ts summary()",
+      "fix": "None needed",
+      "status": "RESOLVED",
+      "repeats": 0,
+      "revision": "2eeeafd531"
+    },
+    "0ed6bcad25f9": {
+      "id": "0ed6bcad25f9",
+      "reviewer": "technical-reviewer",
+      "severity": "LOW",
+      "category": "accuracy",
+      "objective": "O4",
+      "step": 5,
+      "expected": "Cost-curve note matches the model",
+      "actual": "'about the same per unit' vs 1.25x for Medium",
+      "evidence": "lesson.ts:319; scaling.ts:21-25",
+      "fix": "Reword to straight-line cost without the top-end jump",
+      "status": "RESOLVED",
+      "repeats": 0,
+      "revision": "2eeeafd531"
+    },
+    "8684ad29a338": {
+      "id": "8684ad29a338",
+      "reviewer": "technical-reviewer",
+      "severity": "LOW",
+      "category": "accuracy",
+      "objective": "O5",
+      "step": 7,
+      "expected": "Illustrative label on every Try It step",
+      "actual": "Steps 3 and 7 lack it",
+      "evidence": "lesson.ts:241,449",
+      "fix": "Add 'Illustrative numbers' to steps 3 and 7",
+      "status": "RESOLVED",
+      "repeats": 0,
+      "revision": "2eeeafd531"
+    },
+    "9a2a56362216": {
+      "id": "9a2a56362216",
+      "reviewer": "technical-reviewer",
+      "severity": "LOW",
+      "category": "engine",
+      "objective": "O5",
+      "expected": "New checks in the repo check script",
+      "actual": "check:lessons doesn't run scaling checks",
+      "evidence": "package.json:11",
+      "fix": "Add them with the ts-resolve import",
+      "status": "RESOLVED",
+      "repeats": 0,
+      "revision": "2eeeafd531"
+    },
+    "6062bee6640a": {
+      "id": "6062bee6640a",
+      "reviewer": "technical-reviewer",
+      "severity": "SUGGESTION",
+      "category": "coverage",
+      "objective": "O3",
+      "step": 4,
+      "expected": "Mention the balancer can be a SPOF",
+      "actual": "Not mentioned",
+      "evidence": "lesson.ts:281",
+      "fix": "One clause in step 4",
+      "status": "RESOLVED",
+      "repeats": 0,
+      "revision": "2eeeafd531"
+    },
+    "ce597388b51e": {
+      "id": "ce597388b51e",
+      "reviewer": "ux-interaction-reviewer",
+      "severity": "HIGH",
+      "category": "layout",
+      "step": 7,
+      "expected": "Hint readable, buttons below on phone",
+      "actual": "Hint squeezed to one word per line; Crash and reset pill overlap it",
+      "evidence": "p7_m4_full.png",
+      "fix": "Wrap Try It head on narrow widths",
+      "status": "RESOLVED",
+      "repeats": 0,
+      "revision": "2eeeafd531"
+    },
+    "89704e6b989b": {
+      "id": "89704e6b989b",
+      "reviewer": "ux-interaction-reviewer",
+      "severity": "MEDIUM",
+      "category": "layout",
+      "step": 1,
+      "expected": "Callout clear of diagram",
+      "actual": "Covers Users (desktop) and Database (phone)",
+      "evidence": "desktop-step1.jpg, phone-full.jpg",
+      "fix": "Move callout to a free corner",
+      "status": "RESOLVED",
+      "repeats": 0,
+      "revision": "2eeeafd531"
+    },
+    "22573254ecee": {
+      "id": "22573254ecee",
+      "reviewer": "ux-interaction-reviewer",
+      "severity": "LOW",
+      "category": "clarity",
+      "step": 1,
+      "expected": "Log matches meter",
+      "actual": "Log says 500%/1200% while meter caps at 100%",
+      "evidence": "s1_up6.png",
+      "fix": "Say demand Nx capacity",
+      "status": "RESOLVED",
+      "repeats": 0,
+      "revision": "2eeeafd531"
+    },
+    "cf161a63b49b": {
+      "id": "cf161a63b49b",
+      "reviewer": "candidate-reviewer",
+      "severity": "SUGGESTION",
+      "category": "clarity",
+      "objective": "O3",
+      "step": 4,
+      "expected": "Stateless badges clear of connector lines",
+      "actual": "Badge above App 2 crossed by a connector",
+      "evidence": "desktop-step4.jpg",
+      "fix": "Nudge badge or link route",
+      "status": "OPEN",
+      "repeats": 0,
+      "revision": "2ff8ff0cdb"
+    },
+    "38f10254fb5e": {
+      "id": "38f10254fb5e",
+      "reviewer": "technical-reviewer",
+      "severity": "SUGGESTION",
+      "category": "engine",
+      "objective": "O5",
+      "expected": "Scaling checks in check script",
+      "actual": "Not wired (backlog)",
+      "evidence": "package.json:11",
+      "fix": "Backlog",
+      "status": "OPEN",
+      "repeats": 0,
+      "revision": "2ff8ff0cdb"
+    },
+    "4bcd215b1a13": {
+      "id": "4bcd215b1a13",
+      "reviewer": "ux-interaction-reviewer",
+      "severity": "LOW",
+      "category": "layout",
+      "step": 2,
+      "expected": "Try It log fully readable on phone",
+      "actual": "Log capped at 64px; tail scrolls",
+      "evidence": "s2_crash.png",
+      "fix": "Raise max-height on phone or shorten",
+      "status": "RESOLVED",
+      "repeats": 0,
+      "revision": "2ff8ff0cdb"
+    },
+    "88ee3d51373e": {
+      "id": "88ee3d51373e",
+      "reviewer": "ux-interaction-reviewer",
+      "severity": "LOW",
+      "category": "layout",
+      "step": 4,
+      "expected": "Labels clear of request dots",
+      "actual": "Transient dot over stateless label",
+      "evidence": "desktop-step4.jpg",
+      "fix": "None needed",
+      "status": "RESOLVED",
+      "repeats": 0,
+      "revision": "2ff8ff0cdb"
+    },
+    "601380f5c994": {
+      "id": "601380f5c994",
+      "reviewer": "ux-interaction-reviewer",
+      "severity": "LOW",
+      "category": "layout",
+      "expected": "Readable labels on crowded phone steps",
+      "actual": "Crowded steps keep original small labels (boost capped)",
+      "evidence": "report.json stage checks",
+      "fix": "Backlog: phone layout",
+      "status": "OPEN",
+      "repeats": 0,
+      "revision": "a7e16cd39a"
+    }
+  },
+  "blockers": {},
+  "history": [
+    {
+      "at": "2026-12-10T20:14:47.430Z",
+      "event": "started",
+      "type": "B"
+    },
+    {
+      "at": "2026-12-10T20:16:30.796Z",
+      "event": "contract",
+      "version": 1
+    },
+    {
+      "at": "2026-12-10T20:54:29.379Z",
+      "event": "revision",
+      "rev": "2eeeafd531"
+    },
+    {
+      "at": "2026-12-10T21:02:29.707Z",
+      "event": "round",
+      "kind": "refinement",
+      "n": 1
+    },
+    {
+      "at": "2026-12-10T21:18:17.903Z",
+      "event": "revision",
+      "rev": "2ff8ff0cdb"
+    },
+    {
+      "at": "2026-12-10T21:24:26.315Z",
+      "event": "verified",
+      "revision": "2ff8ff0cdb"
+    },
+    {
+      "at": "2026-12-10T21:24:26.544Z",
+      "event": "completed",
+      "revision": "2ff8ff0cdb"
+    },
+    {
+      "at": "2026-12-10T22:45:16.532Z",
+      "event": "reopened",
+      "reason": "Shared phone fixes (board compare, label boost, Try It log); visual evidence stale"
+    },
+    {
+      "at": "2026-12-10T22:45:16.627Z",
+      "event": "revision",
+      "rev": "bb32d77bce"
+    },
+    {
+      "at": "2026-12-11T00:46:43.282Z",
+      "event": "revision",
+      "rev": "a7e16cd39a"
+    },
+    {
+      "at": "2026-12-11T01:04:13.855Z",
+      "event": "verified",
+      "revision": "a7e16cd39a"
+    },
+    {
+      "at": "2026-12-11T01:04:13.896Z",
+      "event": "completed",
+      "revision": "a7e16cd39a"
+    }
+  ],
+  "contentRevision": "8a474a1424"
+}

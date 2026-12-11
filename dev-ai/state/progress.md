@@ -1,0 +1,136 @@
+# system-design progress — 2026-12-11 13:21 UTC
+
+Done 18/87 · in progress 0 · legacy 0 · to do 69 · session agent runs 4/60
+
+## Agents working now
+- none
+
+## Stuck / needs you
+- Every subagent started with ~46k tokens of fixed context because it was launched as general-purpose (all session tools loaded). Fix ready: factory agents registered as real agent types with restricted tools — takes effect in the next session.
+
+## Next
+1. Next session: confirm lean agent types load (subagent_type lesson-engineer etc.), then Intermediate section (20 topics) once the owner allows the full run
+2. Candidate lens: switch on after owner OK; widget slot needs owner approval
+
+## Fundamentals
+| # | Topic | Phase | Detail | Fix rounds | Agent runs |
+|---|---|---|---|---|---|
+| 1 | Functional & Non-Functional Requirements | Done | Built earlier (before the factory); kept as is |  |  |
+| 2 | Back-of-the-Envelope Estimation | Done | Built earlier (before the factory); kept as is |  |  |
+| 3 | Client–Server & the Request Lifecycle | Done | Built earlier (before the factory); kept as is |  |  |
+| 4 | DNS & Domain Resolution | Done | Built earlier (before the factory); kept as is |  |  |
+| 5 | TCP vs UDP | Done | Built earlier (before the factory); kept as is |  |  |
+| 6 | HTTP, HTTPS & TLS | Done | Built earlier (before the factory); kept as is |  |  |
+| 7 | Synchronous vs Asynchronous Communication | Done | All gates passed | 2/2 | 8/10 |
+| 8 | Latency vs Throughput | Done | All gates passed | 2/2 | 12/13 |
+| 9 | Availability, Reliability & Durability | Done | All gates passed | 1/2 | 9/13 |
+| 10 | Single Point of Failure & Redundancy | Done | All gates passed | 1/2 | 10/13 |
+| 11 | Horizontal vs Vertical Scaling | Done | All gates passed | 2/2 | 12/13 |
+| 12 | Stateful vs Stateless Architecture | Done | All gates passed | 1/2 | 9/13 |
+| 13 | Load Balancers & Traffic Distribution | Done | Built earlier (before the factory); kept as is |  |  |
+| 14 | Relational vs NoSQL & Access Patterns | Done | All gates passed | 1/2 | 5/16 |
+| 15 | Caching Fundamentals | Done | All gates passed | 0/2 | 5/13 |
+| 16 | CDN & Edge Caching Architecture | Done | All gates passed | 1/2 | 4/13 |
+
+## Intermediate
+| # | Topic | Phase | Detail | Fix rounds | Agent runs |
+|---|---|---|---|---|---|
+| 17 | System Design Trade-offs & Technology Selection Framework | Todo |  |  |  |
+| 18 | REST, GraphQL, gRPC, WebSockets & API Protocols | Todo |  |  |  |
+| 19 | Data Serialization, Binary Formats & Schema Evolution | Todo |  |  |  |
+| 20 | API Gateway & Reverse Proxy Architecture | Todo |  |  |  |
+| 21 | Architecture Styles: Monolith to Microservices | Todo |  |  |  |
+| 22 | Event-Driven Architecture & Pub/Sub Brokers | Todo |  |  |  |
+| 23 | Service Discovery & Health Checking | Todo |  |  |  |
+| 24 | Message Queues & Asynchronous Processing | Todo |  |  |  |
+| 25 | ACID Properties, Isolation & Transactions | Todo |  |  |  |
+| 26 | Database Indexing, Query Optimization & Connection Pooling | Todo |  |  |  |
+| 27 | Storage Systems: Block, File & Object Storage Architecture | Todo |  |  |  |
+| 28 | Distributed Caching: Redis, Strategies, Eviction & Invalidation | Todo |  |  |  |
+| 29 | Rate Limiter, Throttling & Admission Control | Todo |  |  |  |
+| 30 | Circuit Breakers, Retries, Jitter & Bulkheads | Todo |  |  |  |
+| 31 | Authentication, Authorization & Identity | Todo |  |  |  |
+| 32 | SLA, SLO, SLI, Tail Latency & Error Budgets | Todo |  |  |  |
+| 33 | Fault Tolerance, High Availability & Failover | Todo |  |  |  |
+| 34 | Backpressure, Load Shedding & Graceful Degradation | Todo |  |  |  |
+| 35 | Observability: Logging, Metrics & Distributed Tracing | Todo |  |  |  |
+| 36 | Auto Scaling & Elasticity | Todo |  |  |  |
+
+## Advanced
+| # | Topic | Phase | Detail | Fix rounds | Agent runs |
+|---|---|---|---|---|---|
+| 37 | CAP & PACELC Theorems in Practice | Todo |  |  |  |
+| 38 | Database Replication, Sharding & Partitioning | Todo |  |  |  |
+| 39 | Consistency Models: Linearizability to Eventual | Todo |  |  |  |
+| 40 | Distributed SQL & NewSQL Architecture | Todo |  |  |  |
+| 41 | Storage Engines: B-Trees vs LSM-Trees | Todo |  |  |  |
+| 42 | Consistent Hashing & Virtual Nodes | Done | All gates passed | 2/2 | 15/16 |
+| 43 | Quorum-Based Reads & Writes | Todo |  |  |  |
+| 44 | Distributed ID Generation: UUID & Snowflake | Todo |  |  |  |
+| 45 | Bloom Filters, HyperLogLog & Probabilistic Data Structures | Todo |  |  |  |
+| 46 | Message Queues & Event Streaming: Kafka | Todo |  |  |  |
+| 47 | Delivery Semantics: Outbox, CDC, Idempotency & DLQ | Todo |  |  |  |
+| 48 | Distributed Transactions, Saga & CQRS Patterns | Todo |  |  |  |
+| 49 | Distributed Time, Ordering & Failure Models | Todo |  |  |  |
+| 50 | Distributed Locks & Fencing Tokens | Todo |  |  |  |
+| 51 | Leader Election & Consensus (Raft / Paxos) | Todo |  |  |  |
+| 52 | Gossip Protocols, Cluster Membership & Failure Detection | Todo |  |  |  |
+| 53 | Byzantine Fault Tolerance & Adversarial Systems | Todo |  |  |  |
+| 54 | OS & Execution Primitives: Processes, Threads, Concurrency & Memory | Todo |  |  |  |
+| 55 | Data Security: Encryption, Key Management & Secure Protocols | Todo |  |  |  |
+| 56 | System Threat Modeling & Defense Strategies | Todo |  |  |  |
+| 57 | Multi-Region & Geo-Distributed Architecture | Todo |  |  |  |
+| 58 | Disaster Recovery, RPO, RTO & Business Continuity | Todo |  |  |  |
+
+## Practice
+| # | Topic | Phase | Detail | Fix rounds | Agent runs |
+|---|---|---|---|---|---|
+| 59 | How to Approach a Design Interview | Todo |  |  |  |
+| 60 | Design a URL Shortener (TinyURL) | Done | Built earlier (before the factory); kept as is |  |  |
+| 61 | Design a Pastebin / Text Sharing Platform | Todo |  |  |  |
+| 62 | Design Search Autocomplete / Typeahead (Google) | Todo |  |  |  |
+| 63 | Design a Real-Time Gaming Leaderboard | Todo |  |  |  |
+| 64 | Design a Multi-Channel Notification Platform | Todo |  |  |  |
+| 65 | Design a File Upload & Storage Service (S3-like) | Todo |  |  |  |
+| 66 | Design Real-Time Chat (WhatsApp / Slack) | Todo |  |  |  |
+| 67 | Design a Social Media News Feed (Twitter/X) | Todo |  |  |  |
+| 68 | Design an E-Commerce Platform (Amazon) | Todo |  |  |  |
+| 69 | Design Ticket Booking (Ticketmaster) | Todo |  |  |  |
+| 70 | Design Video Streaming & VOD Distribution (YouTube / Netflix) | Todo |  |  |  |
+| 71 | Design a Search Engine & Web Crawler | Todo |  |  |  |
+| 72 | Design Cloud File Storage & Sync (Google Drive / Dropbox) | Todo |  |  |  |
+| 73 | Design Metrics, Telemetry & Observability (Prometheus/Datadog) | Todo |  |  |  |
+| 74 | Design an Email Delivery & Campaign Engine | Todo |  |  |  |
+| 75 | Design Ride-Sharing & Dispatch (Uber / Lyft) | Todo |  |  |  |
+| 76 | Design a Payment Gateway & Accounting Ledger | Todo |  |  |  |
+| 77 | Design a Distributed Key-Value Store (Dynamo/Cassandra) | Todo |  |  |  |
+| 78 | Design Real-Time Fraud & Risk Detection Engine (Stripe Radar) | Todo |  |  |  |
+| 79 | Design Video Conferencing & Live Streaming (Zoom/Twitch) | Todo |  |  |  |
+| 80 | Design Massive-Scale Live Event & Fan-Out Chat (1M+ in 1 Room) | Todo |  |  |  |
+| 81 | Design Real-Time Collaborative Editor (Google Docs / Figma) | Todo |  |  |  |
+| 82 | Design a Distributed Job Scheduler & Durable Workflow Engine (Temporal) | Todo |  |  |  |
+| 83 | Design an OTA Firmware Update Platform for Connected Devices | Todo |  |  |  |
+| 84 | Design a Distributed Rate Limiter | Todo |  |  |  |
+| 85 | Design a Distributed Cache | Todo |  |  |  |
+| 86 | Design a Distributed Message Queue | Todo |  |  |  |
+| 87 | Design a Webhook Delivery Platform | Todo |  |  |  |
+
+## Token usage
+- Orchestrator (this main chat) used 2.0M fresh tokens = 23% of all; subagents 6.9M.
+- Biggest role: lesson-engineer — 2.7M over 12 runs (225k per run).
+- A finished topic costs about 689k fresh subagent tokens on average (10 topics); 69 topics left → rough remaining 47.5M.
+- Re-reviews after fixes: 21 runs, 1.5M — every fix round re-runs reviewers.
+
+| Role | Runs | Fresh tokens |
+|---|---|---|
+| lesson-engineer | 12 | 2.7M |
+| ux-interaction-reviewer | 18 | 1.5M |
+| learning-architect | 10 | 726k |
+| technical-reviewer + candidate-reviewer | 8 | 581k |
+| technical-reviewer | 9 | 538k |
+| candidate-reviewer | 9 | 515k |
+| lesson-engineer + technical-reviewer + candidate-reviewer + ux-interaction-reviewer | 2 | 155k |
+| technical-reviewer + candidate-reviewer + ux-interaction-reviewer | 1 | 107k |
+| blocker-resolver | 1 | 59k |
+| lesson-engineer + technical-reviewer + candidate-reviewer | 1 | 53k |
+

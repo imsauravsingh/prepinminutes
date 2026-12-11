@@ -1,5 +1,6 @@
 /* Scene engine: draws isometric blocks, grid-routed links and flowing dots.
    A lesson is plain data (see types.ts); this file never changes per lesson. */
+import { ringArcAngles, ringKey, type RingArcSpec, type RingOverride } from "./ring";
 import type { FlowKind, Lesson, LessonBadge, LessonLink, LessonNode, LessonStep, NodeState, PanelContent } from "./types";
 
 const NS = "http://www.w3.org/2000/svg";
@@ -478,11 +479,12 @@ function drawQueue(g: Element, n: LessonNode, count: number) {
 }
 
 /** Consistent-hashing ring: an iso ellipse split into arcs, one per owner, with key dots. */
-function shapeRing(g: Element, n: LessonNode, s: number): Shape {
+function shapeRing(g: Element, n: LessonNode, s: number, ov?: RingOverride): Shape {
   const [x, y] = iso(n.u, n.v);
   const R = 92 * s;
   const ry = R * (GH / GW);
-  const arcs = n.arcs?.length ? n.arcs : [{ label: "A" }];
+  const arcs = (ov?.arcs?.length ? ov.arcs : n.arcs?.length ? n.arcs : [{ label: "A" }]) as RingArcSpec[];
+  const angles = ringArcAngles(arcs);
   const cols = ["#a6c0f0", "#f2b27e", "#b9dea0", "#d3c3f0", "#f1b5c6", "#f3d48a"];
   const at = (t: number): Pt => [
     x + Math.cos(t * 2 * Math.PI - Math.PI / 2) * R,
@@ -490,8 +492,7 @@ function shapeRing(g: Element, n: LessonNode, s: number): Shape {
   ];
   el("ellipse", { cx: x, cy: y + 7, rx: R, ry, class: "ring-depth" }, g);
   arcs.forEach((arc, k) => {
-    const t0 = k / arcs.length;
-    const t1 = (k + 1) / arcs.length;
+    const { t0, t1 } = angles[k];
     const pts: Pt[] = [];
     for (let i = 0; i <= 24; i++) pts.push(at(t0 + ((t1 - t0) * i) / 24));
     el(
@@ -509,9 +510,16 @@ function shapeRing(g: Element, n: LessonNode, s: number): Shape {
   });
   el("ellipse", { cx: x, cy: y, rx: R + 7, ry: ry + 7, class: "silhouette" }, g);
   el("ellipse", { cx: x, cy: y, rx: R - 7, ry: ry - 7, class: "silhouette" }, g);
-  (n.keys || []).forEach((t) => {
-    const [kx, ky] = at(t);
-    el("circle", { cx: kx, cy: ky, r: 4.6, fill: "#fff8ee", stroke: INK, "stroke-width": 1.5 }, g);
+  (ov?.keys || n.keys || []).forEach((raw, i) => {
+    const key = ringKey(raw);
+    const [kx, ky] = at(key.at);
+    if (ov?.focus === i) el("circle", { cx: kx, cy: ky, r: 10, class: "ring-key-halo" }, g);
+    if (key.tone === "default") {
+      el("circle", { cx: kx, cy: ky, r: 4.6, fill: "#fff8ee", stroke: INK, "stroke-width": 1.5 }, g);
+    } else {
+      el("circle", { cx: kx, cy: ky, r: 5.4, class: "ring-key ring-key-" + key.tone }, g);
+    }
+    if (key.label) pill(g, x + (kx - x) * 0.74, y + (ky - y) * 0.74, key.label, "pill ring-keylabel");
   });
   if (n.label) pill(g, x, y, n.label.replace("\n", " "), "pill ring-title");
   return { faces: [], cx: x, cy: y, topY: y - ry - 20, halfW: R, bottomY: y + ry + 20 };
@@ -588,6 +596,9 @@ function fitInside(lab: SVGGElement, top: SVGGeometryElement, cx: number, cy: nu
     }
   }
 }
+
+const LABEL_MIN_PX = 9;
+const LABEL_MAX_BOOST = 1.9;
 
 /** Pill with optional icon and text, centred on (x, y). Returns its width. */
 function pill(
@@ -783,6 +794,7 @@ export class LessonScene {
     let onTop = true;
     let r: number;
     let update: NodeEl["update"];
+    let ringOverridden = false;
     if (n.shape === "zone") {
       shp = shapeZone(body, n);
       onTop = false;
@@ -813,6 +825,13 @@ export class LessonScene {
       shp = shapeRing(body, n, s);
       onTop = false;
       r = 92 * s;
+      update = (st) => {
+        const ov = st.rings?.[n.id];
+        if (!ov && !ringOverridden) return;
+        ringOverridden = !!ov;
+        body.innerHTML = "";
+        shapeRing(body, n, s, ov);
+      };
     } else if (n.shape === "phone") {
       shp = shapePhone(body, x, y, s);
       onTop = false;
@@ -1176,6 +1195,76 @@ export class LessonScene {
     this.userView = null;
   }
 
+  /**
+   * On a small stage the whole diagram is scaled down to fit, and its 11-unit pill text can drop to 5 px.
+   * Floating labels (pills, flow labels, badges, names) are enlarged around their own centre so they
+   * stay at least LABEL_MIN_PX on screen, capped at LABEL_MAX_BOOST. Large stages keep boost 1.
+   */
+  private labelBoost = 1;
+  private boostCap = LABEL_MAX_BOOST;
+  private boostFrame = 0;
+  private updateLabelBoost() {
+    const w = this.svg.clientWidth;
+    if (!w) return;
+    // Re-measure collisions a few times a second (labels change per step; cheap: ~20 rects).
+    if (this.boostFrame++ % 30 === 0) {
+      this.boostCap = this.collisionFreeBoost();
+      this.svg.dataset.boostCap = this.boostCap.toFixed(2);
+    }
+    const px = (11 * w) / this.view[2];
+    const boost = Math.min(this.boostCap, LABEL_MAX_BOOST, Math.max(1, LABEL_MIN_PX / px));
+    // Compare with the value actually on the element, so nothing else can leave a stale size behind.
+    const onPage = parseFloat(this.svg.style.getPropertyValue("--label-boost")) || 1;
+    this.labelBoost = onPage;
+    if (Math.abs(boost - onPage) < 0.02) return;
+    this.labelBoost = boost;
+    this.svg.style.setProperty("--label-boost", boost.toFixed(2));
+  }
+
+  /**
+   * Largest boost (1..LABEL_MAX_BOOST) at which enlarging the labels creates no new overlap with another label,
+   * a load meter or a block's own label. Measured for real: each candidate size is applied, the rendered boxes
+   * are compared with the boxes at normal size, then the current size is put back (all within one frame).
+   * A busy diagram therefore stays at its original size instead of piling labels on top of each other.
+   */
+  private collisionFreeBoost() {
+    const grow = [...this.svg.querySelectorAll(".pill, .flow-label, .badge-pill, text.name")];
+    if (!grow.length) return LABEL_MAX_BOOST;
+    const fixed = [...this.svg.querySelectorAll(".meter, .label")];
+    const style = this.svg.style;
+    const before = style.getPropertyValue("--label-boost");
+    const PAD = 3; // keep a little clearance: labels move slightly with the animation
+    const over = (a: DOMRect, b: DOMRect, pad: number) =>
+      Math.min(a.right, b.right) - Math.max(a.left, b.left) > -pad &&
+      Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > -pad;
+    const pairs = (k: number, pad: number) => {
+      style.setProperty("--label-boost", String(k));
+      const g = grow.map((e) => e.getBoundingClientRect());
+      const f = fixed.map((e) => e.getBoundingClientRect());
+      const set = new Set<string>();
+      g.forEach((x, i) => {
+        if (!x.width) return;
+        g.forEach((y, j) => j > i && y.width && over(x, y, pad) && set.add(i + "-" + j));
+        f.forEach((y, j) => y.width && over(x, y, pad) && set.add(i + "-f" + j));
+      });
+      return set;
+    };
+    const base = pairs(1, 0);
+    const ok = (k: number) => [...pairs(k, PAD)].every((key) => base.has(key));
+    let lo = 1;
+    let hi = LABEL_MAX_BOOST;
+    if (ok(hi)) lo = hi;
+    else
+      for (let n = 0; n < 5; n++) {
+        const mid = (lo + hi) / 2;
+        if (ok(mid)) lo = mid;
+        else hi = mid;
+      }
+    if (before) style.setProperty("--label-boost", before);
+    else style.removeProperty("--label-boost");
+    return Math.floor(lo * 20) / 20;
+  }
+
   /** Screen pixel → diagram units. */
   private scale() {
     const r = this.svg.getBoundingClientRect();
@@ -1220,6 +1309,7 @@ export class LessonScene {
     const goal = this.userView || this.target;
     this.view = this.view.map((v, k) => v + (goal[k] - v) * (this.userView ? 0.3 : 0.09));
     this.svg.setAttribute("viewBox", this.view.map((v) => v.toFixed(1)).join(" "));
+    this.updateLabelBoost();
     for (const f of this.flows)
       for (const p of f.dots) {
         if (!this.paused) {

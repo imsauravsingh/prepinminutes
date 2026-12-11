@@ -1,0 +1,2186 @@
+[
+  {
+    "slug": "what-node-js-is-and-where-it-fits",
+    "title": "What Node.js Is & Where It Fits",
+    "id": "NJN001",
+    "priority": "P1",
+    "section": "Node.js Fundamentals",
+    "category": "Introduction & Ecosystem"
+  },
+  {
+    "slug": "node-js-vs-browser-javascript",
+    "title": "Node.js vs Browser JavaScript",
+    "id": "NJN002",
+    "priority": "P1",
+    "section": "Node.js Fundamentals",
+    "category": "Introduction & Ecosystem"
+  },
+  {
+    "slug": "use-cases-and-limitations-of-node-js",
+    "title": "Use Cases & Limitations of Node.js",
+    "id": "NJN003",
+    "priority": "P1",
+    "section": "Node.js Fundamentals",
+    "category": "Introduction & Ecosystem"
+  },
+  {
+    "slug": "node-js-release-cycle-lts-and-version-strategy",
+    "title": "Node.js Release Cycle, LTS & Version Strategy",
+    "id": "NJN004",
+    "priority": "P1",
+    "section": "Node.js Fundamentals",
+    "category": "Introduction & Ecosystem"
+  },
+  {
+    "slug": "node-js-vs-deno-vs-bun",
+    "title": "Node.js vs Deno vs Bun",
+    "id": "NJN005",
+    "priority": "P1",
+    "section": "Node.js Fundamentals",
+    "category": "Introduction & Ecosystem"
+  },
+  {
+    "slug": "node-js-cli-flags-and-repl",
+    "title": "Node.js CLI, Flags & REPL",
+    "id": "NJN006",
+    "priority": "P1",
+    "section": "Node.js Fundamentals",
+    "category": "Environment & Execution"
+  },
+  {
+    "slug": "global-objects-and-globalthis",
+    "title": "Global Objects & globalThis",
+    "id": "NJN007",
+    "priority": "P1",
+    "section": "Node.js Fundamentals",
+    "category": "Environment & Execution"
+  },
+  {
+    "slug": "process-argv-env-and-cwd",
+    "title": "process: argv, env & cwd",
+    "id": "NJN008",
+    "priority": "P1",
+    "section": "Node.js Fundamentals",
+    "category": "Environment & Execution"
+  },
+  {
+    "slug": "exit-codes-and-process-exit-behaviour",
+    "title": "Exit Codes & Process Exit Behaviour",
+    "id": "NJN009",
+    "priority": "P1",
+    "section": "Node.js Fundamentals",
+    "category": "Environment & Execution"
+  },
+  {
+    "slug": "watch-mode-env-file-and-config-loading",
+    "title": "Watch Mode, --env-file & Config Loading",
+    "id": "NJN010",
+    "priority": "P1",
+    "section": "Node.js Fundamentals",
+    "category": "Environment & Execution"
+  },
+  {
+    "slug": "commonjs-module-system",
+    "title": "CommonJS Module System",
+    "id": "NJN011",
+    "priority": "P1",
+    "section": "Node.js Fundamentals",
+    "category": "Modules & Packages"
+  },
+  {
+    "slug": "ecmascript-modules-in-node-js",
+    "title": "ECMAScript Modules in Node.js",
+    "id": "NJN012",
+    "priority": "P1",
+    "section": "Node.js Fundamentals",
+    "category": "Modules & Packages"
+  },
+  {
+    "slug": "module-resolution-and-loading-order",
+    "title": "Module Resolution & Loading Order",
+    "id": "NJN013",
+    "priority": "P1",
+    "section": "Node.js Fundamentals",
+    "category": "Modules & Packages"
+  },
+  {
+    "slug": "module-caching-and-circular-dependencies",
+    "title": "Module Caching & Circular Dependencies",
+    "id": "NJN014",
+    "priority": "P1",
+    "section": "Node.js Fundamentals",
+    "category": "Modules & Packages"
+  },
+  {
+    "slug": "commonjs-esm-interoperability",
+    "title": "CommonJS–ESM Interoperability",
+    "id": "NJN015",
+    "priority": "P1",
+    "section": "Node.js Fundamentals",
+    "category": "Modules & Packages"
+  },
+  {
+    "slug": "package-json-main-exports-and-type",
+    "title": "package.json: main, exports & type",
+    "id": "NJN016",
+    "priority": "P1",
+    "section": "Node.js Fundamentals",
+    "category": "Modules & Packages"
+  },
+  {
+    "slug": "npm-pnpm-and-yarn-lockfiles-and-workspaces",
+    "title": "npm, pnpm & Yarn: Lockfiles & Workspaces",
+    "id": "NJN017",
+    "priority": "P1",
+    "section": "Node.js Fundamentals",
+    "category": "Modules & Packages"
+  },
+  {
+    "slug": "semantic-versioning-and-publishing-packages",
+    "title": "Semantic Versioning & Publishing Packages",
+    "id": "NJN018",
+    "priority": "P1",
+    "section": "Node.js Fundamentals",
+    "category": "Modules & Packages"
+  },
+  {
+    "slug": "closures-scope-and-memory-retention-in-long-running-processes",
+    "title": "Closures, Scope & Memory Retention in Long-Running Processes",
+    "id": "NJN019",
+    "priority": "P1",
+    "section": "JavaScript & TypeScript for the Server",
+    "category": "JavaScript on the Server"
+  },
+  {
+    "slug": "this-binding-and-callbacks-in-server-code",
+    "title": "this, Binding & Callbacks in Server Code",
+    "id": "NJN020",
+    "priority": "P1",
+    "section": "JavaScript & TypeScript for the Server",
+    "category": "JavaScript on the Server"
+  },
+  {
+    "slug": "prototypes-classes-and-private-fields-in-node-js-code",
+    "title": "Prototypes, Classes & Private Fields in Node.js Code",
+    "id": "NJN021",
+    "priority": "P1",
+    "section": "JavaScript & TypeScript for the Server",
+    "category": "JavaScript on the Server"
+  },
+  {
+    "slug": "error-objects-custom-errors-and-error-cause",
+    "title": "Error Objects, Custom Errors & error.cause",
+    "id": "NJN022",
+    "priority": "P1",
+    "section": "JavaScript & TypeScript for the Server",
+    "category": "JavaScript on the Server"
+  },
+  {
+    "slug": "numbers-bigint-and-precision-for-money-and-ids",
+    "title": "Numbers, BigInt & Precision for Money and IDs",
+    "id": "NJN023",
+    "priority": "P1",
+    "section": "JavaScript & TypeScript for the Server",
+    "category": "JavaScript on the Server"
+  },
+  {
+    "slug": "dates-time-zones-and-intl-on-the-server",
+    "title": "Dates, Time Zones & Intl on the Server",
+    "id": "NJN024",
+    "priority": "P1",
+    "section": "JavaScript & TypeScript for the Server",
+    "category": "JavaScript on the Server"
+  },
+  {
+    "slug": "json-serialization-limits-and-safe-parsing",
+    "title": "JSON Serialization Limits & Safe Parsing",
+    "id": "NJN025",
+    "priority": "P1",
+    "section": "JavaScript & TypeScript for the Server",
+    "category": "JavaScript on the Server"
+  },
+  {
+    "slug": "setting-up-typescript-for-node-js-projects",
+    "title": "Setting Up TypeScript for Node.js Projects",
+    "id": "NJN026",
+    "priority": "P1",
+    "section": "JavaScript & TypeScript for the Server",
+    "category": "TypeScript for Node.js"
+  },
+  {
+    "slug": "tsconfig-for-node-js-module-target-and-moduleresolution",
+    "title": "tsconfig for Node.js: module, target & moduleResolution",
+    "id": "NJN027",
+    "priority": "P1",
+    "section": "JavaScript & TypeScript for the Server",
+    "category": "TypeScript for Node.js"
+  },
+  {
+    "slug": "typing-requests-middleware-and-handlers",
+    "title": "Typing Requests, Middleware & Handlers",
+    "id": "NJN028",
+    "priority": "P1",
+    "section": "JavaScript & TypeScript for the Server",
+    "category": "TypeScript for Node.js"
+  },
+  {
+    "slug": "runtime-validation-vs-static-types-zod",
+    "title": "Runtime Validation vs Static Types (Zod)",
+    "id": "NJN029",
+    "priority": "P1",
+    "section": "JavaScript & TypeScript for the Server",
+    "category": "TypeScript for Node.js"
+  },
+  {
+    "slug": "typing-environment-config-and-errors",
+    "title": "Typing Environment Config & Errors",
+    "id": "NJN030",
+    "priority": "P1",
+    "section": "JavaScript & TypeScript for the Server",
+    "category": "TypeScript for Node.js"
+  },
+  {
+    "slug": "running-typescript-tsc-tsx-and-type-stripping",
+    "title": "Running TypeScript: tsc, tsx & Type Stripping",
+    "id": "NJN031",
+    "priority": "P1",
+    "section": "JavaScript & TypeScript for the Server",
+    "category": "TypeScript for Node.js"
+  },
+  {
+    "slug": "shared-types-and-declaration-files-in-monorepos",
+    "title": "Shared Types & Declaration Files in Monorepos",
+    "id": "NJN032",
+    "priority": "P1",
+    "section": "JavaScript & TypeScript for the Server",
+    "category": "TypeScript for Node.js"
+  },
+  {
+    "slug": "callbacks-and-error-first-convention",
+    "title": "Callbacks & Error-First Convention",
+    "id": "NJN033",
+    "priority": "P1",
+    "section": "Asynchronous Programming",
+    "category": "Async Foundations"
+  },
+  {
+    "slug": "promises-states-chaining-and-combinators",
+    "title": "Promises: States, Chaining & Combinators",
+    "id": "NJN034",
+    "priority": "P1",
+    "section": "Asynchronous Programming",
+    "category": "Async Foundations"
+  },
+  {
+    "slug": "async-await-under-the-hood",
+    "title": "Async/Await Under the Hood",
+    "id": "NJN035",
+    "priority": "P1",
+    "section": "Asynchronous Programming",
+    "category": "Async Foundations"
+  },
+  {
+    "slug": "microtasks-vs-macrotasks-in-node-js",
+    "title": "Microtasks vs Macrotasks in Node.js",
+    "id": "NJN036",
+    "priority": "P1",
+    "section": "Asynchronous Programming",
+    "category": "Async Foundations"
+  },
+  {
+    "slug": "sequential-vs-parallel-async-execution",
+    "title": "Sequential vs Parallel Async Execution",
+    "id": "NJN037",
+    "priority": "P1",
+    "section": "Asynchronous Programming",
+    "category": "Async Foundations"
+  },
+  {
+    "slug": "limiting-async-concurrency",
+    "title": "Limiting Async Concurrency",
+    "id": "NJN038",
+    "priority": "P1",
+    "section": "Asynchronous Programming",
+    "category": "Async Foundations"
+  },
+  {
+    "slug": "cancellation-with-abortcontroller-and-abortsignal",
+    "title": "Cancellation with AbortController & AbortSignal",
+    "id": "NJN039",
+    "priority": "P1",
+    "section": "Asynchronous Programming",
+    "category": "Async Foundations"
+  },
+  {
+    "slug": "async-iterators-and-for-await-of",
+    "title": "Async Iterators & for await...of",
+    "id": "NJN040",
+    "priority": "P1",
+    "section": "Asynchronous Programming",
+    "category": "Async Foundations"
+  },
+  {
+    "slug": "error-handling-in-promises-and-async-await",
+    "title": "Error Handling in Promises & Async/Await",
+    "id": "NJN041",
+    "priority": "P1",
+    "section": "Asynchronous Programming",
+    "category": "Async Errors & Patterns"
+  },
+  {
+    "slug": "unhandled-rejections-and-uncaught-exceptions",
+    "title": "Unhandled Rejections & Uncaught Exceptions",
+    "id": "NJN042",
+    "priority": "P1",
+    "section": "Asynchronous Programming",
+    "category": "Async Errors & Patterns"
+  },
+  {
+    "slug": "async-stack-traces",
+    "title": "Async Stack Traces",
+    "id": "NJN043",
+    "priority": "P1",
+    "section": "Asynchronous Programming",
+    "category": "Async Errors & Patterns"
+  },
+  {
+    "slug": "eventemitter-patterns-leaks-and-error-events",
+    "title": "EventEmitter: Patterns, Leaks & Error Events",
+    "id": "NJN044",
+    "priority": "P1",
+    "section": "Asynchronous Programming",
+    "category": "Async Errors & Patterns"
+  },
+  {
+    "slug": "events-once-events-on-and-async-event-handling",
+    "title": "events.once, events.on & Async Event Handling",
+    "id": "NJN045",
+    "priority": "P1",
+    "section": "Asynchronous Programming",
+    "category": "Async Errors & Patterns"
+  },
+  {
+    "slug": "asynclocalstorage-and-request-context",
+    "title": "AsyncLocalStorage & Request Context",
+    "id": "NJN046",
+    "priority": "P1",
+    "section": "Asynchronous Programming",
+    "category": "Async Errors & Patterns"
+  },
+  {
+    "slug": "util-promisify-and-converting-callback-apis",
+    "title": "util.promisify & Converting Callback APIs",
+    "id": "NJN047",
+    "priority": "P1",
+    "section": "Asynchronous Programming",
+    "category": "Async Errors & Patterns"
+  },
+  {
+    "slug": "common-async-bugs-and-anti-patterns",
+    "title": "Common Async Bugs & Anti-Patterns",
+    "id": "NJN048",
+    "priority": "P1",
+    "section": "Asynchronous Programming",
+    "category": "Async Errors & Patterns"
+  },
+  {
+    "slug": "node-js-architecture-v8-libuv-and-bindings",
+    "title": "Node.js Architecture: V8, libuv & Bindings",
+    "id": "NJN049",
+    "priority": "P1",
+    "section": "Runtime Internals & V8",
+    "category": "Runtime Architecture"
+  },
+  {
+    "slug": "startup-to-exit-how-node-js-runs-a-script",
+    "title": "Startup to Exit: How Node.js Runs a Script",
+    "id": "NJN050",
+    "priority": "P1",
+    "section": "Runtime Internals & V8",
+    "category": "Runtime Architecture"
+  },
+  {
+    "slug": "event-loop-phases-in-libuv",
+    "title": "Event Loop Phases in libuv",
+    "id": "NJN051",
+    "priority": "P1",
+    "section": "Runtime Internals & V8",
+    "category": "Runtime Architecture"
+  },
+  {
+    "slug": "process-nexttick-setimmediate-and-timer-ordering",
+    "title": "process.nextTick, setImmediate & Timer Ordering",
+    "id": "NJN052",
+    "priority": "P1",
+    "section": "Runtime Internals & V8",
+    "category": "Runtime Architecture"
+  },
+  {
+    "slug": "libuv-thread-pool-and-uv-threadpool-size",
+    "title": "libuv Thread Pool & UV_THREADPOOL_SIZE",
+    "id": "NJN053",
+    "priority": "P1",
+    "section": "Runtime Internals & V8",
+    "category": "Runtime Architecture"
+  },
+  {
+    "slug": "thread-pool-vs-kernel-async-operations",
+    "title": "Thread Pool vs Kernel Async Operations",
+    "id": "NJN054",
+    "priority": "P1",
+    "section": "Runtime Internals & V8",
+    "category": "Runtime Architecture"
+  },
+  {
+    "slug": "event-loop-blocking-and-starvation",
+    "title": "Event Loop Blocking & Starvation",
+    "id": "NJN055",
+    "priority": "P1",
+    "section": "Runtime Internals & V8",
+    "category": "Runtime Architecture"
+  },
+  {
+    "slug": "v8-compilation-pipeline-ignition-sparkplug-and-turbofan",
+    "title": "V8 Compilation Pipeline: Ignition, Sparkplug & TurboFan",
+    "id": "NJN056",
+    "priority": "P1",
+    "section": "Runtime Internals & V8",
+    "category": "V8 Engine"
+  },
+  {
+    "slug": "hidden-classes-and-inline-caches",
+    "title": "Hidden Classes & Inline Caches",
+    "id": "NJN057",
+    "priority": "P1",
+    "section": "Runtime Internals & V8",
+    "category": "V8 Engine"
+  },
+  {
+    "slug": "deoptimization-and-writing-optimisable-code",
+    "title": "Deoptimization & Writing Optimisable Code",
+    "id": "NJN058",
+    "priority": "P1",
+    "section": "Runtime Internals & V8",
+    "category": "V8 Engine"
+  },
+  {
+    "slug": "v8-heap-layout-new-space-old-space-and-large-objects",
+    "title": "V8 Heap Layout: New Space, Old Space & Large Objects",
+    "id": "NJN059",
+    "priority": "P1",
+    "section": "Runtime Internals & V8",
+    "category": "V8 Engine"
+  },
+  {
+    "slug": "garbage-collection-scavenger-and-mark-compact",
+    "title": "Garbage Collection: Scavenger & Mark-Compact",
+    "id": "NJN060",
+    "priority": "P1",
+    "section": "Runtime Internals & V8",
+    "category": "V8 Engine"
+  },
+  {
+    "slug": "heap-limits-and-max-old-space-size",
+    "title": "Heap Limits & --max-old-space-size",
+    "id": "NJN061",
+    "priority": "P1",
+    "section": "Runtime Internals & V8",
+    "category": "V8 Engine"
+  },
+  {
+    "slug": "off-heap-memory-buffers-and-external-memory",
+    "title": "Off-Heap Memory: Buffers & External Memory",
+    "id": "NJN062",
+    "priority": "P1",
+    "section": "Runtime Internals & V8",
+    "category": "V8 Engine"
+  },
+  {
+    "slug": "process-lifecycle-and-signals",
+    "title": "Process Lifecycle & Signals",
+    "id": "NJN063",
+    "priority": "P1",
+    "section": "Runtime Internals & V8",
+    "category": "Process & Native Layer"
+  },
+  {
+    "slug": "child-processes-spawn-exec-execfile-and-fork",
+    "title": "Child Processes: spawn, exec, execFile & fork",
+    "id": "NJN064",
+    "priority": "P1",
+    "section": "Runtime Internals & V8",
+    "category": "Process & Native Layer"
+  },
+  {
+    "slug": "native-addons-and-node-api",
+    "title": "Native Addons & Node-API",
+    "id": "NJN065",
+    "priority": "P1",
+    "section": "Runtime Internals & V8",
+    "category": "Process & Native Layer"
+  },
+  {
+    "slug": "webassembly-in-node-js",
+    "title": "WebAssembly in Node.js",
+    "id": "NJN066",
+    "priority": "P1",
+    "section": "Runtime Internals & V8",
+    "category": "Process & Native Layer"
+  },
+  {
+    "slug": "node-js-permission-model",
+    "title": "Node.js Permission Model",
+    "id": "NJN067",
+    "priority": "P1",
+    "section": "Runtime Internals & V8",
+    "category": "Process & Native Layer"
+  },
+  {
+    "slug": "diagnostics-channel-and-runtime-hooks",
+    "title": "diagnostics_channel & Runtime Hooks",
+    "id": "NJN068",
+    "priority": "P1",
+    "section": "Runtime Internals & V8",
+    "category": "Process & Native Layer"
+  },
+  {
+    "slug": "fs-sync-callback-and-promise-apis",
+    "title": "fs: Sync, Callback & Promise APIs",
+    "id": "NJN069",
+    "priority": "P1",
+    "section": "Core Modules, Streams & Networking",
+    "category": "Core Modules"
+  },
+  {
+    "slug": "file-watching-and-file-handles",
+    "title": "File Watching & File Handles",
+    "id": "NJN070",
+    "priority": "P1",
+    "section": "Core Modules, Streams & Networking",
+    "category": "Core Modules"
+  },
+  {
+    "slug": "path-url-and-os-modules",
+    "title": "path, url & os Modules",
+    "id": "NJN071",
+    "priority": "P1",
+    "section": "Core Modules, Streams & Networking",
+    "category": "Core Modules"
+  },
+  {
+    "slug": "buffer-and-binary-data-handling",
+    "title": "Buffer & Binary Data Handling",
+    "id": "NJN072",
+    "priority": "P1",
+    "section": "Core Modules, Streams & Networking",
+    "category": "Core Modules"
+  },
+  {
+    "slug": "crypto-hashing-hmac-random-and-encryption",
+    "title": "crypto: Hashing, HMAC, Random & Encryption",
+    "id": "NJN073",
+    "priority": "P1",
+    "section": "Core Modules, Streams & Networking",
+    "category": "Core Modules"
+  },
+  {
+    "slug": "zlib-and-compression",
+    "title": "zlib & Compression",
+    "id": "NJN074",
+    "priority": "P1",
+    "section": "Core Modules, Streams & Networking",
+    "category": "Core Modules"
+  },
+  {
+    "slug": "util-timers-promises-and-utility-modules",
+    "title": "util, timers/promises & Utility Modules",
+    "id": "NJN075",
+    "priority": "P1",
+    "section": "Core Modules, Streams & Networking",
+    "category": "Core Modules"
+  },
+  {
+    "slug": "readline-and-interactive-clis",
+    "title": "readline & Interactive CLIs",
+    "id": "NJN076",
+    "priority": "P1",
+    "section": "Core Modules, Streams & Networking",
+    "category": "Core Modules"
+  },
+  {
+    "slug": "stream-types-readable-writable-duplex-and-transform",
+    "title": "Stream Types: Readable, Writable, Duplex & Transform",
+    "id": "NJN077",
+    "priority": "P1",
+    "section": "Core Modules, Streams & Networking",
+    "category": "Streams"
+  },
+  {
+    "slug": "flowing-vs-paused-mode",
+    "title": "Flowing vs Paused Mode",
+    "id": "NJN078",
+    "priority": "P1",
+    "section": "Core Modules, Streams & Networking",
+    "category": "Streams"
+  },
+  {
+    "slug": "backpressure-in-node-js-streams",
+    "title": "Backpressure in Node.js Streams",
+    "id": "NJN079",
+    "priority": "P1",
+    "section": "Core Modules, Streams & Networking",
+    "category": "Streams"
+  },
+  {
+    "slug": "pipeline-finished-and-stream-cleanup",
+    "title": "pipeline(), finished() & Stream Cleanup",
+    "id": "NJN080",
+    "priority": "P1",
+    "section": "Core Modules, Streams & Networking",
+    "category": "Streams"
+  },
+  {
+    "slug": "object-mode-and-highwatermark",
+    "title": "Object Mode & highWaterMark",
+    "id": "NJN081",
+    "priority": "P1",
+    "section": "Core Modules, Streams & Networking",
+    "category": "Streams"
+  },
+  {
+    "slug": "async-iteration-over-streams",
+    "title": "Async Iteration over Streams",
+    "id": "NJN082",
+    "priority": "P1",
+    "section": "Core Modules, Streams & Networking",
+    "category": "Streams"
+  },
+  {
+    "slug": "web-streams-vs-node-js-streams",
+    "title": "Web Streams vs Node.js Streams",
+    "id": "NJN083",
+    "priority": "P1",
+    "section": "Core Modules, Streams & Networking",
+    "category": "Streams"
+  },
+  {
+    "slug": "building-custom-streams",
+    "title": "Building Custom Streams",
+    "id": "NJN084",
+    "priority": "P1",
+    "section": "Core Modules, Streams & Networking",
+    "category": "Streams"
+  },
+  {
+    "slug": "http-module-and-request-lifecycle",
+    "title": "http Module & Request Lifecycle",
+    "id": "NJN085",
+    "priority": "P1",
+    "section": "Core Modules, Streams & Networking",
+    "category": "Networking"
+  },
+  {
+    "slug": "http-agents-keep-alive-and-connection-pooling",
+    "title": "HTTP Agents, Keep-Alive & Connection Pooling",
+    "id": "NJN086",
+    "priority": "P1",
+    "section": "Core Modules, Streams & Networking",
+    "category": "Networking"
+  },
+  {
+    "slug": "http-2-and-https-in-node-js",
+    "title": "HTTP/2 & HTTPS in Node.js",
+    "id": "NJN087",
+    "priority": "P1",
+    "section": "Core Modules, Streams & Networking",
+    "category": "Networking"
+  },
+  {
+    "slug": "fetch-and-undici",
+    "title": "fetch & Undici",
+    "id": "NJN088",
+    "priority": "P1",
+    "section": "Core Modules, Streams & Networking",
+    "category": "Networking"
+  },
+  {
+    "slug": "websockets-in-node-js",
+    "title": "WebSockets in Node.js",
+    "id": "NJN089",
+    "priority": "P1",
+    "section": "Core Modules, Streams & Networking",
+    "category": "Networking"
+  },
+  {
+    "slug": "server-sent-events-in-node-js",
+    "title": "Server-Sent Events in Node.js",
+    "id": "NJN090",
+    "priority": "P1",
+    "section": "Core Modules, Streams & Networking",
+    "category": "Networking"
+  },
+  {
+    "slug": "tcp-and-udp-with-net-and-dgram",
+    "title": "TCP & UDP with net and dgram",
+    "id": "NJN091",
+    "priority": "P1",
+    "section": "Core Modules, Streams & Networking",
+    "category": "Networking"
+  },
+  {
+    "slug": "dns-lookup-vs-resolve-and-thread-pool-cost",
+    "title": "DNS: lookup vs resolve & Thread Pool Cost",
+    "id": "NJN092",
+    "priority": "P1",
+    "section": "Core Modules, Streams & Networking",
+    "category": "Networking"
+  },
+  {
+    "slug": "worker-threads",
+    "title": "Worker Threads",
+    "id": "NJN093",
+    "priority": "P1",
+    "section": "Concurrency & Scaling",
+    "category": "Multi-Core Node.js"
+  },
+  {
+    "slug": "messagechannel-and-transferable-objects",
+    "title": "MessageChannel & Transferable Objects",
+    "id": "NJN094",
+    "priority": "P1",
+    "section": "Concurrency & Scaling",
+    "category": "Multi-Core Node.js"
+  },
+  {
+    "slug": "sharedarraybuffer-and-atomics",
+    "title": "SharedArrayBuffer & Atomics",
+    "id": "NJN095",
+    "priority": "P1",
+    "section": "Concurrency & Scaling",
+    "category": "Multi-Core Node.js"
+  },
+  {
+    "slug": "cluster-module",
+    "title": "Cluster Module",
+    "id": "NJN096",
+    "priority": "P1",
+    "section": "Concurrency & Scaling",
+    "category": "Multi-Core Node.js"
+  },
+  {
+    "slug": "worker-threads-vs-cluster-vs-child-processes",
+    "title": "Worker Threads vs Cluster vs Child Processes",
+    "id": "NJN097",
+    "priority": "P1",
+    "section": "Concurrency & Scaling",
+    "category": "Multi-Core Node.js"
+  },
+  {
+    "slug": "offloading-cpu-bound-work",
+    "title": "Offloading CPU-Bound Work",
+    "id": "NJN098",
+    "priority": "P1",
+    "section": "Concurrency & Scaling",
+    "category": "Multi-Core Node.js"
+  },
+  {
+    "slug": "worker-pools-with-piscina",
+    "title": "Worker Pools with Piscina",
+    "id": "NJN099",
+    "priority": "P1",
+    "section": "Concurrency & Scaling",
+    "category": "Multi-Core Node.js"
+  },
+  {
+    "slug": "stateless-node-js-services-and-horizontal-scaling",
+    "title": "Stateless Node.js Services & Horizontal Scaling",
+    "id": "NJN100",
+    "priority": "P1",
+    "section": "Concurrency & Scaling",
+    "category": "Scaling Node.js Services"
+  },
+  {
+    "slug": "process-managers-pm2-systemd-and-containers",
+    "title": "Process Managers: PM2, systemd & Containers",
+    "id": "NJN101",
+    "priority": "P1",
+    "section": "Concurrency & Scaling",
+    "category": "Scaling Node.js Services"
+  },
+  {
+    "slug": "graceful-shutdown-and-connection-draining",
+    "title": "Graceful Shutdown & Connection Draining",
+    "id": "NJN102",
+    "priority": "P1",
+    "section": "Concurrency & Scaling",
+    "category": "Scaling Node.js Services"
+  },
+  {
+    "slug": "scaling-websockets-with-redis-adapters",
+    "title": "Scaling WebSockets with Redis Adapters",
+    "id": "NJN103",
+    "priority": "P1",
+    "section": "Concurrency & Scaling",
+    "category": "Scaling Node.js Services"
+  },
+  {
+    "slug": "in-process-vs-distributed-rate-limiting",
+    "title": "In-Process vs Distributed Rate Limiting",
+    "id": "NJN104",
+    "priority": "P1",
+    "section": "Concurrency & Scaling",
+    "category": "Scaling Node.js Services"
+  },
+  {
+    "slug": "background-jobs-with-bullmq",
+    "title": "Background Jobs with BullMQ",
+    "id": "NJN105",
+    "priority": "P1",
+    "section": "Concurrency & Scaling",
+    "category": "Scaling Node.js Services"
+  },
+  {
+    "slug": "memory-and-cpu-sizing-for-node-js-containers",
+    "title": "Memory & CPU Sizing for Node.js Containers",
+    "id": "NJN106",
+    "priority": "P1",
+    "section": "Concurrency & Scaling",
+    "category": "Scaling Node.js Services"
+  },
+  {
+    "slug": "express-request-lifecycle-and-middleware-chain",
+    "title": "Express Request Lifecycle & Middleware Chain",
+    "id": "NJN107",
+    "priority": "P1",
+    "section": "Frameworks & API Development",
+    "category": "Express"
+  },
+  {
+    "slug": "routing-and-router-composition",
+    "title": "Routing & Router Composition",
+    "id": "NJN108",
+    "priority": "P1",
+    "section": "Frameworks & API Development",
+    "category": "Express"
+  },
+  {
+    "slug": "error-handling-middleware-and-async-errors-in-express-5",
+    "title": "Error-Handling Middleware & Async Errors in Express 5",
+    "id": "NJN109",
+    "priority": "P1",
+    "section": "Frameworks & API Development",
+    "category": "Express"
+  },
+  {
+    "slug": "request-validation-and-sanitisation",
+    "title": "Request Validation & Sanitisation",
+    "id": "NJN110",
+    "priority": "P1",
+    "section": "Frameworks & API Development",
+    "category": "Express"
+  },
+  {
+    "slug": "structuring-large-express-applications",
+    "title": "Structuring Large Express Applications",
+    "id": "NJN111",
+    "priority": "P1",
+    "section": "Frameworks & API Development",
+    "category": "Express"
+  },
+  {
+    "slug": "express-performance-pitfalls",
+    "title": "Express Performance Pitfalls",
+    "id": "NJN112",
+    "priority": "P1",
+    "section": "Frameworks & API Development",
+    "category": "Express"
+  },
+  {
+    "slug": "fastify-architecture-and-plugin-system",
+    "title": "Fastify Architecture & Plugin System",
+    "id": "NJN113",
+    "priority": "P1",
+    "section": "Frameworks & API Development",
+    "category": "Fastify"
+  },
+  {
+    "slug": "encapsulation-and-decorators",
+    "title": "Encapsulation & Decorators",
+    "id": "NJN114",
+    "priority": "P1",
+    "section": "Frameworks & API Development",
+    "category": "Fastify"
+  },
+  {
+    "slug": "fastify-hooks-and-request-lifecycle",
+    "title": "Fastify Hooks & Request Lifecycle",
+    "id": "NJN115",
+    "priority": "P1",
+    "section": "Frameworks & API Development",
+    "category": "Fastify"
+  },
+  {
+    "slug": "json-schema-validation-and-serialization",
+    "title": "JSON Schema Validation & Serialization",
+    "id": "NJN116",
+    "priority": "P1",
+    "section": "Frameworks & API Development",
+    "category": "Fastify"
+  },
+  {
+    "slug": "express-vs-fastify-vs-nestjs",
+    "title": "Express vs Fastify vs NestJS",
+    "id": "NJN117",
+    "priority": "P1",
+    "section": "Frameworks & API Development",
+    "category": "Fastify"
+  },
+  {
+    "slug": "nestjs-modules-controllers-and-providers",
+    "title": "NestJS Modules, Controllers & Providers",
+    "id": "NJN118",
+    "priority": "P1",
+    "section": "Frameworks & API Development",
+    "category": "NestJS"
+  },
+  {
+    "slug": "nestjs-dependency-injection-and-scopes",
+    "title": "NestJS Dependency Injection & Scopes",
+    "id": "NJN119",
+    "priority": "P1",
+    "section": "Frameworks & API Development",
+    "category": "NestJS"
+  },
+  {
+    "slug": "guards-interceptors-pipes-and-exception-filters",
+    "title": "Guards, Interceptors, Pipes & Exception Filters",
+    "id": "NJN120",
+    "priority": "P1",
+    "section": "Frameworks & API Development",
+    "category": "NestJS"
+  },
+  {
+    "slug": "nestjs-request-lifecycle",
+    "title": "NestJS Request Lifecycle",
+    "id": "NJN121",
+    "priority": "P1",
+    "section": "Frameworks & API Development",
+    "category": "NestJS"
+  },
+  {
+    "slug": "nestjs-configuration-and-dynamic-modules",
+    "title": "NestJS Configuration & Dynamic Modules",
+    "id": "NJN122",
+    "priority": "P1",
+    "section": "Frameworks & API Development",
+    "category": "NestJS"
+  },
+  {
+    "slug": "nestjs-microservices-and-transports",
+    "title": "NestJS Microservices & Transports",
+    "id": "NJN123",
+    "priority": "P1",
+    "section": "Frameworks & API Development",
+    "category": "NestJS"
+  },
+  {
+    "slug": "cqrs-and-events-in-nestjs",
+    "title": "CQRS & Events in NestJS",
+    "id": "NJN124",
+    "priority": "P1",
+    "section": "Frameworks & API Development",
+    "category": "NestJS"
+  },
+  {
+    "slug": "building-rest-apis-in-node-js",
+    "title": "Building REST APIs in Node.js",
+    "id": "NJN125",
+    "priority": "P1",
+    "section": "Frameworks & API Development",
+    "category": "API Implementation"
+  },
+  {
+    "slug": "graphql-servers-apollo-and-mercurius",
+    "title": "GraphQL Servers: Apollo & Mercurius",
+    "id": "NJN126",
+    "priority": "P1",
+    "section": "Frameworks & API Development",
+    "category": "API Implementation"
+  },
+  {
+    "slug": "dataloader-and-the-graphql-n-1-problem",
+    "title": "DataLoader & the GraphQL N+1 Problem",
+    "id": "NJN127",
+    "priority": "P1",
+    "section": "Frameworks & API Development",
+    "category": "API Implementation"
+  },
+  {
+    "slug": "grpc-services-in-node-js",
+    "title": "gRPC Services in Node.js",
+    "id": "NJN128",
+    "priority": "P1",
+    "section": "Frameworks & API Development",
+    "category": "API Implementation"
+  },
+  {
+    "slug": "openapi-generation-and-api-docs",
+    "title": "OpenAPI Generation & API Docs",
+    "id": "NJN129",
+    "priority": "P1",
+    "section": "Frameworks & API Development",
+    "category": "API Implementation"
+  },
+  {
+    "slug": "file-uploads-and-multipart-in-node-js",
+    "title": "File Uploads & Multipart in Node.js",
+    "id": "NJN130",
+    "priority": "P1",
+    "section": "Frameworks & API Development",
+    "category": "API Implementation"
+  },
+  {
+    "slug": "database-drivers-and-connection-pools-pg-and-mysql2",
+    "title": "Database Drivers & Connection Pools: pg & mysql2",
+    "id": "NJN131",
+    "priority": "P1",
+    "section": "Data Access & Integrations",
+    "category": "Database Access"
+  },
+  {
+    "slug": "prisma-schema-client-and-pitfalls",
+    "title": "Prisma: Schema, Client & Pitfalls",
+    "id": "NJN132",
+    "priority": "P1",
+    "section": "Data Access & Integrations",
+    "category": "Database Access"
+  },
+  {
+    "slug": "typeorm-sequelize-and-drizzle",
+    "title": "TypeORM, Sequelize & Drizzle",
+    "id": "NJN133",
+    "priority": "P1",
+    "section": "Data Access & Integrations",
+    "category": "Database Access"
+  },
+  {
+    "slug": "mongoose-and-mongodb-driver-patterns",
+    "title": "Mongoose & MongoDB Driver Patterns",
+    "id": "NJN134",
+    "priority": "P1",
+    "section": "Data Access & Integrations",
+    "category": "Database Access"
+  },
+  {
+    "slug": "transactions-in-node-js-code",
+    "title": "Transactions in Node.js Code",
+    "id": "NJN135",
+    "priority": "P1",
+    "section": "Data Access & Integrations",
+    "category": "Database Access"
+  },
+  {
+    "slug": "query-builders-knex-and-kysely",
+    "title": "Query Builders: Knex & Kysely",
+    "id": "NJN136",
+    "priority": "P1",
+    "section": "Data Access & Integrations",
+    "category": "Database Access"
+  },
+  {
+    "slug": "redis-clients-ioredis-and-node-redis",
+    "title": "Redis Clients: ioredis & node-redis",
+    "id": "NJN137",
+    "priority": "P1",
+    "section": "Data Access & Integrations",
+    "category": "Database Access"
+  },
+  {
+    "slug": "migration-tooling-in-node-js-projects",
+    "title": "Migration Tooling in Node.js Projects",
+    "id": "NJN138",
+    "priority": "P1",
+    "section": "Data Access & Integrations",
+    "category": "Database Access"
+  },
+  {
+    "slug": "kafka-clients-in-node-js",
+    "title": "Kafka Clients in Node.js",
+    "id": "NJN139",
+    "priority": "P1",
+    "section": "Data Access & Integrations",
+    "category": "Integrations"
+  },
+  {
+    "slug": "rabbitmq-with-amqplib",
+    "title": "RabbitMQ with amqplib",
+    "id": "NJN140",
+    "priority": "P1",
+    "section": "Data Access & Integrations",
+    "category": "Integrations"
+  },
+  {
+    "slug": "calling-external-apis-timeouts-retries-and-pooling",
+    "title": "Calling External APIs: Timeouts, Retries & Pooling",
+    "id": "NJN141",
+    "priority": "P1",
+    "section": "Data Access & Integrations",
+    "category": "Integrations"
+  },
+  {
+    "slug": "receiving-and-verifying-webhooks",
+    "title": "Receiving & Verifying Webhooks",
+    "id": "NJN142",
+    "priority": "P1",
+    "section": "Data Access & Integrations",
+    "category": "Integrations"
+  },
+  {
+    "slug": "scheduled-jobs-and-cron-in-node-js",
+    "title": "Scheduled Jobs & Cron in Node.js",
+    "id": "NJN143",
+    "priority": "P1",
+    "section": "Data Access & Integrations",
+    "category": "Integrations"
+  },
+  {
+    "slug": "email-and-notification-providers",
+    "title": "Email & Notification Providers",
+    "id": "NJN144",
+    "priority": "P1",
+    "section": "Data Access & Integrations",
+    "category": "Integrations"
+  },
+  {
+    "slug": "file-storage-s3-sdk-and-signed-urls",
+    "title": "File Storage: S3 SDK & Signed URLs",
+    "id": "NJN145",
+    "priority": "P1",
+    "section": "Data Access & Integrations",
+    "category": "Integrations"
+  },
+  {
+    "slug": "aws-sdk-v3-patterns",
+    "title": "AWS SDK v3 Patterns",
+    "id": "NJN146",
+    "priority": "P1",
+    "section": "Data Access & Integrations",
+    "category": "Integrations"
+  },
+  {
+    "slug": "layered-architecture-controller-service-repository",
+    "title": "Layered Architecture: Controller–Service–Repository",
+    "id": "NJN147",
+    "priority": "P1",
+    "section": "Architecture & Design Patterns",
+    "category": "Application Architecture"
+  },
+  {
+    "slug": "clean-and-hexagonal-architecture-in-node-js",
+    "title": "Clean & Hexagonal Architecture in Node.js",
+    "id": "NJN148",
+    "priority": "P1",
+    "section": "Architecture & Design Patterns",
+    "category": "Application Architecture"
+  },
+  {
+    "slug": "modular-monolith-in-node-js",
+    "title": "Modular Monolith in Node.js",
+    "id": "NJN149",
+    "priority": "P1",
+    "section": "Architecture & Design Patterns",
+    "category": "Application Architecture"
+  },
+  {
+    "slug": "dependency-injection-without-a-framework",
+    "title": "Dependency Injection Without a Framework",
+    "id": "NJN150",
+    "priority": "P1",
+    "section": "Architecture & Design Patterns",
+    "category": "Application Architecture"
+  },
+  {
+    "slug": "configuration-architecture-and-twelve-factor-apps",
+    "title": "Configuration Architecture & Twelve-Factor Apps",
+    "id": "NJN151",
+    "priority": "P1",
+    "section": "Architecture & Design Patterns",
+    "category": "Application Architecture"
+  },
+  {
+    "slug": "error-architecture-operational-vs-programmer-errors",
+    "title": "Error Architecture: Operational vs Programmer Errors",
+    "id": "NJN152",
+    "priority": "P1",
+    "section": "Architecture & Design Patterns",
+    "category": "Application Architecture"
+  },
+  {
+    "slug": "domain-events-and-in-process-event-bus",
+    "title": "Domain Events & In-Process Event Bus",
+    "id": "NJN153",
+    "priority": "P1",
+    "section": "Architecture & Design Patterns",
+    "category": "Application Architecture"
+  },
+  {
+    "slug": "plugin-architectures-in-node-js",
+    "title": "Plugin Architectures in Node.js",
+    "id": "NJN154",
+    "priority": "P1",
+    "section": "Architecture & Design Patterns",
+    "category": "Application Architecture"
+  },
+  {
+    "slug": "module-pattern-and-singletons-via-module-cache",
+    "title": "Module Pattern & Singletons via Module Cache",
+    "id": "NJN155",
+    "priority": "P1",
+    "section": "Architecture & Design Patterns",
+    "category": "Node.js Design Patterns"
+  },
+  {
+    "slug": "factory-and-builder-patterns-in-node-js",
+    "title": "Factory & Builder Patterns in Node.js",
+    "id": "NJN156",
+    "priority": "P1",
+    "section": "Architecture & Design Patterns",
+    "category": "Node.js Design Patterns"
+  },
+  {
+    "slug": "middleware-and-chain-of-responsibility",
+    "title": "Middleware & Chain of Responsibility",
+    "id": "NJN157",
+    "priority": "P1",
+    "section": "Architecture & Design Patterns",
+    "category": "Node.js Design Patterns"
+  },
+  {
+    "slug": "observer-pattern-with-eventemitter",
+    "title": "Observer Pattern with EventEmitter",
+    "id": "NJN158",
+    "priority": "P1",
+    "section": "Architecture & Design Patterns",
+    "category": "Node.js Design Patterns"
+  },
+  {
+    "slug": "proxy-and-decorator-patterns-in-node-js",
+    "title": "Proxy & Decorator Patterns in Node.js",
+    "id": "NJN159",
+    "priority": "P1",
+    "section": "Architecture & Design Patterns",
+    "category": "Node.js Design Patterns"
+  },
+  {
+    "slug": "strategy-and-adapter-patterns-for-integrations",
+    "title": "Strategy & Adapter Patterns for Integrations",
+    "id": "NJN160",
+    "priority": "P1",
+    "section": "Architecture & Design Patterns",
+    "category": "Node.js Design Patterns"
+  },
+  {
+    "slug": "async-control-flow-patterns",
+    "title": "Async Control-Flow Patterns",
+    "id": "NJN161",
+    "priority": "P1",
+    "section": "Architecture & Design Patterns",
+    "category": "Node.js Design Patterns"
+  },
+  {
+    "slug": "microservices-in-node-js-when-and-how",
+    "title": "Microservices in Node.js: When & How",
+    "id": "NJN162",
+    "priority": "P1",
+    "section": "Architecture & Design Patterns",
+    "category": "Service Architecture"
+  },
+  {
+    "slug": "monorepos-with-nx-and-turborepo",
+    "title": "Monorepos with Nx & Turborepo",
+    "id": "NJN163",
+    "priority": "P1",
+    "section": "Architecture & Design Patterns",
+    "category": "Service Architecture"
+  },
+  {
+    "slug": "bff-and-api-gateway-services-in-node-js",
+    "title": "BFF & API Gateway Services in Node.js",
+    "id": "NJN164",
+    "priority": "P1",
+    "section": "Architecture & Design Patterns",
+    "category": "Service Architecture"
+  },
+  {
+    "slug": "event-driven-node-js-services",
+    "title": "Event-Driven Node.js Services",
+    "id": "NJN165",
+    "priority": "P1",
+    "section": "Architecture & Design Patterns",
+    "category": "Service Architecture"
+  },
+  {
+    "slug": "refactoring-and-migrating-legacy-node-js-codebases",
+    "title": "Refactoring & Migrating Legacy Node.js Codebases",
+    "id": "NJN166",
+    "priority": "P1",
+    "section": "Architecture & Design Patterns",
+    "category": "Service Architecture"
+  },
+  {
+    "slug": "session-authentication-in-node-js",
+    "title": "Session Authentication in Node.js",
+    "id": "NJN167",
+    "priority": "P1",
+    "section": "Security",
+    "category": "Authentication & Authorisation"
+  },
+  {
+    "slug": "jwt-implementation-and-pitfalls",
+    "title": "JWT Implementation & Pitfalls",
+    "id": "NJN168",
+    "priority": "P1",
+    "section": "Security",
+    "category": "Authentication & Authorisation"
+  },
+  {
+    "slug": "oauth-and-oidc-with-passport-and-auth-libraries",
+    "title": "OAuth & OIDC with Passport and Auth Libraries",
+    "id": "NJN169",
+    "priority": "P1",
+    "section": "Security",
+    "category": "Authentication & Authorisation"
+  },
+  {
+    "slug": "password-hashing-bcrypt-scrypt-and-argon2",
+    "title": "Password Hashing: bcrypt, scrypt & argon2",
+    "id": "NJN170",
+    "priority": "P1",
+    "section": "Security",
+    "category": "Authentication & Authorisation"
+  },
+  {
+    "slug": "role-and-permission-checks-in-middleware",
+    "title": "Role & Permission Checks in Middleware",
+    "id": "NJN171",
+    "priority": "P1",
+    "section": "Security",
+    "category": "Authentication & Authorisation"
+  },
+  {
+    "slug": "injection-in-node-js-sql-nosql-and-command",
+    "title": "Injection in Node.js: SQL, NoSQL & Command",
+    "id": "NJN172",
+    "priority": "P1",
+    "section": "Security",
+    "category": "Node.js Vulnerabilities"
+  },
+  {
+    "slug": "prototype-pollution",
+    "title": "Prototype Pollution",
+    "id": "NJN173",
+    "priority": "P1",
+    "section": "Security",
+    "category": "Node.js Vulnerabilities"
+  },
+  {
+    "slug": "redos-and-event-loop-dos",
+    "title": "ReDoS & Event-Loop DoS",
+    "id": "NJN174",
+    "priority": "P1",
+    "section": "Security",
+    "category": "Node.js Vulnerabilities"
+  },
+  {
+    "slug": "path-traversal-and-unsafe-file-handling",
+    "title": "Path Traversal & Unsafe File Handling",
+    "id": "NJN175",
+    "priority": "P1",
+    "section": "Security",
+    "category": "Node.js Vulnerabilities"
+  },
+  {
+    "slug": "unsafe-deserialization-and-eval",
+    "title": "Unsafe Deserialization & eval",
+    "id": "NJN176",
+    "priority": "P1",
+    "section": "Security",
+    "category": "Node.js Vulnerabilities"
+  },
+  {
+    "slug": "ssrf-from-node-js-services",
+    "title": "SSRF from Node.js Services",
+    "id": "NJN177",
+    "priority": "P1",
+    "section": "Security",
+    "category": "Node.js Vulnerabilities"
+  },
+  {
+    "slug": "security-headers-cors-and-helmet",
+    "title": "Security Headers, CORS & Helmet",
+    "id": "NJN178",
+    "priority": "P1",
+    "section": "Security",
+    "category": "Hardening & Supply Chain"
+  },
+  {
+    "slug": "secrets-and-environment-variable-safety",
+    "title": "Secrets & Environment Variable Safety",
+    "id": "NJN179",
+    "priority": "P1",
+    "section": "Security",
+    "category": "Hardening & Supply Chain"
+  },
+  {
+    "slug": "npm-supply-chain-risks-and-auditing",
+    "title": "npm Supply Chain Risks & Auditing",
+    "id": "NJN180",
+    "priority": "P1",
+    "section": "Security",
+    "category": "Hardening & Supply Chain"
+  },
+  {
+    "slug": "install-scripts-lockfiles-and-provenance",
+    "title": "Install Scripts, Lockfiles & Provenance",
+    "id": "NJN181",
+    "priority": "P1",
+    "section": "Security",
+    "category": "Hardening & Supply Chain"
+  },
+  {
+    "slug": "running-node-js-with-least-privilege",
+    "title": "Running Node.js with Least Privilege",
+    "id": "NJN182",
+    "priority": "P1",
+    "section": "Security",
+    "category": "Hardening & Supply Chain"
+  },
+  {
+    "slug": "node-test-runner",
+    "title": "node:test Runner",
+    "id": "NJN183",
+    "priority": "P1",
+    "section": "Testing & Code Quality",
+    "category": "Testing"
+  },
+  {
+    "slug": "jest-and-vitest-for-node-js",
+    "title": "Jest & Vitest for Node.js",
+    "id": "NJN184",
+    "priority": "P1",
+    "section": "Testing & Code Quality",
+    "category": "Testing"
+  },
+  {
+    "slug": "mocking-modules-timers-and-network",
+    "title": "Mocking Modules, Timers & Network",
+    "id": "NJN185",
+    "priority": "P1",
+    "section": "Testing & Code Quality",
+    "category": "Testing"
+  },
+  {
+    "slug": "testing-async-code-streams-and-events",
+    "title": "Testing Async Code, Streams & Events",
+    "id": "NJN186",
+    "priority": "P1",
+    "section": "Testing & Code Quality",
+    "category": "Testing"
+  },
+  {
+    "slug": "api-and-integration-testing-with-supertest",
+    "title": "API & Integration Testing with Supertest",
+    "id": "NJN187",
+    "priority": "P1",
+    "section": "Testing & Code Quality",
+    "category": "Testing"
+  },
+  {
+    "slug": "testcontainers-and-database-tests",
+    "title": "Testcontainers & Database Tests",
+    "id": "NJN188",
+    "priority": "P1",
+    "section": "Testing & Code Quality",
+    "category": "Testing"
+  },
+  {
+    "slug": "contract-testing-with-pact",
+    "title": "Contract Testing with Pact",
+    "id": "NJN189",
+    "priority": "P1",
+    "section": "Testing & Code Quality",
+    "category": "Testing"
+  },
+  {
+    "slug": "coverage-and-flaky-tests",
+    "title": "Coverage & Flaky Tests",
+    "id": "NJN190",
+    "priority": "P1",
+    "section": "Testing & Code Quality",
+    "category": "Testing"
+  },
+  {
+    "slug": "eslint-prettier-and-type-checks",
+    "title": "ESLint, Prettier & Type Checks",
+    "id": "NJN191",
+    "priority": "P1",
+    "section": "Testing & Code Quality",
+    "category": "Code Quality"
+  },
+  {
+    "slug": "node-js-project-structure-conventions",
+    "title": "Node.js Project Structure Conventions",
+    "id": "NJN192",
+    "priority": "P1",
+    "section": "Testing & Code Quality",
+    "category": "Code Quality"
+  },
+  {
+    "slug": "dependency-updates-and-renovate",
+    "title": "Dependency Updates & Renovate",
+    "id": "NJN193",
+    "priority": "P1",
+    "section": "Testing & Code Quality",
+    "category": "Code Quality"
+  },
+  {
+    "slug": "code-review-checklist-for-node-js",
+    "title": "Code Review Checklist for Node.js",
+    "id": "NJN194",
+    "priority": "P1",
+    "section": "Testing & Code Quality",
+    "category": "Code Quality"
+  },
+  {
+    "slug": "ci-pipelines-for-node-js-projects",
+    "title": "CI Pipelines for Node.js Projects",
+    "id": "NJN195",
+    "priority": "P1",
+    "section": "Testing & Code Quality",
+    "category": "Code Quality"
+  },
+  {
+    "slug": "documentation-and-jsdoc",
+    "title": "Documentation & JSDoc",
+    "id": "NJN196",
+    "priority": "P1",
+    "section": "Testing & Code Quality",
+    "category": "Code Quality"
+  },
+  {
+    "slug": "measuring-event-loop-lag-and-utilisation",
+    "title": "Measuring Event Loop Lag & Utilisation",
+    "id": "NJN197",
+    "priority": "P1",
+    "section": "Performance & Debugging",
+    "category": "Performance"
+  },
+  {
+    "slug": "cpu-profiling-and-flame-graphs",
+    "title": "CPU Profiling & Flame Graphs",
+    "id": "NJN198",
+    "priority": "P1",
+    "section": "Performance & Debugging",
+    "category": "Performance"
+  },
+  {
+    "slug": "perf-hooks-and-timing-apis",
+    "title": "perf_hooks & Timing APIs",
+    "id": "NJN199",
+    "priority": "P1",
+    "section": "Performance & Debugging",
+    "category": "Performance"
+  },
+  {
+    "slug": "json-and-serialization-performance",
+    "title": "JSON & Serialization Performance",
+    "id": "NJN200",
+    "priority": "P1",
+    "section": "Performance & Debugging",
+    "category": "Performance"
+  },
+  {
+    "slug": "caching-inside-a-node-js-process",
+    "title": "Caching Inside a Node.js Process",
+    "id": "NJN201",
+    "priority": "P1",
+    "section": "Performance & Debugging",
+    "category": "Performance"
+  },
+  {
+    "slug": "startup-time-and-cold-starts",
+    "title": "Startup Time & Cold Starts",
+    "id": "NJN202",
+    "priority": "P1",
+    "section": "Performance & Debugging",
+    "category": "Performance"
+  },
+  {
+    "slug": "benchmarking-node-js-code",
+    "title": "Benchmarking Node.js Code",
+    "id": "NJN203",
+    "priority": "P1",
+    "section": "Performance & Debugging",
+    "category": "Performance"
+  },
+  {
+    "slug": "http-throughput-and-latency-tuning",
+    "title": "HTTP Throughput & Latency Tuning",
+    "id": "NJN204",
+    "priority": "P1",
+    "section": "Performance & Debugging",
+    "category": "Performance"
+  },
+  {
+    "slug": "common-memory-leak-causes-in-node-js",
+    "title": "Common Memory Leak Causes in Node.js",
+    "id": "NJN205",
+    "priority": "P1",
+    "section": "Performance & Debugging",
+    "category": "Memory & Debugging"
+  },
+  {
+    "slug": "heap-snapshots-and-leak-hunting",
+    "title": "Heap Snapshots & Leak Hunting",
+    "id": "NJN206",
+    "priority": "P1",
+    "section": "Performance & Debugging",
+    "category": "Memory & Debugging"
+  },
+  {
+    "slug": "gc-tracing-and-memory-pressure",
+    "title": "GC Tracing & Memory Pressure",
+    "id": "NJN207",
+    "priority": "P1",
+    "section": "Performance & Debugging",
+    "category": "Memory & Debugging"
+  },
+  {
+    "slug": "debugging-with-inspector-and-devtools",
+    "title": "Debugging with Inspector & DevTools",
+    "id": "NJN208",
+    "priority": "P1",
+    "section": "Performance & Debugging",
+    "category": "Memory & Debugging"
+  },
+  {
+    "slug": "diagnostic-reports-and-core-dumps",
+    "title": "Diagnostic Reports & Core Dumps",
+    "id": "NJN209",
+    "priority": "P1",
+    "section": "Performance & Debugging",
+    "category": "Memory & Debugging"
+  },
+  {
+    "slug": "diagnosing-high-cpu-in-production",
+    "title": "Diagnosing High CPU in Production",
+    "id": "NJN210",
+    "priority": "P1",
+    "section": "Performance & Debugging",
+    "category": "Memory & Debugging"
+  },
+  {
+    "slug": "hanging-processes-and-open-handles",
+    "title": "Hanging Processes & Open Handles",
+    "id": "NJN211",
+    "priority": "P1",
+    "section": "Performance & Debugging",
+    "category": "Memory & Debugging"
+  },
+  {
+    "slug": "clinic-js-and-0x-tooling",
+    "title": "Clinic.js & 0x Tooling",
+    "id": "NJN212",
+    "priority": "P1",
+    "section": "Performance & Debugging",
+    "category": "Memory & Debugging"
+  },
+  {
+    "slug": "structured-logging-with-pino",
+    "title": "Structured Logging with Pino",
+    "id": "NJN213",
+    "priority": "P1",
+    "section": "Production Engineering",
+    "category": "Observability"
+  },
+  {
+    "slug": "metrics-with-prom-client",
+    "title": "Metrics with prom-client",
+    "id": "NJN214",
+    "priority": "P1",
+    "section": "Production Engineering",
+    "category": "Observability"
+  },
+  {
+    "slug": "node-distributed-tracing-with-opentelemetry",
+    "title": "Distributed Tracing with OpenTelemetry",
+    "id": "NJN215",
+    "priority": "P1",
+    "section": "Production Engineering",
+    "category": "Observability"
+  },
+  {
+    "slug": "health-liveness-and-readiness-endpoints",
+    "title": "Health, Liveness & Readiness Endpoints",
+    "id": "NJN216",
+    "priority": "P1",
+    "section": "Production Engineering",
+    "category": "Observability"
+  },
+  {
+    "slug": "error-tracking-and-alerting",
+    "title": "Error Tracking & Alerting",
+    "id": "NJN217",
+    "priority": "P1",
+    "section": "Production Engineering",
+    "category": "Observability"
+  },
+  {
+    "slug": "docker-images-for-node-js",
+    "title": "Docker Images for Node.js",
+    "id": "NJN218",
+    "priority": "P1",
+    "section": "Production Engineering",
+    "category": "Deployment"
+  },
+  {
+    "slug": "node-js-on-kubernetes",
+    "title": "Node.js on Kubernetes",
+    "id": "NJN219",
+    "priority": "P1",
+    "section": "Production Engineering",
+    "category": "Deployment"
+  },
+  {
+    "slug": "serverless-node-js-on-lambda",
+    "title": "Serverless Node.js on Lambda",
+    "id": "NJN220",
+    "priority": "P1",
+    "section": "Production Engineering",
+    "category": "Deployment"
+  },
+  {
+    "slug": "edge-runtimes-vs-node-js",
+    "title": "Edge Runtimes vs Node.js",
+    "id": "NJN221",
+    "priority": "P1",
+    "section": "Production Engineering",
+    "category": "Deployment"
+  },
+  {
+    "slug": "zero-downtime-deploys-for-node-js",
+    "title": "Zero-Downtime Deploys for Node.js",
+    "id": "NJN222",
+    "priority": "P1",
+    "section": "Production Engineering",
+    "category": "Deployment"
+  },
+  {
+    "slug": "node-js-version-upgrades-in-production",
+    "title": "Node.js Version Upgrades in Production",
+    "id": "NJN223",
+    "priority": "P1",
+    "section": "Production Engineering",
+    "category": "Deployment"
+  },
+  {
+    "slug": "timeouts-retries-and-circuit-breakers-in-node-js",
+    "title": "Timeouts, Retries & Circuit Breakers in Node.js",
+    "id": "NJN224",
+    "priority": "P1",
+    "section": "Production Engineering",
+    "category": "Reliability"
+  },
+  {
+    "slug": "crash-handling-and-restart-policies",
+    "title": "Crash Handling & Restart Policies",
+    "id": "NJN225",
+    "priority": "P1",
+    "section": "Production Engineering",
+    "category": "Reliability"
+  },
+  {
+    "slug": "config-and-feature-flags",
+    "title": "Config & Feature Flags",
+    "id": "NJN226",
+    "priority": "P1",
+    "section": "Production Engineering",
+    "category": "Reliability"
+  },
+  {
+    "slug": "load-testing-node-js-services",
+    "title": "Load Testing Node.js Services",
+    "id": "NJN227",
+    "priority": "P1",
+    "section": "Production Engineering",
+    "category": "Reliability"
+  },
+  {
+    "slug": "incident-debugging-for-node-js-services",
+    "title": "Incident Debugging for Node.js Services",
+    "id": "NJN228",
+    "priority": "P1",
+    "section": "Production Engineering",
+    "category": "Reliability"
+  },
+  {
+    "slug": "practice-implement-promise-all-and-promise-allsettled",
+    "title": "Implement Promise.all & Promise.allSettled",
+    "id": "NJN229",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "JavaScript & Async Challenges"
+  },
+  {
+    "slug": "practice-implement-debounce-and-throttle",
+    "title": "Implement Debounce & Throttle",
+    "id": "NJN230",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "JavaScript & Async Challenges"
+  },
+  {
+    "slug": "practice-build-an-eventemitter",
+    "title": "Build an EventEmitter",
+    "id": "NJN231",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "JavaScript & Async Challenges"
+  },
+  {
+    "slug": "practice-promise-pool-with-concurrency-limit",
+    "title": "Promise Pool with Concurrency Limit",
+    "id": "NJN232",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "JavaScript & Async Challenges"
+  },
+  {
+    "slug": "practice-retry-with-exponential-backoff-and-jitter",
+    "title": "Retry with Exponential Backoff & Jitter",
+    "id": "NJN233",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "JavaScript & Async Challenges"
+  },
+  {
+    "slug": "practice-promisify-a-callback-api",
+    "title": "Promisify a Callback API",
+    "id": "NJN234",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "JavaScript & Async Challenges"
+  },
+  {
+    "slug": "practice-predict-the-output-event-loop-order",
+    "title": "Predict the Output: Event Loop Order",
+    "id": "NJN235",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "JavaScript & Async Challenges"
+  },
+  {
+    "slug": "practice-implement-a-promise-from-scratch",
+    "title": "Implement a Promise from Scratch",
+    "id": "NJN236",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "JavaScript & Async Challenges"
+  },
+  {
+    "slug": "practice-async-queue-with-cancellation",
+    "title": "Async Queue with Cancellation",
+    "id": "NJN237",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "JavaScript & Async Challenges"
+  },
+  {
+    "slug": "practice-read-a-large-file-line-by-line",
+    "title": "Read a Large File Line by Line",
+    "id": "NJN238",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Core Modules & Runtime Challenges"
+  },
+  {
+    "slug": "practice-stream-a-large-csv-into-a-database",
+    "title": "Stream a Large CSV into a Database",
+    "id": "NJN239",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Core Modules & Runtime Challenges"
+  },
+  {
+    "slug": "practice-custom-transform-stream-for-log-parsing",
+    "title": "Custom Transform Stream for Log Parsing",
+    "id": "NJN240",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Core Modules & Runtime Challenges"
+  },
+  {
+    "slug": "practice-http-server-without-a-framework",
+    "title": "HTTP Server Without a Framework",
+    "id": "NJN241",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Core Modules & Runtime Challenges"
+  },
+  {
+    "slug": "practice-move-cpu-work-to-worker-threads",
+    "title": "Move CPU Work to Worker Threads",
+    "id": "NJN242",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Core Modules & Runtime Challenges"
+  },
+  {
+    "slug": "practice-backpressure-aware-data-pipeline",
+    "title": "Backpressure-Aware Data Pipeline",
+    "id": "NJN243",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Core Modules & Runtime Challenges"
+  },
+  {
+    "slug": "practice-streaming-file-download-server",
+    "title": "Streaming File Download Server",
+    "id": "NJN244",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Core Modules & Runtime Challenges"
+  },
+  {
+    "slug": "practice-build-a-cli-tool-with-node-js",
+    "title": "Build a CLI Tool with Node.js",
+    "id": "NJN245",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Core Modules & Runtime Challenges"
+  },
+  {
+    "slug": "practice-compress-files-with-streams",
+    "title": "Compress Files with Streams",
+    "id": "NJN246",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Core Modules & Runtime Challenges"
+  },
+  {
+    "slug": "practice-crud-rest-api-with-validation",
+    "title": "CRUD REST API with Validation",
+    "id": "NJN247",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "API & Integration Challenges"
+  },
+  {
+    "slug": "practice-centralised-error-handling",
+    "title": "Centralised Error Handling",
+    "id": "NJN248",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "API & Integration Challenges"
+  },
+  {
+    "slug": "practice-jwt-auth-with-refresh-tokens",
+    "title": "JWT Auth with Refresh Tokens",
+    "id": "NJN249",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "API & Integration Challenges"
+  },
+  {
+    "slug": "practice-file-upload-service-streaming-to-s3",
+    "title": "File Upload Service Streaming to S3",
+    "id": "NJN250",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "API & Integration Challenges"
+  },
+  {
+    "slug": "practice-webhook-receiver-with-signature-check",
+    "title": "Webhook Receiver with Signature Check",
+    "id": "NJN251",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "API & Integration Challenges"
+  },
+  {
+    "slug": "practice-idempotent-payment-endpoint",
+    "title": "Idempotent Payment Endpoint",
+    "id": "NJN252",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "API & Integration Challenges"
+  },
+  {
+    "slug": "practice-rate-limiter-middleware",
+    "title": "Rate Limiter Middleware",
+    "id": "NJN253",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "API & Integration Challenges"
+  },
+  {
+    "slug": "practice-pagination-and-filtering-api",
+    "title": "Pagination & Filtering API",
+    "id": "NJN254",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "API & Integration Challenges"
+  },
+  {
+    "slug": "practice-websocket-chat-server",
+    "title": "WebSocket Chat Server",
+    "id": "NJN255",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "API & Integration Challenges"
+  },
+  {
+    "slug": "practice-refactor-an-express-app-into-layers",
+    "title": "Refactor an Express App into Layers",
+    "id": "NJN256",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Architecture & Scaling Challenges"
+  },
+  {
+    "slug": "practice-build-a-mini-express-framework",
+    "title": "Build a Mini Express Framework",
+    "id": "NJN257",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Architecture & Scaling Challenges"
+  },
+  {
+    "slug": "practice-plugin-based-service",
+    "title": "Plugin-Based Service",
+    "id": "NJN258",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Architecture & Scaling Challenges"
+  },
+  {
+    "slug": "practice-job-queue-with-retries-using-bullmq",
+    "title": "Job Queue with Retries Using BullMQ",
+    "id": "NJN259",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Architecture & Scaling Challenges"
+  },
+  {
+    "slug": "practice-scale-websockets-across-instances",
+    "title": "Scale WebSockets Across Instances",
+    "id": "NJN260",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Architecture & Scaling Challenges"
+  },
+  {
+    "slug": "practice-multi-tenant-api-with-per-tenant-limits",
+    "title": "Multi-Tenant API with Per-Tenant Limits",
+    "id": "NJN261",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Architecture & Scaling Challenges"
+  },
+  {
+    "slug": "practice-build-a-circuit-breaker",
+    "title": "Build a Circuit Breaker",
+    "id": "NJN262",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Architecture & Scaling Challenges"
+  },
+  {
+    "slug": "practice-distributed-cron-with-leader-election",
+    "title": "Distributed Cron with Leader Election",
+    "id": "NJN263",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Architecture & Scaling Challenges"
+  },
+  {
+    "slug": "practice-real-time-notification-service",
+    "title": "Real-Time Notification Service",
+    "id": "NJN264",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Architecture & Scaling Challenges"
+  },
+  {
+    "slug": "practice-find-and-fix-a-memory-leak",
+    "title": "Find & Fix a Memory Leak",
+    "id": "NJN265",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Debugging & Production Challenges"
+  },
+  {
+    "slug": "practice-diagnose-event-loop-blocking-from-a-flame-graph",
+    "title": "Diagnose Event Loop Blocking from a Flame Graph",
+    "id": "NJN266",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Debugging & Production Challenges"
+  },
+  {
+    "slug": "practice-fix-p99-latency-spikes",
+    "title": "Fix p99 Latency Spikes",
+    "id": "NJN267",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Debugging & Production Challenges"
+  },
+  {
+    "slug": "practice-graceful-shutdown-for-an-http-server",
+    "title": "Graceful Shutdown for an HTTP Server",
+    "id": "NJN268",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Debugging & Production Challenges"
+  },
+  {
+    "slug": "practice-zero-downtime-deploy-of-a-node-js-service",
+    "title": "Zero-Downtime Deploy of a Node.js Service",
+    "id": "NJN269",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Debugging & Production Challenges"
+  },
+  {
+    "slug": "practice-reduce-lambda-cold-start",
+    "title": "Reduce Lambda Cold Start",
+    "id": "NJN270",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Debugging & Production Challenges"
+  },
+  {
+    "slug": "practice-debug-unhandled-rejections-crashing-production",
+    "title": "Debug Unhandled Rejections Crashing Production",
+    "id": "NJN271",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Debugging & Production Challenges"
+  },
+  {
+    "slug": "practice-fix-a-hanging-process-with-open-handles",
+    "title": "Fix a Hanging Process with Open Handles",
+    "id": "NJN272",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Debugging & Production Challenges"
+  },
+  {
+    "slug": "practice-migrate-a-callback-codebase-to-async-await",
+    "title": "Migrate a Callback Codebase to Async/Await",
+    "id": "NJN273",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Debugging & Production Challenges"
+  }
+]

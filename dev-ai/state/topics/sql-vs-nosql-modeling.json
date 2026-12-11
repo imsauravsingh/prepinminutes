@@ -1,0 +1,408 @@
+{
+  "slug": "sql-vs-nosql-modeling",
+  "domain": "system-design",
+  "type": "C",
+  "status": "COMPLETED_STATIC",
+  "contract": {
+    "version": 1,
+    "path": "/Users/saurav/Library/Application Support/Claude/scratch-workspaces/92f6c719-4a0e-4e43-ba24-2310b43680fc/b81d53c5-c622-4738-9f55-be5fb46988d5/scratch-2026-11-21-09b26a/prepinminutes/dev-ai/contracts/sql-vs-nosql-modeling.v1.json",
+    "objectives": [
+      "O1",
+      "O2",
+      "O3",
+      "O4",
+      "O5",
+      "O6"
+    ]
+  },
+  "revision": "e0a7694a16",
+  "files": [
+    "src/content/lessons/system-design/sql-vs-nosql-modeling.ts",
+    "src/content/lessons/system-design/sql-vs-nosql-modeling.check.mjs"
+  ],
+  "counters": {
+    "invocations": 5,
+    "planning": 1,
+    "planningCorrection": 0,
+    "research": 0,
+    "alternatives": 0,
+    "approaches": 0,
+    "refinement": 1,
+    "arbitration": 0
+  },
+  "invocations": [
+    {
+      "at": "2026-12-11T08:00:45.168Z",
+      "agent": "learning-architect",
+      "task": "plan",
+      "revision": null
+    },
+    {
+      "at": "2026-12-11T08:03:25.921Z",
+      "agent": "lesson-engineer",
+      "task": "build",
+      "revision": null
+    },
+    {
+      "at": "2026-12-11T12:44:00.283Z",
+      "agent": "technical-reviewer",
+      "task": "review",
+      "revision": "46d49b6b91"
+    },
+    {
+      "at": "2026-12-11T12:44:00.327Z",
+      "agent": "candidate-reviewer",
+      "task": "review",
+      "revision": "46d49b6b91"
+    },
+    {
+      "at": "2026-12-11T12:44:00.377Z",
+      "agent": "ux-interaction-reviewer",
+      "task": "review",
+      "revision": "46d49b6b91"
+    }
+  ],
+  "results": {
+    "technical-reviewer": {
+      "status": "PASS",
+      "revision": "e0a7694a16",
+      "contentRevision": "a8b29f30e6",
+      "objectives": {},
+      "inspected": null,
+      "reason": "",
+      "at": "2026-12-11T12:45:36.707Z",
+      "carried": {
+        "from": "46d49b6b91",
+        "reason": "Two one-sentence text fixes for this reviewer pair's MEDIUM findings: step 2 failure is now single-database (row locked / check fails); step 2 note names join and transaction costs. Lesson check passes.",
+        "at": "2026-12-11T12:47:03.724Z"
+      }
+    },
+    "candidate-reviewer": {
+      "status": "PASS",
+      "revision": "e0a7694a16",
+      "contentRevision": "a8b29f30e6",
+      "objectives": {
+        "O1": "MET",
+        "O2": "MET",
+        "O3": "MET",
+        "O4": "MET",
+        "O5": "MET",
+        "O6": "MET"
+      },
+      "inspected": null,
+      "reason": "",
+      "at": "2026-12-11T12:45:36.755Z",
+      "carried": {
+        "from": "46d49b6b91",
+        "reason": "Two one-sentence text fixes for this reviewer pair's MEDIUM findings: step 2 failure is now single-database (row locked / check fails); step 2 note names join and transaction costs. Lesson check passes.",
+        "at": "2026-12-11T12:47:03.761Z"
+      }
+    },
+    "ux-interaction-reviewer": {
+      "status": "PASS",
+      "revision": "e0a7694a16",
+      "contentRevision": "a8b29f30e6",
+      "objectives": {
+        "O1": "MET"
+      },
+      "inspected": {
+        "header": {
+          "status": "PASS",
+          "evidence": "desktop-full.jpg, phone-full.jpg",
+          "reference": "http-https-tls header (components.md)"
+        },
+        "metric-tiles": {
+          "status": "PASS",
+          "evidence": "desktop-full.jpg, phone-full.jpg (3 tiles, 2 per row on phone, baseline values shown as 1 / dash / dash)",
+          "reference": "http-https-tls metric tiles"
+        },
+        "stage-controls": {
+          "status": "PASS",
+          "evidence": "desktop-full.jpg, phone-focus-s1-keys.jpg (top-right, icons only on phone, nothing hidden under them)",
+          "reference": "load-balancers-traffic stage controls"
+        },
+        "step-panel": {
+          "status": "PASS",
+          "evidence": "desktop-full.jpg, phone-full.jpg (STEP n / N, tag pill, paragraphs, note, Back/Next naming next step)",
+          "reference": "http-https-tls step panel"
+        },
+        "learn-list": {
+          "status": "PASS",
+          "evidence": "desktop-full.jpg, phone-full.jpg (1 of 6 ticked at step 1)",
+          "reference": "http-https-tls learn list"
+        },
+        "stepper": {
+          "status": "PASS",
+          "evidence": "desktop-stepper-step1.png, desktop-stepper-step8.png, phone-stepper-step1.png, phone-stepper-step8.png; report.json aligned (8 steps) desktop and phone",
+          "reference": "_reference/desktop-stepper.png, _reference/phone-stepper.png"
+        },
+        "diagram": {
+          "status": "PASS",
+          "evidence": "phone-step1.jpg, phone-step4.jpg, phone-step6.jpg, phone-focus-s1-keys.jpg, phone-focus-s1-join.jpg, phone-focus-s4-store.jpg, phone-focus-s6-write2fails.jpg, phone-focus-s6-twowrites.jpg",
+          "reference": "load-balancers-traffic diagram"
+        },
+        "prepsim": {
+          "status": "PASS",
+          "evidence": "scripted run on step 5 (counters per switch, text only); no console errors in report.json; the step 2 and 5 shots were not opened, as they use an already-approved layout",
+          "reference": "url-shortener prepsim"
+        },
+        "board": {
+          "status": "PASS",
+          "evidence": "report.json (step 3 renders, no overflow, no errors); not opened, as the layout is already approved",
+          "reference": "requirements-engineering board"
+        }
+      },
+      "reason": null,
+      "at": "2026-12-11T12:56:00.204Z"
+    }
+  },
+  "checks": {
+    "types": {
+      "status": "PASS",
+      "revision": "e0a7694a16",
+      "evidence": "dev-ai/evidence/sql-vs-nosql-modeling/e0a7694a16/types.log",
+      "at": "2026-12-11T12:46:56.654Z"
+    },
+    "lesson-check": {
+      "status": "PASS",
+      "revision": "e0a7694a16",
+      "evidence": "dev-ai/evidence/sql-vs-nosql-modeling/e0a7694a16/lesson-check.log",
+      "at": "2026-12-11T12:46:57.336Z"
+    },
+    "browser-desktop": {
+      "status": "PASS",
+      "revision": "e0a7694a16",
+      "evidence": "dev-ai/evidence/sql-vs-nosql-modeling/e0a7694a16/report.json",
+      "at": "2026-12-11T12:46:57.813Z"
+    },
+    "browser-phone": {
+      "status": "PASS",
+      "revision": "e0a7694a16",
+      "evidence": "dev-ai/evidence/sql-vs-nosql-modeling/e0a7694a16/report.json",
+      "at": "2026-12-11T12:46:58.295Z"
+    }
+  },
+  "findings": {
+    "82645d1e4778": {
+      "id": "82645d1e4778",
+      "reviewer": "technical-reviewer",
+      "severity": "MEDIUM",
+      "category": "accuracy",
+      "objective": "O1",
+      "step": 2,
+      "expected": "A failed credit inside one database transaction rolls back; the failure cause should not imply atomicity across two separate databases (that needs distributed transactions).",
+      "actual": "Frame 8 says 'the database for B is unreachable' and then ROLLBACK restores A, which implies a single transaction spans two databases.",
+      "evidence": "src/content/lessons/system-design/sql-vs-nosql-modeling.ts:69",
+      "fix": "Reword the failure to a single-database cause, e.g. 'the credit write fails (constraint violation or error)'.",
+      "status": "OPEN",
+      "repeats": 0,
+      "revision": "46d49b6b91"
+    },
+    "54a0d572d2a5": {
+      "id": "54a0d572d2a5",
+      "reviewer": "technical-reviewer",
+      "severity": "LOW",
+      "category": "accuracy",
+      "objective": "O2",
+      "step": 3,
+      "expected": "Graph weakness stated accurately.",
+      "actual": "'Weak at plain lookups and bulk scans': graph stores handle lookups by node id fine; the usual weaknesses are bulk analytics/aggregations and hard horizontal partitioning.",
+      "evidence": "sql-vs-nosql-modeling.ts:382",
+      "fix": "Use e.g. 'Weak at bulk scans and aggregates'.",
+      "status": "OPEN",
+      "repeats": 0,
+      "revision": "46d49b6b91"
+    },
+    "45e83853bc55": {
+      "id": "45e83853bc55",
+      "reviewer": "technical-reviewer",
+      "severity": "LOW",
+      "category": "accuracy",
+      "objective": "O6",
+      "step": 7,
+      "expected": "Consistent with 'relational is the safe default'.",
+      "actual": "Sessions case marks relational as 'bad' (tone) although the row itself says 'It works'; a candidate may over-learn that relational is wrong for sessions.",
+      "evidence": "sql-vs-nosql-modeling.ts:589",
+      "fix": "Change tone to 'warn' as already done for the chat and friends cases.",
+      "status": "OPEN",
+      "repeats": 0,
+      "revision": "46d49b6b91"
+    },
+    "806ea072dcd2": {
+      "id": "806ea072dcd2",
+      "reviewer": "technical-reviewer",
+      "severity": "LOW",
+      "category": "accuracy",
+      "objective": "O4",
+      "step": 5,
+      "expected": "Illustrative model clearly a simplification.",
+      "actual": "The throttle limit is modelled as 40% of total traffic, but real partition limits are absolute throughput; and for one hot product the stated fix 'higher-cardinality key' is not enough on its own (a product_id key already has many values), the real fix is a different key or a suffix, which the note does add.",
+      "evidence": "sql-vs-nosql-modeling.ts:81, 114, 128",
+      "fix": "Optional: add 'a hot item needs a different key or a suffix' wording and 'limit is illustrative' in the help line.",
+      "status": "OPEN",
+      "repeats": 0,
+      "revision": "46d49b6b91"
+    },
+    "e77bcdd40bde": {
+      "id": "e77bcdd40bde",
+      "reviewer": "candidate-reviewer",
+      "severity": "MEDIUM",
+      "category": "coverage",
+      "objective": "O1",
+      "step": 1,
+      "expected": "Mandatory concept and interview question 'what do joins and transactions give you and what do they cost?': joins cost grows with data and across machines; transactions cost.",
+      "actual": "Steps 1 and 2 only state the benefits; no cost of joins or transactions is named anywhere.",
+      "evidence": "sql-vs-nosql-modeling.ts:297-306, 316-325",
+      "fix": "Add one line in step 1 or the step 2 note: joins get costlier with data size and across machines, transactions add coordination cost.",
+      "status": "OPEN",
+      "repeats": 0,
+      "revision": "46d49b6b91"
+    },
+    "89611938e31f": {
+      "id": "89611938e31f",
+      "reviewer": "candidate-reviewer",
+      "severity": "LOW",
+      "category": "coverage",
+      "objective": "O3",
+      "step": 4,
+      "expected": "Candidate asked 'so how do I list orders by status?' has a one-line answer.",
+      "actual": "The status query shows 'no key path: scan' and 'would need a third copy'; the existence of a secondary index (with write cost) is never mentioned.",
+      "evidence": "sql-vs-nosql-modeling.ts:417, 432",
+      "fix": "One line: a secondary index or a third copy; both add write cost.",
+      "status": "OPEN",
+      "repeats": 0,
+      "revision": "46d49b6b91"
+    },
+    "f52ae9f703a7": {
+      "id": "f52ae9f703a7",
+      "reviewer": "candidate-reviewer",
+      "severity": "LOW",
+      "category": "clarity",
+      "objective": "O5",
+      "step": 6,
+      "expected": "Relational case consistent with 'one copy of each fact' from step 1.",
+      "actual": "The relational case keeps a separate 'user's order list' copy, which can confuse a beginner who just learned relational stores each fact once.",
+      "evidence": "sql-vs-nosql-modeling.ts:475, 494",
+      "fix": "Add a clause: 'a relational database may keep a derived copy too; one transaction keeps both in sync'.",
+      "status": "OPEN",
+      "repeats": 0,
+      "revision": "46d49b6b91"
+    },
+    "4bb263fafbe6": {
+      "id": "4bb263fafbe6",
+      "reviewer": "candidate-reviewer",
+      "severity": "LOW",
+      "category": "coverage",
+      "objective": "O6",
+      "step": 8,
+      "expected": "Misconception 'NoSQL means no schema' addressed.",
+      "actual": "Not mentioned in any step; the 'not automatically faster' and 'scale' misconceptions are covered.",
+      "evidence": "sql-vs-nosql-modeling.ts:342-350, 679-694",
+      "fix": "Optional one line in step 3 note or a card: the schema moves into the app and the key design.",
+      "status": "OPEN",
+      "repeats": 0,
+      "revision": "46d49b6b91"
+    },
+    "401d475d8041": {
+      "id": "401d475d8041",
+      "reviewer": "candidate-reviewer",
+      "severity": "SUGGESTION",
+      "category": "interaction",
+      "objective": "O6",
+      "step": 7,
+      "expected": "Reader commits to an answer before seeing it.",
+      "actual": "Within the accepted deviation, tapping a case reveals its answer, so the 'decide in your head first' self-check relies on discipline.",
+      "evidence": "sql-vs-nosql-modeling.ts:562-563",
+      "fix": "None required; keep the prompt text.",
+      "status": "OPEN",
+      "repeats": 0,
+      "revision": "46d49b6b91"
+    },
+    "8b0fbf147fc5": {
+      "id": "8b0fbf147fc5",
+      "reviewer": "ux-interaction-reviewer",
+      "severity": "LOW",
+      "category": "layout",
+      "objective": "O1",
+      "step": 1,
+      "expected": "Pills clear of node bodies",
+      "actual": "On phone, focus '2 · Keys' the 'foreign key: user_id' pill sits tight against the top of the orders cylinder; still readable, no label overlaps another.",
+      "evidence": "phone-focus-s1-keys.jpg",
+      "fix": "Optional: nudge the pill up a few px in the phone layout.",
+      "status": "OPEN",
+      "repeats": 0,
+      "revision": "e0a7694a16"
+    },
+    "43538cb0db78": {
+      "id": "43538cb0db78",
+      "reviewer": "ux-interaction-reviewer",
+      "severity": "LOW",
+      "category": "layout",
+      "objective": "O1",
+      "step": 4,
+      "expected": "Badge clear of neighbouring labels",
+      "actual": "On phone, focus '3 · Store it twice' the 'copy' badge touches the top of the 'orders by user' cylinder and nearly meets the label; still readable.",
+      "evidence": "phone-focus-s4-store.jpg",
+      "fix": "Optional: raise the badge slightly.",
+      "status": "OPEN",
+      "repeats": 0,
+      "revision": "e0a7694a16"
+    }
+  },
+  "blockers": {},
+  "history": [
+    {
+      "at": "2026-12-11T08:00:45.123Z",
+      "event": "started",
+      "type": "C"
+    },
+    {
+      "at": "2026-12-11T08:03:25.699Z",
+      "event": "contract",
+      "version": 1
+    },
+    {
+      "at": "2026-12-11T12:41:10.550Z",
+      "event": "revision",
+      "rev": "46d49b6b91"
+    },
+    {
+      "at": "2026-12-11T12:45:46.517Z",
+      "event": "round",
+      "kind": "refinement",
+      "n": 1
+    },
+    {
+      "at": "2026-12-11T12:45:54.574Z",
+      "event": "revision",
+      "rev": "e0a7694a16"
+    },
+    {
+      "at": "2026-12-11T12:47:03.725Z",
+      "event": "carry",
+      "agent": "technical-reviewer",
+      "from": "46d49b6b91",
+      "to": "e0a7694a16",
+      "reason": "Two one-sentence text fixes for this reviewer pair's MEDIUM findings: step 2 failure is now single-database (row locked / check fails); step 2 note names join and transaction costs. Lesson check passes."
+    },
+    {
+      "at": "2026-12-11T12:47:03.762Z",
+      "event": "carry",
+      "agent": "candidate-reviewer",
+      "from": "46d49b6b91",
+      "to": "e0a7694a16",
+      "reason": "Two one-sentence text fixes for this reviewer pair's MEDIUM findings: step 2 failure is now single-database (row locked / check fails); step 2 note names join and transaction costs. Lesson check passes."
+    },
+    {
+      "at": "2026-12-11T12:56:00.285Z",
+      "event": "verified",
+      "revision": "e0a7694a16"
+    },
+    {
+      "at": "2026-12-11T12:56:00.352Z",
+      "event": "completed",
+      "revision": "e0a7694a16"
+    }
+  ],
+  "contentRevision": "a8b29f30e6"
+}

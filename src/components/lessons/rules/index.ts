@@ -7,6 +7,10 @@ import { clientServerRules } from "./client-server";
 import { dnsRules } from "./dns";
 import { transportRules } from "./transport";
 import { httpRules } from "./http";
+import { scalingRules } from "./scaling";
+import { availabilityRules } from "./availability";
+import { latencyRules } from "./latency";
+import { cacheRules } from "./cache";
 
 /** Rules modules by id (a lesson's `config.rules`). */
 const RULES: Record<string, RulesModule<unknown>> = {
@@ -18,6 +22,10 @@ const RULES: Record<string, RulesModule<unknown>> = {
   dns: dnsRules as unknown as RulesModule<unknown>,
   transport: transportRules as unknown as RulesModule<unknown>,
   http: httpRules as unknown as RulesModule<unknown>,
+  scaling: scalingRules as unknown as RulesModule<unknown>,
+  availability: availabilityRules as unknown as RulesModule<unknown>,
+  latency: latencyRules as unknown as RulesModule<unknown>,
+  cache: cacheRules as unknown as RulesModule<unknown>,
 };
 
 export function getRules(id: string | undefined): RulesModule<unknown> | null {

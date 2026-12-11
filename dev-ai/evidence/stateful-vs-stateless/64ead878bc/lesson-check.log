@@ -1,0 +1,20 @@
+ok - 8 steps with the planned engines
+ok - every shown node, flow end, badge, caption and link end exists and is shown
+ok - diagram steps: at most 5 nodes and at most 3 floating labels (flow labels + badges) per view
+ok - step base view equals its first focus view; tiles show — for concepts not yet taught
+ok - O1: step 1 shows login on App 1, next request on App 2 with no session, and defines state; sort has 6 cards with reasons
+ok - O2/O3: step 3 has 5 blocks, crash and add moments with written server counts, and three wins in the text
+ok - O3: session comparison has 5 rows, 3 columns of 5 cards, and 5 notes
+ok - sim specs are valid
+ok - O4 baseline: round robin with memory sessions forces about 2 of 3 re-logins and an even split
+ok - O4 sticky: re-logins about 0, busiest server 50% (above an even 33%), latency down
+ok - O4 sticky + crash App 3: its 25% of users re-login, App 3 is down and takes no traffic
+ok - O4 shared store: re-logins 0, even 33% split, +2 ms (42 vs 40)
+ok - O4 store + crash: re-logins stay 0, survivors split 50/50, store named as the dependency
+ok - every path with weight in a crash switch avoids the crashed server
+ok - O5: step 6 router sends room 7 to Node A with a replica on Node B and 3 owners; labelled partitioned by key
+ok - refinement 1: replica badge kept in stage 3, sticky notes explain skew and scale-in, say-it paragraph present
+ok - O5: drain trace keeps 2,000 connections, never stops A with open connections, and ends with A at 0 before stopped
+ok - O6: flip step has 4 'say it' cards and 3 next-topic cards; the 4 together name kinds, homes, trade-off and stateful
+ok - no AI topics; learned counters are monotonic and end at the last learn item
+19 checks passed

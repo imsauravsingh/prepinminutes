@@ -1,0 +1,698 @@
+[
+  {
+    "slug": "requirements-engineering",
+    "title": "Functional & Non-Functional Requirements",
+    "id": "FND002",
+    "priority": "P0",
+    "section": "Fundamentals",
+    "category": "Getting Started"
+  },
+  {
+    "slug": "back-of-envelope-estimation",
+    "title": "Back-of-the-Envelope Estimation",
+    "id": "FND022",
+    "priority": "P1",
+    "section": "Fundamentals",
+    "category": "Getting Started"
+  },
+  {
+    "slug": "client-server-request-lifecycle",
+    "title": "Client–Server & the Request Lifecycle",
+    "id": "FND023",
+    "priority": "P1",
+    "section": "Fundamentals",
+    "category": "Getting Started"
+  },
+  {
+    "slug": "dns-domain-resolution",
+    "title": "DNS & Domain Resolution",
+    "id": "FND024",
+    "priority": "P1",
+    "section": "Fundamentals",
+    "category": "Networking & Communication"
+  },
+  {
+    "slug": "networking-protocols",
+    "title": "TCP vs UDP",
+    "id": "FND004",
+    "priority": "P0",
+    "section": "Fundamentals",
+    "category": "Networking & Communication"
+  },
+  {
+    "slug": "http-https-tls",
+    "title": "HTTP, HTTPS & TLS",
+    "id": "FND025",
+    "priority": "P1",
+    "section": "Fundamentals",
+    "category": "Networking & Communication"
+  },
+  {
+    "slug": "sync-vs-async-communication",
+    "title": "Synchronous vs Asynchronous Communication",
+    "id": "FND026",
+    "priority": "P1",
+    "section": "Fundamentals",
+    "category": "Networking & Communication"
+  },
+  {
+    "slug": "latency-vs-throughput",
+    "title": "Latency vs Throughput",
+    "id": "FND027",
+    "priority": "P1",
+    "section": "Fundamentals",
+    "category": "Performance & Reliability"
+  },
+  {
+    "slug": "availability-reliability-durability",
+    "title": "Availability, Reliability & Durability",
+    "id": "FND028",
+    "priority": "P1",
+    "section": "Fundamentals",
+    "category": "Performance & Reliability"
+  },
+  {
+    "slug": "spof-redundancy",
+    "title": "Single Point of Failure & Redundancy",
+    "id": "FND029",
+    "priority": "P1",
+    "section": "Fundamentals",
+    "category": "Performance & Reliability"
+  },
+  {
+    "slug": "horizontal-vs-vertical-scaling",
+    "title": "Horizontal vs Vertical Scaling",
+    "id": "FND008",
+    "priority": "P0",
+    "section": "Fundamentals",
+    "category": "Scaling Basics"
+  },
+  {
+    "slug": "stateful-vs-stateless",
+    "title": "Stateful vs Stateless Architecture",
+    "id": "FND030",
+    "priority": "P1",
+    "section": "Fundamentals",
+    "category": "Scaling Basics"
+  },
+  {
+    "slug": "load-balancers-traffic",
+    "title": "Load Balancers & Traffic Distribution",
+    "id": "CMP001",
+    "priority": "P0",
+    "section": "Fundamentals",
+    "category": "Scaling Basics"
+  },
+  {
+    "slug": "sql-vs-nosql-modeling",
+    "title": "Relational vs NoSQL & Access Patterns",
+    "id": "FND006",
+    "priority": "P0",
+    "section": "Fundamentals",
+    "category": "Data & Caching Basics"
+  },
+  {
+    "slug": "caching-fundamentals",
+    "title": "Caching Fundamentals",
+    "id": "CMP018",
+    "priority": "P1",
+    "section": "Fundamentals",
+    "category": "Data & Caching Basics"
+  },
+  {
+    "slug": "cdn-edge-caching",
+    "title": "CDN & Edge Caching Architecture",
+    "id": "CMP003",
+    "priority": "P1",
+    "section": "Fundamentals",
+    "category": "Data & Caching Basics"
+  },
+  {
+    "slug": "tradeoffs-technology-selection",
+    "title": "System Design Trade-offs & Technology Selection Framework",
+    "id": "FND021",
+    "priority": "P0",
+    "section": "Intermediate",
+    "category": "Trade-offs"
+  },
+  {
+    "slug": "api-communication-fundamentals",
+    "title": "REST, GraphQL, gRPC, WebSockets & API Protocols",
+    "id": "FND005",
+    "priority": "P1",
+    "section": "Intermediate",
+    "category": "APIs & Communication"
+  },
+  {
+    "slug": "data-serialization-schema",
+    "title": "Data Serialization, Binary Formats & Schema Evolution",
+    "id": "FND020",
+    "priority": "P2",
+    "section": "Intermediate",
+    "category": "APIs & Communication"
+  },
+  {
+    "slug": "api-gateway-reverse-proxy",
+    "title": "API Gateway & Reverse Proxy Architecture",
+    "id": "CMP002",
+    "priority": "P0",
+    "section": "Intermediate",
+    "category": "APIs & Communication"
+  },
+  {
+    "slug": "monolith-to-microservices",
+    "title": "Architecture Styles: Monolith to Microservices",
+    "id": "FND003",
+    "priority": "P1",
+    "section": "Intermediate",
+    "category": "Architecture Styles"
+  },
+  {
+    "slug": "event-driven-pub-sub",
+    "title": "Event-Driven Architecture & Pub/Sub Brokers",
+    "id": "CMP010",
+    "priority": "P1",
+    "section": "Intermediate",
+    "category": "Architecture Styles"
+  },
+  {
+    "slug": "service-discovery-health",
+    "title": "Service Discovery & Health Checking",
+    "id": "CMP014",
+    "priority": "P1",
+    "section": "Intermediate",
+    "category": "Architecture Styles"
+  },
+  {
+    "slug": "message-queues-async-processing",
+    "title": "Message Queues & Asynchronous Processing",
+    "id": "CMP019",
+    "priority": "P1",
+    "section": "Intermediate",
+    "category": "Architecture Styles"
+  },
+  {
+    "slug": "acid-transactions-consistency",
+    "title": "ACID Properties, Isolation & Transactions",
+    "id": "FND007",
+    "priority": "P1",
+    "section": "Intermediate",
+    "category": "Data & Storage"
+  },
+  {
+    "slug": "database-indexing-optimization",
+    "title": "Database Indexing, Query Optimization & Connection Pooling",
+    "id": "CMP005",
+    "priority": "P0",
+    "section": "Intermediate",
+    "category": "Data & Storage"
+  },
+  {
+    "slug": "block-file-object-storage",
+    "title": "Storage Systems: Block, File & Object Storage Architecture",
+    "id": "FND017",
+    "priority": "P1",
+    "section": "Intermediate",
+    "category": "Data & Storage"
+  },
+  {
+    "slug": "distributed-caching-redis",
+    "title": "Distributed Caching: Redis, Strategies, Eviction & Invalidation",
+    "id": "CMP007",
+    "priority": "P0",
+    "section": "Intermediate",
+    "category": "Caching & Distribution"
+  },
+  {
+    "slug": "rate-limiting-admission-control",
+    "title": "Rate Limiter, Throttling & Admission Control",
+    "id": "CMP004",
+    "priority": "P0",
+    "section": "Intermediate",
+    "category": "Traffic & Resilience"
+  },
+  {
+    "slug": "circuit-breaker-bulkhead",
+    "title": "Circuit Breakers, Retries, Jitter & Bulkheads",
+    "id": "CMP015",
+    "priority": "P0",
+    "section": "Intermediate",
+    "category": "Traffic & Resilience"
+  },
+  {
+    "slug": "authn-authz-identity",
+    "title": "Authentication, Authorization & Identity",
+    "id": "FND014",
+    "priority": "P0",
+    "section": "Intermediate",
+    "category": "Security Basics"
+  },
+  {
+    "slug": "latency-throughput-slos",
+    "title": "SLA, SLO, SLI, Tail Latency & Error Budgets",
+    "id": "FND009",
+    "priority": "P1",
+    "section": "Intermediate",
+    "category": "Reliability & Operations"
+  },
+  {
+    "slug": "fault-tolerance-failover",
+    "title": "Fault Tolerance, High Availability & Failover",
+    "id": "CMP020",
+    "priority": "P1",
+    "section": "Intermediate",
+    "category": "Reliability & Operations"
+  },
+  {
+    "slug": "backpressure-load-shedding",
+    "title": "Backpressure, Load Shedding & Graceful Degradation",
+    "id": "CMP021",
+    "priority": "P1",
+    "section": "Intermediate",
+    "category": "Reliability & Operations"
+  },
+  {
+    "slug": "observability-logs-metrics-tracing",
+    "title": "Observability: Logging, Metrics & Distributed Tracing",
+    "id": "CMP022",
+    "priority": "P1",
+    "section": "Intermediate",
+    "category": "Reliability & Operations"
+  },
+  {
+    "slug": "auto-scaling-elasticity",
+    "title": "Auto Scaling & Elasticity",
+    "id": "CMP023",
+    "priority": "P1",
+    "section": "Intermediate",
+    "category": "Reliability & Operations"
+  },
+  {
+    "slug": "cap-pacelc-theorems",
+    "title": "CAP & PACELC Theorems in Practice",
+    "id": "FND010",
+    "priority": "P0",
+    "section": "Advanced",
+    "category": "Distributed Data"
+  },
+  {
+    "slug": "db-replication-sharding",
+    "title": "Database Replication, Sharding & Partitioning",
+    "id": "CMP006",
+    "priority": "P0",
+    "section": "Advanced",
+    "category": "Distributed Data"
+  },
+  {
+    "slug": "consistency-models",
+    "title": "Consistency Models: Linearizability to Eventual",
+    "id": "FND011",
+    "priority": "P1",
+    "section": "Advanced",
+    "category": "Distributed Data"
+  },
+  {
+    "slug": "distributed-newsql-databases",
+    "title": "Distributed SQL & NewSQL Architecture",
+    "id": "FND018",
+    "priority": "P2",
+    "section": "Advanced",
+    "category": "Distributed Data"
+  },
+  {
+    "slug": "storage-engines-lsm-trees",
+    "title": "Storage Engines: B-Trees vs LSM-Trees",
+    "id": "CMP008",
+    "priority": "P2",
+    "section": "Advanced",
+    "category": "Distributed Data"
+  },
+  {
+    "slug": "consistent-hashing",
+    "title": "Consistent Hashing & Virtual Nodes",
+    "id": "CMP024",
+    "priority": "P1",
+    "section": "Advanced",
+    "category": "Distributed Data"
+  },
+  {
+    "slug": "quorum-reads-writes",
+    "title": "Quorum-Based Reads & Writes",
+    "id": "CMP025",
+    "priority": "P1",
+    "section": "Advanced",
+    "category": "Distributed Data"
+  },
+  {
+    "slug": "distributed-id-generation",
+    "title": "Distributed ID Generation: UUID & Snowflake",
+    "id": "CMP026",
+    "priority": "P1",
+    "section": "Advanced",
+    "category": "Distributed Data"
+  },
+  {
+    "slug": "probabilistic-data-structures",
+    "title": "Bloom Filters, HyperLogLog & Probabilistic Data Structures",
+    "id": "CMP027",
+    "priority": "P1",
+    "section": "Advanced",
+    "category": "Special Data Structures"
+  },
+  {
+    "slug": "kafka-event-streaming",
+    "title": "Message Queues & Event Streaming: Kafka",
+    "id": "CMP009",
+    "priority": "P0",
+    "section": "Advanced",
+    "category": "Messaging & Data Pipelines"
+  },
+  {
+    "slug": "transactional-outbox-cdc",
+    "title": "Delivery Semantics: Outbox, CDC, Idempotency & DLQ",
+    "id": "CMP011",
+    "priority": "P1",
+    "section": "Advanced",
+    "category": "Messaging & Data Pipelines"
+  },
+  {
+    "slug": "saga-pattern-cqrs",
+    "title": "Distributed Transactions, Saga & CQRS Patterns",
+    "id": "CMP016",
+    "priority": "P1",
+    "section": "Advanced",
+    "category": "Messaging & Data Pipelines"
+  },
+  {
+    "slug": "distributed-clocks-ordering",
+    "title": "Distributed Time, Ordering & Failure Models",
+    "id": "FND012",
+    "priority": "P1",
+    "section": "Advanced",
+    "category": "Coordination & Consensus"
+  },
+  {
+    "slug": "distributed-locks-fencing",
+    "title": "Distributed Locks & Fencing Tokens",
+    "id": "CMP012",
+    "priority": "P2",
+    "section": "Advanced",
+    "category": "Coordination & Consensus"
+  },
+  {
+    "slug": "leader-election-raft",
+    "title": "Leader Election & Consensus (Raft / Paxos)",
+    "id": "CMP013",
+    "priority": "P2",
+    "section": "Advanced",
+    "category": "Coordination & Consensus"
+  },
+  {
+    "slug": "gossip-protocols-membership",
+    "title": "Gossip Protocols, Cluster Membership & Failure Detection",
+    "id": "CMP017",
+    "priority": "P2",
+    "section": "Advanced",
+    "category": "Coordination & Consensus"
+  },
+  {
+    "slug": "byzantine-fault-tolerance",
+    "title": "Byzantine Fault Tolerance & Adversarial Systems",
+    "id": "FND013",
+    "priority": "P2",
+    "section": "Advanced",
+    "category": "Coordination & Consensus"
+  },
+  {
+    "slug": "os-concurrency-primitives",
+    "title": "OS & Execution Primitives: Processes, Threads, Concurrency & Memory",
+    "id": "FND019",
+    "priority": "P1",
+    "section": "Advanced",
+    "category": "Infrastructure at Scale"
+  },
+  {
+    "slug": "encryption-data-security",
+    "title": "Data Security: Encryption, Key Management & Secure Protocols",
+    "id": "FND015",
+    "priority": "P1",
+    "section": "Advanced",
+    "category": "Security Deep Dive"
+  },
+  {
+    "slug": "threat-modeling-defense",
+    "title": "System Threat Modeling & Defense Strategies",
+    "id": "FND016",
+    "priority": "P2",
+    "section": "Advanced",
+    "category": "Security Deep Dive"
+  },
+  {
+    "slug": "multi-region-architecture",
+    "title": "Multi-Region & Geo-Distributed Architecture",
+    "id": "CMP028",
+    "priority": "P1",
+    "section": "Advanced",
+    "category": "Global Scale & Recovery"
+  },
+  {
+    "slug": "disaster-recovery-rpo-rto",
+    "title": "Disaster Recovery, RPO, RTO & Business Continuity",
+    "id": "CMP029",
+    "priority": "P1",
+    "section": "Advanced",
+    "category": "Global Scale & Recovery"
+  },
+  {
+    "slug": "design-interview-approach",
+    "title": "How to Approach a Design Interview",
+    "id": "SYS025",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Warm-up · Easy"
+  },
+  {
+    "slug": "url-shortener",
+    "title": "Design a URL Shortener (TinyURL)",
+    "id": "SYS001",
+    "priority": "P0",
+    "section": "Practice",
+    "category": "Warm-up · Easy"
+  },
+  {
+    "slug": "pastebin-service",
+    "title": "Design a Pastebin / Text Sharing Platform",
+    "id": "SYS002",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Warm-up · Easy"
+  },
+  {
+    "slug": "search-autocomplete-typeahead",
+    "title": "Design Search Autocomplete / Typeahead (Google)",
+    "id": "SYS014",
+    "priority": "P0",
+    "section": "Practice",
+    "category": "Warm-up · Easy"
+  },
+  {
+    "slug": "gaming-leaderboard",
+    "title": "Design a Real-Time Gaming Leaderboard",
+    "id": "SYS017",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Warm-up · Easy"
+  },
+  {
+    "slug": "notification-platform",
+    "title": "Design a Multi-Channel Notification Platform",
+    "id": "SYS005",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Warm-up · Easy"
+  },
+  {
+    "slug": "file-upload-storage",
+    "title": "Design a File Upload & Storage Service (S3-like)",
+    "id": "SYS003",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Warm-up · Easy"
+  },
+  {
+    "slug": "realtime-chat-messaging",
+    "title": "Design Real-Time Chat (WhatsApp / Slack)",
+    "id": "SYS004",
+    "priority": "P0",
+    "section": "Practice",
+    "category": "Interview Practice · Medium"
+  },
+  {
+    "slug": "social-news-feed",
+    "title": "Design a Social Media News Feed (Twitter/X)",
+    "id": "SYS012",
+    "priority": "P0",
+    "section": "Practice",
+    "category": "Interview Practice · Medium"
+  },
+  {
+    "slug": "ecommerce-platform",
+    "title": "Design an E-Commerce Platform (Amazon)",
+    "id": "SYS008",
+    "priority": "P0",
+    "section": "Practice",
+    "category": "Interview Practice · Medium"
+  },
+  {
+    "slug": "ticket-booking-platform",
+    "title": "Design Ticket Booking (Ticketmaster)",
+    "id": "SYS010",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Interview Practice · Medium"
+  },
+  {
+    "slug": "video-streaming-platform",
+    "title": "Design Video Streaming & VOD Distribution (YouTube / Netflix)",
+    "id": "SYS015",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Interview Practice · Medium"
+  },
+  {
+    "slug": "search-engine-crawler",
+    "title": "Design a Search Engine & Web Crawler",
+    "id": "SYS013",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Interview Practice · Medium"
+  },
+  {
+    "slug": "cloud-file-sync",
+    "title": "Design Cloud File Storage & Sync (Google Drive / Dropbox)",
+    "id": "SYS020",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Interview Practice · Medium"
+  },
+  {
+    "slug": "metrics-observability-platform",
+    "title": "Design Metrics, Telemetry & Observability (Prometheus/Datadog)",
+    "id": "SYS019",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Interview Practice · Medium"
+  },
+  {
+    "slug": "email-campaign-system",
+    "title": "Design an Email Delivery & Campaign Engine",
+    "id": "SYS006",
+    "priority": "P2",
+    "section": "Practice",
+    "category": "Interview Practice · Medium"
+  },
+  {
+    "slug": "ride-sharing-dispatch",
+    "title": "Design Ride-Sharing & Dispatch (Uber / Lyft)",
+    "id": "SYS016",
+    "priority": "P0",
+    "section": "Practice",
+    "category": "Advanced Challenges · Hard"
+  },
+  {
+    "slug": "payment-gateway-ledger",
+    "title": "Design a Payment Gateway & Accounting Ledger",
+    "id": "SYS009",
+    "priority": "P0",
+    "section": "Practice",
+    "category": "Advanced Challenges · Hard"
+  },
+  {
+    "slug": "distributed-key-value-store",
+    "title": "Design a Distributed Key-Value Store (Dynamo/Cassandra)",
+    "id": "SYS018",
+    "priority": "P0",
+    "section": "Practice",
+    "category": "Advanced Challenges · Hard"
+  },
+  {
+    "slug": "fraud-risk-detection",
+    "title": "Design Real-Time Fraud & Risk Detection Engine (Stripe Radar)",
+    "id": "SYS011",
+    "priority": "P2",
+    "section": "Practice",
+    "category": "Advanced Challenges · Hard"
+  },
+  {
+    "slug": "video-conferencing-streaming",
+    "title": "Design Video Conferencing & Live Streaming (Zoom/Twitch)",
+    "id": "SYS007",
+    "priority": "P2",
+    "section": "Practice",
+    "category": "Advanced Challenges · Hard"
+  },
+  {
+    "slug": "massive-live-event-chat",
+    "title": "Design Massive-Scale Live Event & Fan-Out Chat (1M+ in 1 Room)",
+    "id": "SYS024",
+    "priority": "P2",
+    "section": "Practice",
+    "category": "Advanced Challenges · Hard"
+  },
+  {
+    "slug": "collaborative-document-editor",
+    "title": "Design Real-Time Collaborative Editor (Google Docs / Figma)",
+    "id": "SYS021",
+    "priority": "P2",
+    "section": "Practice",
+    "category": "Advanced Challenges · Hard"
+  },
+  {
+    "slug": "distributed-workflow-scheduler",
+    "title": "Design a Distributed Job Scheduler & Durable Workflow Engine (Temporal)",
+    "id": "SYS023",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Advanced Challenges · Hard"
+  },
+  {
+    "slug": "ota-firmware-update-platform",
+    "title": "Design an OTA Firmware Update Platform for Connected Devices",
+    "id": "SYS022",
+    "priority": "P2",
+    "section": "Practice",
+    "category": "Advanced Challenges · Hard"
+  },
+  {
+    "slug": "design-distributed-rate-limiter",
+    "title": "Design a Distributed Rate Limiter",
+    "id": "SYS026",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Advanced Challenges · Hard"
+  },
+  {
+    "slug": "design-distributed-cache",
+    "title": "Design a Distributed Cache",
+    "id": "SYS027",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Advanced Challenges · Hard"
+  },
+  {
+    "slug": "design-distributed-message-queue",
+    "title": "Design a Distributed Message Queue",
+    "id": "SYS028",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Advanced Challenges · Hard"
+  },
+  {
+    "slug": "design-webhook-delivery",
+    "title": "Design a Webhook Delivery Platform",
+    "id": "SYS029",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Advanced Challenges · Hard"
+  }
+]

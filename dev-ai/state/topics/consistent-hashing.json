@@ -1,0 +1,517 @@
+{
+  "slug": "consistent-hashing",
+  "domain": "system-design",
+  "type": "C",
+  "status": "COMPLETED_STATIC",
+  "contract": {
+    "version": 1,
+    "path": "/Users/saurav/Library/Application Support/Claude/scratch-workspaces/92f6c719-4a0e-4e43-ba24-2310b43680fc/b81d53c5-c622-4738-9f55-be5fb46988d5/scratch-2026-11-21-09b26a/prepinminutes/dev-ai/contracts/consistent-hashing.v1.json",
+    "objectives": [
+      "O1",
+      "O2",
+      "O3",
+      "O4",
+      "O5"
+    ]
+  },
+  "revision": "c8e484a392",
+  "files": [
+    "src/content/lessons/system-design/consistent-hashing.ts",
+    "src/content/lessons/system-design/consistent-hashing.check.mjs",
+    "src/components/lessons/types.ts",
+    "src/components/lessons/scene.ts",
+    "src/components/lessons/LessonPlayer.module.css"
+  ],
+  "counters": {
+    "invocations": 15,
+    "planning": 1,
+    "planningCorrection": 0,
+    "research": 0,
+    "alternatives": 0,
+    "approaches": 0,
+    "refinement": 2,
+    "arbitration": 0
+  },
+  "invocations": [
+    {
+      "at": "2026-12-10T20:14:47.853Z",
+      "agent": "learning-architect",
+      "task": "plan",
+      "revision": null
+    },
+    {
+      "at": "2026-12-10T20:17:00.708Z",
+      "agent": "blocker-resolver",
+      "task": "resolve-ring",
+      "revision": null
+    },
+    {
+      "at": "2026-12-10T20:27:39.635Z",
+      "agent": "lesson-engineer",
+      "task": "engine-ring",
+      "revision": null
+    },
+    {
+      "at": "2026-12-10T20:56:47.609Z",
+      "agent": "lesson-engineer",
+      "task": "build",
+      "revision": null
+    },
+    {
+      "at": "2026-12-10T21:20:09.137Z",
+      "agent": "technical-reviewer",
+      "task": "review",
+      "revision": "cc3ef5591a"
+    },
+    {
+      "at": "2026-12-10T21:20:09.204Z",
+      "agent": "candidate-reviewer",
+      "task": "review",
+      "revision": "cc3ef5591a"
+    },
+    {
+      "at": "2026-12-10T21:20:09.256Z",
+      "agent": "ux-interaction-reviewer",
+      "task": "review",
+      "revision": "cc3ef5591a"
+    },
+    {
+      "at": "2026-12-10T21:21:57.107Z",
+      "agent": "lesson-engineer",
+      "task": "refine-1",
+      "revision": "cc3ef5591a"
+    },
+    {
+      "at": "2026-12-10T21:25:49.400Z",
+      "agent": "technical-reviewer",
+      "task": "re-review",
+      "revision": "23f2e8776b"
+    },
+    {
+      "at": "2026-12-10T21:25:49.440Z",
+      "agent": "candidate-reviewer",
+      "task": "re-review",
+      "revision": "23f2e8776b"
+    },
+    {
+      "at": "2026-12-10T21:25:49.480Z",
+      "agent": "ux-interaction-reviewer",
+      "task": "re-review",
+      "revision": "23f2e8776b"
+    },
+    {
+      "at": "2026-12-10T22:46:53.050Z",
+      "agent": "ux-interaction-reviewer",
+      "task": "re-review-phonefix",
+      "revision": "c461b2f045"
+    },
+    {
+      "at": "2026-12-10T22:47:56.395Z",
+      "agent": "technical-reviewer",
+      "task": "re-review-engine",
+      "revision": "c461b2f045"
+    },
+    {
+      "at": "2026-12-10T22:47:56.436Z",
+      "agent": "candidate-reviewer",
+      "task": "re-review-engine",
+      "revision": "c461b2f045"
+    },
+    {
+      "at": "2026-12-11T00:59:52.014Z",
+      "agent": "ux-interaction-reviewer",
+      "task": "re-review-boostcap",
+      "revision": "c8e484a392"
+    }
+  ],
+  "results": {
+    "candidate-reviewer": {
+      "status": "PASS",
+      "revision": "c461b2f045",
+      "summary": "Lesson identical to passing revision; O1-O5 met.",
+      "objectives": {
+        "O1": "MET",
+        "O2": "MET",
+        "O3": "MET",
+        "O4": "MET",
+        "O5": "MET"
+      },
+      "findings": [
+        {
+          "severity": "LOW",
+          "category": "clarity",
+          "objective": "O5",
+          "step": 9,
+          "expected": "Reveal leads to trade-offs",
+          "actual": "Show all easy to miss",
+          "evidence": "23f2e8776b candidate review",
+          "fix": "Mention Show all"
+        }
+      ],
+      "agent": "candidate-reviewer",
+      "at": "2026-12-11T01:00:50.173Z",
+      "contentRevision": "1aa8544a35",
+      "evidence": "dev-ai/evidence/consistent-hashing/c461b2f045/candidate-reviewer.json"
+    },
+    "ux-interaction-reviewer": {
+      "status": "PASS",
+      "revision": "c8e484a392",
+      "contentRevision": "1aa8544a35",
+      "objectives": {},
+      "inspected": {
+        "header": {
+          "status": "PASS",
+          "evidence": "phone-full.jpg, desktop-full.jpg, phone step screenshots"
+        },
+        "metric-tiles": {
+          "status": "PASS",
+          "evidence": "phone-full.jpg, desktop-full.jpg, phone step screenshots"
+        },
+        "stage-controls": {
+          "status": "PASS",
+          "evidence": "phone-full.jpg, desktop-full.jpg, phone step screenshots"
+        },
+        "step-panel": {
+          "status": "PASS",
+          "evidence": "phone-full.jpg, desktop-full.jpg, phone step screenshots"
+        },
+        "learn-list": {
+          "status": "PASS",
+          "evidence": "phone-full.jpg, desktop-full.jpg, phone step screenshots"
+        },
+        "stepper": {
+          "status": "PASS",
+          "evidence": "report.json aligned; phone/desktop stepper crops"
+        },
+        "board": {
+          "status": "PASS",
+          "evidence": "phone-full.jpg, desktop-full.jpg, phone step screenshots"
+        },
+        "prepsim": {
+          "status": "PASS",
+          "evidence": "phone-full.jpg, desktop-full.jpg, phone step screenshots"
+        },
+        "diagram": {
+          "status": "PASS",
+          "evidence": "phone-full.jpg, desktop-full.jpg, phone step screenshots"
+        },
+        "ring": {
+          "status": "PASS",
+          "evidence": "phone-full.jpg, desktop-full.jpg, phone step screenshots"
+        }
+      },
+      "reason": null,
+      "at": "2026-12-11T01:04:13.984Z"
+    },
+    "technical-reviewer": {
+      "status": "PASS",
+      "revision": "c461b2f045",
+      "summary": "Lesson unchanged; checks 17/17 and ring pass; scene change presentation-only.",
+      "objectives": {
+        "O1": "MET",
+        "O2": "MET",
+        "O3": "MET",
+        "O4": "MET",
+        "O5": "MET"
+      },
+      "findings": [],
+      "agent": "technical-reviewer",
+      "at": "2026-12-11T01:00:50.172Z",
+      "contentRevision": "1aa8544a35",
+      "evidence": "dev-ai/evidence/consistent-hashing/c461b2f045/technical-reviewer.json"
+    }
+  },
+  "checks": {
+    "types": {
+      "status": "PASS",
+      "revision": "c8e484a392",
+      "evidence": "dev-ai/evidence/consistent-hashing/c8e484a392/types.log",
+      "at": "2026-12-11T00:47:37.545Z"
+    },
+    "lesson-check": {
+      "status": "PASS",
+      "revision": "c8e484a392",
+      "evidence": "dev-ai/evidence/consistent-hashing/c8e484a392/lesson-check.log",
+      "at": "2026-12-11T00:47:37.735Z"
+    },
+    "browser-desktop": {
+      "status": "PASS",
+      "revision": "c8e484a392",
+      "evidence": "dev-ai/evidence/consistent-hashing/c8e484a392/report.json",
+      "at": "2026-12-11T00:48:39.499Z"
+    },
+    "browser-phone": {
+      "status": "PASS",
+      "revision": "c8e484a392",
+      "evidence": "dev-ai/evidence/consistent-hashing/c8e484a392/report.json",
+      "at": "2026-12-11T00:48:39.535Z"
+    }
+  },
+  "findings": {
+    "87d89897648d": {
+      "id": "87d89897648d",
+      "reviewer": "candidate-reviewer",
+      "severity": "LOW",
+      "category": "clarity",
+      "objective": "O3",
+      "step": 5,
+      "expected": "1/N claim matches tile",
+      "actual": "Tile 30% (6 of 20) vs 'about 1/N' (25%)",
+      "evidence": "step 5 metrics",
+      "fix": "Say small sample: 6 of 20, expected 25%",
+      "status": "RESOLVED",
+      "repeats": 0,
+      "revision": "cc3ef5591a"
+    },
+    "daaeab584f08": {
+      "id": "daaeab584f08",
+      "reviewer": "candidate-reviewer",
+      "severity": "LOW",
+      "category": "clarity",
+      "objective": "O5",
+      "step": 9,
+      "expected": "Trade-offs easy to find",
+      "actual": "Behind last reveal; inherited tiles meaningless",
+      "evidence": "desktop-step9.jpg",
+      "fix": "Point to trade-offs in text; clear tiles",
+      "status": "RESOLVED",
+      "repeats": 0,
+      "revision": "cc3ef5591a"
+    },
+    "eca5b685c66b": {
+      "id": "eca5b685c66b",
+      "reviewer": "candidate-reviewer",
+      "severity": "SUGGESTION",
+      "category": "coverage",
+      "objective": "O5",
+      "step": 9,
+      "expected": "Name alternatives",
+      "actual": "Rendezvous/jump hash absent",
+      "evidence": "contract supportingConcepts",
+      "fix": "One sentence in step 9/10 notes",
+      "status": "RESOLVED",
+      "repeats": 0,
+      "revision": "cc3ef5591a"
+    },
+    "40361d74f7e1": {
+      "id": "40361d74f7e1",
+      "reviewer": "ux-interaction-reviewer",
+      "severity": "HIGH",
+      "category": "layout",
+      "step": 4,
+      "expected": "Whole ring visible on phone",
+      "actual": "Callout covers lower ring, C label and E point on steps 3,4,6",
+      "evidence": "phone-step3/4/6.jpg",
+      "fix": "Callout off the ring on phone",
+      "status": "RESOLVED",
+      "repeats": 0,
+      "revision": "cc3ef5591a"
+    },
+    "fbbaa1f3cae9": {
+      "id": "fbbaa1f3cae9",
+      "reviewer": "ux-interaction-reviewer",
+      "severity": "MEDIUM",
+      "category": "layout",
+      "step": 3,
+      "expected": "Labels >= 8px on phone or full-screen hint",
+      "actual": "Ring labels ~7-8px",
+      "evidence": "phone-step3.jpg",
+      "fix": "Larger ring/labels on phone or hint",
+      "status": "RESOLVED",
+      "repeats": 0,
+      "revision": "cc3ef5591a"
+    },
+    "aca92f119364": {
+      "id": "aca92f119364",
+      "reviewer": "technical-reviewer",
+      "severity": "LOW",
+      "category": "accuracy",
+      "objective": "O4",
+      "step": 7,
+      "expected": "Don't imply 3 vnodes suffice",
+      "actual": "Hand-built layout gives 1.5x; 'scattered' is loose",
+      "evidence": "step 7; check.mjs:177-206",
+      "fix": "Say random points need more; 'interleaved'",
+      "status": "RESOLVED",
+      "repeats": 0,
+      "revision": "cc3ef5591a"
+    },
+    "ac2911afe22e": {
+      "id": "ac2911afe22e",
+      "reviewer": "technical-reviewer",
+      "severity": "LOW",
+      "category": "clarity",
+      "objective": "O3",
+      "step": 5,
+      "expected": "Tile vs 1/N",
+      "actual": "30% sample vs 25%",
+      "evidence": "step 5 metrics",
+      "fix": "Label as sample",
+      "status": "RESOLVED",
+      "repeats": 0,
+      "revision": "cc3ef5591a"
+    },
+    "71300914fb7d": {
+      "id": "71300914fb7d",
+      "reviewer": "technical-reviewer",
+      "severity": "LOW",
+      "category": "coverage",
+      "objective": "O5",
+      "step": 9,
+      "expected": "Name alternatives",
+      "actual": "None named",
+      "evidence": "contract supportingConcepts",
+      "fix": "One line: rendezvous, jump hash, fixed partitions",
+      "status": "RESOLVED",
+      "repeats": 0,
+      "revision": "cc3ef5591a"
+    },
+    "059bde1afa7a": {
+      "id": "059bde1afa7a",
+      "reviewer": "candidate-reviewer",
+      "severity": "LOW",
+      "category": "clarity",
+      "objective": "O5",
+      "step": 9,
+      "expected": "Reveal clearly leads to trade-offs",
+      "actual": "Show all easy to miss",
+      "evidence": "desktop-step9.jpg",
+      "fix": "Mention Show all in step text",
+      "status": "OPEN",
+      "repeats": 0,
+      "revision": "23f2e8776b"
+    },
+    "0603956d0973": {
+      "id": "0603956d0973",
+      "reviewer": "technical-reviewer",
+      "severity": "SUGGESTION",
+      "category": "accuracy",
+      "objective": "O1",
+      "step": 1,
+      "expected": "Contract S2 matches build",
+      "actual": "Contract typo (decisions.md)",
+      "evidence": "decisions.md",
+      "fix": "Fix in contract v2",
+      "status": "OPEN",
+      "repeats": 0,
+      "revision": "23f2e8776b"
+    },
+    "3595ffd614aa": {
+      "id": "3595ffd614aa",
+      "reviewer": "ux-interaction-reviewer",
+      "severity": "LOW",
+      "category": "layout",
+      "step": 7,
+      "expected": "Labels ~8px or hint",
+      "actual": "5-7px; hint present",
+      "evidence": "phone-step7.jpg",
+      "fix": "Engine backlog",
+      "status": "RESOLVED",
+      "repeats": 0,
+      "revision": "23f2e8776b"
+    },
+    "601380f5c994": {
+      "id": "601380f5c994",
+      "reviewer": "ux-interaction-reviewer",
+      "severity": "LOW",
+      "category": "layout",
+      "expected": "Readable labels on crowded phone steps",
+      "actual": "Crowded steps keep original small labels (boost capped)",
+      "evidence": "report.json stage checks",
+      "fix": "Backlog: phone layout",
+      "status": "OPEN",
+      "repeats": 0,
+      "revision": "c8e484a392"
+    }
+  },
+  "blockers": {
+    "8cafa8ba3be0": {
+      "id": "8cafa8ba3be0",
+      "root": "No engine can draw a hash ring with uneven arcs, per-step keys and moved-key colours",
+      "cycles": 1,
+      "status": "RESOLVED",
+      "changed": null,
+      "at": "2026-12-10T20:17:00.671Z"
+    }
+  },
+  "history": [
+    {
+      "at": "2026-12-10T20:14:47.482Z",
+      "event": "started",
+      "type": "C"
+    },
+    {
+      "at": "2026-12-10T20:17:00.672Z",
+      "event": "blocker",
+      "id": "8cafa8ba3be0"
+    },
+    {
+      "at": "2026-12-10T20:17:56.799Z",
+      "event": "contract",
+      "version": 1
+    },
+    {
+      "at": "2026-12-10T21:19:05.165Z",
+      "event": "revision",
+      "rev": "cc3ef5591a"
+    },
+    {
+      "at": "2026-12-10T21:21:57.043Z",
+      "event": "round",
+      "kind": "refinement",
+      "n": 1
+    },
+    {
+      "at": "2026-12-10T21:24:55.280Z",
+      "event": "revision",
+      "rev": "23f2e8776b"
+    },
+    {
+      "at": "2026-12-10T21:27:06.797Z",
+      "event": "blocker-closed",
+      "id": "8cafa8ba3be0",
+      "outcome": "RESOLVED"
+    },
+    {
+      "at": "2026-12-10T21:27:06.841Z",
+      "event": "verified",
+      "revision": "23f2e8776b"
+    },
+    {
+      "at": "2026-12-10T21:27:06.887Z",
+      "event": "completed",
+      "revision": "23f2e8776b"
+    },
+    {
+      "at": "2026-12-10T22:46:01.333Z",
+      "event": "reopened",
+      "reason": "Shared phone fixes (board compare, label boost, Try It log); visual evidence stale"
+    },
+    {
+      "at": "2026-12-10T22:46:01.377Z",
+      "event": "revision",
+      "rev": "c461b2f045"
+    },
+    {
+      "at": "2026-12-11T00:47:37.498Z",
+      "event": "revision",
+      "rev": "c8e484a392"
+    },
+    {
+      "at": "2026-12-11T01:00:50.173Z",
+      "event": "migration",
+      "note": "recorded c461b2f045 technical/candidate PASS (missed earlier) tagged with contentRevision 1aa8544a35; content hash now excludes shared engine files; lesson + check unchanged vs 2295d99"
+    },
+    {
+      "at": "2026-12-11T01:04:14.026Z",
+      "event": "verified",
+      "revision": "c8e484a392"
+    },
+    {
+      "at": "2026-12-11T01:04:14.070Z",
+      "event": "completed",
+      "revision": "c8e484a392"
+    }
+  ],
+  "contentRevision": "1aa8544a35"
+}

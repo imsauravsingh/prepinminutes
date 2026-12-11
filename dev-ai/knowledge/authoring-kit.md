@@ -1,0 +1,122 @@
+# Lesson authoring kit (read this instead of whole lessons and engine source)
+
+Everything a builder needs to write a lesson file. It covers about 90% of cases. Only open engine source to
+settle a specific doubt, and grep first. Full types: `src/components/lessons/types.ts`, `src/components/sim/types.ts`.
+
+## File skeleton
+
+```ts
+import type { Lesson, LessonStep } from "@/components/lessons/types";
+import type { LiveSim, TraceSim } from "@/components/sim/types";
+
+/*
+ * <Title>. One line on what the candidate leaves with.
+ * Engines per step: 1 diagram + focus · 2 Board columns · 3 PrepSim trace · …
+ * All numbers are illustrative.
+ */
+const base = (s: Omit<LessonStep, "show" | "metrics"> & Partial<Pick<LessonStep, "show" | "metrics">>): LessonStep => ({
+  show: [],
+  metrics: {},
+  ...s,
+});
+
+export const SOME_SIM: TraceSim = { … }; // export sims and data so the check can recompute them
+
+export const fooLesson: Lesson = {
+  slug: "<slug>",
+  title: "…",
+  subtitle: "…",
+  level: "Beginner",
+  minutes: 10,
+  nodes: [ … ],
+  links: [ … ],
+  metricsSpec: [{ id: "lat", label: "Latency", icon: "timer" }], // icons: users activity timer alert heart server gauge
+  learn: ["…", "…", "…"],
+  config: { rules: "<rules id>", controls: [ … ] }, // only if a step uses Try It
+  steps: [ … ],
+};
+```
+
+Register it in `src/content/lessons/index.ts` with one import and one registry entry. Re-read the file just before
+editing it: other builders edit it too.
+
+## Step
+
+```ts
+base({
+  short: "Hit vs miss",                 // stepper label, ≤ 3 words
+  tag: "PROBLEM",                       // PROBLEM | TECHNIQUE | SOLUTION | RECAP
+  title: "…",
+  show: ["users", "app", "cache"],      // node ids drawn (diagram steps); 4–5 max
+  text: ["…", "…"],                     // 2–4 short paragraphs, ≤ 900 chars total; <b> allowed
+  learned: 2,                           // how many `learn` items are covered so far
+  note: { type: "tip", title: "…", text: "…" },   // tip | insight | warn | next
+  // then at most ONE of: diagram fields (+ focus) · board · sim · config (Try It on the diagram)
+})
+```
+
+Diagram fields: `flows: [{ from, to, kind, label?, count?, speed? }]` (kind: request response lookup slow heavy health
+fail), `badges: { nodeId: { text, tone? } }`, `captions: { nodeId: "…" }`, `state: { nodeId: "busy"|"down"|"ok"|"ghost" }`,
+`metrics: { lat: ["12 ms", "good"] }`, `queues`, `meters`, `panels`.
+
+Focus (tap targets over the diagram; the first one starts on):
+`focus: [{ id: "hit", label: "1 · Hit", text: "one line", view: { badges, flows, state, captions, metrics } }]`
+
+## Nodes and links
+
+`{ id, label, sub?, caption?, shape?: "box"|"hex"|"cyl"|"crowd"|"laptop"|"phone"|"zone"|"panel"|"queue"|"ring", color?: "client"|"server"|"cache"|"db"|"lb"|"dns"|"cdn", u, v }`.
+The grid is isometric: u runs down-right and v runs down-left. Keep the nodes of a step inside about 0–8 on both.
+Links: `{ a, b, via?: [[u,v],…], dash?, until? }`. Waypoints share u or v with the previous point.
+
+## Board (step `board`)
+
+- `columns` (comparisons): `{ mode: "columns", columns: [{id,label,tone?}], cards: [{id,text,col}], compare: { rows: ["…"], reveal: true, guided: true, notes: ["…"], summary: { title, points } } }`. The nth card of each column is row n. Cells are ≤ 8 words.
+- `sort` (classify): `{ mode: "sort", prompt, columns, cards: [{ id, text, col, why }] }`. Every card needs `col` and `why`, and nothing is pre-placed.
+- `pick` (which would you choose): `{ mode: "pick", prompt, start: null, options: [{ id, label, rows: [[k, v, tone?]], verdict }] }`. Always `start: null`.
+- `flip` (recall): `{ mode: "flip", prompt, cards: [{ id, text, back }] }`.
+- `brief` (practice problems only).
+
+## PrepSim (step `sim`)
+
+Trace, for a value that changes frame by frame:
+`{ v: 1, kind: "trace", title, vars: [{id,label}], tapeLabel?, pace?, frames: [{ vars: {id: "…"}, tape?, tapeHot?, hot?, note, tone? }] }`.
+The step text says how many frames there are and "press the arrow".
+
+Live, for requests flowing with counters:
+`{ v: 1, kind: "live", title, nodes: [{id,label,sub?,color?}], paths: [{id,label,weight,hops:[nodeIds],ms,tone?}], counters: [{ label, value: "total"|"avg"|{path, as:"count"|"pct"}, warnAbove? }], switches?: [{ id, label, help?, weights?, ms?, down?, note? }], rate?, scale? }`.
+Use ≤ 5 nodes. Switches are exclusive, so combine settings into one switch when needed. Label numbers as illustrative.
+Check every spec with `validateSim` from `src/components/sim/validate.ts`.
+
+## Try It (step `config`, on a diagram)
+
+Lesson-level `config: { rules: "<id>", controls: [{ id, kind: "slider", label, values: [..], unit? } | stepper | choice | toggle | event] }`.
+Step-level `config: { set: { … }, lock?, hide?, try?: { control, text } }`.
+It needs a rules module (`src/components/lessons/rules/<id>.ts`, `RulesModule` in `rules/types.ts`: initRuntime, isIdle,
+resolve(step, values, rt) → { view, summary }, disabled, onChange, onEvent, tick, format), plus `<id>.check.mjs` and one
+entry in `rules/index.ts`. Only add one when the contract approves a new rules module. Copy the shape of
+`rules/latency.ts`, which is small.
+
+## Get it right first time (from past reviews)
+
+- Numbers in the text must exactly match what the visual shows, and the check must recompute them.
+- Label every illustrative number.
+- No callouts: they cover nodes. Put the point in the text or a badge.
+- Use ≤ 3 floating labels (flow labels + badges + captions) per diagram view or focus view, and 4–5 nodes per stage. Keep routes inside the stage.
+- Boards start unanswered: pick uses `start: null`, and sort has no pre-placed cards.
+- Tiles for concepts not taught yet show "—".
+- Trace steps say the frame count and "press the arrow".
+- The last step is a RECAP with a 3–4 sentence "say it in the interview" answer, plus pointers to the next topics.
+- Don't use the default skeleton (columns + pick + flip) unless the content really is a comparison, a choice or a recall.
+
+## Checks you run (no screenshots, no dev server)
+
+```
+npx tsc --noEmit -p .
+node --no-warnings --import ./src/components/motion/test/ts-resolve.mjs src/content/lessons/<domain>/<slug>.check.mjs
+node --no-warnings --import ./src/components/motion/test/ts-resolve.mjs dev-ai/scripts/layout-lint.mjs <slug>
+npx prettier --print-width 130 --write <your files>
+```
+
+`<slug>.check.mjs`: import the lesson and its exported sims and data, assert the engine per step, that shown nodes
+exist, the maths behind every number in the text, and `validateSim` for each sim. Copy the `ok(name, fn)` helper
+from any existing check.
