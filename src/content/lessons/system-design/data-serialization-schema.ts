@@ -1,12 +1,12 @@
-import type { Lesson, LessonStep } from "@/components/lessons/types";
+import type { ExchangeDiagram, Lesson, LessonStep } from "@/components/lessons/types";
 import type { LiveSim, TraceSim } from "@/components/sim/types";
 
 /*
  * Data Serialization, Binary Formats & Schema Evolution (FND020). The candidate leaves able to say what serialization is and
  * what the format costs, compare JSON with Protobuf/Avro/MessagePack, show why binary is smaller (byte by byte), name safe and
  * breaking schema changes, explain mixed-version fleets during rolling deploys, and choose a format per situation.
- * Engines per step: 1 diagram + focus · 2 Board columns · 3 PrepSim trace · 4 PrepSim trace · 5 PrepSim live · 6 Board sort ·
- * 7 Board pick · 8 Board flip.
+ * Engines per step (owner's pattern from tradeoffs / api-communication): 1 overview · 2 exchanges + explain · 3 PrepSim trace ·
+ * 4 exchanges + columns · 5 simChapters (trace, live) · 6 PrepCompare · 7 guided pick · 8 exchanges + explain recap.
  * Byte counts are exact for the one tiny record shown and illustrative for real payloads. Other numbers are illustrative.
  */
 const base = (s: Omit<LessonStep, "show" | "metrics"> & Partial<Pick<LessonStep, "show" | "metrics">>): LessonStep => ({
@@ -234,45 +234,64 @@ export const FLEET_SIM: LiveSim = {
   ],
 };
 
+/** Message diagrams reused across steps: the same order crossing a service boundary in each format. */
+const exchanges = {
+  json: {
+    name: "JSON",
+    caller: "Checkout service",
+    service: "Inventory service",
+    messages: [
+      { direction: "send", label: '{"id":150,"name":"Ann","active":true} · 37 bytes' },
+      { direction: "receive", label: "Parsed order object · field names read from the text" },
+    ],
+    takeaway: "Every message carries its own field names. Anyone can read it, and every message pays for those names.",
+  },
+  proto: {
+    name: "Protobuf",
+    caller: "Checkout service",
+    service: "Inventory service",
+    messages: [
+      { direction: "send", label: "08 96 01 12 03 41 6E 6E 18 01 · 10 bytes" },
+      { direction: "receive", label: "Order object · fields 1, 2, 3 decoded with the shared .proto" },
+    ],
+    takeaway: "Only field numbers and values travel. Without the schema, the receiver cannot tell that field 2 is the name.",
+  },
+  avro: {
+    name: "Avro + registry",
+    caller: "Order events producer",
+    service: "Analytics consumer",
+    messages: [
+      { direction: "send", label: "Schema ID 7 + values only" },
+      { direction: "receive", label: "Fetch writer schema 7 from the registry, then decode" },
+    ],
+    takeaway:
+      "The registry stores every schema version. A consumer reading a year-old event can still find the schema it was written with.",
+  },
+  json2: {
+    name: "Public JSON API",
+    caller: "Partner’s browser app",
+    service: "Orders API",
+    messages: [
+      { direction: "send", label: "GET /orders/150" },
+      { direction: "receive", label: '200 OK · {"id":150,"status":"packed"}' },
+    ],
+    takeaway: "No generated code is needed on the client. Every language and every browser can parse it.",
+  },
+} satisfies Record<string, ExchangeDiagram>;
+
 export const dataSerializationLesson: Lesson = {
   slug: "data-serialization-schema",
   title: "Data Serialization, Binary Formats & Schema Evolution",
-  subtitle:
-    "Turn objects into bytes, know why Protobuf is smaller than JSON and change a schema without breaking services that run old code.",
+  subtitle: "Turn objects into bytes, see why binary is smaller, and change a schema while old and new code run together.",
   level: "Intermediate",
-  minutes: 10,
-  nodes: [
-    {
-      id: "svcA",
-      label: "Service A",
-      sub: "object in memory",
-      shape: "hex",
-      color: "server",
-      icon: "server",
-      u: 0,
-      v: 4,
-      size: 1.0,
-    },
-    { id: "wire", label: "Network or queue", sub: "bytes only", shape: "queue", color: "lb", u: 7, v: 4, size: 1.0 },
-    {
-      id: "svcB",
-      label: "Service B",
-      sub: "object in memory",
-      shape: "hex",
-      color: "server",
-      icon: "server",
-      u: 14,
-      v: 4,
-      size: 1.0,
-    },
-  ],
-  links: [
-    { a: "svcA", b: "wire" },
-    { a: "wire", b: "svcB" },
-  ],
+  minutes: 11,
+  nodes: [],
+  links: [],
+  noLegend: true,
   metricsSpec: [
-    { id: "size", label: "Payload size", icon: "gauge" },
-    { id: "cpu", label: "CPU to encode", icon: "activity" },
+    { id: "size", label: "Payload", icon: "gauge" },
+    { id: "contract", label: "Contract", icon: "activity" },
+    { id: "risk", label: "Watch for", icon: "alert" },
   ],
   learn: [
     "Say what serialization is and what the chosen format costs",
@@ -284,58 +303,163 @@ export const dataSerializationLesson: Lesson = {
   ],
   steps: [
     base({
-      short: "Objects to bytes",
+      short: "Start here",
       tag: "PROBLEM",
-      title: "A network only carries bytes",
-      show: ["svcA", "wire", "svcB"],
-      state: { svcA: "ok", wire: "ok", svcB: "ok" },
-      metrics: { size: ["—"], cpu: ["—"] },
+      title: "Order 150 has to leave the checkout service",
+      overview: {
+        title: "How does one order travel between services?",
+        context:
+          "Checkout holds order 150 as an object in memory. Inventory needs it now, an event stream keeps it for a year, and analytics reads it next month. A network, a queue or a disk only holds bytes. At each boundary, ask who reads the bytes, which code they run, and how long the bytes live.",
+        options: [
+          {
+            name: "JSON",
+            interaction: "Text, with field names inside every message.",
+            useWhen: "Browsers, partners or people read the data, and no shared code exists.",
+            poorFit: "Millions of small internal messages where bytes and CPU add up.",
+            example: 'Order 150 becomes {"id":150,"name":"Ann","active":true}: 37 bytes, readable in any terminal.',
+            benefit: "Every language parses it, and you can debug it by reading it.",
+            cost: "Field names repeat in every message, so payloads are larger and parsing is slower.",
+            limitation: "There is no schema unless you add one, so a renamed key breaks readers silently.",
+          },
+          {
+            name: "Protobuf",
+            interaction: "Binary field numbers and values, with code generated from a .proto file.",
+            useWhen: "Teams own both ends, such as internal gRPC calls.",
+            poorFit: "Third-party clients that cannot share your schema or run generated code.",
+            example: "The same order is 10 bytes: tag 08 then 96 01 for id 150, and so on for name and active.",
+            benefit: "Small, fast, and typed. The field number is the contract.",
+            cost: "Both sides need the schema, and you need tools to read a message.",
+            limitation: "Reusing or retyping a field number breaks old readers, sometimes with no error at all.",
+          },
+          {
+            name: "Avro",
+            interaction: "Binary values only; reader and writer schemas are matched by name.",
+            useWhen: "Event streams and pipelines read by many teams over a long time.",
+            poorFit: "A quick call between two services that never store the bytes.",
+            example: "Each order event carries schema ID 7. Analytics fetches schema 7 from the registry and decodes.",
+            benefit: "A registry can reject a breaking schema before any consumer sees it.",
+            cost: "You run a registry and manage schema versions.",
+            limitation: "Without the writer schema, the bytes cannot be decoded at all.",
+          },
+          {
+            name: "MessagePack",
+            interaction: "JSON’s data model, written in binary.",
+            useWhen: "You want smaller messages without adopting a schema.",
+            poorFit: "Many teams changing fields independently over years.",
+            example:
+              "The order keeps its field names but uses compact binary types, so it lands between JSON and Protobuf in size.",
+            benefit: "A drop-in replacement for JSON in many libraries.",
+            cost: "Names still travel in every message, and people cannot read it without a tool.",
+            limitation: "No schema means no compatibility check when a field changes.",
+          },
+        ],
+        stages: [
+          { label: "Encode", summary: "Serialize turns the object into bytes. Deserialize rebuilds it." },
+          { label: "Count", summary: "The same order is 37 bytes in JSON and 10 in Protobuf." },
+          { label: "Evolve", summary: "Add optional fields, reserve removed numbers, never reuse a number." },
+          { label: "Choose", summary: "Match the format to the reader and to how long the bytes live." },
+        ],
+        comparisons: [
+          {
+            label: "Who reads it",
+            question: "Can every reader share your schema?",
+            cases: [
+              {
+                situation: "A partner’s browser app reads order status from your public API.",
+                choice: "JSON over HTTP",
+                path: ["Orders API", "JSON text", "Any client parses it"],
+                benefit: "No generated code on the client, and support can read responses directly.",
+                cost: "Larger payloads. Renaming a key breaks every client that reads it.",
+              },
+              {
+                situation: "Checkout calls inventory 3,000 times a second. Both teams build from one repository.",
+                choice: "Protobuf over gRPC",
+                path: ["Checkout", "10-byte message", "Generated Inventory client"],
+                benefit: "Smaller messages and typed clients in every language the teams use.",
+                cost: "Every change follows numbering rules, and a message needs the schema to be read.",
+              },
+            ],
+            exercise: {
+              prompt:
+                "Next quarter, the mobile app on slow networks will call the same orders API. You own the app and the backend. What would you change?",
+              choices: [
+                {
+                  label: "Keep JSON, add gzip",
+                  consequence:
+                    "Compression removes much of the repeated-name overhead with no schema work. Measure the remaining size and the phone’s CPU cost before doing more.",
+                },
+                {
+                  label: "Serve Protobuf to the app",
+                  consequence:
+                    "You control both ends, so smaller messages are possible. You now ship schema-compatible app releases, and old app versions stay in use for months.",
+                },
+                {
+                  label: "Switch every client to Protobuf",
+                  consequence:
+                    "Partners and browsers would need your generated code. Keep JSON on the public API and add a second encoding only where it pays.",
+                },
+              ],
+            },
+          },
+        ],
+      },
       text: [
-        "A service holds an <b>object</b> in memory. A network, a disk or a queue only holds <b>bytes</b>. <b>Serialize</b> turns the object into bytes, <b>deserialize</b> rebuilds it on the other side.",
-        "The format you pick sets the <b>payload size</b>, which drives bandwidth and latency, the <b>CPU</b> spent encoding and decoding, and whether a person can read it while debugging. Tap the three moments.",
+        "A service holds an <b>object</b> in memory. A network, a disk or a queue only holds <b>bytes</b>. <b>Serialize</b> turns the object into bytes and <b>deserialize</b> rebuilds it.",
+        "The format sets the payload size, the CPU spent encoding, whether people can read it, and how safely you can change it later.",
       ],
-      focus: [
+      metrics: { size: ["Bytes on the wire"], contract: ["Who shares a schema?"], risk: ["Changing it later"] },
+      learned: 0,
+    }),
+    base({
+      short: "Objects to bytes",
+      tag: "TECHNIQUE",
+      title: "Both sides must agree on the layout",
+      exchanges: [exchanges.json, exchanges.proto],
+      explain: [
         {
-          id: "encode",
-          label: "1 · Serialize",
-          view: {
-            state: { svcA: "ok", wire: "ghost", svcB: "ghost" },
-            badges: { svcA: { text: "object → bytes", tone: "good" } },
-            metrics: { size: ["—"], cpu: ["Encode cost"] },
-          },
-          text: "Service A walks its object and writes every field out as bytes. This costs CPU on every message.",
+          label: "Serialize",
+          question: "What does checkout actually send?",
+          example:
+            "Order 150 is an object with id 150, name Ann and active true. Checkout walks the object and writes each field as bytes.",
+          reasoning:
+            "Encoding costs CPU on every message. A busy service encodes millions of times a day, so the format is a running cost, not a one-time choice.",
         },
         {
-          id: "cross",
-          label: "2 · Cross the link",
-          view: {
-            state: { svcA: "ok", wire: "ok", svcB: "ghost" },
-            flows: [{ from: "svcA", to: "wire", kind: "request", count: 2, speed: 0.4, label: "payload size" }],
-            metrics: { size: ["37 B or 10 B"], cpu: ["—"] },
-          },
-          text: "Only bytes cross. A bigger payload costs bandwidth and time on every hop. The next steps show the same record at 37 bytes and at 10 (illustrative).",
-        },
-        {
-          id: "decode",
-          label: "3 · Deserialize",
-          view: {
-            state: { svcA: "ok", wire: "ok", svcB: "ok" },
-            flows: [{ from: "wire", to: "svcB", kind: "response", count: 2, speed: 0.4 }],
-            badges: { svcB: { text: "bytes → object", tone: "good" } },
-            metrics: { size: ["37 B or 10 B"], cpu: ["Decode cost"] },
-          },
-          text: "Service B must know the layout to rebuild the object. That shared layout is the <b>schema</b>, and keeping it in step on both sides is the hard part.",
+          label: "Deserialize",
+          question: "How does inventory know which bytes are the name?",
+          example:
+            "With JSON, the name is written next to the value. With Protobuf, inventory sees field number 2 and looks it up in the shared .proto file.",
+          reasoning:
+            "That shared layout is the schema. Keeping it in step on both sides is the hard part, because both sides never deploy at the same moment.",
         },
       ],
+      text: [
+        "Compare the two messages. Both carry the same order. JSON spells out every field name; Protobuf sends a number for each field and relies on a schema both sides share.",
+        "Open <b>Worked example</b> to follow one order through encode and decode.",
+      ],
+      metrics: { size: ["37 B or 10 B"], contract: ["Names or numbers"], risk: ["Encode/decode CPU"] },
       learned: 1,
+    }),
+    base({
+      short: "Count bytes",
+      tag: "TECHNIQUE",
+      title: "Why binary is smaller: count the bytes",
+      text: [
+        "The record is <b>id 150, name Ann, active true</b>. Press the arrow to step through <b>7 frames</b>: JSON field by field, then Protobuf, then both totals.",
+        "Protobuf writes a <b>tag</b> (field number and wire type) then the value, and packs small integers as <b>varints</b>. The counts are exact for this record and illustrative for real payloads.",
+      ],
+      sim: BYTES_SIM,
+      metrics: { size: ["37 B → 10 B"], contract: ["Tag + varint"], risk: ["Gzip narrows the gap"] },
+      learned: 3,
     }),
     base({
       short: "Formats",
       tag: "TECHNIQUE",
       title: "Text or binary: four formats, row by row",
+      exchanges: [exchanges.json, exchanges.proto, exchanges.avro],
       text: [
-        "Tap <b>Next point</b> to reveal one format at a time. The big split is <b>text vs binary</b>, and <b>schema vs no schema</b>.",
-        "A schema makes small and fast possible, and also makes changing it a discipline. Thrift is a Protobuf cousin, and XML is JSON's older, heavier relative. Protobuf is the encoding; gRPC is the RPC framework that commonly uses it. A smaller payload is not automatically a faster system: measure before switching.",
+        "The two big splits are <b>text vs binary</b> and <b>schema vs no schema</b>. A schema makes small and fast possible, and also makes changing it a discipline.",
+        "Open <b>Comparison table</b> and reveal one format at a time. Protobuf is the encoding; gRPC is the RPC framework that commonly uses it. A smaller payload is not automatically a faster system: measure before switching.",
       ],
       board: {
         mode: "columns",
@@ -354,14 +478,14 @@ export const dataSerializationLesson: Lesson = {
             "Names repeat in every message, so it is big, but anyone can read it. Browsers parse it natively.",
             "Field numbers on the wire plus generated code. Small and fast; the number is the contract.",
             "Values only, no names or tags. Reader and writer schemas are matched by field name, so order is not on the wire.",
-            "JSON's data model in binary. A drop-in when you want smaller without adopting a schema.",
+            "JSON’s data model in binary. Smaller without adopting a schema.",
           ],
           summary: {
-            title: "In short: what to say in an interview",
+            title: "What to say in an interview",
             points: [
               "Binary formats are smaller and faster because a <b>schema</b> replaces repeated names.",
               "JSON stays right for public and browser-facing APIs.",
-              "Compression like gzip is separate and stacks on top of any encoding.",
+              "Compression such as gzip is separate and stacks on top of any encoding.",
             ],
           },
         },
@@ -384,118 +508,105 @@ export const dataSerializationLesson: Lesson = {
           { id: "f4", text: "Compact messages, no schema effort", col: "fit" },
         ],
       },
+      metrics: { size: ["Text vs binary"], contract: ["Schema or none"], risk: ["Readability"] },
       learned: 2,
     }),
     base({
-      short: "Count bytes",
-      tag: "TECHNIQUE",
-      title: "Why binary is smaller: count the bytes",
-      text: [
-        "One small record: <b>id 150, name Ann, active true</b>. Press the arrow to step through <b>7 frames</b>: JSON field by field, then Protobuf, then both totals. Watch the two counters.",
-        "Protobuf writes a <b>tag</b> (field number and wire type) then the value, and packs small integers as <b>varints</b>. The byte counts are exact for this record and illustrative for real payloads.",
-      ],
-      sim: BYTES_SIM,
-      learned: 3,
-    }),
-    base({
-      short: "Safe changes",
-      tag: "TECHNIQUE",
-      title: "Old and new versions meet: safe or broken?",
-      text: [
-        "<b>Backward compatible</b>: new code reads old data. <b>Forward compatible</b>: old code reads new data.",
-        "Press the arrow to step through <b>6 changes</b>, each meeting an old and a new version. Read the verdict and which direction it tests. The rules: <b>add optional with a default, reserve what you remove, never reuse or retype a number</b>.",
-      ],
-      sim: EVOLVE_SIM,
-      learned: 4,
-    }),
-    base({
-      short: "Rolling deploy",
+      short: "Ship a change",
       tag: "SOLUTION",
-      title: "Half your fleet is always old",
-      text: [
-        "In a rolling deploy, mobile releases and retained queue messages, <b>old and new versions run together</b> for hours or months. Producers and consumers upgrade at different times.",
-        "Try the six switches. An additive change survives either order. A breaking one fails whichever side is old. The safe path is <b>expand then contract</b>: add the new field, move readers, then retire the old one.",
-        "A <b>schema registry</b> checks every new schema against the old ones and rejects a breaking one at publish time, before it reaches a consumer.",
+      title: "Change the schema while old code is still running",
+      simChapters: [
+        {
+          label: "Check each change",
+          instruction:
+            "Step through six schema changes. For each one, read which direction it tests and whether old and new code still agree.",
+          sim: EVOLVE_SIM,
+        },
+        {
+          label: "Roll it out",
+          instruction:
+            "Start with everything on one version. Try an additive change in both orders, then a renumber and a type change. Watch the two failure counters.",
+          sim: FLEET_SIM,
+        },
       ],
-      sim: FLEET_SIM,
+      text: [
+        "<b>Backward compatible</b>: new code reads old data. <b>Forward compatible</b>: old code reads new data. In a rolling deploy, mobile releases and retained queue messages, you need both for hours or months.",
+        "The safe path is <b>expand then contract</b>: add the new field, move readers, then retire the old one. A <b>schema registry</b> rejects a breaking schema at publish time, before it reaches a consumer.",
+      ],
+      note: {
+        type: "warn",
+        title: "The silent failure",
+        text: "A renumbered field throws no error. Readers just see the wrong value or an empty one. That is worse than a crash, because nobody is paged.",
+      },
+      metrics: { size: ["Old + new together"], contract: ["Add, reserve, never reuse"], risk: ["Silent misreads"] },
       learned: 5,
     }),
     base({
-      short: "Pick a format",
+      short: "Choose",
       tag: "SOLUTION",
-      title: "Which format where?",
-      text: [
-        "Tap a scenario, then place it. Each answer ties to <b>who reads it and how long it lives</b>.",
-        "Watch the browser API: Protobuf is smaller, yet JSON is still right because every client already speaks it.",
-      ],
-      board: {
-        mode: "sort",
-        prompt: "Tap a scenario, then choose its format.",
-        columns: [
-          { id: "json", label: "JSON", help: "Readable, universal", tone: "good" },
-          { id: "proto", label: "Protobuf / gRPC", help: "Small, generated code" },
-          { id: "avro", label: "Avro + registry", help: "Schema checked for streams" },
-          { id: "parquet", label: "Parquet", help: "Columnar files for analytics" },
-        ],
-        cards: [
+      title: "Match the format to the reader",
+      compare: {
+        subject: "Order 150",
+        question: "Who reads these bytes, and for how long?",
+        cases: [
           {
-            id: "rest",
-            text: "Public REST API used by browsers",
-            col: "json",
-            why: "Every browser and client parses JSON with no generated code, and humans can debug it.",
+            title: "Partner reads order status",
+            signal: "Unknown clients, browsers",
+            bestFit: "JSON",
+            situation: "Partners call GET /orders/150 from browsers and scripts in many languages.",
+            rationale: "Every client parses JSON with no generated code, and support can read responses while debugging.",
+            reconsider:
+              "If a client you own moves to slow mobile networks, add compression first, then consider a binary encoding for that client only.",
+            exchange: exchanges.json2,
           },
           {
-            id: "config",
-            text: "Config file edited by humans",
-            col: "json",
-            why: "People must read and edit it, so readability beats size.",
+            title: "Checkout reserves stock",
+            signal: "Both ends owned, high volume",
+            bestFit: "Protobuf",
+            situation: "Checkout calls inventory thousands of times a second. Both teams share one .proto file.",
+            rationale: "Smaller messages and generated clients in each language. Changes follow the field-number rules.",
+            reconsider: "If outside callers start using this API directly, put a JSON gateway in front of it.",
+            exchange: exchanges.proto,
           },
           {
-            id: "rpc",
-            text: "Internal microservice calls, many per second",
-            col: "proto",
-            why: "Smaller and faster, with typed generated clients and a schema both teams share.",
+            title: "Order events for many teams",
+            signal: "Long-lived, many consumers",
+            bestFit: "Avro + registry",
+            situation: "Order events stay in a topic for a year. New teams start consuming them without warning.",
+            rationale:
+              "The registry stores every version and checks a new schema before publish. Protobuf or JSON Schema with a registry also work.",
+            reconsider: "If events are few and read by one team, a registry may cost more than it saves.",
+            exchange: exchanges.avro,
           },
           {
-            id: "mobile",
-            text: "Mobile app on a slow network, our own backend",
-            col: "proto",
-            why: "Fewer bytes saves bandwidth and battery, and we control both ends.",
-          },
-          {
-            id: "events",
-            text: "Kafka events read by many teams",
-            col: "avro",
-            why: "A registry checks compatibility at publish time, so consumers on different versions stay safe.",
-          },
-          {
-            id: "replay",
-            text: "Event history replayed by new consumers",
-            col: "avro",
-            why: "Old messages are kept for long, so the writer schema must be findable and checked.",
-          },
-          {
-            id: "lake",
-            text: "Analytics files in a data lake",
-            col: "parquet",
-            why: "Columnar files let a query read only the columns it needs and compress well.",
+            title: "Monthly sales analysis",
+            signal: "Scans a few columns of many rows",
+            bestFit: "Parquet",
+            situation: "Analysts sum order totals by month over two years of orders stored as files.",
+            rationale: "Columnar files let a query read only the total and date columns, and similar values compress well.",
+            reconsider: "If the workload becomes point lookups of single orders, query the database instead.",
           },
         ],
       },
+      text: [
+        "Select each reader to see the format that fits it and the condition that would change the answer.",
+        "Notice the public API: Protobuf is smaller, yet JSON is still right because every client already speaks it.",
+      ],
+      metrics: { size: ["Depends on reader"], contract: ["Schema owner"], risk: ["Name the revisit"] },
       learned: 6,
     }),
     base({
-      short: "Decide four",
+      short: "Safe moves",
       tag: "SOLUTION",
       title: "Choose the safe move",
       text: [
-        "Four situations. Tap one, read the tempting move, the better one and what you pay.",
+        "Four changes teams make every month. Step through each: the tempting move, the better one, and what you accept.",
         "The pattern: <b>add beside, never change in place</b>.",
       ],
       board: {
         mode: "pick",
-        prompt: "Which situation do you want to decide?",
-        start: null,
+        guided: true,
+        prompt: "Which change are you making?",
         options: [
           {
             id: "rename",
@@ -538,73 +649,56 @@ export const dataSerializationLesson: Lesson = {
               ["Cost accepted", "A registry to run and a schema to manage"],
             ],
             verdict:
-              "Many teams deploy on their own clocks. A registry rejects a breaking schema before it ships. Avro is the common choice on Kafka; Protobuf or JSON Schema with a registry also work. Revisit if events stay tiny and few.",
+              "Many teams deploy on their own clocks. A registry rejects a breaking schema before it ships. Revisit if events stay tiny and few.",
           },
         ],
       },
+      metrics: { size: ["—"], contract: ["Expand, then contract"], risk: ["In-place edits"] },
       learned: 6,
     }),
     base({
-      short: "Say it",
+      short: "Interview answer",
       tag: "RECAP",
-      title: "Say it in an interview",
-      text: [
-        "The 30-second answer: <b>Serialization turns objects into bytes for the network, disk or a queue. I use JSON for public APIs, Protobuf for internal RPC and Avro with a registry for events, because binary with a schema is smaller and faster. I only add optional fields with defaults, never reuse a field number, reserve removed ones, and let the registry reject breaking changes, since old and new versions run together.</b>",
-        "Tap each card to check yourself. Next: <b>kafka-event-streaming</b> and <b>event-driven-pub-sub</b> show where the schema lives in practice.",
+      title: "A short answer that shows your reasoning",
+      exchanges: [exchanges.json2, exchanges.proto, exchanges.avro],
+      explain: [
+        {
+          label: "Evidence",
+          question: "What did the byte count show?",
+          example:
+            "Order 150 is 37 bytes in JSON and 10 in Protobuf, because JSON repeats every field name and Protobuf sends numbers and varints.",
+          reasoning:
+            "That gap matters for millions of small internal messages. For a few large public responses, gzip closes much of it, so measure before switching.",
+        },
+        {
+          label: "Decision",
+          question: "Which format goes where?",
+          example:
+            "Partners read orders from a public API. Checkout calls inventory internally. Order events stay in a topic for a year.",
+          reasoning:
+            "JSON for the public API, Protobuf for internal RPC, Avro or Protobuf with a registry for events, because each choice follows who reads the bytes.",
+        },
+        {
+          label: "Change the choice",
+          question: "What if marketing wants to rename the name field?",
+          example: "Consumers on last month’s code still read name. Some events written last year still carry it.",
+          reasoning:
+            "Add full_name beside name, write both, move readers, then retire name and reserve its number. Never rename or renumber in place.",
+        },
+        {
+          label: "Interview answer",
+          question: "How would you say it in 30 seconds?",
+          example:
+            "“Serialization turns objects into bytes. I’d use JSON for public APIs, Protobuf for internal RPC and Avro with a registry for events, because a schema makes binary smaller and checkable.”",
+          reasoning:
+            "Add the safety rule: “Old and new versions always run together, so I only add optional fields with defaults, reserve removed numbers, and let the registry reject breaking changes.” Next: event-driven-pub-sub.",
+        },
       ],
-      board: {
-        mode: "flip",
-        prompt: "Tap each card to turn it over",
-        cards: [
-          {
-            id: "a1",
-            text: "1. What serialization costs",
-            sub: "size, CPU, debugging",
-            back: "Objects become bytes to cross a network, disk or queue. The format sets payload size, encode and decode CPU and whether people can read it.",
-          },
-          {
-            id: "a2",
-            text: "2. Tag and varint",
-            sub: "why Protobuf is small",
-            back: "Tag = field number << 3 | wire type, then the value. Small ints use varints: 150 is 08 96 01. Names stay out of the message, so it is smaller.",
-          },
-          {
-            id: "a3",
-            text: "3. Backward vs forward",
-            sub: "who reads what",
-            back: "Backward: new code reads old data. Forward: old code reads new data. Rolling deploys and stored data need both.",
-          },
-          {
-            id: "a4",
-            text: "4. Safe and breaking changes",
-            sub: "the rules",
-            back: "Safe: add optional with a default, remove and reserve. Breaking: reuse or renumber a field, change a type, add a required field.",
-          },
-          {
-            id: "a5",
-            text: "5. Schema registry",
-            sub: "guard for event streams",
-            back: "Stores each schema version and checks a new one for compatibility at publish time, so a breaking change is rejected before consumers see it.",
-          },
-          {
-            id: "n1",
-            text: "Mention next: Kafka",
-            sub: "where the schema lives",
-            back: "Events stay in a topic for a long time, so consumers meet old schemas. Topics and consumer groups come in kafka-event-streaming.",
-          },
-          {
-            id: "n2",
-            text: "Mention next: pub-sub",
-            sub: "delivery semantics",
-            back: "Format is one half of the contract; delivery guarantees are the other. See event-driven-pub-sub.",
-          },
-        ],
-      },
-      note: {
-        type: "next",
-        title: "INTERVIEW CHECKLIST",
-        text: "Serialize and cost · text vs binary · tag and varint · backward vs forward · add optional, reserve, never reuse · registry · JSON public, Protobuf RPC, Avro events.",
-      },
+      text: [
+        "“Serialization turns objects into bytes for the network, disk or a queue. I use JSON for public APIs, Protobuf for internal RPC and Avro with a registry for events, because binary with a schema is smaller and faster.”",
+        "“I only add optional fields with defaults, never reuse a field number, reserve removed ones, and let the registry reject breaking changes, since old and new versions run together.”",
+      ],
+      metrics: { size: ["Measure first"], contract: ["Follow the reader"], risk: ["Never reuse a number"] },
       learned: 6,
     }),
   ],

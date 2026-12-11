@@ -1,4 +1,4 @@
-// Checks for the Data Serialization lesson: engines, shown nodes, label limits, text sizes, the byte counts of the one record,
+// Checks for the Data Serialization lesson: engine pattern, text sizes, the byte counts of the one record,
 // the compatibility verdicts, the direction of the fleet counters (illustrative numbers, direction only) and the boards.
 // Run: node --no-warnings --import ./src/components/motion/test/ts-resolve.mjs src/content/lessons/system-design/data-serialization-schema.check.mjs
 import assert from "node:assert/strict";
@@ -19,43 +19,65 @@ const ok = (name, fn) => {
   n++;
   console.log("ok -", name);
 };
-const nodes = new Set(L.nodes.map((x) => x.id));
-const engine = (s) => (s.board ? `board:${s.board.mode}` : s.sim ? `prepsim:${s.sim.kind}` : s.config ? "tryit" : "diagram");
-const labels = (v) =>
-  (v.flows ?? []).filter((f) => f.label).length + Object.keys(v.badges ?? {}).length + Object.keys(v.captions ?? {}).length;
+const engine = (s) =>
+  [
+    s.overview && "overview",
+    s.exchanges && "exchanges",
+    s.explain && "explain",
+    s.compare && "compare",
+    s.simChapters && "chapters",
+    s.board && `board:${s.board.mode}`,
+    s.sim && `prepsim:${s.sim.kind}`,
+  ]
+    .filter(Boolean)
+    .join("+");
 
-ok("8 steps with the planned engines, RECAP last", () => {
+ok("8 steps in the owner's engine pattern, RECAP last", () => {
   assert.deepEqual(L.steps.map(engine), [
-    "diagram",
-    "board:columns",
+    "overview",
+    "exchanges+explain",
     "prepsim:trace",
-    "prepsim:trace",
-    "prepsim:live",
-    "board:sort",
+    "exchanges+board:columns",
+    "chapters",
+    "compare",
     "board:pick",
-    "board:flip",
+    "exchanges+explain",
   ]);
   assert.equal(L.steps.at(-1).tag, "RECAP");
+  assert.equal(L.nodes.length, 0);
 });
-ok("shown nodes exist, at most 3 labels per view, text sizes", () => {
+ok("text sizes and learned indices", () => {
   for (const s of L.steps) {
-    for (const id of s.show) assert.ok(nodes.has(id), id);
-    for (const v of [s, ...(s.focus ?? []).map((f) => f.view)]) assert.ok(labels(v) <= 3, s.short);
     assert.ok(s.text.length >= 2 && s.text.length <= 4, s.short);
     assert.ok(s.text.join("").length <= 900, `${s.short}: ${s.text.join("").length}`);
-    assert.ok(s.learned >= 1 && s.learned <= L.learn.length);
+    assert.ok(s.learned >= 0 && s.learned <= L.learn.length);
   }
+});
+ok("overview: 4 format options with every field, a scenario pair with an exercise", () => {
+  const o = L.steps[0].overview;
+  assert.deepEqual(
+    o.options.map((x) => x.name),
+    ["JSON", "Protobuf", "Avro", "MessagePack"],
+  );
+  for (const x of o.options)
+    for (const k of ["interaction", "useWhen", "poorFit", "example", "benefit", "cost", "limitation"]) assert.ok(x[k], k);
+  assert.equal(o.comparisons[0].cases.length, 2);
+  assert.ok(o.comparisons[0].exercise.choices.length >= 2);
+});
+ok("chapters reuse the evolution trace and the rollout sim; compare covers 4 readers", () => {
+  assert.deepEqual(
+    L.steps[4].simChapters.map((c) => c.sim),
+    [E, F],
+  );
+  assert.deepEqual(
+    L.steps[5].compare.cases.map((c) => c.bestFit),
+    ["JSON", "Protobuf", "Avro + registry", "Parquet"],
+  );
+  for (const c of L.steps[5].compare.cases) assert.ok(c.reconsider && c.rationale && c.signal);
 });
 ok("sim specs are valid", () => {
   for (const s of [B, E, F]) assert.deepEqual(validateSim(s), []);
 });
-ok("diagram: three focus views, encode then cross then decode", () => {
-  const s = L.steps[0];
-  assert.equal(s.focus.length, 3);
-  assert.match(s.focus[0].view.badges.svcA.text, /object/);
-  assert.match(s.focus[2].view.badges.svcB.text, /object/);
-});
-
 // Bytes: recompute from the record itself.
 const jsonText = JSON.stringify(RECORD);
 const varint = (x) => {
@@ -139,7 +161,7 @@ ok("additive change: 0 errors and 0 misreads in either order; breaking changes f
   assert.match(sw["type-cons"].note, /50%/);
 });
 ok("columns board: 4 formats x 4 columns, cells under 10 words, Protobuf and Avro rows say their key fact", () => {
-  const b = L.steps[1].board;
+  const b = L.steps[3].board;
   assert.equal(b.compare.rows.length, 4);
   assert.equal(b.columns.length, 4);
   assert.equal(b.cards.length, 16);
@@ -148,25 +170,15 @@ ok("columns board: 4 formats x 4 columns, cells under 10 words, Protobuf and Avr
   assert.match(b.cards.find((c) => c.id === "s3").text, /travels|registry/i);
   assert.equal(b.compare.notes.length, 4);
 });
-ok("sort board: 7 cards, JSON for public API and config, Avro for Kafka, Parquet for the lake, reasons, unplaced", () => {
-  const b = L.steps[5].board;
-  assert.equal(b.cards.length, 7);
-  for (const c of b.cards) assert.ok(c.why && c.col && c.placed === undefined);
-  const col = (id) => b.cards.find((c) => c.id === id).col;
-  assert.equal(col("rest"), "json");
-  assert.equal(col("config"), "json");
-  assert.equal(col("rpc"), "proto");
-  assert.equal(col("events"), "avro");
-  assert.equal(col("lake"), "parquet");
-});
-ok("pick board starts unanswered with 4 scenarios; flip board has the pointers", () => {
+ok("guided pick with 4 changes, each naming its cost; recap cards in evidence → answer order", () => {
   const p = L.steps[6].board;
-  assert.equal(p.start, null);
+  assert.equal(p.guided, true);
   assert.equal(p.options.length, 4);
   for (const o of p.options) assert.ok(o.rows.some((r) => r[0] === "Cost accepted"));
-  const f = L.steps[7].board;
-  assert.ok(f.cards.length >= 6);
-  assert.match(JSON.stringify(f.cards), /kafka-event-streaming/);
-  assert.match(JSON.stringify(f.cards), /event-driven-pub-sub/);
+  assert.deepEqual(
+    L.steps[7].explain.map((c) => c.label),
+    ["Evidence", "Decision", "Change the choice", "Interview answer"],
+  );
+  assert.match(JSON.stringify(L.steps[7].explain), /event-driven-pub-sub/);
 });
 console.log(`${n} checks passed`);

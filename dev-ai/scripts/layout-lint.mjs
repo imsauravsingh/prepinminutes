@@ -63,7 +63,8 @@ export function lintLayout(L) {
     if (s.sim && (s.sim.nodes?.length ?? 0) > MAX_NODES) look.add(`${at}: sim has ${s.sim.nodes.length} nodes`);
     if (!APPROVED_MODES.has(modeOf(s))) look.add(`${at}: new engine mode ${modeOf(s)}`);
     const b = s.board;
-    if (b?.mode === "pick" && b.start !== null) p.push(`${at}: pick board must start with nothing selected (start: null)`);
+    // guided picks (owner pattern) open on the first option and step with Previous/Next; plain picks start unanswered
+    if (b?.mode === "pick" && !b.guided && b.start !== null) p.push(`${at}: pick board must start with nothing selected (start: null)`);
     if (b?.mode === "sort" && b.cards.some((c) => !c.col)) p.push(`${at}: every sort card needs its right column (col)`);
     if (b?.mode === "sort" && b.cards.some((c) => !c.why)) p.push(`${at}: every sort card needs a reason (why)`);
     if (b?.mode === "flip" && b.cards.some((c) => !c.back)) p.push(`${at}: every flip card needs a back`);
