@@ -1,0 +1,199 @@
+{
+  "slug": "consistent-hashing",
+  "rev": "oldcode",
+  "at": "2026-12-10T22:32:02.831Z",
+  "desktop": "PASS",
+  "phone": "FAIL",
+  "detail": {
+    "desktop": {
+      "total": 10,
+      "steps": [
+        {
+          "step": 1,
+          "file": "/Users/saurav/Library/Application Support/Claude/scratch-workspaces/92f6c719-4a0e-4e43-ba24-2310b43680fc/b81d53c5-c622-4738-9f55-be5fb46988d5/scratch-2026-11-21-09b26a/prepinminutes/dev-ai/evidence/consistent-hashing/oldcode/desktop-step1.jpg",
+          "overflow": false,
+          "label": "Step 1 of 10"
+        },
+        {
+          "step": 2,
+          "file": "/Users/saurav/Library/Application Support/Claude/scratch-workspaces/92f6c719-4a0e-4e43-ba24-2310b43680fc/b81d53c5-c622-4738-9f55-be5fb46988d5/scratch-2026-11-21-09b26a/prepinminutes/dev-ai/evidence/consistent-hashing/oldcode/desktop-step2.jpg",
+          "overflow": false,
+          "label": "Step 2 of 10"
+        },
+        {
+          "step": 3,
+          "file": "/Users/saurav/Library/Application Support/Claude/scratch-workspaces/92f6c719-4a0e-4e43-ba24-2310b43680fc/b81d53c5-c622-4738-9f55-be5fb46988d5/scratch-2026-11-21-09b26a/prepinminutes/dev-ai/evidence/consistent-hashing/oldcode/desktop-step3.jpg",
+          "overflow": false,
+          "label": "Step 3 of 10"
+        },
+        {
+          "step": 4,
+          "file": "/Users/saurav/Library/Application Support/Claude/scratch-workspaces/92f6c719-4a0e-4e43-ba24-2310b43680fc/b81d53c5-c622-4738-9f55-be5fb46988d5/scratch-2026-11-21-09b26a/prepinminutes/dev-ai/evidence/consistent-hashing/oldcode/desktop-step4.jpg",
+          "overflow": false,
+          "label": "Step 4 of 10"
+        },
+        {
+          "step": 5,
+          "file": "/Users/saurav/Library/Application Support/Claude/scratch-workspaces/92f6c719-4a0e-4e43-ba24-2310b43680fc/b81d53c5-c622-4738-9f55-be5fb46988d5/scratch-2026-11-21-09b26a/prepinminutes/dev-ai/evidence/consistent-hashing/oldcode/desktop-step5.jpg",
+          "overflow": false,
+          "label": "Step 5 of 10"
+        },
+        {
+          "step": 6,
+          "file": "/Users/saurav/Library/Application Support/Claude/scratch-workspaces/92f6c719-4a0e-4e43-ba24-2310b43680fc/b81d53c5-c622-4738-9f55-be5fb46988d5/scratch-2026-11-21-09b26a/prepinminutes/dev-ai/evidence/consistent-hashing/oldcode/desktop-step6.jpg",
+          "overflow": false,
+          "label": "Step 6 of 10"
+        },
+        {
+          "step": 7,
+          "file": "/Users/saurav/Library/Application Support/Claude/scratch-workspaces/92f6c719-4a0e-4e43-ba24-2310b43680fc/b81d53c5-c622-4738-9f55-be5fb46988d5/scratch-2026-11-21-09b26a/prepinminutes/dev-ai/evidence/consistent-hashing/oldcode/desktop-step7.jpg",
+          "overflow": false,
+          "label": "Step 7 of 10"
+        },
+        {
+          "step": 8,
+          "file": "/Users/saurav/Library/Application Support/Claude/scratch-workspaces/92f6c719-4a0e-4e43-ba24-2310b43680fc/b81d53c5-c622-4738-9f55-be5fb46988d5/scratch-2026-11-21-09b26a/prepinminutes/dev-ai/evidence/consistent-hashing/oldcode/desktop-step8.jpg",
+          "overflow": false,
+          "label": "Step 8 of 10"
+        },
+        {
+          "step": 9,
+          "file": "/Users/saurav/Library/Application Support/Claude/scratch-workspaces/92f6c719-4a0e-4e43-ba24-2310b43680fc/b81d53c5-c622-4738-9f55-be5fb46988d5/scratch-2026-11-21-09b26a/prepinminutes/dev-ai/evidence/consistent-hashing/oldcode/desktop-step9.jpg",
+          "overflow": false,
+          "label": "Step 9 of 10"
+        },
+        {
+          "step": 10,
+          "file": "/Users/saurav/Library/Application Support/Claude/scratch-workspaces/92f6c719-4a0e-4e43-ba24-2310b43680fc/b81d53c5-c622-4738-9f55-be5fb46988d5/scratch-2026-11-21-09b26a/prepinminutes/dev-ai/evidence/consistent-hashing/oldcode/desktop-step10.jpg",
+          "overflow": false,
+          "label": "Step 10 of 10"
+        }
+      ],
+      "components": [
+        {
+          "step": 1,
+          "name": "stage",
+          "pass": true,
+          "detail": "labels 0, controls inside"
+        },
+        {
+          "step": 1,
+          "name": "stepper",
+          "pass": true,
+          "detail": "aligned (10 steps)"
+        },
+        {
+          "step": 10,
+          "name": "stepper",
+          "pass": true,
+          "detail": "aligned (10 steps)"
+        }
+      ],
+      "errors": []
+    },
+    "phone": {
+      "total": 10,
+      "steps": [
+        {
+          "step": 1,
+          "file": "/Users/saurav/Library/Application Support/Claude/scratch-workspaces/92f6c719-4a0e-4e43-ba24-2310b43680fc/b81d53c5-c622-4738-9f55-be5fb46988d5/scratch-2026-11-21-09b26a/prepinminutes/dev-ai/evidence/consistent-hashing/oldcode/phone-step1.jpg",
+          "overflow": false,
+          "label": "Step 1 of 10"
+        },
+        {
+          "step": 2,
+          "file": "/Users/saurav/Library/Application Support/Claude/scratch-workspaces/92f6c719-4a0e-4e43-ba24-2310b43680fc/b81d53c5-c622-4738-9f55-be5fb46988d5/scratch-2026-11-21-09b26a/prepinminutes/dev-ai/evidence/consistent-hashing/oldcode/phone-step2.jpg",
+          "overflow": false,
+          "label": "Step 2 of 10"
+        },
+        {
+          "step": 3,
+          "file": "/Users/saurav/Library/Application Support/Claude/scratch-workspaces/92f6c719-4a0e-4e43-ba24-2310b43680fc/b81d53c5-c622-4738-9f55-be5fb46988d5/scratch-2026-11-21-09b26a/prepinminutes/dev-ai/evidence/consistent-hashing/oldcode/phone-step3.jpg",
+          "overflow": false,
+          "label": "Step 3 of 10"
+        },
+        {
+          "step": 4,
+          "file": "/Users/saurav/Library/Application Support/Claude/scratch-workspaces/92f6c719-4a0e-4e43-ba24-2310b43680fc/b81d53c5-c622-4738-9f55-be5fb46988d5/scratch-2026-11-21-09b26a/prepinminutes/dev-ai/evidence/consistent-hashing/oldcode/phone-step4.jpg",
+          "overflow": false,
+          "label": "Step 4 of 10"
+        },
+        {
+          "step": 5,
+          "file": "/Users/saurav/Library/Application Support/Claude/scratch-workspaces/92f6c719-4a0e-4e43-ba24-2310b43680fc/b81d53c5-c622-4738-9f55-be5fb46988d5/scratch-2026-11-21-09b26a/prepinminutes/dev-ai/evidence/consistent-hashing/oldcode/phone-step5.jpg",
+          "overflow": false,
+          "label": "Step 5 of 10"
+        },
+        {
+          "step": 6,
+          "file": "/Users/saurav/Library/Application Support/Claude/scratch-workspaces/92f6c719-4a0e-4e43-ba24-2310b43680fc/b81d53c5-c622-4738-9f55-be5fb46988d5/scratch-2026-11-21-09b26a/prepinminutes/dev-ai/evidence/consistent-hashing/oldcode/phone-step6.jpg",
+          "overflow": false,
+          "label": "Step 6 of 10"
+        },
+        {
+          "step": 7,
+          "file": "/Users/saurav/Library/Application Support/Claude/scratch-workspaces/92f6c719-4a0e-4e43-ba24-2310b43680fc/b81d53c5-c622-4738-9f55-be5fb46988d5/scratch-2026-11-21-09b26a/prepinminutes/dev-ai/evidence/consistent-hashing/oldcode/phone-step7.jpg",
+          "overflow": false,
+          "label": "Step 7 of 10"
+        },
+        {
+          "step": 8,
+          "file": "/Users/saurav/Library/Application Support/Claude/scratch-workspaces/92f6c719-4a0e-4e43-ba24-2310b43680fc/b81d53c5-c622-4738-9f55-be5fb46988d5/scratch-2026-11-21-09b26a/prepinminutes/dev-ai/evidence/consistent-hashing/oldcode/phone-step8.jpg",
+          "overflow": false,
+          "label": "Step 8 of 10"
+        },
+        {
+          "step": 9,
+          "file": "/Users/saurav/Library/Application Support/Claude/scratch-workspaces/92f6c719-4a0e-4e43-ba24-2310b43680fc/b81d53c5-c622-4738-9f55-be5fb46988d5/scratch-2026-11-21-09b26a/prepinminutes/dev-ai/evidence/consistent-hashing/oldcode/phone-step9.jpg",
+          "overflow": false,
+          "label": "Step 9 of 10"
+        },
+        {
+          "step": 10,
+          "file": "/Users/saurav/Library/Application Support/Claude/scratch-workspaces/92f6c719-4a0e-4e43-ba24-2310b43680fc/b81d53c5-c622-4738-9f55-be5fb46988d5/scratch-2026-11-21-09b26a/prepinminutes/dev-ai/evidence/consistent-hashing/oldcode/phone-step10.jpg",
+          "overflow": false,
+          "label": "Step 10 of 10"
+        }
+      ],
+      "components": [
+        {
+          "step": 1,
+          "name": "stage",
+          "pass": true,
+          "detail": "labels 0, controls inside"
+        },
+        {
+          "step": 1,
+          "name": "stepper",
+          "pass": true,
+          "detail": "aligned (10 steps)"
+        },
+        {
+          "step": 5,
+          "name": "stage",
+          "pass": false,
+          "detail": "1 diagram label(s) under 8px (smallest 8.0px)"
+        },
+        {
+          "step": 6,
+          "name": "stage",
+          "pass": false,
+          "detail": "1 diagram label(s) under 8px (smallest 8.0px)"
+        },
+        {
+          "step": 9,
+          "name": "stage",
+          "pass": false,
+          "detail": "1 button(s) cut off at the stage edge (Next point (1/3))"
+        },
+        {
+          "step": 10,
+          "name": "stepper",
+          "pass": true,
+          "detail": "aligned (10 steps)"
+        }
+      ],
+      "errors": []
+    }
+  }
+}

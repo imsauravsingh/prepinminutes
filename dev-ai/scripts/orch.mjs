@@ -222,12 +222,17 @@ cmd["revision"] = ({ pos }) =>
     const t = loadTopic(pos[0]);
     if (!t.contract) fail(4, "No learning contract yet: freeze one before implementing.");
     const h = createHash("sha256");
+    // Content revision: the topic's own files only. Shared engine files never count as content, even when a
+    // contract lists them, so a presentation-only engine change keeps technical/candidate reviews valid.
+    const shared = new Set(CONFIG.sharedFiles ?? []);
+    const hc = createHash("sha256");
     for (const f of t.files) {
       const p = resolve(ROOT, f);
       if (!existsSync(p)) fail(2, `Contract file missing: ${f}`);
       h.update(f).update(readFileSync(p));
+      if (!shared.has(f)) hc.update(f).update(readFileSync(p));
     }
-    const contentHash = h.copy().digest("hex").slice(0, 10);
+    const contentHash = hc.digest("hex").slice(0, 10);
     // Shared engine files are part of every revision: an engine change makes all earlier visual evidence stale.
     for (const f of CONFIG.sharedFiles ?? []) {
       const p = resolve(ROOT, f);

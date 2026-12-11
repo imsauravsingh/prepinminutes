@@ -14,7 +14,7 @@
       "O5"
     ]
   },
-  "revision": "2ff8ff0cdb",
+  "revision": "a7e16cd39a",
   "files": [
     "src/content/lessons/system-design/horizontal-vs-vertical-scaling.ts",
     "src/content/lessons/system-design/horizontal-vs-vertical-scaling.check.mjs",
@@ -22,13 +22,13 @@
     "src/components/lessons/rules/scaling.check.mjs"
   ],
   "counters": {
-    "invocations": 10,
+    "invocations": 12,
     "planning": 1,
     "planningCorrection": 0,
     "research": 0,
     "alternatives": 0,
     "approaches": 0,
-    "refinement": 1,
+    "refinement": 2,
     "arbitration": 0
   },
   "invocations": [
@@ -91,6 +91,18 @@
       "agent": "ux-interaction-reviewer",
       "task": "review",
       "revision": "2ff8ff0cdb"
+    },
+    {
+      "at": "2026-12-10T22:46:01.030Z",
+      "agent": "ux-interaction-reviewer",
+      "task": "re-review-phonefix",
+      "revision": "bb32d77bce"
+    },
+    {
+      "at": "2026-12-11T00:59:51.927Z",
+      "agent": "ux-interaction-reviewer",
+      "task": "re-review-boostcap",
+      "revision": "a7e16cd39a"
     }
   ],
   "results": {
@@ -126,75 +138,75 @@
     },
     "ux-interaction-reviewer": {
       "status": "PASS",
-      "revision": "2ff8ff0cdb",
+      "revision": "a7e16cd39a",
       "contentRevision": "8a474a1424",
       "objectives": {},
       "inspected": {
         "header": {
           "status": "PASS",
-          "evidence": "desktop-full.jpg, phone-full.jpg"
+          "evidence": "phone-full.jpg, desktop-full.jpg, phone step screenshots"
         },
         "metric-tiles": {
           "status": "PASS",
-          "evidence": "phone-full.jpg, s2_post.png"
+          "evidence": "phone-full.jpg, desktop-full.jpg, phone step screenshots"
         },
         "stage-controls": {
           "status": "PASS",
-          "evidence": "desktop-step1.jpg, phone-full.jpg"
+          "evidence": "phone-full.jpg, desktop-full.jpg, phone step screenshots"
         },
         "step-panel": {
           "status": "PASS",
-          "evidence": "desktop-step4.jpg, s7_post.png"
+          "evidence": "phone-full.jpg, desktop-full.jpg, phone step screenshots"
         },
         "learn-list": {
           "status": "PASS",
-          "evidence": "desktop-step4.jpg, s7_post.png"
+          "evidence": "phone-full.jpg, desktop-full.jpg, phone step screenshots"
         },
         "stepper": {
           "status": "PASS",
-          "evidence": "desktop-stepper-step8.png, phone-stepper-step8.png, report.json"
+          "evidence": "report.json aligned; phone/desktop stepper crops"
         },
         "board": {
           "status": "PASS",
-          "evidence": "desktop-step8.jpg, phone-step8.jpg"
+          "evidence": "phone-full.jpg, desktop-full.jpg, phone step screenshots"
         },
         "diagram": {
           "status": "PASS",
-          "evidence": "desktop-step4.jpg, phone-full.jpg"
+          "evidence": "phone-full.jpg, desktop-full.jpg, phone step screenshots"
         },
         "tryit": {
           "status": "PASS",
-          "evidence": "s2_post.png, s3_post.png, s7_post.png, lb3.png"
+          "evidence": "phone-full.jpg, desktop-full.jpg, phone step screenshots"
         }
       },
       "reason": null,
-      "at": "2026-12-10T21:24:26.267Z"
+      "at": "2026-12-11T01:04:13.806Z"
     }
   },
   "checks": {
     "types": {
       "status": "PASS",
-      "revision": "2ff8ff0cdb",
-      "evidence": "dev-ai/evidence/horizontal-vs-vertical-scaling/2ff8ff0cdb/types.log",
-      "at": "2026-12-10T21:18:21.435Z"
+      "revision": "a7e16cd39a",
+      "evidence": "dev-ai/evidence/horizontal-vs-vertical-scaling/a7e16cd39a/types.log",
+      "at": "2026-12-11T00:46:43.338Z"
     },
     "lesson-check": {
       "status": "PASS",
-      "revision": "2ff8ff0cdb",
-      "evidence": "dev-ai/evidence/horizontal-vs-vertical-scaling/2ff8ff0cdb/lesson-check.log",
-      "at": "2026-12-10T21:20:08.287Z"
+      "revision": "a7e16cd39a",
+      "evidence": "dev-ai/evidence/horizontal-vs-vertical-scaling/a7e16cd39a/lesson-check.log",
+      "at": "2026-12-11T00:46:43.587Z"
     },
     "browser-desktop": {
       "status": "PASS",
-      "revision": "2ff8ff0cdb",
-      "evidence": "dev-ai/evidence/horizontal-vs-vertical-scaling/2ff8ff0cdb/report.json",
-      "at": "2026-12-10T21:20:08.351Z"
+      "revision": "a7e16cd39a",
+      "evidence": "dev-ai/evidence/horizontal-vs-vertical-scaling/a7e16cd39a/report.json",
+      "at": "2026-12-11T00:47:37.376Z"
     },
     "browser-phone": {
       "status": "PASS",
-      "revision": "2ff8ff0cdb",
-      "evidence": "dev-ai/evidence/horizontal-vs-vertical-scaling/2ff8ff0cdb/report.json",
-      "at": "2026-12-10T21:20:08.407Z"
+      "revision": "a7e16cd39a",
+      "evidence": "dev-ai/evidence/horizontal-vs-vertical-scaling/a7e16cd39a/report.json",
+      "at": "2026-12-11T00:47:37.412Z"
     }
   },
   "findings": {
@@ -398,7 +410,7 @@
       "actual": "Log capped at 64px; tail scrolls",
       "evidence": "s2_crash.png",
       "fix": "Raise max-height on phone or shorten",
-      "status": "OPEN",
+      "status": "RESOLVED",
       "repeats": 0,
       "revision": "2ff8ff0cdb"
     },
@@ -412,9 +424,22 @@
       "actual": "Transient dot over stateless label",
       "evidence": "desktop-step4.jpg",
       "fix": "None needed",
-      "status": "OPEN",
+      "status": "RESOLVED",
       "repeats": 0,
       "revision": "2ff8ff0cdb"
+    },
+    "601380f5c994": {
+      "id": "601380f5c994",
+      "reviewer": "ux-interaction-reviewer",
+      "severity": "LOW",
+      "category": "layout",
+      "expected": "Readable labels on crowded phone steps",
+      "actual": "Crowded steps keep original small labels (boost capped)",
+      "evidence": "report.json stage checks",
+      "fix": "Backlog: phone layout",
+      "status": "OPEN",
+      "repeats": 0,
+      "revision": "a7e16cd39a"
     }
   },
   "blockers": {},
@@ -454,6 +479,31 @@
       "at": "2026-12-10T21:24:26.544Z",
       "event": "completed",
       "revision": "2ff8ff0cdb"
+    },
+    {
+      "at": "2026-12-10T22:45:16.532Z",
+      "event": "reopened",
+      "reason": "Shared phone fixes (board compare, label boost, Try It log); visual evidence stale"
+    },
+    {
+      "at": "2026-12-10T22:45:16.627Z",
+      "event": "revision",
+      "rev": "bb32d77bce"
+    },
+    {
+      "at": "2026-12-11T00:46:43.282Z",
+      "event": "revision",
+      "rev": "a7e16cd39a"
+    },
+    {
+      "at": "2026-12-11T01:04:13.855Z",
+      "event": "verified",
+      "revision": "a7e16cd39a"
+    },
+    {
+      "at": "2026-12-11T01:04:13.896Z",
+      "event": "completed",
+      "revision": "a7e16cd39a"
     }
   ],
   "contentRevision": "8a474a1424"

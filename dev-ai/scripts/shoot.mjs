@@ -49,6 +49,56 @@ function checkStepper(atLast) {
   if (rail && Math.abs(rail.left - first.x) > 2) problems.push("progress rail starts " + Math.round(rail.left - first.x) + "px off");
   if (atLast && rail && Math.abs(rail.right - last.x) > 2) problems.push("progress rail ends " + Math.round(rail.right - last.x) + "px off the last circle");
   return { name: "stepper", pass: problems.length === 0, detail: problems.join("; ") || "aligned (" + dots.length + " steps)" };
+}
+// Every step: floating diagram labels readable (>= 7.5 px tall), stage buttons not cut off left/right,
+// Try It hint not squeezed (>= 160 px wide).
+function checkStage() {
+  const stage = document.querySelector('[class*="LessonPlayer_stage__"]');
+  if (!stage) return { name: "stage", pass: true, detail: "no stage" };
+  const sr = stage.getBoundingClientRect();
+  const problems = [];
+  const notes = [];
+  const svg0 = [...stage.querySelectorAll("svg")].find((v) => v.dataset.boostCap) || null;
+  const labels = [...stage.querySelectorAll(".pill text, .flow-label text, .badge-pill text")]
+    .map((t) => t.getBoundingClientRect())
+    .filter((b) => b.height > 0 && b.right > sr.left && b.left < sr.right && b.bottom > sr.top && b.top < sr.bottom);
+  const small = labels.filter((b) => b.height < 7.5); // 7.5: labels settle at ~8 px; avoids flicker while the view animates
+  const capped = svg0 && parseFloat(svg0.dataset.boostCap || "9") < 1.89;
+  if (small.length && capped) notes.push(small.length + " small label(s), boost capped by crowding — needs a phone layout for this step");
+  else if (small.length) problems.push(small.length + " diagram label(s) under 7.5px (smallest " + Math.min(...small.map((b) => b.height)).toFixed(1) + "px)");
+  const cut = [...stage.querySelectorAll("button")]
+    .map((b) => ({ b, r: b.getBoundingClientRect() }))
+    .filter(({ r }) => r.width > 0 && (r.left < sr.left - 1 || r.right > sr.right + 1));
+  if (cut.length) problems.push(cut.length + " button(s) cut off at the stage edge (" + cut.map(({ b }) => (b.innerText || b.getAttribute("aria-label") || "").trim().slice(0, 20)).join(", ") + ")");
+  // Enlarged labels must not create new overlaps with other labels, load meters or block labels.
+  const svg = [...stage.querySelectorAll("svg")].find((v) => v.dataset.boostCap) || null;
+  const boost = svg ? parseFloat(getComputedStyle(svg).getPropertyValue("--label-boost")) || 1 : 1;
+  if (svg && boost > 1.01) {
+    const over = (a, b) => Math.min(a.right, b.right) - Math.max(a.left, b.left) > 2 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 2;
+    const pairs = () => {
+      const g = [...stage.querySelectorAll(".pill, .flow-label, .badge-pill, text.name")].map((e) => e.getBoundingClientRect());
+      const f = [...stage.querySelectorAll(".meter, .label")].map((e) => e.getBoundingClientRect());
+      const set = new Set();
+      g.forEach((x, i) => {
+        if (!x.width) return;
+        g.forEach((y, j) => j > i && y.width && over(x, y) && set.add(i + "-" + j));
+        f.forEach((y, j) => y.width && over(x, y) && set.add(i + "-f" + j));
+      });
+      return set;
+    };
+    const now = pairs();
+    // Baseline at normal size via a temporary override (never touch the scene's own value).
+    const tmp = document.createElement("style");
+    tmp.textContent = ".pill, .flow-label, .badge-pill, text.name { scale: 1 !important; }";
+    document.head.appendChild(tmp);
+    const base = pairs();
+    tmp.remove();
+    const added = [...now].filter((k) => !base.has(k)).length;
+    if (added) problems.push(added + " new label overlap(s) caused by enlarging labels (boost " + boost.toFixed(2) + ", cap " + (svg.dataset.boostCap || "?") + ")");
+  }
+  const hint = document.querySelector('[class*="LessonPlayer_tryHint__"]');
+  if (hint && hint.getBoundingClientRect().width < 160) problems.push("Try It hint squeezed to " + Math.round(hint.getBoundingClientRect().width) + "px");
+  return { name: "stage", pass: problems.length === 0, detail: problems.concat(notes).join("; ") || "labels " + labels.length + ", controls inside" };
 }`;
 
 const script = join(tmpdir(), `devai-shoot-${process.pid}.mjs`);
@@ -89,6 +139,11 @@ export default async (page) => {
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
       const label = await page.evaluate(() => (document.body.innerText.match(/Step\\s+\\d+\\s+of\\s+\\d+/i) || [""])[0]);
       steps.push({ step: i, file, overflow, label });
+      // Label size adapts after each step change; wait until it is stable before judging.
+      const boostNow = () => page.evaluate(() => { const v = [...document.querySelectorAll('[class*="LessonPlayer_stage__"] svg')].find((x) => x.dataset.boostCap); return v ? v.style.getPropertyValue("--label-boost") + "/" + v.dataset.boostCap : ""; });
+      for (let k = 0, prev = await boostNow(); k < 10; k++) { await page.waitForTimeout(500); const b = await boostNow(); if (b === prev) break; prev = b; }
+      const st = await page.evaluate("(" + checkStage.toString() + ")()");
+      if (!st.pass || i === 1 || /capped/.test(st.detail)) components.push({ step: i, ...st });
       if (i === 1 || i === total) {
         // The progress rail animates its width; measure only once two readings agree (or after ~5 s).
         const measure = () => page.evaluate("(" + checkStepper.toString() + ")(" + (i === total) + ")");

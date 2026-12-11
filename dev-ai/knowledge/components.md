@@ -15,3 +15,4 @@ Before a UX PASS, compare each component below against its reference lesson's cr
 | Diagram (`diagram`) | load-balancers-traffic | isometric blocks, readable labels | scales down; long u-spread gets tiny | — | labels ≥ ~8 px on phone or a Full screen hint | — |
 
 Reference crops: `dev-ai/evidence/_reference/` (desktop and phone stepper of http-https-tls after the 2026-12-11 fix).
+| stage (every step) | measured in shoot.mjs checkStage | floating labels ≥ 7.5 px, stage buttons not cut off left/right, Try It hint ≥ 160 px |

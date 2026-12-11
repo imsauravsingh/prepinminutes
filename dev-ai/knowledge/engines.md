@@ -12,3 +12,8 @@ Update this file when an engine gains or loses a capability (orchestrator, after
 
 ## Changes
 - pilot-1 (blocker 8cafa8ba3be0): PrepFlow ring gained weighted arcs (`size`), toned/labelled keys (`{at,tone,label}`), per-step `LessonStep.rings` override and key `focus` halo. Helper `src/components/lessons/ring.ts`, test `ring.check.mjs`. Additive; load-balancers and url-shortener regression screenshots PASS. Reuse for sharding, distributed caching, quorum, gossip, Raft.
+
+## 2026-12-11 phone fixes (additive, owner-requested)
+- PrepFlow scene: floating labels (pills, flow labels, badges, names) scale up around their centre when they would render under 9 px (`--label-boost`, max 1.9x). The scene measures in the page how far they can grow without any NEW overlap (3 px clearance) with another label, a meter or a block label; crowded steps keep the original size. Desktop stays at 1. Labels inside blocks are not boosted.
+- Board compare (columns): on ≤700 px the prompt, guided controls and table flow vertically; row labels take a full-width line so columns keep their width (`--cmp-cols` set by Board.tsx).
+- Try It log: max-height 132 px on ≤700 px (was 64).

@@ -20,3 +20,9 @@
 - Try It head on phone squeezed the hint to one word per line once the reset pill / event button appeared (found by UX review of scaling, 2026-12-11). Fixed in shared CSS (.tryHead wraps, hint flex-basis 220px); affected load-balancers too. Add a measured shoot.mjs check: after changing a control, hint width >= 200px on phone.
 - Try It log (.tryLog max-height 64px) hides the end of long summaries on phone (scaling UX review, LOW).
 - Ring labels on phone stay ~8px whatever the ring size (scene fits the ring to stage width and scales labels down). Needs an engine-level minimum label scale; Full-screen hint used meanwhile (consistent-hashing).
+
+## Closed 2026-12-11 (phone fixes)
+- Board columns phone header/clipped Next point: FIXED (shared CSS).
+- Tiny phone diagram/ring labels: FIXED for floating labels (label boost). Still small: labels drawn inside blocks (e.g. "App 1" on block tops) — needs a layout change, kept open.
+- Try It log hiding the end of results on phone: FIXED.
+- Phone layout for crowded diagram steps (labels stay small because enlarging would collide). shoot.mjs marks them "boost capped by crowding". As of 2026-12-11: sync 6; scaling 2,3,4,7; url-shortener 5; intro 4–11; load-balancers 1,2,4,6–9; requirements 8; back-of-envelope 4–6; client-server 4; dns 3,8. Needs an owner decision (per-step phone layout vs. simpler phone diagrams vs. accept + Full screen).

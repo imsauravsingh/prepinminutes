@@ -11,7 +11,7 @@ import { check } from "../guards/guard.mjs";
 
 const ORCH = join(dirname(fileURLToPath(import.meta.url)), "../scripts/orch.mjs");
 
-function env() {
+function env(opts = {}) {
   const dir = mkdtempSync(join(tmpdir(), "devai-"));
   const state = join(dir, "state");
   const lesson = join(dir, "lesson.ts");
@@ -52,7 +52,7 @@ function env() {
     mandatoryConcepts: ["X"],
     engines: ["diagram"],
     outOfScope: [],
-    files: [lesson],
+    files: opts.contractFilesExtra ? [lesson, engine] : [lesson],
   });
   return { dir, run, file, lesson, engine, contract, topics };
 }
@@ -321,4 +321,15 @@ test("a lesson content change makes content reviews stale too", () => {
   writeFileSync(e.lesson, "export const lesson = { v: 9 };\n");
   e.run("revision", "fx");
   assert.match(e.run("gates", "fx").out, /"technical-reviewer": "FAIL: review is for an older revision"/);
+});
+
+test("a shared engine file listed in a topic's contract does not invalidate content reviews", () => {
+  const e = env({ contractFilesExtra: true });
+  const rev = ready(e);
+  allGreen(e, rev);
+  writeFileSync(e.engine, "export const v = 4;\n");
+  e.run("revision", "fx");
+  const g = e.run("gates", "fx").out;
+  assert.match(g, /"technical-reviewer": "PASS"/);
+  assert.match(g, /"ux-interaction-reviewer": "FAIL: review is for an older revision"/);
 });

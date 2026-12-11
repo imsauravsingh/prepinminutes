@@ -597,6 +597,9 @@ function fitInside(lab: SVGGElement, top: SVGGeometryElement, cx: number, cy: nu
   }
 }
 
+const LABEL_MIN_PX = 9;
+const LABEL_MAX_BOOST = 1.9;
+
 /** Pill with optional icon and text, centred on (x, y). Returns its width. */
 function pill(
   parent: Element,
@@ -1192,6 +1195,76 @@ export class LessonScene {
     this.userView = null;
   }
 
+  /**
+   * On a small stage the whole diagram is scaled down to fit, and its 11-unit pill text can drop to 5 px.
+   * Floating labels (pills, flow labels, badges, names) are enlarged around their own centre so they
+   * stay at least LABEL_MIN_PX on screen, capped at LABEL_MAX_BOOST. Large stages keep boost 1.
+   */
+  private labelBoost = 1;
+  private boostCap = LABEL_MAX_BOOST;
+  private boostFrame = 0;
+  private updateLabelBoost() {
+    const w = this.svg.clientWidth;
+    if (!w) return;
+    // Re-measure collisions a few times a second (labels change per step; cheap: ~20 rects).
+    if (this.boostFrame++ % 30 === 0) {
+      this.boostCap = this.collisionFreeBoost();
+      this.svg.dataset.boostCap = this.boostCap.toFixed(2);
+    }
+    const px = (11 * w) / this.view[2];
+    const boost = Math.min(this.boostCap, LABEL_MAX_BOOST, Math.max(1, LABEL_MIN_PX / px));
+    // Compare with the value actually on the element, so nothing else can leave a stale size behind.
+    const onPage = parseFloat(this.svg.style.getPropertyValue("--label-boost")) || 1;
+    this.labelBoost = onPage;
+    if (Math.abs(boost - onPage) < 0.02) return;
+    this.labelBoost = boost;
+    this.svg.style.setProperty("--label-boost", boost.toFixed(2));
+  }
+
+  /**
+   * Largest boost (1..LABEL_MAX_BOOST) at which enlarging the labels creates no new overlap with another label,
+   * a load meter or a block's own label. Measured for real: each candidate size is applied, the rendered boxes
+   * are compared with the boxes at normal size, then the current size is put back (all within one frame).
+   * A busy diagram therefore stays at its original size instead of piling labels on top of each other.
+   */
+  private collisionFreeBoost() {
+    const grow = [...this.svg.querySelectorAll(".pill, .flow-label, .badge-pill, text.name")];
+    if (!grow.length) return LABEL_MAX_BOOST;
+    const fixed = [...this.svg.querySelectorAll(".meter, .label")];
+    const style = this.svg.style;
+    const before = style.getPropertyValue("--label-boost");
+    const PAD = 3; // keep a little clearance: labels move slightly with the animation
+    const over = (a: DOMRect, b: DOMRect, pad: number) =>
+      Math.min(a.right, b.right) - Math.max(a.left, b.left) > -pad &&
+      Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > -pad;
+    const pairs = (k: number, pad: number) => {
+      style.setProperty("--label-boost", String(k));
+      const g = grow.map((e) => e.getBoundingClientRect());
+      const f = fixed.map((e) => e.getBoundingClientRect());
+      const set = new Set<string>();
+      g.forEach((x, i) => {
+        if (!x.width) return;
+        g.forEach((y, j) => j > i && y.width && over(x, y, pad) && set.add(i + "-" + j));
+        f.forEach((y, j) => y.width && over(x, y, pad) && set.add(i + "-f" + j));
+      });
+      return set;
+    };
+    const base = pairs(1, 0);
+    const ok = (k: number) => [...pairs(k, PAD)].every((key) => base.has(key));
+    let lo = 1;
+    let hi = LABEL_MAX_BOOST;
+    if (ok(hi)) lo = hi;
+    else
+      for (let n = 0; n < 5; n++) {
+        const mid = (lo + hi) / 2;
+        if (ok(mid)) lo = mid;
+        else hi = mid;
+      }
+    if (before) style.setProperty("--label-boost", before);
+    else style.removeProperty("--label-boost");
+    return Math.floor(lo * 20) / 20;
+  }
+
   /** Screen pixel → diagram units. */
   private scale() {
     const r = this.svg.getBoundingClientRect();
@@ -1236,6 +1309,7 @@ export class LessonScene {
     const goal = this.userView || this.target;
     this.view = this.view.map((v, k) => v + (goal[k] - v) * (this.userView ? 0.3 : 0.09));
     this.svg.setAttribute("viewBox", this.view.map((v) => v.toFixed(1)).join(" "));
+    this.updateLabelBoost();
     for (const f of this.flows)
       for (const p of f.dots) {
         if (!this.paused) {

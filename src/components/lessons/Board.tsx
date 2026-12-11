@@ -104,7 +104,7 @@ function Compare({
 
   return (
     <>
-      <div className={styles.bCmp} style={{ gridTemplateColumns: tpl }} role="table">
+      <div className={styles.bCmp} style={{ gridTemplateColumns: tpl, ["--cmp-cols" as string]: columns.length }} role="table">
         <div className={styles.bCmpRow} role="row">
           {labels && <span role="columnheader" />}
           {columns.map((col) => (
@@ -159,7 +159,7 @@ function Compare({
                 </p>
               )}
               <small>
-                Tap <b>Next point</b> (top right) to see the next difference.
+                Tap <b>Next point</b> above the table to see the next difference.
               </small>
             </div>
           ) : (
