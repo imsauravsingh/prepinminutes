@@ -1,11 +1,11 @@
-import type { Lesson, LessonStep } from "@/components/lessons/types";
+import type { ExchangeDiagram, Lesson, LessonStep } from "@/components/lessons/types";
 import type { LiveSim, TraceSim } from "@/components/sim/types";
 
 /*
  * ACID, isolation and transactions. The candidate leaves able to name the four ACID promises, the five concurrency
  * anomalies, the real defaults, how MVCC works, and the cheapest fix per race.
- * Engines per step: 1 Board columns · 2 PrepSim trace · 3 PrepSim trace · 4 diagram + focus · 5 Board columns ·
- * 6 PrepSim live · 7 Board pick · 8 Board flip.
+ * Engines per step (owner's pattern): 1 overview · 2 exchanges + columns · 3 simChapters (trace, trace) ·
+ * 4 diagram + focus (row versions are the lesson) · 5 exchanges + columns · 6 PrepSim live · 7 PrepCompare · 8 exchanges + explain recap.
  * All simulated numbers are illustrative.
  */
 const base = (s: Omit<LessonStep, "show" | "metrics"> & Partial<Pick<LessonStep, "show" | "metrics">>): LessonStep => ({
@@ -232,6 +232,187 @@ export const RACE_SIM: LiveSim = {
   ],
 };
 
+/** Message diagrams reused across steps: the shop's stock row and a two-account transfer. */
+const exchanges = {
+  atomic: {
+    name: "Atomic transfer",
+    caller: "App",
+    service: "Database",
+    messages: [
+      { direction: "send", label: "BEGIN · debit A ₹500 · credit B ₹500" },
+      { direction: "receive", label: "Credit fails · ROLLBACK · A still has its ₹500" },
+    ],
+    takeaway: "All statements commit, or none do. Half a transfer never becomes visible.",
+  },
+  durable: {
+    name: "Durable commit",
+    caller: "App",
+    service: "Database",
+    messages: [
+      { direction: "send", label: "COMMIT" },
+      { direction: "receive", label: "OK only after the write-ahead log is flushed · survives a crash" },
+    ],
+    takeaway: "Once the commit is acknowledged, a power cut does not lose it. A lost disk is a replication problem.",
+  },
+  rrAbort: {
+    name: "Repeatable Read (Postgres)",
+    caller: "Buyer 2",
+    service: "Database",
+    messages: [
+      { direction: "send", label: "UPDATE stock on a row Buyer 1 changed after my snapshot" },
+      { direction: "receive", label: "ERROR: could not serialize access due to concurrent update · retry" },
+    ],
+    takeaway: "Postgres aborts the second writer of the same row. Write skew on different rows still gets through.",
+  },
+  serial: {
+    name: "Serializable",
+    caller: "Doctor 2’s session",
+    service: "Database",
+    messages: [
+      { direction: "send", label: "Check on-call count = 2 · go off call · COMMIT" },
+      { direction: "receive", label: "SQLSTATE 40001 · retry the whole transaction" },
+    ],
+    takeaway: "Serializable stops all five anomalies by aborting one transaction. The app must retry it.",
+  },
+  atomicUpdate: {
+    name: "Atomic update",
+    caller: "Buyer",
+    service: "Database",
+    messages: [
+      { direction: "send", label: "UPDATE items SET stock = stock - 1 WHERE id = 42 AND stock > 0" },
+      { direction: "receive", label: "1 row updated, or 0 rows: sold out" },
+    ],
+    takeaway: "The read and the write are one statement, so there is no gap for another buyer to slip into.",
+  },
+  forUpdate: {
+    name: "Row lock",
+    caller: "Buyer",
+    service: "Database",
+    messages: [
+      { direction: "send", label: "SELECT stock FROM items WHERE id = 42 FOR UPDATE" },
+      { direction: "receive", label: "stock 1 · row locked; the other buyer waits until COMMIT" },
+    ],
+    takeaway: "Safe when the logic needs more than one statement. Buyers queue on a hot row.",
+  },
+  snapshot: {
+    name: "Snapshot report",
+    caller: "Report",
+    service: "Database",
+    messages: [
+      { direction: "send", label: "BEGIN REPEATABLE READ · SUM(balance) per branch" },
+      { direction: "receive", label: "One consistent view from the start · writers never blocked" },
+    ],
+    takeaway: "MVCC gives the report one snapshot. Old row versions stay until it finishes.",
+  },
+} satisfies Record<string, ExchangeDiagram>;
+
+const OVERVIEW = base({
+  short: "Start here",
+  tag: "PROBLEM",
+  title: "Two buyers, one last ticket",
+  overview: {
+    title: "How do you stop overlapping transactions from breaking your data?",
+    context:
+      "Item 42 has one ticket left. Two buyers read stock = 1 at the same moment, both subtract one and both commit. The database said yes twice, and you sold a ticket you did not have. Ask which anomaly it is, which level allows it, and which fix costs least.",
+    options: [
+      {
+        name: "Atomic update",
+        interaction: "Read and write in one statement with a condition.",
+        useWhen: "The change fits in one UPDATE, such as stock = stock - 1 WHERE stock > 0.",
+        poorFit: "Logic that needs several reads and decisions in the app.",
+        example: "Both buyers send the UPDATE; one gets 1 row updated, the other 0 rows: sold out.",
+        benefit: "Cheapest fix: no extra waits or retries.",
+        cost: "The rule must be expressible in SQL.",
+        limitation: "Does not cover rules that span several rows, such as write skew.",
+      },
+      {
+        name: "Row lock",
+        interaction: "SELECT … FOR UPDATE, then write, then COMMIT.",
+        useWhen: "The app must read, decide and write the same rows.",
+        poorFit: "A very hot row that many sessions want at once.",
+        example: "Buyer 1 locks item 42; buyer 2 waits, then sees stock = 0.",
+        benefit: "Correct at the default level.",
+        cost: "Waits on hot rows and a risk of deadlocks.",
+        limitation: "Only locks rows you read, not rows that do not exist yet.",
+      },
+      {
+        name: "Version check",
+        interaction: "Write only if the version is unchanged; otherwise retry.",
+        useWhen: "Conflicts are rare, such as editing a profile.",
+        poorFit: "High contention, where most attempts retry.",
+        example: "UPDATE … SET version = 8 WHERE version = 7; 0 rows means someone else won.",
+        benefit: "No locks held while the user thinks.",
+        cost: "Retries under contention.",
+        limitation: "Detects conflicts; does not prevent them.",
+      },
+      {
+        name: "Serializable + retry",
+        interaction: "The database aborts any transaction that would break serial order.",
+        useWhen: "Rules span several rows, such as at least one doctor on call.",
+        poorFit: "Hot paths where aborts would pile up.",
+        example: "Two doctors leave together; one commit fails with 40001 and retries.",
+        benefit: "Blocks all five anomalies.",
+        cost: "The most aborts, and every caller must retry.",
+        limitation: "Still one database; it does not span services.",
+      },
+    ],
+    stages: [
+      { label: "ACID", summary: "Four promises; Isolation is the hard one." },
+      { label: "Anomalies", summary: "Three read bugs and two write bugs." },
+      { label: "Levels", summary: "Postgres defaults to RC, MySQL to RR." },
+      { label: "Fixes", summary: "Cheapest tool that stops that race." },
+    ],
+    comparisons: [
+      {
+        label: "Which race is it?",
+        question: "Do both sessions write the same row, or different rows?",
+        cases: [
+          {
+            situation: "Two buyers read stock = 1 for item 42 and both write stock = 0.",
+            choice: "Atomic update",
+            path: ["Read and write in one statement", "Second buyer gets 0 rows", "Sold out"],
+            benefit: "No waits or retries, and correct at Read Committed.",
+            cost: "Only works when the rule fits in one statement.",
+          },
+          {
+            situation: "Two doctors each see 2 on call and each go off call, on their own rows.",
+            choice: "Serializable with retry",
+            path: ["Both check the count", "One commit fails with 40001", "Retry sees 1 on call"],
+            benefit: "The rule “at least one on call” holds even though the rows differ.",
+            cost: "Aborts and retries, or waits if you lock the roster instead.",
+          },
+        ],
+        exercise: {
+          prompt:
+            "You move the transfer between Accounts and Payments into two services with two databases. Does one BEGIN … COMMIT still protect it?",
+          choices: [
+            {
+              label: "No: use a saga or two-phase commit",
+              consequence:
+                "Each service commits locally and compensates on failure, or a coordinator runs two-phase commit. More moving parts and eventual consistency.",
+            },
+            {
+              label: "Yes, wrap both calls in one transaction",
+              consequence:
+                "The transaction covers only one database. A crash between the calls leaves money debited and never credited.",
+            },
+            {
+              label: "Raise both to Serializable",
+              consequence: "Isolation levels act inside one database. They do nothing across two.",
+            },
+          ],
+        },
+      },
+    ],
+  },
+  text: [
+    "A transaction promises all or nothing, but two transactions that <b>overlap</b> can still produce wrong data, even when both commit.",
+    "Compare the four fixes, then decide what happens when a transfer spans two services.",
+  ],
+  metrics: { block: ["—"], bug: ["Lost update"], cost: ["Pick the cheapest fix"] },
+  learned: 0,
+});
+
 export const acidLesson: Lesson = {
   slug: "acid-transactions-consistency",
   title: "ACID Properties, Isolation & Transactions",
@@ -249,7 +430,11 @@ export const acidLesson: Lesson = {
     { a: "reader", b: "v1", via: [[9, 2]] },
     { a: "reader", b: "v2", via: [[9, 8]] },
   ],
-  metricsSpec: [{ id: "block", label: "Reader blocked?", icon: "alert" }],
+  metricsSpec: [
+    { id: "block", label: "Reader blocked?", icon: "alert" },
+    { id: "bug", label: "Anomaly", icon: "activity" },
+    { id: "cost", label: "Price", icon: "gauge" },
+  ],
   learn: [
     "Say what each ACID letter promises, and that Consistency is not CAP consistency",
     "Recognise dirty read, non-repeatable read, phantom, lost update and write skew by sequence",
@@ -259,16 +444,19 @@ export const acidLesson: Lesson = {
     "Know where one database transaction stops",
   ],
   steps: [
+    OVERVIEW,
     base({
       short: "ACID",
-      tag: "PROBLEM",
+      tag: "TECHNIQUE",
       title: "ACID, letter by letter",
       text: [
-        "The interview opener: <b>what does ACID stand for, and which letter is the hard one?</b> Reveal each row and say it out loud.",
+        "The interview opener: <b>what does ACID stand for, and which letter is the hard one?</b> Open <b>Comparison table</b>, reveal each row and say it out loud.",
         "<b>Consistency</b> here means your rules (constraints, balances that add up) hold. It is not CAP consistency, which is replicas agreeing. <b>Isolation</b> is the hard letter, because it has levels and trade-offs.",
         "For the atomic transfer and rollback trace, see <b>sql-vs-nosql-modeling</b>. This lesson is about what happens when two transactions overlap.",
       ],
       learned: 1,
+      exchanges: [exchanges.atomic, exchanges.durable],
+      metrics: { block: ["—"], bug: ["Partial work"], cost: ["Undo and log"] },
       board: {
         mode: "columns",
         prompt: "Four promises, four questions",
@@ -318,26 +506,29 @@ export const acidLesson: Lesson = {
       },
     }),
     base({
-      short: "Read bugs",
-      tag: "PROBLEM",
-      title: "Reading wrong values",
-      text: [
-        "Two sessions, T1 and T2, take turns on one row. <b>9 frames</b>, three anomalies of 3 frames each. Press the arrow to step, and watch the red frame where the wrong value shows up. Values are illustrative.",
-        "<b>Dirty read</b>: you see an uncommitted change. <b>Non-repeatable read</b>: the same row reads differently twice. <b>Phantom</b>: a new matching row appears between two queries.",
+      short: "Anomalies",
+      tag: "TECHNIQUE",
+      title: "Reading wrong values, then writing them",
+      simChapters: [
+        {
+          label: "Read bugs",
+          instruction:
+            "Step through 9 frames, three anomalies of 3 frames each, and watch the red frame where the wrong value shows up: dirty read, non-repeatable read, phantom.",
+          sim: READ_ANOMALY_SIM,
+        },
+        {
+          label: "Write bugs",
+          instruction:
+            "Step through 12 frames. Frames 1 to 6 show a lost update; frames 7 to 12 show write skew with two on-call doctors. Both sessions commit and the result is still wrong.",
+          sim: WRITE_ANOMALY_SIM,
+        },
       ],
-      learned: 1,
-      sim: READ_ANOMALY_SIM,
-    }),
-    base({
-      short: "Write bugs",
-      tag: "PROBLEM",
-      title: "Both commit, result is wrong",
       text: [
-        "<b>12 frames</b>, press the arrow. Frames 1 to 6 show a <b>lost update</b>: both sessions read 100, both write, one effect vanishes (illustrative amounts).",
-        "Frames 7 to 12 show <b>write skew</b>: two on-call doctors each see 2 on call and each leave, so 0 remain. They write different rows, so nothing overwrites. Fixes come in step 6.",
+        "Two sessions, T1 and T2, take turns. <b>Dirty read</b>: you see an uncommitted change. <b>Non-repeatable read</b>: the same row reads differently twice. <b>Phantom</b>: a new matching row appears between two queries.",
+        "<b>Lost update</b>: both read 100, both write, one effect vanishes. <b>Write skew</b>: two on-call doctors each see 2 on call and each leave, so 0 remain; they write different rows, so nothing overwrites. Values are illustrative; fixes come in the race step.",
       ],
       learned: 2,
-      sim: WRITE_ANOMALY_SIM,
+      metrics: { block: ["—"], bug: ["Five anomalies"], cost: ["—"] },
     }),
     base({
       short: "MVCC",
@@ -400,11 +591,13 @@ export const acidLesson: Lesson = {
       tag: "TECHNIQUE",
       title: "Isolation levels against anomalies",
       text: [
-        "Reveal each row. Defaults: <b>Postgres is Read Committed</b>, <b>MySQL InnoDB is Repeatable Read</b>. Postgres treats Read Uncommitted as Read Committed, so it never allows dirty reads.",
+        "Open <b>Comparison table</b> and reveal each row. Defaults: <b>Postgres is Read Committed</b>, <b>MySQL InnoDB is Repeatable Read</b>. Postgres treats Read Uncommitted as Read Committed, so it never allows dirty reads.",
         "Postgres Repeatable Read is snapshot isolation: no phantoms, but <b>write skew still happens</b>. Serializable blocks all five but aborts a transaction with a retryable error (SQLSTATE 40001).",
         "The SQL standard's table differs from real engines. Check your engine.",
       ],
       learned: 4,
+      exchanges: [exchanges.rrAbort, exchanges.serial],
+      metrics: { block: ["No"], bug: ["Write skew survives RR"], cost: ["Aborts at Serializable"] },
       board: {
         mode: "columns",
         prompt: "Three levels, eight questions",
@@ -466,7 +659,7 @@ export const acidLesson: Lesson = {
     }),
     base({
       short: "Race sim",
-      tag: "SOLUTION",
+      tag: "TECHNIQUE",
       title: "Race the fixes",
       text: [
         "RC = Read Committed, RR = Repeatable Read. Live sim, all numbers illustrative. Switches: <b>RC, no fix, high</b>, <b>RC, row lock, high</b>, <b>RC, version check, high</b>, <b>RR, no fix, high</b>, <b>Serializable, high</b>, then the same four at low contention: <b>RC, no fix, low</b>, <b>RC, row lock, low</b>, <b>RC, version check, low</b>, <b>Serializable, low</b>.",
@@ -474,126 +667,107 @@ export const acidLesson: Lesson = {
         "Row lock trades waits for safety. A version check trades retries. Serializable trades the most aborts. The cheapest fix of all is an atomic <code>UPDATE stock = stock - 1 WHERE stock &gt; 0</code>.",
       ],
       learned: 5,
+      metrics: { block: ["—"], bug: ["Lost update or skew"], cost: ["Waits, retries, aborts"] },
       sim: RACE_SIM,
     }),
     base({
-      short: "Decide",
+      short: "Choose",
       tag: "SOLUTION",
       title: "Cheapest tool that stops the bug",
+      compare: {
+        subject: "The shop’s database",
+        question: "Which anomaly is it, and what is the cheapest tool that stops it?",
+        cases: [
+          {
+            title: "Last ticket sold twice",
+            signal: "Lost update on one row",
+            bestFit: "Atomic update",
+            situation: "Two buyers read stock = 1 and both write stock = 0.",
+            rationale:
+              "Read then write is a lost update at Read Committed. One conditional UPDATE closes the gap with no extra cost.",
+            reconsider:
+              "If the purchase needs several reads and checks, use SELECT … FOR UPDATE and accept waits on the hot row.",
+            exchange: exchanges.atomicUpdate,
+          },
+          {
+            title: "Report while writes run",
+            signal: "Needs one consistent view",
+            bestFit: "Snapshot (Repeatable Read)",
+            situation: "A finance report sums balances while transfers keep committing.",
+            rationale: "A snapshot gives one view and readers do not block writers. Serializable would add aborts for nothing.",
+            reconsider: "If small drift between statements is fine, Read Committed is enough.",
+            exchange: exchanges.snapshot,
+          },
+          {
+            title: "At least one doctor on call",
+            signal: "Write skew across rows",
+            bestFit: "Serializable + retry",
+            situation: "Two doctors each see 2 on call and each go off call.",
+            rationale:
+              "Each check passes on its own snapshot; Repeatable Read allows it. Serializable aborts one; accept retries.",
+            reconsider: "If retries pile up, lock the roster rows with FOR UPDATE first and accept waits.",
+            exchange: exchanges.serial,
+          },
+          {
+            title: "Money across two services",
+            signal: "Two databases",
+            bestFit: "Saga or two-phase commit",
+            situation: "Accounts debits, then Payments credits, each in its own database.",
+            rationale:
+              "A transaction covers one database. Accept more moving parts and eventual consistency (later distributed transaction topics).",
+            reconsider: "If both tables can live in one database, one local transaction is far simpler.",
+          },
+        ],
+      },
       text: [
-        "Pick the scenario, then decide. Use the cheapest tool that stops <b>that</b> anomaly, and say its cost.",
+        "Use the cheapest tool that stops <b>that</b> anomaly, and say its cost. Select each situation.",
         "A single-database transaction stops at the database. Across two services it does not help.",
       ],
       learned: 6,
-      board: {
-        mode: "pick",
-        prompt: "Which scenario do you want to decide?",
-        start: null,
-        options: [
-          {
-            id: "ticket",
-            label: "Last ticket sold twice",
-            rows: [
-              ["Tempting", "Read stock in the app, then write stock - 1", "bad"],
-              ["Better", "Atomic UPDATE with WHERE stock > 0, or FOR UPDATE", "good"],
-              ["Cost accepted", "A row lock makes buyers queue on a hot item"],
-            ],
-            verdict:
-              "Read then write is a lost update at Read Committed. An atomic update is cheapest. A lock is the fallback. Cost: waits on a hot row.",
-          },
-          {
-            id: "report",
-            label: "Report reads while writes run",
-            rows: [
-              ["Tempting", "Run the report at Serializable", "bad"],
-              ["Better", "Repeatable Read snapshot, or Read Committed if drift is fine", "good"],
-              ["Cost accepted", "A snapshot may be slightly stale and keeps old versions"],
-            ],
-            verdict:
-              "A report needs one consistent view, not write protection. A snapshot gives it, and readers do not block writers. Serializable adds aborts for nothing.",
-          },
-          {
-            id: "oncall",
-            label: "At least one on-call doctor",
-            rows: [
-              ["Tempting", "Repeatable Read, since each check passes", "bad"],
-              ["Better", "Serializable with retry, or lock the roster rows first", "good"],
-              ["Cost accepted", "Aborts and retries, or waits on the lock"],
-            ],
-            verdict:
-              "Two checks pass on one snapshot, then both leave: write skew, which Repeatable Read allows. Serializable or an explicit lock stops it. Cost: retries or waits.",
-          },
-          {
-            id: "cross",
-            label: "Money across two services",
-            rows: [
-              ["Tempting", "One BEGIN and COMMIT around both calls", "bad"],
-              ["Better", "A saga or two-phase commit: see those topics", "good"],
-              ["Cost accepted", "More moving parts, and eventual consistency"],
-            ],
-            verdict:
-              "A transaction covers one database. Two services with two databases need a saga or two-phase commit, covered in the later distributed transaction topics. Cost: complexity.",
-          },
-        ],
-      },
+      metrics: { block: ["No"], bug: ["Name it first"], cost: ["Waits, retries or aborts"] },
     }),
     base({
-      short: "Recap",
+      short: "Interview answer",
       tag: "RECAP",
-      title: "Say it in the interview",
+      title: "A short answer that shows your reasoning",
+      exchanges: [exchanges.atomicUpdate, exchanges.forUpdate, exchanges.serial],
+      explain: [
+        {
+          label: "Evidence",
+          question: "What did the race show?",
+          example:
+            "At Read Committed with no fix, about 55% of contended purchases lost an update. A row lock made 50% wait; a version check made 60% retry (illustrative).",
+          reasoning: "The default level does not stop every race. Each fix trades the bug for waits, retries or aborts.",
+        },
+        {
+          label: "Decision",
+          question: "What would you use for the last ticket?",
+          example: "UPDATE items SET stock = stock - 1 WHERE id = 42 AND stock > 0.",
+          reasoning:
+            "An atomic update is the cheapest fix for a lost update. Fall back to FOR UPDATE when the logic needs more than one statement.",
+        },
+        {
+          label: "Change the choice",
+          question: "What if the rule spans rows, like on-call doctors?",
+          example: "Each doctor’s check passes on its own snapshot, and both leave.",
+          reasoning:
+            "That is write skew, which Postgres Repeatable Read still allows. Use Serializable and retry on 40001, or lock the roster rows. Across two services, use a saga or two-phase commit.",
+        },
+        {
+          label: "Interview answer",
+          question: "How would you say it in 30 seconds?",
+          example:
+            "“ACID is atomic, consistent, isolated, durable. Consistency means my invariants hold, not CAP. Isolation is the hard one: Postgres defaults to Read Committed, MySQL to Repeatable Read, and both allow some anomalies.”",
+          reasoning:
+            "Add the fix and its cost: “I stop a race with an atomic update, a row lock, a version check or Serializable with retry, and I pay in waits or aborts. A transaction covers one database.” Next: distributed transactions, database-indexing-optimization.",
+        },
+      ],
       text: [
-        'Tap each card to turn it. The 30-second answer: <b>"ACID is atomic, consistent, isolated, durable. Consistency means my invariants hold, not CAP. Isolation is the hard one: Postgres defaults to Read Committed and MySQL to Repeatable Read, and both still allow some anomalies, such as write skew. I stop a specific race with an atomic update, a row lock, a version check with retry, or Serializable with retry, and I pay in waits or aborts. A transaction covers one database."</b>',
-        "Next topics: distributed transactions with sagas and two-phase commit, and database-indexing-optimization.",
+        "“ACID is atomic, consistent, isolated, durable. Consistency means my invariants hold, not CAP. Isolation is the hard one: Postgres defaults to Read Committed and MySQL to Repeatable Read, and both still allow some anomalies, such as write skew.”",
+        "“I stop a specific race with an atomic update, a row lock, a version check with retry, or Serializable with retry, and I pay in waits or aborts. A transaction covers one database.”",
       ],
       learned: 6,
-      board: {
-        mode: "flip",
-        prompt: "Tap each card to turn it over",
-        cards: [
-          {
-            id: "f1",
-            text: "1. ACID letters",
-            sub: "A, C, I, D",
-            back: "Atomic: all or nothing. Consistent: your invariants hold, not CAP. Isolated: overlap is safe. Durable: commit survives a crash.",
-          },
-          {
-            id: "f2",
-            text: "2. Read anomalies",
-            sub: "dirty, non-repeatable, phantom",
-            back: "Dirty: see uncommitted data. Non-repeatable: same row, two values. Phantom: a new matching row appears.",
-          },
-          {
-            id: "f3",
-            text: "3. Write anomalies",
-            sub: "lost update, write skew",
-            back: "Lost update: both read, both write, one effect gone. Write skew: each check passes on its own snapshot, together they break a rule.",
-          },
-          {
-            id: "f4",
-            text: "4. MVCC",
-            sub: "versions and snapshots",
-            back: "Writes create new row versions, reads use a snapshot, so readers and writers do not block. Cost: old versions kept, cleaned later.",
-          },
-          {
-            id: "f5",
-            text: "5. Defaults",
-            sub: "Postgres, MySQL",
-            back: "Postgres: Read Committed (Read Uncommitted acts as it). MySQL InnoDB: Repeatable Read. Postgres Repeatable Read still allows write skew.",
-          },
-          {
-            id: "f6",
-            text: "6. Fix costs",
-            sub: "lock, version, Serializable",
-            back: "Atomic update: cheapest. Row lock: waits. Version check: retries under contention. Serializable: most aborts, retry on 40001.",
-          },
-          {
-            id: "f7",
-            text: "7. Where it stops",
-            sub: "one database",
-            back: "A transaction covers one database. Across services use a saga or two-phase commit: later topics.",
-          },
-        ],
-      },
+      metrics: { block: ["No"], bug: ["Stopped"], cost: ["Named"] },
     }),
   ],
 };

@@ -14,23 +14,38 @@ const ok = (name, fn) => {
   console.log("ok -", name);
 };
 const nodes = new Set(L.nodes.map((x) => x.id));
-const engine = (s) => (s.board ? `board:${s.board.mode}` : s.sim ? `prepsim:${s.sim.kind}` : s.config ? "tryit" : "diagram");
+const engine = (s) =>
+  [
+    s.overview && "overview",
+    s.exchanges && "exchanges",
+    s.explain && "explain",
+    s.compare && "compare",
+    s.simChapters && "chapters",
+    s.board && `board:${s.board.mode}`,
+    s.sim && `prepsim:${s.sim.kind}`,
+  ]
+    .filter(Boolean)
+    .join("+") || "diagram";
 const labels = (v) =>
   (v.flows ?? []).filter((f) => f.label).length + Object.keys(v.badges ?? {}).length + Object.keys(v.captions ?? {}).length;
 const plain = (t) => t.replace(/<[^>]+>/g, "");
 const words = (t) => t.trim().split(/\s+/).length;
 
-ok("8 steps, planned engines, RECAP last", () => {
+ok("8 steps in the owner's engine pattern, MVCC diagram kept, RECAP last", () => {
   assert.deepEqual(L.steps.map(engine), [
-    "board:columns",
-    "prepsim:trace",
-    "prepsim:trace",
+    "overview",
+    "exchanges+board:columns",
+    "chapters",
     "diagram",
-    "board:columns",
+    "exchanges+board:columns",
     "prepsim:live",
-    "board:pick",
-    "board:flip",
+    "compare",
+    "exchanges+explain",
   ]);
+  assert.deepEqual(
+    L.steps[2].simChapters.map((c) => c.sim),
+    [RA, WA],
+  );
   assert.equal(L.steps.at(-1).tag, "RECAP");
 });
 ok("text length and no AI content", () => {
@@ -70,7 +85,9 @@ ok("trace B: lost update 100 + 10 + 20 -> 120 not 130; write skew 2 -> 0", () =>
   const ws = WA.frames.slice(6);
   assert.ok(ws[0].vars.db.includes("(2)") && ws[3].vars.db.includes("(1)") && ws[4].vars.db.includes("(0)"));
   assert.ok(WA.vars.every((v) => v.text));
-  assert.ok(L.steps[1].text.join("").includes("9 frames") && L.steps[2].text.join("").includes("12 frames"));
+  assert.ok(
+    L.steps[2].simChapters[0].instruction.includes("9 frames") && L.steps[2].simChapters[1].instruction.includes("12 frames"),
+  );
 });
 const stats = (sw) => {
   const w = { ...Object.fromEntries(R.paths.map((p) => [p.id, p.weight])), ...(sw.weights ?? {}) };
@@ -103,11 +120,11 @@ ok("race sim: notes carry the numbers; text names switches and counters", () => 
   assert.ok(/illustrative/.test(t));
 });
 ok("ACID board: 4 columns x 4 rows, pointer present, C is not CAP C", () => {
-  const b = L.steps[0].board;
+  const b = L.steps[1].board;
   assert.equal(b.columns.length, 4);
   assert.equal(b.compare.rows.length, 4);
   for (const c of b.columns) assert.equal(b.cards.filter((x) => x.col === c.id).length, 4);
-  assert.ok(L.steps[0].text.join("").includes("sql-vs-nosql-modeling"));
+  assert.ok(L.steps[1].text.join("").includes("sql-vs-nosql-modeling"));
   assert.ok(/CAP/.test(JSON.stringify(b)));
 });
 ok("levels board: 3 columns x 8 rows, cells <= 8 words, defaults marked, facts", () => {
@@ -123,18 +140,17 @@ ok("levels board: 3 columns x 8 rows, cells <= 8 words, defaults marked, facts",
   assert.ok(!/MySQL[^"]*lost update/i.test(JSON.stringify(b)));
   assert.ok(/SQL standard/.test(L.steps[4].text.join("")));
 });
-ok("pick board: 4 scenarios, bad option, cost, cross-service pointer, start null", () => {
-  const b = L.steps[6].board;
-  assert.equal(b.start, null);
-  assert.equal(b.options.length, 4);
-  for (const o of b.options) {
-    assert.ok(o.rows.some((r) => r[2] === "bad") && o.rows.some((r) => r[0] === "Cost accepted") && o.verdict);
-  }
-  assert.ok(/saga/.test(b.options[3].verdict) && /two-phase/.test(b.options[3].verdict));
+ok("choose: atomic update, snapshot, serializable, saga; cross-service names saga and two-phase commit", () => {
+  const c = L.steps[6].compare.cases;
+  assert.equal(c.length, 4);
+  for (const x of c) assert.ok(x.rationale && x.reconsider);
+  assert.ok(/Saga/.test(c[3].bestFit) && /two-phase/.test(c[3].bestFit));
 });
-ok("flip board: recap cards, interview answer", () => {
-  const b = L.steps[7].board;
-  assert.ok(b.cards.length >= 6 && b.cards.every((c) => c.back));
-  assert.ok(/30-second/.test(L.steps[7].text.join("")));
+ok("recap: evidence, decision, change, interview answer; 30-second answer text", () => {
+  assert.deepEqual(
+    L.steps[7].explain.map((c) => c.label),
+    ["Evidence", "Decision", "Change the choice", "Interview answer"],
+  );
+  assert.match(JSON.stringify(L.steps[7].explain), /40001/);
 });
 console.log("all checks passed");
