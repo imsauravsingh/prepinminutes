@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lesson design plan: engine or custom UI</title>
+<style>
+:root{--paper:#f4ebe0;--card:#fbf6ef;--ink:#2a2622;--muted:#6f665c;--line:#e2d6c6;--line-2:#cdbfab;--green:#cfe5b8;--green-ink:#3d6b26;--red:#f3c9c2;--red-ink:#a8402f;--amber:#f6e2b5;--purple:#e1d3f5;--blue-ink:#2f4f9a}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.5 -apple-system,system-ui,sans-serif}
+main{max-width:860px;margin:0 auto;padding:18px 14px 60px}h1{font-size:22px;margin:4px 0}h2{font-size:17px;margin:26px 0 8px}h3{font-size:15px;margin:0 0 6px}
+.sub{color:var(--muted);font-size:13px}
+.card{background:var(--card);border:1.5px solid var(--ink);border-radius:14px;padding:14px;margin:10px 0;box-shadow:0 4px 0 var(--line),0 4px 0 1.5px var(--ink)}
+.tag{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.04em;padding:2px 8px;border-radius:99px;border:1.5px solid var(--ink);margin-right:4px}
+.eng{background:var(--green)}.cus{background:var(--purple)}.brd{background:var(--amber)}
+table{width:100%;border-collapse:collapse;font-size:13px}td,th{border-bottom:1px solid var(--line);padding:7px 6px;text-align:left;vertical-align:top}
+.steps li{margin:6px 0}.lens{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px}
+.lens div{background:#fff;border:1px solid var(--line-2);border-radius:10px;padding:9px;font-size:13px}.lens b{display:block;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.demo{background:#fff;border:1.5px solid var(--ink);border-radius:12px;padding:12px;margin-top:10px}
+button{font:inherit;font-size:13px;font-weight:600;border:1.5px solid var(--ink);background:var(--card);border-radius:99px;padding:6px 12px;margin:3px 4px 3px 0;cursor:pointer;box-shadow:0 2px 0 var(--ink)}
+button.on{background:var(--ink);color:#fff}
+.lanes{display:grid;grid-template-columns:1fr 54px 1fr;gap:6px;align-items:center;margin:10px 0}
+.node{border:1.5px solid var(--ink);border-radius:10px;padding:10px;text-align:center;background:var(--card)}
+.node .v{font-size:22px;font-weight:800}.link{height:4px;background:var(--ink);border-radius:2px;position:relative}
+.link.cut{background:repeating-linear-gradient(90deg,var(--red-ink) 0 6px,transparent 6px 10px)}
+.out{font-size:13px;min-height:42px;padding:8px;border-radius:8px;background:var(--paper)}
+.bucket{display:flex;gap:4px;flex-wrap:wrap;min-height:34px;margin:8px 0;padding:6px;border:1.5px dashed var(--line-2);border-radius:10px}
+.tok{width:20px;height:20px;border-radius:50%;background:var(--amber);border:1.5px solid var(--ink)}
+.log{font-size:12px;font-family:ui-monospace,monospace;max-height:120px;overflow:auto;background:var(--paper);border-radius:8px;padding:6px}
+.ok{color:var(--green-ink)}.no{color:var(--red-ink)}
+.rule{border-left:4px solid var(--ink);padding:6px 10px;background:#fff;border-radius:0 8px 8px 0;margin:6px 0;font-size:14px}
+</style></head><body><main>
+<h1>Lesson design plan: engine or custom UI</h1>
+<div class="sub">Demo for the owner · the rule, the candidate lens, and two worked topics (CAP theorem, rate limiter) with live mini-demos</div>
+
+<h2>1. How a topic gets its design</h2>
+<div class="card">
+<div class="rule"><b>Start from the candidate, not the format.</b> The architect first writes the candidate lens (below). Then each step picks whatever makes its "aha" clearest.</div>
+<div class="rule"><b>Prefer an engine when the topic maps onto one.</b> Candidates already know the engines from other lessons, so they learn the idea and not a new UI. Engines are also cheaper to build and review.</div>
+<div class="rule"><b>Design a custom UI when no engine fits.</b> That's when the idea has its own natural shape (a bucket, a timeline, a dial, a log), and forcing it into boxes and arrows would hide the point.</div>
+<div class="rule"><b>Never use a default skeleton.</b> Columns only for real comparisons, flip only for recall, pick only for real choices. Every step's engine needs a one-line reason in the contract.</div>
+<table>
+<tr><th>What the step must show</th><th>Use</th></tr>
+<tr><td>Parts of a system and requests moving between them</td><td><span class="tag eng">PrepFlow diagram</span> + focus taps</td></tr>
+<tr><td>"What happens if I change X" with numbers</td><td><span class="tag eng">Try It</span> on the diagram</td></tr>
+<tr><td>A value changing frame by frame (an algorithm, a sequence)</td><td><span class="tag eng">PrepSim trace</span></td></tr>
+<tr><td>Traffic over time, failures, live counters</td><td><span class="tag eng">PrepSim live</span> + switches</td></tr>
+<tr><td>Real comparison · classify · choose · recall</td><td><span class="tag brd">Board</span> columns · sort · pick · flip</td></tr>
+<tr><td>An idea with its own shape: a bucket filling, two replicas over time, a quorum dial, an append-only log</td><td><span class="tag cus">Custom UI</span>, built as a reusable widget</td></tr>
+<tr><td>Any of the above</td><td>PrepMotion handles the motion only and never decides what is shown</td></tr>
+</table>
+</div>
+
+<h2>2. Candidate lens (written before any design)</h2>
+<div class="card"><div class="lens">
+<div><b>Interviewers probe</b>The 2–3 questions a real interviewer asks on this topic</div>
+<div><b>Common mistake</b>The one misconception most candidates bring</div>
+<div><b>Aha moment</b>The single picture that makes it click</div>
+<div><b>Say it in 30 s</b>The answer the candidate should be able to give at the end</div>
+</div><p class="sub">The lesson is judged against these four, and the candidate reviewer checks each one.</p></div>
+
+<h2>3. Worked topic: CAP &amp; PACELC</h2>
+<div class="card">
+<div class="lens">
+<div><b>Interviewers probe</b>"During a partition, what does your system do: reject or serve stale?" · "Why isn't CA an option?" · "What about when there is no partition?" (PACELC)</div>
+<div><b>Common mistake</b>"Pick 2 of 3" as a permanent design choice. In fact you only choose when a partition happens.</div>
+<div><b>Aha moment</b>Cut the link between two replicas, then send a write and a read. Seeing CP refuse and AP return old data makes it click.</div>
+<div><b>Say it in 30 s</b>Partitions will happen, so the real choice during one is consistency or availability. Otherwise (PACELC) the trade-off is latency or consistency.</div>
+</div>
+<ol class="steps">
+<li><span class="tag cus">Custom UI</span> <b>Two replicas, cut the link</b>. Two lanes with a link you can cut, and Write / Read buttons. No engine shows "the same request gives a different answer depending on the mode" this directly. Try it below.</li>
+<li><span class="tag eng">PrepSim live</span> <b>Under load</b>. Users hit both sides of a partition. Switches are CP and AP, and the counters show rejected %, stale reads % and latency. This reuses the engine because it is traffic over time.</li>
+<li><span class="tag brd">Board pick</span> <b>Which side would you choose?</b> Bank balance, shopping cart, likes counter, seat booking. Each choice has a reason.</li>
+<li><span class="tag eng">Try It</span> <b>PACELC: no partition</b>. A replication slider (sync to async) with latency and staleness tiles. The trade-off still exists when nothing is broken.</li>
+<li><span class="tag brd">Board flip</span> <b>Recap</b>. The 30-second answer and real systems (Spanner, Dynamo-style, Cassandra tunable).</li>
+</ol>
+<div class="demo" id="cap">
+<h3>Live mini-demo: step 1 (custom UI)</h3>
+<div><button data-m="CP" class="on">CP mode</button><button data-m="AP">AP mode</button> <button id="cut">✂ Cut link</button></div>
+<div class="lanes"><div class="node">Replica A<div class="v" id="a">10</div></div><div class="link" id="lnk"></div><div class="node">Replica B<div class="v" id="b">10</div></div></div>
+<div><button id="w">Write 20 to A</button><button id="r">Read from B</button><button id="reset">Reset</button></div>
+<div class="out" id="capout">Cut the link, then write to A and read from B. Then switch the mode and try again.</div>
+</div>
+</div>
+
+<h2>4. Worked topic: Rate limiter</h2>
+<div class="card">
+<div class="lens">
+<div><b>Interviewers probe</b>"Token bucket vs fixed window: what breaks?" · "Where does the limiter live?" · "How do you do it across 10 servers?"</div>
+<div><b>Common mistake</b>A fixed window per minute. It lets a 2× burst through at the window edge.</div>
+<div><b>Aha moment</b>Watch tokens drip into a bucket, spam requests, and see the bucket empty and start rejecting.</div>
+<div><b>Say it in 30 s</b>The bucket refills at r/s up to a capacity of b, and each request takes one token. That allows short bursts but caps the long-run rate. Keep the counts in Redis to share them across servers.</div>
+</div>
+<ol class="steps">
+<li><span class="tag cus">Custom UI</span> <b>The bucket</b>. Tokens drip in and you spam requests. A bucket has its own natural shape; boxes and arrows would hide it. Try it below.</li>
+<li><span class="tag eng">PrepSim trace</span> <b>Fixed window edge burst</b>. A frame-by-frame timeline shows 100 requests at 0:59 and 100 more at 1:00, so 200 get through in 2 seconds.</li>
+<li><span class="tag brd">Board columns</span> <b>4 algorithms compared</b>: token bucket, leaky bucket, fixed window, sliding log. A real comparison, so columns fit.</li>
+<li><span class="tag eng">PrepFlow diagram</span> <b>Where it lives</b>. Gateway → Redis shared counter → services, with focus taps for per-server vs shared counts.</li>
+<li><span class="tag brd">Board flip</span> <b>Recap</b>. The 30-second answer, 429 + Retry-After, and fail open vs fail closed.</li>
+</ol>
+<div class="demo" id="rl">
+<h3>Live mini-demo: step 1 (custom UI)</h3>
+<div class="sub">Capacity 5 tokens · refill 1 token/second (illustrative)</div>
+<div class="bucket" id="bucket"></div>
+<div><button id="req">Send 1 request</button><button id="burst">Send 8 at once</button></div>
+<div class="log" id="rllog"></div>
+</div>
+</div>
+
+<h2>5. How custom UIs get built (cost and rules)</h2>
+<div class="card">
+<ul>
+<li><b>Widget slot (one small, additive engine change, needs your approval).</b> A step gets <code>widget: { id: "token-bucket", props: {…} }</code>, still plain data, so it can move to the database. Each widget is a component in <code>src/components/lessons/widgets/</code>, registered by id and built on PrepInMinutes tokens and PrepMotion.</li>
+<li><b>Reusable, not one-off.</b> A widget is designed to serve several topics. For example, the "replica lanes" widget serves CAP, replication lag, quorum and read-your-writes. Every new widget is listed for your OK before it is built.</li>
+<li><b>Expected mix:</b> about 70–80% of steps on existing engines, and 1 custom step in roughly 1 topic out of 3.</li>
+<li><b>Cost:</b> a widget is a one-time build of about 150–200k tokens (builder plus a UX review of its first use). After that, reusing it costs the same as an engine step. The UX reviewer only runs for steps that use a widget's first version.</li>
+</ul>
+</div>
+
+<h2>6. Token plan (applied today) and estimate</h2>
+<div class="card"><table>
+<tr><th>Stage</th><th>Before (measured)</th><th>Target now</th><th>How</th></tr>
+<tr><td>Learning architect</td><td>~70k</td><td>≤ 50k</td><td>Reads knowledge notes + lesson headers only</td></tr>
+<tr><td>Builder</td><td>~230–320k</td><td>≤ 130k</td><td>Authoring kit instead of whole lessons; one Write then small Edits; no screenshots; under 30 tool calls</td></tr>
+<tr><td>Content review (tech + candidate)</td><td>~88k</td><td>≤ 60k</td><td>One run, lesson + contract only</td></tr>
+<tr><td>UX review</td><td>~90k (+ re-runs)</td><td>0 (auto) or ≤ 60k</td><td>Auto pass when lint finds no crowded or new steps; otherwise only the flagged steps</td></tr>
+<tr><td>Fix round</td><td>full re-review</td><td>only reviewers with open findings</td><td>Passing reviews carry over</td></tr>
+<tr><td><b>Per topic</b></td><td><b>~570k</b></td><td><b>~250–300k</b></td><td>71 topics left: ~40M → ~19–21M</td></tr>
+</table><p class="sub">The real numbers per topic appear on the progress board ("Where the tokens go") after each topic. If the targets aren't met, I'll report that instead of these estimates.</p></div>
+
+<h2>7. Order</h2>
+<div class="card"><ol>
+<li>Now: build <b>CDN &amp; Edge Caching</b> with the token plan only. Measure its cost and compare it with the targets above.</li>
+<li>If it's on target: switch on the candidate lens in the architect's contract (lens + per-step engine reason + no default skeleton).</li>
+<li>Widget slot and the first two widgets (replica lanes, token bucket) only after your OK, when the first topic that needs them comes up.</li>
+</ol></div>
+</main>
+<script>
+// CAP mini-demo
+(()=>{let mode="CP",cut=false,a=10,b=10;const $=id=>document.getElementById(id),out=$("capout");
+const draw=()=>{$("a").textContent=a;$("b").textContent=b;$("lnk").className="link"+(cut?" cut":"");$("cut").textContent=cut?"🔗 Heal link":"✂ Cut link"};
+document.querySelectorAll("#cap [data-m]").forEach(x=>x.onclick=()=>{mode=x.dataset.m;document.querySelectorAll("#cap [data-m]").forEach(y=>y.classList.toggle("on",y===x));out.textContent=mode+" mode."});
+$("cut").onclick=()=>{cut=!cut;if(!cut){b=a;out.innerHTML="Link healed: B catches up to <b>"+a+"</b>."}else out.innerHTML="<b>Partition.</b> A and B can't talk.";draw()};
+$("w").onclick=()=>{if(!cut){a=b=20;out.innerHTML="<span class=ok>Write OK</span>: A and B are both 20.";}else if(mode==="CP"){out.innerHTML="<span class=no>Write rejected</span>: A can't reach B, so CP refuses rather than let them disagree. Consistent, not available.";}else{a=20;out.innerHTML="<span class=ok>Write accepted</span> on A (20). B doesn't know yet.";}draw()};
+$("r").onclick=()=>{if(!cut){out.innerHTML="<span class=ok>Read</span>: "+b+" (latest).";}else if(mode==="CP"){out.innerHTML="<span class=no>Read refused</span>: B can't confirm it has the latest value. Error instead of a possibly wrong answer.";}else{out.innerHTML=(b!==a?"<span class=no>Stale read</span>: B says <b>"+b+"</b> while A has "+a+". Available, not consistent.":"<span class=ok>Read</span>: "+b+".")}draw()};
+$("reset").onclick=()=>{cut=false;a=b=10;out.textContent="Reset.";draw()};draw()})();
+// Token bucket mini-demo
+(()=>{const cap=5;let t=cap;const $=id=>document.getElementById(id),log=$("rllog");
+const draw=()=>{$("bucket").innerHTML=Array.from({length:Math.floor(t)},()=>'<span class="tok"></span>').join("")||'<span class=sub>empty</span>'};
+const line=(ok)=>{log.innerHTML='<div class="'+(ok?"ok":"no")+'">'+new Date().toLocaleTimeString()+(ok?"  200 OK (took 1 token)":"  429 Too Many Requests")+"</div>"+log.innerHTML};
+const send=()=>{if(t>=1){t-=1;line(true)}else line(false);draw()};
+$("req").onclick=send;$("burst").onclick=()=>{for(let i=0;i<8;i++)send()};
+setInterval(()=>{if(t<cap){t=Math.min(cap,t+1);draw()}},1000);draw()})();
+</script>
+</body></html>

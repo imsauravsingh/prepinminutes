@@ -1,16 +1,12 @@
 {
-  "now": [
-    {"topic": "Caching Fundamentals", "agent": "content reviewer + UX reviewer", "doing": "all 4 automated checks PASS; reviews running (UX opens only full-page shots + 2 steps)"},
-    {"topic": "Relational vs NoSQL & Access Patterns", "agent": "content reviewer (UX next)", "doing": "all 4 automated checks PASS; reviews running"}
-  ],
+  "now": [],
   "stuck": [
-    "Cost cut applied today: builders no longer take screenshots (types + lesson check + layout lint only); checks.sh takes screenshots once; UX reviewer opens only full-page shots + look.txt steps; after a fix round, reviewers that passed carry their PASS (orch carry) instead of re-running.",
-    "Session budget: 50 of 60 agent runs used; after these reviews and fixes I write the handoff and stop."
+    "Session agent budget used (60). Next session starts from dev-ai/state/handoff.md.",
+    "Waiting on owner: lesson design plan (engine vs custom UI) and widget slot approval — see dev-ai/knowledge/lesson-design-plan-demo.html"
   ],
   "next": [
-    "Fix round for Caching / Relational vs NoSQL if reviews find blocking issues, then mark Done",
-    "CDN & Edge Caching — last Fundamentals topic (next session)",
-    "Fundamentals checkpoint: all checks, commit, push, phone screenshots",
-    "Then Intermediate (20), Advanced (21 left), Practice (28 left)"
+    "CDN & Edge Caching with the new token plan (authoring kit, read limits, ux:auto) — measure cost vs targets (architect ≤50k, builder ≤130k, content ≤60k, UX 0–60k)",
+    "If on target: switch on the candidate lens in the architect contract",
+    "Fundamentals checkpoint (16/16), then Intermediate (20)"
   ]
 }

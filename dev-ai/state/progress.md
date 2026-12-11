@@ -1,20 +1,18 @@
-# system-design progress — 2026-12-11 12:58 UTC
+# system-design progress — 2026-12-11 13:07 UTC
 
 Done 17/87 · in progress 0 · legacy 0 · to do 70 · session agent runs 50/60
 
 ## Agents working now
-- Caching Fundamentals: content reviewer + UX reviewer — all 4 automated checks PASS; reviews running (UX opens only full-page shots + 2 steps)
-- Relational vs NoSQL & Access Patterns: content reviewer (UX next) — all 4 automated checks PASS; reviews running
+- none
 
 ## Stuck / needs you
-- Cost cut applied today: builders no longer take screenshots (types + lesson check + layout lint only); checks.sh takes screenshots once; UX reviewer opens only full-page shots + look.txt steps; after a fix round, reviewers that passed carry their PASS (orch carry) instead of re-running.
-- Session budget: 50 of 60 agent runs used; after these reviews and fixes I write the handoff and stop.
+- Session agent budget used (60). Next session starts from dev-ai/state/handoff.md.
+- Waiting on owner: lesson design plan (engine vs custom UI) and widget slot approval — see dev-ai/knowledge/lesson-design-plan-demo.html
 
 ## Next
-1. Fix round for Caching / Relational vs NoSQL if reviews find blocking issues, then mark Done
-2. CDN & Edge Caching — last Fundamentals topic (next session)
-3. Fundamentals checkpoint: all checks, commit, push, phone screenshots
-4. Then Intermediate (20), Advanced (21 left), Practice (28 left)
+1. CDN & Edge Caching with the new token plan (authoring kit, read limits, ux:auto) — measure cost vs targets (architect ≤50k, builder ≤130k, content ≤60k, UX 0–60k)
+2. If on target: switch on the candidate lens in the architect contract
+3. Fundamentals checkpoint (16/16), then Intermediate (20)
 
 ## Fundamentals
 | # | Topic | Phase | Detail | Fix rounds | Agent runs |
@@ -120,7 +118,7 @@ Done 17/87 · in progress 0 · legacy 0 · to do 70 · session agent runs 50/60
 | 87 | Design a Webhook Delivery Platform | Todo |  |  |  |
 
 ## Token usage
-- Orchestrator (this main chat) used 1.9M fresh tokens = 23% of all; subagents 6.7M.
+- Orchestrator (this main chat) used 2.0M fresh tokens = 23% of all; subagents 6.7M.
 - Biggest role: lesson-engineer — 2.6M over 11 runs (237k per run).
 - A finished topic costs about 740k fresh subagent tokens on average (9 topics); 70 topics left → rough remaining 51.8M.
 - Re-reviews after fixes: 21 runs, 1.5M — every fix round re-runs reviewers.
