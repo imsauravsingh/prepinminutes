@@ -1,0 +1,38 @@
+{
+  "topic": "tradeoffs-technology-selection",
+  "title": "System Design Trade-offs & Technology Selection Framework",
+  "domain": "system-design",
+  "section": "Intermediate",
+  "type": "B",
+  "audience": "Beginner to mid-level candidate who knows basic system components and needs a repeatable way to choose among them.",
+  "objectives": [
+    { "id": "O1", "text": "Diagnose the constraint before choosing a scaling technique.", "acceptance": "The candidate maps latency, repeated reads, slow background work, and data/write capacity symptoms to the relevant bottleneck.", "interview": "How would you scale this service, and what would you measure first?" },
+    { "id": "O2", "text": "Explain when to cache, queue, replicate, or shard, including the main cost of each.", "acceptance": "The candidate correctly sorts scenarios to a lever and states one benefit and one risk for each.", "interview": "Would you add a cache, a queue, replicas, or shards here? Why?" },
+    { "id": "O3", "text": "Choose Build vs Buy based on differentiation, control, capability, and lifecycle cost.", "acceptance": "The candidate compares both options against a stated product constraint and explains lock-in or maintenance risk.", "interview": "Would you build this platform capability or buy a managed service?" },
+    { "id": "O4", "text": "Estimate TCO beyond the initial license or infrastructure bill.", "acceptance": "The candidate includes implementation, operations, support, migration, and exit costs in a multi-year comparison.", "interview": "Which design costs less over three years, and what assumptions could change that?" }
+  ],
+  "mandatoryConcepts": ["Scaling decision matrix", "cache vs queue vs replication vs sharding", "Build vs Buy", "TCO evaluation", "assumptions and revisit triggers"],
+  "supportingConcepts": ["read/write asymmetry", "stale data", "cross-shard coordination", "operational ownership", "vendor lock-in"],
+  "prerequisites": ["requirements-engineering", "latency-throughput-slos", "caching-fundamentals"],
+  "misconceptions": ["Scaling technology should be chosen before measuring the bottleneck.", "Replication solves write capacity and data-size limits.", "A queue makes slow work faster instead of moving it off the request path.", "Buying a service removes all integration and operational work.", "The lowest initial cost is the lowest TCO."],
+  "interviewQuestions": ["Which scaling lever fits this symptom?", "What trade-off does that choice introduce?", "Build or buy this capability?", "How would you compare the three-year cost?"],
+  "steps": [
+    { "n": 1, "goal": "Introduce a repeatable diagnose-before-choose framework.", "engine": "text", "why": "The thinking sequence matters more than drawing components." },
+    { "n": 2, "goal": "Compare caching and replication.", "engine": "board:columns", "why": "A guided side-by-side comparison makes the read-path benefit and consistency costs explicit." },
+    { "n": 3, "goal": "Compare queues and sharding.", "engine": "board:columns", "why": "Both change capacity but address different bottlenecks and add different complexity." },
+    { "n": 4, "goal": "Apply the four scaling levers to workload symptoms.", "engine": "board:sort", "why": "The candidate must diagnose before selecting a component." },
+    { "n": 5, "goal": "Compare Build vs Buy using product and ownership constraints.", "engine": "board:columns", "why": "This is a criteria comparison, not a request flow." },
+    { "n": 6, "goal": "Compare multi-year TCO and state assumptions.", "engine": "board:pick", "why": "The candidate evaluates a concrete worked scenario and sees the cost categories behind the result." },
+    { "n": 7, "goal": "Defend a choice and identify when to revisit it.", "engine": "board:pick", "why": "A final trade-off prompt rehearses interview reasoning." }
+  ],
+  "engines": ["board:columns", "board:sort", "board:pick"],
+  "scenarios": [
+    { "id": "S1", "change": "Repeated reads overload the database while writes remain low.", "expect": "Prefer caching for hot, safe-to-cache reads; explain invalidation and staleness." },
+    { "id": "S2", "change": "A request waits for a slow report that does not need an immediate result.", "expect": "Queue the work and return a job/status handle; explain eventual completion and backlog monitoring." },
+    { "id": "S3", "change": "Read capacity is exhausted but the write leader has room.", "expect": "Add read replicas; mention replication lag and that writes still go to the leader." },
+    { "id": "S4", "change": "A single dataset or write partition no longer fits one node's capacity.", "expect": "Consider sharding only after simpler options; explain routing and cross-shard query/transaction cost." }
+  ],
+  "outOfScope": ["vendor rankings or current pricing", "database product tutorials", "detailed sharding algorithms", "formal financial forecasting"],
+  "files": ["src/content/lessons/system-design/tradeoffs-technology-selection.ts", "src/content/lessons/index.ts"],
+  "assumptions": ["The candidate has seen caching basics and latency/capacity signals.", "Example TCO figures are clearly labelled illustrative and arithmetic is shown.", "No architecture diagram is needed because this lesson teaches a decision framework, not component flow."]
+}

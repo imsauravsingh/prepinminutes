@@ -1,0 +1,39 @@
+{
+  "topic": "api-communication-fundamentals",
+  "title": "REST, GraphQL, gRPC, WebSockets & API Protocols",
+  "domain": "system-design",
+  "section": "Intermediate",
+  "type": "B",
+  "audience": "Beginner to mid-level candidate who understands HTTP basics and needs to select an API style for a product scenario.",
+  "objectives": [
+    { "id": "O1", "text": "Describe how REST, GraphQL, gRPC, and WebSockets communicate and what each is good at.", "acceptance": "A separate step explains the core interaction model, strengths, and limits of each protocol in plain language.", "interview": "Walk me through the API protocol you would choose for this product." },
+    { "id": "O2", "text": "Compare REST with GraphQL for client/server data needs.", "acceptance": "The candidate distinguishes resource endpoints from client-selected graph queries and names caching/tooling versus query/resolver complexity.", "interview": "Why choose GraphQL instead of REST for a multi-client application?" },
+    { "id": "O3", "text": "Distinguish gRPC from WebSockets and select for service RPC versus persistent bidirectional updates.", "acceptance": "The candidate identifies typed RPC/streaming versus an open full-duplex connection and gives a valid fit and trade-off for each.", "interview": "Would you use gRPC or WebSockets for live updates between these components?" },
+    { "id": "O4", "text": "Choose a protocol for real scenarios and explain the trade-off.", "acceptance": "The candidate classifies browser resource reads, flexible mobile screens, internal typed service calls, and live collaboration, while acknowledging valid alternatives and constraints.", "interview": "Which protocol fits each client and interaction pattern, and what would make you change your choice?" }
+  ],
+  "mandatoryConcepts": ["REST resources and HTTP semantics", "GraphQL schema and client-selected fields", "gRPC IDL, generated clients, Protocol Buffers, unary and streaming RPC", "WebSocket persistent full-duplex connection", "strengths, limits, and scenario selection"],
+  "supportingConcepts": ["HTTP caching and status codes", "over-fetching and under-fetching", "GraphQL resolver N+1 and query limits", "gRPC browser compatibility and HTTP/2", "WebSocket connection state and fan-out"],
+  "prerequisites": ["networking-protocols", "http-https-tls", "data-serialization-schema"],
+  "misconceptions": ["GraphQL automatically makes every API faster.", "gRPC is only for microservices and cannot stream.", "WebSockets are just faster REST requests.", "One protocol must be used for every interaction in a product.", "WebSocket connection upgrades remove the need for authentication and authorization."],
+  "interviewQuestions": ["REST or GraphQL for a mobile product with many screen-specific views?", "When does GraphQL add more complexity than value?", "When would you pick gRPC over REST?", "When does a WebSocket make sense?", "Could one product use more than one protocol?"],
+  "steps": [
+    { "n": 1, "goal": "Frame APIs as a contract between a client and a service.", "engine": "text", "why": "Start from the interaction need rather than acronyms." },
+    { "n": 2, "goal": "Explain REST one point at a time: resource, method, response, cacheability, and fit.", "engine": "text", "why": "A concise example anchors each property before comparison." },
+    { "n": 3, "goal": "Explain GraphQL one point at a time: schema, query, resolver, benefit, and operational cost.", "engine": "text", "why": "Show how the client selects fields, then surface N+1 and query governance." },
+    { "n": 4, "goal": "Compare REST and GraphQL across request shape, caching, client flexibility, and complexity.", "engine": "board:columns", "why": "Reveal one difference at a time instead of asking candidates to memorize a feature list." },
+    { "n": 5, "goal": "Explain gRPC: typed contract, code generation, binary payload, RPC styles, and fit.", "engine": "text", "why": "Make the service-to-service contract and streaming option concrete." },
+    { "n": 6, "goal": "Explain WebSockets: upgrade, persistent full-duplex messages, live use cases, and operational costs.", "engine": "text", "why": "Contrast a connection that stays open with request/response APIs." },
+    { "n": 7, "goal": "Choose REST, GraphQL, gRPC, or WebSockets for realistic workloads.", "engine": "board:sort", "why": "The candidate applies the distinctions to scenarios after seeing each protocol individually." },
+    { "n": 8, "goal": "Summarize protocol choice in an interview-ready answer.", "engine": "text", "why": "A short recommendation names the interaction, benefit, cost, and fallback." }
+  ],
+  "engines": ["board:columns", "board:sort"],
+  "scenarios": [
+    { "id": "S1", "change": "A public browser client reads stable product resources and benefits from HTTP caching.", "expect": "REST is a straightforward default; explain resource semantics and cache headers." },
+    { "id": "S2", "change": "Mobile screens need different combinations of nested fields and over-fetching is material.", "expect": "GraphQL may help; name resolver N+1, query complexity, and caching costs." },
+    { "id": "S3", "change": "Internal services need a typed contract and efficient unary calls or streams.", "expect": "gRPC is a strong fit; acknowledge browser support and operational/tooling constraints." },
+    { "id": "S4", "change": "A collaboration client and server exchange events continuously in both directions.", "expect": "WebSockets fit; discuss auth, connection lifecycle, fan-out, and scaling." }
+  ],
+  "outOfScope": ["full OpenAPI or GraphQL schema syntax", "protocol benchmark claims", "vendor-specific framework setup", "WebRTC media transport"],
+  "files": ["src/content/lessons/system-design/api-communication-fundamentals.ts", "src/content/lessons/index.ts"],
+  "assumptions": ["REST/GraphQL, gRPC, and WebSockets are each taught in their own step before explicit comparisons and scenario sorting.", "No PrepFlow diagram is needed because the learning goal is protocol behavior and selection, not a multi-component architecture flow.", "The lesson allows more than one technically valid choice when constraints differ."]
+}

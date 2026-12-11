@@ -51,3 +51,58 @@ Full guide, name list and layout: [PREPFLOW-WITH-CONFIGURATION.md](PREPFLOW-WITH
 ## Controls
 
 ← / → step · R replay · Space pause · Ctrl/⌘ + scroll zoom · drag to pan · Replay also resets the view.
+
+
+## PrepCompare
+
+Use `step.compare` for a decision where the right choice depends on the workload.
+Each branch gives the candidate a scenario, the deciding signal, a choice and a condition
+that would change it. Use distinct scenario titles. Several branches can lead to the same choice.
+For a side-by-side feature matrix on an overview, use `overview.options`.
+
+For example, a read-scaling lesson can supply this field on its Choose step:
+
+```ts
+compare: {
+  subject: "Catalog reads",
+  question: "Which work is saturating the database?",
+  cases: [
+    {
+      title: "Repeat requests for popular items", signal: "Reusable hot reads",
+      bestFit: "Cache", situation: "Most shoppers open the same ten descriptions.",
+      rationale: "Cache hits avoid repeating database reads.",
+      reconsider: "Revisit expiry and invalidation if edits must appear immediately.",
+    },
+    {
+      title: "Many distinct lookups", signal: "Read load across the catalog",
+      bestFit: "Read replica", situation: "Lookups rarely repeat and the primary is saturated.",
+      rationale: "A replica can serve reads for many different items.",
+      reconsider: "Route reads that need the latest write to a current source.",
+    },
+  ],
+}
+```
+
+For a branch with a meaningful two-party exchange, add an `exchange` using
+`ExchangeDiagram`. Set `caller`, `service`, `name`, ordered `messages` and
+`takeaway`. A `send` message moves from caller to service and a `receive`
+message moves back. Selecting a branch starts playback. Replay repeats the
+sequence, and reduced motion displays the ordered arrows. See the API
+communication lesson’s Choose step for a working example.
+
+## Sequencing a worked case
+
+Use `simChapters` when several simulations explain one decision. Give each chapter
+a short `label`, an `instruction` naming what to watch, and a PrepSim `sim`.
+The player numbers chapters in array order. Continue advances to the next one.
+Replay restarts the current simulation at the selected speed. The trade-offs
+lesson links a slow request trace, a cache workload experiment and a price change.
+
+For a guided comparison of cost or ownership, use a `pick` board with
+`guided: true`. Omit `start` to open the first option. Give each option a verdict
+so readers can compare consequences using Previous and Next.
+
+For an interview recap, use `exchanges` alongside `explain` cards. The diagram
+view supports labelled request/reply messages and four optional scaling
+topologies: cache hit/miss, primary/replica, queued work and shard routing.
+Order the worked example by evidence, decision, changed requirement and answer.

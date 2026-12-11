@@ -18,6 +18,8 @@ import { statefulStatelessLesson } from "./system-design/stateful-vs-stateless";
 import { sqlNosqlLesson } from "./system-design/sql-vs-nosql-modeling";
 import { cachingFundamentalsLesson } from "./system-design/caching-fundamentals";
 import { cdnEdgeCachingLesson } from "./system-design/cdn-edge-caching";
+import { tradeoffsTechnologySelectionLesson } from "./system-design/tradeoffs-technology-selection";
+import { apiCommunicationLesson } from "./system-design/api-communication-fundamentals";
 
 /** Lessons keyed by curriculum topic slug. */
 const LESSONS: Record<string, Lesson> = {
@@ -40,6 +42,8 @@ const LESSONS: Record<string, Lesson> = {
   [sqlNosqlLesson.slug]: sqlNosqlLesson,
   [cachingFundamentalsLesson.slug]: cachingFundamentalsLesson,
   [cdnEdgeCachingLesson.slug]: cdnEdgeCachingLesson,
+  [tradeoffsTechnologySelectionLesson.slug]: tradeoffsTechnologySelectionLesson,
+  [apiCommunicationLesson.slug]: apiCommunicationLesson,
 };
 
 export function getLesson(topicSlug: string | null | undefined): Lesson | null {
