@@ -9,21 +9,32 @@ const ok = (name, fn) => {
   console.log("ok -", name);
 };
 const nodes = new Set(L.nodes.map((x) => x.id));
-const engine = (s) => (s.board ? `board:${s.board.mode}` : s.sim ? `prepsim:${s.sim.kind}` : s.config ? "tryit" : "diagram");
+const engine = (s) =>
+  [
+    s.overview && "overview",
+    s.exchanges && "exchanges",
+    s.explain && "explain",
+    s.compare && "compare",
+    s.simChapters && "chapters",
+    s.board && `board:${s.board.mode}`,
+    s.sim && `prepsim:${s.sim.kind}`,
+  ]
+    .filter(Boolean)
+    .join("+") || "diagram";
 const labels = (v) =>
   (v.flows ?? []).filter((f) => f.label).length + Object.keys(v.badges ?? {}).length + Object.keys(v.captions ?? {}).length;
 const words = (t) => t.trim().split(/\s+/).length;
 
-ok("8 steps, engines, RECAP last", () => {
+ok("8 steps in the owner's engine pattern, object and upload diagrams kept, RECAP last", () => {
   assert.deepEqual(L.steps.map(engine), [
-    "board:columns",
-    "board:pick",
+    "overview",
+    "exchanges+board:columns",
     "diagram",
     "prepsim:trace",
     "diagram",
     "prepsim:live",
-    "board:flip",
-    "board:pick",
+    "compare",
+    "exchanges+explain",
   ]);
   assert.equal(L.steps.at(-1).tag, "RECAP");
 });
@@ -52,19 +63,26 @@ ok("diagram steps: nodes exist, <=5 nodes, <=3 labels per view, links exist", ()
   }
 });
 ok("columns board: 3 cols, 6 rows, cells <=8 words", () => {
-  const b = L.steps[0].board;
+  const b = L.steps[1].board;
   assert.equal(b.columns.length, 3);
   assert.equal(b.compare.rows.length, 6);
   for (const c of b.columns) assert.equal(b.cards.filter((x) => x.col === c.id).length, 6);
   for (const c of b.cards) assert.ok(words(c.text) <= 8, c.text);
 });
-ok("pick boards: >=4 scenarios, cells <=8 words, start null", () => {
-  assert.ok(L.steps[1].board.options.length >= 4);
-  for (const i of [1, 7]) {
-    const b = L.steps[i].board;
-    assert.equal(b.start, null);
-    for (const o of b.options) for (const r of o.rows) assert.ok(words(r[1]) <= 8, r[1]);
-  }
+ok("choose: block, file, object, object lock; recap covers presign, multipart, CDN, erasure coding, tiers", () => {
+  assert.deepEqual(
+    L.steps[6].compare.cases.map((c) => c.bestFit),
+    ["Block", "File", "Object + CDN", "Object + object lock"],
+  );
+  for (const c of L.steps[6].compare.cases) assert.ok(c.exchange && c.reconsider);
+  const e = L.steps[7].explain;
+  assert.deepEqual(
+    e.map((c) => c.label),
+    ["Evidence", "Decision", "Change the choice", "Interview answer"],
+  );
+  const all = JSON.stringify(e);
+  for (const k of ["presigned", "Multipart", "CDN", "Erasure coding", "archive tiers", "bearer token"])
+    assert.ok(all.includes(k), k);
 });
 ok("multipart: 4 parts of 100 MB, retry only part 3", () => {
   validateSim(MPU);

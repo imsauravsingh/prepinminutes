@@ -1,11 +1,12 @@
-import type { Lesson, LessonStep } from "@/components/lessons/types";
+import type { ExchangeDiagram, Lesson, LessonStep } from "@/components/lessons/types";
 import type { LiveSim, TraceSim } from "@/components/sim/types";
 
 /*
  * Storage systems: block, file and object storage. The candidate leaves able to compare the three, match workloads to them,
  * explain keys / immutability / versioning, multipart upload, the presigned-URL upload flow, and replication vs erasure coding.
- * Engines per step: 1 Board columns · 2 Board pick · 3 diagram + focus · 4 PrepSim trace · 5 diagram + focus ·
- * 6 PrepSim live (switches are exclusive, so each switch is one scheme + failed-drive combination) · 7 Board flip · 8 Board pick (recap).
+ * Engines per step (owner's pattern): 1 overview · 2 exchanges + columns · 3 diagram + focus (object anatomy) · 4 PrepSim trace ·
+ * 5 diagram + focus (presigned upload path) · 6 PrepSim live (each switch is one scheme + failed-drive combination) · 7 PrepCompare ·
+ * 8 exchanges + explain recap.
  * S3 facts follow the AWS S3 docs (see research file). Latency, cost and erasure-coding overheads are illustrative.
  */
 const base = (s: Omit<LessonStep, "show" | "metrics"> & Partial<Pick<LessonStep, "show" | "metrics">>): LessonStep => ({
@@ -152,6 +153,175 @@ export const DURABILITY_SIM: LiveSim = {
   scale: "1 dot stands for many reads",
 };
 
+/** Message diagrams reused across steps: one write to each kind of storage, then the video platform's upload and read path. */
+const exchanges = {
+  block: {
+    name: "Block",
+    caller: "Postgres",
+    service: "Block volume (EBS)",
+    messages: [
+      { direction: "send", label: "Write 8 KB page at block 1,204,511" },
+      { direction: "receive", label: "Done in about 1 ms · overwritten in place" },
+    ],
+    takeaway: "Raw numbered blocks a server formats. Fast small writes, but usually one server per volume.",
+  },
+  file: {
+    name: "File",
+    caller: "Server 7 of 20",
+    service: "File share (NFS)",
+    messages: [
+      { direction: "send", label: "open /shared/config/app.yaml · lock · append a line" },
+      { direction: "receive", label: "Saved · all 20 servers see the same tree" },
+    ],
+    takeaway: "A shared hierarchy with POSIX paths and locks. Costs more per GB.",
+  },
+  object: {
+    name: "Object",
+    caller: "Client",
+    service: "Bucket (S3)",
+    messages: [
+      { direction: "send", label: "PUT img/2026/cat.jpg · whole object + metadata" },
+      { direction: "receive", label: "200 OK · readable at once · a second PUT replaces it whole" },
+    ],
+    takeaway: "Whole blobs by key over HTTP. Cheapest per GB and practically unlimited, but no edits in place.",
+  },
+  backup: {
+    name: "Locked backup",
+    caller: "Backup job",
+    service: "Bucket with object lock",
+    messages: [
+      { direction: "send", label: "PUT backups/2026-12-12.dump · retain 30 days" },
+      { direction: "receive", label: "Stored · any delete is refused until retention ends" },
+    ],
+    takeaway: "Backups are never edited, which fits immutable objects. Old ones move to cheaper tiers.",
+  },
+  presign: {
+    name: "Ask to upload",
+    caller: "Phone",
+    service: "App server",
+    messages: [
+      { direction: "send", label: "Upload video.mp4 · 5 GB" },
+      { direction: "receive", label: "Presigned URLs for parts 1–50 · expire in 15 minutes" },
+    ],
+    takeaway: "The app checks auth and signs. It never carries the bytes.",
+  },
+  multipart: {
+    name: "Multipart PUT",
+    caller: "Phone",
+    service: "Bucket",
+    messages: [
+      { direction: "send", label: "PUT parts 1–50 in parallel · part 17 fails, retry only 17" },
+      { direction: "receive", label: "CompleteMultipartUpload · one 5 GB object" },
+    ],
+    takeaway: "A failed part costs one part, not the whole upload. Abort unfinished uploads with a lifecycle rule.",
+  },
+  cdn: {
+    name: "Read through a CDN",
+    caller: "Viewer",
+    service: "CDN → bucket",
+    messages: [
+      { direction: "send", label: "GET videos/v42.mp4" },
+      { direction: "receive", label: "Cache hit at the edge · the bucket never sees it" },
+    ],
+    takeaway: "Hot reads belong at the edge. The store only sees misses.",
+  },
+} satisfies Record<string, ExchangeDiagram>;
+
+const OVERVIEW = base({
+  short: "Start here",
+  tag: "PROBLEM",
+  title: "Same bytes, three contracts",
+  overview: {
+    title: "Where should each kind of data live?",
+    context:
+      "A video platform stores its Postgres database, a config directory shared by 20 servers, user uploads up to 5 GB and nightly backups. They all need storage, but they write and read very differently. Ask how the data is written (small edits or whole files), who shares it, and how much of it there is.",
+    options: [
+      {
+        name: "Block",
+        interaction: "Raw fixed-size blocks a server formats and mounts.",
+        useWhen: "Random small writes at low latency, such as a database volume.",
+        poorFit: "Data many servers must share, or petabytes of media.",
+        example: "Postgres writes 8 KB pages in place on an EBS volume in about 1 ms.",
+        benefit: "Lowest latency, edits in place.",
+        cost: "Dear per GB and billed as provisioned.",
+        limitation: "Usually attached to one server at a time.",
+      },
+      {
+        name: "File",
+        interaction: "Files in folders over NFS or SMB, with POSIX locks.",
+        useWhen: "Several servers share one directory tree.",
+        poorFit: "Billions of whole files that are written once.",
+        example: "20 servers mount /shared/config and see the same files.",
+        benefit: "Familiar paths, shared access, edits in place.",
+        cost: "Often the dearest per GB.",
+        limitation: "Scales less far than object storage.",
+      },
+      {
+        name: "Object",
+        interaction: "Whole objects by key over HTTP: PUT, GET, DELETE.",
+        useWhen: "Big files written once and read whole: photos, video, backups.",
+        poorFit: "Databases and anything that edits small parts of a file.",
+        example: "S3 stores img/2026/cat.jpg with its metadata; a CDN serves it.",
+        benefit: "Practically unlimited and cheapest per GB.",
+        cost: "Tens of milliseconds to first byte.",
+        limitation: "No edits or renames in place: a change rewrites the object.",
+      },
+    ],
+    stages: [
+      { label: "Three kinds", summary: "Block, file and object hand you different contracts." },
+      { label: "Objects", summary: "Keys, immutability, versioning, multipart." },
+      { label: "Upload flow", summary: "Presigned URLs keep bytes off the app." },
+      { label: "Durability", summary: "Replication or erasure coding, plus tiers." },
+    ],
+    comparisons: [
+      {
+        label: "Small edits or whole files?",
+        question: "Does the workload edit bytes in place, or write whole files once?",
+        cases: [
+          {
+            situation: "Postgres rewrites small 8 KB pages all day and needs about 1 ms latency.",
+            choice: "Block volume",
+            path: ["Postgres", "8 KB page write", "Overwritten in place"],
+            benefit: "Fast random writes.",
+            cost: "Dear per GB, and one server per volume.",
+          },
+          {
+            situation: "Users upload photos and videos that are never edited and are read whole.",
+            choice: "Object store + CDN",
+            path: ["Client", "PUT whole object", "CDN serves reads"],
+            benefit: "Scales without limits at the lowest cost per GB.",
+            cost: "Higher first-byte latency, and no edits in place.",
+          },
+        ],
+        exercise: {
+          prompt: "Twenty app servers need to read and occasionally update the same config files. Which storage fits?",
+          choices: [
+            {
+              label: "File storage, one shared mount",
+              consequence: "All 20 see the same tree with POSIX locks. You pay more per GB, which hardly matters for config.",
+            },
+            {
+              label: "One block volume per server",
+              consequence: "Each server gets its own copy, and keeping 20 copies in sync becomes your problem.",
+            },
+            {
+              label: "Object storage",
+              consequence:
+                "Possible if the app reads whole files, but there are no locks or in-place edits; every update rewrites the object.",
+            },
+          ],
+        },
+      },
+    ],
+  },
+  text: [
+    "<b>Block</b> is raw fixed-size chunks a server formats. <b>File</b> is a shared hierarchy with POSIX rules. <b>Object</b> is whole blobs by key over HTTP.",
+    "Compare the three, then decide where shared config belongs. Examples: EBS is block, EFS or NFS is file, S3 is object.",
+  ],
+  metrics: { app: ["—"], kind: ["Match the workload"], risk: ["DB on object storage"] },
+  learned: 0,
+});
+
 export const blockFileObjectLesson: Lesson = {
   slug: "block-file-object-storage",
   title: "Storage Systems: Block, File & Object Storage Architecture",
@@ -179,7 +349,11 @@ export const blockFileObjectLesson: Lesson = {
     { a: "store", b: "mdb" },
     { a: "cdn", b: "store" },
   ],
-  metricsSpec: [{ id: "app", label: "Bytes via app", icon: "server" }],
+  metricsSpec: [
+    { id: "app", label: "Bytes via app", icon: "server" },
+    { id: "kind", label: "Storage", icon: "gauge" },
+    { id: "risk", label: "Watch for", icon: "alert" },
+  ],
   learn: [
     "Compare block, file and object storage and match a workload to each",
     "Explain keys, prefixes, immutable objects and versioning",
@@ -189,16 +363,19 @@ export const blockFileObjectLesson: Lesson = {
     "Design storage for a video platform out loud",
   ],
   steps: [
+    OVERVIEW,
     base({
       short: "Three kinds",
-      tag: "PROBLEM",
+      tag: "TECHNIQUE",
       title: "Block, file and object: what each one hands you",
       text: [
-        "Reveal each row. <b>Block</b> is raw fixed-size chunks a server formats. <b>File</b> is a shared hierarchy with POSIX rules. <b>Object</b> is whole blobs by key over HTTP.",
+        "Open <b>Comparison table</b> and reveal each row. The deciding row is <b>Mutability</b>: only block and file edit in place.",
         "Latency and cost rows are <b>relative orders of magnitude, not prices</b> (illustrative). Block is fastest and dearest per GB, object is slowest to first byte and cheapest.",
         "Examples: EBS is block, EFS or NFS is file, S3 is object.",
       ],
       learned: 1,
+      exchanges: [exchanges.block, exchanges.file, exchanges.object],
+      metrics: { app: ["—"], kind: ["Block, file, object"], risk: ["Edits in place?"] },
       board: {
         mode: "columns",
         prompt: "Same bytes, three contracts",
@@ -248,65 +425,6 @@ export const blockFileObjectLesson: Lesson = {
             ],
           },
         },
-      },
-    }),
-    base({
-      short: "Match it",
-      tag: "TECHNIQUE",
-      title: "Which storage for which workload",
-      text: [
-        "Pick a workload, then reveal the choice. The <b>deciding property</b> is the reason, not the product name.",
-        "Databases do <b>random small writes</b> and need low latency, so they sit on block. Shared directories need <b>POSIX paths and locking</b>, so file. Photos and backups are big, written once and read whole, so <b>object wins on scale and cost</b>.",
-      ],
-      learned: 1,
-      board: {
-        mode: "pick",
-        prompt: "Which workload do you want to decide?",
-        start: null,
-        options: [
-          {
-            id: "db",
-            label: "Postgres data volume (trap)",
-            rows: [
-              ["Tempting", "Object storage: cheap and huge", "bad"],
-              ["Better", "Block volume on one server", "good"],
-              ["Deciding", "Random small writes, low latency"],
-            ],
-            verdict:
-              "A database edits pages in place. An object store replaces whole objects, so each small write would rewrite a whole object. Use block, archive to object.",
-          },
-          {
-            id: "cfg",
-            label: "Shared config directory, 20 servers",
-            rows: [
-              ["Tempting", "One block volume per server", "bad"],
-              ["Better", "File storage, one shared mount", "good"],
-              ["Deciding", "POSIX paths and locking"],
-            ],
-            verdict: "Block volumes are not shared across servers. NFS-style file storage gives all 20 the same tree with locks.",
-          },
-          {
-            id: "photos",
-            label: "User photo uploads",
-            rows: [
-              ["Tempting", "File share behind the API", "bad"],
-              ["Better", "Object store, CDN in front", "good"],
-              ["Deciding", "Scale, cost, whole-file reads"],
-            ],
-            verdict: "Photos are written once and read whole. Object storage scales without limits and costs least per GB.",
-          },
-          {
-            id: "backup",
-            label: "Nightly backups",
-            rows: [
-              ["Tempting", "Keep on the database volume", "bad"],
-              ["Better", "Object store with object lock", "good"],
-              ["Deciding", "Immutable, cheap, durable"],
-            ],
-            verdict:
-              "Backups are never edited, which fits immutable objects. Object lock (WORM) stops deletion, and old ones move to cheaper tiers.",
-          },
-        ],
       },
     }),
     base({
@@ -372,11 +490,12 @@ export const blockFileObjectLesson: Lesson = {
         "Unfinished uploads keep their parts, <b>billed, with no expiry</b>. Add a lifecycle rule AbortIncompleteMultipartUpload.",
       ],
       learned: 3,
+      metrics: { app: ["—"], kind: ["Object"], risk: ["Unfinished parts billed"] },
       sim: MPU_SIM,
     }),
     base({
       short: "Upload flow",
-      tag: "SOLUTION",
+      tag: "TECHNIQUE",
       title: "The bytes never touch your app server",
       show: ["app", "client", "cdn", "mdb", "store"],
       text: [
@@ -442,123 +561,112 @@ export const blockFileObjectLesson: Lesson = {
       text: [
         "Pick a scheme and a number of failed drives. Each piece sits on its own drive. Overheads and timings are illustrative.",
         "<b>Replication</b> keeps full copies: 3 copies cost <b>3.0x</b> and survive <b>2</b> losses. <b>Erasure coding</b> splits data into k pieces plus m parity: cost <b>(k+m)/k</b>, survives <b>m</b> losses. 6+3 is 1.5x and survives 3. 10+4 is 1.4x and survives 4.",
-        "The price: a rebuild must <b>read k pieces</b> and use CPU. Providers quote 11 nines of durability as a design target, not a promise, and it is not availability (see availability-reliability-durability).",
+        "The price: a rebuild must <b>read k pieces</b> and use CPU. Providers quote 11 nines of durability as a design target, not a promise, and it is not availability (see availability-reliability-durability). <b>Lifecycle tiers</b> cut cost further: hot, infrequent, archive, cheaper to hold but slower or paid to read back.",
       ],
       learned: 5,
+      metrics: { app: ["—"], kind: ["Object"], risk: ["Rebuild reads"] },
       sim: DURABILITY_SIM,
     }),
     base({
-      short: "Recall",
-      tag: "TECHNIQUE",
-      title: "Facts to have ready",
+      short: "Choose",
+      tag: "SOLUTION",
+      title: "Which storage for which workload",
+      compare: {
+        subject: "The video platform",
+        question: "How is the data written, who shares it, and how much is there?",
+        cases: [
+          {
+            title: "Postgres data volume",
+            signal: "Random small writes",
+            bestFit: "Block",
+            situation: "The metadata database edits 8 KB pages all day and needs low latency.",
+            rationale:
+              "A database edits pages in place; object storage would rewrite a whole object per small write. Accept the cost per GB.",
+            reconsider: "Archive old dumps to object storage; keep only the live volume on block.",
+            exchange: exchanges.block,
+          },
+          {
+            title: "Shared config, 20 servers",
+            signal: "POSIX paths and locks",
+            bestFit: "File",
+            situation: "Twenty servers read and update the same config directory.",
+            rationale: "Block volumes are not shared across servers. A file share gives all 20 one tree with locks.",
+            reconsider: "If the app can read config from a key, an object store or config service is cheaper.",
+            exchange: exchanges.file,
+          },
+          {
+            title: "User photo and video uploads",
+            signal: "Written once, read whole",
+            bestFit: "Object + CDN",
+            situation: "Millions of uploads up to 5 GB, read by viewers worldwide.",
+            rationale:
+              "Object storage scales without limits at the lowest cost per GB. Accept higher first-byte latency; a CDN hides it.",
+            reconsider: "If you need to edit parts of a file, keep a working copy on block or file storage.",
+            exchange: exchanges.object,
+          },
+          {
+            title: "Nightly backups",
+            signal: "Immutable, cheap, durable",
+            bestFit: "Object + object lock",
+            situation: "One dump a night, kept 30 days, must survive an attacker with admin access.",
+            rationale: "Backups are never edited. Object lock (WORM) refuses deletes; lifecycle rules move old ones to archive.",
+            reconsider: "If restores must be instant, keep the latest one in a hot tier.",
+            exchange: exchanges.backup,
+          },
+        ],
+      },
       text: [
-        "Tap each card. <b>Lifecycle tiers</b> move cold data to cheaper storage: hot, infrequent access, archive. Archive is cheaper to hold but slower or paid to retrieve, and rules can expire data.",
-        "A tier is a cost lever for data nobody reads.",
+        "The <b>deciding property</b> is the reason, not the product name. Select each workload.",
+        "Databases do random small writes, so block. Shared directories need POSIX paths, so file. Big write-once files win on scale and cost in object storage.",
       ],
       learned: 5,
-      board: {
-        mode: "flip",
-        prompt: "Tap each card to turn it over",
-        cards: [
-          {
-            id: "f1",
-            text: "1. Lifecycle tiers",
-            back: "Hot, infrequent, archive: cheaper to hold, slower or paid to read back. Rules move or expire objects.",
-          },
-          {
-            id: "f2",
-            text: "2. S3 consistency",
-            back: "Strong read-after-write for PUT, DELETE and LIST. Same key: last writer wins. No atomicity across keys.",
-          },
-          {
-            id: "f3",
-            text: "3. Multipart limits",
-            back: "Parts 5 MiB to 5 GiB, up to 10,000 parts, max object 48.8 TiB. Use from about 100 MB.",
-          },
-          {
-            id: "f4",
-            text: "4. Presigned URL",
-            back: "Bearer token bound to bucket, key and method. Up to 7 days with IAM user credentials. Keep it minutes.",
-          },
-          {
-            id: "f5",
-            text: "5. Versioning",
-            back: "An overwrite adds a new version and keeps the old one. A delete adds a marker. Old versions are billed.",
-          },
-          {
-            id: "f6",
-            text: "6. Erasure coding",
-            back: "k data plus m parity: (k+m)/k storage, survives m losses. Rebuild reads k pieces.",
-          },
-        ],
-      },
+      metrics: { app: ["—"], kind: ["One per workload"], risk: ["Name the trade"] },
     }),
     base({
-      short: "Say it",
+      short: "Interview answer",
       tag: "RECAP",
       title: "Design storage for a video platform",
+      exchanges: [exchanges.presign, exchanges.multipart, exchanges.cdn],
+      explain: [
+        {
+          label: "Evidence",
+          question: "Why do videos go in object storage?",
+          example:
+            "Videos are big, written once and read whole. Object storage is cheapest per GB and scales without limits; S3 is strongly read-after-write consistent.",
+          reasoning:
+            "Objects are immutable, so changing facts such as titles and view counts live in a database row that points to the key, on block storage.",
+        },
+        {
+          label: "Decision",
+          question: "How does a 5 GB upload get there?",
+          example:
+            "The app checks auth and signs one presigned URL per part, valid for minutes. The phone PUTs parts straight to the bucket; a store event updates the metadata DB.",
+          reasoning:
+            "The app never carries the bytes. Multipart retries only a failed part (parts 5 MiB to 5 GiB, up to 10,000). A presigned URL is a bearer token that cannot be revoked, so keep it short.",
+        },
+        {
+          label: "Change the choice",
+          question: "What about durability and videos nobody watches?",
+          example:
+            "At petabyte scale, 3 copies cost 3.0x. Erasure coding 10+4 costs 1.4x and survives 4 lost drives (illustrative).",
+          reasoning:
+            "Use erasure coding and accept rebuild reads and CPU. Lifecycle rules move cold videos to archive tiers (cheaper to hold, slower or paid to read) and abort unfinished multipart uploads.",
+        },
+        {
+          label: "Interview answer",
+          question: "How would you say it in 30 seconds?",
+          example:
+            "“Videos go in object storage. Clients upload with multipart to presigned URLs, so bytes skip the API, and a CDN serves reads.”",
+          reasoning:
+            "Add the rest: “Metadata lives in a database on block storage. Durability comes from erasure coding, and old videos move to archive tiers.” Next: cdn-edge-caching, availability-reliability-durability.",
+        },
+      ],
       text: [
-        "<b>Say it in the interview:</b> Videos are big, written once and read whole, so they go in object storage. Clients upload with multipart to a presigned URL, so bytes skip the API. A CDN serves reads. Metadata lives in a database on block storage. Durability comes from erasure coding, and old videos move to archive tiers.",
-        "Next: cdn-edge-caching for the read path, and availability-reliability-durability for the nines.",
+        "“Videos are big, written once and read whole, so they go in object storage. Clients upload with multipart to a presigned URL, so bytes skip the API. A CDN serves reads.”",
+        "“Metadata lives in a database on block storage. Durability comes from erasure coding, and old videos move to archive tiers.”",
       ],
       learned: 6,
-      board: {
-        mode: "pick",
-        prompt: "Which part of the video platform do you want to decide?",
-        start: null,
-        options: [
-          {
-            id: "upload",
-            label: "Phone uploads a 5 GB video",
-            rows: [
-              ["Tempting", "POST through the API servers", "bad"],
-              ["Better", "Presigned multipart PUT to bucket", "good"],
-              ["Deciding", "App never carries the bytes"],
-            ],
-            verdict: "Proxying burns app bandwidth and ties up workers. Multipart also retries only the failed part.",
-          },
-          {
-            id: "serve",
-            label: "Serve a popular video",
-            rows: [
-              ["Tempting", "Every viewer reads the bucket", "bad"],
-              ["Better", "CDN in front of the bucket", "good"],
-              ["Deciding", "Hits skip the store"],
-            ],
-            verdict: "Hot reads belong at the edge. The store only sees misses.",
-          },
-          {
-            id: "meta",
-            label: "Titles, owners, view counts",
-            rows: [
-              ["Tempting", "Rewrite object metadata", "bad"],
-              ["Better", "Database row pointing to the key", "good"],
-              ["Deciding", "Small frequent updates"],
-            ],
-            verdict: "Objects are replaced whole. Keep changing facts in a database, with the key as a pointer.",
-          },
-          {
-            id: "cold",
-            label: "Videos unwatched for a year",
-            rows: [
-              ["Tempting", "Keep everything in the hot tier", "bad"],
-              ["Better", "Lifecycle rule to an archive tier", "good"],
-              ["Deciding", "Cheaper to hold, slower to read"],
-            ],
-            verdict: "Cold data should cost less. Accept slower or paid retrieval, and expire what you never need.",
-          },
-          {
-            id: "dur",
-            label: "Durability at petabyte scale",
-            rows: [
-              ["Tempting", "3x replication everywhere", "bad"],
-              ["Better", "Erasure coding such as 10+4", "good"],
-              ["Deciding", "1.4x space, survives 4 losses"],
-            ],
-            verdict: "Erasure coding saves space against 3.0x copies. The cost is rebuild reads and CPU.",
-          },
-        ],
-      },
+      metrics: { app: ["0 MB", "good"], kind: ["Object + block"], risk: ["Unfinished uploads"] },
     }),
   ],
 };
