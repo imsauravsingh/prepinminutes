@@ -16,22 +16,37 @@ const ok = (name, fn) => {
   console.log("ok -", name);
 };
 const nodes = new Set(L.nodes.map((x) => x.id));
-const engine = (s) => (s.board ? `board:${s.board.mode}` : s.sim ? `prepsim:${s.sim.kind}` : s.config ? "tryit" : "diagram");
+const engine = (s) =>
+  [
+    s.overview && "overview",
+    s.exchanges && "exchanges",
+    s.explain && "explain",
+    s.compare && "compare",
+    s.simChapters && "chapters",
+    s.board && `board:${s.board.mode}`,
+    s.sim && `prepsim:${s.sim.kind}`,
+  ]
+    .filter(Boolean)
+    .join("+") || "diagram";
 const labels = (v) =>
   (v.flows ?? []).filter((f) => f.label).length + Object.keys(v.badges ?? {}).length + Object.keys(v.captions ?? {}).length;
 const num = (t) => Number(t.replace(/,/g, ""));
 
-ok("8 steps, engines, RECAP last", () => {
+ok("8 steps in the owner's engine pattern, B-tree diagram kept, RECAP last", () => {
   assert.deepEqual(L.steps.map(engine), [
+    "overview",
     "diagram",
     "prepsim:trace",
-    "board:columns",
-    "prepsim:trace",
-    "prepsim:trace",
+    "exchanges+board:columns",
+    "chapters",
     "prepsim:live",
-    "board:pick",
-    "board:flip",
+    "compare",
+    "exchanges+explain",
   ]);
+  assert.deepEqual(
+    L.steps[4].simChapters.map((c) => c.sim),
+    [EX, PG],
+  );
   assert.equal(L.steps.at(-1).tag, "RECAP");
 });
 ok("text length, no AI content", () => {
@@ -41,7 +56,7 @@ ok("text length, no AI content", () => {
   }
 });
 ok("step 1 nodes exist, <=5 nodes, <=3 labels per view", () => {
-  const s = L.steps[0];
+  const s = L.steps[1];
   assert.ok(s.show.length <= 5);
   for (const id of s.show) assert.ok(nodes.has(id));
   assert.equal(s.focus.length, 3);
@@ -78,7 +93,10 @@ ok("paging: N+1 reaches 51 then 2; offset 200,000 read; keyset 20", () => {
   assert.equal(f[4].queries, "2");
   assert.equal(num(f[5].rows), (10_000 - 1) * 20 + 20);
   assert.equal(f[6].rows, "20");
-  assert.ok(/api-communication-fundamentals/.test(L.steps[4].text.join("")));
+  assert.ok(
+    /api-communication-fundamentals/.test(L.steps[4].text.join("")) &&
+      /EXPLAIN ANALYZE runs the query/.test(L.steps[4].text.join("")),
+  );
 });
 ok("pool: maths per switch", () => {
   const need = (ms) => (D.reqPerSecPerPod * ms) / 1000;
@@ -101,13 +119,18 @@ ok("pool: maths per switch", () => {
 ok("sims validate", () => {
   for (const s of [LAB, EX, PG, POOL]) assert.deepEqual(validateSim(s).filter?.((x) => x) ?? [], [], s.title);
 });
-ok("pick: 5 options, replica and shard pointers; flip 8 cards; columns 3x4", () => {
-  const p = L.steps[6].board;
-  assert.ok(p.start === null && p.options.length >= 4);
-  const all = JSON.stringify(p);
-  assert.ok(/replication/.test(all) && /sharding/.test(all));
-  assert.equal(L.steps[7].board.cards.length, 8);
-  const c = L.steps[2].board;
-  assert.equal(c.cards.length, 12);
-  assert.ok(/low-selectivity/.test(L.steps[2].text.join("")) && /tiny/.test(L.steps[2].text.join("")));
+ok("choose: 4 cases with exchanges, replica and shard pointers; recap names EXPLAIN ANALYZE; columns 3x4", () => {
+  const c = L.steps[6].compare.cases;
+  assert.equal(c.length, 4);
+  for (const x of c) assert.ok(x.exchange && x.reconsider);
+  const all = JSON.stringify(L.steps[6]);
+  assert.ok(/replica/.test(all) && /sharding/.test(all));
+  assert.deepEqual(
+    L.steps[7].explain.map((x) => x.label),
+    ["Evidence", "Decision", "Change the choice", "Interview answer"],
+  );
+  assert.match(JSON.stringify(L.steps[7].explain), /EXPLAIN ANALYZE runs the query/);
+  const b = L.steps[3].board;
+  assert.equal(b.cards.length, 12);
+  assert.ok(/low-selectivity/.test(L.steps[3].text.join("")) && /tiny/.test(L.steps[3].text.join("")));
 });

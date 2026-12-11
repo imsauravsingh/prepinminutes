@@ -1,11 +1,11 @@
-import type { Lesson, LessonStep } from "@/components/lessons/types";
+import type { ExchangeDiagram, Lesson, LessonStep } from "@/components/lessons/types";
 import type { LiveSim, TraceSim } from "@/components/sim/types";
 
 /*
  * Database indexing, query optimization and connection pooling. The candidate leaves able to say how an index speeds a lookup,
  * which composite index serves which query, how to read EXPLAIN, how to fix N+1 and deep OFFSET, and how to size a pool.
- * Engines per step: 1 diagram + focus · 2 PrepSim trace (index x query matrix; live switches are exclusive, so a trace) ·
- * 3 Board columns · 4 PrepSim trace · 5 PrepSim trace · 6 PrepSim live · 7 Board pick · 8 Board flip.
+ * Engines per step (owner's pattern): 1 overview · 2 diagram + focus (the B-tree is the lesson) · 3 PrepSim trace (index x query matrix) ·
+ * 4 exchanges + columns · 5 simChapters (EXPLAIN trace, N+1/paging trace) · 6 PrepSim live · 7 PrepCompare · 8 exchanges + explain recap.
  * All numbers and timings are illustrative. Postgres is the reference engine; MySQL InnoDB is similar.
  */
 const base = (s: Omit<LessonStep, "show" | "metrics"> & Partial<Pick<LessonStep, "show" | "metrics">>): LessonStep => ({
@@ -349,6 +349,185 @@ export const POOL_SIM: LiveSim = {
   scale: "1 dot stands for many requests",
 };
 
+/** Message diagrams reused across steps: the shop's orders page against Postgres. */
+const exchanges = {
+  seqScan: {
+    name: "Before the index",
+    caller: "You",
+    service: "Postgres",
+    messages: [
+      { direction: "send", label: "EXPLAIN ANALYZE SELECT * FROM orders WHERE customer_id = 7" },
+      { direction: "receive", label: "Seq Scan · estimated 10 rows, actual 48 · 1,000,000 rows read · 412 ms" },
+    ],
+    takeaway: "EXPLAIN ANALYZE runs the query and shows what happened. Every row was read to find 48.",
+  },
+  indexScan: {
+    name: "After the index",
+    caller: "You",
+    service: "Postgres",
+    messages: [
+      { direction: "send", label: "CREATE INDEX ON orders (customer_id) · then EXPLAIN ANALYZE again" },
+      { direction: "receive", label: "Index Scan using orders_customer_id_idx · actual 48 rows · 0.3 ms" },
+    ],
+    takeaway: "Same answer, a few page reads instead of a million rows (illustrative timings).",
+  },
+  insertOne: {
+    name: "One index",
+    caller: "App",
+    service: "Postgres",
+    messages: [
+      { direction: "send", label: "INSERT INTO orders …" },
+      { direction: "receive", label: "1 table write + 1 index update" },
+    ],
+    takeaway: "One selective index on a read-heavy column is usually worth its write cost.",
+  },
+  insertMany: {
+    name: "Twelve indexes",
+    caller: "App",
+    service: "Postgres",
+    messages: [
+      { direction: "send", label: "INSERT INTO orders …" },
+      { direction: "receive", label: "1 table write + 12 index updates · more storage and memory" },
+    ],
+    takeaway: "Every insert and delete changes every index. Check usage before adding more.",
+  },
+  nPlusOne: {
+    name: "N+1",
+    caller: "Orders page",
+    service: "Postgres",
+    messages: [
+      { direction: "send", label: "SELECT 50 orders" },
+      { direction: "send", label: "SELECT items WHERE order_id = ? · 50 times" },
+      { direction: "receive", label: "51 round trips for one page" },
+    ],
+    takeaway: "Each query is fast, but the round trips add up.",
+  },
+  batched: {
+    name: "Batched",
+    caller: "Orders page",
+    service: "Postgres",
+    messages: [
+      { direction: "send", label: "SELECT 50 orders" },
+      { direction: "send", label: "SELECT items WHERE order_id IN (… 50 ids)" },
+      { direction: "receive", label: "2 round trips · index the foreign key" },
+    ],
+    takeaway: "Batching with IN or a join turns 51 trips into 2.",
+  },
+  keyset: {
+    name: "Keyset page",
+    caller: "Orders page",
+    service: "Postgres",
+    messages: [
+      { direction: "send", label: "WHERE id < 98,231 ORDER BY id DESC LIMIT 20" },
+      { direction: "receive", label: "20 rows read, however deep the page" },
+    ],
+    takeaway: "OFFSET reads and discards every skipped row. Keyset seeks straight to the page; there is no jump-to-page.",
+  },
+  pooler: {
+    name: "Pooler",
+    caller: "50 pods × pool 20",
+    service: "PgBouncer → Postgres (max 100)",
+    messages: [
+      { direction: "send", label: "1,000 client connections" },
+      { direction: "receive", label: "Shared over 90 server connections · no refusals" },
+    ],
+    takeaway: "A pooler stops connection errors. It adds no database capacity, and it never fixes a slow query.",
+  },
+} satisfies Record<string, ExchangeDiagram>;
+
+const OVERVIEW = base({
+  short: "Start here",
+  tag: "PROBLEM",
+  title: "The orders page got slow",
+  overview: {
+    title: "What is the first fix for a slow database?",
+    context:
+      "The orders table has grown to 1,000,000 rows. The customer’s orders page now takes 400 ms, page 50,000 of the admin list times out, and after autoscaling the app starts getting “too many connections”. Measure first, then ask whether the database reads too much, is asked too often, or has run out of connections.",
+    options: [
+      {
+        name: "Add an index",
+        interaction: "A sorted copy of some columns pointing to rows.",
+        useWhen: "A selective filter or sort on a read-heavy table, confirmed with EXPLAIN.",
+        poorFit: "Tiny tables, low-selectivity columns, write-heavy tables with many indexes already.",
+        example: "An index on orders.customer_id turns a 1,000,000-row scan into a few page reads.",
+        benefit: "Lookups grow with log n, not n.",
+        cost: "Every write updates the index, and it takes storage.",
+        limitation: "Composite indexes serve only their leftmost prefix.",
+      },
+      {
+        name: "Rewrite the query",
+        interaction: "Ask fewer times and read fewer rows.",
+        useWhen: "N+1 loops or deep OFFSET pages.",
+        poorFit: "A single query that is already using a good index.",
+        example: "Batch 50 item queries into one IN list; page by WHERE id < last instead of OFFSET.",
+        benefit: "51 round trips become 2; deep pages read 20 rows.",
+        cost: "A code change, and keyset has no jump-to-page.",
+        limitation: "Needs an index on the key to pay off.",
+      },
+      {
+        name: "Size the pool",
+        interaction: "Reuse a bounded set of connections.",
+        useWhen: "Connection errors or waits, especially after scaling out.",
+        poorFit: "Slow queries: a bigger pool only queues more of them.",
+        example: "50 pods × pool 20 = 1,000 against max 100: cap it and add PgBouncer.",
+        benefit: "No refusals and no connection storms.",
+        cost: "One more component to run.",
+        limitation: "Adds no database capacity.",
+      },
+    ],
+    stages: [
+      { label: "B-tree", summary: "Log n page reads instead of n rows." },
+      { label: "Composite", summary: "Leftmost prefix, equality before range." },
+      { label: "EXPLAIN", summary: "See the plan; ANALYZE runs it." },
+      { label: "Pool", summary: "Instances × pool under max connections." },
+    ],
+    comparisons: [
+      {
+        label: "Read less or ask less?",
+        question: "Is one query slow, or are there too many queries?",
+        cases: [
+          {
+            situation: "EXPLAIN ANALYZE shows a Seq Scan reading 1,000,000 rows to return 48.",
+            choice: "Add an index",
+            path: ["EXPLAIN ANALYZE", "Seq Scan found", "Index on customer_id"],
+            benefit: "The query drops from about 400 ms to under 1 ms (illustrative).",
+            cost: "Every insert now updates one more tree.",
+          },
+          {
+            situation: "Each item query takes 1 ms, but the page runs 51 of them.",
+            choice: "Batch the queries",
+            path: ["50 single queries", "One IN list", "2 round trips"],
+            benefit: "Round trips drop from 51 to 2.",
+            cost: "A larger result set and a code change.",
+          },
+        ],
+        exercise: {
+          prompt:
+            "After autoscaling to 50 pods, each with a pool of 20, the app sees “too many connections” (max 100). What do you change?",
+          choices: [
+            {
+              label: "Cap pods × pool and add PgBouncer",
+              consequence:
+                "Clients share about 90 server connections and refusals stop. One more component to run; no extra capacity.",
+            },
+            { label: "Raise each pod’s pool to 40", consequence: "Now 2,000 connections chase 100 slots. The errors get worse." },
+            {
+              label: "Add an index",
+              consequence: "Indexes make queries read less; they do not change how many connections you open.",
+            },
+          ],
+        },
+      },
+    ],
+  },
+  text: [
+    "Most slow databases are reading too many rows, being asked too many times, or out of connections. Each has a different first fix.",
+    "Compare the three fixes, then decide what to change after autoscaling. Postgres is the reference engine; MySQL InnoDB is similar.",
+  ],
+  metrics: { rows: ["1,000,000", "bad"], trips: ["51"], conns: ["1,000 vs 100", "bad"] },
+  learned: 0,
+});
+
 export const databaseIndexingLesson: Lesson = {
   slug: "database-indexing-optimization",
   title: "Database Indexing, Query Optimization & Connection Pooling",
@@ -367,7 +546,11 @@ export const databaseIndexingLesson: Lesson = {
     { a: "idx", b: "tbl" },
     { a: "idx", b: "leaf" },
   ],
-  metricsSpec: [{ id: "rows", label: "Rows read", icon: "gauge" }],
+  metricsSpec: [
+    { id: "rows", label: "Rows read", icon: "gauge" },
+    { id: "trips", label: "Round trips", icon: "activity" },
+    { id: "conns", label: "Connections", icon: "server" },
+  ],
   learn: [
     "Say an index is a sorted copy of some columns pointing to rows, and why lookups grow with log n",
     "Apply leftmost prefix, put equality before range, and know what covering means and what indexes cost",
@@ -377,9 +560,10 @@ export const databaseIndexingLesson: Lesson = {
     "Pick the right first fix for a slow query or load symptom",
   ],
   steps: [
+    OVERVIEW,
     base({
       short: "B-tree",
-      tag: "PROBLEM",
+      tag: "TECHNIQUE",
       title: "Scan every row, or walk a few pages",
       show: ["q", "tbl", "idx", "leaf"],
       text: [
@@ -440,6 +624,7 @@ export const databaseIndexingLesson: Lesson = {
         "A <b>covering</b> index (INCLUDE) answers from the index alone; recently changed rows still need a heap visit (visibility map).",
       ],
       learned: 2,
+      metrics: { rows: ["Depends on the prefix"], trips: ["1"], conns: ["—"] },
       sim: INDEX_LAB_SIM,
     }),
     base({
@@ -447,11 +632,13 @@ export const databaseIndexingLesson: Lesson = {
       tag: "TECHNIQUE",
       title: "Every index is paid for on writes",
       text: [
-        "Reveal each row. <b>Read-heavy tables earn indexes; write-heavy ones pay for each.</b> Every insert and delete changes every index. An update does too, unless it leaves the indexed columns alone.",
+        "Open <b>Comparison table</b> and reveal each row. <b>Read-heavy tables earn indexes; write-heavy ones pay for each.</b> Every insert and delete changes every index. An update does too, unless it leaves the indexed columns alone.",
         "Indexes also take storage and memory. Do not index a <b>low-selectivity</b> column (a boolean, a status with 3 values): the planner scans anyway. Skip <b>tiny tables</b>. A rare value can earn a partial index.",
         "Primary and unique keys get an index automatically. Index foreign keys you join on.",
       ],
       learned: 3,
+      exchanges: [exchanges.insertOne, exchanges.insertMany],
+      metrics: { rows: ["Fewer on reads"], trips: ["1"], conns: ["—"] },
       board: {
         mode: "columns",
         prompt: "No index, one index, many indexes",
@@ -496,28 +683,29 @@ export const databaseIndexingLesson: Lesson = {
       },
     }),
     base({
-      short: "EXPLAIN",
+      short: "Diagnose",
       tag: "TECHNIQUE",
-      title: "Ask the database what it did",
-      text: [
-        "<b>8 frames</b>, press the arrow. Start from the slow query log or pg_stat_statements, then run <code>EXPLAIN</code>. Postgres syntax; MySQL EXPLAIN reads similarly.",
-        "Read the <b>node</b> (Seq Scan, Index Scan, Index Only Scan, Bitmap), the <b>cost</b> (arbitrary units), and <b>estimated vs actual rows</b> and loops.",
-        "Plain EXPLAIN estimates. <b>EXPLAIN ANALYZE runs the query</b>, so wrap writes in BEGIN and ROLLBACK. A Seq Scan on a small table or a 90% filter is correct, not a bug.",
+      title: "Ask the database what it did, then ask it less",
+      simChapters: [
+        {
+          label: "Read the plan",
+          instruction:
+            "Step through 8 frames. Read the node (Seq Scan, Index Scan, Index Only Scan, Bitmap), the cost in arbitrary units, and estimated against actual rows and loops.",
+          sim: EXPLAIN_SIM,
+        },
+        {
+          label: "N+1 and paging",
+          instruction:
+            "Step through 8 frames. First 1 query for 50 orders plus 50 for their items, then batched into 2. Then OFFSET reading and discarding skipped rows against keyset reading only the page.",
+          sim: PAGING_SIM,
+        },
       ],
-      learned: 4,
-      sim: EXPLAIN_SIM,
-    }),
-    base({
-      short: "N+1 / paging",
-      tag: "SOLUTION",
-      title: "Fewer queries, and no skipped rows",
       text: [
-        "<b>8 frames</b>, press the arrow. First <b>N+1</b>: 1 query for 50 orders plus 50 for their items is 51 round trips. Batch with a join or an IN list to get 2.",
-        "Then pagination. <b>OFFSET</b> is not cheap: the database reads and discards every skipped row. <b>Keyset</b> (WHERE id &lt; last LIMIT n, with an index) reads only n.",
-        "Keyset has no jump-to-page and needs a unique, stable sort key. For N+1 in GraphQL (DataLoader), see api-communication-fundamentals.",
+        "Start from the slow query log or pg_stat_statements, then run <code>EXPLAIN</code>. Plain EXPLAIN estimates; <b>EXPLAIN ANALYZE runs the query</b>, so wrap writes in BEGIN and ROLLBACK. A Seq Scan on a small table or a 90% filter is correct, not a bug.",
+        "<b>N+1</b>: 51 round trips; batch with a join or an IN list to get 2. <b>OFFSET</b> reads and discards every skipped row; <b>keyset</b> (WHERE id &lt; last LIMIT n, with an index) reads only n, with no jump-to-page. For DataLoader in GraphQL, see api-communication-fundamentals.",
       ],
       learned: 5,
-      sim: PAGING_SIM,
+      metrics: { rows: ["Estimated vs actual"], trips: ["51 → 2"], conns: ["—"] },
     }),
     base({
       short: "Pool",
@@ -529,135 +717,106 @@ export const databaseIndexingLesson: Lesson = {
         "Try each switch. At scale use an external pooler (PgBouncer, RDS Proxy): it shares few server connections among many clients but adds no capacity. A bigger pool never fixes a slow query.",
       ],
       learned: 5,
+      metrics: { rows: ["—"], trips: ["—"], conns: ["Instances × pool ≤ max"] },
       sim: POOL_SIM,
     }),
     base({
-      short: "Pick the fix",
+      short: "Choose",
       tag: "SOLUTION",
       title: "Right fix, right order",
-      text: [
-        "Measure first, then change one thing. Pick a scenario, decide, then read the verdict. Slow query order: <b>index or rewrite</b>, <b>batch</b>, <b>cache</b>, then <b>replicas</b> or <b>sharding</b>. Connection errors: fix the <b>pool</b> first.",
-        "Each fix has a cost. Name it when you answer.",
-      ],
-      learned: 6,
-      board: {
-        mode: "pick",
-        prompt: "Which scenario do you want to decide?",
-        start: null,
-        options: [
+      compare: {
+        subject: "The orders database",
+        question: "What does the measurement say, and what is the cheapest fix?",
+        cases: [
           {
-            id: "prefix",
-            label: "Filter on a non-leading column",
-            rows: [
-              ["Tempting", "Index every column", "bad"],
-              ["Better", "Index leading with the filtered column", "good"],
-              ["Cost accepted", "One more tree to update on every write"],
-            ],
-            verdict:
-              "Index (a, b) cannot seek on b alone. Add one led by b, or reorder if a is rarely used. Cost: extra write work. Check with EXPLAIN.",
+            title: "Filter on a non-leading column",
+            signal: "Seq Scan despite an index",
+            bestFit: "Index led by that column",
+            situation: "Index (a, b) exists, but the query filters on b alone.",
+            rationale: "A composite index seeks only on its leftmost prefix. Accept one more tree to update on every write.",
+            reconsider: "If a is rarely queried, reorder to (b, a) instead of adding a second index.",
+            exchange: exchanges.indexScan,
           },
           {
-            id: "n1",
-            label: "List endpoint does 1 + N queries",
-            rows: [
-              ["Tempting", "Make each item query faster", "bad"],
-              ["Better", "Batch with IN or join; index the foreign key", "good"],
-              ["Cost accepted", "A bigger result set and a code change"],
-            ],
-            verdict:
-              "Fast queries still cost 51 round trips. Batching makes 2. Cost: larger responses. Caching each item is a later fallback.",
+            title: "List endpoint does 1 + N",
+            signal: "51 queries per page",
+            bestFit: "Batch with IN or a join",
+            situation: "The orders page runs one query per order for its items.",
+            rationale: "Fast queries still cost 51 round trips. Accept a bigger result set; index the foreign key.",
+            reconsider: "If the items rarely change, cache them after batching.",
+            exchange: exchanges.batched,
           },
           {
-            id: "offset",
-            label: "Offset page 50,000 is slow",
-            rows: [
-              ["Tempting", "Add a read replica (see replication topic)", "bad"],
-              ["Better", "Keyset pagination on an indexed unique key", "good"],
-              ["Cost accepted", "No jump-to-page; needs a stable sort key"],
-            ],
-            verdict:
-              "OFFSET reads and discards about 1,000,000 rows (20 per page). A replica copies the same slow query. Keyset reads only the page. Cost: no random page jumps.",
+            title: "Offset page 50,000 is slow",
+            signal: "Rows read grow with the page",
+            bestFit: "Keyset pagination",
+            situation: "The admin list uses OFFSET 1,000,000 LIMIT 20.",
+            rationale:
+              "OFFSET reads and discards every skipped row; a replica copies the same slow query. Accept no jump-to-page.",
+            reconsider: "If users truly need page numbers, cap how deep they can go.",
+            exchange: exchanges.keyset,
           },
           {
-            id: "pool",
-            label: "Connection errors after autoscale",
-            rows: [
-              ["Tempting", "Raise pool size per pod", "bad"],
-              ["Better", "Cap pods x pool under max, add PgBouncer", "good"],
-              ["Cost accepted", "One more hop to run and monitor"],
-            ],
-            verdict:
-              "50 pods x pool 20 is 1,000 vs max 100. A bigger pool makes it worse. A pooler stops refusals; it does not add capacity. Cost: another component.",
-          },
-          {
-            id: "writes",
-            label: "Write-heavy table with 12 indexes",
-            rows: [
-              ["Tempting", "Shard the table (see sharding topic)", "bad"],
-              ["Better", "Drop unused indexes, keep the selective few", "good"],
-              ["Cost accepted", "Some reads get slower; verify usage first"],
-            ],
-            verdict:
-              "Each write updates 12 trees. Dropping unused indexes is cheapest. Cost: a few reads may slow. Sharding is for later.",
+            title: "Connection errors after autoscale",
+            signal: "Pods × pool above max",
+            bestFit: "Cap pools + PgBouncer",
+            situation: "50 pods × pool 20 = 1,000 connections against max 100.",
+            rationale: "A bigger pool makes it worse. A pooler stops refusals. Accept one more hop to run and monitor.",
+            reconsider: "If queries are slow, the pool fills anyway: fix the queries first.",
+            exchange: exchanges.pooler,
           },
         ],
       },
+      text: [
+        "Measure first, then change one thing. Slow query order: <b>index or rewrite</b>, <b>batch</b>, <b>cache</b>, then <b>replicas</b> or <b>sharding</b>. Connection errors: fix the <b>pool</b> first.",
+        "Select each situation and name the cost. A write-heavy table with 12 indexes is the opposite case: drop the unused ones first.",
+      ],
+      learned: 6,
+      metrics: { rows: ["Measured"], trips: ["Batched"], conns: ["Capped"] },
     }),
     base({
-      short: "Say it",
+      short: "Interview answer",
       tag: "RECAP",
-      title: "Say it in the interview",
+      title: "A short answer that shows your reasoning",
+      exchanges: [exchanges.seqScan, exchanges.indexScan, exchanges.keyset],
+      explain: [
+        {
+          label: "Evidence",
+          question: "How did you find the problem?",
+          example:
+            "pg_stat_statements pointed at the orders query. EXPLAIN ANALYZE showed a Seq Scan reading 1,000,000 rows for 48 results, with estimates far from actuals.",
+          reasoning:
+            "Plain EXPLAIN only estimates; EXPLAIN ANALYZE runs the query, so wrap writes in BEGIN and ROLLBACK. A Seq Scan on a tiny table is correct, not a bug.",
+        },
+        {
+          label: "Decision",
+          question: "Which index would you add?",
+          example: "WHERE customer_id = 7 AND created_at > now() - interval '30 days'.",
+          reasoning:
+            "A composite index on (customer_id, created_at): equality column first, range last. INCLUDE the selected columns for an Index Only Scan if the query is hot.",
+        },
+        {
+          label: "Change the choice",
+          question: "What if the table is write-heavy, or the errors are connections?",
+          example: "Inserts update 12 indexes; separately, 50 pods × pool 20 exceed max 100.",
+          reasoning:
+            "Drop unused indexes before adding any. For connections, keep instances × pool under max and use PgBouncer; a bigger pool never fixes a slow query.",
+        },
+        {
+          label: "Interview answer",
+          question: "How would you say it in 30 seconds?",
+          example:
+            "“An index is a sorted copy of columns pointing to rows, so lookups cost log n, not n. Composite indexes follow the leftmost prefix, equality columns first. Each index costs writes and storage.”",
+          reasoning:
+            "Add the method: “I check EXPLAIN ANALYZE, fix N+1 by batching, use keyset not OFFSET, and keep instances × pool under max connections.” Next: replication and sharding.",
+        },
+      ],
       text: [
-        "<b>Say it:</b> An index is a sorted copy of columns pointing to rows, so lookups cost log n, not n. Composite indexes follow the leftmost prefix, equality columns first. Each index costs writes and storage. I check EXPLAIN, fix N+1 by batching, use keyset not OFFSET, and keep instances x pool under max connections.",
-        "Next: replication and sharding for when one database is not enough.",
+        "“An index is a sorted copy of columns pointing to rows, so lookups cost log n, not n. Composite indexes follow the leftmost prefix, equality columns first. Each index costs writes and storage.”",
+        "“I check EXPLAIN ANALYZE, fix N+1 by batching, use keyset not OFFSET, and keep instances × pool under max connections. Replicas and sharding come later.”",
       ],
       learned: 6,
-      board: {
-        mode: "flip",
-        prompt: "Tap each card to turn it over",
-        cards: [
-          {
-            id: "f1",
-            text: "1. Leftmost prefix",
-            back: "Index (a, b) serves a, and a with b. Not b alone. Equality columns first, range last.",
-          },
-          {
-            id: "f2",
-            text: "2. Covering index",
-            back: "INCLUDE the selected columns: Index Only Scan, no heap fetches (recent changes still visit).",
-          },
-          {
-            id: "f3",
-            text: "3. Index cost",
-            back: "Every write updates every index, and each takes storage. Skip tiny tables and low-selectivity columns.",
-          },
-          {
-            id: "f4",
-            text: "4. EXPLAIN nodes",
-            back: "Seq Scan reads all. Index Scan seeks. Index Only Scan skips the table. ANALYZE runs the query.",
-          },
-          {
-            id: "f5",
-            text: "5. N+1",
-            back: "1 + N queries from a loop. Fix by batching with IN or a join: 2 queries.",
-          },
-          {
-            id: "f6",
-            text: "6. Keyset pagination",
-            back: "WHERE id < last LIMIT n reads n rows. No jump-to-page; needs a unique stable key.",
-          },
-          {
-            id: "f7",
-            text: "7. Pool sizing",
-            back: "Instances x pool <= max_connections. Concurrency is about throughput x query time. Use PgBouncer at scale.",
-          },
-          {
-            id: "f8",
-            text: "8. 30-second answer",
-            back: "Measure with EXPLAIN. Index or rewrite, batch, cache, pool. Replicas and sharding come later: see those topics.",
-          },
-        ],
-      },
+      metrics: { rows: ["~4", "good"], trips: ["2", "good"], conns: ["90 of 100", "good"] },
     }),
   ],
 };
