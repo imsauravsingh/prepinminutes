@@ -1,11 +1,12 @@
-import type { Lesson, LessonStep } from "@/components/lessons/types";
+import type { ExchangeDiagram, Lesson, LessonBoard, LessonStep } from "@/components/lessons/types";
 import type { LiveSim, TraceSim } from "@/components/sim/types";
 
 /*
  * Message Queues & Asynchronous Processing (CMP019). The candidate leaves able to say why work goes on a queue and how workers share it,
  * follow one message through deliver, hide, crash, timeout and redelivery, explain at-least-once plus idempotency, retry with
  * backoff and a dead-letter queue, read queue depth and age as the scaling signal, and decide when a queue fits.
- * Engines per step: 1 diagram + focus · 2 PrepSim trace · 3 PrepSim trace · 4 Board columns · 5 PrepSim live · 6 PrepSim live · 7 Board pick · 8 Board flip.
+ * Engines per step (owner's pattern): 1 overview · 2 diagram + focus (competing workers is the lesson) · 3 simChapters (trace, trace) ·
+ * 4 exchanges + columns · 5 simChapters (live, live) · 6 PrepCompare · 7 exchanges + explain recap.
  * All numbers are illustrative.
  */
 const base = (s: Omit<LessonStep, "show" | "metrics"> & Partial<Pick<LessonStep, "show" | "metrics">>): LessonStep => ({
@@ -241,6 +242,207 @@ export const SCALE_SIM: LiveSim = {
   ],
 };
 
+/** Message diagrams reused across steps: the shop's upload and payment jobs. */
+const exchanges = {
+  enqueue: {
+    name: "Enqueue and reply",
+    caller: "Web app",
+    service: "Queue",
+    messages: [
+      { direction: "send", label: "ResizeImage · photo 42" },
+      { direction: "receive", label: "Stored · app replies 202 Accepted with job id in about 20 ms" },
+    ],
+    takeaway: "The user hears “accepted”, not “done”. A worker resizes the photo later and the client polls or is notified.",
+  },
+  ack: {
+    name: "Deliver and ack",
+    caller: "Queue",
+    service: "Worker 2",
+    messages: [
+      { direction: "send", label: "msg-42 · hidden for 30 s while Worker 2 works" },
+      { direction: "receive", label: "Ack after success · queue deletes msg-42" },
+    ],
+    takeaway: "No ack before the timeout means the message reappears for another worker. That is why delivery is at least once.",
+  },
+  backoff: {
+    name: "Retry with backoff",
+    caller: "Worker",
+    service: "Payments API (down)",
+    messages: [
+      { direction: "send", label: "Attempt 1 fails · wait 1 s ± jitter" },
+      { direction: "send", label: "Attempt 2 fails · wait 2 s ± jitter" },
+      { direction: "receive", label: "Attempt 3 succeeds after the outage clears" },
+    ],
+    takeaway: "Waiting longer each time, with randomness, gives the dependency room to recover instead of a retry storm.",
+  },
+  dlq: {
+    name: "Dead-letter",
+    caller: "Worker",
+    service: "Dead-letter queue",
+    messages: [
+      { direction: "send", label: "msg-77 failed 3 times · bad image data" },
+      { direction: "receive", label: "Parked · alert fires, someone inspects, fixes and redrives" },
+    ],
+    takeaway: "A poison message never succeeds. Cap attempts and park it so it stops eating worker capacity.",
+  },
+  idem: {
+    name: "Idempotent worker",
+    caller: "Queue (redelivery)",
+    service: "Payment worker",
+    messages: [
+      { direction: "send", label: "Charge pay-9 · second delivery" },
+      { direction: "receive", label: "pay-9 already processed · skip, ack, one charge only" },
+    ],
+    takeaway: "Exactly-once is not a default. It is at-least-once delivery plus a consumer that skips keys it has seen.",
+  },
+  call: {
+    name: "Direct call",
+    caller: "Cart",
+    service: "Pricing",
+    messages: [
+      { direction: "send", label: "GetPrice · sku 42" },
+      { direction: "receive", label: "₹1,200 · shown in the same request" },
+    ],
+    takeaway: "The user needs this answer now. A queue would only add delay.",
+  },
+} satisfies Record<string, ExchangeDiagram>;
+
+const OVERVIEW = base({
+  short: "Start here",
+  tag: "PROBLEM",
+  title: "Make the user wait, or reply now?",
+  overview: {
+    title: "Which work should leave the request?",
+    context:
+      "A shopper uploads a product photo. Resizing takes about three seconds, sale traffic arrives in bursts, and the payment step must never run twice. Ask whether the user needs the result now, whether the work can be retried, and how many services need to hear about it.",
+    options: [
+      {
+        name: "Inline",
+        interaction: "The web app does the work before replying.",
+        useWhen: "The work is fast and the user needs the result now.",
+        poorFit: "Slow, bursty or retryable work.",
+        example: "The upload request resizes the photo, so the shopper waits about 3 seconds (illustrative).",
+        benefit: "Simple, and the result is ready when the reply arrives.",
+        cost: "The user waits, and a burst ties up web servers.",
+        limitation: "If the work fails, the whole request fails.",
+      },
+      {
+        name: "Work queue",
+        interaction: "Enqueue a job; competing workers each take one message.",
+        useWhen: "Slow, retryable or bursty work where “accepted” is enough.",
+        poorFit: "The caller needs the answer before continuing.",
+        example: "The app enqueues ResizeImage and replies in about 20 ms; one of three workers resizes it.",
+        benefit: "Fast replies, bursts absorbed, and workers scale on their own.",
+        cost: "Eventual completion, duplicates to handle and a queue to operate.",
+        limitation: "Adding workers does not keep messages in order.",
+      },
+      {
+        name: "Pub/sub topic",
+        interaction: "Every subscriber gets its own copy.",
+        useWhen: "Several different services react to one fact.",
+        poorFit: "One pool of workers sharing jobs.",
+        example: "OrderPlaced goes to Email, Inventory and Analytics, one copy each.",
+        benefit: "The producer does not know its consumers.",
+        cost: "Each consumer handles its own lag and duplicates.",
+        limitation: "Workers in one pool would each do the same job.",
+      },
+    ],
+    stages: [
+      { label: "Why queue", summary: "Reply now; workers do slow work later." },
+      { label: "Delivery", summary: "Hide, ack, redeliver: at least once." },
+      { label: "Failures", summary: "Backoff for blips, DLQ for poison." },
+      { label: "Scaling", summary: "Depth and age say when to add workers." },
+    ],
+    comparisons: [
+      {
+        label: "Does the user need it now?",
+        question: "Is “accepted” good enough for this work?",
+        cases: [
+          {
+            situation: "A shopper uploads a photo; the thumbnail can appear a few seconds later.",
+            choice: "Enqueue a resize job",
+            path: ["Upload", "Queue", "One of 3 workers"],
+            benefit: "The upload returns in about 20 ms and bursts wait in the queue.",
+            cost: "The thumbnail appears later, and the job may run twice.",
+          },
+          {
+            situation: "The cart must show the price before the shopper pays.",
+            choice: "Direct call",
+            path: ["Cart", "Pricing", "Price in the reply"],
+            benefit: "The answer arrives in the same request.",
+            cost: "The cart fails or slows when Pricing does.",
+          },
+        ],
+        exercise: {
+          prompt:
+            "Charging the card moves to a queue so checkout can reply fast. A worker crashes after charging but before its ack. What do you need?",
+          choices: [
+            {
+              label: "An idempotency key per payment",
+              consequence:
+                "The redelivered message finds pay-9 already processed and is skipped. One charge, at the cost of a processed-keys store.",
+            },
+            {
+              label: "Trust the queue’s delivery",
+              consequence: "The message reappears after the timeout and another worker charges the card again.",
+            },
+            { label: "Never retry payments", consequence: "No double charge, but a payment lost to a crash is never completed." },
+          ],
+        },
+      },
+    ],
+  },
+  text: [
+    "<b>Inline</b>, the web app does the slow job before it replies. A <b>queue</b> lets it enqueue the job and reply at once while <b>workers</b> do the work later.",
+    "Compare the three options, then decide what a payment queue needs. Real brokers: SQS, RabbitMQ, Redis job queues.",
+  ],
+  metrics: { wait: ["3 s or 20 ms"], depth: ["—"], risk: ["Who needs it now?"] },
+  learned: 0,
+});
+
+const RETRY_BOARD: LessonBoard = {
+  mode: "columns",
+  prompt: "Three ways to handle a failure, four questions",
+  columns: [
+    { id: "imm", label: "Immediate retry" },
+    { id: "back", label: "Backoff + jitter" },
+    { id: "dlq", label: "DLQ after max attempts" },
+  ],
+  cards: [
+    { id: "i1", text: "Retry again straight away", col: "imm" },
+    { id: "i2", text: "A blip that clears instantly", col: "imm" },
+    { id: "i3", text: "Retry storm on a weak dependency", col: "imm" },
+    { id: "i4", text: "Needs a cap on attempts", col: "imm" },
+    { id: "b1", text: "Wait longer each time, add randomness", col: "back" },
+    { id: "b2", text: "Outages that need time to recover", col: "back" },
+    { id: "b3", text: "Slower to finish, still capped", col: "back" },
+    { id: "b4", text: "Pair with max attempts and a DLQ", col: "back" },
+    { id: "d1", text: "Park the message after N attempts", col: "dlq" },
+    { id: "d2", text: "Poison messages that never succeed", col: "dlq" },
+    { id: "d3", text: "Parked work waits for a human", col: "dlq" },
+    { id: "d4", text: "Alert, inspect, redrive after a fix", col: "dlq" },
+  ],
+  compare: {
+    rows: ["What it does", "When it helps", "Risk", "Pair it with"],
+    reveal: true,
+    guided: true,
+    notes: [
+      "Immediate retries at once. Backoff waits longer each time, with jitter so workers do not retry together. The DLQ stops retrying.",
+      "Immediate suits instant blips, backoff suits outages, the DLQ suits permanent failures.",
+      "Immediate amplifies load. Backoff delays completion. A DLQ parks work nobody may look at.",
+      "Always cap attempts. Alert on DLQ depth, inspect, fix, then redrive.",
+    ],
+    summary: {
+      title: "Say which one",
+      points: [
+        "Transient error: backoff with jitter, capped.",
+        "Poison message: cap, then dead-letter. Never retry forever.",
+        "A DLQ needs an alert and a redrive plan, or it is a graveyard.",
+      ],
+    },
+  },
+};
+
 export const messageQueuesLesson: Lesson = {
   slug: "message-queues-async-processing",
   title: "Message Queues & Asynchronous Processing",
@@ -275,7 +477,11 @@ export const messageQueuesLesson: Lesson = {
     { a: "queue", b: "w2", via: [[4, 3]] },
     { a: "queue", b: "w3", via: [[4, 5]] },
   ],
-  metricsSpec: [{ id: "wait", label: "User waits", icon: "timer" }],
+  metricsSpec: [
+    { id: "wait", label: "User waits", icon: "timer" },
+    { id: "depth", label: "Queue", icon: "gauge" },
+    { id: "risk", label: "Watch for", icon: "alert" },
+  ],
   learn: [
     "Say why work goes on a queue and how competing workers share it",
     "Follow one message: deliver, hide, crash, timeout, redelivery, ack",
@@ -285,9 +491,10 @@ export const messageQueuesLesson: Lesson = {
     "Decide when a queue fits and name the cost you accept",
   ],
   steps: [
+    OVERVIEW,
     base({
       short: "Why queue",
-      tag: "PROBLEM",
+      tag: "TECHNIQUE",
       title: "Make the user wait, or reply now?",
       show: ["user", "app", "job", "queue", "w1", "w2", "w3"],
       state: { queue: "ghost", w1: "ghost", w2: "ghost", w3: "ghost" },
@@ -300,7 +507,7 @@ export const messageQueuesLesson: Lesson = {
       text: [
         "<b>Inline</b>: the web app does the slow job (illustrative 3 s) before it replies, so the user waits. A <b>queue</b> lets the app enqueue and reply in about 20 ms (illustrative).",
         "<b>Competing consumers</b>: workers pull from the queue and each message goes to <b>exactly one worker</b>. With 20 messages/s arriving and 10/s per worker (illustrative), one worker falls behind. Three workers handle 30/s and drain it.",
-        "Tap the four stages. Real brokers: SQS, RabbitMQ, Redis job queues; Kafka as a log is a separate topic.",
+        "Tap the four stages and watch one worker fall behind while three drain the queue.",
       ],
       learned: 1,
       focus: [
@@ -365,224 +572,165 @@ export const messageQueuesLesson: Lesson = {
       ],
     }),
     base({
-      short: "Lifecycle",
+      short: "Delivery",
       tag: "TECHNIQUE",
-      title: "What if a worker dies mid-message?",
-      text: [
-        "Follow <code>msg-42</code> through <b>7 frames</b>. Press the arrow to step. The queue does not delete a message when it hands it out. It <b>hides</b> it for a visibility timeout and waits for an <b>ack</b>.",
-        "If the worker crashes, no ack arrives. When the timeout expires (illustrative 30 s) the message becomes visible again and another worker gets it.",
-        "Set the timeout <b>longer than the job</b>, and ack only after success.",
+      title: "A worker dies mid-message, then the message arrives twice",
+      simChapters: [
+        {
+          label: "Worker crashes",
+          instruction:
+            "Step through 7 frames. The queue hides msg-42 instead of deleting it. Watch what happens when the worker crashes before its ack and the 30 s timeout runs out.",
+          sim: LIFECYCLE_SIM,
+        },
+        {
+          label: "Delivered twice",
+          instruction:
+            "Step through 6 frames. A redelivered payment reaches a naive worker, then the same replay reaches an idempotent worker. Watch the card charges.",
+          sim: DUPLICATE_SIM,
+        },
       ],
-      learned: 2,
-      sim: LIFECYCLE_SIM,
-    }),
-    base({
-      short: "Duplicates",
-      tag: "TECHNIQUE",
-      title: "Delivered twice, charged twice?",
       text: [
-        "<b>6 frames</b>, press the arrow. Redelivery means a queue gives <b>at-least-once</b> delivery: a message may arrive twice. The risk is a naive worker that repeats the effect.",
-        "The fix is an <b>idempotent consumer</b>. It keeps a store of processed message or idempotency keys and skips a key it has seen.",
-        "<b>Exactly-once</b> is not a default. It is at-least-once plus idempotency.",
+        "The queue does not delete a message when it hands it out. It <b>hides</b> it for a visibility timeout and waits for an <b>ack</b>. No ack means redelivery, so delivery is <b>at least once</b>.",
+        "Set the timeout longer than the job and ack only after success. Fix duplicates with an <b>idempotent consumer</b> that skips keys it has seen. <b>Exactly-once</b> is at-least-once plus idempotency.",
       ],
       learned: 3,
-      sim: DUPLICATE_SIM,
+      metrics: { wait: ["20 ms"], depth: ["Hidden, not deleted"], risk: ["Duplicates"] },
     }),
     base({
       short: "Retries",
       tag: "TECHNIQUE",
       title: "Retry how, and when to give up?",
+      exchanges: [exchanges.backoff, exchanges.dlq],
       text: [
         "Retry only <b>transient</b> errors, such as a timeout. A <b>poison message</b>, such as bad data, never succeeds, so retrying forever only blocks capacity.",
-        "Reveal each row and say it out loud. A DLQ only <b>parks</b> the failure. Someone must alert, inspect, fix and redrive it.",
+        "Open <b>Comparison table</b> and reveal each row. A DLQ only <b>parks</b> the failure: someone must alert, inspect, fix and redrive it.",
       ],
       learned: 4,
-      board: {
-        mode: "columns",
-        prompt: "Three ways to handle a failure, four questions",
-        columns: [
-          { id: "imm", label: "Immediate retry" },
-          { id: "back", label: "Backoff + jitter" },
-          { id: "dlq", label: "DLQ after max attempts" },
-        ],
-        cards: [
-          { id: "i1", text: "Retry again straight away", col: "imm" },
-          { id: "i2", text: "A blip that clears instantly", col: "imm" },
-          { id: "i3", text: "Retry storm on a weak dependency", col: "imm" },
-          { id: "i4", text: "Needs a cap on attempts", col: "imm" },
-          { id: "b1", text: "Wait longer each time, add randomness", col: "back" },
-          { id: "b2", text: "Outages that need time to recover", col: "back" },
-          { id: "b3", text: "Slower to finish, still capped", col: "back" },
-          { id: "b4", text: "Pair with max attempts and a DLQ", col: "back" },
-          { id: "d1", text: "Park the message after N attempts", col: "dlq" },
-          { id: "d2", text: "Poison messages that never succeed", col: "dlq" },
-          { id: "d3", text: "Parked work waits for a human", col: "dlq" },
-          { id: "d4", text: "Alert, inspect, redrive after a fix", col: "dlq" },
-        ],
-        compare: {
-          rows: ["What it does", "When it helps", "Risk", "Pair it with"],
-          reveal: true,
-          guided: true,
-          notes: [
-            "Immediate retries at once. Backoff waits longer each time, with jitter so workers do not retry together. The DLQ stops retrying.",
-            "Immediate suits instant blips, backoff suits outages, the DLQ suits permanent failures.",
-            "Immediate amplifies load. Backoff delays completion. A DLQ parks work nobody may look at.",
-            "Always cap attempts. Alert on DLQ depth, inspect, fix, then redrive.",
-          ],
-          summary: {
-            title: "Say which one",
-            points: [
-              "Transient error: backoff with jitter, capped.",
-              "Poison message: cap, then dead-letter. Never retry forever.",
-              "A DLQ needs an alert and a redrive plan, or it is a graveyard.",
-            ],
-          },
+      metrics: { wait: ["—"], depth: ["Grows with retries"], risk: ["Retry storms"] },
+      board: RETRY_BOARD,
+    }),
+    base({
+      short: "Under load",
+      tag: "SOLUTION",
+      title: "Poison messages, retry storms and a traffic spike",
+      simChapters: [
+        {
+          label: "Failures",
+          instruction:
+            "Try Healthy, then Poison, no cap, no DLQ, then Poison, cap 3, DLQ on. Then compare Outage, immediate retry with Outage, backoff + jitter. Watch Successful, Retries sent, Queue depth and DLQ count.",
+          sim: FAILURE_SIM,
         },
-      },
-    }),
-    base({
-      short: "Failure sim",
-      tag: "SOLUTION",
-      title: "Watch a poison message and a retry storm",
-      text: [
-        "Live sim, all numbers illustrative. Try the switches: <b>Healthy</b>, <b>Poison, no cap, no DLQ</b>, <b>Poison, cap 3, DLQ on</b>, <b>Outage, immediate retry</b>, <b>Outage, backoff + jitter</b>.",
-        "Read the counters: <b>Successful</b>, <b>Retries sent</b>, <b>Queue depth</b> and <b>DLQ count</b>. With no cap, one bad message blocks the queue. The DLQ isolates it. Backoff cuts retry load during an outage.",
+        {
+          label: "Scale signal",
+          instruction:
+            "Each worker does 10/s. Try in order: 15/s, 2 workers; 40/s spike, 2 workers; 40/s, autoscale (3 workers yet); 40/s, 6 workers; 40/s, 6 workers, DB limit 30/s. Watch Queue depth, Message age and Processed on time.",
+          sim: SCALE_SIM,
+        },
       ],
-      learned: 4,
-      sim: FAILURE_SIM,
-    }),
-    base({
-      short: "Scale signal",
-      tag: "SOLUTION",
-      title: "When to add workers, and when not to",
       text: [
-        "Live sim, all numbers illustrative. Each worker does 10/s. Try <b>15/s, 2 workers</b>, <b>40/s spike, 2 workers</b>, <b>40/s, autoscale (3 workers yet)</b>, <b>40/s, 6 workers</b> and <b>40/s, 6 workers, DB limit 30/s</b>.",
-        "Read <b>Queue depth</b>, <b>Message age</b> and <b>Processed on time</b>. Rising depth and age mean add workers. Autoscale reacts after a delay.",
-        "Limits: more workers do <b>not preserve ordering</b> (kafka-event-streaming covers ordered logs) and can overload a downstream database (backpressure-load-shedding, later).",
+        "All numbers are <b>illustrative</b>. With no cap, one poison message blocks the queue; a DLQ isolates it. Backoff cuts retry load during an outage.",
+        "Rising <b>depth</b> and <b>age</b> mean add workers, and autoscale reacts after a delay. Limits: more workers do <b>not preserve ordering</b> (kafka-event-streaming) and can overload the database (backpressure-load-shedding).",
       ],
       learned: 5,
-      sim: SCALE_SIM,
+      metrics: { wait: ["20 ms"], depth: ["The scaling signal"], risk: ["Downstream limits"] },
     }),
     base({
-      short: "Decide",
-      tag: "TECHNIQUE",
+      short: "Choose",
+      tag: "SOLUTION",
       title: "Queue, call or pub/sub?",
+      compare: {
+        subject: "The shop",
+        question: "Does anyone need the result now, and who should do the work?",
+        cases: [
+          {
+            title: "Image resize after upload",
+            signal: "Slow, retryable, bursty",
+            bestFit: "Work queue",
+            situation: "Shoppers upload photos in bursts during a sale; thumbnails can appear later.",
+            rationale: "Enqueue and reply at once; workers absorb the burst. Accept eventual completion and duplicate jobs.",
+            reconsider: "If resizing becomes instant, do it inline and drop the queue.",
+            exchange: exchanges.enqueue,
+          },
+          {
+            title: "Price check now",
+            signal: "Caller needs the answer",
+            bestFit: "Direct call",
+            situation: "The cart must show the current price before payment.",
+            rationale: "A queue adds delay to an answer the user is waiting for. Accept coupling to Pricing.",
+            reconsider: "If Pricing is slow, cache prices instead of queueing the request.",
+            exchange: exchanges.call,
+          },
+          {
+            title: "Order fans out",
+            signal: "Every consumer needs every order",
+            bestFit: "Pub/sub topic",
+            situation: "Email, Analytics and Inventory each need every OrderPlaced.",
+            rationale:
+              "A queue gives each message to one worker only. Pub/sub gives each subscriber a copy. See event-driven-pub-sub.",
+            reconsider: "Inside one consumer, a queue can still share that consumer’s work among its workers.",
+          },
+          {
+            title: "Payment must not run twice",
+            signal: "Duplicates are costly",
+            bestFit: "Queue + idempotency key",
+            situation: "Checkout queues the charge so it can reply fast.",
+            rationale:
+              "Delivery is at least once, so the worker must skip a seen key. Accept a processed-keys store and a lookup per message.",
+            reconsider: "If the payment provider dedupes by key itself, pass the key through and rely on it.",
+            exchange: exchanges.idem,
+          },
+        ],
+      },
       text: [
-        "Pick a scenario, choose, then read the cost. A queue fits work that is <b>slow, retryable or bursty</b> and where the user needs accepted, not done.",
+        "A queue fits work that is <b>slow, retryable or bursty</b> where the user needs “accepted”, not “done”. Select each situation and say the cost.",
         "Every choice has a price: later completion, duplicates to handle and one more system to run.",
       ],
-      learned: 5,
-      board: {
-        mode: "pick",
-        prompt: "Which scenario do you want to decide?",
-        start: null,
-        options: [
-          {
-            id: "resize",
-            label: "Image resize after upload",
-            rows: [
-              ["Tempting", "Resize inside the upload request", "bad"],
-              ["Better", "Enqueue a resize job, reply at once", "good"],
-              ["Cost accepted", "The thumbnail appears later, and the job may run twice"],
-            ],
-            verdict:
-              "Slow, retryable work should not block the user. A queue absorbs bursts. Cost: eventual completion and duplicates.",
-          },
-          {
-            id: "price",
-            label: "User needs a price check now",
-            rows: [
-              ["Tempting", "Enqueue a price job and poll", "bad"],
-              ["Better", "A direct synchronous call", "good"],
-              ["Cost accepted", "The caller fails if pricing is down"],
-            ],
-            verdict: "The user needs an answer in this request. A queue adds delay. A direct call costs coupling to pricing.",
-          },
-          {
-            id: "fanout",
-            label: "Order fans out to email, analytics, inventory",
-            rows: [
-              ["Tempting", "One shared queue, workers compete", "bad"],
-              ["Better", "Pub/sub: a copy for every subscriber", "good"],
-              ["Cost accepted", "Eventual consistency and duplicates in each consumer"],
-            ],
-            verdict: "Each consumer needs every order. A queue gives each message to one worker only. See event-driven-pub-sub.",
-          },
-          {
-            id: "report",
-            label: "Nightly report job",
-            rows: [
-              ["Tempting", "Run it in a user's request", "bad"],
-              ["Better", "Scheduler enqueues jobs, workers run them", "good"],
-              ["Cost accepted", "Results land later, and failures need alerts and retries"],
-            ],
-            verdict:
-              "Slow work with no user waiting suits workers. Retries and a DLQ handle failures, at the cost of operating them.",
-          },
-          {
-            id: "payment",
-            label: "Payment that must not run twice",
-            rows: [
-              ["Tempting", "Trust the queue to deliver exactly once", "bad"],
-              ["Better", "Queue plus an idempotency key per payment", "good"],
-              ["Cost accepted", "A processed-keys store and extra lookups per message"],
-            ],
-            verdict: "Delivery is at-least-once, so duplicates happen. The consumer must skip a seen key.",
-          },
-        ],
-      },
+      learned: 6,
+      metrics: { wait: ["Fit the need"], depth: ["—"], risk: ["Name the cost"] },
     }),
     base({
-      short: "Say it",
+      short: "Interview answer",
       tag: "RECAP",
-      title: "Say it in the interview",
+      title: "A short answer that shows your reasoning",
+      exchanges: [exchanges.enqueue, exchanges.ack, exchanges.idem],
+      explain: [
+        {
+          label: "Evidence",
+          question: "What did the queue change for the shopper?",
+          example:
+            "Inline, the upload took about 3 s. With a queue, the app replied in about 20 ms and three workers shared 20 jobs a second (illustrative).",
+          reasoning: "The user gets “accepted” at once. The work still has to finish, so watch queue depth and message age.",
+        },
+        {
+          label: "Decision",
+          question: "How do you keep it correct?",
+          example: "A worker crashed after charging pay-9 but before its ack, and the message came back.",
+          reasoning:
+            "Ack only after success, set the visibility timeout longer than the job, and make consumers idempotent with a key per message.",
+        },
+        {
+          label: "Change the choice",
+          question: "What if a bad message fails forever, or traffic spikes to 40/s?",
+          example:
+            "With no cap, one poison message took half the retries. With 2 workers at 10/s each, depth and age climbed during the spike.",
+          reasoning:
+            "Retry transient errors with backoff and jitter, cap attempts, dead-letter poison messages, alert on the DLQ and redrive after a fix. Scale workers on depth and age, up to the database’s limit.",
+        },
+        {
+          label: "Interview answer",
+          question: "How would you say it in 30 seconds?",
+          example:
+            "“A queue lets the app reply at once while workers do slow, retryable work. Each message goes to one worker, and more workers drain it faster.”",
+          reasoning:
+            "Add the costs: “It is at least once, so consumers are idempotent. I use backoff and a DLQ, and scale on depth and age. The user is accepted, not done.” Next: kafka-event-streaming, backpressure-load-shedding.",
+        },
+      ],
       text: [
-        'Tap each card to turn it. The 30-second answer: <b>"A queue lets the app reply at once while workers do slow, retryable work. Each message goes to one worker, and more workers drain it faster. It is at-least-once, so consumers are idempotent. I retry transient errors with backoff and jitter, cap attempts and dead-letter poison messages. I scale on queue depth and age. The cost: the user is accepted, not done."</b>',
-        "Next topics: kafka-event-streaming and backpressure-load-shedding.",
+        "“A queue lets the app reply at once while workers do slow, retryable work. Each message goes to one worker, and more workers drain it faster. It is at least once, so consumers are idempotent.”",
+        "“I retry transient errors with backoff and jitter, cap attempts and dead-letter poison messages. I scale on queue depth and age. The cost: the user is accepted, not done.”",
       ],
       learned: 6,
-      board: {
-        mode: "flip",
-        prompt: "Tap each card to turn it over",
-        cards: [
-          {
-            id: "f1",
-            text: "1. Message lifecycle",
-            sub: "deliver to ack",
-            back: "Deliver and hide, process, ack after success, delete. A crash means no ack, so it reappears after the visibility timeout.",
-          },
-          {
-            id: "f2",
-            text: "2. At-least-once",
-            sub: "duplicates",
-            back: "A lost ack means redelivery. Make consumers idempotent with a message key. Exactly-once is at-least-once plus idempotency.",
-          },
-          {
-            id: "f3",
-            text: "3. Retries",
-            sub: "backoff and cap",
-            back: "Retry transient errors only. Use exponential backoff with jitter and a maximum attempts cap. Immediate retry amplifies load.",
-          },
-          {
-            id: "f4",
-            text: "4. Dead-letter queue",
-            sub: "poison messages",
-            back: "After max attempts, park the message. A DLQ only parks: alert on it, inspect, fix, then redrive.",
-          },
-          {
-            id: "f5",
-            text: "5. Depth and age",
-            sub: "scaling signal",
-            back: "Rising queue depth and oldest message age mean add workers. Limits: no ordering and the downstream database.",
-          },
-          {
-            id: "f6",
-            text: "6. Queue vs pub/sub",
-            sub: "share or copy",
-            back: "A queue gives each message to one worker. Pub/sub gives every subscriber a copy. The cost: accepted, not done.",
-          },
-        ],
-      },
+      metrics: { wait: ["20 ms"], depth: ["Watched"], risk: ["Idempotent consumers"] },
     }),
   ],
 };

@@ -19,24 +19,42 @@ const ok = (name, fn) => {
   console.log("ok -", name);
 };
 const nodes = new Set(L.nodes.map((x) => x.id));
-const engine = (s) => (s.board ? `board:${s.board.mode}` : s.sim ? `prepsim:${s.sim.kind}` : s.config ? "tryit" : "diagram");
+const engine = (s) =>
+  [
+    s.overview && "overview",
+    s.exchanges && "exchanges",
+    s.explain && "explain",
+    s.compare && "compare",
+    s.simChapters && "chapters",
+    s.board && `board:${s.board.mode}`,
+    s.sim && `prepsim:${s.sim.kind}`,
+  ]
+    .filter(Boolean)
+    .join("+") || "diagram";
 const labels = (v) =>
   (v.flows ?? []).filter((f) => f.label).length + Object.keys(v.badges ?? {}).length + Object.keys(v.captions ?? {}).length;
 const words = (t) => t.trim().split(/\s+/).length;
 const plain = (t) => t.replace(/<[^>]+>/g, "");
 
-ok("8 steps with the planned engines, RECAP last", () => {
+ok("7 steps in the owner's engine pattern, one diagram step for competing workers, RECAP last", () => {
   assert.deepEqual(L.steps.map(engine), [
+    "overview",
     "diagram",
-    "prepsim:trace",
-    "prepsim:trace",
-    "board:columns",
-    "prepsim:live",
-    "prepsim:live",
-    "board:pick",
-    "board:flip",
+    "chapters",
+    "exchanges+board:columns",
+    "chapters",
+    "compare",
+    "exchanges+explain",
   ]);
   assert.equal(L.steps.at(-1).tag, "RECAP");
+  assert.deepEqual(
+    L.steps[2].simChapters.map((c) => c.sim),
+    [LC, DU],
+  );
+  assert.deepEqual(
+    L.steps[4].simChapters.map((c) => c.sim),
+    [F, S],
+  );
 });
 ok("shown nodes exist, at most 3 labels and 5 nodes per view, text sizes", () => {
   for (const s of L.steps) {
@@ -54,7 +72,7 @@ ok("shown nodes exist, at most 3 labels and 5 nodes per view, text sizes", () =>
   for (const l of L.links) assert.ok(nodes.has(l.a) && nodes.has(l.b));
 });
 ok("step 1: four stages, one worker falls behind, three drain", () => {
-  const f = L.steps[0].focus;
+  const f = L.steps[1].focus;
   assert.equal(f.length, 4);
   assert.equal(f[0].view.metrics.wait[0], `${Q.inlineSec} s`);
   assert.ok(f[1].view.flows.some((x) => x.kind === "response"));
@@ -62,12 +80,12 @@ ok("step 1: four stages, one worker falls behind, three drain", () => {
   assert.ok(Q.perWorkerPerSec * Q.workers > Q.arrivalPerSec);
   assert.match(f[2].view.badges.queue.text, /grows|growing/);
   assert.equal(f[3].view.flows.filter((x) => x.from === "queue").length, 3);
-  assert.match(L.steps[0].text.join(" "), /exactly one worker/);
+  assert.match(L.steps[1].text.join(" "), /exactly one worker/);
 });
 ok("lifecycle trace: 7 frames, hidden in flight, crash, reappears, acked and deleted", () => {
   assert.equal(LC.frames.length, 7);
-  const t = L.steps[1].text.join("");
-  assert.ok(/7 frames/.test(t) && /press the arrow/i.test(t) && /longer than the job/.test(t));
+  const t = L.steps[2].text.join("") + L.steps[2].simChapters[0].instruction;
+  assert.ok(/7 frames/.test(t) && /longer than the job/.test(t));
   const m = LC.frames.map((x) => x.vars.msg);
   assert.match(m[1], /hidden/);
   assert.match(m[2], /hidden/);
@@ -79,8 +97,8 @@ ok("lifecycle trace: 7 frames, hidden in flight, crash, reappears, acked and del
 });
 ok("duplicate trace: lost ack, naive double charge, idempotent skip", () => {
   assert.equal(DU.frames.length, 6);
-  const t = L.steps[2].text.join("");
-  assert.ok(/6 frames/.test(t) && /press the arrow/i.test(t) && /Exactly-once/.test(t));
+  const t = L.steps[2].text.join("") + L.steps[2].simChapters[1].instruction;
+  assert.ok(/6 frames/.test(t) && /Exactly-once/.test(t));
   const v = DU.frames.map((x) => x.vars);
   assert.match(v[1].worker, /ack lost/);
   assert.equal(v[3].charges.startsWith("2 charges"), true);
@@ -134,7 +152,7 @@ ok("failure sim: notes carry the numbers, text names every switch and counter", 
   assert.ok(raw.poisonDlq.includes("4%") && raw.poisonDlq.includes("8%") && raw.poisonDlq.includes("88%"));
   assert.ok(raw.outageImmediate.includes("70%") && raw.outageImmediate.includes("20%"));
   assert.ok(raw.outageBackoff.includes("25%") && raw.outageBackoff.includes("60%"));
-  const t = plain(L.steps[4].text.join(" "));
+  const t = plain(L.steps[4].text.join(" ") + L.steps[4].simChapters[0].instruction);
   assert.ok(/illustrative/i.test(t) && /illustrative/i.test(F.title));
   for (const s of F.switches) assert.ok(t.includes(s.label), s.label);
   for (const c of ["Successful", "Retries sent", "Queue depth", "DLQ count"]) assert.ok(t.includes(c), c);
@@ -161,7 +179,7 @@ ok("scale sim: notes match the model, text names switches, counters, ordering an
   assert.ok(raw.spike2.includes("50%") && raw.spike2.includes("4,050") && ss.spike2.age === 4050);
   assert.ok(raw.autoscale.includes("25%") && raw.autoscale.includes("2,075") && ss.autoscale.age === 2075);
   assert.ok(raw.dbLimit.includes("25%") && raw.dbLimit.includes("825") && ss.dbLimit.age === 825);
-  const t = plain(L.steps[5].text.join(" "));
+  const t = plain(L.steps[4].text.join(" ") + L.steps[4].simChapters[1].instruction);
   assert.ok(/illustrative/i.test(t) && /illustrative/i.test(S.title));
   for (const s of S.switches) assert.ok(t.includes(s.label), s.label);
   for (const c of [
@@ -174,20 +192,21 @@ ok("scale sim: notes match the model, text names switches, counters, ordering an
   ])
     assert.ok(t.includes(c), c);
 });
-ok("pick board: 5 scenarios, unanswered, each names a cost accepted, short verdicts, no AI", () => {
-  const b = L.steps[6].board;
-  assert.equal(b.start, null);
-  assert.ok(b.options.length >= 4);
-  for (const o of b.options) {
-    assert.ok(o.rows.some((r) => r[0] === "Cost accepted") && o.rows.some((r) => r[2] === "bad") && o.verdict);
-    assert.ok(words(o.verdict) < 30, o.id);
-    assert.ok(!/\b(AI|LLM)\b/.test(JSON.stringify(o)));
-  }
+ok("choose: queue, call, pub/sub, queue + idempotency, each with a revisit condition, no AI", () => {
+  const c = L.steps[5].compare.cases;
+  assert.deepEqual(
+    c.map((x) => x.bestFit),
+    ["Work queue", "Direct call", "Pub/sub topic", "Queue + idempotency key"],
+  );
+  for (const x of c) assert.ok(x.reconsider && x.rationale && !/\b(AI|LLM)\b/.test(JSON.stringify(x)));
 });
-ok("flip board covers lifecycle, idempotency, backoff, DLQ, depth signal and pointers", () => {
-  const b = L.steps[7].board;
-  assert.ok(b.cards.length >= 5 && b.cards.every((c) => c.back));
-  const all = (JSON.stringify(b) + L.steps[7].text.join(" ")).toLowerCase();
+ok("recap covers lifecycle, idempotency, backoff, DLQ, depth signal and pointers", () => {
+  const e = L.steps[6].explain;
+  assert.deepEqual(
+    e.map((c) => c.label),
+    ["Evidence", "Decision", "Change the choice", "Interview answer"],
+  );
+  const all = (JSON.stringify(e) + L.steps[6].text.join(" ")).toLowerCase();
   for (const k of [
     "visibility timeout",
     "idempotent",
