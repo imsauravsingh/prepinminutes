@@ -647,15 +647,15 @@ export const acidLesson: Lesson = {
   level: "Intermediate",
   minutes: 14,
   nodes: [
-    { id: "writer", label: "Writer", sub: "commits v2", shape: "laptop", color: "client", u: 0, v: 5 },
-    { id: "v1", label: "Row 42, v1", sub: "balance 100", shape: "cyl", color: "db", u: 4, v: 2 },
-    { id: "v2", label: "Row 42, v2", sub: "balance 130", shape: "cyl", color: "db", u: 5, v: 8 },
-    { id: "reader", label: "Reader", sub: "snapshot", shape: "laptop", color: "client", u: 9, v: 3 },
+    { id: "writer", label: "Writer", sub: "commits v2", shape: "laptop", color: "client", u: 0, v: 8 },
+    { id: "v1", label: "Row 42, v1", sub: "balance 100", shape: "cyl", color: "db", u: 9, v: 0 },
+    { id: "v2", label: "Row 42, v2", sub: "balance 130", shape: "cyl", color: "db", u: 9, v: 8 },
+    { id: "reader", label: "Reader", sub: "snapshot", shape: "laptop", color: "client", u: 18, v: 0 },
   ],
   links: [
-    { a: "writer", b: "v2", via: [[0, 8]] },
-    { a: "reader", b: "v1", via: [[9, 2]] },
-    { a: "reader", b: "v2", via: [[9, 8]] },
+    { a: "writer", b: "v2" },
+    { a: "reader", b: "v1" },
+    { a: "reader", b: "v2", via: [[18, 8]] },
   ],
   metricsSpec: [
     { id: "block", label: "Reader blocked?", icon: "alert" },

@@ -406,12 +406,12 @@ export const monolithToMicroservicesLesson: Lesson = {
   level: "Intermediate",
   minutes: 12,
   nodes: [
-    { id: "orders", label: "Orders", shape: "hex", color: "server", icon: "server", u: 2.5, v: 2.5, size: 0.9 },
-    { id: "pay", label: "Payments", shape: "hex", color: "server", icon: "server", u: 5, v: 0, size: 0.9 },
-    { id: "cat", label: "Catalog", shape: "hex", color: "server", icon: "server", u: 0, v: 5, size: 0.9 },
-    { id: "odb", label: "DB", sub: "orders", shape: "cyl", color: "db", u: 6.2, v: 6.2, size: 0.9 },
-    { id: "pdb", label: "DB", sub: "payments", shape: "cyl", color: "db", u: 8.7, v: 3.7, size: 0.9 },
-    { id: "cdb", label: "DB", sub: "catalog", shape: "cyl", color: "db", u: 3.7, v: 8.7, size: 0.9 },
+    { id: "orders", label: "Orders", shape: "hex", color: "server", icon: "server", u: 0, v: 0, size: 0.9 },
+    { id: "pay", label: "Payments", shape: "hex", color: "server", icon: "server", u: 7, v: 0, size: 0.9 },
+    { id: "cat", label: "Catalog", shape: "hex", color: "server", icon: "server", u: 14, v: 0, size: 0.9 },
+    { id: "odb", label: "DB", sub: "orders", shape: "cyl", color: "db", u: 0, v: 8, size: 0.9 },
+    { id: "pdb", label: "DB", sub: "payments", shape: "cyl", color: "db", u: 7, v: 8, size: 0.9 },
+    { id: "cdb", label: "DB", sub: "catalog", shape: "cyl", color: "db", u: 14, v: 8, size: 0.9 },
   ],
   links: [
     { a: "orders", b: "odb" },
@@ -480,7 +480,9 @@ export const monolithToMicroservicesLesson: Lesson = {
             flows: [
               { from: "orders", to: "pay", kind: "slow", count: 1, speed: 0.4, label: "network call" },
               { from: "pay", to: "cat", kind: "slow", count: 1, speed: 0.4 },
+              { from: "orders", to: "odb", kind: "lookup", count: 1, speed: 0.4 },
               { from: "pay", to: "pdb", kind: "lookup", count: 1, speed: 0.4 },
+              { from: "cat", to: "cdb", kind: "lookup", count: 1, speed: 0.4 },
             ],
             badges: { orders: { text: "deploy each alone", tone: "good" }, pdb: { text: "own DB each", tone: "good" } },
             state: { pdb: "ok", cdb: "ok" },

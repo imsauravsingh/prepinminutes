@@ -10,7 +10,8 @@ import type { SimSpec } from "@/components/sim/types";
 export type LessonShape = "box" | "hex" | "cyl" | "crowd" | "laptop" | "phone" | "zone" | "panel" | "queue" | "ring";
 /** request/response/lookup/slow are round dots; heavy = square; health = hollow ring; fail = red dot with ✕. */
 export type FlowKind = "request" | "response" | "lookup" | "slow" | "heavy" | "health" | "fail";
-/** busy = red and shaking; down = grey with ✕; ok = green glow underneath (healthy); ghost = faded "before" copy. */
+/** busy = red and shaking; down = grey with ✕; ok = green glow underneath (healthy); ghost = faded copy; on screen only
+ * while traffic or a badge is on it (visibleNodes in layout.ts). */
 export type NodeState = "busy" | "down" | "ok" | "ghost";
 
 export interface PanelContent {
@@ -56,6 +57,11 @@ export interface LessonLink {
   b: string;
   /** Grid waypoints; each one shares u or v with the previous point. */
   via?: [number, number][];
+  /**
+   * Leave `a` on one line shared with its other `branch` links, then turn off towards `b`. The engine places the turn,
+   * so links that fan out from one block look alike. `via` wins when both are given.
+   */
+  branch?: boolean;
   dash?: boolean;
   /** Last step index (0-based) where this link is still drawn. */
   until?: number;

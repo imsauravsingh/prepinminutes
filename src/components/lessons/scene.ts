@@ -1,5 +1,6 @@
 /* Scene engine: draws isometric blocks, grid-routed links and flowing dots.
    A lesson is plain data (see types.ts); this file never changes per lesson. */
+import { linkGrid, visibleNodes } from "./layout";
 import { ringArcAngles, ringKey, type RingArcSpec, type RingOverride } from "./ring";
 import type { FlowKind, Lesson, LessonBadge, LessonLink, LessonNode, LessonStep, NodeState, PanelContent } from "./types";
 
@@ -985,15 +986,7 @@ export class LessonScene {
   }
 
   private route(link: LessonLink, reversed: boolean) {
-    const A = this.nodes[link.a].n;
-    const B = this.nodes[link.b].n;
-    let grid: Pt[] = [[A.u, A.v], ...(link.via || []), [B.u, B.v]];
-    if (!link.via && A.u !== B.u && A.v !== B.v)
-      grid = [
-        [A.u, A.v],
-        [B.u, A.v],
-        [B.u, B.v],
-      ];
+    let grid: Pt[] = linkGrid(link, this.lesson.nodes, this.lesson.links);
     if (reversed) grid = grid.reverse();
     const from = reversed ? link.b : link.a;
     const to = reversed ? link.a : link.b;
@@ -1015,7 +1008,7 @@ export class LessonScene {
     this.override = view;
     const L = this.lesson;
     const s = view || L.steps[i];
-    const shown = new Set(s.show);
+    const shown = new Set(visibleNodes(s));
     L.nodes.forEach((n) => {
       const N = this.nodes[n.id];
       const vis = shown.has(n.id);

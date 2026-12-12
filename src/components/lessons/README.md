@@ -16,7 +16,9 @@ Lessons themselves are data only, under `src/content/lessons/<domain>/<slug>.ts`
 
 - **Blocks:** `box`, `hex`, `cyl` (database), `crowd` (users), `laptop`, `phone`
 - **Scene pieces:** `zone` (dashed floor region), `panel` (card with rows, per step via `panels`), `queue` (waiting messages, per step via `queues`), `ring` (hash ring)
-- **States:** `busy`, `down`, `ok`, `ghost`
+- **States:** `busy`, `down`, `ok`, `ghost`. A ghost is on screen only while traffic or a badge is on it; otherwise the engine leaves it out (`layout.ts`)
+- **Arrows that fan out:** give the links of one block `branch: true`; they leave on one line and turn at the same point. `via` sets a route by hand
+- **Room:** keep 6 grid units or more between linked blocks, 10 when a branching arrow ends there, so the arrow and its head show
 - **Dots:** `request`, `response`, `lookup`, `slow`, `heavy`, `health`, `fail`
 - **Per step:** `show`, `flows`, `state`, `badges`, `meters`, `metrics`, `note` (`tip` / `insight` / `warn` / `next`), `changed` (rows start with `+ `, `~ ` or `− `)
 - **Chapters:** `PROBLEM` (red), `TECHNIQUE` (blue), `SOLUTION` (green), `RECAP` (ink)

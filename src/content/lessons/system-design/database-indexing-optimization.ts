@@ -23,25 +23,45 @@ export const ORDER_PAGE_SIM: DatabaseLesson = {
   kind: "database",
   title: "Follow a database operation",
   page: {
-    appTitle: "Dispatch queue", table: "orders", labelColumn: "destination", sortColumn: "boxes", pageSize: 3,
+    appTitle: "Dispatch queue",
+    table: "orders",
+    labelColumn: "destination",
+    sortColumn: "boxes",
+    pageSize: 3,
     rows: [
-      { id: 41, label: "Pune", value: 4 }, { id: 42, label: "Delhi", value: 9 },
-      { id: 43, label: "Surat", value: 2 }, { id: 44, label: "Kochi", value: 9 },
-      { id: 45, label: "Indore", value: 6 }, { id: 46, label: "Jaipur", value: 1 },
+      { id: 41, label: "Pune", value: 4 },
+      { id: 42, label: "Delhi", value: 9 },
+      { id: 43, label: "Surat", value: 2 },
+      { id: 44, label: "Kochi", value: 9 },
+      { id: 45, label: "Indore", value: 6 },
+      { id: 46, label: "Jaipur", value: 1 },
     ],
   },
-  scenarios: [{
-    title: "Roll back a stock reservation",
-    frames: [
-      { label: "Open transaction", sql: "BEGIN;", note: "One lamp is available. Compare the writer’s view with a separate READ COMMITTED reader.",
-        tables: [inventoryView("Writer session", 1), inventoryView("Other reader", 1)] },
-      { label: "Reserve stock", sql: "UPDATE inventory SET available = 0 WHERE sku = 'desk-lamp';",
-        note: "The writer sees its own change. An ordinary SELECT in the other session still sees the committed count.",
-        tables: [{ ...inventoryView("Writer session", 0), highlighted: ["lamp"] }, inventoryView("Other reader", 1)] },
-      { label: "Roll back", sql: "ROLLBACK;", note: "Payment failed. Undoing the reservation restores the writer’s count to one. The other session never saw the uncommitted value.",
-        tables: [inventoryView("Writer session", 1), inventoryView("Other reader", 1)] },
-    ],
-  }],
+  scenarios: [
+    {
+      title: "Roll back a stock reservation",
+      frames: [
+        {
+          label: "Open transaction",
+          sql: "BEGIN;",
+          note: "One lamp is available. Compare the writer’s view with a separate READ COMMITTED reader.",
+          tables: [inventoryView("Writer session", 1), inventoryView("Other reader", 1)],
+        },
+        {
+          label: "Reserve stock",
+          sql: "UPDATE inventory SET available = 0 WHERE sku = 'desk-lamp';",
+          note: "The writer sees its own change. An ordinary SELECT in the other session still sees the committed count.",
+          tables: [{ ...inventoryView("Writer session", 0), highlighted: ["lamp"] }, inventoryView("Other reader", 1)],
+        },
+        {
+          label: "Roll back",
+          sql: "ROLLBACK;",
+          note: "Payment failed. Undoing the reservation restores the writer’s count to one. The other session never saw the uncommitted value.",
+          tables: [inventoryView("Writer session", 1), inventoryView("Other reader", 1)],
+        },
+      ],
+    },
+  ],
 };
 
 /** Index lab: table of 1,000,000 rows with columns a, b, c. Counts are illustrative. */
@@ -625,13 +645,13 @@ export const databaseIndexingLesson: Lesson = {
   level: "Intermediate",
   minutes: 14,
   nodes: [
-    { id: "q", label: "Query", sub: "WHERE id = 42", shape: "laptop", color: "client", u: 0, v: 0 },
-    { id: "tbl", label: "Table", sub: "1,000,000 rows", shape: "cyl", color: "db", u: 2, v: 8 },
+    { id: "q", label: "Query", sub: "WHERE id = 42", shape: "laptop", color: "client", u: 0, v: 2 },
+    { id: "tbl", label: "Table", sub: "1,000,000 rows", shape: "cyl", color: "db", u: 8, v: 10 },
     { id: "idx", label: "B-tree index", sub: "sorted keys", shape: "hex", color: "cache", u: 8, v: 2 },
-    { id: "leaf", label: "Sorted leaves", sub: "linked in order", shape: "cyl", color: "cache", u: 12, v: 6 },
+    { id: "leaf", label: "Sorted leaves", sub: "linked in order", shape: "cyl", color: "cache", u: 16, v: 2 },
   ],
   links: [
-    { a: "q", b: "tbl" },
+    { a: "q", b: "tbl", via: [[0, 10]] },
     { a: "q", b: "idx" },
     { a: "idx", b: "tbl" },
     { a: "idx", b: "leaf" },
@@ -791,7 +811,8 @@ export const databaseIndexingLesson: Lesson = {
         },
         {
           label: "Query playback",
-          instruction: "Predict which three orders dispatch will see. Follow the sort and page cut, then change the direction or offset.",
+          instruction:
+            "Predict which three orders dispatch will see. Follow the sort and page cut, then change the direction or offset.",
           sim: ORDER_PAGE_SIM,
         },
       ],

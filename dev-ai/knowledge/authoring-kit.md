@@ -81,7 +81,8 @@ Steps without a diagram omit `show`. `steps[].metrics` still fills the metric ti
 `{ id, label, sub?, caption?, shape?: "box"|"hex"|"cyl"|"crowd"|"laptop"|"phone"|"zone"|"panel"|"queue"|"ring", color?: "client"|"server"|"cache"|"db"|"lb"|"dns"|"cdn", u, v }`.
 The grid is isometric: u runs down-right and v runs down-left. Keep the nodes of a step inside about 0–8 on both.
 On screen x = (u−v)·26px and y = (u+v)·15px. Nodes on one row need ≥5 apart in (u−v); a node below another needs ≥7 more in (u+v), or they overlap (layout-lint cannot see this). A focus view inherits step-level state: if the step ghosts a node, a view that uses it must set its state back (layout-lint fails this).
-Links: `{ a, b, via?: [[u,v],…], dash?, until? }`. Waypoints share u or v with the previous point.
+Links: `{ a, b, via?: [[u,v],…], branch?, dash?, until? }`. Waypoints share u or v with the previous point. `branch: true` on the links that fan out from one block gives them one shared line and one turning point.
+A flow needs a link between its two nodes and both on screen, or no arrow is drawn (layout-lint fails this). Linked nodes under 5 units apart are reported. A `ghost` node without a flow or badge is not shown.
 
 ## Board (step `board`)
 

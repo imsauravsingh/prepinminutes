@@ -32,6 +32,8 @@ The same picture must never be reused for another topic.
   `client-server-request-lifecycle`.
 - Show a component only from the moment it is needed, as `load-balancers-traffic` does. No faded copy of something that is not
   there yet. A focus view can set its own `show`.
+- The engine now helps with these: it leaves out idle ghosts, `branch: true` makes arrows fan out alike, and
+  `dev-ai/scripts/layout-lint.mjs <slug>` fails on a missing arrow and reports tight spacing. Run it for every topic.
 
 ## Rules
 

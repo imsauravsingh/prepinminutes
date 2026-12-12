@@ -160,6 +160,7 @@ export const availabilityLesson: Lesson = {
         [4.5, 9],
       ],
     },
+    { a: "ra", b: "rb" },
     { a: "rb", b: "bk", dash: true },
   ],
   config: {
