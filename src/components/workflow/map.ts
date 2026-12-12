@@ -1,5 +1,5 @@
 import { Path, type Box, type Pt } from "./layout";
-import type { MapTrip, Patch, Say, Stop, WorkflowMap } from "./mapTypes";
+import type { Change, MapTrip, Say, Stop, WorkflowMap } from "./mapTypes";
 import { clamp, inOut, mix, ramp, SIM } from "./timing";
 
 type Leg = { stop: Stop; leave: number; arrive: number; end: number };
@@ -17,7 +17,7 @@ const ALL: [number, number] = [0, 3];
 
 /** Turns the authored trips into exact times, and the state of every component after each change. */
 export function buildMap(map: WorkflowMap): MapRun {
-  const changes: { t: number; set?: Record<string, Patch>; add?: Record<string, Record<string, number>> }[] = [];
+  const changes: ({ t: number } & Change)[] = [];
   const said: MapRun["said"] = [{ t: 0, text: map.begin, show: ALL }];
   const say = (t: number, line?: Say | Say[]) => {
     for (const s of line ? [line].flat() : []) said.push({ t, text: s.text, show: s.show ?? ALL, urgent: s.urgent });
@@ -29,7 +29,8 @@ export function buildMap(map: WorkflowMap): MapRun {
       const leave = t;
       const arrive = i === 0 || stop.jump ? t : t + (stop.travel ?? 0.5);
       t = arrive + stop.stay;
-      if (stop.set || stop.add) changes.push({ t: arrive, set: stop.set, add: stop.add });
+      if (stop.set || stop.add || stop.push || stop.pull)
+        changes.push({ t: arrive, set: stop.set, add: stop.add, push: stop.push, pull: stop.pull });
       say(arrive, stop.say);
       return { stop, leave, arrive, end: t };
     });
@@ -44,7 +45,7 @@ export function buildMap(map: WorkflowMap): MapRun {
 
   let state: State = {};
   const states = [{ t: 0, state }];
-  for (const { t, set = {}, add = {} } of changes) {
+  for (const { t, set = {}, add = {}, push = {}, pull = {} } of changes) {
     const next = { ...state };
     const put = (id: string, key: string, value: number | string) => {
       const was = next[id]?.[key]?.value ?? (typeof value === "number" ? 0 : "");
@@ -54,6 +55,17 @@ export function buildMap(map: WorkflowMap): MapRun {
       for (const [key, value] of Object.entries(patch)) if (value !== undefined) put(id, key, value);
     for (const [id, more] of Object.entries(add))
       for (const [key, value] of Object.entries(more)) put(id, key, Number(next[id]?.[key]?.value ?? 0) + value);
+    const items = (id: string) =>
+      String(next[id]?.items?.value ?? "")
+        .split(" ")
+        .filter(Boolean);
+    for (const [id, label] of Object.entries(pull)) {
+      const all = items(id);
+      const i = all.indexOf(label);
+      if (i < 0) throw new Error(`${label} is not waiting in ${id} at ${t}`);
+      put(id, "items", all.toSpliced(i, 1).join(" "));
+    }
+    for (const [id, label] of Object.entries(push)) put(id, "items", [...items(id), label].join(" "));
     state = next;
     states.push({ t, state });
   }

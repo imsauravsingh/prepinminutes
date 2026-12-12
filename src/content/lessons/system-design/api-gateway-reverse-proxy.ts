@@ -290,11 +290,7 @@ const OVERVIEW = base({
     title: "What should sit in front of your services?",
     context:
       "A shop has a website, a mobile app and partners calling its API. Behind them run Users, Orders and Payments, each owned by a different team. Each piece in front of them does a different job. Ask how many backends there are, who calls them, and whether different clients need different responses.",
-    workflow: {
-      title: "See it work",
-      intro: "Start with one request, then zoom out. Choose a level, or select a part to find it in the picture.",
-      map: apiGatewayWorkflow,
-    },
+    workflow: apiGatewayWorkflow,
     options: [
       {
         name: "Reverse proxy",

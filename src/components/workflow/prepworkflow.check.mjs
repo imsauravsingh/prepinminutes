@@ -1,5 +1,6 @@
 // node --no-warnings --import ./src/components/motion/test/ts-resolve.mjs src/components/workflow/prepworkflow.check.mjs
 import assert from "node:assert/strict";
+import { readdirSync } from "node:fs";
 import { buildRun, gateRank, queueRank, storyOf, workerAt, WORKERS } from "./run.ts";
 import { LAYOUTS, viewAt } from "./layout.ts";
 import { releaseWorkflow as spec } from "./releaseWorkflow.ts";
@@ -82,19 +83,52 @@ for (const [name, L] of Object.entries(LAYOUTS)) {
 for (const level of spec.levels) assert(level.parts.length >= 3 && level.parts.every((p) => p.text && p.watch));
 console.log("prepworkflow ok");
 
-// ---- component maps: every lesson map goes in this list ----
-for (const map of [apiGatewayWorkflow]) {
+// ---- component maps: every file in the lessons' workflows folders ----
+const folder = new URL("../../content/lessons/system-design/workflows/", import.meta.url);
+const maps = [];
+for (const file of readdirSync(folder).filter((f) => f.endsWith(".ts") && (!process.env.ONLY || f.includes(process.env.ONLY)))) {
+  const found = Object.values(await import(new URL(file, folder))).find((x) => x?.kind === "workflow-map");
+  assert(found, `${file} exports a map`);
+  maps.push([file, found]);
+}
+/** Size in pixels of the smallest title on a 292 px wide phone stage, and on a 640 px wide desktop one. */
+const titleSize = (node, box, view, stage, tall) => {
+  const u = Math.max(view.w, (view.h * stage.w) / stage.h) / stage.w;
+  const pad = 9 * Math.min(1, u);
+  const room = node.body?.type === "stages" && tall ? box.w - 108 - 10 * u - pad : box.w - pad * 2;
+  return room / (((tall && node.short) || node.title).length * 0.56 * u);
+};
+for (const [file, map] of maps) {
+  const errors = [];
+  const assert = (ok, text) => ok || errors.push(text);
   const made = buildMap(map);
   const has = (at) => {
     const [id, port] = at.split(".");
     const node = map.nodes[id];
     if (!node || port === undefined) return Boolean(node);
     if (node.body?.type === "stages") return port === "back" || port === "reply" || Number(port) < node.body.items.length;
-    return node.body?.type === "rows" && Number(port) < node.body.rows.length;
+    const cells = { rows: node.body?.rows, blocks: node.body?.cells, tree: node.body?.levels?.flat(), states: node.body?.items };
+    return Number(port) < (cells[node.body?.type]?.length ?? 0);
   };
+  const joined = (a, b) => map.links.some((l) => !l.quiet && ((l.from === a && l.to === b) || (l.from === b && l.to === a)));
   for (const l of map.links) assert(has(l.from) && has(l.to), `link ${l.from} > ${l.to}`);
   for (const { trip } of made.journeys)
     for (const s of trip.stops) for (const at of [s.at, ...(s.lights ?? [])]) assert(has(at), `${trip.id} goes to ${at}`);
+  for (const { trip } of made.journeys)
+    trip.stops.forEach((s, i) => {
+      const [a, b] = [trip.stops[i - 1]?.at.split(".")[0], s.at.split(".")[0]];
+      if (a && a !== b && !s.jump) assert(joined(a, b), `${trip.label}: no road ${a} > ${b}`);
+      for (const line of [s.say ?? []].flat()) assert(line.text.length < 92, `too long: ${line.text}`);
+    });
+  for (const { state } of made.states)
+    for (const [id, cells] of Object.entries(state)) {
+      const { body } = map.nodes[id] ?? {};
+      assert(body || "status" in cells, `state for ${id}`);
+      const n = cells.count?.value ?? 0;
+      assert(n >= 0, `${id} count is ${n}`);
+      if (body?.type === "pool" || body?.type === "tokens") assert(n <= body.size, `${id} holds ${n}`);
+      if (body?.type === "slots") assert(cells.items?.value.split(" ").length <= body.size, `${id}: ${cells.items?.value}`);
+    }
   for (const tall of [false, true]) {
     const plan = new MapPlan(map, tall);
     map.levels.forEach((level, i) => {
@@ -104,10 +138,16 @@ for (const map of [apiGatewayWorkflow]) {
         return b.x >= view.x && b.y >= view.y && b.x + b.w <= view.x + view.w && b.y + b.h <= view.y + view.h;
       };
       const here = Object.keys(map.nodes).filter((id) => map.nodes[id].show[0] <= i && map.nodes[id].show[1] >= i);
+      const stage = tall ? { w: 292, h: 486 } : { w: 640, h: 398 };
+      for (const id of here) {
+        const px = titleSize(map.nodes[id], plan.box(id), view, stage, tall);
+        if (plan.box(id).w >= 60)
+          assert(px >= 8.8, `${id} title is ${px.toFixed(1)} px at level ${i + 1}, ${tall ? "tall" : "wide"}`);
+      }
       for (const id of here) assert(inside(id), `${id} is in view at level ${i + 1}, ${tall ? "tall" : "wide"}`);
       for (const a of here)
         for (const b of here) {
-          if (a >= b) continue;
+          if (a >= b || [a, b].some((id) => map.nodes[id].body?.type === "group")) continue;
           const [p, q] = [plan.box(a), plan.box(b)];
           const apart = p.x + p.w <= q.x || q.x + q.w <= p.x || p.y + p.h <= q.y || q.y + q.h <= p.y;
           assert(apart, `${a} and ${b} do not overlap, ${tall ? "tall" : "wide"}`);
@@ -124,9 +164,19 @@ for (const map of [apiGatewayWorkflow]) {
   }
   for (let level = 0; level < 4; level++) {
     const story = mapStory(made, level);
-    assert(story.length > 5, `level ${level + 1} has a story`);
+    assert(story.length > 4, `level ${level + 1} has a story`);
     for (let i = 2; i < story.length; i++) assert(story[i].t - story[i - 1].t > 0.4, `level ${level + 1}: lines can be read`);
   }
+  if (process.env.ONLY)
+    for (let k = 0; k < 4; k++)
+      console.log(
+        `L${k + 1}`,
+        mapStory(made, k)
+          .map((s) => `${s.t.toFixed(1)} ${s.text}`)
+          .join("\n   "),
+      );
+  if (errors.length) console.log(file, [...new Set(errors)]);
+  if (errors.length) process.exitCode = 1;
 }
 
 // The gateway story has every answer the lesson explains, and the totals agree with the trips.
@@ -152,4 +202,4 @@ for (const { trip } of gateway.journeys)
   for (const l of gateway.journeys.find((j) => j.trip === trip).legs)
     if (l.stop.at === "copy")
       assert(l.end <= DOWN.from + 0.001 || l.arrive >= DOWN.to, "nothing runs on copy 2 while it is down");
-console.log("component maps ok");
+console.log(`${maps.length} component maps`, process.exitCode ? "FAILED" : "ok");

@@ -17,14 +17,19 @@ export type MapIcon =
   | "timer"
   | "chart"
   | "storage"
-  | "person";
+  | "person"
+  | "event"
+  | "breaker"
+  | "page"
+  | "search"
+  | "shield";
 export type Tone = "plain" | "ok" | "bad" | "slow";
 
 /** What a component shows inside its box. A topic picks the ones it needs. */
 export type MapBody =
   /** Steps in order, with a lane for the answer on its way back. Places: "id.0", "id.1" …, "id.back", "id.reply". */
-  | { type: "stages"; items: { name: string; note: string }[]; reply: string }
-  /** A small table. Light a row with "id.0". */
+  | { type: "stages"; items: { name: string; note: string }[]; reply?: string }
+  /** A small table. Light a row with "id.0". State "0", "1" … replaces a value. */
   | { type: "rows"; rows: [string, string][] }
   /** A bucket of tokens. State: count. */
   | { type: "tokens"; size: number }
@@ -32,8 +37,26 @@ export type MapBody =
   | { type: "count"; unit: string }
   /** Totals side by side. State: "0", "1" … */
   | { type: "bars"; items: { label: string; tone: Tone }[] }
-  /** One fixed fact. */
-  | { type: "fact"; text: string; short?: string };
+  /** One fact. State: note replaces it. */
+  | { type: "fact"; text: string; short?: string }
+  /** Waiting places. State: items, changed with push and pull. */
+  | { type: "slots"; size: number }
+  /** Numbered messages that stay. State: count is how many were written, and each reader's name is how many it has read. */
+  | { type: "log"; size: number; readers: string[] }
+  /** Threads or connections. State: count is how many are busy. */
+  | { type: "pool"; size: number }
+  /** One of a few states at a time. State: on is its index. */
+  | { type: "states"; items: string[] }
+  /** One measurement against a limit. State: count. From `warn` upwards it is shown as a problem (downwards with `low`). */
+  | { type: "gauge"; max: number; unit: string; warn: number; low?: boolean }
+  /** Where the time went. State: count is how many bars are drawn. */
+  | { type: "spans"; total: number; items: { label: string; from: number; to: number; tone?: Tone }[] }
+  /** Pages from root to leaf. Light a page with "id.0", counted from the top. */
+  | { type: "tree"; levels: string[][] }
+  /** Cells in a grid. Light one with "id.0". State "0", "1" … replaces a label; an empty one is free space. */
+  | { type: "blocks"; cols: number; cells: string[] }
+  /** A border around other nodes, such as a zone or a team. */
+  | { type: "group"; of: string[] };
 
 export type MapNode = {
   title: string;
@@ -57,9 +80,15 @@ export type MapLink = {
   sides?: { wide: [Side, Side]; tall: [Side, Side] };
 };
 
-export type Status = "up" | "slow" | "down";
+export type Status = "up" | "slow" | "down" | "off";
 export type Patch = { status?: Status; text?: string; [count: string]: number | string | undefined };
-type Change = { set?: Record<string, Patch>; add?: Record<string, Record<string, number>> };
+export type Change = {
+  set?: Record<string, Patch>;
+  add?: Record<string, Record<string, number>>;
+  /** Put a label in a node's waiting places, or take it out. */
+  push?: Record<string, string>;
+  pull?: Record<string, string>;
+};
 /** A status line, for some levels only. */
 export type Say = { text: string; show?: [number, number]; urgent?: boolean };
 

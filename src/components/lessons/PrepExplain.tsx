@@ -149,9 +149,9 @@ export function PrepExplainOverview({ overview }: { overview: ExplanationOvervie
       </header>
       {overview.workflow && (
         <section className={styles.workflow}>
-          <h4>{overview.workflow.title}</h4>
-          <p>{overview.workflow.intro}</p>
-          <PrepWorkflow spec={overview.workflow.map} />
+          <h4>See it work</h4>
+          <p>Start with one step, then zoom out. Choose a level, or select a part to find it in the picture.</p>
+          <PrepWorkflow spec={overview.workflow} />
         </section>
       )}
       {overview.options && <ComparisonGuide options={overview.options} />}

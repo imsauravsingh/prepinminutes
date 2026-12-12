@@ -1,7 +1,7 @@
 # PrepWorkflow: components and levels for System Design
 
 Plan for showing each built System Design topic in its first section. Every topic gets its own picture.
-Status: **API Gateway is built as the sample. The rest is a proposal and waits for the owner's approval.**
+The API Gateway sample is approved. Order of work, rules and status: [PLAN-prepworkflow-rollout.md](../PLAN-prepworkflow-rollout.md).
 The wording of each level is checked against its lesson before it is built.
 
 The four levels always zoom out:
@@ -22,16 +22,16 @@ The four levels always zoom out:
 | Counter and bars | totals, good and failed answers | Ready |
 | Health state | up, slow, down | Ready |
 | Moving card | request, message or answer with its own label and colour | Ready |
-| Queue slots | waiting messages, full queue, dead-letter queue | To build |
-| Topic log | numbered messages and each reader's position | To build |
-| Pool | threads or connections, free and in use | To build |
-| Switch | circuit breaker: closed, open, half-open | To build |
-| Gauge | load, error budget, time left | To build |
-| Trace bars | where the time of one request went | To build |
-| Tree | index pages from root to leaf | To build |
-| Blocks and objects | blocks, folders, objects with keys | To build |
-| Group border | zone, region, team or trust boundary | To build |
-| Copies that come and go | auto scaling, failover | To build |
+| Queue slots | waiting messages, full queue, dead-letter queue | Written, not yet seen in a browser |
+| Topic log | numbered messages and each reader's position | Written, not yet seen in a browser |
+| Pool | threads or connections, free and in use | Written, not yet seen in a browser |
+| Switch | circuit breaker: closed, open, half-open | Written, not yet seen in a browser |
+| Gauge | load, error budget, time left | Written, not yet seen in a browser |
+| Trace bars | where the time of one request went | Written, not yet seen in a browser |
+| Tree | index pages from root to leaf | Written, not yet seen in a browser |
+| Blocks and objects | blocks, folders, objects with keys | Written, not yet seen in a browser |
+| Group border | zone, region, team or trust boundary | Written, not yet seen in a browser |
+| Copies that come and go | auto scaling, failover | Written, not yet seen in a browser |
 
 ## Intermediate (20)
 

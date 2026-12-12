@@ -1,6 +1,8 @@
 import {
   ChartColumn,
+  CircuitBoard,
   Clock,
+  FileText,
   Cog,
   Database,
   DoorOpen,
@@ -11,15 +13,19 @@ import {
   Layers,
   ListOrdered,
   LockKeyhole,
+  Search,
   Server,
+  ShieldCheck,
   Signpost,
   Smartphone,
   Split,
   User,
+  Zap,
   type LucideIcon,
 } from "lucide-react";
 import type { Box } from "./layout";
 import { cardAt, numberOf, stateOf, textOf, type MapPlan, type MapRun } from "./map";
+import { MapBodies } from "./MapBodies";
 import type { MapIcon, WorkflowMap } from "./mapTypes";
 import { pen } from "./pen";
 import { clamp, ramp } from "./timing";
@@ -43,6 +49,11 @@ const ICONS: Record<MapIcon, LucideIcon> = {
   chart: ChartColumn,
   storage: HardDrive,
   person: User,
+  event: Zap,
+  breaker: CircuitBoard,
+  page: FileText,
+  search: Search,
+  shield: ShieldCheck,
 };
 const on = (z: number, from: number, to: number) => clamp((z - from) / (to - from));
 const seen = (z: number, [from, to]: [number, number]) =>
@@ -96,6 +107,13 @@ export function MapScene({
     if (o < 0.01) return null;
     const b = plan.box(id);
     const { body } = node;
+    if (body?.type === "group")
+      return (
+        <g key={id} opacity={o}>
+          {rect(b, "group", 10)}
+          {text({ x: b.x + 10, y: b.y + 14 * u, a: "start" }, (tall && node.short) || node.title, 1, { size: 11, kind: "plain" })}
+        </g>
+      );
     const status = String(textOf(state, id, "status") ?? "up");
     const extra = textOf(state, id, "text");
     const Icon = node.icon && ICONS[node.icon];
@@ -113,9 +131,10 @@ export function MapScene({
     const start = left + (pictured ? icon + 5 * u : 0);
     const room = b.x + b.w - pad - start;
     const lines = (i: number) => top + (i + 1) * 15 * u;
+    const oneRow = body?.type === "rows" && tall && (b.h - pad * 1.6 - 15 * u) / body.rows.length < 13 * u;
 
     return (
-      <g key={id} opacity={o} data-node-state={status} data-lit={lit.has(id) || undefined}>
+      <g key={id} opacity={status === "off" ? o * 0.4 : o} data-node-state={status} data-lit={lit.has(id) || undefined}>
         {panel(b, 1, "node")}
         {small && Icon && <Icon x={b.x + b.w / 2 - 10} y={b.y + b.h / 2 - 10} width={20} height={20} data-icon="" />}
         {small && text({ x: b.x + b.w / 2, y: b.y + b.h + 14 * u, a: "middle" }, title, tall ? 0 : 1, { size: 11.5 })}
@@ -133,10 +152,13 @@ export function MapScene({
           })}
 
         {body?.type === "fact" &&
-          text({ x: b.x + pad, y: lines(0), a: "start" }, (tall && body.short) || body.text, 1, {
-            size: fit((tall && body.short) || body.text, b.w - pad * 2, 11.5),
-            kind: "plain",
-          })}
+          (() => {
+            const value = String(textOf(state, id, "note") ?? ((tall && body.short) || body.text));
+            return text({ x: b.x + pad, y: lines(0), a: "start" }, value, 1, {
+              size: fit(value, b.w - pad * 2, 11.5, 0.52),
+              kind: "plain",
+            });
+          })()}
         {body?.type === "count" &&
           text({ x: b.x + pad, y: lines(0), a: "start" }, `${textOf(state, id, "count") ?? 0} ${body.unit}`, 1, {
             size: fit(`00 ${body.unit}`, b.w - pad * 2, 11.5, 0.62),
@@ -145,7 +167,7 @@ export function MapScene({
 
         {/* A phone has room for one row: the one in use. */}
         {body?.type === "rows" &&
-          tall &&
+          oneRow &&
           (() => {
             const i = body.rows.findIndex((_, k) => lit.has(`${id}.${k}`));
             const value = i < 0 ? `${body.rows.length} rows` : body.rows[i][0];
@@ -155,8 +177,10 @@ export function MapScene({
             });
           })()}
         {body?.type === "rows" &&
-          !tall &&
-          body.rows.map(([a, c], i) => {
+          !oneRow &&
+          body.rows.map(([a, given], i) => {
+            const c = String(textOf(state, id, String(i)) ?? given);
+            const size = fit(`${a}  ${c}`, b.w - pad * 2, 11, 0.61);
             const active = lit.has(`${id}.${i}`);
             const y = top + 5 * u + i * ((b.y + b.h - pad * 0.6 - top - 5 * u) / body.rows.length);
             const h = (b.y + b.h - pad * 0.6 - top - 5 * u) / body.rows.length;
@@ -164,11 +188,11 @@ export function MapScene({
               <g key={a}>
                 {active && rect({ x: b.x + pad * 0.5, y, w: b.w - pad, h }, "row", 2)}
                 {text({ x: b.x + pad, y: y + h / 2 + 4 * u, a: "start" }, a, 1, {
-                  size: 11,
+                  size,
                   kind: active ? "step-on" : "note-mono",
                 })}
                 {text({ x: b.x + b.w - pad, y: y + h / 2 + 4 * u, a: "end" }, c, 1, {
-                  size: 11,
+                  size,
                   kind: active ? "step-on" : "note-mono",
                 })}
               </g>
@@ -219,6 +243,17 @@ export function MapScene({
           })}
 
         {body?.type === "stages" && drawStages(id, b)}
+        {body && (
+          <MapBodies
+            id={id}
+            body={body}
+            area={{ x: b.x + pad, y: top + 6 * u, w: b.w - pad * 2, h: b.y + b.h - pad - top - 6 * u }}
+            state={state}
+            lit={lit}
+            t={t}
+            u={u}
+          />
+        )}
       </g>
     );
   };
@@ -235,12 +270,15 @@ export function MapScene({
     return (
       <>
         <path d={tall ? `M${first[0]},${b.y}V${b.y + b.h}` : `M${b.x},${first[1]}H${b.x + b.w}`} data-line="line" />
-        <path
-          d={tall ? `M${s.reply},${last[1]}V${first[1]}` : `M${last[0]},${s.reply}H${first[0]}`}
-          data-line={replying ? "reply-on" : "reply"}
-        />
+        {body.reply && (
+          <path
+            d={tall ? `M${s.reply},${last[1]}V${first[1]}` : `M${last[0]},${s.reply}H${first[0]}`}
+            data-line={replying ? "reply-on" : "reply"}
+          />
+        )}
         {!tall &&
           full &&
+          body.reply &&
           text({ x: b.x + b.w / 2, y: s.reply + 13 * u, a: "middle" }, body.reply, 1, { size: 11, kind: "plain" })}
         {s.points.map(([x, y], i) => {
           const at = `${id}.${i}`;
@@ -276,7 +314,7 @@ export function MapScene({
 
   const followed = map.follow
     ? cards
-        .filter((c) => c.j.trip.show[0] === 0 && c.j.legs.some((l) => l.stop.at.startsWith(`${map.follow}.`) && l.leave <= t))
+        .filter((c) => c.j.trip.show[0] === 0 && c.j.legs.some((l) => l.stop.at.split(".")[0] === map.follow && l.leave <= t))
         .at(-1)
     : undefined;
 
@@ -318,6 +356,9 @@ export function MapScene({
       role="group"
       aria-label={map.title}
     >
+      {Object.keys(map.nodes)
+        .filter((id) => map.nodes[id].body?.type === "group")
+        .map(drawNode)}
       {map.links.map((l) => {
         const o = seen(z, l.show);
         const road = o > 0.01 && plan.link(l.from, l.to);
@@ -339,7 +380,9 @@ export function MapScene({
           )
         );
       })}
-      {Object.keys(map.nodes).map(drawNode)}
+      {Object.keys(map.nodes)
+        .filter((id) => map.nodes[id].body?.type !== "group")
+        .map(drawNode)}
       {map.follow &&
         near > 0.01 &&
         followed &&

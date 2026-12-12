@@ -492,6 +492,34 @@
   fill: var(--red-ink);
   stroke: none;
 }
+.svg [data-box="group"] {
+  fill: rgb(255 255 255 / 28%);
+  stroke: #9c8f7e;
+  stroke-width: 1.4;
+  stroke-dasharray: 6 4;
+}
+.svg [data-box="cell"] {
+  fill: none;
+  stroke: var(--line-2);
+  stroke-width: 1.2;
+}
+.svg [data-box="cell-full"] {
+  fill: #f3ead9;
+  stroke: #9c8f7e;
+  stroke-width: 1.2;
+}
+.svg [data-box="cell-on"] {
+  fill: var(--green);
+  stroke: var(--green-ink);
+  stroke-width: 1.4;
+}
+.svg [data-box="bar-plain"] {
+  fill: #9c8f7e;
+  stroke: none;
+}
+.svg [data-node-state="off"] [data-box="node"] {
+  stroke-dasharray: 5 4;
+}
 .svg [data-token-slot] {
   fill: none;
   stroke: var(--line-2);
