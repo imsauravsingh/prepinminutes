@@ -635,7 +635,9 @@ cmd["handoff"] = () =>
 // Keep the progress board (dev-ai/state/progress.html) in sync with every state change. Never fails the command.
 function refreshProgress() {
   if (process.env.DEV_AI_NO_PROGRESS) return;
-  spawnSync(process.execPath, [join(dirname(fileURLToPath(import.meta.url)), "progress.mjs")], { stdio: "ignore" });
+  const dir = dirname(fileURLToPath(import.meta.url));
+  spawnSync(process.execPath, [join(dir, "progress.mjs")], { stdio: "ignore" });
+  spawnSync(process.execPath, [join(dir, "mvp-progress.mjs")], { stdio: "ignore" });
 }
 
 // ---------- main ----------
