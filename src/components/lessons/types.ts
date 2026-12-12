@@ -310,6 +310,11 @@ export interface SimulationChapter {
 export interface LessonStep {
   compare?: ComparisonSpec;
   exchanges?: ExchangeDiagram[];
+  /**
+   * With `exchanges`: adds a first tab, under this label (e.g. "Final design"), that shows this step's own isometric
+   * diagram from `show`, `flows` and `badges`. The exchange pictures move to a "Detail diagrams" tab.
+   */
+  sceneTab?: string;
   overview?: ExplanationOverview;
   /** A candidate-paced explanation. Supply one or more cards in teaching order. */
   explain?: [ExplanationCard, ...ExplanationCard[]];

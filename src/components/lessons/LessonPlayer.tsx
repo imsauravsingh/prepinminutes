@@ -248,11 +248,11 @@ export function LessonPlayer({ lesson, crumb, onFinish, finishLabel = "Start the
         </div>
 
         <div className={styles.stage} ref={stageRef}>
-          <svg aria-hidden={s.explain || s.overview || s.compare ? true : undefined} ref={svgRef} preserveAspectRatio="xMidYMid meet" aria-label="Animated diagram" />
+          <svg aria-hidden={(s.explain || s.overview || s.compare) && !s.sceneTab ? true : undefined} ref={svgRef} preserveAspectRatio="xMidYMid meet" aria-label="Animated diagram" />
           {s.overview && !intro && <PrepExplainOverview overview={s.overview} />}
           {s.compare && <PrepCompare key={cur} comparison={s.compare} />}
           {s.exchanges ? (
-            <ExchangeView key={cur} diagrams={s.exchanges} activityLabel={s.board ? "Comparison table" : "Worked example"}>
+            <ExchangeView key={cur} diagrams={s.exchanges} sceneLabel={s.sceneTab} activityLabel={s.board ? "Comparison table" : "Worked example"}>
               {s.explain && <PrepExplain cards={s.explain} />}
               {s.board && <Board board={s.board} />}
             </ExchangeView>
