@@ -4,9 +4,11 @@
 import { existsSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
+import { linkLength, visibleNodes } from "../../src/components/lessons/layout.ts";
 
 const MAX_LABELS = 3; // floating labels per diagram view (flow labels + badges + captions)
 const MAX_NODES = 5; // blocks shown in one diagram stage or sim (phone legibility)
+const MIN_ARROW = 5; // grid units from block to block: less hides the arrow and what moves along it
 
 const labels = (v) =>
   (v.flows ?? []).filter((f) => f.label).length + Object.keys(v.badges ?? {}).length + Object.keys(v.captions ?? {}).length;
@@ -51,13 +53,31 @@ export function lintLayout(L) {
         if (st[id] === "ghost" && !(id in (f.view?.state ?? {})))
           p.push(`${at} focus "${f.label}": node "${id}" has flows/badges but is ghost (set state.${id} in the view)`);
     }
+    const isDiagram = !s.board && !s.sim && !s.exchanges && !s.overview && !s.compare && !s.simChapters;
+    const views = [["", s], ...(s.focus ?? []).map((f) => [` focus "${f.label}"`, { ...s, ...f.view }])];
+    if (isDiagram)
+      for (const [k, v] of views) {
+        const seen = new Set(visibleNodes(v));
+        for (const f of v.flows ?? []) {
+          // the scene draws an arrow only along a link between two blocks on screen, and says nothing when there is none
+          const link = L.links.find((l) => (l.a === f.from && l.b === f.to) || (l.a === f.to && l.b === f.from));
+          if (!link) p.push(`${at}${k}: no link between "${f.from}" and "${f.to}", so the arrow is not drawn`);
+          else if (!seen.has(f.from) || !seen.has(f.to))
+            p.push(
+              `${at}${k}: "${seen.has(f.from) ? f.to : f.from}" is not shown, so the arrow ${f.from} to ${f.to} is not drawn`,
+            );
+          else if (linkLength(link, L.nodes, L.links) < MIN_ARROW)
+            look.add(`${at}${k}: little room for the arrow ${f.from} to ${f.to} (keep 6 units or more between the blocks)`);
+        }
+      }
     // isometric blocks of one stage: same row needs >= 5 in (u-v), the row below >= 7 in (u+v) — reported, not failed
-    if (!s.board && !s.sim && !s.exchanges && !s.overview && !s.compare && !s.simChapters) {
-      const shown = L.nodes.filter((n) => (s.show ?? []).includes(n.id) && !["zone", "ring"].includes(n.shape));
+    for (const [k, v] of isDiagram ? views : []) {
+      const seen = visibleNodes(v);
+      const shown = L.nodes.filter((n) => seen.includes(n.id) && !["zone", "ring"].includes(n.shape));
       shown.forEach((a, x) =>
         shown.slice(x + 1).forEach((b) => {
           if (Math.abs(a.u - a.v - (b.u - b.v)) < 5 && Math.abs(a.u + a.v - (b.u + b.v)) < 7)
-            look.add(`${at}: blocks "${a.id}" and "${b.id}" are close enough to overlap`);
+            look.add(`${at}${k}: blocks "${a.id}" and "${b.id}" are close enough to overlap`);
         }),
       );
     }
@@ -100,7 +120,9 @@ export function lintLayout(L) {
           [lx, ly, anchor] = [lx + ox, ly + 10 + ux * flip * 9, ox > 2 ? "start" : ox < -2 ? "end" : "middle"];
         }
         const left = anchor === "middle" ? lx - w / 2 : anchor === "end" ? lx - w : lx;
-        const hit = box.find((c) => left < c.x + c.hw - 2 && left + w > c.x - c.hw + 2 && ly - 9 < c.y + c.hh && ly + 2 > c.y - c.hh);
+        const hit = box.find(
+          (c) => left < c.x + c.hw - 2 && left + w > c.x - c.hw + 2 && ly - 9 < c.y + c.hh && ly + 2 > c.y - c.hh,
+        );
         if (hit) look.add(`${at} "${d.name}": label "${label}" is hidden behind "${hit.l}"`);
         if (left < 0 || left + w > (t.width ?? 345)) look.add(`${at} "${d.name}": label "${label}" leaves the canvas`);
       }

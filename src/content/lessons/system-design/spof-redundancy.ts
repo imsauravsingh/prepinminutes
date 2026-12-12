@@ -121,7 +121,7 @@ export const spofRedundancyLesson: Lesson = {
     { id: "users", label: "Users", shape: "crowd", color: "crowd", u: 0, v: 4, size: 1.0 },
     { id: "dns", label: "DNS", shape: "hex", color: "dns", icon: "globe", u: 7, v: -3, size: 0.9 },
     { id: "lb", shape: "hex", label: "Load\nBalancer", color: "lb", icon: "split", u: 7, v: 4, size: 1.0 },
-    { id: "lb2", shape: "hex", label: "Second\nBalancer", color: "lb", icon: "split", u: 7, v: 8, size: 0.9 },
+    { id: "lb2", shape: "hex", label: "Second\nBalancer", color: "lb", icon: "split", u: 7, v: 10, size: 0.9 },
     { id: "app1", label: "App", shape: "hex", color: "server", icon: "server", u: 14, v: 1, size: 1.0 },
     { id: "app2", label: "App copy", shape: "hex", color: "server", icon: "server", u: 14, v: 7, size: 1.0 },
     { id: "db", label: "Database", shape: "cyl", color: "db", icon: "db", u: 21, v: 4, size: 1.0 },
@@ -130,7 +130,7 @@ export const spofRedundancyLesson: Lesson = {
     { a: "users", b: "app1", via: [[0, 1]], until: 0 },
     { a: "users", b: "lb" },
     { a: "users", b: "dns", via: [[0, -3]] },
-    { a: "users", b: "lb2", via: [[0, 8]] },
+    { a: "users", b: "lb2", branch: true },
     {
       a: "lb",
       b: "app1",
@@ -151,7 +151,7 @@ export const spofRedundancyLesson: Lesson = {
       a: "lb2",
       b: "app1",
       via: [
-        [10.5, 8],
+        [10.5, 10],
         [10.5, 1],
       ],
     },

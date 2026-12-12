@@ -1,5 +1,7 @@
 "use client";
 
+import { PrepWorkflow, type After } from "@/components/workflow/PrepWorkflow";
+import { WorkflowParts } from "@/components/workflow/WorkflowParts";
 import { useState } from "react";
 import type { ComparisonOption, ExplanationCard, ExplanationOverview, ScenarioPair } from "./types";
 import styles from "./PrepExplain.module.css";
@@ -138,7 +140,8 @@ function ComparisonGuide({ options }: { options: [ComparisonOption, ...Compariso
   );
 }
 
-export function PrepExplainOverview({ overview }: { overview: ExplanationOverview }) {
+/** `after` is the lesson's next step. The workflow's own Next button leads there, so the page has only one. */
+export function PrepExplainOverview({ overview, after }: { overview: ExplanationOverview; after?: After }) {
   return (
     <section className={styles.overview} aria-label="Decision overview">
       <header className={styles.overviewHeader}>
@@ -146,6 +149,17 @@ export function PrepExplainOverview({ overview }: { overview: ExplanationOvervie
         <h3>{overview.title}</h3>
         <p>{overview.context}</p>
       </header>
+      {overview.workflow && (
+        <section className={styles.workflow}>
+          <h4>See it work</h4>
+          <p>Start with one step, then zoom out. Choose a level, or select a part to find it in the picture.</p>
+          {Array.isArray(overview.workflow) ? (
+            <WorkflowParts parts={overview.workflow} after={after} />
+          ) : (
+            <PrepWorkflow spec={overview.workflow} after={after} />
+          )}
+        </section>
+      )}
       {overview.options && <ComparisonGuide options={overview.options} />}
       {overview.comparisons && <CompareScenarios pairs={overview.comparisons} />}
       {!overview.options && <ol className={styles.overviewList}>

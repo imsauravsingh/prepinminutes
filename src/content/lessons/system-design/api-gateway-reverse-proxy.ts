@@ -1,5 +1,7 @@
 import type { ExchangeDiagram, Lesson, LessonStep } from "@/components/lessons/types";
 import type { LiveSim, TraceSim } from "@/components/sim/types";
+import { apiGatewayWorkflow } from "./workflows/api-gateway";
+import { reverseProxyWorkflow } from "./workflows/reverse-proxy";
 
 /*
  * API Gateway & Reverse Proxy Architecture (CMP002). The candidate leaves able to say why one front door exists, tell reverse proxy,
@@ -289,6 +291,18 @@ const OVERVIEW = base({
     title: "What should sit in front of your services?",
     context:
       "A shop has a website, a mobile app and partners calling its API. Behind them run Users, Orders and Payments, each owned by a different team. Each piece in front of them does a different job. Ask how many backends there are, who calls them, and whether different clients need different responses.",
+    workflow: [
+      {
+        name: "API gateway",
+        what: "One front door for many services. It knows the APIs, so it checks tokens and limits.",
+        map: apiGatewayWorkflow,
+      },
+      {
+        name: "Reverse proxy",
+        what: "One front door for one app. It hides the server, opens HTTPS and saves pages.",
+        map: reverseProxyWorkflow,
+      },
+    ],
     options: [
       {
         name: "Reverse proxy",
@@ -398,18 +412,20 @@ export const apiGatewayLesson: Lesson = {
   minutes: 11,
   nodes: [
     { id: "client", label: "Clients", sub: "web + mobile", shape: "crowd", color: "client", u: 0, v: 4, size: 1.0 },
-    { id: "gw", label: "API gateway", shape: "hex", color: "lb", icon: "server", u: 4, v: 4, size: 1.0 },
-    { id: "users", label: "Users service", shape: "hex", color: "server", icon: "server", u: 8, v: 1, size: 0.9 },
-    { id: "orders", label: "Orders service", shape: "hex", color: "server", icon: "server", u: 8, v: 4, size: 0.9 },
-    { id: "pay", label: "Payments service", shape: "hex", color: "server", icon: "server", u: 8, v: 7, size: 0.9 },
+    { id: "gw", label: "API gateway", shape: "hex", color: "lb", icon: "server", u: 7, v: 4, size: 1.0 },
+    { id: "users", label: "Users service", shape: "hex", color: "server", icon: "server", u: 14, v: -2, size: 0.9 },
+    { id: "orders", label: "Orders service", shape: "hex", color: "server", icon: "server", u: 14, v: 4, size: 0.9 },
+    { id: "pay", label: "Payments service", shape: "hex", color: "server", icon: "server", u: 14, v: 10, size: 0.9 },
   ],
   links: [
     { a: "client", b: "gw" },
-    { a: "client", b: "users", via: [[0, 1]] },
-    { a: "client", b: "pay", via: [[0, 7]] },
-    { a: "gw", b: "users", via: [[4, 1]] },
+    // All three direct calls leave the clients on one line, then branch off.
+    { a: "client", b: "users", branch: true },
+    { a: "client", b: "orders" },
+    { a: "client", b: "pay", branch: true },
+    { a: "gw", b: "users", via: [[7, -2]] },
     { a: "gw", b: "orders" },
-    { a: "gw", b: "pay", via: [[4, 7]] },
+    { a: "gw", b: "pay", via: [[7, 10]] },
   ],
   metricsSpec: [
     { id: "addr", label: "Addresses clients know", icon: "server" },
@@ -430,7 +446,8 @@ export const apiGatewayLesson: Lesson = {
       short: "Front door",
       tag: "TECHNIQUE",
       title: "One front door instead of three addresses",
-      show: ["client", "gw", "users", "orders", "pay"],
+      // The gateway appears only in the view that has one.
+      show: ["client", "users", "orders", "pay"],
       flows: [
         { from: "client", to: "users", kind: "request", count: 1, speed: 0.4 },
         { from: "client", to: "orders", kind: "request", count: 1, speed: 0.4 },
@@ -441,7 +458,6 @@ export const apiGatewayLesson: Lesson = {
         users: { text: "own TLS + auth", tone: "bad" },
         pay: { text: "own TLS + auth", tone: "bad" },
       },
-      state: { gw: "ghost" },
       metrics: { addr: ["3", "bad"], edge: ["Copied per service"], risk: ["Moved service breaks clients"] },
       text: [
         "Tap <b>1 · Direct calls</b>: three addresses, and every service repeats TLS and auth. Tap <b>2 · Via the gateway</b>: one address, and the edge work happens once.",
@@ -463,7 +479,6 @@ export const apiGatewayLesson: Lesson = {
               users: { text: "own TLS + auth", tone: "bad" },
               pay: { text: "own TLS + auth", tone: "bad" },
             },
-            state: { gw: "ghost" },
             metrics: { addr: ["3", "bad"], edge: ["Copied per service"], risk: ["Moved service breaks clients"] },
           },
           text: "Three addresses, and the same edge work copied into every service.",
@@ -472,6 +487,7 @@ export const apiGatewayLesson: Lesson = {
           id: "gateway",
           label: "2 · Via the gateway",
           view: {
+            show: ["client", "gw", "users", "orders", "pay"],
             flows: [
               { from: "client", to: "gw", kind: "request", count: 1, speed: 0.4, label: "one address" },
               { from: "gw", to: "users", kind: "request", count: 1, speed: 0.4 },
