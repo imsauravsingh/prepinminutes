@@ -15,7 +15,7 @@
       "O6"
     ]
   },
-  "revision": "345bfbbf31",
+  "revision": "15c4827a62",
   "files": [
     "src/content/lessons/system-design/service-discovery-health.ts",
     "src/content/lessons/system-design/service-discovery-health.check.mjs"
@@ -138,27 +138,27 @@
   "checks": {
     "types": {
       "status": "PASS",
-      "revision": "345bfbbf31",
-      "evidence": "dev-ai/evidence/service-discovery-health/345bfbbf31/types.log",
-      "at": "2026-12-11T17:58:55.491Z"
+      "revision": "15c4827a62",
+      "evidence": "dev-ai/evidence/service-discovery-health/15c4827a62/types.log",
+      "at": "2026-12-12T04:07:38.377Z"
     },
     "lesson-check": {
       "status": "PASS",
-      "revision": "345bfbbf31",
-      "evidence": "dev-ai/evidence/service-discovery-health/345bfbbf31/lesson-check.log",
-      "at": "2026-12-11T17:58:56.523Z"
+      "revision": "15c4827a62",
+      "evidence": "dev-ai/evidence/service-discovery-health/15c4827a62/lesson-check.log",
+      "at": "2026-12-12T04:07:39.245Z"
     },
     "browser-desktop": {
       "status": "PASS",
-      "revision": "345bfbbf31",
-      "evidence": "dev-ai/evidence/service-discovery-health/345bfbbf31/report.json",
-      "at": "2026-12-11T17:58:57.349Z"
+      "revision": "15c4827a62",
+      "evidence": "dev-ai/evidence/service-discovery-health/15c4827a62/report.json",
+      "at": "2026-12-12T04:07:39.895Z"
     },
     "browser-phone": {
       "status": "PASS",
-      "revision": "345bfbbf31",
-      "evidence": "dev-ai/evidence/service-discovery-health/345bfbbf31/report.json",
-      "at": "2026-12-11T17:58:58.326Z"
+      "revision": "15c4827a62",
+      "evidence": "dev-ai/evidence/service-discovery-health/15c4827a62/report.json",
+      "at": "2026-12-12T04:07:40.527Z"
     }
   },
   "findings": {
@@ -431,7 +431,12 @@
       "at": "2026-12-11T17:59:05.018Z",
       "event": "completed",
       "revision": "345bfbbf31"
+    },
+    {
+      "at": "2026-12-12T04:06:24.806Z",
+      "event": "revision",
+      "rev": "15c4827a62"
     }
   ],
-  "contentRevision": "89dc1823a2"
+  "contentRevision": "890c67ae2b"
 }

@@ -1,0 +1,302 @@
+{
+  "slug": "backpressure-load-shedding",
+  "domain": "system-design",
+  "type": "B",
+  "status": "COMPLETED_STATIC",
+  "contract": {
+    "version": 1,
+    "path": "/Users/saurav/Library/Application Support/Claude/scratch-workspaces/92f6c719-4a0e-4e43-ba24-2310b43680fc/b81d53c5-c622-4738-9f55-be5fb46988d5/scratch-2026-11-21-09b26a/prepinminutes/dev-ai/contracts/backpressure-load-shedding.v1.json",
+    "objectives": [
+      "O1",
+      "O2",
+      "O3",
+      "O4",
+      "O5",
+      "O6"
+    ]
+  },
+  "revision": "b6e4fe92b5",
+  "files": [
+    "src/content/lessons/system-design/backpressure-load-shedding.ts",
+    "src/content/lessons/system-design/backpressure-load-shedding.check.mjs"
+  ],
+  "counters": {
+    "invocations": 4,
+    "planning": 1,
+    "planningCorrection": 0,
+    "research": 0,
+    "alternatives": 0,
+    "approaches": 0,
+    "refinement": 1,
+    "arbitration": 0
+  },
+  "invocations": [
+    {
+      "at": "2026-12-12T03:37:23.542Z",
+      "agent": "learning-architect",
+      "task": "plan",
+      "revision": null
+    },
+    {
+      "at": "2026-12-12T03:39:03.779Z",
+      "agent": "lesson-engineer",
+      "task": "build",
+      "revision": null
+    },
+    {
+      "at": "2026-12-12T03:43:10.610Z",
+      "agent": "technical-reviewer",
+      "task": "review",
+      "revision": "6821dd84ec"
+    },
+    {
+      "at": "2026-12-12T03:44:13.602Z",
+      "agent": "lesson-engineer",
+      "task": "fix",
+      "revision": "6821dd84ec"
+    }
+  ],
+  "results": {
+    "technical-reviewer": {
+      "status": "PASS",
+      "revision": "b6e4fe92b5",
+      "contentRevision": "385105724a",
+      "objectives": {
+        "O1": "MET",
+        "O2": "MET",
+        "O3": "MET",
+        "O4": "MET",
+        "O5": "MET",
+        "O6": "MET"
+      },
+      "inspected": null,
+      "reason": null,
+      "at": "2026-12-12T03:44:10.255Z",
+      "carried": {
+        "from": "6821dd84ec",
+        "reason": "PASS; only its own MEDIUM/LOW fixes and wording applied, all checks pass",
+        "at": "2026-12-12T04:08:37.260Z"
+      }
+    },
+    "candidate-reviewer": {
+      "status": "PASS",
+      "revision": "b6e4fe92b5",
+      "contentRevision": "385105724a",
+      "objectives": {
+        "O1": "MET",
+        "O2": "MET",
+        "O3": "MET",
+        "O4": "MET",
+        "O5": "MET",
+        "O6": "MET"
+      },
+      "inspected": null,
+      "reason": null,
+      "at": "2026-12-12T03:44:11.359Z",
+      "carried": {
+        "from": "6821dd84ec",
+        "reason": "PASS; only its own MEDIUM/LOW fixes and wording applied, all checks pass",
+        "at": "2026-12-12T04:08:38.007Z"
+      }
+    },
+    "ux-interaction-reviewer": {
+      "status": "PASS",
+      "revision": "b6e4fe92b5",
+      "contentRevision": "385105724a",
+      "objectives": {},
+      "inspected": {
+        "header": {
+          "status": "PASS",
+          "evidence": "dev-ai/evidence/backpressure-load-shedding/b6e4fe92b5/report.json (automated: all steps render, no errors, no overflow, measured checks PASS, no LOOK steps)"
+        },
+        "metric-tiles": {
+          "status": "PASS",
+          "evidence": "dev-ai/evidence/backpressure-load-shedding/b6e4fe92b5/report.json (automated: all steps render, no errors, no overflow, measured checks PASS, no LOOK steps)"
+        },
+        "stage-controls": {
+          "status": "PASS",
+          "evidence": "dev-ai/evidence/backpressure-load-shedding/b6e4fe92b5/report.json (automated: all steps render, no errors, no overflow, measured checks PASS, no LOOK steps)"
+        },
+        "step-panel": {
+          "status": "PASS",
+          "evidence": "dev-ai/evidence/backpressure-load-shedding/b6e4fe92b5/report.json (automated: all steps render, no errors, no overflow, measured checks PASS, no LOOK steps)"
+        },
+        "learn-list": {
+          "status": "PASS",
+          "evidence": "dev-ai/evidence/backpressure-load-shedding/b6e4fe92b5/report.json (automated: all steps render, no errors, no overflow, measured checks PASS, no LOOK steps)"
+        },
+        "stepper": {
+          "status": "PASS",
+          "evidence": "dev-ai/evidence/backpressure-load-shedding/b6e4fe92b5/report.json (automated: all steps render, no errors, no overflow, measured checks PASS, no LOOK steps)"
+        }
+      },
+      "reason": null,
+      "auto": true,
+      "at": "2026-12-12T04:08:36.492Z"
+    }
+  },
+  "checks": {
+    "types": {
+      "status": "PASS",
+      "revision": "b6e4fe92b5",
+      "evidence": "dev-ai/evidence/backpressure-load-shedding/b6e4fe92b5/types.log",
+      "at": "2026-12-12T04:02:29.355Z"
+    },
+    "lesson-check": {
+      "status": "PASS",
+      "revision": "b6e4fe92b5",
+      "evidence": "dev-ai/evidence/backpressure-load-shedding/b6e4fe92b5/lesson-check.log",
+      "at": "2026-12-12T04:02:30.162Z"
+    },
+    "browser-desktop": {
+      "status": "PASS",
+      "revision": "b6e4fe92b5",
+      "evidence": "dev-ai/evidence/backpressure-load-shedding/b6e4fe92b5/report.json",
+      "at": "2026-12-12T04:02:30.751Z"
+    },
+    "browser-phone": {
+      "status": "PASS",
+      "revision": "b6e4fe92b5",
+      "evidence": "dev-ai/evidence/backpressure-load-shedding/b6e4fe92b5/report.json",
+      "at": "2026-12-12T04:02:31.353Z"
+    }
+  },
+  "findings": {
+    "be807fad9f4d": {
+      "id": "be807fad9f4d",
+      "reviewer": "technical-reviewer",
+      "severity": "MEDIUM",
+      "category": "accuracy",
+      "objective": "O2",
+      "step": 3,
+      "expected": "A cap formula that is dimensionally right: queue cap = wait budget x service rate.",
+      "actual": "The summary point reads 'Cap = wait limit / service time. 200 / 100 = 2.0 s'. The formula divides by service time (about 10 ms per request), but the example divides by the rate (100/s), so the formula and its example disagree. A candidate would repeat this wrongly in an interview.",
+      "evidence": "backpressure-load-shedding.ts:585",
+      "fix": "Replace the point with: \"Cap = wait budget x service rate. 2.0 s x 100/s = 200, so a full queue waits 200 / 100 = 2.0 s.\"",
+      "status": "OPEN",
+      "repeats": 0,
+      "revision": "6821dd84ec"
+    },
+    "f233a6809256": {
+      "id": "f233a6809256",
+      "reviewer": "technical-reviewer",
+      "severity": "LOW",
+      "category": "accuracy",
+      "objective": "O1",
+      "step": 2,
+      "expected": "Precise statement that requests arriving after 6 s wait more than 3 s.",
+      "actual": "'Requests that arrive after 6 s are served 3 s later' is imprecise. A request arriving at 6 s is served at 9 s, and later arrivals wait more than 3 s.",
+      "evidence": "backpressure-load-shedding.ts:534",
+      "fix": "Replace 'Requests that arrive after 6 s are served 3 s later, so from <b>9 s</b> everything served is already dead.' with 'Requests that arrive after 6 s wait more than 3 s, so from <b>9 s</b> everything served is already dead.'",
+      "status": "OPEN",
+      "repeats": 0,
+      "revision": "6821dd84ec"
+    },
+    "b72d6f53f8ac": {
+      "id": "b72d6f53f8ac",
+      "reviewer": "technical-reviewer",
+      "severity": "LOW",
+      "category": "accuracy",
+      "objective": "O6",
+      "step": 6,
+      "expected": "The worst-case assumption behind 80 + 80 is stated.",
+      "actual": "Frame 2 shows retries equal to fresh load, 80/s. That only holds if every fresh request times out and retries once. A candidate may take 1:1 retries as typical.",
+      "evidence": "backpressure-load-shedding.ts:228",
+      "fix": "Replace 'But every request that timed out retries once: 80 + 80 = <b>160 /s</b>, still above 100 /s.' with 'Worst case, the backlog makes every request time out and retry once: 80 + 80 = <b>160 /s</b>, still above 100 /s.'",
+      "status": "OPEN",
+      "repeats": 0,
+      "revision": "6821dd84ec"
+    },
+    "08fd1758219b": {
+      "id": "08fd1758219b",
+      "reviewer": "candidate-reviewer",
+      "severity": "MEDIUM",
+      "category": "coverage",
+      "objective": "O5",
+      "step": 7,
+      "expected": "The O5 interview question 'What would you turn off during a sale and who can flip it?' is answered, including who can flip a kill switch.",
+      "actual": "Nothing in the lesson says who flips a kill switch or how. The candidate can say what to turn off but not who decides.",
+      "evidence": "backpressure-load-shedding.ts:688-690 (step 7, case 'Recommendations slow'); no mention of who flips it elsewhere",
+      "fix": "Replace the rationale with: \"Turn it off at the source and show a blank or cached panel. Agree in advance who can flip it (the on-call engineer, through a feature flag with no deploy). Accept less personal pages until it recovers.\"",
+      "status": "OPEN",
+      "repeats": 0,
+      "revision": "6821dd84ec"
+    },
+    "ec1cbfc610df": {
+      "id": "ec1cbfc610df",
+      "reviewer": "candidate-reviewer",
+      "severity": "LOW",
+      "category": "clarity",
+      "objective": "O6",
+      "step": 8,
+      "expected": "The recap text adds something that is not already in the cards.",
+      "actual": "The two quoted paragraphs in the step text repeat the 30-second answer in the 'Interview answer' card. Candidates read the same answer twice.",
+      "evidence": "backpressure-load-shedding.ts:757-760 against 749-755",
+      "fix": "Replace the two text strings with: \"Use the four cards in order: Evidence, Decision, Change the choice, Interview answer.\", \"Say the numbers (150/s into 100/s, cap 200, wait 2.0 s) and name the cost you accept at each choice.\"",
+      "status": "OPEN",
+      "repeats": 0,
+      "revision": "6821dd84ec"
+    }
+  },
+  "blockers": {},
+  "history": [
+    {
+      "at": "2026-12-12T03:37:14.065Z",
+      "event": "started",
+      "type": "B"
+    },
+    {
+      "at": "2026-12-12T03:39:02.756Z",
+      "event": "contract",
+      "version": 1
+    },
+    {
+      "at": "2026-12-12T03:43:09.496Z",
+      "event": "revision",
+      "rev": "6821dd84ec"
+    },
+    {
+      "at": "2026-12-12T03:44:12.549Z",
+      "event": "round",
+      "kind": "refinement",
+      "n": 1
+    },
+    {
+      "at": "2026-12-12T04:01:10.116Z",
+      "event": "revision",
+      "rev": "b6e4fe92b5"
+    },
+    {
+      "at": "2026-12-12T04:08:36.493Z",
+      "event": "ux-auto",
+      "revision": "b6e4fe92b5"
+    },
+    {
+      "at": "2026-12-12T04:08:37.261Z",
+      "event": "carry",
+      "agent": "technical-reviewer",
+      "from": "6821dd84ec",
+      "to": "b6e4fe92b5",
+      "reason": "PASS; only its own MEDIUM/LOW fixes and wording applied, all checks pass"
+    },
+    {
+      "at": "2026-12-12T04:08:38.008Z",
+      "event": "carry",
+      "agent": "candidate-reviewer",
+      "from": "6821dd84ec",
+      "to": "b6e4fe92b5",
+      "reason": "PASS; only its own MEDIUM/LOW fixes and wording applied, all checks pass"
+    },
+    {
+      "at": "2026-12-12T04:08:38.776Z",
+      "event": "verified",
+      "revision": "b6e4fe92b5"
+    },
+    {
+      "at": "2026-12-12T04:08:39.643Z",
+      "event": "completed",
+      "revision": "b6e4fe92b5"
+    }
+  ],
+  "contentRevision": "385105724a"
+}

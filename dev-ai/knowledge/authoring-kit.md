@@ -69,8 +69,8 @@ Steps without a diagram omit `show`. `steps[].metrics` still fills the metric ti
 
 - `overview: { title, context, options: [{ name, interaction, useWhen, poorFit, example, benefit, cost, limitation }], stages: [{ label, summary }], comparisons: [{ label, question, cases: [2 × { situation, choice, path: ["A","B","C"], benefit, cost }], exercise: { prompt, choices: [{ label, consequence }] } }] }`. One sentence per field, 3–4 options, 4 stages, 1 comparison.
 - `exchanges: ExchangeDiagram[]` (2–3). Message kind: `{ name, caller, service, messages: [{ direction: "send"|"receive", label }], takeaway }`. Picture kind: `{ name, topology: { nodes: [[x, y, "Label", "sub?"]], edges: [[from, to, "label?", dashed?]], description }, takeaway }`.
-  Default canvas 345×172, box centres; a box is max(88, 7.6·label chars, 6.2·sub chars + 20) wide and 42 high with a sub (30 without). `wide: true` pictures set `width: 600, height: 220–240`. Keep boxes inside the canvas and ≥ 60px of clear line for a labelled edge; edges horizontal or vertical where possible; edge labels ≤ 3 words.
-- `explain: [{ label, question, example, reasoning }]`: 3–4 cards. The example sets the case, the reasoning reveals the answer.
+  Default canvas 345×172, box centres; a box is max(88, 7.6·label chars, 6.2·sub chars + 20) wide and 42 high with a sub (30 without). `wide: true` pictures set `width: 600, height: 220–240`. Keep boxes inside the canvas and ≥ 60px of clear line for a labelled edge; edges horizontal or vertical where possible; edge labels ≤ 3 words. Boxes are painted over labels: a label needs about 6px per character of clear line, and one beside a vertical line must fit between it and the canvas edge (layout-lint reports both).
+- `explain: [{ label, question, example, reasoning }]`: 3–4 cards. The example sets the case, the reasoning reveals the answer. No unbroken string over 24 characters (ids, compact JSON): it runs off the card on a phone; add spaces or a `\u200b` break point.
 - `compare: { subject, question, cases: [{ title, signal, bestFit, situation, rationale, reconsider, exchange? }] }`: 4 cases, distinct titles; an `exchange` must be a message kind.
 - `simChapters: [{ label, instruction, sim }]`: 2–3 sims that make one decision together.
 - RECAP: `exchanges: [wide final design, focused, focused]` + `explain` cards Evidence, Decision, Change the choice, Interview answer.
@@ -85,7 +85,7 @@ Links: `{ a, b, via?: [[u,v],…], dash?, until? }`. Waypoints share u or v with
 
 ## Board (step `board`)
 
-- `columns` (comparisons): `{ mode: "columns", columns: [{id,label,tone?}], cards: [{id,text,col}], compare: { rows: ["…"], reveal: true, guided: true, notes: ["…"], summary: { title, points } } }`. The nth card of each column is row n. Cells are ≤ 8 words. Prefer 3 columns; with 4, every word must be ≤ 7 characters or the phone splits it.
+- `columns` (comparisons): `{ mode: "columns", columns: [{id,label,tone?}], cards: [{id,text,col}], compare: { rows: ["…"], reveal: true, guided: true, notes: ["…"], summary: { title, points } } }`. The nth card of each column is row n. Cells are ≤ 8 words. Prefer 3 columns; with 4, every word must be ≤ 7 characters (≤ 6 in the bold headings) or the phone splits it.
 - `sort` (classify): `{ mode: "sort", prompt, columns, cards: [{ id, text, col, why }] }`. Every card needs `col` and `why`, and nothing is pre-placed.
 - `pick` (which would you choose): `{ mode: "pick", prompt, start: null, options: [{ id, label, rows: [[k, v, tone?]], verdict }] }`. Always `start: null`.
 - `flip` (recall): `{ mode: "flip", prompt, cards: [{ id, text, back }] }`.

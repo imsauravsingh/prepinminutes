@@ -1,0 +1,46 @@
+{
+  "status": "PASS",
+  "revision": "77094173db",
+  "summary": "I recomputed every number and they hold across both scaling rounds. These checks all passed: 480 vs 128 instance-hours (73.3% less), desired = 15, 12, 12 and 1.05 inside the 0.1 tolerance, the 210 s lag, 80 req/s (16.7%) and 16,800 unserved, ceil(4x100/60) = 7 then 8, headroom 96% then 10, and 12/9 pods with 78% and a 135 s boot. There are three minor consistency problems: a rounded figure, a min that disagrees between steps, and a web max of 14 that clashes with the 20 instances the sale needs.",
+  "objectives": {
+    "O1": "MET",
+    "O2": "MET",
+    "O3": "MET",
+    "O4": "MET",
+    "O5": "MET",
+    "O6": "MET"
+  },
+  "findings": [
+    {
+      "severity": "MEDIUM",
+      "category": "accuracy",
+      "objective": "O5",
+      "step": 6,
+      "expected": "The lesson reconciles the 20 instances the sale needs (steps 1-2) with the max 14 that the database cap imposes. Otherwise the candidate sees two incompatible fleets.",
+      "actual": "Step 2 says the sale needs 20 instances. Steps 6 and 8 cap web at 14, and the recap diagram says '4 to 14 pods'. Nothing says what happens to the sale or how to reach 20. A mid-level candidate will ask this, and an interviewer will.",
+      "evidence": "auto-scaling-elasticity.ts:19 (COST peak 20), :596, :672, :288",
+      "fix": "Step 6 text, second paragraph, replace with: '20 x 10 = 200 wanted against a database limit of 150. Cap the web tier at 14 (140) so connections stay under the limit. If the sale truly needs 20 instances, shrink each pool to 7 (20 x 7 = 140) or put a pooler in front of the database.'"
+    },
+    {
+      "severity": "LOW",
+      "category": "accuracy",
+      "objective": "O3",
+      "step": 4,
+      "expected": "A candidate who recomputes the second-round formula with the number on screen gets 8.",
+      "actual": "7 x 68.6 / 60 = 8.003, and ceil of that is 9. The true ratio is exactly 480/60 = 8.0 (68.571...%), so the printed rounding breaks the ceil.",
+      "evidence": "auto-scaling-elasticity.ts:84 (NO_HEADROOM_SIM frame 7)",
+      "fix": "Replace the note with: '<b>Second round</b>: 7 instances run at 480 / 700 = 68.6%, which is above the 0.1 tolerance of the 60% target (ratio 1.14). desired = ceil(7 x 68.57 / 60) = ceil(8.0) = 8. Another 210 s of lag, but nothing is lost because 7 instances already give 700 req/s.'"
+    },
+    {
+      "severity": "LOW",
+      "category": "accuracy",
+      "objective": "O4",
+      "step": 5,
+      "expected": "The min matches the web tier elsewhere in the lesson (min 4).",
+      "actual": "The flapping trace's last frame says 'min 3, max 14', but step 8 says 'min 4, max 14' and the web tier idles at 4.",
+      "evidence": "auto-scaling-elasticity.ts:193 vs :672",
+      "fix": "Change the pods value in that frame to \"min 4, max 14\"."
+    }
+  ],
+  "inspected": {}
+}

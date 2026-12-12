@@ -1,0 +1,35 @@
+{
+  "status": "PASS",
+  "revision": "6821dd84ec",
+  "summary": "The learning order runs from problem to maths, queue policy, backpressure, shed and degrade, retry storm, choose, and recap. All six objectives are met, and the on-screen references I checked match the sim labels and frame counts. Two gaps remain: the interview question 'who can flip it' is not answered anywhere, and the recap text repeats the Interview answer card.",
+  "objectives": {
+    "O1": "MET",
+    "O2": "MET",
+    "O3": "MET",
+    "O4": "MET",
+    "O5": "MET",
+    "O6": "MET"
+  },
+  "findings": [
+    {
+      "severity": "MEDIUM",
+      "category": "coverage",
+      "objective": "O5",
+      "step": 7,
+      "expected": "The O5 interview question 'What would you turn off during a sale and who can flip it?' is answered, including who can flip a kill switch.",
+      "actual": "Nothing in the lesson says who flips a kill switch or how. The candidate can say what to turn off but not who decides.",
+      "evidence": "backpressure-load-shedding.ts:688-690 (step 7, case 'Recommendations slow'); no mention of who flips it elsewhere",
+      "fix": "Replace the rationale with: \"Turn it off at the source and show a blank or cached panel. Agree in advance who can flip it (the on-call engineer, through a feature flag with no deploy). Accept less personal pages until it recovers.\""
+    },
+    {
+      "severity": "LOW",
+      "category": "clarity",
+      "objective": "O6",
+      "step": 8,
+      "expected": "The recap text adds something that is not already in the cards.",
+      "actual": "The two quoted paragraphs in the step text repeat the 30-second answer in the 'Interview answer' card. Candidates read the same answer twice.",
+      "evidence": "backpressure-load-shedding.ts:757-760 against 749-755",
+      "fix": "Replace the two text strings with: \"Use the four cards in order: Evidence, Decision, Change the choice, Interview answer.\", \"Say the numbers (150/s into 100/s, cap 200, wait 2.0 s) and name the cost you accept at each choice.\""
+    }
+  ]
+}

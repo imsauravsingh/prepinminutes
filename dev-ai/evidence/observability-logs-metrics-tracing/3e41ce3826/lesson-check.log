@@ -1,0 +1,13 @@
+ok - 8 steps in the owner's pattern, RECAP last, shown nodes exist
+ok - ids have valid lengths, are hex and unique
+ok - waterfall maths: durations, 83%, exclusive time, children inside parents
+ok - trace sim: 9 frames, step text says so, headers valid and follow parent rule, replay breaks the trace
+ok - cardinality maths in the explain card
+ok - columns board: 3 columns Metric/Trace/Log, 3 rows, short cells
+ok - sampling maths: weights, kept/s, interesting, 39.7/s, buffer 30,000
+ok - sim specs pass validateSim
+ok - logs and pipeline cards, no secrets or PII in the sample log
+ok - compare: 4 distinct cases, message exchanges, accepted cost present
+ok - overview: 4 options, 3 stages, exercise; recap cards and next topics by title
+11 checks passed
+layout-lint: ok (8 steps)

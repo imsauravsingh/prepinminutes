@@ -1,0 +1,16 @@
+ok - 8 steps in the owner's engine pattern, one diagram step for the moved instance, RECAP last
+ok - shown nodes exist, at most 3 labels per view, text sizes
+ok - step 1: fixed call ok, replaced call fails, registry stage succeeds
+ok - lifecycle trace: 8 frames, stale entry returned, then expired and absent
+ok - columns board: 3 rows x 3 columns, short cells, DNS TTL cost, named examples
+ok - check cards: stuck → liveness, warming → readiness, database out of both, optional feature degrades
+ok - sim spec passes validateSim
+ok - every switch matches the model: detection, dead share and wrongly removed, weights total 100
+ok - direction: short interval lowers detection and dead requests; threshold 1 + slow removes more, threshold 3 less but slower
+ok - notes carry the numbers, text names switches and counters, says illustrative
+ok - choose: 4 situations with revisit conditions, no AI
+ok - recap covers lifecycle, check types and pointers
+12 checks passed
+LOOK - step 8 (Interview answer) "Final design: look up a name, route to ready pods": label "payments:8080" is hidden behind "payments Service"
+LOOK - step 8 (Interview answer) "Registry outage": label "last-known" leaves the canvas
+layout-lint: ok (8 steps)

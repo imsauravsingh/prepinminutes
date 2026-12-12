@@ -1,0 +1,201 @@
+{
+  "topic": "backpressure-load-shedding",
+  "title": "Backpressure, Load Shedding & Graceful Degradation",
+  "domain": "system-design",
+  "section": "Reliability & Operations",
+  "type": "B",
+  "audience": "Intermediate. Knows rate limiting and concurrency limits, timeouts/retries/breakers/bulkheads, and queues with lag. Has not worked the overload maths or decided what to drop, slow or switch off when demand exceeds capacity.",
+  "objectives": [
+    {
+      "id": "O1",
+      "text": "Show why arrival above service rate grows the queue and collapses goodput",
+      "acceptance": "Trace chapter, flash sale: arrival 150/s, service 100/s, client timeout 3 s, FIFO. Queue = 50 x t (500 at t=10 s); a request arriving at t waits queue / 100 = 0.5 x t s. Requests arriving after t=6 (queue 300) wait over 3.0 s, so from t=9 every request being served has already timed out: goodput is 0 while workers stay 100% busy.",
+      "interview": "Traffic is 1.5x capacity and latency keeps climbing. Why does throughput of useful work fall, not just plateau?"
+    },
+    {
+      "id": "O2",
+      "text": "Choose a bounded queue, drop policy and serving order",
+      "acceptance": "Trace chapter shows a cap of 200 holds wait at 2.0 s (200/100) under the 3 s timeout, 50/s rejected. Board columns compares unbounded FIFO, bounded drop-newest, bounded drop-oldest/deadline-aware, newest-first (LIFO), with the accepted cost per row.",
+      "interview": "How big should the queue be, what do you drop when it is full, and why might you serve newest first?"
+    },
+    {
+      "id": "O3",
+      "text": "Explain backpressure as a signal to slow the producer, and when it cannot work",
+      "acceptance": "Explain cards cover bounded buffer that blocks, pull/credits, TCP window and consumer prefetch, then the open-internet case where users cannot be told to slow down so the edge must shed.",
+      "interview": "Where does backpressure fit, and why is it not enough for a public API?"
+    },
+    {
+      "id": "O4",
+      "text": "Shed load by priority, early and on the right signal",
+      "acceptance": "Live sim: 150 req/s = checkout 60 + browse 40 + recommendations 50, into 100/s capacity. Shedding off: all 150 queue. Shedding by priority on: checkout 60 and browse 40 served (100), recommendations 50 get a fast 503 with Retry-After or an empty panel (33.3%), decided at the edge before queueing. Text names the signal: queue wait or utilisation, not CPU alone.",
+      "interview": "You must drop 1/3 of traffic. Which, where, and how do you decide when to start?"
+    },
+    {
+      "id": "O5",
+      "text": "Degrade gracefully with kill switches instead of failing",
+      "acceptance": "Live sim switch: recommendations turned off by a kill switch removes 50/s at the source, so checkout 60 + browse 40 = 100/s fits and 0 are rejected; stale catalogue from cache and smaller pages named with their cost. Plan headroom below 100%.",
+      "interview": "What would you turn off during a sale and who can flip it?"
+    },
+    {
+      "id": "O6",
+      "text": "Explain retry storms, metastable failure, recovery and how to test it",
+      "acceptance": "Trace chapter: load falls from 150/s to 80/s but timed-out requests retry once, so effective load 80 + 80 = 160/s stays above 100/s and the system stays down. Fix frames: shed retries, jittered backoff, drop queue, then restore. Recap names a load test at 1.5x capacity with goal 'checkout goodput stays at 100%'.",
+      "interview": "Load dropped but the site is still down. Why, and how do you recover?"
+    }
+  ],
+  "mandatoryConcepts": [
+    "arrival vs service rate, queue growth",
+    "wait = queue / service rate",
+    "goodput collapse (work after timeout is wasted)",
+    "bounded vs unbounded queue",
+    "drop policies",
+    "deadline-aware dropping",
+    "LIFO / newest-first",
+    "backpressure mechanisms (blocking buffer, pull/credits, TCP window, prefetch)",
+    "limits of backpressure on open internet",
+    "priority load shedding",
+    "503 + Retry-After",
+    "shed before queueing at the edge",
+    "queue wait / utilisation as signal",
+    "graceful degradation",
+    "kill switches",
+    "retry storm",
+    "metastable failure and recovery",
+    "testing overload"
+  ],
+  "supportingConcepts": [
+    "Little's law",
+    "adaptive concurrency",
+    "reactive streams demand",
+    "feature flags",
+    "stale-while-revalidate",
+    "client-side retry budgets",
+    "chaos/load testing"
+  ],
+  "prerequisites": [
+    "rate-limiting-admission-control",
+    "circuit-breaker-bulkhead",
+    "message-queues-async-processing"
+  ],
+  "misconceptions": [
+    "A bigger queue absorbs overload (it only converts errors into timeouts)",
+    "Autoscaling fixes overload in time (scale-up lags)",
+    "CPU is the only shedding signal",
+    "Backpressure works for any caller",
+    "Rejecting requests is a failure; it is the controlled choice",
+    "Once load falls the system recovers by itself"
+  ],
+  "interviewQuestions": [
+    "Arrival is 1.5x capacity. What happens to latency and goodput?",
+    "Bounded or unbounded queue, and what do you drop?",
+    "Why serve newest first?",
+    "Difference between backpressure and load shedding?",
+    "How do you shed by priority without overloading the shedder?",
+    "What do you turn off first in a flash sale?",
+    "Why does the site stay down after traffic drops?",
+    "How do you test overload behaviour?"
+  ],
+  "steps": [
+    {
+      "n": 1,
+      "goal": "Start here: flash sale hits 1.5x capacity; options (do nothing/queue everything, scale, slow producers, shed, degrade), stages, one scenario pair with exercise",
+      "engine": "overview",
+      "why": "Frames the problem and the four-stage story (maths, queue, signal, shed/degrade)."
+    },
+    {
+      "n": 2,
+      "goal": "Overload maths and queue limits: chapter 1 unbounded queue, queue 50 x t, wait 0.5 x t s, arrivals after t=6 s time out, goodput 0 from t=9 s; chapter 2 cap 200, wait 2.0 s, 50/s rejected",
+      "engine": "prepsim:trace (simChapters, sims only)",
+      "why": "State over time; two sims explain one decision, bounded beats unbounded."
+    },
+    {
+      "n": 3,
+      "goal": "Compare queue policies: unbounded FIFO, bounded drop-newest, drop-oldest/deadline-aware, LIFO",
+      "engine": "board:columns (3 columns: Policy, Helps, Costs) with exchanges",
+      "why": "Pure comparison, row-by-row reveal."
+    },
+    {
+      "n": 4,
+      "goal": "Backpressure: four cases (bounded buffer blocks order-export writer, pull/credits, TCP window and prefetch, open-internet shoppers cannot be slowed)",
+      "engine": "explain (with exchanges)",
+      "why": "Reason through cases and limits."
+    },
+    {
+      "n": 5,
+      "goal": "Priority shedding and degradation: live sim 150/s, switches Shedding off/on, Degrade none/recommendations off/stale; exact counts per O4/O5",
+      "engine": "prepsim:live (simChapters, sims only)",
+      "why": "Weighted paths with exclusive switches show what-if outcomes. Show 503 + Retry-After, edge before queue."
+    },
+    {
+      "n": 6,
+      "goal": "Retry storm and metastable recovery: 80 + 80 retries = 160/s > 100/s stays down; recovery frames",
+      "engine": "prepsim:trace",
+      "why": "State persists over time, needs frames, not live switches."
+    },
+    {
+      "n": 7,
+      "goal": "Choose: 4 scenarios (checkout overload, recommendations slow, export batch flooding, public API spike) with signal, best fit, accepted cost, what would change it",
+      "engine": "compare",
+      "why": "Owner pattern SOLUTION step."
+    },
+    {
+      "n": 8,
+      "goal": "Interview answer: wide final design (edge shed, bounded queues, priority, kill switches) + 2 focused ones; cards Evidence, Decision, Change the choice, Interview answer; includes testing at 1.5x",
+      "engine": "explain (with exchanges)",
+      "why": "Owner pattern RECAP step."
+    }
+  ],
+  "engines": [
+    "overview",
+    "explain",
+    "exchanges",
+    "board:columns",
+    "prepsim:trace",
+    "prepsim:live",
+    "compare"
+  ],
+  "scenarios": [
+    {
+      "id": "S1",
+      "change": "Trace ch.1: arrival 150/s to 120/s",
+      "expect": "queue grows 20 x t, wait hits 3 s at t=15 (queue 300)"
+    },
+    {
+      "id": "S2",
+      "change": "Trace ch.2: queue cap 200 to 400",
+      "expect": "wait 4.0 s exceeds 3 s timeout, accepted work again wasted"
+    },
+    {
+      "id": "S3",
+      "change": "Live: shedding off to on",
+      "expect": "100 served, 50 rejected 503 (33.3%), none queued"
+    },
+    {
+      "id": "S4",
+      "change": "Live: recommendations switch on to off",
+      "expect": "checkout 60 + other 40 = 100/s, 0 rejected"
+    },
+    {
+      "id": "S5",
+      "change": "Trace ch.3: retry budget off to on",
+      "expect": "effective load 80/s, recovers below capacity"
+    }
+  ],
+  "outOfScope": [
+    "rate limiter algorithms (token bucket etc.)",
+    "breaker states and bulkhead sizing",
+    "broker internals and consumer lag tuning",
+    "autoscaling design",
+    "AI/LLM serving"
+  ],
+  "files": [
+    "src/content/lessons/system-design/backpressure-load-shedding.ts",
+    "src/content/lessons/system-design/backpressure-load-shedding.check.mjs"
+  ],
+  "assumptions": [
+    "Numbers are illustrative: 100/s capacity, 3 s client timeout, 60/s checkout share",
+    "Facts are standard (Little's law, HTTP 503 Retry-After, TCP window, AMQP prefetch); no research round used",
+    "Live sim cannot change over time, so retry storm uses trace",
+    "Board uses 3 columns"
+  ]
+}

@@ -26,7 +26,10 @@ import { eventDrivenLesson } from "./system-design/event-driven-pub-sub";
 import { messageQueuesLesson } from "./system-design/message-queues-async-processing";
 import { acidLesson } from "./system-design/acid-transactions-consistency";
 import { databaseIndexingLesson } from "./system-design/database-indexing-optimization";
+import { backpressureLoadSheddingLesson } from "./system-design/backpressure-load-shedding";
 import { serviceDiscoveryLesson } from "./system-design/service-discovery-health";
+import { autoScalingLesson } from "./system-design/auto-scaling-elasticity";
+import { observabilityLesson } from "./system-design/observability-logs-metrics-tracing";
 import { faultToleranceLesson } from "./system-design/fault-tolerance-failover";
 import { latencyThroughputSlosLesson } from "./system-design/latency-throughput-slos";
 import { distributedCachingLesson } from "./system-design/distributed-caching-redis";
@@ -65,6 +68,9 @@ const LESSONS: Record<string, Lesson> = {
   [acidLesson.slug]: acidLesson,
   [databaseIndexingLesson.slug]: databaseIndexingLesson,
   [serviceDiscoveryLesson.slug]: serviceDiscoveryLesson,
+  [autoScalingLesson.slug]: autoScalingLesson,
+  [observabilityLesson.slug]: observabilityLesson,
+  [backpressureLoadSheddingLesson.slug]: backpressureLoadSheddingLesson,
   [faultToleranceLesson.slug]: faultToleranceLesson,
   [latencyThroughputSlosLesson.slug]: latencyThroughputSlosLesson,
   [distributedCachingLesson.slug]: distributedCachingLesson,
