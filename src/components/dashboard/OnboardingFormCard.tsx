@@ -538,7 +538,7 @@ export function OnboardingFormCard() {
 
       // Step B: Upload Resume if a new file was attached
       if (resumeFile) {
-        setUploadProgressMsg("Processing resume and generating AI embeddings...");
+        setUploadProgressMsg("Saving your resume...");
         try {
           await backendApi.uploadResume(resumeFile);
         } catch (resumeErr: unknown) {
@@ -548,7 +548,7 @@ export function OnboardingFormCard() {
 
       // Step C: Route based on Admin platform flag
       if (!enableNextStepFlow) {
-        setUploadProgressMsg("Synthesizing your personalized preparation plan...");
+        setUploadProgressMsg("Preparing your plan...");
         try {
           await backendApi.generatePlan({});
         } catch (planErr) {

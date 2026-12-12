@@ -1,12 +1,12 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { AreaHeader } from "@/components/prepare/AreaHeader";
 import { AreaNav } from "@/components/prepare/AreaNav";
 import { AreaNavMobile } from "@/components/prepare/AreaNavMobile";
 import { categoryIcon } from "@/components/prepare/categoryIcon";
 import Link from "next/link";
 import {
-  ArrowLeft,
   ArrowRight,
   Ban,
   Building2,
@@ -23,7 +23,6 @@ import {
   Target,
   type LucideIcon,
 } from "lucide-react";
-import { areaIcon } from "@/components/dashboard/PrepHomeOverview";
 import { useAreaDetail, type AreaTopic, type Bucket } from "@/hooks/useAreaDetail";
 import { joinNames } from "@/hooks/useCompanyFocus";
 
@@ -34,9 +33,6 @@ import { joinNames } from "@/hooks/useCompanyFocus";
  */
 
 const card = "rounded-3xl border border-[#f0e8de] bg-white shadow-[0_8px_24px_rgba(64,38,25,0.06)]";
-
-/** Bump when the artwork changes so browsers fetch the new file. */
-const HERO_ART_VERSION = 1;
 
 const BUCKETS: { key: Bucket; title: string; icon: LucideIcon }[] = [
   { key: "must", title: "Must Do", icon: Layers },
@@ -63,7 +59,6 @@ export function AreaDetailWorkspace({ slug }: { slug: string }) {
   const [bucket, setBucket] = useState<Bucket>("must");
   const [query, setQuery] = useState("");
   const [open, setOpen] = useState<Record<string, boolean>>({});
-  const [showArt, setShowArt] = useState(true);
 
   // Arriving from a topic page's left navigation (/prepare/<area>#cat-<slug>):
   // open that category on the right tab and scroll to it, once the plan has loaded.
@@ -116,8 +111,6 @@ export function AreaDetailWorkspace({ slug }: { slug: string }) {
   }
 
   const { counts } = detail;
-  const pct = counts.must ? Math.round((detail.mustDone / counts.must) * 100) : 0;
-  const icon = areaIcon(slug);
   const listMinutes = detail.categories
     .flatMap((c) => c.topics)
     .filter((t) => t.bucket === bucket)
@@ -147,11 +140,6 @@ export function AreaDetailWorkspace({ slug }: { slug: string }) {
     }, 700);
   };
 
-  const subtitle =
-    detail.daysRemaining !== null
-      ? `A time-budgeted plan tailored to your experience${detail.company?.matched.length ? ", target company," : ""} and ${detail.daysRemaining} days left.`
-      : "A plan tailored to your experience. Finish your setup to fit it to your timeline.";
-
   const bucketSub: Record<Bucket, string> = {
     must: detail.minutesAvailable !== null ? `Fits in ${fmtHours(detail.minutesAvailable)}` : "Fits your level",
     maybe: "Next in priority",
@@ -166,69 +154,7 @@ export function AreaDetailWorkspace({ slug }: { slug: string }) {
         {/* Phones and tablets: the left navigation opens from this menu button. */}
         <AreaNavMobile detail={detail} onPickCategory={goToCategory} className="lg:hidden" />
 
-        {/* Hero */}
-        <section className="relative overflow-hidden rounded-3xl border border-[#f6e2d6] bg-gradient-to-br from-[#fff1e8] via-[#fffaf6] to-[#fdf2ea] p-5 sm:p-7">
-          <div className="relative z-10 flex max-w-[620px] items-center gap-5">
-            {icon && (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img
-                src={icon}
-                alt=""
-                aria-hidden="true"
-                className="hidden size-[110px] shrink-0 drop-shadow-[0_14px_18px_rgba(64,38,25,0.18)] sm:block"
-              />
-            )}
-            <div className="flex min-w-0 flex-1 flex-col gap-3">
-              <div>
-                <h1 className="font-display text-[28px] font-extrabold leading-tight text-ink sm:text-[38px]">
-                  {detail.name}
-                </h1>
-                <p className="mt-1 text-[14px] text-ink-muted sm:text-[15px]">{subtitle}</p>
-              </div>
-              <div
-                className="h-2 overflow-hidden rounded-full bg-[#f1e6dc]"
-                role="progressbar"
-                aria-valuenow={pct}
-                aria-valuemin={0}
-                aria-valuemax={100}
-                aria-label="Must do progress"
-              >
-                <div className="h-full rounded-full bg-brand transition-[width]" style={{ width: `${pct}%` }} />
-              </div>
-              <div className="flex flex-wrap items-center justify-between gap-2 text-[13px]">
-                <span className="font-bold text-ink">
-                  {detail.mustDone} of {counts.must} topics ({pct}%)
-                </span>
-                {detail.weightPct > 0 && detail.weightPct < 100 && (
-                  <span className="text-ink-muted">
-                    {detail.name} is {detail.weightPct}% of your overall plan
-                    {detail.isWeekFocus ? " · this week's focus" : ""}
-                  </span>
-                )}
-              </div>
-            </div>
-          </div>
-          {showArt && (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
-              src={`/images/prepare/${slug}.webp?v=${HERO_ART_VERSION}`}
-              alt=""
-              aria-hidden="true"
-              onError={() => setShowArt(false)}
-              className="pointer-events-none absolute right-6 top-1/2 hidden h-[88%] max-h-[180px] w-auto -translate-y-1/2 select-none min-[1400px]:block 2xl:max-h-[230px]"
-            />
-          )}
-        </section>
-
-        {/* Breadcrumb */}
-        <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-[14px] text-ink-muted">
-          <Link href="/dashboard" className="inline-flex items-center gap-1.5 font-medium hover:text-ink">
-            <ArrowLeft className="size-4" aria-hidden="true" />
-            My Focus
-          </Link>
-          <span aria-hidden="true">/</span>
-          <span className="font-semibold text-ink">{detail.name}</span>
-        </nav>
+        <AreaHeader slug={slug} detail={detail} done={detail.mustDone} total={counts.must} progressLabel="Must do progress" />
 
         {/* Time budget at a glance */}
         <div className="flex flex-wrap gap-3">

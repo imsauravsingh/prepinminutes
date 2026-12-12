@@ -204,5 +204,5 @@ export function useAreaDetail(slug: string) {
     };
   }, [hierarchy, profile, plan, practiced, progressMap, slug, companyFocus, companyNames]);
 
-  return { loading, failed, detail };
+  return { loading, failed, detail, hierarchy, practiced };
 }
