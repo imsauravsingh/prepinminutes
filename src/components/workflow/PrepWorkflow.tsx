@@ -1,0 +1,301 @@
+"use client";
+
+import { JetBrains_Mono } from "next/font/google";
+import { Pause, Play, RotateCcw, StepForward, ZoomIn, ZoomOut } from "lucide-react";
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import { LAYOUTS, viewAt } from "./layout";
+import { buildRun, storyOf } from "./run";
+import { cameraTime, clamp, inOut, mix, UI } from "./timing";
+import type { PartTarget, WorkflowLesson } from "./types";
+import { WorkflowScene } from "./WorkflowScene";
+import styles from "./PrepWorkflow.module.css";
+
+const mono = JetBrains_Mono({ subsets: ["latin"], weight: ["500", "700"], variable: "--font-lesson-mono" });
+type Glide = { from: number; to: number; at: number; length: number };
+
+/** PrepWorkflow: one running system explained at four zoom levels. See README.md in this folder. */
+export function PrepWorkflow({ spec }: { spec: WorkflowLesson }) {
+  const run = useMemo(() => buildRun(spec), [spec]);
+  const [now, setNow] = useState({ t: 0, z: 0 });
+  const [level, setLevel] = useState(0);
+  const [worker, setWorker] = useState(1);
+  const [playing, setPlaying] = useState(true);
+  const [pinned, setPinned] = useState<PartTarget>();
+  const [hovered, setHovered] = useState<PartTarget>();
+  const [stage, setStage] = useState({ w: 0, h: 0 });
+  const root = useRef<HTMLDivElement>(null);
+  const stageRef = useRef<HTMLDivElement>(null);
+  const track = useRef<HTMLDivElement>(null);
+  const clock = useRef({
+    t: 0,
+    z: 0,
+    calm: false,
+    seen: true,
+    camera: undefined as Glide | undefined,
+    skip: undefined as Glide | undefined,
+  });
+  const playingRef = useRef(playing);
+
+  const story = useMemo(() => storyOf(run, level < 2 ? worker : undefined), [run, level, worker]);
+  const said = story.findLast((s) => s.t <= now.t + 0.001) ?? story[0];
+
+  useEffect(() => {
+    playingRef.current = playing;
+  }, [playing]);
+
+  // One loop drives the clock and the camera, and redraws only when one of them moved.
+  useEffect(() => {
+    const c = clock.current;
+    c.calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let last = performance.now();
+    let frame = requestAnimationFrame(function tick(time) {
+      frame = requestAnimationFrame(tick);
+      const dt = Math.min(64, Math.max(0, time - last)) / 1000;
+      last = time;
+      const before = { t: c.t, z: c.z };
+      const glide = (g: Glide) => mix(g.from, g.to, inOut(clamp((time - g.at) / g.length)));
+      if (c.skip) {
+        c.t = glide(c.skip);
+        if (time - c.skip.at >= c.skip.length) c.skip = undefined;
+      } else if (playingRef.current && c.seen) {
+        c.t += dt;
+        if (c.t >= run.end) c.t = 0;
+      }
+      if (c.camera) {
+        c.z = glide(c.camera);
+        if (time - c.camera.at >= c.camera.length) c.camera = undefined;
+      }
+      if (c.t !== before.t || c.z !== before.z) setNow({ t: c.t, z: c.z });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [run]);
+
+  // Visitors who ask for less motion start paused and step through at their own pace.
+  useEffect(() => {
+    if (!matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const id = requestAnimationFrame(() => setPlaying(false));
+    return () => cancelAnimationFrame(id);
+  }, []);
+
+  useEffect(() => {
+    const el = stageRef.current!;
+    const size = new ResizeObserver(() => setStage({ w: el.clientWidth, h: el.clientHeight }));
+    const seen = new IntersectionObserver(([e]) => {
+      clock.current.seen = e.isIntersecting;
+    });
+    size.observe(el);
+    seen.observe(el);
+    return () => {
+      size.disconnect();
+      seen.disconnect();
+    };
+  }, []);
+
+  const go = useCallback((to: number, focus?: number) => {
+    const c = clock.current;
+    const target = clamp(to, 0, 3);
+    if (focus !== undefined) setWorker(focus);
+    setLevel(target);
+    setPinned(undefined);
+    setHovered(undefined);
+    const far = Math.abs(target - c.z);
+    if (far > 0.001) c.camera = { from: c.z, to: target, at: performance.now(), length: c.calm ? 1 : cameraTime(far) };
+  }, []);
+
+  const step = () => {
+    const c = clock.current;
+    const from = c.skip?.to ?? c.t;
+    const next = story.find((s) => s.t > from + 0.01);
+    setPlaying(false);
+    c.skip = { from: c.t, to: next?.t ?? run.end - 0.01, at: performance.now(), length: c.calm ? 1 : UI.step };
+  };
+  const replay = () => {
+    clock.current.skip = undefined;
+    clock.current.t = 0;
+    setNow((n) => ({ ...n, t: 0 }));
+    setPlaying(true);
+  };
+
+  useEffect(() => {
+    const keys = (e: KeyboardEvent) => {
+      const on = e.target as HTMLElement;
+      if (e.ctrlKey || e.metaKey || e.altKey || on.closest?.("input, textarea, select, [contenteditable]")) return;
+      if (/^[1-4]$/.test(e.key)) go(Number(e.key) - 1);
+      else if (e.key === "+" || e.key === "=") go(level - 1);
+      else if (e.key === "-") go(level + 1);
+      else if (e.key.toLowerCase() === "p") setPlaying((p) => !p);
+      else if (e.key === "Escape") setPinned(undefined);
+    };
+    addEventListener("keydown", keys);
+    return () => removeEventListener("keydown", keys);
+  }, [go, level]);
+
+  const slide = (x: number) => {
+    const box = track.current!.getBoundingClientRect();
+    const z = clamp((x - box.left) / box.width) * 3;
+    clock.current.camera = undefined;
+    clock.current.z = z;
+    setNow((n) => ({ ...n, z }));
+    setLevel(Math.round(z));
+    setPinned(undefined);
+  };
+
+  const tall = stage.w > 0 && stage.w < 660;
+  const layout = tall ? LAYOUTS.tall : LAYOUTS.wide;
+  const view = stage.w ? viewAt(layout, worker, now.z, stage.w / stage.h) : undefined;
+  const k = view ? stage.w / view.w : 1;
+  // The dots are part of the world: they spread as the camera moves in, and a finer set fades in before they get sparse.
+  const octave = Math.floor(Math.log2(k * 1.2));
+  const dots = view && {
+    "--dot": `${((40 * k) / 2 ** octave).toFixed(2)}px`,
+    "--dot-x": `${(-view.x * k).toFixed(1)}px`,
+    "--dot-y": `${(-view.y * k).toFixed(1)}px`,
+  };
+  const info = spec.levels[level];
+  const shown = hovered ?? pinned;
+
+  return (
+    <div className={`${styles.root} ${mono.variable}`} ref={root}>
+      <div className={styles.tabs} role="tablist" aria-label={spec.title}>
+        {spec.levels.map((l, i) => (
+          <button
+            key={l.name}
+            type="button"
+            role="tab"
+            id={`wf-tab-${i}`}
+            aria-selected={level === i}
+            aria-controls="wf-panel"
+            tabIndex={level === i ? 0 : -1}
+            style={{ "--fill": i === 0 ? 1 : clamp(now.z - i + 1) } as CSSProperties}
+            onClick={() => go(i)}
+            onKeyDown={(e) => {
+              const to = e.key === "ArrowRight" ? i + 1 : e.key === "ArrowLeft" ? i - 1 : -1;
+              if (to < 0 || to > 3) return;
+              e.stopPropagation();
+              go(to);
+              document.getElementById(`wf-tab-${to}`)?.focus();
+            }}
+          >
+            <span className={styles.tabTop}>
+              0{i + 1} <i>{l.adds}</i>
+            </span>
+            <b className={styles.long}>{l.name}</b>
+            <b className={styles.short}>{l.short}</b>
+          </button>
+        ))}
+      </div>
+
+      <div className={styles.main}>
+        <div className={styles.stage} ref={stageRef} style={dots as CSSProperties}>
+          {stage.w > 0 && (
+            <WorkflowScene
+              spec={spec}
+              run={run}
+              layout={layout}
+              t={now.t}
+              z={now.z}
+              worker={worker}
+              part={shown}
+              stage={stage}
+              onWorker={(i) => go(1, i)}
+            />
+          )}
+        </div>
+        <div className={styles.status} data-playing={playing}>
+          <span className={styles.beat} aria-hidden />
+          <p key={said.t}>{said.text}</p>
+          <small>Illustrative simulation</small>
+        </div>
+        <div className={styles.controls}>
+          <button type="button" onClick={() => setPlaying((p) => !p)}>
+            {playing ? <Pause size={15} /> : <Play size={15} />}
+            {playing ? "Pause" : "Play"}
+          </button>
+          <button type="button" onClick={step}>
+            <StepForward size={15} /> Step
+          </button>
+          <button type="button" onClick={replay}>
+            <RotateCcw size={15} /> Replay
+          </button>
+          <div className={styles.zoom}>
+            <button
+              type="button"
+              aria-label={`Zoom in, toward ${spec.levels[0].name.toLowerCase()}`}
+              disabled={level === 0}
+              onClick={() => go(level - 1)}
+            >
+              <ZoomIn size={16} />
+            </button>
+            <div
+              className={styles.slider}
+              role="slider"
+              tabIndex={0}
+              aria-label="Zoom level"
+              aria-valuemin={1}
+              aria-valuemax={4}
+              aria-valuenow={level + 1}
+              aria-valuetext={`${info.name}, level ${level + 1} of 4`}
+              onPointerDown={(e) => {
+                e.currentTarget.setPointerCapture(e.pointerId);
+                slide(e.clientX);
+              }}
+              onPointerMove={(e) => e.currentTarget.hasPointerCapture(e.pointerId) && slide(e.clientX)}
+              onPointerUp={() => go(level)}
+              onPointerCancel={() => go(level)}
+              onKeyDown={(e) => {
+                const by = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }[e.key];
+                if (!by) return;
+                e.preventDefault();
+                e.stopPropagation();
+                go(level + by);
+              }}
+            >
+              <div ref={track} style={{ "--at": `${(now.z / 3) * 100}%` } as CSSProperties}>
+                {[0, 1, 2, 3].map((i) => (
+                  <i key={i} style={{ left: `${(i / 3) * 100}%` }} />
+                ))}
+                <span />
+              </div>
+            </div>
+            <button
+              type="button"
+              aria-label={`Zoom out, toward ${spec.levels[3].name.toLowerCase()}`}
+              disabled={level === 3}
+              onClick={() => go(level + 1)}
+            >
+              <ZoomOut size={16} />
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div className={styles.panel} role="tabpanel" id="wf-panel" aria-labelledby={`wf-tab-${level}`}>
+        <div key={level} className={styles.panelIn}>
+          <p className={styles.count}>0{level + 1} / 04</p>
+          <h2>{info.name}</h2>
+          <p>{info.text}</p>
+          <h3>Parts</h3>
+          <ul>
+            {info.parts.map((p) => (
+              <li key={p.at}>
+                <button
+                  type="button"
+                  aria-pressed={pinned === p.at}
+                  data-on={shown === p.at || undefined}
+                  onPointerEnter={(e) => e.pointerType === "mouse" && setHovered(p.at)}
+                  onPointerLeave={() => setHovered(undefined)}
+                  onClick={() => setPinned((x) => (x === p.at ? undefined : p.at))}
+                >
+                  <b>{p.name}</b>
+                  <span>{p.text}</span>
+                  {shown === p.at && <em>{p.watch}</em>}
+                </button>
+              </li>
+            ))}
+          </ul>
+          <p className={styles.keys}>Keys 1 to 4 change the level, + and - zoom, P pauses, Esc clears a part.</p>
+        </div>
+      </div>
+    </div>
+  );
+}

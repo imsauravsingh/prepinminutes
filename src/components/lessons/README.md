@@ -138,3 +138,17 @@ as they are, and extend it only with optional fields. Copy the closest example:
 
 `flights` copy a row from `"table/rowId"` to `"table/rowId"`. Landing on an existing row keeps its old value
 on screen until the copy arrives. `wrong` marks bad values in red and `callouts` label the outcome.
+
+## PrepWorkflow
+
+`src/components/workflow`: one running system explained at four zoom levels. Use it when the lesson is about a
+process that repeats and grows: one loop, the box that keeps it safe, many of them behind a queue and a gate, and
+the feedback that improves the next run. Preview at `/prepworkflow`. It is not wired into `LessonPlayer` yet.
+
+Author a `WorkflowLesson` (`types.ts`); `releaseWorkflow.ts` is the example. All text, parts, tasks, alerts and status
+lines are data. The shape is fixed: three steps in the loop, three workers, one queue, one gate, one result, one store.
+Each part names a place in the picture with `at`; hovering or selecting it lights that place up.
+
+`run.ts` works out the whole run in advance and `WorkflowScene.tsx` draws any moment of it from a time and a zoom, so
+Pause, Step, Replay and the camera never disagree. `layout.ts` holds the wide and phone layouts, `timing.ts` all timing.
+Numbers are illustrative. Run `prepworkflow.check.mjs` after a change.
