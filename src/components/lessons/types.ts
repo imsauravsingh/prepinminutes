@@ -1,3 +1,4 @@
+import type { DatabaseLesson } from "@/components/database/types";
 import type { SimSpec } from "@/components/sim/types";
 
 /**
@@ -304,7 +305,7 @@ export interface ComparisonSpec {
 export interface SimulationChapter {
   label: string;
   instruction: string;
-  sim: SimSpec;
+  sim: SimSpec | DatabaseLesson;
 }
 
 export interface LessonStep {
@@ -355,6 +356,7 @@ export interface LessonStep {
   /** Tap targets over the diagram (the first one starts on). */
   focus?: StepFocus[];
   /** PrepSim: a simulation drawn in the stage instead of the diagram. */
+  database?: DatabaseLesson;
   sim?: SimSpec;
   simChapters?: [SimulationChapter, ...SimulationChapter[]];
 }
