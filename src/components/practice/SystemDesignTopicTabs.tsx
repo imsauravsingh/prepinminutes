@@ -47,7 +47,7 @@ export function SystemDesignTopicTabs() {
     }
     setSaving("idle");
     if (INTERVIEWS_ENABLED) setTab("interview");
-    else router.push("/dashboard");
+    else router.push("/prepare/system-design");
   };
   const finishLabel =
     saving === "saving" ? "Saving…" : saving === "failed" ? "Not saved. Try again" : INTERVIEWS_ENABLED ? undefined : "Finish lesson";

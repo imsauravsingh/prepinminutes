@@ -5,7 +5,9 @@ import type { ExchangeDiagram } from "./types";
 import { ScalingTopology } from "./ScalingTopology";
 import styles from "./ExchangeView.module.css";
 
-export function ExchangeView({ diagrams, activityLabel, sceneLabel, children }: {
+export function ExchangeView({ diagrams, activityLabel, sceneLabel, current, children }: {
+  /** The point the player's Back and Next are on; it lives in the activity tab. "" = none yet. */
+  current?: string;
   diagrams: ExchangeDiagram[];
   activityLabel: string;
   /** When set, the first tab lets the lesson's isometric diagram underneath show through. */
@@ -16,6 +18,12 @@ export function ExchangeView({ diagrams, activityLabel, sceneLabel, children }: 
   const tabs = sceneLabel ? [sceneLabel, diagramLabel, activityLabel] : [diagramLabel, activityLabel];
   const [tab, setTab] = useState(0);
   const offset = sceneLabel ? 1 : 0;
+  // follow the player only when its point changes, so the reader can still switch tabs
+  const [followed, setFollowed] = useState(current);
+  if (current !== followed) {
+    setFollowed(current);
+    setTab(current ? offset + 1 : 0);
+  }
   const scene = sceneLabel !== undefined && tab === 0;
   const activity = tab === offset + 1;
   return (

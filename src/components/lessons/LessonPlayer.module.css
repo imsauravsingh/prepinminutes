@@ -2205,3 +2205,55 @@ button.bCard:hover {
 .guidedNav { display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; margin-top: .8rem; }
 .guidedNav button { border: 1px solid var(--line-2); border-radius: .5rem; padding: .4rem .7rem; background: var(--card); }
 .guidedNav button:last-child { background: var(--green); }
+
+/* Sub-steps: the point Back and Next are on */
+.subNow {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+  border-radius: 10px;
+}
+.subPanel {
+  border: 1.5px solid var(--ink);
+  border-radius: 9px;
+  padding: 10px;
+  margin: 6px 0 10px;
+  background: rgba(246, 226, 181, 0.35);
+  font-size: 12px;
+}
+.subPanel h6 {
+  font-size: 9.5px;
+  letter-spacing: 0.08em;
+  font-weight: 700;
+  color: var(--muted);
+}
+.subPanel b {
+  display: block;
+  font-size: 13px;
+  margin-bottom: 4px;
+}
+.subPanel p {
+  margin-bottom: 4px;
+}
+.subPanel .subFact span {
+  display: inline-block;
+  min-width: 56px;
+  margin-right: 6px;
+  color: var(--muted);
+}
+.subDots {
+  display: flex;
+  gap: 4px;
+  margin: 6px 0 8px;
+}
+.subDots i {
+  flex: 1;
+  height: 5px;
+  border-radius: 3px;
+  background: var(--line-2);
+}
+.subDots .subSeen {
+  background: #9bc47a;
+}
+.subDots .subAt {
+  background: var(--ink);
+}

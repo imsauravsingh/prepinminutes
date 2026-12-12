@@ -1,26 +1,42 @@
 "use client";
 
-import { useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { firstIds, usePosition, useReveal, type Reveal } from "./reveal";
 import { ArrowRight, Check, ChevronRight, RotateCcw, X } from "lucide-react";
 import { enter } from "@/components/motion";
 import type { BoardCard, BoardColumn, BriefCard, LessonBoard } from "./types";
 import styles from "./LessonPlayer.module.css";
 
+/** Keeps the current point visible, scrolling only the board so the page and the Next button stay put. */
+function useKeepInView<T extends HTMLElement>(current: string | undefined) {
+  const ref = useRef<T>(null);
+  useEffect(() => {
+    const el = ref.current;
+    const box = el?.closest<HTMLElement>(`.${styles.board}`);
+    if (!el || !box) return;
+    const e = el.getBoundingClientRect();
+    const b = box.getBoundingClientRect();
+    if (e.bottom > b.bottom) box.scrollBy({ top: e.bottom - b.bottom + 12, behavior: "smooth" });
+    else if (e.top < b.top) box.scrollBy({ top: e.top - b.top - 12, behavior: "smooth" });
+  }, [current]);
+  return ref;
+}
+
 /** PrepFlow Board: steps made of cards (sort, columns, flip, pick) drawn in the stage. */
-export function Board({ board }: { board: LessonBoard }) {
+export function Board({ board, reveal }: { board: LessonBoard; reveal?: Reveal }) {
   return (
     <div className={styles.board}>
       {board.prompt && <p className={styles.boardPrompt}>{board.prompt}</p>}
-      {board.mode === "sort" && <Sort columns={board.columns} cards={board.cards} />}
+      {board.mode === "sort" && <Sort columns={board.columns} cards={board.cards} control={reveal} />}
       {board.mode === "columns" &&
         (board.compare ? (
-          <Compare columns={board.columns} cards={board.cards} {...board.compare} />
+          <Compare columns={board.columns} cards={board.cards} control={reveal} {...board.compare} />
         ) : (
           <Columns columns={board.columns} cards={board.cards} />
         ))}
-      {board.mode === "flip" && <Flip cards={board.cards} />}
-      {board.mode === "pick" && <Pick board={board} />}
-      {board.mode === "brief" && <Brief board={board} />}
+      {board.mode === "flip" && <Flip cards={board.cards} control={reveal} />}
+      {board.mode === "pick" && <Pick board={board} control={reveal} />}
+      {board.mode === "brief" && <Brief board={board} control={reveal} />}
     </div>
   );
 }
@@ -87,7 +103,9 @@ function Compare({
   guided = false,
   notes,
   summary,
+  control,
 }: {
+  control?: Reveal;
   columns: BoardColumn[];
   cards: BoardCard[];
   rows?: string[];
@@ -98,7 +116,10 @@ function Compare({
 }) {
   const byCol = columns.map((col) => cards.filter((c) => c.col === col.id));
   const total = Math.max(rows?.length ?? 0, ...byCol.map((l) => l.length));
-  const [shown, setShown] = useState(reveal ? 1 : total);
+  const { opened, setOpened } = useReveal(control, firstIds(reveal ? 1 : total));
+  const shown = reveal ? Math.max(1, opened.length) : total;
+  const setShown = (n: number) => setOpened(firstIds(n));
+  const nowRef = useKeepInView<HTMLDivElement>(control && String(shown));
   const labels = !!rows?.length;
   const tpl = `${labels ? "minmax(70px, 0.6fr) " : ""}repeat(${columns.length}, minmax(0, 1fr))`;
 
@@ -114,7 +135,12 @@ function Compare({
           ))}
         </div>
         {Array.from({ length: Math.min(shown, total) }, (_, r) => (
-          <CmpRow key={r} animate={reveal && r > 0} now={reveal && r === shown - 1 && shown > 1}>
+          <CmpRow
+            key={r}
+            animate={reveal && r > 0}
+            now={reveal && r === shown - 1 && (shown > 1 || !!control)}
+            innerRef={r === shown - 1 ? nowRef : undefined}
+          >
             {labels && (
               <b role="rowheader" className={styles.bCmpLabel}>
                 {rows?.[r]}
@@ -133,7 +159,7 @@ function Compare({
           <div className={styles.bGuide}>
             {shown < total ? (
               <>
-                <button type="button" className={styles.bGuideNext} onClick={() => setShown((n) => n + 1)}>
+                <button type="button" className={styles.bGuideNext} onClick={() => setShown(shown + 1)}>
                   Next point ({shown}/{total}) <ChevronRight size={14} aria-hidden />
                 </button>
                 <button type="button" className={styles.bGuideAll} onClick={() => setShown(total)}>
@@ -163,7 +189,15 @@ function Compare({
               </small>
             </div>
           ) : (
-            summary && (
+            <>
+            {control && notes?.[total - 1] && (
+              <div className={styles.bGuideNote}>
+                <p>
+                  <b>{rows?.[total - 1]}:</b> <span dangerouslySetInnerHTML={{ __html: notes[total - 1] }} />
+                </p>
+              </div>
+            )}
+            {summary && (
               <div className={styles.bGuideSum} aria-live="polite">
                 <b>{summary.title}</b>
                 <ul>
@@ -172,7 +206,8 @@ function Compare({
                   ))}
                 </ul>
               </div>
-            )
+            )}
+            </>
           )}
         </>
       )}
@@ -180,7 +215,7 @@ function Compare({
         <span className={styles.bTrayBtns} style={{ marginLeft: 0 }}>
           {shown < total ? (
             <>
-              <button type="button" onClick={() => setShown((n) => n + 1)}>
+              <button type="button" onClick={() => setShown(shown + 1)}>
                 Next point ({shown}/{total}) <ChevronRight size={12} aria-hidden />
               </button>
               <button type="button" onClick={() => setShown(total)}>
@@ -198,11 +233,22 @@ function Compare({
   );
 }
 
-function CmpRow({ animate, now, children }: { animate: boolean; now: boolean; children: React.ReactNode }) {
-  const ref = useRef<HTMLDivElement>(null);
+function CmpRow({
+  animate,
+  now,
+  innerRef,
+  children,
+}: {
+  animate: boolean;
+  now: boolean;
+  innerRef?: React.RefObject<HTMLDivElement | null>;
+  children: React.ReactNode;
+}) {
+  const own = useRef<HTMLDivElement>(null);
+  const ref = innerRef ?? own;
   useLayoutEffect(() => {
     if (!animate) return;
-    const h = enter(ref.current, "rise");
+    const h = enter(ref.current ?? own.current, "rise");
     return () => h.cancel();
     // play once, when the row appears
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -214,42 +260,43 @@ function CmpRow({ animate, now, children }: { animate: boolean; now: boolean; ch
   );
 }
 
-function Sort({ columns, cards }: { columns: BoardColumn[]; cards: BoardCard[] }) {
-  const [placed, setPlaced] = useState<Record<string, string>>({});
-  const [sel, setSel] = useState<string | null>(cards[0]?.id ?? null);
-  const [miss, setMiss] = useState<{ card: string; col: string } | null>(null);
-  const [tries, setTries] = useState(0);
+function Sort({ columns, cards, control }: { columns: BoardColumn[]; cards: BoardCard[]; control?: Reveal }) {
+  const { opened, setOpened } = useReveal(control, []);
+  const placed: Record<string, string> = Object.fromEntries(
+    cards.filter((c) => opened.includes(c.id)).map((c) => [c.id, c.col || ""]),
+  );
+  const [picked, setSel] = useState<string | null>(null);
+  const [missed, setMiss] = useState<{ card: string; col: string; after: number } | null>(null);
+  const [wrong, setWrong] = useState(0);
   const left = cards.filter((c) => !placed[c.id]);
   const done = left.length === 0;
+  const sel = picked && !placed[picked] ? picked : (left[0]?.id ?? null);
   const selected = cards.find((c) => c.id === sel);
-  const [good, setGood] = useState<BoardCard | null>(null);
+  // a miss is out of date once another card has been placed
+  const miss = missed && missed.after === opened.length ? missed : null;
+  const good = cards.find((c) => c.id === opened[opened.length - 1]) ?? null;
+  const nowRef = useKeepInView<HTMLDivElement>(control && good?.id);
 
   const drop = (col: string) => {
     if (!selected) return;
-    setTries((t) => t + 1);
     if (selected.col === col) {
-      const nextPlaced = { ...placed, [selected.id]: col };
-      setPlaced(nextPlaced);
+      setOpened([...opened, selected.id]);
       setMiss(null);
-      setGood(selected);
-      setSel(cards.find((c) => !nextPlaced[c.id])?.id ?? null);
+      setSel(null);
     } else {
-      setMiss({ card: selected.id, col });
-      setGood(null);
+      setWrong((n) => n + 1);
+      setMiss({ card: selected.id, col, after: opened.length });
     }
   };
   const reset = () => {
-    setPlaced({});
+    setOpened([]);
     setMiss(null);
-    setTries(0);
-    setGood(null);
-    setSel(cards[0]?.id ?? null);
+    setWrong(0);
+    setSel(null);
   };
   const showAll = () => {
-    setPlaced(Object.fromEntries(cards.map((c) => [c.id, c.col || ""])));
+    setOpened([...opened, ...left.map((c) => c.id)]);
     setMiss(null);
-    setGood(null);
-    setSel(null);
   };
   const missCol = miss && columns.find((c) => c.id === miss.col);
 
@@ -258,7 +305,7 @@ function Sort({ columns, cards }: { columns: BoardColumn[]; cards: BoardCard[] }
       <div className={styles.bTray}>
         {done ? (
           <span className={styles.bDone}>
-            <Check size={14} aria-hidden /> All {cards.length} sorted · {tries - cards.length} wrong tries
+            <Check size={14} aria-hidden /> All {cards.length} sorted · {wrong} wrong tries
           </span>
         ) : (
           left.map((c) => (
@@ -317,9 +364,15 @@ function Sort({ columns, cards }: { columns: BoardColumn[]; cards: BoardCard[] }
               aria-label={`Put the card in ${col.label}`}
             >
               <ColHead col={col} n={inCol.length} total={total} />
-              {inCol.map((c) => (
-                <Card key={c.id} c={c} mark="ok" />
-              ))}
+              {inCol.map((c) =>
+                control && c.id === good?.id ? (
+                  <div key={c.id} ref={nowRef} className={styles.subNow}>
+                    <Card c={c} mark="ok" />
+                  </div>
+                ) : (
+                  <Card key={c.id} c={c} mark="ok" />
+                ),
+              )}
             </button>
           );
         })}
@@ -328,9 +381,12 @@ function Sort({ columns, cards }: { columns: BoardColumn[]; cards: BoardCard[] }
   );
 }
 
-function Flip({ cards }: { cards: BoardCard[] }) {
-  const [open, setOpen] = useState<Record<string, boolean>>({});
+function Flip({ cards, control }: { cards: BoardCard[]; control?: Reveal }) {
+  const { opened, setOpened } = useReveal(control, []);
+  const open: Record<string, boolean> = Object.fromEntries(opened.map((id) => [id, true]));
   const all = cards.every((c) => open[c.id]);
+  const current = control ? opened[opened.length - 1] : undefined;
+  const nowRef = useKeepInView<HTMLButtonElement>(current);
   return (
     <>
       <div className={styles.bFlips}>
@@ -338,8 +394,9 @@ function Flip({ cards }: { cards: BoardCard[] }) {
           <button
             type="button"
             key={c.id}
-            className={`${styles.bFlip} ${open[c.id] ? styles.bTurned : ""}`}
-            onClick={() => setOpen((o) => ({ ...o, [c.id]: !o[c.id] }))}
+            ref={c.id === current ? nowRef : undefined}
+            className={`${styles.bFlip} ${open[c.id] ? styles.bTurned : ""} ${c.id === current ? styles.subNow : ""}`}
+            onClick={() => setOpened(open[c.id] ? opened.filter((id) => id !== c.id) : [...opened, c.id])}
             aria-pressed={!!open[c.id]}
           >
             <span className={styles.bFront}>
@@ -356,7 +413,7 @@ function Flip({ cards }: { cards: BoardCard[] }) {
       <button
         type="button"
         className={styles.bLink}
-        onClick={() => setOpen(all ? {} : Object.fromEntries(cards.map((c) => [c.id, true])))}
+        onClick={() => setOpened(all ? [] : [...opened, ...cards.filter((c) => !open[c.id]).map((c) => c.id)])}
       >
         {all ? "Turn all back" : "Turn all"}
       </button>
@@ -364,10 +421,12 @@ function Flip({ cards }: { cards: BoardCard[] }) {
   );
 }
 
-function Pick({ board }: { board: Extract<LessonBoard, { mode: "pick" }> }) {
+function Pick({ board, control }: { board: Extract<LessonBoard, { mode: "pick" }>; control?: Reveal }) {
   // start: null opens with nothing selected so the reader decides before the answer shows
-  const [cur, setCur] = useState<string | null>(board.start === null ? null : (board.start ?? board.options[0].id));
-  const position = board.options.findIndex(option => option.id === cur);
+  const first = board.start === null ? -1 : board.options.findIndex((o) => o.id === (board.start ?? board.options[0].id));
+  const [position, setPosition] = usePosition(control, first);
+  const cur = board.options[position]?.id ?? null;
+  const setCur = (id: string) => setPosition(board.options.findIndex((o) => o.id === id));
   const next = board.options[position + 1];
   const opt = cur === null ? null : (board.options.find((o) => o.id === cur) ?? board.options[0]);
   return (
@@ -411,12 +470,14 @@ function Pick({ board }: { board: Extract<LessonBoard, { mode: "pick" }> }) {
 }
 
 /** Problem brief: the service in one look, then question cards that zoom open into a worked answer. */
-function Brief({ board }: { board: Extract<LessonBoard, { mode: "brief" }> }) {
+function Brief({ board, control }: { board: Extract<LessonBoard, { mode: "brief" }>; control?: Reveal }) {
   const wrap = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState<{ card: BriefCard; x: number; y: number; top: number; h: number } | null>(null);
   const [closing, setClosing] = useState(false);
-  const [seen, setSeen] = useState<Record<string, boolean>>({});
+  const { opened, setOpened } = useReveal(control, []);
+  const seen: Record<string, boolean> = Object.fromEntries(opened.map((id) => [id, true]));
   const [line, setLine] = useState(0);
+  const current = control ? opened[opened.length - 1] : undefined;
 
   const show = (c: BriefCard, el: HTMLElement) => {
     // the open card covers the visible part of the board and grows out of the tapped card
@@ -431,13 +492,25 @@ function Brief({ board }: { board: Extract<LessonBoard, { mode: "brief" }> }) {
     });
     setClosing(false);
     setLine(1);
+    if (control && current !== c.id) setOpened([...opened.filter((id) => id !== c.id), c.id]);
   };
   const close = () => {
     if (!open) return;
-    setSeen((s) => ({ ...s, [open.card.id]: true }));
+    if (!seen[open.card.id]) setOpened([...opened, open.card.id]);
     if (prefersReducedMotion()) setOpen(null);
     else setClosing(true);
   };
+  // the panel's Back and Next open the matching card
+  const last = useRef(current);
+  useEffect(() => {
+    if (current === last.current) return;
+    last.current = current;
+    const k = board.cards.findIndex((c) => c.id === current);
+    const el = wrap.current?.querySelectorAll<HTMLElement>(`.${styles.brCard}`)[k];
+    if (el) show(board.cards[k], el);
+    else setOpen(null);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [current]);
   // reveal the worked lines one by one
   useLayoutEffect(() => {
     if (!open || closing || line > open.card.steps.length) return;

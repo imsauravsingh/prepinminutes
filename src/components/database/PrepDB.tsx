@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type PointerEvent } from "react";
+import { usePosition, type Reveal } from "@/components/lessons/reveal";
 import { Database, Focus, LockKeyhole, Maximize, Minus, Plus, RotateCcw, Scissors, SquareTerminal, Table2 } from "lucide-react";
 import { prefersReduced } from "@/components/motion/engine";
 import { orderedPage } from "./orderedPage";
@@ -303,14 +304,15 @@ export function PrepDB({
   paused,
   speed,
   standalone = false,
+  control,
 }: {
+  /** Lets the lesson's Back and Next move through the frames, scenario after scenario. */
+  control?: Reveal;
   spec: DatabaseLesson;
   paused: boolean;
   speed: number;
   standalone?: boolean;
 }) {
-  const [choice, setChoice] = useState(0);
-  const [stage, setStage] = useState(0);
   const [ascending, setAscending] = useState(false);
   const [offset, setOffset] = useState(0);
   const [replay, setReplay] = useState(0);
@@ -325,7 +327,14 @@ export function PrepDB({
     () => [...(spec.page ? [orderedPage(spec.page, ascending, offset)] : []), ...(spec.scenarios ?? [])],
     [spec, ascending, offset],
   );
+  const [position, setPosition] = usePosition(control);
+  const startOf = (index: number) => scenarios.slice(0, index).reduce((sum, s) => sum + s.frames.length, 0);
+  let choice = 0;
+  while (choice < scenarios.length - 1 && position >= startOf(choice + 1)) choice++;
   const scenario = scenarios[choice];
+  const stage = Math.min(Math.max(0, position - startOf(choice)), Math.max(0, (scenario?.frames.length ?? 1) - 1));
+  const setStage = (next: number) => setPosition(startOf(choice) + next);
+  const setChoice = (next: number) => setPosition(startOf(next));
   const last = (scenario?.frames.length ?? 0) - 1;
 
   useEffect(() => {
@@ -375,7 +384,6 @@ export function PrepDB({
                 value={choice}
                 onChange={(event) => {
                   setChoice(Number(event.target.value));
-                  setStage(0);
                 }}
               >
                 {scenarios.map((s, i) => (
@@ -453,8 +461,8 @@ export function PrepDB({
               data-main
               onClick={() => {
                 if (stage < last) return setStage(stage + 1);
-                if (following) setChoice(choice + 1);
-                setStage(0);
+                // "Start again" replays this scenario, as before
+                setChoice(following ? choice + 1 : choice);
               }}
             >
               {stage < last

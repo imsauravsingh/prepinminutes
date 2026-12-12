@@ -3,12 +3,14 @@
 import { PrepWorkflow, type After } from "@/components/workflow/PrepWorkflow";
 import { WorkflowParts } from "@/components/workflow/WorkflowParts";
 import { useState } from "react";
+import { usePosition, type Reveal } from "./reveal";
 import type { ComparisonOption, ExplanationCard, ExplanationOverview, ScenarioPair } from "./types";
 import styles from "./PrepExplain.module.css";
 
-export function PrepExplain({ cards }: { cards: [ExplanationCard, ...ExplanationCard[]] }) {
-  const [index, setIndex] = useState(0);
-  const card = cards[index];
+export function PrepExplain({ cards, control }: { cards: [ExplanationCard, ...ExplanationCard[]]; control?: Reveal }) {
+  const [position, setIndex] = usePosition(control);
+  const index = Math.max(0, position);
+  const card = cards[index] ?? cards[0];
 
   return (
     <section className={styles.stage} aria-label="Worked example"

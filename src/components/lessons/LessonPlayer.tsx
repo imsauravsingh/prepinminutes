@@ -29,6 +29,8 @@ import { PrepDB } from "@/components/database/PrepDB";
 import { PrepCompare } from "./PrepCompare";
 import { ExchangeView } from "./ExchangeView";
 import { Board } from "./Board";
+import { subStepsOf } from "./subSteps";
+import { firstIds } from "./reveal";
 import { PrepSim } from "@/components/sim/PrepSim";
 import { useLessonConfig } from "./useLessonConfig";
 import type { Lesson, LessonStep } from "./types";
@@ -94,10 +96,18 @@ export function LessonPlayer({ lesson, crumb, onFinish, finishLabel = "Start the
   const total = lesson.steps.length;
   const cfg = useLessonConfig(lesson, cur, paused);
   // PrepFlow with Configuration: the authored step, or what the "Try it" settings make of it
+  // Sub-steps: what is open inside the current step. A step that was never touched shows its starting state.
+  const [subState, setSubState] = useState<{ step: number; opened: string[] } | null>(null);
+  const subSteps = subStepsOf(lesson.steps[cur]);
+  const opened = subState?.step === cur ? subState.opened : (subSteps?.initial ?? []);
+  const setOpened = (ids: string[]) => setSubState({ step: cur, opened: ids });
+  const reveal = subSteps ? { opened, setOpened } : undefined;
+  const nextPoint = subSteps?.points.find((p) => !opened.includes(p.id));
+  const canStepBack = !!subSteps && opened.length > subSteps.initial.length;
+  const point = subSteps?.points.find((p) => p.id === opened[opened.length - 1]);
   // Board steps and tap targets over the diagram
-  const [focusId, setFocusId] = useState<string | null>(null);
   const focus = cfg.view.focus;
-  const activeFocus = focus?.find((f) => f.id === focusId) ?? focus?.[0];
+  const activeFocus = focus?.[Math.max(0, opened.length - 1)] ?? focus?.[0];
   const s: LessonStep = activeFocus
     ? {
         ...cfg.view,
@@ -107,7 +117,6 @@ export function LessonPlayer({ lesson, crumb, onFinish, finishLabel = "Start the
     : cfg.view;
   const override = activeFocus ? s : cfg.override;
   const showTrafficControls = !s.board && !s.explain && !s.overview && !s.compare;
-  useEffect(() => setFocusId(null), [cur]);
   // metrics flash when their value differs from what was on screen a moment ago
   const [shown, setShown] = useState(s.metrics);
   useEffect(() => {
@@ -126,8 +135,11 @@ export function LessonPlayer({ lesson, crumb, onFinish, finishLabel = "Start the
   }, [lesson, total]);
 
   const go = useCallback(
-    (i: number) => {
+    (i: number, atEnd = false) => {
       const n = Math.max(0, Math.min(total - 1, i));
+      const target = subStepsOf(lesson.steps[n]);
+      // arriving backwards shows the step fully opened, so Back retraces what Next did
+      setSubState(target ? { step: n, opened: atEnd ? target.points.map((p) => p.id) : target.initial } : null);
       setPrev(cur);
       setCur(n);
       try {
@@ -136,8 +148,18 @@ export function LessonPlayer({ lesson, crumb, onFinish, finishLabel = "Start the
         /* ignore */
       }
     },
-    [cur, total],
+    [cur, total, lesson],
   );
+
+  const forward = () => {
+    if (nextPoint) setOpened([...opened, nextPoint.id]);
+    else go(cur + 1);
+  };
+
+  const back = () => {
+    if (canStepBack) setOpened(opened.slice(0, -1));
+    else go(cur - 1, true);
+  };
 
   // one place draws the diagram: the step, plus any "Try it" changes
   useEffect(() => {
@@ -155,6 +177,7 @@ export function LessonPlayer({ lesson, crumb, onFinish, finishLabel = "Start the
   const replay = useCallback(() => {
     sceneRef.current?.fitView();
     sceneRef.current?.replay(cur);
+    setSubState(null);
     setSimRun((n) => n + 1);
   }, [cur]);
 
@@ -162,8 +185,8 @@ export function LessonPlayer({ lesson, crumb, onFinish, finishLabel = "Start the
     const onKey = (e: KeyboardEvent) => {
       const t = e.target as HTMLElement | null;
       if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.isContentEditable)) return;
-      if (e.key === "ArrowRight") go(cur + 1);
-      else if (e.key === "ArrowLeft") go(cur - 1);
+      if (e.key === "ArrowRight") forward();
+      else if (e.key === "ArrowLeft") back();
       else if (e.key.toLowerCase() === "r") replay();
       else if (e.key === " ") {
         e.preventDefault();
@@ -172,7 +195,7 @@ export function LessonPlayer({ lesson, crumb, onFinish, finishLabel = "Start the
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [cur, go, replay, togglePause]);
+  });
 
   const fullscreen = () => {
     const root = rootRef.current;
@@ -263,21 +286,21 @@ export function LessonPlayer({ lesson, crumb, onFinish, finishLabel = "Start the
         <div className={`${styles.stage} ${s.database || s.simChapters?.some((c) => c.sim.kind === "database") ? styles.dbStage : ""}`} ref={stageRef}>
           <svg aria-hidden={(s.explain || s.overview || s.compare) && !s.sceneTab ? true : undefined} ref={svgRef} preserveAspectRatio="xMidYMid meet" aria-label="Animated diagram" />
           {s.overview && !intro && <PrepExplainOverview overview={s.overview} />}
-          {s.compare && <PrepCompare key={cur} comparison={s.compare} />}
+          {s.compare && <PrepCompare key={cur} comparison={s.compare} control={reveal} />}
           {s.exchanges ? (
-            <ExchangeView key={cur} diagrams={s.exchanges} sceneLabel={s.sceneTab} activityLabel={s.board ? "Comparison table" : "Worked example"}>
-              {s.explain && <PrepExplain cards={s.explain} />}
-              {s.board && <Board board={s.board} />}
+            <ExchangeView key={cur} current={reveal ? (point?.id ?? "") : undefined} diagrams={s.exchanges} sceneLabel={s.sceneTab} activityLabel={s.board ? "Comparison table" : "Worked example"}>
+              {s.explain && <PrepExplain cards={s.explain} control={reveal} />}
+              {s.board && <Board board={s.board} reveal={reveal} />}
             </ExchangeView>
           ) : (
             <>
-              {s.explain && <PrepExplain key={cur} cards={s.explain} />}
-              {s.board && <Board key={cur} board={s.board} />}
+              {s.explain && <PrepExplain key={cur} cards={s.explain} control={reveal} />}
+              {s.board && <Board key={cur} board={s.board} reveal={reveal} />}
             </>
           )}
-          {s.database && <PrepDB key={`${cur}-${simRun}`} spec={s.database} paused={paused} speed={walkthroughSpeed} standalone />}
-          {s.simChapters && <SimulationWalkthrough key={cur} chapters={s.simChapters} paused={paused} replay={simRun} speed={walkthroughSpeed} />}
-          {s.sim && <PrepSim key={`${cur}-${simRun}`} sim={s.sim} paused={paused} />}
+          {s.database && <PrepDB key={`${cur}-${simRun}`} spec={s.database} paused={paused} speed={walkthroughSpeed} standalone control={reveal} />}
+          {s.simChapters && <SimulationWalkthrough key={cur} chapters={s.simChapters} paused={paused} replay={simRun} speed={walkthroughSpeed} control={reveal} />}
+          {s.sim && <PrepSim key={`${cur}-${simRun}`} sim={s.sim} paused={paused} control={reveal} />}
           {s.callout && (
             <div key={cur} className={`${styles.callout} ${styles[s.callout.pos || "br"]}`}>
               <h5>{s.callout.title}</h5>
@@ -339,7 +362,7 @@ export function LessonPlayer({ lesson, crumb, onFinish, finishLabel = "Start the
                   aria-checked={f.id === activeFocus.id}
                   key={f.id}
                   className={f.id === activeFocus.id ? styles.bActive : ""}
-                  onClick={() => setFocusId(f.id)}
+                  onClick={() => setOpened(firstIds(focus.indexOf(f) + 1))}
                 >
                   {f.label}
                 </button>
@@ -415,6 +438,33 @@ export function LessonPlayer({ lesson, crumb, onFinish, finishLabel = "Start the
             {s.text.map((p, k) => (
               <p key={k} dangerouslySetInnerHTML={{ __html: p }} />
             ))}
+            {subSteps && (
+              <div className={styles.subPanel} aria-live="polite">
+                <h6>
+                  IN THIS SECTION · {opened.length} of {subSteps.points.length}
+                </h6>
+                <div className={styles.subDots} aria-hidden>
+                  {subSteps.points.map((p) => (
+                    <i key={p.id} className={p.id === point?.id ? styles.subAt : opened.includes(p.id) ? styles.subSeen : ""} />
+                  ))}
+                </div>
+                {point ? (
+                  <>
+                    <b>{point.label}</b>
+                    {point.facts?.map(([name, value]) => (
+                      <p key={name} className={styles.subFact}>
+                        <span>{name}</span>
+                        {value}
+                      </p>
+                    ))}
+                    {point.detail &&
+                      (point.html ? <p dangerouslySetInnerHTML={{ __html: point.detail }} /> : <p>{point.detail}</p>)}
+                  </>
+                ) : (
+                  <p>Press Next to go through them one at a time.</p>
+                )}
+              </div>
+            )}
             {s.note && (
               <div className={`${styles.note} ${styles[s.note.type]}`}>
                 {(() => {
@@ -444,17 +494,23 @@ export function LessonPlayer({ lesson, crumb, onFinish, finishLabel = "Start the
             )}
           </div>
           <div className={styles.nav}>
-            <button type="button" onClick={() => go(cur - 1)} disabled={cur === 0}>
+            <button type="button" onClick={back} disabled={cur === 0 && !canStepBack}>
               ← Back
             </button>
-            {isLast && onFinish ? (
+            {isLast && onFinish && !nextPoint ? (
               <button type="button" className={styles.next} onClick={onFinish}>
                 <span>{finishLabel}</span>
                 <span>→</span>
               </button>
             ) : (
-              <button type="button" className={styles.next} onClick={() => go(isLast ? 0 : cur + 1)}>
-                <span>{next ? `Next: ${next.short}` : "Start again"}</span>
+              <button type="button" className={styles.next} onClick={() => (isLast && !nextPoint ? go(0) : forward())}>
+                <span>
+                  {nextPoint && subSteps
+                    ? `Next point (${opened.length + 1}/${subSteps.points.length})`
+                    : next
+                      ? `Next: ${next.short}`
+                      : "Start again"}
+                </span>
                 <span>→</span>
               </button>
             )}
