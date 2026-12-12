@@ -1,8 +1,9 @@
 "use client";
 
 import { JetBrains_Mono } from "next/font/google";
-import { ArrowLeft, ArrowRight, Pause, Play, RotateCcw, StepForward, ZoomIn, ZoomOut } from "lucide-react";
+import { Pause, Play, RotateCcw, StepForward, ZoomIn, ZoomOut } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import { LessonBar } from "@/components/lessons/LessonBar";
 import { cameraAt, LAYOUTS } from "./layout";
 import { buildMap, MapPlan, mapStory } from "./map";
 import type { WorkflowMap } from "./mapTypes";
@@ -149,10 +150,18 @@ export function PrepWorkflow({
       else if (e.key === "-") go(level + 1);
       else if (e.key.toLowerCase() === "p") setPlaying((p) => !p);
       else if (e.key === "Escape") setPinned(undefined);
+      // the arrows walk the levels, then lead on the way the bar's Back and Next do
+      else if (e.key === "ArrowRight") {
+        if (level < 3) go(level + 1);
+        else after?.go();
+      } else if (e.key === "ArrowLeft") {
+        if (level > 0) go(level - 1);
+        else before?.();
+      }
     };
     addEventListener("keydown", keys);
     return () => removeEventListener("keydown", keys);
-  }, [go, level]);
+  }, [go, level, after, before]);
 
   const slide = (x: number) => {
     const box = track.current!.getBoundingClientRect();
@@ -179,6 +188,90 @@ export function PrepWorkflow({
   const info = spec.levels[level];
   const shown = hovered ?? pinned;
   const lit = shown === undefined ? undefined : info.parts[shown]?.at;
+
+  // The lesson's shared bar, on top of the picture's card: the levels on the left, the playback on the right.
+  const nextName = (name: string, short: string) => (
+    <span className={styles.nextName}>
+      Next: <b className={styles.long}>{name}</b>
+      <b className={styles.short}>{short}</b>
+    </span>
+  );
+  const controls = (
+    <LessonBar
+      back={{ onClick: () => (level > 0 ? go(level - 1) : before?.()), disabled: level === 0 && !before }}
+      next={
+        level < 3
+          ? { label: nextName(spec.levels[level + 1].name, spec.levels[level + 1].short), onClick: () => go(level + 1) }
+          : after
+            ? { label: `${after.part ? "Next part" : "Next"}: ${after.name}`, onClick: after.go }
+            : { label: "Start again", onClick: () => go(0) }
+      }
+    >
+      <button type="button" title={playing ? "Pause" : "Play"} onClick={() => setPlaying((p) => !p)}>
+        {playing ? <Pause size={14} /> : <Play size={14} />}
+        <span>{playing ? "Pause" : "Play"}</span>
+      </button>
+      <button type="button" title="Replay from the start" onClick={replay}>
+        <RotateCcw size={14} />
+        <span>Replay</span>
+      </button>
+      {!playing && (
+        <button type="button" title="Move to the next event" onClick={step}>
+          <StepForward size={14} />
+          <span>Step</span>
+        </button>
+      )}
+      <div className={styles.zoom}>
+        <button
+          type="button"
+          aria-label={`Zoom in, toward ${spec.levels[0].name.toLowerCase()}`}
+          disabled={level === 0}
+          onClick={() => go(level - 1)}
+        >
+          <ZoomIn size={16} />
+        </button>
+        <div
+          className={styles.slider}
+          role="slider"
+          tabIndex={0}
+          aria-label="Zoom level"
+          aria-valuemin={1}
+          aria-valuemax={4}
+          aria-valuenow={level + 1}
+          aria-valuetext={`${info.name}, level ${level + 1} of 4`}
+          onPointerDown={(e) => {
+            e.currentTarget.setPointerCapture(e.pointerId);
+            slide(e.clientX);
+          }}
+          onPointerMove={(e) => e.currentTarget.hasPointerCapture(e.pointerId) && slide(e.clientX)}
+          onPointerUp={() => go(level)}
+          onPointerCancel={() => go(level)}
+          onKeyDown={(e) => {
+            const by = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }[e.key];
+            if (!by) return;
+            e.preventDefault();
+            e.stopPropagation();
+            go(level + by);
+          }}
+        >
+          <div ref={track} style={{ "--at": `${(now.z / 3) * 100}%` } as CSSProperties}>
+            {[0, 1, 2, 3].map((i) => (
+              <i key={i} style={{ left: `${(i / 3) * 100}%` }} />
+            ))}
+            <span />
+          </div>
+        </div>
+        <button
+          type="button"
+          aria-label={`Zoom out, toward ${spec.levels[3].name.toLowerCase()}`}
+          disabled={level === 3}
+          onClick={() => go(level + 1)}
+        >
+          <ZoomOut size={16} />
+        </button>
+      </div>
+    </LessonBar>
+  );
 
   return (
     <div
@@ -217,122 +310,31 @@ export function PrepWorkflow({
       </div>
 
       <div className={styles.main}>
-        <div className={styles.stage} ref={stageRef} style={dots as CSSProperties}>
-          {view && model.kind === "workflow-map" && (
-            <MapScene map={model.spec} run={model.run} plan={plan!} t={now.t} z={now.z} view={view} stage={stage} part={lit} />
-          )}
-          {view && model.kind === "workflow" && (
-            <WorkflowScene
-              spec={model.spec}
-              run={model.run}
-              layout={layout}
-              t={now.t}
-              z={now.z}
-              worker={worker}
-              part={lit as PartTarget | undefined}
-              stage={stage}
-              onWorker={(i) => go(1, i)}
-            />
-          )}
+        <div className={styles.card}>
+          {controls}
+          <div className={styles.stage} ref={stageRef} style={dots as CSSProperties}>
+            {view && model.kind === "workflow-map" && (
+              <MapScene map={model.spec} run={model.run} plan={plan!} t={now.t} z={now.z} view={view} stage={stage} part={lit} />
+            )}
+            {view && model.kind === "workflow" && (
+              <WorkflowScene
+                spec={model.spec}
+                run={model.run}
+                layout={layout}
+                t={now.t}
+                z={now.z}
+                worker={worker}
+                part={lit as PartTarget | undefined}
+                stage={stage}
+                onWorker={(i) => go(1, i)}
+              />
+            )}
+          </div>
         </div>
         <div className={styles.status} data-playing={playing}>
           <span className={styles.beat} aria-hidden />
           <p key={said.t}>{said.text}</p>
           <small>Illustrative simulation</small>
-        </div>
-        <div className={styles.controls}>
-          {/* The main way through the four levels. The tabs, slider and keys do the same. */}
-          <div className={styles.walk}>
-            <button type="button" disabled={level === 0 && !before} onClick={() => (level > 0 ? go(level - 1) : before?.())}>
-              <ArrowLeft size={16} /> Back
-            </button>
-            {level < 3 ? (
-              <button type="button" className={styles.next} onClick={() => go(level + 1)}>
-                <span>
-                  Next: <b className={styles.long}>{spec.levels[level + 1].name}</b>
-                  <b className={styles.short}>{spec.levels[level + 1].short}</b>
-                </span>
-                <ArrowRight size={16} />
-              </button>
-            ) : after ? (
-              <button type="button" className={styles.next} onClick={after.go}>
-                <span>
-                  {after.part ? "Next part" : "Next"}: <b>{after.name}</b>
-                </span>
-                <ArrowRight size={16} />
-              </button>
-            ) : (
-              <button type="button" className={styles.next} onClick={() => go(0)}>
-                <b>Start again</b>
-                <RotateCcw size={15} />
-              </button>
-            )}
-          </div>
-          <div className={styles.play}>
-            <button type="button" title={playing ? "Pause" : "Play"} onClick={() => setPlaying((p) => !p)}>
-              {playing ? <Pause size={16} /> : <Play size={16} />}
-              <span>{playing ? "Pause" : "Play"}</span>
-            </button>
-            <button type="button" title="Replay from the start" onClick={replay}>
-              <RotateCcw size={16} />
-              <span>Replay</span>
-            </button>
-            {!playing && (
-              <button type="button" title="Move to the next event" onClick={step}>
-                <StepForward size={16} />
-                <span>Step</span>
-              </button>
-            )}
-          </div>
-          <div className={styles.zoom}>
-            <button
-              type="button"
-              aria-label={`Zoom in, toward ${spec.levels[0].name.toLowerCase()}`}
-              disabled={level === 0}
-              onClick={() => go(level - 1)}
-            >
-              <ZoomIn size={16} />
-            </button>
-            <div
-              className={styles.slider}
-              role="slider"
-              tabIndex={0}
-              aria-label="Zoom level"
-              aria-valuemin={1}
-              aria-valuemax={4}
-              aria-valuenow={level + 1}
-              aria-valuetext={`${info.name}, level ${level + 1} of 4`}
-              onPointerDown={(e) => {
-                e.currentTarget.setPointerCapture(e.pointerId);
-                slide(e.clientX);
-              }}
-              onPointerMove={(e) => e.currentTarget.hasPointerCapture(e.pointerId) && slide(e.clientX)}
-              onPointerUp={() => go(level)}
-              onPointerCancel={() => go(level)}
-              onKeyDown={(e) => {
-                const by = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }[e.key];
-                if (!by) return;
-                e.preventDefault();
-                e.stopPropagation();
-                go(level + by);
-              }}
-            >
-              <div ref={track} style={{ "--at": `${(now.z / 3) * 100}%` } as CSSProperties}>
-                {[0, 1, 2, 3].map((i) => (
-                  <i key={i} style={{ left: `${(i / 3) * 100}%` }} />
-                ))}
-                <span />
-              </div>
-            </div>
-            <button
-              type="button"
-              aria-label={`Zoom out, toward ${spec.levels[3].name.toLowerCase()}`}
-              disabled={level === 3}
-              onClick={() => go(level + 1)}
-            >
-              <ZoomOut size={16} />
-            </button>
-          </div>
         </div>
       </div>
 
@@ -341,6 +343,8 @@ export function PrepWorkflow({
           <p className={styles.count}>0{level + 1} / 04</p>
           <h2>{info.name}</h2>
           <p>{info.text}</p>
+        </div>
+        <div key={`parts-${level}`} className={styles.panelIn}>
           <h3>Parts</h3>
           <ul>
             {info.parts.map((p, i) => (
@@ -360,7 +364,7 @@ export function PrepWorkflow({
               </li>
             ))}
           </ul>
-          <p className={styles.keys}>Keys 1 to 4 change the level, + and - zoom, P pauses, Esc clears a part.</p>
+          <p className={styles.keys}>← → or 1 to 4 change the level, P pauses, Esc clears a part.</p>
         </div>
       </div>
     </div>

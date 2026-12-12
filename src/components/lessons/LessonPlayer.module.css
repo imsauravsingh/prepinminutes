@@ -682,29 +682,6 @@
   content: "−";
   color: #a8402f;
 }
-.nav {
-  margin-top: auto;
-  display: flex;
-  gap: 8px;
-  padding-top: 12px;
-}
-.nav button {
-  border: 1.5px solid var(--ink);
-  border-radius: 8px;
-  padding: 8px 12px;
-  background: #fff;
-}
-.nav .next {
-  flex: 1;
-  background: var(--green);
-  display: flex;
-  justify-content: space-between;
-  font-weight: 700;
-}
-.nav button:disabled {
-  opacity: 0.4;
-  cursor: default;
-}
 .keys {
   font-size: 10.5px;
   color: var(--muted);
@@ -2256,4 +2233,24 @@ button.bCard:hover {
 }
 .subDots .subAt {
   background: var(--ink);
+}
+
+/* The content card: LessonBar on top, the content under it, so no button covers anything. */
+.plain {
+  display: contents;
+}
+.topCard {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  margin-top: 10px;
+  border: 1.5px solid var(--line);
+  border-radius: 10px;
+  overflow: hidden;
+  background: #fbf6ef;
+}
+.topCard .stage {
+  margin-top: 0;
+  border: 0;
+  border-radius: 0;
 }

@@ -278,7 +278,7 @@ export const syncAsyncLesson: Lesson = {
       title: "Sync vs async, side by side",
       text: [
         "Async buys a short wait and loose coupling. It pays for them in complexity.",
-        "Tap <b>Next point</b> above the table to compare them one row at a time.",
+        "Press <b>Next</b> to compare them one row at a time.",
       ],
       board: {
         mode: "columns",

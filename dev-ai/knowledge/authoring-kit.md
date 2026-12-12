@@ -62,6 +62,11 @@ fail), `badges: { nodeId: { text, tone? } }`, `captions: { nodeId: "…" }`, `st
 Focus (tap targets over the diagram; the first one starts on):
 `focus: [{ id: "hit", label: "1 · Hit", text: "one line", view: { badges, flows, state, captions, metrics } }]`
 
+## Buttons (owner's rule, 2026-12-13)
+
+Write no Back / Next / Continue buttons in lesson content, and no text that names them ("tap Next point"). The bar on top
+of the card walks every row, card, tab, case, chapter and frame, then moves to the next step. Say "Press Next".
+
 ## Owner's pattern fields (default for new lessons: see `patterns.md`)
 
 A step uses ONE of: `overview` · `compare` · `exchanges` with (`board:columns` or `explain`) · `sim` · `simChapters` · diagram.

@@ -299,7 +299,7 @@ export const scalingLesson: Lesson = {
       title: "Scale up vs scale out",
       show: [],
       metrics: {},
-      text: ["Same goal, different trade-offs. Go through it one row at a time.", "Tap <b>Next point</b> above the table."],
+      text: ["Same goal, different trade-offs. Go through it one row at a time.", "Press <b>Next</b> to go row by row."],
       board: {
         mode: "columns",
         prompt: "Scale up (vertical) vs scale out (horizontal)",

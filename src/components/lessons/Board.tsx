@@ -159,9 +159,11 @@ function Compare({
           <div className={styles.bGuide}>
             {shown < total ? (
               <>
-                <button type="button" className={styles.bGuideNext} onClick={() => setShown(shown + 1)}>
-                  Next point ({shown}/{total}) <ChevronRight size={14} aria-hidden />
-                </button>
+                {!control && (
+                  <button type="button" className={styles.bGuideNext} onClick={() => setShown(shown + 1)}>
+                    Next point ({shown}/{total}) <ChevronRight size={14} aria-hidden />
+                  </button>
+                )}
                 <button type="button" className={styles.bGuideAll} onClick={() => setShown(total)}>
                   Show all
                 </button>
@@ -185,7 +187,7 @@ function Compare({
                 </p>
               )}
               <small>
-                Tap <b>Next point</b> above the table to see the next difference.
+                {control ? "Press" : "Tap"} <b>{control ? "Next" : "Next point"}</b> {control ? "" : "above the table "}to see the next difference.
               </small>
             </div>
           ) : (
@@ -215,9 +217,11 @@ function Compare({
         <span className={styles.bTrayBtns} style={{ marginLeft: 0 }}>
           {shown < total ? (
             <>
-              <button type="button" onClick={() => setShown(shown + 1)}>
-                Next point ({shown}/{total}) <ChevronRight size={12} aria-hidden />
-              </button>
+              {!control && (
+                <button type="button" onClick={() => setShown(shown + 1)}>
+                  Next point ({shown}/{total}) <ChevronRight size={12} aria-hidden />
+                </button>
+              )}
               <button type="button" onClick={() => setShown(total)}>
                 Show all
               </button>
@@ -457,7 +461,7 @@ function Pick({ board, control }: { board: Extract<LessonBoard, { mode: "pick" }
         </dl>
       )}
       {opt?.verdict && <p className={styles.bVerdict} aria-live="polite">{opt.verdict}</p>}
-      {board.guided && (
+      {board.guided && !control && (
         <div className={styles.guidedNav}>
           <span>Option {position + 1} of {board.options.length}</span>
           <button type="button" disabled={position <= 0} onClick={() => setCur(board.options[position - 1].id)}>Previous option</button>

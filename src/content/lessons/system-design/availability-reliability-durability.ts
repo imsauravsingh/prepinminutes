@@ -282,7 +282,7 @@ export const availabilityLesson: Lesson = {
       short: "Compare",
       tag: "TECHNIQUE",
       title: "Same system, three different questions",
-      text: ["Go through it one row at a time.", "Tap <b>Next point</b> above the table."],
+      text: ["Go through it one row at a time.", "Press <b>Next</b> to go row by row."],
       board: {
         mode: "columns",
         prompt: "Availability vs reliability vs durability",

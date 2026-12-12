@@ -46,13 +46,13 @@ export function SimulationWalkthrough({ chapters, paused, replay, speed, control
           ? <PrepDB key={`${active}-${replay}`} spec={content} paused={paused} speed={speed} control={inner} />
           : <PrepSim key={`${active}-${replay}`} sim={content} paused={paused} playbackSpeed={speed} control={inner} />}
       </div>
-      <div className={layout.advance}>
+      {!control && <div className={layout.advance}>
         {active < chapters.length - 1 ? (
           <button type="button" onClick={() => setActive(active + 1)}>
             Continue to {active + 2}. {chapters[active + 1].label} →
           </button>
         ) : <span>End of walkthrough · Continue with the lesson’s Next button.</span>}
-      </div>
+      </div>}
     </section>
   );
 }

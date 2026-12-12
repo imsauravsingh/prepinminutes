@@ -84,7 +84,7 @@
   color: var(--green-ink);
 }
 .tabs .short,
-.next .short {
+.nextName .short {
   display: none;
 }
 
@@ -626,56 +626,6 @@
     box-shadow: 0 0 0 7px rgb(61 107 38 / 0);
   }
 }
-.controls {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-.controls button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 7px;
-  min-height: 40px;
-  min-width: 40px;
-  padding: 0 14px;
-  border: 1.5px solid var(--line-2);
-  border-radius: 9px;
-  background: var(--card);
-  font-weight: 600;
-}
-.controls button:hover:not(:disabled) {
-  border-color: var(--ink);
-}
-.controls button:disabled {
-  opacity: 0.4;
-  cursor: default;
-}
-.walk,
-.play {
-  display: flex;
-  gap: 8px;
-}
-.controls .next {
-  border-color: var(--green-ink);
-  background: var(--green-ink);
-  color: #fff;
-  font-weight: 500;
-}
-.controls .next:hover:not(:disabled) {
-  background: #315720;
-}
-/* The small buttons show a picture only; the name stays for screen readers. */
-.play button {
-  padding: 0;
-}
-.play span {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-}
 .zoom {
   display: flex;
   align-items: center;
@@ -822,26 +772,16 @@
   }
   .tabTop i,
   .tabs .long,
-  .next .long,
+  .nextName .long,
   .panel .keys {
     display: none;
   }
-  .next .short {
+  .nextName .short {
     display: inline;
   }
   .tabs .short {
     display: block;
     font-size: 14px;
-  }
-  .walk {
-    flex: 1 1 100%;
-  }
-  .walk button {
-    min-height: 46px;
-  }
-  .walk .next {
-    flex: 1;
-    padding: 0 10px;
   }
   .zoom {
     flex: 1;
@@ -876,4 +816,20 @@
     animation: none !important;
     transition: none !important;
   }
+}
+
+/* ---- the picture's card: a button bar on top, the picture under it, so no button covers it ---- */
+.card {
+  border: 1.5px solid var(--line-2);
+  border-radius: 14px;
+  overflow: hidden;
+  background: var(--card);
+}
+.card .stage {
+  border: 0;
+  border-radius: 0;
+}
+/* Zoom buttons and slider are hidden for now (owner, 2026-12-13). Remove this rule to bring them back. */
+.zoom {
+  display: none;
 }

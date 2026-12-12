@@ -32,7 +32,7 @@ export function PrepExplain({ cards, control }: { cards: [ExplanationCard, ...Ex
             <summary>Explore the reasoning</summary>
             <p>{card.reasoning}</p>
           </details>
-          {cards.length > 1 && <div className={styles.choices}>
+          {cards.length > 1 && !control && <div className={styles.choices}>
             {index > 0 && <button type="button" onClick={() => setIndex(index - 1)}>Previous part</button>}
             {cards[index + 1] ? <button type="button" onClick={() => setIndex(index + 1)}>Next: {cards[index + 1].label} →</button>
               : <button type="button" onClick={() => setIndex(0)}>Review from start</button>}

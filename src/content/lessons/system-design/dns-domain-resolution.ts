@@ -280,7 +280,7 @@ export const dnsLesson: Lesson = {
       title: "Choosing a TTL",
       text: [
         "There's no right TTL, only the right one for how often the answer changes.",
-        "Tap <b>Next point</b> above the table to go row by row.",
+        "Press <b>Next</b> to go row by row.",
       ],
       board: {
         mode: "columns",
@@ -447,7 +447,7 @@ export const dnsLesson: Lesson = {
       tag: "SOLUTION",
       title: "“How does DNS work?” in 30 seconds",
       text: [
-        "One line per hop, then one line on caching. Tap <b>Next point</b> above the table, and try to say each line before you look.",
+        "One line per hop, then one line on caching. Press <b>Next</b>, and try to say each line before you look.",
       ],
       board: {
         mode: "columns",

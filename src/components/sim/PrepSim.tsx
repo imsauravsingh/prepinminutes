@@ -102,16 +102,20 @@ function Trace({ sim, running, speed, control }: { sim: TraceSim; running: boole
       )}
       <p key={i} className={`${styles.note} ${f.tone ? styles[f.tone] : ""}`} dangerouslySetInnerHTML={{ __html: f.note }} />
       <div className={styles.frameNav}>
-        <button type="button" onClick={() => setI(Math.max(0, i - 1))} disabled={i === 0} aria-label="Previous frame">
-          <ChevronLeft size={14} />
-        </button>
+        {!control && (
+          <button type="button" onClick={() => setI(Math.max(0, i - 1))} disabled={i === 0} aria-label="Previous frame">
+            <ChevronLeft size={14} />
+          </button>
+        )}
         <span>
           {i + 1} / {sim.frames.length}
         </span>
         {i < last ? (
-          <button type="button" onClick={() => setI(i + 1)} aria-label="Next frame">
-            <ChevronRight size={14} />
-          </button>
+          !control && (
+            <button type="button" onClick={() => setI(i + 1)} aria-label="Next frame">
+              <ChevronRight size={14} />
+            </button>
+          )
         ) : (
           <button type="button" onClick={() => setI(0)} aria-label="Play again">
             <RotateCcw size={13} />

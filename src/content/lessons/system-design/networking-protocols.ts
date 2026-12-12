@@ -241,7 +241,7 @@ export const tcpUdpLesson: Lesson = {
       short: "Compare",
       tag: "TECHNIQUE",
       title: "TCP vs UDP, row by row",
-      text: ["Tap <b>Next point</b> above the table to go row by row."],
+      text: ["Press <b>Next</b> to go row by row."],
       board: {
         mode: "columns",
         prompt: "TCP vs UDP",
@@ -401,7 +401,7 @@ export const tcpUdpLesson: Lesson = {
       short: "Say it",
       tag: "SOLUTION",
       title: "“TCP or UDP?” in 30 seconds",
-      text: ["Tap <b>Next point</b> above the table for one line at a time; try to say it before you look."],
+      text: ["Press <b>Next</b> for one line at a time; try to say it before you look."],
       board: {
         mode: "columns",
         prompt: "The answer",

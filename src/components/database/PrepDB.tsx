@@ -445,9 +445,11 @@ export function PrepDB({
             <b>{frame.label}.</b> {frame.note}
           </p>
           <div className={styles.moves}>
-            <button type="button" disabled={stage === 0} onClick={() => setStage(stage - 1)}>
-              ← Back
-            </button>
+            {!control && (
+              <button type="button" disabled={stage === 0} onClick={() => setStage(stage - 1)}>
+                ← Back
+              </button>
+            )}
             <button
               type="button"
               aria-label="Replay this movement"
@@ -456,21 +458,23 @@ export function PrepDB({
             >
               <RotateCcw size={14} />
             </button>
-            <button
-              type="button"
-              data-main
-              onClick={() => {
-                if (stage < last) return setStage(stage + 1);
-                // "Start again" replays this scenario, as before
-                setChoice(following ? choice + 1 : choice);
-              }}
-            >
-              {stage < last
-                ? `Next: ${scenario.frames[stage + 1].label} →`
-                : following
-                  ? `Next: ${following.title} →`
-                  : "Start again"}
-            </button>
+            {!control && (
+              <button
+                type="button"
+                data-main
+                onClick={() => {
+                  if (stage < last) return setStage(stage + 1);
+                  // "Start again" replays this scenario, as before
+                  setChoice(following ? choice + 1 : choice);
+                }}
+              >
+                {stage < last
+                  ? `Next: ${scenario.frames[stage + 1].label} →`
+                  : following
+                    ? `Next: ${following.title} →`
+                    : "Start again"}
+              </button>
+            )}
           </div>
         </div>
         <nav ref={steps} aria-label="Database events" className={styles.steps}>

@@ -1,0 +1,76 @@
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px;
+  font-size: 13px;
+  border-bottom: 1.5px solid var(--line, #e2d6c6);
+}
+.walk {
+  display: flex;
+  gap: 8px;
+}
+.bar .walk button {
+  min-height: 38px;
+  padding: 8px 12px;
+  border: 1.5px solid var(--ink);
+  border-radius: 8px;
+  background: #fff;
+  font: inherit;
+  color: var(--ink);
+  cursor: pointer;
+}
+.bar .walk .next {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  background: var(--green);
+  font-weight: 700;
+}
+.bar .walk button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-left: auto;
+}
+.bar .tools button {
+  height: 32px;
+  min-width: 32px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 0 10px;
+  border: 1.5px solid var(--ink);
+  border-radius: 8px;
+  background: #fff;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink);
+  cursor: pointer;
+  box-shadow: 2px 2px 0 rgba(42, 38, 34, 0.12);
+}
+.bar .tools button:hover:not(:disabled) {
+  background: var(--amber, #f6e2b5);
+}
+.bar .tools button svg {
+  flex: none;
+}
+@media (max-width: 700px) {
+  .bar .tools button span {
+    display: none;
+  }
+  .walk {
+    flex: 1 1 100%;
+  }
+  .bar .walk .next {
+    flex: 1;
+    justify-content: space-between;
+  }
+}

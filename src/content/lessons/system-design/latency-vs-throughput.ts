@@ -341,7 +341,7 @@ export const latencyThroughputLesson: Lesson = {
       title: "Latency numbers to know",
       text: [
         "A few figures let you judge a design in seconds. They are <b>orders of magnitude</b>, not exact measurements: real hardware and networks vary.",
-        "Tap <b>Next point</b> above the table. The list spans about six orders of magnitude, from nanoseconds to about 100 ms, with big jumps from memory to SSD and from a same-datacentre hop to a cross-region call.",
+        "Press <b>Next</b> to go row by row. The list spans about six orders of magnitude, from nanoseconds to about 100 ms, with big jumps from memory to SSD and from a same-datacentre hop to a cross-region call.",
       ],
       board: {
         mode: "columns",

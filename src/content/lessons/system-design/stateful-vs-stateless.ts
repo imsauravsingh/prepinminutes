@@ -473,7 +473,7 @@ export const statefulStatelessLesson: Lesson = {
       metrics: {},
       text: [
         "Three ways to keep a user logged in across many servers. Compare them one row at a time.",
-        "Tap <b>Next point</b> above the table.",
+        "Press <b>Next</b> to go row by row.",
       ],
       board: {
         mode: "columns",
