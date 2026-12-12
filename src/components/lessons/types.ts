@@ -212,7 +212,7 @@ export interface StepFocus {
   id: string;
   label: string;
   /** Changes applied to the step while this target is on. */
-  view: Partial<Pick<LessonStep, "badges" | "state" | "flows" | "captions" | "metrics">>;
+  view: Partial<Pick<LessonStep, "show" | "badges" | "state" | "flows" | "captions" | "metrics">>;
   /** Line shown under the targets while this one is on. */
   text: string;
 }

@@ -30,6 +30,8 @@ The same picture must never be reused for another topic.
 - A topic about two things (API gateway **and** reverse proxy) shows both, as Part 1 and Part 2.
 - Diagrams in the other steps need room between nodes so every arrow is seen: 6 units or more between neighbours, as in
   `client-server-request-lifecycle`.
+- Show a component only from the moment it is needed, as `load-balancers-traffic` does. No faded copy of something that is not
+  there yet. A focus view can set its own `show`.
 
 ## Rules
 

@@ -412,8 +412,7 @@ export const apiGatewayLesson: Lesson = {
   links: [
     { a: "client", b: "gw" },
     { a: "client", b: "users", via: [[0, -2]] },
-    // Round the faded gateway, so the direct call to Orders can be seen.
-    { a: "client", b: "orders", via: [[3.5, 4], [3.5, 7], [10.5, 7], [10.5, 4]] },
+    { a: "client", b: "orders" },
     { a: "client", b: "pay", via: [[3.5, 4], [3.5, 10]] },
     { a: "gw", b: "users", via: [[7, -2]] },
     { a: "gw", b: "orders" },
@@ -438,7 +437,8 @@ export const apiGatewayLesson: Lesson = {
       short: "Front door",
       tag: "TECHNIQUE",
       title: "One front door instead of three addresses",
-      show: ["client", "gw", "users", "orders", "pay"],
+      // The gateway appears only in the view that has one.
+      show: ["client", "users", "orders", "pay"],
       flows: [
         { from: "client", to: "users", kind: "request", count: 1, speed: 0.4 },
         { from: "client", to: "orders", kind: "request", count: 1, speed: 0.4 },
@@ -449,7 +449,6 @@ export const apiGatewayLesson: Lesson = {
         users: { text: "own TLS + auth", tone: "bad" },
         pay: { text: "own TLS + auth", tone: "bad" },
       },
-      state: { gw: "ghost" },
       metrics: { addr: ["3", "bad"], edge: ["Copied per service"], risk: ["Moved service breaks clients"] },
       text: [
         "Tap <b>1 · Direct calls</b>: three addresses, and every service repeats TLS and auth. Tap <b>2 · Via the gateway</b>: one address, and the edge work happens once.",
@@ -471,7 +470,6 @@ export const apiGatewayLesson: Lesson = {
               users: { text: "own TLS + auth", tone: "bad" },
               pay: { text: "own TLS + auth", tone: "bad" },
             },
-            state: { gw: "ghost" },
             metrics: { addr: ["3", "bad"], edge: ["Copied per service"], risk: ["Moved service breaks clients"] },
           },
           text: "Three addresses, and the same edge work copied into every service.",
@@ -480,6 +478,7 @@ export const apiGatewayLesson: Lesson = {
           id: "gateway",
           label: "2 · Via the gateway",
           view: {
+            show: ["client", "gw", "users", "orders", "pay"],
             flows: [
               { from: "client", to: "gw", kind: "request", count: 1, speed: 0.4, label: "one address" },
               { from: "gw", to: "users", kind: "request", count: 1, speed: 0.4 },
