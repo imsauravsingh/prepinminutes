@@ -71,6 +71,7 @@ function Chrome({ menu, area }: { menu?: ReactNode; area?: RailArea }) {
                 >
                   <item.icon className="size-4" aria-hidden="true" />
                   {item.label}
+                  {item.soon && <span className={styles.soon}>Soon</span>}
                 </Link>
               );
             })}
@@ -96,6 +97,7 @@ function Chrome({ menu, area }: { menu?: ReactNode; area?: RailArea }) {
             >
               <item.icon className="size-5" aria-hidden="true" />
               <span>{item.short}</span>
+              {item.soon && <span className={styles.soon}>Soon</span>}
             </Link>
           );
         })}

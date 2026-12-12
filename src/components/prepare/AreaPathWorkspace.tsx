@@ -23,8 +23,9 @@ const IMPORTANCE: Record<Importance, { label: string; cls: string; meaning: stri
 };
 const LEVELS: Importance[] = ["core", "recommended", "extra"];
 
-type StatusFilter = "in-progress" | "done" | "not-started";
+type StatusFilter = "all" | "in-progress" | "done" | "not-started";
 const STATUS_FILTERS: { key: StatusFilter; label: string; empty: string }[] = [
+  { key: "all", label: "All", empty: "No topics here yet." },
   { key: "in-progress", label: "In progress", empty: "No lesson in progress. Start one and it will show up here." },
   { key: "done", label: "Completed", empty: "Finish your first lesson and it will show up here." },
   { key: "not-started", label: "Not started", empty: "You have started every topic here. Well done!" },
@@ -40,8 +41,8 @@ function fmtTime(min: number) {
 
 export function AreaPathWorkspace({ slug }: { slug: string }) {
   const { loading, failed, detail, hierarchy, practiced } = useAreaDetail(slug);
-  // No status chip pressed and no category chosen = everything is shown.
-  const [status, setStatus] = useState<StatusFilter | null>(null);
+  // "All" and "All categories" by default, so everything is shown.
+  const [status, setStatus] = useState<StatusFilter>("all");
   const [category, setCategory] = useState("");
 
   const sections = useMemo(
@@ -69,7 +70,7 @@ export function AreaPathWorkspace({ slug }: { slug: string }) {
   const inCategory = useMemo(() => sections.filter((s) => !category || s.slug === category), [sections, category]);
   const counts = useMemo(() => {
     const all = inCategory.flatMap((s) => s.topics);
-    return Object.fromEntries(STATUS_FILTERS.map((f) => [f.key, all.filter((t) => t.status === f.key).length])) as Record<
+    return Object.fromEntries(STATUS_FILTERS.map((f) => [f.key, all.filter((t) => f.key === "all" || t.status === f.key).length])) as Record<
       StatusFilter,
       number
     >;
@@ -78,7 +79,7 @@ export function AreaPathWorkspace({ slug }: { slug: string }) {
   const groups: PathSection[] = useMemo(
     () =>
       inCategory
-        .map((s) => ({ ...s, topics: status ? s.topics.filter((t) => t.status === status) : s.topics }))
+        .map((s) => ({ ...s, topics: status === "all" ? s.topics : s.topics.filter((t) => t.status === status) }))
         .filter((s) => s.topics.length > 0),
     [inCategory, status],
   );
@@ -107,7 +108,7 @@ export function AreaPathWorkspace({ slug }: { slug: string }) {
 
   return (
     <div className="mx-auto flex w-full max-w-[1320px] flex-col gap-5">
-      <AreaHeader slug={slug} detail={detail} done={done} total={topics.length} progressLabel="Topics done" />
+      <AreaHeader slug={slug} detail={detail} done={done} total={topics.length} progressLabel="Topics done" breadcrumb={false} />
 
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1fr)_300px]">
         {/* Right column; on phones it comes before the topic list. */}
@@ -117,63 +118,65 @@ export function AreaPathWorkspace({ slug }: { slug: string }) {
         </aside>
 
         <div className="flex min-w-0 flex-col gap-5 lg:col-start-1 lg:row-start-1">
-          <div role="group" aria-label="Filter topics" className="flex flex-wrap items-center gap-2">
-            {STATUS_FILTERS.map((f) => (
-              <button
-                key={f.key}
-                type="button"
-                aria-pressed={status === f.key}
-                onClick={() => setStatus(status === f.key ? null : f.key)}
-                className={`cursor-pointer rounded-full border px-4 py-2 text-[14px] font-semibold transition-colors ${
-                  status === f.key ? "border-ink bg-ink text-white" : "border-[#ede6db] bg-white text-ink hover:border-brand/50"
-                }`}
+          {/* One panel: the filters on top, then every section. */}
+          <div className={card}>
+            <div className="flex flex-col gap-3 border-b border-[#f0e8de] p-3 sm:flex-row sm:items-center sm:justify-between sm:p-4">
+              <div
+                role="group"
+                aria-label="Filter by status"
+                className="grid grid-cols-2 gap-1 rounded-2xl bg-[#f6f1ea] p-1 sm:flex sm:rounded-full"
               >
-                {f.label} {counts[f.key]}
-              </button>
-            ))}
-            <select
-              aria-label="Category"
-              value={category}
-              onChange={(e) => setCategory(e.target.value)}
-              className={`cursor-pointer rounded-full border px-4 py-2 text-[14px] font-semibold transition-colors hover:border-brand/50 ${
-                category ? "border-ink bg-ink text-white" : "border-[#ede6db] bg-white text-ink"
-              }`}
-            >
-              <option value="">All categories</option>
-              {sections.map((s) => (
-                <option key={s.slug} value={s.slug}>
-                  {s.name}
-                </option>
-              ))}
-            </select>
-            {(status || category) && (
-              <button
-                type="button"
-                onClick={() => {
-                  setStatus(null);
-                  setCategory("");
-                }}
-                className="cursor-pointer px-2 py-2 text-[13.5px] font-semibold text-ink-muted hover:text-ink"
-              >
-                Clear filters
-              </button>
-            )}
-          </div>
+                {STATUS_FILTERS.map((f) => (
+                  <button
+                    key={f.key}
+                    type="button"
+                    aria-pressed={status === f.key}
+                    onClick={() => setStatus(f.key)}
+                    className={`cursor-pointer whitespace-nowrap rounded-full px-3.5 py-2 text-[13.5px] font-semibold transition-colors ${
+                      status === f.key ? "bg-white text-ink shadow-sm" : "text-ink-muted hover:text-ink"
+                    }`}
+                  >
+                    {f.label} <span className={status === f.key ? "text-[#c2451f]" : ""}>{counts[f.key]}</span>
+                  </button>
+                ))}
+              </div>
+              {/* The browser's own arrow sits against the edge, so the chevron is drawn here. */}
+              <div className="relative min-w-0 sm:max-w-[240px]">
+                <select
+                  aria-label="Category"
+                  value={category}
+                  onChange={(e) => setCategory(e.target.value)}
+                  className="w-full cursor-pointer appearance-none truncate rounded-full border border-[#ede6db] bg-white py-2 pl-4 pr-10 text-[13.5px] font-semibold text-ink hover:border-brand/50"
+                >
+                  <option value="">All categories</option>
+                  {sections.map((s) => (
+                    <option key={s.slug} value={s.slug}>
+                      {s.name}
+                    </option>
+                  ))}
+                </select>
+                <ChevronDown
+                  className="pointer-events-none absolute right-3.5 top-1/2 size-4 -translate-y-1/2 text-ink-muted"
+                  aria-hidden="true"
+                />
+              </div>
+            </div>
 
-          {groups.length === 0 && (
-            <p className={`${card} p-6 text-[14px] text-ink-muted`}>
-              {STATUS_FILTERS.find((f) => f.key === status)?.empty ?? "No topics here yet."}
-            </p>
-          )}
-          {groups.map((s) => (
-            // Both filters are in the key so an opened "coming soon" list closes when a filter changes.
-            <SectionCard
-              key={`${status}-${category}-${s.slug}`}
-              section={s}
-              number={sections.findIndex((x) => x.slug === s.slug) + 1}
-              nextSlug={next?.slug}
-            />
-          ))}
+            {groups.length === 0 && (
+              <p className="p-6 text-[14px] text-ink-muted">{STATUS_FILTERS.find((f) => f.key === status)?.empty}</p>
+            )}
+            <div className="divide-y divide-[#f0e8de]">
+              {groups.map((s) => (
+                // Both filters are in the key so an opened "coming soon" list closes when a filter changes.
+                <SectionBlock
+                  key={`${status}-${category}-${s.slug}`}
+                  section={s}
+                  number={sections.findIndex((x) => x.slug === s.slug) + 1}
+                  nextSlug={next?.slug}
+                />
+              ))}
+            </div>
+          </div>
 
           <p className="px-1 text-[13px] leading-relaxed text-ink-muted">
             {levels.map((l, i) => (
@@ -193,12 +196,12 @@ export function AreaPathWorkspace({ slug }: { slug: string }) {
 function NextLessonCard({ topic: t, started }: { topic: PathTopic; started: boolean }) {
   const inProgress = t.status === "in-progress";
   return (
-    <section className="flex flex-col items-start gap-1.5 rounded-3xl bg-ink p-5 text-white" aria-label="Next lesson">
-      <span className="text-[13px] text-white/70">
+    <section className={`${card} flex flex-col items-start gap-1.5 p-5`} aria-label="Next lesson">
+      <span className="text-[13px] text-ink-muted">
         {inProgress ? "Continue where you left off" : started ? "Your next lesson" : "Start here"}
       </span>
-      <span className="font-display text-[19px] font-extrabold leading-snug">{t.title}</span>
-      <span className="text-[13px] text-white/70">
+      <span className="font-display text-[19px] font-extrabold leading-snug text-ink">{t.title}</span>
+      <span className="text-[13px] text-ink-muted">
         {t.sectionName} · {IMPORTANCE[t.importance].label} · {t.durationMin} min
       </span>
       <Link
@@ -285,7 +288,7 @@ function ProgressCard({
   );
 }
 
-function SectionCard({ section, number, nextSlug }: { section: PathSection; number: number; nextSlug?: string }) {
+function SectionBlock({ section, number, nextSlug }: { section: PathSection; number: number; nextSlug?: string }) {
   const [showAllSoon, setShowAllSoon] = useState(false);
   const ready = section.topics.filter((t) => t.ready);
   const soon = section.topics.filter((t) => !t.ready);
@@ -297,11 +300,10 @@ function SectionCard({ section, number, nextSlug }: { section: PathSection; numb
   const anchor = (t: PathTopic) => (firstOfCategory.has(t) ? `cat-${t.categorySlug}` : undefined);
 
   return (
-    <section className={`${card} px-4 py-4 sm:px-6 sm:py-5`} aria-label={section.name}>
+    <section className="px-4 py-4 sm:px-6 sm:py-5" aria-label={section.name}>
       <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 pb-3">
         <h2 className="font-display text-[19px] font-extrabold text-ink">
-          {number} · 
-          {section.name}
+          {number} · {section.name}
         </h2>
         <span className="text-[13.5px] text-ink-muted">
           {ready.length > 0 && `${ready.length} ${ready.length === 1 ? "lesson" : "lessons"} · ${done} done`}

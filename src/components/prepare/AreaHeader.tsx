@@ -16,12 +16,14 @@ export function AreaHeader({
   done,
   total,
   progressLabel,
+  breadcrumb = true,
 }: {
   slug: string;
   detail: AreaDetail;
   done: number;
   total: number;
   progressLabel: string;
+  breadcrumb?: boolean;
 }) {
   const [showArt, setShowArt] = useState(true);
   const icon = areaIcon(slug);
@@ -84,15 +86,16 @@ export function AreaHeader({
         )}
       </section>
 
-      {/* Breadcrumb */}
-      <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-[14px] text-ink-muted">
-        <Link href="/dashboard" className="inline-flex items-center gap-1.5 font-medium hover:text-ink">
-          <ArrowLeft className="size-4" aria-hidden="true" />
-          My Focus
-        </Link>
-        <span aria-hidden="true">/</span>
-        <span className="font-semibold text-ink">{detail.name}</span>
-      </nav>
+      {breadcrumb && (
+        <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-[14px] text-ink-muted">
+          <Link href="/dashboard" className="inline-flex items-center gap-1.5 font-medium hover:text-ink">
+            <ArrowLeft className="size-4" aria-hidden="true" />
+            My Focus
+          </Link>
+          <span aria-hidden="true">/</span>
+          <span className="font-semibold text-ink">{detail.name}</span>
+        </nav>
+      )}
     </>
   );
 }
