@@ -419,7 +419,15 @@ export const apiGatewayLesson: Lesson = {
   ],
   links: [
     { a: "client", b: "gw" },
-    { a: "client", b: "users", via: [[0, -2]] },
+    // All three direct calls leave the clients on one line, then branch off.
+    {
+      a: "client",
+      b: "users",
+      via: [
+        [3.5, 4],
+        [3.5, -2],
+      ],
+    },
     { a: "client", b: "orders" },
     {
       a: "client",
