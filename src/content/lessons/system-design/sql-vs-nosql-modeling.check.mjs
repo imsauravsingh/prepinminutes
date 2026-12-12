@@ -1,7 +1,7 @@
 // Checks for the Relational vs NoSQL lesson: engines per step, shown nodes, label limits, sim specs, and every number the
 // step text and switch notes state, recomputed from the specs.
 import assert from "node:assert/strict";
-import { sqlNosqlLesson as L, TRANSFER_DB, PARTITION_SIM } from "./sql-vs-nosql-modeling.ts";
+import { sqlNosqlLesson as L, JOIN_DB, TRANSFER_DB, PARTITION_SIM } from "./sql-vs-nosql-modeling.ts";
 import { validateSim } from "../../../components/sim/validate.ts";
 
 let n = 0;
@@ -16,7 +16,7 @@ const views = (s) => [s, ...(s.focus ?? []).map((f) => f.view)];
 
 ok("8 steps with the planned engines", () => {
   assert.deepEqual(L.steps.map(engine), [
-    "diagram",
+    "prepdb",
     "prepdb",
     "board:columns",
     "diagram",
@@ -59,22 +59,46 @@ ok("step base view equals its first focus view; every focus view sets all three 
 });
 ok("tiles show — for concepts not yet taught", () => {
   const m = (i, k) => L.steps[i].focus[k].view.metrics;
-  assert.deepEqual(m(0, 0).newq, ["—"]);
-  assert.deepEqual(m(0, 2).newq, ["Flexible", "good"]);
-  assert.deepEqual(m(0, 0).together, ["—"]);
+  assert.deepEqual(L.steps[0].metrics.newq, ["Flexible", "good"]);
+  assert.deepEqual(L.steps[0].metrics.together, ["—"]);
   assert.deepEqual(m(3, 0).newq, ["—"]);
   assert.deepEqual(m(3, 0).copies, ["1", "good"]);
   assert.deepEqual(m(3, 2).copies, ["2", "warn"]);
 });
-ok("O1 step 1: 4 blocks, 3 sample rows, foreign key labels, join flows, three stages", () => {
+ok("O1 step 1: the answer on screen is the real join of the three tables, which never change", () => {
   const s = L.steps[0];
-  assert.deepEqual([...s.show].sort(), ["app", "items", "orders", "users"]);
-  assert.equal(s.focus.length, 3);
-  assert.equal(Object.keys(s.captions).filter((k) => k !== "app").length, 3);
-  assert.equal(s.captions.app, "illustrative shop data");
-  assert.match(s.focus[1].view.badges.orders.text, /foreign key: user_id/);
-  assert.match(s.focus[1].view.badges.items.text, /foreign key: order_id/);
-  assert.ok(s.focus[2].view.flows.some((f) => f.label === "join"));
+  const { frames } = JOIN_DB.scenarios[0];
+  const [users, orders, items] = frames[0].tables.map((t) => t.rows.map((r) => r.cells));
+  for (const f of frames)
+    assert.deepEqual(
+      f.tables.slice(0, 3).map((t) => t.rows.map((r) => r.cells)),
+      [users, orders, items],
+      f.label,
+    );
+  const join = users
+    .filter(([, name]) => name === "Ana")
+    .flatMap(([id, name]) =>
+      orders
+        .filter((o) => o[1] === id)
+        .flatMap(([order]) => items.filter((i) => i[0] === order).map(([, item]) => [name, order, item])),
+    );
+  assert.deepEqual(
+    frames.at(-1).tables[3].rows.map((r) => r.cells),
+    join,
+  );
+  assert.deepEqual(
+    frames[1].callouts.map((c) => c.text),
+    ["foreign key: user_id", "foreign key: order_id"],
+  );
+  for (const f of frames)
+    for (const { from, to } of f.flights ?? [])
+      for (const key of [from, to]) {
+        const [table, row] = key.split("/");
+        assert.ok(
+          f.tables.find((t) => t.name === table).rows.some((r) => r.id === row),
+          key,
+        );
+      }
   const t = s.text.join(" ").toLowerCase();
   for (const w of ["one copy of each fact", "flexible queries", "transactions across several rows"]) assert.ok(t.includes(w), w);
 });
@@ -261,6 +285,9 @@ ok("no AI topics; products only as examples; learned counters are monotonic and 
     prev = s.learned;
   }
   assert.equal(prev, L.learn.length);
-  assert.doesNotMatch(JSON.stringify([L, TRANSFER_DB, PARTITION_SIM]).toLowerCase(), /\b(llm|rag|gpt|embedding|vector)\b/);
+  assert.doesNotMatch(
+    JSON.stringify([L, JOIN_DB, TRANSFER_DB, PARTITION_SIM]).toLowerCase(),
+    /\b(llm|rag|gpt|embedding|vector)\b/,
+  );
 });
 console.log(`${n} checks passed`);

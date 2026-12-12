@@ -1285,6 +1285,9 @@
   }
 }
 @media (max-width: 700px) {
+  .root .dbStage {
+    height: 780px;
+  }
   /* Inside a walkthrough the chapter tabs and instructions take their own space first. */
   .root .dbStage:has([aria-label="Case walkthrough"]) {
     height: 1020px;

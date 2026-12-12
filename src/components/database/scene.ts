@@ -22,7 +22,7 @@ export interface SceneNode extends Rect {
   cells?: (string | number | null)[];
   columns?: string[];
   widths?: number[];
-  state?: "picked" | "cut" | "new" | "wrong" | "ok" | "warn" | "request" | "response" | "session";
+  state?: "picked" | "cut" | "new" | "wrong" | "ok" | "warn" | "request" | "response" | "session" | "result";
   /** Position in its list, used for staggering. */
   order?: number;
 }
@@ -72,7 +72,7 @@ function panelsOf(frames: DatabaseFrame[]): Panel[] {
   if (!deliveries.length) {
     return frames[0].tables.map((t, i) => ({
       zone: t.name,
-      label: t.role === "session" ? "Session" : "Database",
+      label: t.role === "session" ? "Session" : t.role === "result" ? "Query result" : "Database",
       ...measure(
         frames.flatMap((f) => f.tables[i] ?? []),
         0,
@@ -193,7 +193,7 @@ export function buildScene(frames: DatabaseFrame[], index: number, stacked: bool
 
   const { delivery } = frame;
   if (!delivery) {
-    for (const t of frame.tables) table(t.name, t, t.role === "session" ? "" : plural(t.rows.length, "row"));
+    for (const t of frame.tables) table(t.name, t, t.role ? "" : plural(t.rows.length, "row"));
     for (const { from, to } of frame.flights ?? []) {
       const target = nodes.get(to);
       const [zone, id] = to.split("/");

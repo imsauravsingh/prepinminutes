@@ -34,7 +34,7 @@ function NodeBody({ node }: { node: SceneNode }) {
           <div className={styles.slabHead}>
             {node.state === "session" ? (
               <SquareTerminal size={15} />
-            ) : node.zone === "result" ? (
+            ) : node.zone === "result" || node.state === "result" ? (
               <Table2 size={15} />
             ) : (
               <Database size={15} />
@@ -419,7 +419,10 @@ export function PrepDB({
           replay={replay}
           onEnd={onEnd}
         />
-        <div className={styles.sql}>
+        <div
+          className={styles.sql}
+          style={{ "--lines": Math.max(3, ...scenario.frames.map((f) => f.sql.split("\n").length)) } as React.CSSProperties}
+        >
           <small>SQL</small>
           <pre>
             {frame.sql.split("\n").map((line, i) => (

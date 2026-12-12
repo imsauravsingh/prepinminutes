@@ -5,8 +5,8 @@ export interface DatabaseTable {
   highlighted?: string[];
   /** Rows holding a wrong value, drawn in red. */
   wrong?: string[];
-  /** "session" is what one connection sees or has written; the default is a stored table. */
-  role?: "session";
+  /** "session" is what one connection sees or has written, "result" is a query's answer; the default is a stored table. */
+  role?: "session" | "result";
 }
 
 export interface DatabaseFrame {

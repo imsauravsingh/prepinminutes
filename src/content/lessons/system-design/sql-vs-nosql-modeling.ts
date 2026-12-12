@@ -1,13 +1,117 @@
-import type { Lesson, LessonBadge, LessonFlow } from "@/components/lessons/types";
+import type { Lesson, LessonFlow } from "@/components/lessons/types";
 import type { DatabaseLesson, DatabaseTable } from "@/components/database/types";
 import type { LiveSim } from "@/components/sim/types";
 
 /*
  * Relational vs NoSQL & Access Patterns (FND006).
- * Engines per step: 1 diagram (focus: tables, keys, join) · 2 PrepDB · 3 columns · 4 diagram (focus: queries, keys, copy) ·
+ * Engines per step: 1 PrepDB (join) · 2 PrepDB · 3 columns · 4 diagram (focus: queries, keys, copy) ·
  * 5 PrepSim live · 6 diagram (focus: one transaction, relational failure, denormalised failure, fixes) · 7 pick · 8 flip.
  * No rules module. Product names are examples only. All numbers are illustrative (see sql-vs-nosql-modeling.check.mjs).
  */
+
+type Cells = (string | number)[];
+const shop = (
+  mark: { users?: string[]; orders?: string[]; order_items?: string[] },
+  answer: [id: string, ...Cells][],
+): DatabaseTable[] => [
+  {
+    name: "users",
+    columns: ["id", "name"],
+    rows: [
+      ["u1", 1, "Ana"],
+      ["u2", 2, "Ben"],
+    ].map(([id, ...cells]) => ({ id: String(id), cells })),
+    highlighted: mark.users,
+  },
+  {
+    name: "orders",
+    columns: ["id", "user_id"],
+    rows: [
+      ["o7", 7, 1],
+      ["o8", 8, 2],
+      ["o9", 9, 1],
+    ].map(([id, ...cells]) => ({ id: String(id), cells })),
+    highlighted: mark.orders,
+  },
+  {
+    name: "order_items",
+    columns: ["order_id", "item"],
+    rows: [
+      ["i1", 7, "book"],
+      ["i2", 7, "pen"],
+      ["i3", 8, "mug"],
+      ["i4", 9, "lamp"],
+    ].map(([id, ...cells]) => ({ id: String(id), cells })),
+    highlighted: mark.order_items,
+  },
+  { name: "answer", role: "result", columns: ["name", "order", "item"], rows: answer.map(([id, ...cells]) => ({ id, cells })) },
+];
+const ASK = "-- Ana's orders, with their items";
+
+/** Step 1: one join, built one table at a time. This is the logical order; the planner may read the tables in another. */
+export const JOIN_DB: DatabaseLesson = {
+  kind: "database",
+  title: "Ana's orders, with their items",
+  scenarios: [
+    {
+      title: "One question, three tables",
+      frames: [
+        {
+          label: "Three tables",
+          sql: ASK,
+          note: "Each fact is stored once. Ana's name is in one row of users, not copied into every order.",
+          tables: shop({}, []),
+        },
+        {
+          label: "Follow the keys",
+          sql: ASK,
+          note: "user_id in orders points at one row in users. order_id in order_items points at one order in the same way.",
+          tables: shop({ users: ["u1"], orders: ["o7", "o9"], order_items: ["i1", "i2", "i4"] }, []),
+          callouts: [
+            { at: "orders", text: "foreign key: user_id" },
+            { at: "order_items", text: "foreign key: order_id" },
+          ],
+        },
+        {
+          label: "Find Ana",
+          sql: `${ASK}\nSELECT u.name\nFROM users u\nWHERE u.name = 'Ana';`,
+          note: "Start with the one row in users that matches.",
+          tables: shop({ users: ["u1"] }, [["r1", "Ana", "", ""]]),
+          flights: [{ from: "users/u1", to: "answer/r1" }],
+        },
+        {
+          label: "Join orders",
+          sql: `${ASK}\nSELECT u.name, o.id\nFROM users u\nJOIN orders o ON o.user_id = u.id\nWHERE u.name = 'Ana';`,
+          note: "Orders 7 and 9 carry her user_id, so one row becomes two. Order 8 belongs to Ben and stays behind.",
+          tables: shop({ orders: ["o7", "o9"] }, [
+            ["r1", "Ana", 7, ""],
+            ["r3", "Ana", 9, ""],
+          ]),
+          flights: [
+            { from: "orders/o7", to: "answer/r1" },
+            { from: "orders/o9", to: "answer/r3" },
+          ],
+        },
+        {
+          label: "Join items",
+          sql: `${ASK}\nSELECT u.name, o.id, i.item\nFROM users u\nJOIN orders o ON o.user_id = u.id\nJOIN order_items i ON i.order_id = o.id\nWHERE u.name = 'Ana';`,
+          note: "Order 7 has two items, so it appears twice in the answer. The stored tables have not changed.",
+          tables: shop({ order_items: ["i1", "i2", "i4"] }, [
+            ["r1", "Ana", 7, "book"],
+            ["r2", "Ana", 7, "pen"],
+            ["r3", "Ana", 9, "lamp"],
+          ]),
+          flights: [
+            { from: "order_items/i1", to: "answer/r1" },
+            { from: "order_items/i2", to: "answer/r2" },
+            { from: "order_items/i4", to: "answer/r3" },
+          ],
+          callouts: [{ at: "answer", text: "3 tables → 1 answer", tone: "ok" }],
+        },
+      ],
+    },
+  ],
+};
 
 const balances = (name: string, a?: number, b?: number, extra: Partial<DatabaseTable> = {}): DatabaseTable => ({
   name,
@@ -168,18 +272,6 @@ export const PARTITION_SIM: LiveSim = {
   ],
 };
 
-/* Step 1 views (tables, keys, join) */
-const T1_CAPTIONS = { app: "illustrative shop data", users: "1 · Ana", orders: "7 · user 1", items: "order 7 · book" };
-const T1_KEYS_BADGES: Record<string, LessonBadge> = {
-  orders: { text: "foreign key: user_id", tone: "good", icon: "key" },
-  items: { text: "foreign key: order_id", tone: "good", icon: "key" },
-};
-const T1_JOIN_FLOWS: LessonFlow[] = [
-  { from: "app", to: "orders", kind: "request", count: 1, speed: 0.4, label: "join" },
-  { from: "app", to: "users", kind: "request", count: 1, speed: 0.4 },
-  { from: "app", to: "items", kind: "request", count: 1, speed: 0.4 },
-];
-
 /* Step 4 views (queries, keys, copy) */
 const QUERY_FLOWS: LessonFlow[] = [
   { from: "qapp", to: "byid", kind: "request", count: 1, speed: 0.4, label: "order by id" },
@@ -199,11 +291,6 @@ export const sqlNosqlLesson: Lesson = {
   level: "Beginner",
   minutes: 10,
   nodes: [
-    // Step 1: three tables behind an app
-    { id: "app", label: "App", shape: "hex", color: "server", icon: "server", u: 0, v: 4, size: 1.0 },
-    { id: "users", label: "users", shape: "cyl", color: "db", icon: "db", u: 9, v: -2, size: 0.95 },
-    { id: "orders", label: "orders", shape: "cyl", color: "db", icon: "db", u: 12, v: 4, size: 0.95 },
-    { id: "items", label: "order\nitems", shape: "cyl", color: "db", icon: "db", u: 15, v: 10, size: 0.95 },
     // Step 4: the same order stored for different queries
     { id: "qapp", label: "App", shape: "hex", color: "server", icon: "server", u: 0, v: 4, size: 1.0 },
     { id: "byid", label: "orders\nby id", shape: "cyl", color: "db", icon: "key", u: 9, v: -2, size: 0.95 },
@@ -215,25 +302,6 @@ export const sqlNosqlLesson: Lesson = {
     { id: "wlist", label: "user's\norder list", shape: "cyl", color: "db", icon: "layers", u: 10, v: 8, size: 0.95 },
   ],
   links: [
-    {
-      a: "app",
-      b: "users",
-      via: [
-        [5, 4],
-        [5, -2],
-      ],
-    },
-    { a: "app", b: "orders" },
-    {
-      a: "app",
-      b: "items",
-      via: [
-        [5, 4],
-        [5, 10],
-      ],
-    },
-    { a: "orders", b: "users", via: [[12, -2]], dash: true },
-    { a: "items", b: "orders", via: [[15, 4]], dash: true },
     {
       a: "qapp",
       b: "byid",
@@ -286,49 +354,12 @@ export const sqlNosqlLesson: Lesson = {
       short: "Relational",
       tag: "PROBLEM",
       title: "Tables, keys and a join",
-      show: ["app", "users", "orders", "items"],
-      state: { app: "ok", users: "ok", orders: "ok", items: "ok" },
-      captions: T1_CAPTIONS,
-      focus: [
-        {
-          id: "tables",
-          label: "1 · Tables",
-          view: {
-            captions: T1_CAPTIONS,
-            metrics: { copies: ["1", "good"], newq: ["—"], together: ["—"] },
-          },
-          text: "Three tables, one fact in one place: Ana's name is in one row of users, not copied into every order.",
-        },
-        {
-          id: "keys",
-          label: "2 · Keys",
-          view: {
-            captions: T1_CAPTIONS,
-            flows: [
-              { from: "orders", to: "users", kind: "lookup", count: 1, speed: 0.5 },
-              { from: "items", to: "orders", kind: "lookup", count: 1, speed: 0.5 },
-            ],
-            badges: T1_KEYS_BADGES,
-            metrics: { copies: ["1", "good"], newq: ["—"], together: ["—"] },
-          },
-          text: "Each order row stores user_id, a foreign key that points at one row in users. Each item row stores order_id the same way.",
-        },
-        {
-          id: "join",
-          label: "3 · Join",
-          view: {
-            captions: T1_CAPTIONS,
-            flows: T1_JOIN_FLOWS,
-            badges: { app: { text: "Ana's orders + items", tone: "good" } },
-            metrics: { copies: ["1", "good"], newq: ["Flexible", "good"], together: ["—"] },
-          },
-          text: "One query follows the keys and joins the three tables: Ana's orders with their items. No one planned this exact question.",
-        },
-      ],
-      metrics: { copies: ["1", "good"], newq: ["—"], together: ["—"] },
+      show: [],
+      database: JOIN_DB,
+      metrics: { copies: ["1", "good"], newq: ["Flexible", "good"], together: ["—"] },
       text: [
         "A <b class='k'>relational</b> database keeps data in tables of rows. Illustrative shop data sits in three: <b>users</b>, <b>orders</b> and <b>order_items</b>. Each fact is stored once.",
-        "A <b class='k'>foreign key</b> points from one table to a row in another, and a <b class='k'>join</b> follows those keys when you ask a question. Tap the three moments.",
+        "A <b class='k'>foreign key</b> points from one table to a row in another, and a <b class='k'>join</b> follows those keys when you ask a question. Press Next to build one join row by row.",
         "That gives you three things: one copy of each fact, flexible queries you did not plan, and transactions across several rows (next step).",
       ],
       note: {

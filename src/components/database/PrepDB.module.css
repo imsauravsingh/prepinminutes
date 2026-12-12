@@ -131,7 +131,7 @@
   z-index: 1;
   overflow: hidden;
 }
-.node[data-kind="slab"]:not([data-zone="result"], [data-state="session"]) {
+.node[data-kind="slab"]:not([data-zone="result"], [data-state]) {
   border-color: var(--green-ink);
   box-shadow: 3px 3px 0 var(--green-ink);
 }
@@ -457,7 +457,8 @@
 }
 .sql pre {
   margin: 0.15rem 0 0;
-  min-height: 5.1rem;
+  /* Room for the longest query, so the canvas keeps its size while a query grows. */
+  min-height: calc(var(--lines) * 1.7rem);
   overflow-x: auto;
   font-family: var(--font-lesson-mono), ui-monospace, monospace;
   font-size: 0.78rem;
@@ -610,7 +611,7 @@
   .sql pre {
     font-size: 0.7rem;
     line-height: 1.35rem;
-    min-height: 4.05rem;
+    min-height: calc(var(--lines) * 1.35rem);
   }
   .note p {
     font-size: 0.78rem;
