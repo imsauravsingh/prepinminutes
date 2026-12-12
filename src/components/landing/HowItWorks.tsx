@@ -6,12 +6,14 @@ import {
   Award,
   AlertTriangle,
   BookOpen,
+  ListChecks,
   CheckCircle,
   type LucideIcon,
 } from "lucide-react";
 import type { CSSProperties } from "react";
 import { PrepSection } from "./journey/PrepSection";
 import { RevealOnView } from "./RevealOnView";
+import { RESULTS_ENABLED } from "@/lib/features";
 
 const steps: {
   icon: LucideIcon;
@@ -22,10 +24,19 @@ const steps: {
   { icon: FileText, color: "#3b82f6", title: "Resume + JD", description: "Add your background" },
   { icon: Cpu, color: "#10b981", title: "AI Analysis", description: "Skills extracted" },
   { icon: Calendar, color: "#ff6c47", title: "Personal Plan", description: "Daily schedule" },
-  { icon: Edit3, color: "#f59e0b", title: "Practice", description: "Tailored drills" },
-  { icon: Award, color: "#ef4444", title: "Evaluation", description: "Answers graded" },
-  { icon: AlertTriangle, color: "#8b5cf6", title: "Weakness Alert", description: "Gaps found" },
-  { icon: BookOpen, color: "#ec4899", title: "Smart Revision", description: "Reinforced learning" },
+  ...(RESULTS_ENABLED
+    ? [
+        { icon: Edit3, color: "#f59e0b", title: "Practice", description: "Tailored drills" },
+        { icon: Award, color: "#ef4444", title: "Evaluation", description: "Answers graded" },
+        { icon: AlertTriangle, color: "#8b5cf6", title: "Weakness Alert", description: "Gaps found" },
+        { icon: BookOpen, color: "#ec4899", title: "Smart Revision", description: "Reinforced learning" },
+      ]
+    : [
+        { icon: BookOpen, color: "#f59e0b", title: "Learn", description: "Animated lessons" },
+        { icon: Edit3, color: "#ef4444", title: "Try It", description: "Change the design" },
+        { icon: Award, color: "#8b5cf6", title: "Answer It", description: "Interview-ready recap" },
+        { icon: ListChecks, color: "#ec4899", title: "Track", description: "See what's left" },
+      ]),
   { icon: CheckCircle, color: "#06b6d4", title: "Ready!", description: "Walk in confident" },
 ];
 

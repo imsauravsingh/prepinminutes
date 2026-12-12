@@ -19,7 +19,7 @@ import {
   Target,
   Trophy,
 } from "lucide-react";
-import { INTERVIEWS_ENABLED } from "@/lib/features";
+import { ALL_AREAS_ENABLED, INTERVIEWS_ENABLED } from "@/lib/features";
 
 type IconType = ComponentType<{ className?: string }>;
 
@@ -481,7 +481,7 @@ export function PrepHomeOverview({
           <div className={`mt-4 grid gap-2 ${INTERVIEWS_ENABLED ? "grid-cols-3" : "grid-cols-2"}`}>
             {[
               { icon: Trophy, value: totalTopics, label: "Topics", tone: "text-emerald-500" },
-              { icon: Code2, value: completedTopics, label: "Practices", tone: "text-blue-600" },
+              { icon: Code2, value: completedTopics, label: ALL_AREAS_ENABLED ? "Practices" : "Completed", tone: "text-blue-600" },
               ...(INTERVIEWS_ENABLED ? [{ icon: BarChart3, value: 0, label: "Mocks", tone: "text-purple-500" }] : []),
             ].map((s) => (
               <div key={s.label} className="flex flex-col items-center gap-0.5 rounded-2xl bg-[#fbf9f6] py-3 shadow-[inset_0_0_0_1px_#f1ebe3]">

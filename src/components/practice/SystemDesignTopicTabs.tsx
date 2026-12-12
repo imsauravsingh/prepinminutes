@@ -1,11 +1,15 @@
 "use client";
 
+import { useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { BookOpen, Mic } from "lucide-react";
 import { LessonPlayer } from "@/components/lessons/LessonPlayer";
 import { getLesson } from "@/content/lessons";
 import { SystemDesignWorkspace } from "./SystemDesignWorkspace";
+import { backendApi } from "@/lib/api-client";
 import { INTERVIEWS_ENABLED } from "@/lib/features";
+import { todayKey } from "@/hooks/usePrepDashboard";
+import { setStoredCandidateOverlay } from "@/hooks/useCurriculum";
 import { LessonComingSoon } from "@/components/practice/LessonComingSoon";
 
 type Tab = "learn" | "interview";
@@ -27,6 +31,26 @@ export function SystemDesignTopicTabs() {
     next.set("tab", t);
     router.replace(`?${next.toString()}`, { scroll: false });
   };
+
+  // Finishing the lesson marks the topic done, so the plan and dashboard move on to the next one.
+  const [saving, setSaving] = useState<"idle" | "saving" | "failed">("idle");
+  const finish = async (slug: string) => {
+    if (saving === "saving") return;
+    setSaving("saving");
+    try {
+      await backendApi.markTopicDone(slug, todayKey());
+      setStoredCandidateOverlay(slug, { status: "Practiced", readiness: 100 });
+    } catch (err) {
+      console.warn("Could not mark the topic done:", err);
+      // Say so once and let them retry; a second failure doesn't keep them here.
+      if (saving !== "failed") return setSaving("failed");
+    }
+    setSaving("idle");
+    if (INTERVIEWS_ENABLED) setTab("interview");
+    else router.push("/dashboard");
+  };
+  const finishLabel =
+    saving === "saving" ? "Saving…" : saving === "failed" ? "Not saved. Try again" : INTERVIEWS_ENABLED ? undefined : "Finish lesson";
 
   const tabs: { id: Tab; label: string; icon: typeof BookOpen }[] = [
     { id: "learn", label: "Learn", icon: BookOpen },
@@ -60,8 +84,8 @@ export function SystemDesignTopicTabs() {
               key={lesson.slug}
               lesson={lesson}
               crumb="System Design / Lesson"
-              onFinish={() => (INTERVIEWS_ENABLED ? setTab("interview") : router.push("/dashboard"))}
-              finishLabel={INTERVIEWS_ENABLED ? undefined : "Back to My Focus"}
+              onFinish={() => finish(lesson.slug)}
+              finishLabel={finishLabel}
             />
           ) : !INTERVIEWS_ENABLED ? (
             <LessonComingSoon />

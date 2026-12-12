@@ -3,7 +3,7 @@ import { PrepSection } from "./journey/PrepSection";
 import { RevealOnView } from "./RevealOnView";
 import { TiltCard } from "./motion/TiltCard";
 import { Typewriter } from "./motion/Typewriter";
-import { INTERVIEWS_ENABLED } from "@/lib/features";
+import { INTERVIEWS_ENABLED, RESULTS_ENABLED } from "@/lib/features";
 
 const actions = [
   {
@@ -26,8 +26,8 @@ const actions = [
 ];
 
 const highlights = [
-  "Targeted problem sets that match your weak spots",
-  "Quick concept cards for fast revision",
+  RESULTS_ENABLED ? "Targeted problem sets that match your weak spots" : "Lessons picked for your role and target company",
+  RESULTS_ENABLED ? "Quick concept cards for fast revision" : "A short recap at the end of every lesson",
   INTERVIEWS_ENABLED
     ? "Adaptive mock sessions that focus on hard scenarios"
     : "A plan that puts the most important topics first",
@@ -40,7 +40,7 @@ export function AiCoach() {
       step={3}
       kicker="The coach"
       title="Your preparation should adapt to you"
-      intro={`PrepInMinutes keeps updating your schedule${INTERVIEWS_ENABLED ? " and mock interviews" : ""} based on how you actually perform, so you never waste weeks on the wrong focus.`}
+      intro={`PrepInMinutes keeps updating your schedule${INTERVIEWS_ENABLED ? " and mock interviews" : ""} based on ${RESULTS_ENABLED ? "how you actually perform" : "what you finish and the days you have left"}, so you never waste weeks on the wrong focus.`}
     >
       <div className="flex w-full flex-col items-stretch gap-10 lg:flex-row lg:items-center lg:gap-14">
         <RevealOnView className="flex-1">

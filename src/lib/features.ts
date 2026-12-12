@@ -13,3 +13,12 @@ export const INTERVIEWS_ENABLED = process.env.NEXT_PUBLIC_ENABLE_INTERVIEWS === 
  * Set NEXT_PUBLIC_ENABLE_ALL_AREAS="true" to open everything.
  */
 export const ALL_AREAS_ENABLED = process.env.NEXT_PUBLIC_ENABLE_ALL_AREAS === "true";
+
+/**
+ * RESULTS_ENABLED: the Evaluation and Revision pages. Off for MVP 1 because they still fall back to sample data.
+ * Set NEXT_PUBLIC_ENABLE_RESULTS="true" to show them once they read the candidate's own results.
+ */
+export const RESULTS_ENABLED = process.env.NEXT_PUBLIC_ENABLE_RESULTS === "true";
+
+/** Where "revise" links go: the Revision page, or the candidate's finished topics while that page is off. */
+export const REVISE_HREF = RESULTS_ENABLED ? "/revision" : "/preparation-plan/topics?status=done";

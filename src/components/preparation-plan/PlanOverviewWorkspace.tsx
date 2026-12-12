@@ -28,7 +28,7 @@ import { WeekDrawer } from "@/components/preparation-plan/WeekDrawer";
 import { PlanMenu } from "@/components/preparation-plan/PlanMenu";
 import { AREA_ICONS } from "@/components/preparation-plan/areaIcons";
 import { RoadmapScene, type PageInfo } from "@/components/preparation-plan/roadmap/RoadmapScene";
-import { INTERVIEWS_ENABLED } from "@/lib/features";
+import { INTERVIEWS_ENABLED, RESULTS_ENABLED, REVISE_HREF } from "@/lib/features";
 
 /**
  * My Plan: the candidate's time-boxed roadmap as a little journey: a road of
@@ -259,11 +259,13 @@ export function PlanOverviewWorkspace() {
                   />
                 </div>
               </div>
-              <MiniStat
-                icon={Target}
-                title={weakAreas.length ? `${weakAreas.length} Weak Area${weakAreas.length === 1 ? "" : "s"}` : "Weak Areas"}
-                text={weakAreas.length ? weakAreas.join(", ") : "Shown once you have practice scores"}
-              />
+              {(RESULTS_ENABLED || weakAreas.length > 0) && (
+                <MiniStat
+                  icon={Target}
+                  title={weakAreas.length ? `${weakAreas.length} Weak Area${weakAreas.length === 1 ? "" : "s"}` : "Weak Areas"}
+                  text={weakAreas.length ? weakAreas.join(", ") : "Shown once you have practice scores"}
+                />
+              )}
               <MiniStat
                 icon={CalendarCheck2}
                 title="Next Milestone"
@@ -511,7 +513,7 @@ function WeekPanel({
           </Link>
         ) : (
           <Link
-            href={INTERVIEWS_ENABLED ? "/mock-interview" : "/revision"}
+            href={INTERVIEWS_ENABLED ? "/mock-interview" : REVISE_HREF}
             className="flex items-center justify-center gap-2 rounded-full bg-brand py-3 text-[15px] font-semibold text-white"
           >
             {INTERVIEWS_ENABLED ? <Mic className="size-4" aria-hidden="true" /> : <CheckSquare className="size-4" aria-hidden="true" />}

@@ -26,7 +26,7 @@ import { useSetupStatus } from "@/hooks/useSetupStatus";
 import { BrandMark } from "@/components/BrandMark";
 import { toTitleCase } from "@/lib/format";
 import styles from "./StudyRoom.module.css";
-import { INTERVIEWS_ENABLED } from "@/lib/features";
+import { ALL_AREAS_ENABLED, INTERVIEWS_ENABLED, RESULTS_ENABLED } from "@/lib/features";
 
 export type RoomPhase = "setup" | "prepare";
 
@@ -46,7 +46,8 @@ const ALL_NAV: NavItem[] = [
     label: "My Plan",
     short: "Plan",
     href: "/preparation-plan",
-    match: (p) => p.startsWith("/preparation-plan"),
+    // With the Practice menu hidden, lessons belong to My Plan.
+    match: (p) => p.startsWith("/preparation-plan") || (!ALL_AREAS_ENABLED && p.startsWith("/practice")),
   },
   {
     icon: Target,
@@ -65,7 +66,13 @@ const ALL_NAV: NavItem[] = [
   { icon: ClipboardCheck, label: "Evaluation", short: "Results", href: "/evaluation", match: (p) => p.startsWith("/evaluation") },
   { icon: CheckSquare, label: "Revision", short: "Revise", href: "/revision", match: (p) => p.startsWith("/revision") },
 ];
-export const PREP_NAV = ALL_NAV.filter((item) => INTERVIEWS_ENABLED || item.href !== "/mock-interview");
+/** Menus that are switched off for now (see src/lib/features.ts). */
+const HIDDEN_MENUS = [
+  ...(INTERVIEWS_ENABLED ? [] : ["/mock-interview"]),
+  ...(ALL_AREAS_ENABLED ? [] : ["/practice"]),
+  ...(RESULTS_ENABLED ? [] : ["/evaluation", "/revision"]),
+];
+export const PREP_NAV = ALL_NAV.filter((item) => !HIDDEN_MENUS.includes(item.href));
 
 /**
  * Avatar button with a dropdown (profile, sign out). Shared by the dashboard

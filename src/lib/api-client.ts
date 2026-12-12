@@ -678,6 +678,20 @@ export const backendApi = {
   },
 
   /**
+   * POST /api/dashboard/topics/:slug/done — the candidate finished a topic's lesson.
+   * Also ticks the topic in today's list when it is there.
+   */
+  async markTopicDone(topicSlug: string, today: string, options: RequestOptions = {}) {
+    const res = await fetch(`${API_BASE_URL}/api/dashboard/topics/${encodeURIComponent(topicSlug)}/done`, {
+      method: "POST",
+      headers: buildHeaders(options),
+      credentials: "include",
+      body: JSON.stringify({ today }),
+    });
+    return handleResponse<{ success: boolean; unchanged?: boolean }>(res);
+  },
+
+  /**
    * POST /api/dashboard/tasks/:id/toggle — tick or untick one of today's tasks.
    */
   async toggleDashboardTask(

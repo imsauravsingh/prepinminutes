@@ -414,7 +414,7 @@ export function usePrepDashboard({ profile, activePlan, roleDomainKeys, ready }:
     return tasks;
     // Practiced changes shouldn't reshuffle today's list mid-day (it's frozen below).
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [areas.length, slugsKey, minutesPerDay, focus, loading]);
+  }, [areas.length, slugsKey, minutesPerDay, focus, loading, progressLoaded]);
 
   // Today's list: the saved list for today wins; otherwise build it once and save it.
   const [todayTasks, setTodayTasks] = useState<DashboardTask[]>([]);
