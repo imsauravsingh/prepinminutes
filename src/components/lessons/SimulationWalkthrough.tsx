@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { PrepDB } from "@/components/database/PrepDB";
 import { PrepSim } from "@/components/sim/PrepSim";
 import type { LessonStep } from "./types";
 import styles from "./ExchangeView.module.css";
@@ -13,6 +14,7 @@ export function SimulationWalkthrough({ chapters, paused, replay, speed }: {
   speed: number;
 }) {
   const [active, setActive] = useState(0);
+  const content = chapters[active].sim;
   return (
     <section className={`${styles.surface} ${layout.caseStage}`} aria-label="Case walkthrough"
       onKeyDown={event => { if (event.key === " " && (event.target as HTMLElement).closest("button")) event.stopPropagation(); }}>
@@ -25,7 +27,9 @@ export function SimulationWalkthrough({ chapters, paused, replay, speed }: {
       </nav>
       <p className={layout.instruction} aria-live="polite"><strong>Part {active + 1} of {chapters.length}.</strong> {chapters[active].instruction}</p>
       <div className={styles.body}>
-        <PrepSim key={`${active}-${replay}`} sim={chapters[active].sim} paused={paused} playbackSpeed={speed} />
+        {content.kind === "database"
+          ? <PrepDB key={`${active}-${replay}`} spec={content} paused={paused} speed={speed} />
+          : <PrepSim key={`${active}-${replay}`} sim={content} paused={paused} playbackSpeed={speed} />}
       </div>
       <div className={layout.advance}>
         {active < chapters.length - 1 ? (

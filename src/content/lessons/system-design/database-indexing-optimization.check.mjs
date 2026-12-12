@@ -5,6 +5,7 @@ import {
   databaseIndexingLesson as L,
   INDEX_LAB_SIM as LAB,
   EXPLAIN_SIM as EX,
+  ORDER_PAGE_SIM as PAGE,
   PAGING_SIM as PG,
   POOL_SIM as POOL,
   POOL_DEMAND as D,
@@ -45,7 +46,7 @@ ok("8 steps in the owner's engine pattern, B-tree diagram kept, RECAP last", () 
   ]);
   assert.deepEqual(
     L.steps[4].simChapters.map((c) => c.sim),
-    [EX, PG],
+    [EX, PG, PAGE],
   );
   assert.equal(L.steps.at(-1).tag, "RECAP");
 });

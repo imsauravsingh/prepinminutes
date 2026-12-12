@@ -110,3 +110,16 @@ labelled arrows, dashed for async). Use one with `wide: true` to show the finish
 design across the full row, then two or three focused pictures beneath it. Prefer
 pictures over message arrows when the point is the shape of the system.
 Order the worked example by evidence, decision, changed requirement and answer.
+
+
+## PrepDB
+
+Use a `database: DatabaseLesson` lesson step or a database chapter in a walkthrough.
+For sorting and paging, supply the source rows, numeric sort key and page size. For other
+database operations, author scenarios as ordered frames. Each frame contains the active SQL,
+an explanation and one or more tables showing the state visible at that event. Table names
+and row IDs should stay stable across frames. Row cells follow the declared column order.
+Use separate tables for writer/reader visibility, source/result or intermediate join results.
+A query's logical working order is distinct from its physical storage order. Keep physical
+plan costs illustrative unless they come from an actual plan. The renderer uses PrepMotion's
+existing list movement and the lesson theme. See the database indexing lesson for both modes.
