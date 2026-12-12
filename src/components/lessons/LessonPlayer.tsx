@@ -248,7 +248,7 @@ export function LessonPlayer({ lesson, crumb, onFinish, finishLabel = "Start the
           })}
         </div>
 
-        <div className={styles.stage} ref={stageRef}>
+        <div className={`${styles.stage} ${s.database || s.simChapters?.some((c) => c.sim.kind === "database") ? styles.dbStage : ""}`} ref={stageRef}>
           <svg aria-hidden={(s.explain || s.overview || s.compare) && !s.sceneTab ? true : undefined} ref={svgRef} preserveAspectRatio="xMidYMid meet" aria-label="Animated diagram" />
           {s.overview && !intro && <PrepExplainOverview overview={s.overview} />}
           {s.compare && <PrepCompare key={cur} comparison={s.compare} />}

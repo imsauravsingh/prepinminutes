@@ -121,5 +121,7 @@ an explanation and one or more tables showing the state visible at that event. T
 and row IDs should stay stable across frames. Row cells follow the declared column order.
 Use separate tables for writer/reader visibility, source/result or intermediate join results.
 A query's logical working order is distinct from its physical storage order. Keep physical
-plan costs illustrative unless they come from an actual plan. The renderer uses PrepMotion's
-existing list movement and the lesson theme. See the database indexing lesson for both modes.
+plan costs illustrative unless they come from an actual plan. The renderer fills its box and
+uses the lesson theme. `scene.ts` gives every row a position, `plan.ts` decides what moves and when,
+`stage.ts` draws each frame, and all timing lives in `timing.ts`. Run `prepdb.check.mjs` after a change.
+Preview at `/prepdb`, which uses the real lesson player. See the database indexing lesson for both modes.

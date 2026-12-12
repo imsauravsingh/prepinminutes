@@ -1,23 +1,57 @@
-"use client";
-
-import { useState } from "react";
-import { PrepDB } from "@/components/database/PrepDB";
+import { LessonPlayer } from "@/components/lessons/LessonPlayer";
+import type { Lesson } from "@/components/lessons/types";
 import { cartLesson } from "@/components/database/cartLesson";
 import { ORDER_PAGE_SIM } from "@/content/lessons/system-design/database-indexing-optimization";
-import styles from "./page.module.css";
+
+/** The engine's own demo, shown in the real lesson player so it always has the size a candidate sees. */
+const lab: Lesson = {
+  slug: "prepdb",
+  title: "PrepDB",
+  subtitle: "Follow a query from stored rows to the screen your customer sees",
+  level: "Engine lab",
+  minutes: 3,
+  nodes: [],
+  links: [],
+  metricsSpec: [],
+  learn: [
+    "A screen shows the answer to its last query, not the live table",
+    "Sorting happens before the cut, so it decides which rows come back",
+  ],
+  noLegend: true,
+  steps: [
+    {
+      short: "Cart reads",
+      title: "How does a cart row reach the screen?",
+      tag: "PROBLEM",
+      show: [],
+      metrics: {},
+      text: [
+        "The app cannot look inside the table. It sends a <b>query</b>, and the database sends back copies of the matching rows.",
+        "Watch the fourth step. A new row is stored, yet the screen keeps its old answer until the app asks again.",
+      ],
+      learned: 1,
+      database: cartLesson,
+    },
+    {
+      short: "Order and page",
+      title: "Sort first, then cut",
+      tag: "TECHNIQUE",
+      show: [],
+      metrics: {},
+      text: [
+        "<code>ORDER BY</code> arranges the result. The stored table does not move.",
+        "<code>LIMIT</code> and <code>OFFSET</code> cut the sorted rows, so the sort decides which rows the app receives. Change the sort or the page and follow the same rows.",
+      ],
+      learned: 2,
+      database: ORDER_PAGE_SIM,
+    },
+  ],
+};
 
 export default function PrepDBLab() {
-  const [cart, setCart] = useState(true);
-  const [playing, setPlaying] = useState(false);
-  return <main className={styles.page}>
-    <header><h1>PrepDB</h1><p>Follow a query from stored rows to the screen your customer sees.</p></header>
-    <div className={styles.controls}>
-      <label>Lesson <select value={cart ? "cart" : "paging"} onChange={event => { setCart(event.target.value === "cart"); setPlaying(false); }}>
-        <option value="cart">Cart reads and refresh</option>
-        <option value="paging">Ordering, paging and transactions</option>
-      </select></label>
-      <button type="button" aria-pressed={playing} onClick={() => setPlaying(!playing)}>{playing ? "Pause" : "Autoplay"}</button>
-    </div>
-    <PrepDB key={String(cart)} spec={cart ? cartLesson : ORDER_PAGE_SIM} paused={!playing} speed={1} />
-  </main>;
+  return (
+    <main style={{ padding: 16 }}>
+      <LessonPlayer lesson={lab} crumb="Engines" />
+    </main>
+  );
 }

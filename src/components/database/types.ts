@@ -16,7 +16,11 @@ export interface DatabaseFrame {
     offset?: number;
     limit?: number;
     appTitle: string;
+    /** A message on the wire between the app and the database. */
+    packet?: "request" | "response";
   };
+  /** Short labels pinned to a panel once the rows have settled. `at` is "app", "source", "result" or a table name. */
+  callouts?: { at: string; text: string; tone?: "ok" | "warn" }[];
 }
 
 export interface DatabaseScenario {
