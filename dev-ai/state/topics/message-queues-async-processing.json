@@ -1,0 +1,370 @@
+{
+  "slug": "message-queues-async-processing",
+  "domain": "system-design",
+  "type": "C",
+  "status": "COMPLETED_STATIC",
+  "contract": {
+    "version": 1,
+    "path": "/Users/saurav/Library/Application Support/Claude/scratch-workspaces/92f6c719-4a0e-4e43-ba24-2310b43680fc/b81d53c5-c622-4738-9f55-be5fb46988d5/scratch-2026-11-21-09b26a/prepinminutes/dev-ai/contracts/message-queues-async-processing.v1.json",
+    "objectives": [
+      "O1",
+      "O2",
+      "O3",
+      "O4",
+      "O5",
+      "O6"
+    ]
+  },
+  "revision": "47431e41f5",
+  "files": [
+    "src/content/lessons/system-design/message-queues-async-processing.ts",
+    "src/content/lessons/system-design/message-queues-async-processing.check.mjs"
+  ],
+  "counters": {
+    "invocations": 6,
+    "planning": 1,
+    "planningCorrection": 0,
+    "research": 0,
+    "alternatives": 0,
+    "approaches": 0,
+    "refinement": 1,
+    "arbitration": 0
+  },
+  "invocations": [
+    {
+      "at": "2026-12-11T17:52:17.830Z",
+      "agent": "learning-architect",
+      "task": "plan",
+      "revision": null
+    },
+    {
+      "at": "2026-12-11T17:55:13.091Z",
+      "agent": "lesson-engineer",
+      "task": "build",
+      "revision": null
+    },
+    {
+      "at": "2026-12-11T18:00:37.078Z",
+      "agent": "technical-reviewer",
+      "task": "review",
+      "revision": "bd4dc72e2a"
+    },
+    {
+      "at": "2026-12-11T18:00:37.952Z",
+      "agent": "candidate-reviewer",
+      "task": "review",
+      "revision": "bd4dc72e2a"
+    },
+    {
+      "at": "2026-12-11T18:02:29.156Z",
+      "agent": "ux-interaction-reviewer",
+      "task": "review",
+      "revision": "2f0f4c96e6"
+    },
+    {
+      "at": "2026-12-11T18:04:49.771Z",
+      "agent": "technical-reviewer",
+      "task": "re-review",
+      "revision": "47431e41f5"
+    }
+  ],
+  "results": {
+    "ux-interaction-reviewer": {
+      "status": "PASS",
+      "revision": "47431e41f5",
+      "contentRevision": "8ccd786523",
+      "objectives": {},
+      "inspected": {
+        "header": {
+          "status": "PASS",
+          "evidence": "phone-full.jpg, desktop-full.jpg",
+          "reference": "_reference/desktop-header.png"
+        },
+        "metric-tiles": {
+          "status": "PASS",
+          "evidence": "desktop-full.jpg",
+          "reference": "_reference/metric-tiles.png"
+        },
+        "stage-controls": {
+          "status": "PASS",
+          "evidence": "desktop-step1.jpg",
+          "reference": "_reference/stage-controls.png"
+        },
+        "step-panel": {
+          "status": "PASS",
+          "evidence": "desktop-full.jpg",
+          "reference": "_reference/step-panel.png"
+        },
+        "learn-list": {
+          "status": "PASS",
+          "evidence": "phone-full.jpg",
+          "reference": "_reference/learn-list.png"
+        },
+        "stepper": {
+          "status": "PASS",
+          "evidence": "phone-full.jpg, desktop-full.jpg",
+          "reference": "_reference/stepper.png"
+        },
+        "diagram": {
+          "status": "PASS",
+          "evidence": "desktop-step1.jpg, phone-step1.jpg",
+          "reference": "_reference/diagram.png"
+        }
+      },
+      "reason": null,
+      "at": "2026-12-11T18:02:55.287Z",
+      "carried": {
+        "from": "2f0f4c96e6",
+        "reason": "UX MEDIUM fixed: '3 s inline' moved from flow label to job badge; orchestrator checked phone-step1 at 47431e41f5, no overlap",
+        "at": "2026-12-11T18:05:02.833Z"
+      }
+    },
+    "technical-reviewer": {
+      "status": "PASS",
+      "revision": "47431e41f5",
+      "contentRevision": "8ccd786523",
+      "objectives": {
+        "O1": "MET",
+        "O2": "MET",
+        "O3": "MET",
+        "O4": "MET",
+        "O5": "MET",
+        "O6": "MET"
+      },
+      "inspected": null,
+      "reason": null,
+      "at": "2026-12-11T18:06:10.159Z"
+    },
+    "candidate-reviewer": {
+      "status": "PASS",
+      "revision": "47431e41f5",
+      "contentRevision": "8ccd786523",
+      "objectives": {
+        "O1": "MET",
+        "O2": "MET",
+        "O3": "MET",
+        "O4": "MET",
+        "O5": "MET",
+        "O6": "MET"
+      },
+      "inspected": null,
+      "reason": null,
+      "at": "2026-12-11T18:03:22.884Z",
+      "carried": {
+        "from": "2f0f4c96e6",
+        "reason": "Candidate MEDIUM (frame 5 replay cue) applied with reviewer text; other edits are the technical fixes and a badge move",
+        "at": "2026-12-11T18:05:02.022Z"
+      }
+    }
+  },
+  "checks": {
+    "types": {
+      "status": "PASS",
+      "revision": "47431e41f5",
+      "evidence": "dev-ai/evidence/message-queues-async-processing/47431e41f5/types.log",
+      "at": "2026-12-11T18:04:42.628Z"
+    },
+    "lesson-check": {
+      "status": "PASS",
+      "revision": "47431e41f5",
+      "evidence": "dev-ai/evidence/message-queues-async-processing/47431e41f5/lesson-check.log",
+      "at": "2026-12-11T18:04:43.433Z"
+    },
+    "browser-desktop": {
+      "status": "PASS",
+      "revision": "47431e41f5",
+      "evidence": "dev-ai/evidence/message-queues-async-processing/47431e41f5/report.json",
+      "at": "2026-12-11T18:04:44.031Z"
+    },
+    "browser-phone": {
+      "status": "PASS",
+      "revision": "47431e41f5",
+      "evidence": "dev-ai/evidence/message-queues-async-processing/47431e41f5/report.json",
+      "at": "2026-12-11T18:04:44.774Z"
+    }
+  },
+  "findings": {
+    "66a40f8d5801": {
+      "id": "66a40f8d5801",
+      "reviewer": "ux-interaction-reviewer",
+      "severity": "MEDIUM",
+      "category": "layout",
+      "step": 1,
+      "expected": "'3 s inline' pill sits clear of the Web app to Slow job edge and the ghosted Queue lane",
+      "actual": "The pill overlaps the ghosted queue lane and the edge line passes behind/next to it; the Queue label sits right above the edge, so the centre of the scene is crowded",
+      "fix": "Move the '3 s inline' label below the lane (e.g. under Slow job or further down-left) or shorten it",
+      "status": "OPEN",
+      "repeats": 0,
+      "revision": "2f0f4c96e6"
+    },
+    "764715b97915": {
+      "id": "764715b97915",
+      "reviewer": "ux-interaction-reviewer",
+      "severity": "LOW",
+      "category": "layout",
+      "step": 1,
+      "expected": "Readable diagram text on phone",
+      "actual": "Diagram renders ~0.55 scale on phone (node sublabels tiny); known engine-wide scene.ts fit() limitation",
+      "fix": "Engine backlog, not lesson-fixable",
+      "status": "OPEN",
+      "repeats": 0,
+      "revision": "2f0f4c96e6"
+    },
+    "c8b596030697": {
+      "id": "c8b596030697",
+      "reviewer": "technical-reviewer",
+      "severity": "HIGH",
+      "category": "accuracy",
+      "objective": "O5",
+      "step": 6,
+      "expected": "With 40/s arriving and 3 workers (30/s), backlog still grows by 10/s until more workers start",
+      "actual": "autoscale switch note says 'Depth 25%, age 2,075 ms, still falling.' Capacity 30/s is below arrival 40/s, so depth is rising, not falling",
+      "evidence": "message-queues-async-processing.ts:227",
+      "fix": "Replace 'still falling' with 'still rising until more workers start.' (check.mjs:162 asserts only 25% and 2,075, so it stays valid)",
+      "status": "RESOLVED",
+      "repeats": 0,
+      "revision": "2f0f4c96e6"
+    },
+    "89a94b0068a0": {
+      "id": "89a94b0068a0",
+      "reviewer": "technical-reviewer",
+      "severity": "MEDIUM",
+      "category": "accuracy",
+      "objective": "O4",
+      "step": 5,
+      "expected": "Poison messages in a standard queue consume worker capacity but do not block others; true head-of-line blocking happens in FIFO or ordered queues. 'One bad message' cannot be 50% of traffic",
+      "actual": "Notes say 'One bad message never succeeds and is retried forever ... it blocks throughput' with 50% retries, 40% depth",
+      "evidence": "message-queues-async-processing.ts:162",
+      "fix": "'Poison messages never succeed and are retried forever. They eat worker capacity (and block a FIFO queue). Retries 50%, queue depth 40%, only 10% successful.'",
+      "status": "RESOLVED",
+      "repeats": 0,
+      "revision": "2f0f4c96e6"
+    },
+    "bee09c840ddc": {
+      "id": "bee09c840ddc",
+      "reviewer": "technical-reviewer",
+      "severity": "LOW",
+      "category": "accuracy",
+      "objective": "O5",
+      "step": 6,
+      "expected": "Oldest message age is the health signal",
+      "actual": "Counter 'Message age (avg ms)' is the average path latency, not oldest age; candidate may quote the wrong metric",
+      "evidence": "message-queues-async-processing.ts:207",
+      "fix": "Add one sentence in step 6 text: 'In production watch the age of the oldest message, not the average; the sim shows an average for simplicity.'",
+      "status": "OPEN",
+      "repeats": 0,
+      "revision": "47431e41f5"
+    },
+    "8dfecf4bf90e": {
+      "id": "8dfecf4bf90e",
+      "reviewer": "technical-reviewer",
+      "severity": "LOW",
+      "category": "accuracy",
+      "objective": "O6",
+      "step": 7,
+      "expected": "Fan-out can also be built as a queue per subscriber fed by pub/sub",
+      "actual": "Fan-out verdict implies one shared queue is the only queue option",
+      "evidence": "message-queues-async-processing.ts:509",
+      "fix": "Append 'Often each subscriber gets its own queue behind the topic.'",
+      "status": "OPEN",
+      "repeats": 0,
+      "revision": "47431e41f5"
+    },
+    "4b794ba36879": {
+      "id": "4b794ba36879",
+      "reviewer": "candidate-reviewer",
+      "severity": "MEDIUM",
+      "category": "clarity",
+      "objective": "O3",
+      "step": 3,
+      "expected": "Frames read as one timeline or clearly as two alternatives",
+      "actual": "Frame 4 shows '2 charges, bad', then frame 5 shows '1 charge' with no cue that it is a replay with an idempotent worker; a beginner may think the charge was undone",
+      "evidence": "message-queues-async-processing.ts:105-111",
+      "fix": "Frame 5 stage '5 Replay: idempotent worker'; note start 'Replay with the fix: ...'",
+      "status": "OPEN",
+      "repeats": 0,
+      "revision": "2f0f4c96e6"
+    },
+    "44383dfb0e13": {
+      "id": "44383dfb0e13",
+      "reviewer": "candidate-reviewer",
+      "severity": "SUGGESTION",
+      "category": "coverage",
+      "objective": "O6",
+      "step": 8,
+      "expected": "Optional one line on 202 Accepted plus job id for the client to poll",
+      "actual": "Not mentioned (supporting concept only)",
+      "evidence": "step 8 text",
+      "fix": "Optional: add 'Return 202 with a job id; the client polls.' to the 30-second answer",
+      "status": "OPEN",
+      "repeats": 0,
+      "revision": "2f0f4c96e6"
+    }
+  },
+  "blockers": {},
+  "history": [
+    {
+      "at": "2026-12-11T17:52:16.919Z",
+      "event": "started",
+      "type": "C"
+    },
+    {
+      "at": "2026-12-11T17:53:02.881Z",
+      "event": "contract",
+      "version": 1
+    },
+    {
+      "at": "2026-12-11T17:59:29.621Z",
+      "event": "revision",
+      "rev": "bd4dc72e2a"
+    },
+    {
+      "at": "2026-12-11T18:01:08.150Z",
+      "event": "revision",
+      "rev": "2f0f4c96e6"
+    },
+    {
+      "at": "2026-12-11T18:03:40.128Z",
+      "event": "round",
+      "kind": "refinement",
+      "n": 1
+    },
+    {
+      "at": "2026-12-11T18:03:40.996Z",
+      "event": "revision",
+      "rev": "47431e41f5"
+    },
+    {
+      "at": "2026-12-11T18:05:02.022Z",
+      "event": "carry",
+      "agent": "candidate-reviewer",
+      "from": "2f0f4c96e6",
+      "to": "47431e41f5",
+      "reason": "Candidate MEDIUM (frame 5 replay cue) applied with reviewer text; other edits are the technical fixes and a badge move"
+    },
+    {
+      "at": "2026-12-11T18:05:02.834Z",
+      "event": "carry",
+      "agent": "ux-interaction-reviewer",
+      "from": "2f0f4c96e6",
+      "to": "47431e41f5",
+      "reason": "UX MEDIUM fixed: '3 s inline' moved from flow label to job badge; orchestrator checked phone-step1 at 47431e41f5, no overlap"
+    },
+    {
+      "at": "2026-12-11T18:06:10.979Z",
+      "event": "verified",
+      "revision": "47431e41f5"
+    },
+    {
+      "at": "2026-12-11T18:06:11.994Z",
+      "event": "verified",
+      "revision": "47431e41f5"
+    },
+    {
+      "at": "2026-12-11T18:06:12.879Z",
+      "event": "completed",
+      "revision": "47431e41f5"
+    }
+  ],
+  "contentRevision": "8ccd786523"
+}

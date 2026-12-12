@@ -1,0 +1,35 @@
+{
+  "status": "PASS",
+  "revision": "9060731477",
+  "summary": "Learning order works (why, compare, compute, distribute, respond, admission control, choose, recap). All six objectives meet their acceptance criteria, and the stage tab names in the text match the UI. One trace frame is confusing and the recap is slightly loose.",
+  "objectives": {
+    "O1": "MET",
+    "O2": "MET",
+    "O3": "MET",
+    "O4": "MET",
+    "O5": "MET",
+    "O6": "MET"
+  },
+  "findings": [
+    {
+      "severity": "MEDIUM",
+      "category": "clarity",
+      "objective": "O4",
+      "step": 4,
+      "expected": "The trace says the Redis count restarts at 99 for the fixed run, so a mid-level candidate does not read 'count = 99, then 100' as a continuation of the race.",
+      "actual": "Frame 4 jumps back to 99 with no explanation, after frame 3 showed Redis at 100 and a true count of 101.",
+      "evidence": "src/content/lessons/system-design/rate-limiting-admission-control.ts:170-172 (REDIS_SIM frame 4)",
+      "fix": "note: \"Replay with the fix: Redis starts at 99 again. <b>Atomic INCR</b> adds one and returns the new value in one step. A gets <b>100</b>: allow.\","
+    },
+    {
+      "severity": "LOW",
+      "category": "clarity",
+      "objective": "O4",
+      "step": 8,
+      "expected": "The recap decision should match what the traces taught: a token bucket needs a Lua script, and a plain INCR is a counter.",
+      "actual": "The decision says 'Token bucket per key ... atomic counts in Redis', which mixes the two. The design diagram edge also says INCR.",
+      "evidence": "src/content/lessons/system-design/rate-limiting-admission-control.ts:779",
+      "fix": "reasoning: \"Token bucket per key at the gateway, refilled from Redis in batches of 25 tokens (one atomic Lua script or INCR), 429 with Retry-After, and a 20-slot concurrency limit with 15 reserved for checkout.\","
+    }
+  ]
+}

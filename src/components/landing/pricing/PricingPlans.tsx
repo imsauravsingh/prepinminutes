@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState, type CSSProperties } from "react";
 import { Check, Mic, Sparkles, Users } from "lucide-react";
 import { API_BASE_URL } from "@/lib/api-client";
 import { RevealOnView } from "../RevealOnView";
+import { ALL_AREAS_ENABLED, INTERVIEWS_ENABLED } from "@/lib/features";
 
 /** One active plan, as configured in the admin panel (subscription_plans table). */
 export type PricingPlan = {
@@ -22,6 +23,21 @@ type LoadState = { status: "loading" } | { status: "error" } | { status: "ready"
 
 /** Card accent per plan, from the hero room palette. */
 const ACCENTS = ["#10b981", "#ff6c47", "#3b82f6", "#f59e0b", "#ec4899", "#8b5cf6"];
+
+/** What an account gets at launch. The free plan's own lines describe areas and practice that aren't open yet. */
+const LAUNCH_FEATURES = [
+  "All System Design lessons available today",
+  "Step-by-step animated diagrams you can try yourself",
+  "A study plan fitted to your role and interview date",
+  "Daily tasks and progress tracking",
+];
+
+/** The lines a plan card can honestly show with the current launch switches. */
+function offeredFeatures(plan: PricingPlan) {
+  if (!ALL_AREAS_ENABLED && plan.price <= 0) return LAUNCH_FEATURES;
+  const lines = INTERVIEWS_ENABLED ? plan.features : plan.features.filter((f) => !/\b(mock|voice|interviews?)\b/i.test(f));
+  return ALL_AREAS_ENABLED ? lines : lines.map((f) => (/\d+ (domains|topics)/i.test(f) ? "Every new area as it opens" : f));
+}
 
 /** Features shown before the "show more" toggle. */
 const VISIBLE_FEATURES = 5;
@@ -68,8 +84,11 @@ function PlanCard({ plan, index, featured }: { plan: PricingPlan; index: number;
   const isFree = plan.price <= 0;
   const months = MONTHS_PER_INTERVAL[plan.billingInterval];
   const perMonth = months && months > 1 && !isFree ? plan.price / months : null;
-  const features = expanded ? plan.features : plan.features.slice(0, VISIBLE_FEATURES);
-  const hidden = plan.features.length - VISIBLE_FEATURES;
+  const offered = offeredFeatures(plan);
+  // Paid plans can't be bought yet: there is no checkout, and what they add isn't open.
+  const comingSoon = !ALL_AREAS_ENABLED && !isFree;
+  const features = expanded ? offered : offered.slice(0, VISIBLE_FEATURES);
+  const hidden = offered.length - VISIBLE_FEATURES;
 
   return (
     <div className={`price-card group relative flex h-full flex-col gap-5 rounded-3xl p-6 ${featured ? "price-card-featured" : ""}`} style={{ "--c": accent } as CSSProperties}>
@@ -102,6 +121,7 @@ function PlanCard({ plan, index, featured }: { plan: PricingPlan; index: number;
         </p>
       </div>
 
+      {INTERVIEWS_ENABLED && (
       <div className="grid grid-cols-2 gap-2">
         <span className="price-chip">
           <Mic className="size-4" aria-hidden="true" />
@@ -116,6 +136,7 @@ function PlanCard({ plan, index, featured }: { plan: PricingPlan; index: number;
           </span>
         </span>
       </div>
+      )}
 
       <ul className="flex flex-1 flex-col gap-2.5">
         {features.map((f) => (
@@ -141,6 +162,11 @@ function PlanCard({ plan, index, featured }: { plan: PricingPlan; index: number;
         )}
       </ul>
 
+      {comingSoon ? (
+        <p className="rounded-full border-2 border-[#ede6db] bg-[#fbf9f6] py-3 text-center text-[15px] font-semibold text-ink-muted">
+          Coming soon
+        </p>
+      ) : (
       <a
         href={isFree ? "/sign-up" : `/sign-up?plan=${encodeURIComponent(plan.tier)}`}
         className={`rounded-full py-3 text-center text-[15px] font-semibold transition-transform hover:-translate-y-0.5 ${
@@ -152,6 +178,7 @@ function PlanCard({ plan, index, featured }: { plan: PricingPlan; index: number;
       >
         {isFree ? "Start free" : `Get ${plan.name}`} &rarr;
       </a>
+      )}
     </div>
   );
 }
@@ -208,7 +235,7 @@ export function PricingPlans() {
     );
   }
 
-  const featured = bestValueTier(state.plans);
+  const featured = ALL_AREAS_ENABLED ? bestValueTier(state.plans) : null;
   const cols = state.plans.length >= 4 ? "lg:grid-cols-4" : state.plans.length === 3 ? "lg:grid-cols-3" : "lg:grid-cols-2";
 
   return (

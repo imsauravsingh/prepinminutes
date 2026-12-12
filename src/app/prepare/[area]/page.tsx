@@ -2,6 +2,9 @@ import type { Metadata } from "next";
 import { AuthGate } from "@/components/dashboard/AuthGate";
 import { StudyRoom } from "@/components/dashboard/room/StudyRoom";
 import { AreaDetailWorkspace } from "@/components/prepare/AreaDetailWorkspace";
+import { AreaComingSoon } from "@/components/practice/LessonComingSoon";
+import { SHORT_NAME } from "@/lib/areaNames";
+import { isAreaOpen } from "@/lib/launch";
 
 export const metadata: Metadata = {
   title: "Your topics | PrepInMinutes",
@@ -17,7 +20,7 @@ export default async function PrepareAreaPage({ params }: { params: Promise<{ ar
   return (
     <AuthGate>
       <StudyRoom phase="prepare" stickyDock={false}>
-        <AreaDetailWorkspace slug={area} />
+        {isAreaOpen(area) ? <AreaDetailWorkspace slug={area} /> : <AreaComingSoon name={SHORT_NAME[area]} />}
       </StudyRoom>
     </AuthGate>
   );

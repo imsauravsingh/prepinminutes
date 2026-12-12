@@ -1,7 +1,7 @@
 # Backlog (non-blocking findings from verified topics)
 
 ## Engine (affects many lessons — fix once, then regression-check all lessons)
-- PrepSim: dot ids restart at 0 when the animation effect re-runs → duplicate React keys (dev "Issues" badge). Fix: id counter in a ref. (`src/components/sim/PrepSim.tsx`) — from sync-vs-async-communication UX review.
+- ~~PrepSim: dot ids restart at 0 when the animation effect re-runs~~ FIXED 2026-12-12 (id counter in a ref).
 - Board `columns` on phone: "Next point" button clipped, prompt cut; wrap prompt and controls on narrow widths. (`Board.tsx` / CSS)
 - PrepFlow on phone: wide diagrams shrink labels to ~4–5 px; consider a "Tap Full screen to read labels" hint or a minimum scale.
 - Step metric tiles can't follow PrepSim live switches; tiles show the healthy baseline only.
@@ -31,3 +31,17 @@
 - Step 2 Board: Browser row says "fastest of all" while the text says in-process is fastest — align the wording.
 - Step 7 stampede sim: "spread expiry" shows ~14% reaching the database vs ~2% normal, which reads as worse; spread expiry protects many keys expiring together, not one hot key. Reframe the switch or its note; counters are shares, not queries/s.
 - Step 7 phone: switches sit ~760 px down inside the PrepSim scroller (existing PrepSim phone pattern); consider a scroll hint.
+
+- (2026-12-11, Intermediate run) Diagram engine `fit()` in src/components/lessons/scene.ts frames at least 560×340 px, so on a ~330px phone stage every diagram renders at ~0.55 scale (node labels ~6px). Engine-wide, not lesson-fixable; changing it alters every lesson's visuals → needs owner approval. Proposal: minW = max(360, stage aspect-based) on narrow stages.
+
+## 2026-12-12 Intermediate run (9 topics), open items
+Need an owner decision (changes existing lessons):
+- Four-column `columns` boards split words on phone ("Databas/e"). New lessons use short cell text; acid-transactions, caching-fundamentals, data-serialization and sql-vs-nosql still show it.
+- `wide` topology pictures render very small text on phone (readable only in Full screen).
+- `simChapters` on phone: the tab row, instructions and Continue bar leave little of the sim above the fold.
+Follow-up work, not decisions:
+- Topics 3-11 of Intermediate and older overview-first lessons were never shot by a runner that could pass the intro page or see dev errors. shoot.mjs does both now: rerun them.
+- New layout-lint LOOK lines (blocks drawn close together) in api-gateway, message-queues, monolith, acid, event-driven and spof lessons.
+- `pick` boards with `start` set FAIL lint in horizontal-vs-vertical, spof and sync-vs-async; one callout in load-balancers. Pre-existing.
+- layout-lint cannot load lessons that import values through `@/components`.
+- layout-lint now also reports edge labels hidden behind a box or cut off at the canvas in topology pictures. Older lessons with it: api-gateway step 8 ("1 call"), message-queues step 7 ("Processed keys"), service-discovery step 8 ("payments:8080", "last-known").

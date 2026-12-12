@@ -1,0 +1,2 @@
+LOOK - step 8 (Interview answer) "Final design: look up a name, route to ready pods": label "payments:8080" is hidden behind "payments Service"
+LOOK - step 8 (Interview answer) "Registry outage": label "last-known" leaves the canvas

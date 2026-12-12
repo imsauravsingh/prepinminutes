@@ -23,10 +23,11 @@ export const KEY_SIM: TraceSim = {
   title: "One image, many keys (illustrative)",
   pace: 3.2,
   tapeLabel: "Results",
+  tapeWide: true,
   vars: [
-    { id: "req", label: "Request" },
-    { id: "key", label: "Cache key" },
-    { id: "result", label: "Result" },
+    { id: "req", label: "Request", text: true },
+    { id: "key", label: "Cache key", text: true },
+    { id: "result", label: "Result", text: true },
     { id: "ratio", label: "Hit ratio" },
   ],
   frames: [
@@ -119,10 +120,10 @@ export const DEPLOY_SIM: TraceSim = {
   title: "Shipping a JS fix (illustrative)",
   pace: 3.6,
   vars: [
-    { id: "url", label: "Page loads" },
-    { id: "edge", label: "Edge copy" },
-    { id: "browser", label: "Browser copy" },
-    { id: "sees", label: "User sees" },
+    { id: "url", label: "Page loads", text: true },
+    { id: "edge", label: "Edge copy", text: true },
+    { id: "browser", label: "Browser copy", text: true },
+    { id: "sees", label: "User sees", text: true },
   ],
   frames: [
     {

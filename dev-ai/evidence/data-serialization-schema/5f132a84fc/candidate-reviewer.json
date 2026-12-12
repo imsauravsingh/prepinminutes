@@ -1,0 +1,13 @@
+{
+  "status": "PASS",
+  "revision": "5f132a84fc",
+  "summary": "Order is sound (why, formats, bytes, evolution, mixed fleets, choose, decide, recall) and every objective meets its acceptance criterion. Two listed misconceptions are not addressed and the 'faster' half of the Protobuf interview question is never explained.",
+  "objectives": {"O1":"MET","O2":"MET","O3":"MET","O4":"MET","O5":"MET","O6":"MET"},
+  "findings": [
+    {"severity":"MEDIUM","category":"coverage","objective":"O2","step":2,"expected":"Contract misconceptions 'gRPC and Protobuf are the same thing' and 'smaller payload means a faster system (measure first)' are addressed.","actual":"Neither is stated. Step 6 column is labelled 'Protobuf / gRPC' and step 2 says 'Internal RPC such as gRPC', which reinforces the conflation; no step says network or DB usually dominates.","evidence":"steps 2, 6 text; data-serialization-schema.ts","fix":"Step 2 text paragraph 2 append: 'Protobuf is the encoding; gRPC is the RPC framework that commonly uses it. And a smaller payload is not automatically a faster system: measure before switching.'"},
+    {"severity":"LOW","category":"clarity","objective":"O3","step":3,"expected":"Candidate can answer 'why is Protobuf smaller AND faster'.","actual":"Only size is shown; nothing says why CPU is lower.","evidence":"BYTES_SIM final frame; step 8 card 2","fix":"Final frame note append: 'It is also faster to read: no text to scan, no digits to convert to numbers, and field numbers replace string name lookups.'"},
+    {"severity":"LOW","category":"clarity","objective":"O5","step":5,"expected":"Six switches are easy to scan on first view.","actual":"Six switch labels with a 3-way outcome mix may overload a beginner before the takeaway lands; the text does state the takeaway.","evidence":"FLEET_SIM switches; step 5 text","fix":"Optional: start step 5 text with 'Compare the same change in both orders: the additive pair stays at 0, the other pairs do not.'"},
+    {"severity":"SUGGESTION","category":"clarity","objective":"O4","step":4,"expected":"Rename frame verdict reads clearly.","actual":"Pair 'Any pair', direction 'Both' on a warn tone mixes Protobuf-safe with JSON-breaking in one verdict cell.","evidence":"EVOLVE_SIM frame 6","fix":"Optional: keep verdict 'Compatible (Protobuf only)'."}
+  ],
+  "inspected": {}
+}

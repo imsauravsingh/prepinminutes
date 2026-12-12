@@ -1,0 +1,98 @@
+{
+  "topic": "message-queues-async-processing",
+  "id": "CMP019",
+  "title": "Message Queues & Asynchronous Processing",
+  "domain": "system-design",
+  "section": "Intermediate",
+  "category": "Architecture Styles",
+  "priority": "P1",
+  "type": "C",
+  "audience": "Beginner to mid-level. Knows sync vs async, that a buffer decouples producer and consumer, and that pub/sub fans out. Often says 'put it on a queue' without saying what happens when a worker crashes mid-job, when a message is delivered twice, or when one bad message keeps failing.",
+  "objectives": [
+    { "id": "O1", "text": "Explain why a point-to-point queue exists and how competing consumers share work: the producer returns after enqueue, each message goes to one worker, and adding workers raises throughput.", "acceptance": "A diagram step shows a web app doing slow work inline (user waits), then enqueueing and replying at once, then a queue with 1 worker and a growing queue, then 3 workers draining it. Max 3 floating labels per stage. The candidate can say 'each message goes to exactly one worker; more workers drain faster'.", "interview": "Why put work on a queue, and how do you scale the workers?" },
+    { "id": "O2", "text": "Describe the message lifecycle: deliver, ack, visibility timeout, and redelivery when a worker crashes before acking.", "acceptance": "A trace has at least 6 frames with a stage label (enqueue, deliver and hide, processing, worker crashes, timeout expires and message visible again, redelivered and acked and deleted). Status shown in frame text. One frame shows the message hidden from other workers while in flight. Text notes a visibility timeout must exceed processing time (illustrative default such as 30 s, labelled illustrative).", "interview": "What happens if a worker dies halfway through a message?" },
+    { "id": "O3", "text": "State that at-least-once delivery means duplicates and show the fix: an idempotent consumer using a message or idempotency key.", "acceptance": "A trace has at least 5 frames: worker finishes the job but its ack is lost, message redelivered, a naive worker charges twice, then an idempotent worker checks a processed-keys store and skips the duplicate. Frames name risk and fix. Exactly-once is described as at-least-once plus idempotency, not a default. Pointer to event-driven-pub-sub, no mechanics.", "interview": "How do you make sure a payment job is not processed twice?" },
+    { "id": "O4", "text": "Handle failure: retry transient errors with exponential backoff and jitter, cap attempts, and move poison messages to a dead-letter queue instead of blocking the queue.", "acceptance": "A compare board has columns for immediate retry, backoff with jitter, and DLQ after max attempts (what it does, when it helps, risk) with row reveal. A live sim has switches for failure type (transient or poison message), retry policy (none, immediate, backoff plus cap), and DLQ on/off. Counters: successful, retries sent, queue depth, DLQ count. Check file proves direction: poison + no cap keeps retrying and blocks throughput; DLQ on isolates it and the queue drains; backoff cuts retry load on a transient outage. Numbers illustrative.", "interview": "A message keeps failing. What do you do? How do you retry safely?" },
+    { "id": "O5", "text": "Use queue depth and message age as the scaling and health signal: autoscale workers on backlog, and know the limits (ordering, downstream capacity).", "acceptance": "The live sim has switches for arrival rate and worker count (or autoscale on/off) and shows queue depth, oldest message age and workers. Direction proven by the check file: arrival above processing rate grows depth and age; adding workers drains it; autoscale reacts with delay. Text states more workers do not preserve ordering and can overload a downstream database, with pointer to backpressure-load-shedding (later) and kafka-event-streaming for ordered logs.", "interview": "How do you know when to add workers? What goes wrong if you add too many?" },
+    { "id": "O6", "text": "Decide and say it: when a queue fits (slow, retryable, bursty work), when a direct call or pub/sub fits better, and the cost accepted.", "acceptance": "A pick board has at least 4 scenarios with plausible wrong options (e.g. image resize after upload, user needs instant price check, order fanning out to email/analytics/inventory, nightly report job, payment that must not run twice). Explanations state choice, reason and cost (latency, eventual completion, duplicates, ops). A flip board recalls lifecycle, at-least-once plus idempotency, backoff and DLQ, and queue depth signal.", "interview": "Would you use a queue here? What do you give up?" }
+  ],
+  "mandatoryConcepts": [
+    "Point-to-point queue: producer, queue, consumer; each message processed by one consumer",
+    "Competing consumers: add workers to scale throughput",
+    "Ack and visibility timeout; redelivery when a worker crashes",
+    "At-least-once delivery means duplicates; idempotent consumers with an idempotency key",
+    "Retries: only for transient errors, exponential backoff with jitter, max attempts",
+    "Dead-letter queue and poison messages; alerting and redrive after a fix",
+    "Queue depth and message age as scaling and health signals",
+    "Queue vs pub/sub: one worker per message vs a copy per subscriber",
+    "Trade-offs: user gets accepted, not done; eventual completion; ordering not guaranteed with many workers; ops cost"
+  ],
+  "supportingConcepts": [
+    "Name-only brokers: SQS, RabbitMQ, Kafka as a log, Redis-based job queues; no feature comparison",
+    "Retention: unprocessed messages are kept only for a limited time, one sentence",
+    "FIFO queues trade throughput for order, one sentence",
+    "Task queue pattern: web request enqueues, 202 Accepted with a job id, client polls or gets a callback",
+    "Long processing: extend or heartbeat the visibility timeout",
+    "Real system: image or video processing, email sending, order fulfilment workers"
+  ],
+  "prerequisites": ["sync-vs-async-communication", "event-driven-pub-sub"],
+  "misconceptions": [
+    "A queue guarantees each message is processed exactly once (default is at-least-once; consumers must be idempotent).",
+    "Acking on receipt is safe (a crash after ack loses the work; ack after success).",
+    "Retry forever until it works (poison messages never succeed and block capacity; cap and dead-letter).",
+    "Immediate retry is fine (it amplifies load on a struggling dependency; use backoff and jitter).",
+    "A DLQ fixes failures (it only parks them; someone must alert, inspect and redrive).",
+    "More workers always means faster (downstream limits and ordering stop it).",
+    "A queue and pub/sub are the same (a queue shares work; pub/sub copies to every subscriber).",
+    "Queues make the system faster (the caller returns sooner but work completes later)."
+  ],
+  "interviewQuestions": [
+    "Why use a message queue for this feature?",
+    "What happens if a worker crashes while processing a message?",
+    "How do you avoid processing a message twice?",
+    "How do you retry failed messages, and what is a dead-letter queue?",
+    "How do you scale consumers, and what signal do you use?",
+    "Queue or pub/sub, and why?",
+    "What are the downsides of asynchronous processing?"
+  ],
+  "steps": [
+    { "n": 1, "goal": "Slow work inline vs enqueue and reply, then one worker falling behind and three workers draining (O1).", "engine": "diagram", "why": "Build-up with flowing traffic and a queue meter. Stage 1 inline slow call with user waiting. Stage 2 enqueue and instant reply. Stage 3 queue grows with 1 worker. Stage 4 three competing workers. Max 3 labels per stage. Not the default opener." },
+    { "n": 2, "goal": "Follow one message: deliver and hide, worker crashes, timeout, redelivery, ack and delete (O2).", "engine": "prepsim:trace", "why": "State over time: message visible, in flight, hidden, visible again, deleted. Prose cannot show the hide-then-reappear clearly." },
+    { "n": 3, "goal": "Lost ack causes a duplicate; naive worker double-charges, idempotent worker skips it (O3).", "engine": "prepsim:trace", "why": "A different question from step 2 (correctness, not liveness). Short sequence with a processed-keys store; frames name risk and fix." },
+    { "n": 4, "goal": "Immediate retry vs backoff with jitter vs DLQ after max attempts, side by side (O4).", "engine": "board:columns", "why": "Pure comparison with row reveal: what it does, when it helps, risk. Sets vocabulary before the sim." },
+    { "n": 5, "goal": "Switch failure type, retry policy and DLQ; watch retries, queue depth and DLQ count (O4).", "engine": "prepsim:live", "why": "Poison message blocking vs isolated by DLQ, and retry storm vs backoff, are what-ifs best shown with counters." },
+    { "n": 6, "goal": "Raise arrival rate, add or autoscale workers; read queue depth and message age, then meet the limits (O5).", "engine": "prepsim:live", "why": "Second live sim with a different question: scaling signal and its limits. If one sim is preferred for budget, merge into step 5 with extra switches and drop this step." },
+    { "n": 7, "goal": "Decide four scenarios: queue, direct call, pub/sub, or queue with idempotency (O6).", "engine": "board:pick", "why": "Applied judgment with plausible wrong options; explanations name the cost accepted. No AI/LLM scenarios." },
+    { "n": 8, "goal": "Say it: lifecycle, at-least-once plus idempotency, backoff and DLQ, depth signal, 30-second answer (O2 to O6).", "engine": "board:flip", "why": "Recall cards; ends with pointers to kafka-event-streaming and backpressure-load-shedding." }
+  ],
+  "engines": ["diagram", "prepsim:trace", "board:columns", "prepsim:live", "board:pick", "board:flip"],
+  "scenarios": [
+    { "id": "S1", "change": "Step 1: advance through the four stages", "expect": "user waits inline, then replies at once; queue grows with one worker, then drains with three; no stage has more than 3 labels" },
+    { "id": "S2", "change": "Step 2: advance through all frames", "expect": "message hidden while in flight; after crash and timeout it reappears; second delivery is acked and deleted" },
+    { "id": "S3", "change": "Step 3: advance through all frames", "expect": "naive worker charges twice on redelivery; idempotent worker finds the key and skips" },
+    { "id": "S4", "change": "Step 4: reveal all rows", "expect": "three columns each give what, when it helps and risk; DLQ row mentions alert and redrive" },
+    { "id": "S5", "change": "Step 5: set poison message with no cap, then enable DLQ, then switch to transient failure with backoff", "expect": "no cap: retries climb and throughput blocked; DLQ on: DLQ count rises and queue drains; backoff: fewer retries than immediate during the outage" },
+    { "id": "S6", "change": "Step 6: raise arrival rate above worker capacity, then add workers", "expect": "depth and oldest age rise, then fall as workers are added; autoscale reacts after a delay; text notes ordering and downstream limits" },
+    { "id": "S7", "change": "Step 7: choose a wrong option", "expect": "feedback names the requirement missed and what the right option costs" }
+  ],
+  "outOfScope": [
+    "Kafka internals: partitions, offsets, consumer groups (kafka-event-streaming)",
+    "Backpressure, rate limiting and load shedding mechanics (later topic)",
+    "Pub/sub fan-out and schema evolution (event-driven-pub-sub)",
+    "Outbox and CDC, saga mechanics (later topics)",
+    "Broker vendor configuration, pricing or feature comparison",
+    "AI/LLM pipelines and any AI topics"
+  ],
+  "files": [
+    "src/content/lessons/system-design/message-queues-async-processing.ts",
+    "src/content/lessons/system-design/message-queues-async-processing.check.mjs"
+  ],
+  "assumptions": [
+    "No research: visibility timeout, ack, at-least-once, backoff with jitter and DLQ are stable standard material; numbers such as a 30 s timeout are labelled illustrative. Sources empty.",
+    "Skeleton differs from columns+pick+flip: diagram opener, two traces, one live sim (optionally two) and one columns board.",
+    "Step 6 may be merged into step 5 if the builder finds one sim holds all switches within the cap; then 7 steps.",
+    "No Try It and no engine change; existing engines only.",
+    "id CMP019 and priority P1 taken from dev-ai/state/curriculum/system-design.json."
+  ],
+  "engineChange": null
+}

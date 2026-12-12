@@ -3,6 +3,7 @@ import { PrepSection } from "./journey/PrepSection";
 import { RevealOnView } from "./RevealOnView";
 import { TiltCard } from "./motion/TiltCard";
 import { Typewriter } from "./motion/Typewriter";
+import { INTERVIEWS_ENABLED, RESULTS_ENABLED } from "@/lib/features";
 
 const actions = [
   {
@@ -13,16 +14,23 @@ const actions = [
     title: "Practice payment system design",
     description: "Reliable ledgers and dual-write mitigation drills.",
   },
-  {
-    title: "Take a mock interview",
-    description: "45-minute scenario focused on resilience and trade-offs.",
-  },
+  INTERVIEWS_ENABLED
+    ? {
+        title: "Take a mock interview",
+        description: "45-minute scenario focused on resilience and trade-offs.",
+      }
+    : {
+        title: "Review your weak topics",
+        description: "Short recaps on resilience and trade-offs.",
+      },
 ];
 
 const highlights = [
-  "Targeted problem sets that match your weak spots",
-  "Quick concept cards for fast revision",
-  "Adaptive mock sessions that focus on hard scenarios",
+  RESULTS_ENABLED ? "Targeted problem sets that match your weak spots" : "Lessons picked for your role and target company",
+  RESULTS_ENABLED ? "Quick concept cards for fast revision" : "A short recap at the end of every lesson",
+  INTERVIEWS_ENABLED
+    ? "Adaptive mock sessions that focus on hard scenarios"
+    : "A plan that puts the most important topics first",
 ];
 
 export function AiCoach() {
@@ -32,7 +40,7 @@ export function AiCoach() {
       step={3}
       kicker="The coach"
       title="Your preparation should adapt to you"
-      intro="PrepInMinutes keeps updating your schedule and mock interviews based on how you actually perform, so you never waste weeks on the wrong focus."
+      intro={`PrepInMinutes keeps updating your schedule${INTERVIEWS_ENABLED ? " and mock interviews" : ""} based on ${RESULTS_ENABLED ? "how you actually perform" : "what you finish and the days you have left"}, so you never waste weeks on the wrong focus.`}
     >
       <div className="flex w-full flex-col items-stretch gap-10 lg:flex-row lg:items-center lg:gap-14">
         <RevealOnView className="flex-1">
@@ -90,7 +98,7 @@ export function AiCoach() {
           <p className="text-base leading-[26px] text-ink-muted sm:text-[17px] sm:leading-7">
             The AI reviews your practice answers, grades your reasoning, and flags the gaps that
             matter most. You always know what to revise, when to practice, and when you are ready
-            for a real mock.
+            for {INTERVIEWS_ENABLED ? "a real mock" : "the interview"}.
           </p>
           <ul className="flex flex-col gap-4">
             {highlights.map((highlight) => (

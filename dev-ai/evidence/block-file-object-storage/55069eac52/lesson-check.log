@@ -1,0 +1,9 @@
+ok - 8 steps, engines, RECAP last
+ok - text length, no AI content
+ok - diagram steps: nodes exist, <=5 nodes, <=3 labels per view, links exist
+ok - columns board: 3 cols, 6 rows, cells <=8 words
+ok - pick boards: >=4 scenarios, cells <=8 words, start null
+ok - multipart: 4 parts of 100 MB, retry only part 3
+ok - durability maths: overhead (k+m)/k and tolerance m
+ok - durability sim: switches readable iff failures <= m; rebuild ms = 10 per piece
+layout-lint: ok (8 steps)

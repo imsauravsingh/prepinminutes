@@ -36,7 +36,7 @@ export function PrepCompare({ comparison }: { comparison: ComparisonSpec }) {
         </figcaption>
         <div className={styles.endpoints}><b>{exchange.caller}</b><b>{exchange.service}</b></div>
         <ol key={playthrough} className={styles.sequence}>
-          {exchange.messages.map((message, index) => (
+          {(exchange.messages ?? []).map((message, index) => (
             <li key={index} style={{ "--delay": `${index * 1.55}s` } as CSSProperties}>
               <span className={styles.srOnly}>{message.direction === "send" ? exchange.caller : exchange.service} sends: </span>
               {message.label}

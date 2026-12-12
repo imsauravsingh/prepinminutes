@@ -1,16 +1,15 @@
-# system-design progress — 2026-12-11 13:21 UTC
+# system-design progress — 2026-12-12 04:10 UTC
 
-Done 18/87 · in progress 0 · legacy 0 · to do 69 · session agent runs 4/60
+Done 36/87 · in progress 2 · legacy 0 · to do 49 · session agent runs 36/60
 
 ## Agents working now
-- none
+- undefined: undefined — undefined
 
 ## Stuck / needs you
-- Every subagent started with ~46k tokens of fixed context because it was launched as general-purpose (all session tools loaded). Fix ready: factory agents registered as real agent types with restricted tools — takes effect in the next session.
+- Engine-wide: diagrams render ~0.55 scale on phone (fit minW 560) — owner approval needed, see backlog
 
 ## Next
-1. Next session: confirm lean agent types load (subagent_type lesson-engineer etc.), then Intermediate section (20 topics) once the owner allows the full run
-2. Candidate lens: switch on after owner OK; widget slot needs owner approval
+1. Intermediate 12/20: distributed-caching-redis — next session
 
 ## Fundamentals
 | # | Topic | Phase | Detail | Fix rounds | Agent runs |
@@ -30,31 +29,31 @@ Done 18/87 · in progress 0 · legacy 0 · to do 69 · session agent runs 4/60
 | 13 | Load Balancers & Traffic Distribution | Done | Built earlier (before the factory); kept as is |  |  |
 | 14 | Relational vs NoSQL & Access Patterns | Done | All gates passed | 1/2 | 5/16 |
 | 15 | Caching Fundamentals | Done | All gates passed | 0/2 | 5/13 |
-| 16 | CDN & Edge Caching Architecture | Done | All gates passed | 1/2 | 4/13 |
+| 16 | CDN & Edge Caching Architecture | Done | All gates passed | 2/2 | 4/13 |
 
 ## Intermediate
 | # | Topic | Phase | Detail | Fix rounds | Agent runs |
 |---|---|---|---|---|---|
-| 17 | System Design Trade-offs & Technology Selection Framework | Todo |  |  |  |
-| 18 | REST, GraphQL, gRPC, WebSockets & API Protocols | Todo |  |  |  |
-| 19 | Data Serialization, Binary Formats & Schema Evolution | Todo |  |  |  |
-| 20 | API Gateway & Reverse Proxy Architecture | Todo |  |  |  |
-| 21 | Architecture Styles: Monolith to Microservices | Todo |  |  |  |
-| 22 | Event-Driven Architecture & Pub/Sub Brokers | Todo |  |  |  |
-| 23 | Service Discovery & Health Checking | Todo |  |  |  |
-| 24 | Message Queues & Asynchronous Processing | Todo |  |  |  |
-| 25 | ACID Properties, Isolation & Transactions | Todo |  |  |  |
-| 26 | Database Indexing, Query Optimization & Connection Pooling | Todo |  |  |  |
-| 27 | Storage Systems: Block, File & Object Storage Architecture | Todo |  |  |  |
-| 28 | Distributed Caching: Redis, Strategies, Eviction & Invalidation | Todo |  |  |  |
-| 29 | Rate Limiter, Throttling & Admission Control | Todo |  |  |  |
-| 30 | Circuit Breakers, Retries, Jitter & Bulkheads | Todo |  |  |  |
-| 31 | Authentication, Authorization & Identity | Todo |  |  |  |
-| 32 | SLA, SLO, SLI, Tail Latency & Error Budgets | Todo |  |  |  |
-| 33 | Fault Tolerance, High Availability & Failover | Todo |  |  |  |
-| 34 | Backpressure, Load Shedding & Graceful Degradation | Todo |  |  |  |
-| 35 | Observability: Logging, Metrics & Distributed Tracing | Todo |  |  |  |
-| 36 | Auto Scaling & Elasticity | Todo |  |  |  |
+| 17 | System Design Trade-offs & Technology Selection Framework | Checks | Types, lesson checks, desktop + phone screenshots | 0/2 | 0/10 |
+| 18 | REST, GraphQL, gRPC, WebSockets & API Protocols | Checks | Types, lesson checks, desktop + phone screenshots | 0/2 | 0/13 |
+| 19 | Data Serialization, Binary Formats & Schema Evolution | Done | All gates passed | 1/2 | 4/13 |
+| 20 | API Gateway & Reverse Proxy Architecture | Done | All gates passed | 1/2 | 4/13 |
+| 21 | Architecture Styles: Monolith to Microservices | Done | All gates passed | 1/2 | 9/16 |
+| 22 | Event-Driven Architecture & Pub/Sub Brokers | Done | All gates passed | 1/2 | 8/16 |
+| 23 | Service Discovery & Health Checking | Done | All gates passed | 1/2 | 4/13 |
+| 24 | Message Queues & Asynchronous Processing | Done | All gates passed | 1/2 | 6/16 |
+| 25 | ACID Properties, Isolation & Transactions | Done | All gates passed | 1/2 | 4/16 |
+| 26 | Database Indexing, Query Optimization & Connection Pooling | Done | All gates passed | 2/2 | 6/16 |
+| 27 | Storage Systems: Block, File & Object Storage Architecture | Done | All gates passed | 1/2 | 4/13 |
+| 28 | Distributed Caching: Redis, Strategies, Eviction & Invalidation | Done | All gates passed | 1/2 | 4/16 |
+| 29 | Rate Limiter, Throttling & Admission Control | Done | All gates passed | 2/2 | 4/13 |
+| 30 | Circuit Breakers, Retries, Jitter & Bulkheads | Done | All gates passed | 2/2 | 4/13 |
+| 31 | Authentication, Authorization & Identity | Done | All gates passed | 2/2 | 4/16 |
+| 32 | SLA, SLO, SLI, Tail Latency & Error Budgets | Done | All gates passed | 1/2 | 4/13 |
+| 33 | Fault Tolerance, High Availability & Failover | Done | All gates passed | 1/2 | 4/13 |
+| 34 | Backpressure, Load Shedding & Graceful Degradation | Done | All gates passed | 1/2 | 4/13 |
+| 35 | Observability: Logging, Metrics & Distributed Tracing | Done | All gates passed | 1/2 | 4/13 |
+| 36 | Auto Scaling & Elasticity | Done | All gates passed | 1/2 | 4/13 |
 
 ## Advanced
 | # | Topic | Phase | Detail | Fix rounds | Agent runs |
@@ -116,17 +115,18 @@ Done 18/87 · in progress 0 · legacy 0 · to do 69 · session agent runs 4/60
 | 87 | Design a Webhook Delivery Platform | Todo |  |  |  |
 
 ## Token usage
-- Orchestrator (this main chat) used 2.0M fresh tokens = 23% of all; subagents 6.9M.
-- Biggest role: lesson-engineer — 2.7M over 12 runs (225k per run).
-- A finished topic costs about 689k fresh subagent tokens on average (10 topics); 69 topics left → rough remaining 47.5M.
+- Orchestrator (this main chat) used 4.1M fresh tokens = 28% of all; subagents 10.4M.
+- Biggest role: lesson-engineer — 3.6M over 23 runs (156k per run).
+- A finished topic costs about 363k fresh subagent tokens on average (28 topics); 49 topics left → rough remaining 17.8M.
 - Re-reviews after fixes: 21 runs, 1.5M — every fix round re-runs reviewers.
 
 | Role | Runs | Fresh tokens |
 |---|---|---|
-| lesson-engineer | 12 | 2.7M |
-| ux-interaction-reviewer | 18 | 1.5M |
-| learning-architect | 10 | 726k |
-| technical-reviewer + candidate-reviewer | 8 | 581k |
+| lesson-engineer | 23 | 3.6M |
+| other | 27 | 1.7M |
+| ux-interaction-reviewer | 21 | 1.6M |
+| technical-reviewer + candidate-reviewer | 19 | 1.1M |
+| learning-architect | 21 | 1.1M |
 | technical-reviewer | 9 | 538k |
 | candidate-reviewer | 9 | 515k |
 | lesson-engineer + technical-reviewer + candidate-reviewer + ux-interaction-reviewer | 2 | 155k |

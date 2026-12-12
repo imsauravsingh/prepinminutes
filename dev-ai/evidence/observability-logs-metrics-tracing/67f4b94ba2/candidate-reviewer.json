@@ -1,0 +1,36 @@
+{
+  "status": "PASS",
+  "revision": "67f4b94ba2",
+  "summary": "The learning order (detect, locate, explain, then cardinality, trace, sampling, pipeline, choose, recap) is clear for a mid-level candidate, and every objective meets its acceptance criterion. The tab names and switch labels in the text match the screen. Two small clarity issues remain.",
+  "objectives": {
+    "O1": "MET",
+    "O2": "MET",
+    "O3": "MET",
+    "O4": "MET",
+    "O5": "MET",
+    "O6": "MET"
+  },
+  "findings": [
+    {
+      "severity": "LOW",
+      "category": "clarity",
+      "objective": "O4",
+      "step": 4,
+      "expected": "The label under 'Span (own id)' should name the span on screen in the same form as the other frames.",
+      "actual": "Frame 7's span tile reads 'bank.authorize (all spans)', which is confusing. Its own value is a share of the whole trace, not 'all spans'.",
+      "evidence": "observability-logs-metrics-tracing.ts:115 (frame 7 vars)",
+      "fix": "span: \"bank.authorize · b7e2d41a9c35086f\""
+    },
+    {
+      "severity": "LOW",
+      "category": "clarity",
+      "objective": "O6",
+      "step": 8,
+      "expected": "A 'Next' pointer should not send the candidate back to a lesson the contract lists as a prerequisite.",
+      "actual": "The last card says 'Next: SLA, SLO, SLI, Tail Latency & Error Budgets, then Auto Scaling & Elasticity'. The SLO lesson is already a prerequisite (latency-throughput-slos), and the Interview answer example should stay an answer, not a navigation hint.",
+      "evidence": "observability-logs-metrics-tracing.ts:711",
+      "fix": "Delete ' Next: SLA, SLO, SLI, Tail Latency & Error Budgets, then Auto Scaling & Elasticity.' from the reasoning text, or change it to ' Next: Auto Scaling & Elasticity.'"
+    }
+  ],
+  "inspected": {}
+}

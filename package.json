@@ -8,7 +8,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "check:lessons": "node --no-warnings src/components/lessons/rules/load-balancers.check.mjs && node --no-warnings src/components/lessons/rules/intro-system-design.check.mjs && node --no-warnings src/content/lessons/system-design/requirements-engineering.check.mjs && node --no-warnings src/content/infographics/system-design/requirements-engineering.check.mjs",
+    "check:lessons": "node src/content/lessons/ready.check.mjs && node --no-warnings src/components/lessons/rules/load-balancers.check.mjs && node --no-warnings src/components/lessons/rules/intro-system-design.check.mjs && node --no-warnings src/content/lessons/system-design/requirements-engineering.check.mjs && node --no-warnings src/content/infographics/system-design/requirements-engineering.check.mjs",
     "check:motion": "node --no-warnings --import ./src/components/motion/test/ts-resolve.mjs src/components/motion/test/motion.check.mjs",
     "validate:motion": "node --no-warnings src/components/motion/test/browser/validate.mjs"
   },

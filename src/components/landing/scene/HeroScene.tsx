@@ -22,6 +22,7 @@ import { SceneBookLabels, SceneClock, SceneMonitor, SceneNotes, SceneWhiteboard 
 import styles from "./HeroScene.module.css";
 
 import { HERO_BG_URL, heroFrameUrl } from "./heroAssets";
+import { RESULTS_ENABLED } from "@/lib/features";
 
 const BG_SRC = HERO_BG_URL;
 const frameSrc = heroFrameUrl;
@@ -455,8 +456,9 @@ export function HeroScene() {
         <span className={styles.kicker}>🚀 AI interview coach</span>
         <h1 className={styles.title}>Stop guessing what to prepare. Start preparing with a plan.</h1>
         <p className={styles.sub}>
-          Your resume, target role, and job description become a personal plan. Practice, get
-          evaluated, and fix weak spots, all in minutes a day.
+          Your resume, target role, and job description become a personal plan. {RESULTS_ENABLED
+            ? "Practice, get evaluated, and fix weak spots, all in minutes a day."
+            : "Learn System Design step by step, in minutes a day."}
         </p>
         <div className={styles.actions}>
           <a href="/sign-up" className={styles.primary}>

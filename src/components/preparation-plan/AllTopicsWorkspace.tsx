@@ -72,7 +72,10 @@ export function AllTopicsWorkspace({ mode = "all" }: { mode?: "all" | "bookmarks
   const [areas, setAreas] = useState<string[]>(() => (param("area") ? [param("area")!] : []));
   const [tag, setTag] = useState<TagFilter>("all");
   const [level, setLevel] = useState<"all" | Level>("all");
-  const [status, setStatus] = useState<StatusFilter>(() => (!bm && param("status") === "starred" ? "starred" : "all"));
+  const [status, setStatus] = useState<StatusFilter>(() => {
+    const from = param("status");
+    return !bm && (from === "starred" || from === "done") ? from : "all";
+  });
   const [time, setTime] = useState<[number, number]>([0, MAX_MIN]);
   const [query, setQuery] = useState("");
   const [sort, setSort] = useState<SortKey>("recommended");
@@ -465,7 +468,7 @@ export function AllTopicsWorkspace({ mode = "all" }: { mode?: "all" | "bookmarks
               </div>
             ) : shown.length === 0 ? (
               <div className="flex flex-col items-center gap-2 rounded-2xl border border-dashed border-[#ece4da] py-12 text-center">
-                <p className="font-display text-[17px] font-extrabold text-ink">No topics match these filters</p>
+                <p className="font-display text-[17px] font-extrabold text-ink">{status === "done" && totals.done === 0 ? "No finished topics yet" : "No topics match these filters"}</p>
                 <button
                   type="button"
                   onClick={clearAll}

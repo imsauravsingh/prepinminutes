@@ -19,6 +19,7 @@ import {
   Target,
   Trophy,
 } from "lucide-react";
+import { ALL_AREAS_ENABLED, INTERVIEWS_ENABLED } from "@/lib/features";
 
 type IconType = ComponentType<{ className?: string }>;
 
@@ -58,6 +59,8 @@ type Props = {
   completedTopics: number;
   totalTopics: number;
   areas: PrepArea[];
+  /** Areas for this role that open later. */
+  comingSoon?: { slug: string; name: string }[];
   today: TodayActivity[];
   targetCompany: string;
   onEditSetup?: () => void;
@@ -205,6 +208,7 @@ export function PrepHomeOverview({
   completedTopics,
   totalTopics,
   areas,
+  comingSoon = [],
   today,
   targetCompany,
   onEditSetup,
@@ -299,7 +303,9 @@ export function PrepHomeOverview({
               </span>
             </h1>
             <p className="text-base leading-relaxed text-ink sm:text-[17px]">
-              Structured learning, hands-on practice, and real interview experience — all in one place.
+              {INTERVIEWS_ENABLED
+                ? "Structured learning, hands-on practice, and real interview experience — all in one place."
+                : "Structured learning, hands-on practice, and a clear plan — all in one place."}
             </p>
 
             {/* Countdown · Target company · Start learning · Edit setup */}
@@ -430,6 +436,23 @@ export function PrepHomeOverview({
               );
             })}
           </div>
+          {comingSoon.length > 0 && (
+            <div className={`${card} flex flex-col gap-3 p-4 sm:p-5`}>
+              <h3 className="text-sm font-bold text-ink">Coming soon for your role</h3>
+              <ul className="flex flex-wrap gap-2">
+                {comingSoon.map((a) => {
+                  const icon = areaIcon(a.slug);
+                  return (
+                    <li key={a.slug} className="flex items-center gap-2 rounded-full border border-[#f0e8de] bg-[#fbf9f6] py-1.5 pl-2 pr-3.5 text-[13px] font-semibold text-ink-muted">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      {icon && <img src={icon} alt="" aria-hidden="true" className="size-6 opacity-70" />}
+                      {a.name}
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          )}
         </section>
       </div>
       {/* ---------- Right rail: readiness, this week, next up, today ---------- */}
@@ -455,11 +478,11 @@ export function PrepHomeOverview({
           <div className="mt-3">
             <ReadinessGauge value={progressPercent} />
           </div>
-          <div className="mt-4 grid grid-cols-3 gap-2">
+          <div className={`mt-4 grid gap-2 ${INTERVIEWS_ENABLED ? "grid-cols-3" : "grid-cols-2"}`}>
             {[
               { icon: Trophy, value: totalTopics, label: "Topics", tone: "text-emerald-500" },
-              { icon: Code2, value: completedTopics, label: "Practices", tone: "text-blue-600" },
-              { icon: BarChart3, value: 0, label: "Mocks", tone: "text-purple-500" },
+              { icon: Code2, value: completedTopics, label: ALL_AREAS_ENABLED ? "Practices" : "Completed", tone: "text-blue-600" },
+              ...(INTERVIEWS_ENABLED ? [{ icon: BarChart3, value: 0, label: "Mocks", tone: "text-purple-500" }] : []),
             ].map((s) => (
               <div key={s.label} className="flex flex-col items-center gap-0.5 rounded-2xl bg-[#fbf9f6] py-3 shadow-[inset_0_0_0_1px_#f1ebe3]">
                 <s.icon className={`size-5 ${s.tone}`} aria-hidden="true" />

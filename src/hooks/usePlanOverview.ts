@@ -18,6 +18,7 @@ import {
   type AreaPlan,
   type AreaTopic,
 } from "@/lib/prepPlan";
+import { INTERVIEWS_ENABLED } from "@/lib/features";
 
 /**
  * My Plan: the whole time-budgeted plan as a week-by-week roadmap, from the same
@@ -353,7 +354,9 @@ export function usePlanOverview() {
           number: i + 1,
           name:
             studyDaysInWeek <= 0
-              ? "Practice, revision and mock interviews"
+              ? INTERVIEWS_ENABLED
+                ? "Practice, revision and mock interviews"
+                : "Practice and revision"
               : nameWeek(topics, i === 0),
           daysLabel: daysInWeek > 1 ? `Days ${startDay + 1} – ${endDay}` : `Day ${endDay}`,
           range: daysInWeek > 1 ? `${fmtDay(from)} – ${fmtDay(to)}` : fmtDay(from),

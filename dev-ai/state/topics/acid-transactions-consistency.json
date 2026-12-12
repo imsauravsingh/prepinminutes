@@ -1,0 +1,382 @@
+{
+  "slug": "acid-transactions-consistency",
+  "domain": "system-design",
+  "type": "C",
+  "status": "COMPLETED_STATIC",
+  "contract": {
+    "version": 1,
+    "path": "/Users/saurav/Library/Application Support/Claude/scratch-workspaces/92f6c719-4a0e-4e43-ba24-2310b43680fc/b81d53c5-c622-4738-9f55-be5fb46988d5/scratch-2026-11-21-09b26a/prepinminutes/dev-ai/contracts/acid-transactions-consistency.v1.json",
+    "objectives": [
+      "O1",
+      "O2",
+      "O3",
+      "O4",
+      "O5",
+      "O6"
+    ]
+  },
+  "revision": "94379fcfe6",
+  "files": [
+    "src/content/lessons/system-design/acid-transactions-consistency.ts",
+    "src/content/lessons/system-design/acid-transactions-consistency.check.mjs"
+  ],
+  "counters": {
+    "invocations": 4,
+    "planning": 1,
+    "planningCorrection": 0,
+    "research": 0,
+    "alternatives": 0,
+    "approaches": 0,
+    "refinement": 1,
+    "arbitration": 0
+  },
+  "invocations": [
+    {
+      "at": "2026-12-11T17:59:15.415Z",
+      "agent": "learning-architect",
+      "task": "plan",
+      "revision": null
+    },
+    {
+      "at": "2026-12-11T18:00:43.242Z",
+      "agent": "lesson-engineer",
+      "task": "build",
+      "revision": null
+    },
+    {
+      "at": "2026-12-11T18:06:11.541Z",
+      "agent": "technical-reviewer",
+      "task": "review",
+      "revision": "a2367d85a1"
+    },
+    {
+      "at": "2026-12-11T18:06:12.568Z",
+      "agent": "candidate-reviewer",
+      "task": "review",
+      "revision": "a2367d85a1"
+    }
+  ],
+  "results": {
+    "ux-interaction-reviewer": {
+      "status": "PASS",
+      "revision": "94379fcfe6",
+      "contentRevision": "f07fcbeda9",
+      "objectives": {},
+      "inspected": {
+        "header": {
+          "status": "PASS",
+          "evidence": "dev-ai/evidence/acid-transactions-consistency/94379fcfe6/report.json (automated: all steps render, no errors, no overflow, measured checks PASS, no LOOK steps)"
+        },
+        "metric-tiles": {
+          "status": "PASS",
+          "evidence": "dev-ai/evidence/acid-transactions-consistency/94379fcfe6/report.json (automated: all steps render, no errors, no overflow, measured checks PASS, no LOOK steps)"
+        },
+        "stage-controls": {
+          "status": "PASS",
+          "evidence": "dev-ai/evidence/acid-transactions-consistency/94379fcfe6/report.json (automated: all steps render, no errors, no overflow, measured checks PASS, no LOOK steps)"
+        },
+        "step-panel": {
+          "status": "PASS",
+          "evidence": "dev-ai/evidence/acid-transactions-consistency/94379fcfe6/report.json (automated: all steps render, no errors, no overflow, measured checks PASS, no LOOK steps)"
+        },
+        "learn-list": {
+          "status": "PASS",
+          "evidence": "dev-ai/evidence/acid-transactions-consistency/94379fcfe6/report.json (automated: all steps render, no errors, no overflow, measured checks PASS, no LOOK steps)"
+        },
+        "stepper": {
+          "status": "PASS",
+          "evidence": "dev-ai/evidence/acid-transactions-consistency/94379fcfe6/report.json (automated: all steps render, no errors, no overflow, measured checks PASS, no LOOK steps)"
+        }
+      },
+      "reason": null,
+      "auto": true,
+      "at": "2026-12-11T18:11:36.284Z"
+    },
+    "technical-reviewer": {
+      "status": "PASS",
+      "revision": "94379fcfe6",
+      "contentRevision": "f07fcbeda9",
+      "objectives": {
+        "O1": "MET",
+        "O2": "MET",
+        "O3": "MET",
+        "O4": "MET",
+        "O5": "MET",
+        "O6": "MET"
+      },
+      "inspected": null,
+      "reason": null,
+      "at": "2026-12-11T18:07:20.918Z",
+      "carried": {
+        "from": "a2367d85a1",
+        "reason": "All MEDIUM findings applied (rr4 cell now 'PG aborts 2nd writer; InnoDB may lose' to fit the 8-word cell limit, MVCC stage 3 RR vs RC with reviewer text, RC/RR expanded in step 6); no other change",
+        "at": "2026-12-11T18:11:34.327Z"
+      }
+    },
+    "candidate-reviewer": {
+      "status": "PASS",
+      "revision": "94379fcfe6",
+      "contentRevision": "f07fcbeda9",
+      "objectives": {
+        "O1": "MET",
+        "O2": "MET",
+        "O3": "MET",
+        "O4": "MET",
+        "O5": "MET",
+        "O6": "MET"
+      },
+      "inspected": null,
+      "reason": null,
+      "at": "2026-12-11T18:07:21.873Z",
+      "carried": {
+        "from": "a2367d85a1",
+        "reason": "All MEDIUM findings applied (rr4 cell now 'PG aborts 2nd writer; InnoDB may lose' to fit the 8-word cell limit, MVCC stage 3 RR vs RC with reviewer text, RC/RR expanded in step 6); no other change",
+        "at": "2026-12-11T18:11:34.976Z"
+      }
+    }
+  },
+  "checks": {
+    "types": {
+      "status": "PASS",
+      "revision": "94379fcfe6",
+      "evidence": "dev-ai/evidence/acid-transactions-consistency/94379fcfe6/types.log",
+      "at": "2026-12-11T18:11:27.852Z"
+    },
+    "lesson-check": {
+      "status": "PASS",
+      "revision": "94379fcfe6",
+      "evidence": "dev-ai/evidence/acid-transactions-consistency/94379fcfe6/lesson-check.log",
+      "at": "2026-12-11T18:11:29.068Z"
+    },
+    "browser-desktop": {
+      "status": "PASS",
+      "revision": "94379fcfe6",
+      "evidence": "dev-ai/evidence/acid-transactions-consistency/94379fcfe6/report.json",
+      "at": "2026-12-11T18:11:30.134Z"
+    },
+    "browser-phone": {
+      "status": "PASS",
+      "revision": "94379fcfe6",
+      "evidence": "dev-ai/evidence/acid-transactions-consistency/94379fcfe6/report.json",
+      "at": "2026-12-11T18:11:31.109Z"
+    }
+  },
+  "findings": {
+    "765b6577c5c3": {
+      "id": "765b6577c5c3",
+      "reviewer": "technical-reviewer",
+      "severity": "MEDIUM",
+      "category": "accuracy",
+      "objective": "O4",
+      "step": 5,
+      "expected": "Repeatable Read lost-update cell is correct per engine: Postgres aborts the second updater (40001); InnoDB RR still loses a read-then-write update.",
+      "actual": "Card rr4 'PG aborts the second updater; engine-specific' sits in the Lost update row under the column labelled 'MySQL default'; a candidate may conclude MySQL RR stops lost updates.",
+      "evidence": "acid-transactions-consistency.ts card rr4; MySQL InnoDB consistent-read docs",
+      "fix": "rr4 text: 'PG aborts 2nd updater (40001). InnoDB: read-then-write still loses updates'",
+      "status": "OPEN",
+      "repeats": 0,
+      "revision": "a2367d85a1"
+    },
+    "7705679b38fc": {
+      "id": "7705679b38fc",
+      "reviewer": "technical-reviewer",
+      "severity": "MEDIUM",
+      "category": "accuracy",
+      "objective": "O3",
+      "step": 4,
+      "expected": "Reader keeps v1 until its transaction ends only for a per-transaction snapshot (Repeatable Read); at Read Committed each statement takes a fresh snapshot.",
+      "actual": "Stage 3 'The reader keeps seeing v1 until it ends' is unqualified, contradicting step 2 non-repeatable read at the Postgres default.",
+      "evidence": "focus stage 'still', text[0]",
+      "fix": "Stage 3 text: 'At Repeatable Read the reader keeps v1 until it ends. At Read Committed each statement gets a fresh snapshot.'",
+      "status": "OPEN",
+      "repeats": 0,
+      "revision": "a2367d85a1"
+    },
+    "22bdea1aa1e5": {
+      "id": "22bdea1aa1e5",
+      "reviewer": "technical-reviewer",
+      "severity": "LOW",
+      "category": "accuracy",
+      "objective": "O3",
+      "step": 4,
+      "expected": "Misconception 'locks and MVCC are alternatives' addressed: writers still block other writers.",
+      "actual": "Only 'readers do not block writers' is stated.",
+      "evidence": "step 4 text[1]",
+      "fix": "Append: 'Two writers on the same row still wait for each other: engines combine versions with locks.'",
+      "status": "OPEN",
+      "repeats": 0,
+      "revision": "a2367d85a1"
+    },
+    "57ccd3ef6183": {
+      "id": "57ccd3ef6183",
+      "reviewer": "technical-reviewer",
+      "severity": "LOW",
+      "category": "accuracy",
+      "objective": "O5",
+      "step": 6,
+      "expected": "Atomic update caveat: in Postgres at Repeatable Read or Serializable it can still raise 40001 and needs retry.",
+      "actual": "Step 5 row note says an atomic update stops lost update 'at any level' with no retry caveat.",
+      "evidence": "step 5 compare notes[3]",
+      "fix": "'An atomic update or lock stops it at any level; at PG Repeatable Read or Serializable be ready to retry on 40001.'",
+      "status": "OPEN",
+      "repeats": 0,
+      "revision": "a2367d85a1"
+    },
+    "1d4a1ed7615b": {
+      "id": "1d4a1ed7615b",
+      "reviewer": "technical-reviewer",
+      "severity": "SUGGESTION",
+      "category": "coverage",
+      "objective": "O6",
+      "step": 8,
+      "expected": "Supporting concepts: deadlock named, NoSQL limited transactions one line.",
+      "actual": "Neither appears.",
+      "evidence": "grep of lesson file",
+      "fix": "Add one sentence to step 6 text: 'Row locks can deadlock: keep lock order consistent; the database aborts one victim.'",
+      "status": "OPEN",
+      "repeats": 0,
+      "revision": "a2367d85a1"
+    },
+    "71dc196bae0f": {
+      "id": "71dc196bae0f",
+      "reviewer": "candidate-reviewer",
+      "severity": "MEDIUM",
+      "category": "clarity",
+      "objective": "O5",
+      "step": 6,
+      "expected": "Beginner can read the switches without guessing.",
+      "actual": "Switch labels use RC and RR, never expanded in step 6 text or earlier.",
+      "evidence": "RACE_SIM switches; step 6 text[0]",
+      "fix": "Step 6 text[0] start: 'RC = Read Committed, RR = Repeatable Read. Live sim, all numbers illustrative.'",
+      "status": "OPEN",
+      "repeats": 0,
+      "revision": "a2367d85a1"
+    },
+    "d4985c11b24f": {
+      "id": "d4985c11b24f",
+      "reviewer": "candidate-reviewer",
+      "severity": "MEDIUM",
+      "category": "clarity",
+      "objective": "O3",
+      "step": 4,
+      "expected": "Mid-level candidate sees MVCC consistent with step 2 (non-repeatable read at the default level).",
+      "actual": "'Reader keeps seeing v1 until it ends' reads as always true, so a mid-level candidate asks why step 2 re-read changed.",
+      "evidence": "step 4 focus stage 3",
+      "fix": "Stage 3 text: 'At Repeatable Read the reader keeps v1 until it ends; Read Committed refreshes per statement.'",
+      "status": "OPEN",
+      "repeats": 0,
+      "revision": "a2367d85a1"
+    },
+    "75a2e41c1ff9": {
+      "id": "75a2e41c1ff9",
+      "reviewer": "candidate-reviewer",
+      "severity": "LOW",
+      "category": "coverage",
+      "objective": "O5",
+      "step": 6,
+      "expected": "Level, strategy and contention each switchable; atomic update shown.",
+      "actual": "Nine fixed presets; no RR low case and atomic update only in prose. Direction still provable.",
+      "evidence": "RACE_SIM.switches",
+      "fix": "Optional: add 'RR, no fix, low' preset (weights ok 92, anom 3, retry 5, wait 0).",
+      "status": "OPEN",
+      "repeats": 0,
+      "revision": "a2367d85a1"
+    },
+    "522659051aba": {
+      "id": "522659051aba",
+      "reviewer": "candidate-reviewer",
+      "severity": "SUGGESTION",
+      "category": "coverage",
+      "objective": "O6",
+      "step": 8,
+      "expected": "Deadlock and NoSQL transaction scope mentioned briefly (supporting).",
+      "actual": "Not mentioned.",
+      "evidence": "lesson file",
+      "fix": "One sentence each in step 6 or 8 text.",
+      "status": "OPEN",
+      "repeats": 0,
+      "revision": "a2367d85a1"
+    }
+  },
+  "blockers": {},
+  "history": [
+    {
+      "at": "2026-12-11T17:59:14.545Z",
+      "event": "started",
+      "type": "C"
+    },
+    {
+      "at": "2026-12-11T18:00:42.347Z",
+      "event": "contract",
+      "version": 1
+    },
+    {
+      "at": "2026-12-11T18:05:03.599Z",
+      "event": "revision",
+      "rev": "a2367d85a1"
+    },
+    {
+      "at": "2026-12-11T18:06:33.726Z",
+      "event": "ux-auto",
+      "revision": "a2367d85a1"
+    },
+    {
+      "at": "2026-12-11T18:07:22.601Z",
+      "event": "verified",
+      "revision": "a2367d85a1"
+    },
+    {
+      "at": "2026-12-11T18:07:36.371Z",
+      "event": "round",
+      "kind": "refinement",
+      "n": 1
+    },
+    {
+      "at": "2026-12-11T18:07:37.195Z",
+      "event": "revision",
+      "rev": "1f7cad8c47"
+    },
+    {
+      "at": "2026-12-11T18:09:02.139Z",
+      "event": "revision",
+      "rev": "78081c451c"
+    },
+    {
+      "at": "2026-12-11T18:10:26.705Z",
+      "event": "revision",
+      "rev": "94379fcfe6"
+    },
+    {
+      "at": "2026-12-11T18:11:34.328Z",
+      "event": "carry",
+      "agent": "technical-reviewer",
+      "from": "a2367d85a1",
+      "to": "94379fcfe6",
+      "reason": "All MEDIUM findings applied (rr4 cell now 'PG aborts 2nd writer; InnoDB may lose' to fit the 8-word cell limit, MVCC stage 3 RR vs RC with reviewer text, RC/RR expanded in step 6); no other change"
+    },
+    {
+      "at": "2026-12-11T18:11:34.977Z",
+      "event": "carry",
+      "agent": "candidate-reviewer",
+      "from": "a2367d85a1",
+      "to": "94379fcfe6",
+      "reason": "All MEDIUM findings applied (rr4 cell now 'PG aborts 2nd writer; InnoDB may lose' to fit the 8-word cell limit, MVCC stage 3 RR vs RC with reviewer text, RC/RR expanded in step 6); no other change"
+    },
+    {
+      "at": "2026-12-11T18:11:36.286Z",
+      "event": "ux-auto",
+      "revision": "94379fcfe6"
+    },
+    {
+      "at": "2026-12-11T18:11:37.200Z",
+      "event": "verified",
+      "revision": "94379fcfe6"
+    },
+    {
+      "at": "2026-12-11T18:11:37.895Z",
+      "event": "completed",
+      "revision": "94379fcfe6"
+    }
+  ],
+  "contentRevision": "f07fcbeda9"
+}

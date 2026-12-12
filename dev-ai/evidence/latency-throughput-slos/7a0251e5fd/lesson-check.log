@@ -1,0 +1,13 @@
+ok - 8 steps in the owner's engine pattern, RECAP last, no diagram steps
+ok - step 4: 100 requests give mean 158, p50 100, p95 100, p99 3,000
+ok - step 4: two hosts, naive and weighted averages are wrong, merged p99 is 600
+ok - step 5 chapter 1: 1 - 0.99^N = 1%, 9.6%, 63.4%; hedged page about 1%
+ok - step 5 chapter 2: hedge switch adds about 5% load and removes most slow calls; weights total 100
+ok - step 6: budgets in requests and time, 14.4x/1 h = 2%, 6x/6 h = 5%, blip 1.2x
+ok - columns board: 4 rows x 3 columns, short cells, SLA looser than SLO
+ok - explain cards: SLIs and measurement points
+ok - compare: 4 distinct cases, message-kind exchanges only
+ok - recap: wide + 2 focused pictures in bounds, explain order, next topics
+ok - sim specs pass validateSim
+11 checks passed
+layout-lint: ok (8 steps)

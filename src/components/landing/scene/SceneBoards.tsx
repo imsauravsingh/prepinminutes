@@ -12,6 +12,7 @@ import {
   quadMatrix,
 } from "./sceneGeometry";
 import styles from "./HeroScene.module.css";
+import { INTERVIEWS_ENABLED } from "@/lib/features";
 
 const delay = (s: number) => ({ "--d": `${s}s` }) as CSSProperties;
 
@@ -21,7 +22,7 @@ export function SceneWhiteboard() {
     "System Design: Load Balancer",
     "DSA: 2 medium problems",
     "Behavioral: STAR story",
-    "Mock interview · 45 min",
+    INTERVIEWS_ENABLED ? "Mock interview · 45 min" : "Revision · 45 min",
   ];
   return (
     <div
@@ -148,7 +149,7 @@ export function SceneMonitor() {
       </div>
 
       <div className={styles.monNext}>
-        <i /> Next up: <b>Mock interview</b> in 12 min
+        <i /> Next up: <b>{INTERVIEWS_ENABLED ? "Mock interview" : "Revision"}</b> in 12 min
       </div>
       <div className={styles.monGlare} />
     </div>
@@ -235,7 +236,7 @@ export function SceneClock() {
 /** Sticky notes on the wall and the whiteboard corner. */
 export function SceneNotes() {
   const notes = [
-    { text: "Mock @ 6 PM", color: "#ffe27a", x: 1212, y: 208, rot: -5, d: 0 },
+    { text: INTERVIEWS_ENABLED ? "Mock @ 6 PM" : "Revise @ 6 PM", color: "#ffe27a", x: 1212, y: 208, rot: -5, d: 0 },
     { text: "Revise CAP theorem", color: "#ff9f86", x: 1284, y: 296, rot: 4, d: 1.3 },
     { text: "STAR stories ✓", color: "#a5d8ff", x: 1222, y: 392, rot: -2, d: 2.4 },
   ];

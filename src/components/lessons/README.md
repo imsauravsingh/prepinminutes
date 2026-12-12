@@ -105,4 +105,8 @@ so readers can compare consequences using Previous and Next.
 For an interview recap, use `exchanges` alongside `explain` cards. The diagram
 view supports labelled request/reply messages and four optional scaling
 topologies: cache hit/miss, primary/replica, queued work and shard routing.
+`topology` also takes a custom `TopologyLayout` (boxes with an optional sub-label,
+labelled arrows, dashed for async). Use one with `wide: true` to show the finished
+design across the full row, then two or three focused pictures beneath it. Prefer
+pictures over message arrows when the point is the shape of the system.
 Order the worked example by evidence, decision, changed requirement and answer.

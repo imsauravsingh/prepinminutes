@@ -1,0 +1,12 @@
+ok - 8 steps in the owner's pattern, RECAP last, no scene tab, no diagram nodes
+ok - unbounded trace: queue = 50 x t, wait = queue / 100, goodput 0 from 9 s
+ok - bounded trace: cap 200 gives 2.0 s and 50/s refused; cap 400 gives 4.0 s past the timeout
+ok - columns board: 4 rows x 3 columns, short cells, reveal
+ok - backpressure cards: buffer, credits, TCP window and prefetch, open internet
+ok - live sim: 150 = 60 + 40 + 50; off all late; shedding 100 served, 33.3% rejected; kill switch 0 rejected
+ok - retry storm trace: 80 + 80 = 160 > 100 stays down; fixes bring load to 80
+ok - sim specs pass validateSim
+ok - compare: 4 distinct cases; recap names the load test and next topics by title
+ok - overview: 4 options, 4 stages, one comparison with 2 cases
+10 checks passed
+layout-lint: ok (8 steps)

@@ -1,0 +1,95 @@
+{
+  "topic": "service-discovery-health",
+  "id": "CMP014",
+  "title": "Service Discovery & Health Checking",
+  "domain": "system-design",
+  "section": "Intermediate",
+  "category": "Architecture Styles",
+  "priority": "P1",
+  "type": "B",
+  "audience": "Beginner to mid-level. Knows microservices, a load balancer and the gateway as a front door, and that instances scale up and down. Often says 'use Consul or Kubernetes' without saying how a caller finds a live instance, how the registry learns an instance died, or what a wrong health check costs.",
+  "objectives": [
+    { "id": "O1", "text": "Explain why discovery exists: instances come and go with changing addresses, so hardcoded addresses break.", "acceptance": "A diagram step shows a caller with fixed addresses to two instances, then one instance replaced at a new address and the call failing; a second stage inserts a registry and the call succeeds. Max 3 floating labels per stage. The candidate can say 'look up a name, not an address'.", "interview": "Why do microservices need service discovery?" },
+    { "id": "O2", "text": "Follow the registry lifecycle: register, heartbeat, lookup, expire or deregister.", "acceptance": "A trace has at least 6 frames with a stage label (register, heartbeat, lookup, instance crash, TTL expiry, lookup again). One frame shows a stale entry still returned before expiry, one shows it removed after, with the TTL or missed-heartbeat count in the frame text.", "interview": "How does a registry know an instance is alive?" },
+    { "id": "O3", "text": "Compare client-side discovery, server-side discovery (load balancer or router queries the registry) and DNS-based discovery, with who does the lookup and the cost of each.", "acceptance": "A compare board has at least 3 rows and columns 'who looks up', 'strength', 'cost'. Row-by-row reveal, cells under 10 words. Text states Kubernetes Services or a cloud load balancer as examples of server-side or DNS style, names only. DNS caching and TTL staleness appears as a cost.", "interview": "Client-side versus server-side discovery: what is the difference?" },
+    { "id": "O4", "text": "Tell the health check types apart: liveness (restart me), readiness (do not send traffic yet), and dependency-deep vs shallow checks, and say what each triggers.", "acceptance": "A sort board classifies at least 8 situations into 'liveness', 'readiness' or 'do not put in the check' with a one-line reason each. Examples: deadlocked process (liveness), warming cache or starting up (readiness), database briefly down (not in liveness, because restarting all instances makes it worse), draining before deploy (readiness).", "interview": "What is the difference between a liveness and a readiness check?" },
+    { "id": "O5", "text": "State the tuning trade-off: fast detection vs false positives, and the stale-registry window.", "acceptance": "A live sim has switches for check interval (short or long), failure threshold (1 or 3), an instance crash event, and a 'slow but alive' toggle. Counters for detection time, requests sent to a dead instance, and healthy instances wrongly removed move in the expected direction, proven by the check file. Text says every number is illustrative.", "interview": "How would you tune health checks? What goes wrong if they are too aggressive?" },
+    { "id": "O6", "text": "Choose and say the decision: static config, DNS, platform-provided discovery or a dedicated registry, with the cost of each, plus how a stale or unavailable registry is survived.", "acceptance": "A pick board has at least 4 scenarios with plausible wrong options (for example three fixed internal servers, a Kubernetes cluster, a multi-region fleet, a registry outage where clients keep a cached list). Explanations name the cost accepted. A flip board recalls definitions, the lifecycle order and the check types.", "interview": "How would your services find each other, and what if the registry goes down?" }
+  ],
+  "mandatoryConcepts": [
+    "Why discovery: dynamic instances, autoscaling, changing addresses",
+    "Service registry: register on start, deregister on stop, lookup by name",
+    "Registration styles: self-registration vs third-party (platform) registration",
+    "Client-side vs server-side discovery vs DNS-based discovery",
+    "Heartbeat and TTL: how a dead instance is detected and expired",
+    "Active (probe) vs passive (observe real traffic errors) health checks",
+    "Liveness vs readiness checks and what each triggers",
+    "Stale registry data window and the consistency vs availability choice for the registry (names only, cached list on outage)",
+    "Registry is itself critical infrastructure and needs replication"
+  ],
+  "supportingConcepts": [
+    "Graceful shutdown: deregister and drain before stopping, one sentence",
+    "Failure threshold and interval tuning, with jitter to avoid probe storms",
+    "Metadata and tags: version, zone, weight for routing, one sentence",
+    "Names as examples only: Consul, etcd, ZooKeeper, Eureka, Kubernetes Services and DNS, cloud load balancer health checks",
+    "Pointer: what to do once an instance is known dead is failover; protecting callers from slow dependencies is circuit breaking"
+  ],
+  "prerequisites": ["load-balancers-traffic", "api-gateway-reverse-proxy", "monolith-to-microservices", "spof-redundancy", "horizontal-vs-vertical-scaling"],
+  "misconceptions": [
+    "A health check proves the service works for users (a shallow 'up' check can pass while the feature is broken; a too-deep check can take everything down).",
+    "Put the database check in liveness (a database blip then restarts every instance at once; use readiness or degrade instead).",
+    "Heartbeats make the registry always accurate (there is always a window where a dead instance is still listed).",
+    "DNS is instant (resolver and client caching keep old answers until TTL expires).",
+    "Shorter check interval is always better (it adds load and removes slow but healthy instances, causing flapping).",
+    "The registry cannot fail (it is a SPOF unless replicated; clients often keep a cached copy).",
+    "Service discovery and load balancing are the same thing (discovery finds the candidates, load balancing picks one)."
+  ],
+  "interviewQuestions": [
+    "How do services find each other when instances scale up and down?",
+    "Client-side versus server-side discovery: trade-offs?",
+    "How does the system notice a crashed instance, and how long until traffic stops going there?",
+    "Liveness versus readiness: what does each do?",
+    "What happens if the service registry goes down?",
+    "Why not just use DNS?",
+    "How do you avoid removing healthy but slow instances?"
+  ],
+  "steps": [
+    { "n": 1, "goal": "Hardcoded addresses break when an instance is replaced; a registry lets callers look up a name (O1).", "engine": "diagram", "why": "Something is built up and traffic flows. Stage 1: caller with fixed lines to two instances, one replaced at a new address, call fails. Stage 2: registry inserted, instances register, caller looks up by name and succeeds. Max 3 labels per stage. Not the columns opener: the picture of the breakage gives the registry its reason." },
+    { "n": 2, "goal": "Registry lifecycle: register, heartbeat, lookup, crash, expiry, lookup again (O2).", "engine": "prepsim:trace", "why": "State over time, one stage per frame. Shows the stale window (crashed but still listed) then expiry. TTL and missed heartbeat counts in frame text." },
+    { "n": 3, "goal": "Who does the lookup: client-side, server-side, DNS (O3).", "engine": "board:columns", "why": "Pure comparison with row reveal. Columns: who looks up, strength, cost. Ends with the line that discovery finds candidates and load balancing picks one." },
+    { "n": 4, "goal": "Sort situations into liveness, readiness or keep out of the check (O4).", "engine": "board:sort", "why": "Classification with a reason each. The 'database down, not in liveness' item teaches cascading restarts. Includes active vs passive checks as one note." },
+    { "n": 5, "goal": "Tune detection: interval, threshold, crash and slow-but-alive, watch detection time, requests to dead instance and wrongly removed instances (O5).", "engine": "prepsim:live", "why": "Switches and counters show the speed vs false-positive trade-off better than prose. Switches: interval short/long, threshold 1/3, crash instance, slow-but-alive. Counters: detection time, requests to dead instance, healthy instances removed. Illustrative numbers." },
+    { "n": 6, "goal": "Decide four scenarios: static config, DNS, platform discovery, dedicated registry; survive a registry outage (O6).", "engine": "board:pick", "why": "Applied judgment with plausible wrong options. Explanations state the cost accepted. No AI/LLM scenarios." },
+    { "n": 7, "goal": "Say it: lifecycle order, three styles, liveness vs readiness, and a 30-second answer (O2, O3, O4, O6).", "engine": "board:flip", "why": "Recall cards. Ends with pointers to fault-tolerance-failover and circuit breaker topics." }
+  ],
+  "engines": ["diagram", "prepsim:trace", "board:columns", "board:sort", "prepsim:live", "board:pick", "board:flip"],
+  "scenarios": [
+    { "id": "S1", "change": "Step 1: move from fixed addresses to the registry stage", "expect": "failed call to the replaced instance becomes a successful lookup by name; no stage has more than 3 labels" },
+    { "id": "S2", "change": "Step 2: advance through all frames", "expect": "stage label advances; a frame shows the crashed instance still listed, a later frame shows it expired and absent from lookup" },
+    { "id": "S3", "change": "Step 3: reveal all rows", "expect": "each style has a distinct lookup owner and a named cost; DNS caching staleness is visible" },
+    { "id": "S4", "change": "Step 4: place all 8 situations", "expect": "database-down is rejected from liveness with the cascading restart reason; warm-up and draining go to readiness" },
+    { "id": "S5", "change": "Step 5: crash an instance with interval long, then interval short; then enable slow-but-alive with threshold 1, then 3", "expect": "short interval lowers detection time and requests to the dead instance; threshold 1 with slow-but-alive removes healthy instances, threshold 3 reduces that but raises detection time" },
+    { "id": "S6", "change": "Step 6: choose a wrong option", "expect": "feedback names the requirement the option misses and what the right option costs" }
+  ],
+  "outOfScope": [
+    "Failover mechanics, leader election and multi-region failover (fault-tolerance-failover)",
+    "Circuit breakers, retries and bulkheads (pointer only)",
+    "Consensus inside the registry (Raft, Paxos) beyond naming that it is replicated",
+    "Service mesh sidecar internals",
+    "Load balancing algorithms (load-balancers-traffic)",
+    "Vendor configuration syntax and feature comparisons",
+    "AI/LLM topics"
+  ],
+  "files": [
+    "src/content/lessons/system-design/service-discovery-health.ts",
+    "src/content/lessons/system-design/service-discovery-health.check.mjs"
+  ],
+  "assumptions": [
+    "No research: registry, heartbeat/TTL, client vs server-side discovery and liveness/readiness are standard stable material; vendors named only. Sources empty.",
+    "All numbers illustrative and labelled; check file proves counter direction and step/engine structure.",
+    "No Try It and no engine change; PrepSim live covers the tuning what-if.",
+    "Skeleton avoids columns+pick+flip default: diagram and trace open, columns is third, sort and live sim carry the check teaching.",
+    "Prerequisites assumed present in curriculum; P1 and id CMP014 from dev-ai/state/curriculum/system-design.json."
+  ],
+  "engineChange": null
+}

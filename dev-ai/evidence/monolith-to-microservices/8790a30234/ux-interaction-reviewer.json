@@ -1,0 +1,13 @@
+{"status":"FAIL","revision":"8790a30234",
+"findings":[
+{"severity":"MEDIUM","category":"overlap","step":1,"expected":"Node labels and chips do not cover each other or node names","actual":"Monolith view: 'in-process calls' chip sits on top of the Orders node and its icon, 'all 3: one deploy' chip crowds it; request dots sit over the first letter of 'Payments' and 'Catalog' ('ayments'); DB tags overlap node edges","fix":"Move the chips clear of the nodes (above/left), offset the request dots from the label text, space the three nodes further apart"},
+{"severity":"MEDIUM","category":"phone-legibility","step":1,"expected":"Diagram labels at least about 8 px on phone","actual":"Phone stage scales the diagram down; chips and node names are about 6 px and the cluster fills under half the stage","fix":"Enlarge the cluster or use a tighter compact layout on phone"},
+{"severity":"LOW","category":"layout","step":1,"expected":"Focus caption text starts flush","actual":"Desktop caption's first letter is partly hidden by the dev N badge (dev overlay only)","fix":"None needed"}],
+"inspected":{
+"header":{"status":"PASS","evidence":"phone-full.jpg, desktop-full.jpg","reference":"http-https-tls"},
+"metric-tiles":{"status":"PASS","evidence":"desktop-full.jpg","reference":"http-https-tls"},
+"stage-controls":{"status":"PASS","evidence":"phone-step1.jpg","reference":"load-balancers-traffic"},
+"step-panel":{"status":"PASS","evidence":"phone-full.jpg","reference":"http-https-tls"},
+"learn-list":{"status":"PASS","evidence":"phone-full.jpg","reference":"http-https-tls"},
+"stepper":{"status":"PASS","evidence":"phone-full.jpg, desktop-full.jpg","reference":"http-https-tls"},
+"diagram":{"status":"FAIL","evidence":"desktop-full.jpg, phone-step1.jpg","reference":"load-balancers-traffic"}}}

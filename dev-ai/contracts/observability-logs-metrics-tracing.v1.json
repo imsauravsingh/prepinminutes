@@ -1,0 +1,188 @@
+{
+  "topic": "observability-logs-metrics-tracing",
+  "title": "Observability: Logging, Metrics & Distributed Tracing",
+  "domain": "system-design",
+  "section": "Reliability & Operations",
+  "type": "B",
+  "audience": "Intermediate. Knows services, queues and SLI/SLO/percentiles (latency-throughput-slos). Has seen logs and dashboards but not traces, cardinality or sampling.",
+  "objectives": [
+    {
+      "id": "O1",
+      "text": "Separate monitoring (known questions) from observability (new questions) and say what each signal answers and what drives its cost",
+      "acceptance": "Board columns shows rows metric/trace/log: answers 'is something wrong / where / why', and cost driver (series count / spans kept / bytes ingested); candidate can name the signal to open first",
+      "interview": "Your checkout is slow. Which signal do you open first, and then?"
+    },
+    {
+      "id": "O2",
+      "text": "Pick the metric type and compute label cardinality",
+      "acceptance": "Explain card shows counter vs gauge vs histogram, then series count: 20 routes x 5 status = 100 series; adding user_id (100,000) = 10,000,000; histogram of 10 buckets + sum + count = 12 series per combination (100 x 12 = 1,200). Say 10 buckets includes +Inf (classic Prometheus histogram)",
+      "interview": "Why can't I put user_id on a Prometheus label?"
+    },
+    {
+      "id": "O3",
+      "text": "Apply RED to services and USE to resources, and alert on symptoms",
+      "acceptance": "Explain cards name Rate/Errors/Duration for checkout and Utilisation/Saturation/Errors for the DB pool; the alert is 'checkout p99 burn rate', not 'CPU 85%'",
+      "interview": "What do you monitor for a new service, and what do you page on?"
+    },
+    {
+      "id": "O4",
+      "text": "Read a trace waterfall and explain context propagation",
+      "acceptance": "Trace sim shows spans with parent ids and the traceparent header (00-<32 hex trace id>-<16 hex span id>-01) passed through HTTP and a queue message; candidate finds bank.authorize = 1,500 of 1,800 ms (83%)",
+      "interview": "How does a trace stay connected across services and a queue?"
+    },
+    {
+      "id": "O5",
+      "text": "Compare head and tail sampling with numbers",
+      "acceptance": "Live sim at 1,000 req/s (970 normal, 10 errors, 20 slow): head 10% keeps 100 traces/s of which 3 interesting; tail keeps all 10 errors + all 20 slow + 1% of normal (9.7) = 39.7/s, all 30 interesting; tail buffers 30,000 traces for a 30 s window. Cost named: every span of one trace must reach the same collector. Counters may be shares of requests, per-second figures in the switch notes",
+      "interview": "How would you sample traces without losing the errors?"
+    },
+    {
+      "id": "O6",
+      "text": "Describe the pipeline and log hygiene, then walk alert to root cause",
+      "acceptance": "Explain cards show structured JSON log with trace_id and level, no secrets/PII, SDK > collector > storage > dashboards with retention tiers; final answer repeats alert > trace > log for the slow checkout",
+      "interview": "Design the observability stack for 50 microservices."
+    }
+  ],
+  "mandatoryConcepts": [
+    "monitoring vs observability",
+    "metric/trace/log questions and cost drivers",
+    "counter, gauge, histogram",
+    "label cardinality maths",
+    "RED and USE",
+    "structured logs with trace_id, levels, no secrets/PII",
+    "spans, parent ids, trace id",
+    "W3C traceparent propagation over HTTP and queues",
+    "waterfall reading, exclusive vs total time",
+    "head vs tail sampling",
+    "pipeline: SDK, collector/agent, storage, dashboards, retention",
+    "alert on symptoms not causes"
+  ],
+  "supportingConcepts": [
+    "log levels and sampling of debug logs",
+    "exemplars linking metric to trace",
+    "retention tiers hot/warm/cold",
+    "OpenTelemetry as vendor-neutral SDK and collector",
+    "baggage"
+  ],
+  "prerequisites": [
+    "latency-throughput-slos"
+  ],
+  "misconceptions": [
+    "More dashboards means observability",
+    "Logs alone are enough in microservices",
+    "Average latency shows user pain (see percentiles lesson)",
+    "Any attribute makes a good metric label",
+    "Tracing needs 100% of requests",
+    "Alert on every cause (CPU, memory) rather than user-visible symptoms"
+  ],
+  "interviewQuestions": [
+    "Monitoring vs observability?",
+    "Which signal first for a slow checkout?",
+    "What is label cardinality and why does it break metrics?",
+    "RED vs USE?",
+    "How does trace context cross a queue?",
+    "Head vs tail sampling trade-off?",
+    "What do you alert on?",
+    "What must never be in logs?"
+  ],
+  "steps": [
+    {
+      "n": 1,
+      "goal": "Problem: the shop's checkout p99 burn alert fires at 02:10; 3-4 options (read logs, check dashboards, add more metrics, trace) with trade-offs; 3 stages detect, locate, explain; scenario pair with exercise",
+      "engine": "overview",
+      "why": "Frames the worked case and links to the SLO alert already taught"
+    },
+    {
+      "n": 2,
+      "goal": "Monitoring vs observability, and metric/trace/log by question answered and cost driver",
+      "engine": "exchanges + board:columns",
+      "why": "Pure comparison; row-by-row reveal. 3 columns: Metric, Trace, Log"
+    },
+    {
+      "n": 3,
+      "goal": "Metric types and cardinality maths (100 -> 10,000,000 series), then RED for checkout and USE for the DB pool",
+      "engine": "exchanges + explain",
+      "why": "Reasoning through worked numbers; 4 cards Evidence/Decision order"
+    },
+    {
+      "n": 4,
+      "goal": "Trace the slow checkout: waterfall with parent ids, traceparent over HTTP then through the payment queue, find the slow span",
+      "engine": "prepsim:trace",
+      "why": "State over time: span timeline and header hops are frames"
+    },
+    {
+      "n": 5,
+      "goal": "Sampling: head 10% vs tail on 1,000 req/s",
+      "engine": "prepsim:live",
+      "why": "Weighted paths (normal/error/slow) with one exclusive switch head|tail and counters kept/s and interesting kept/s"
+    },
+    {
+      "n": 6,
+      "goal": "Logs and pipeline: structured log with trace_id, levels, redaction; SDK > collector > storage > dashboards; retention",
+      "engine": "exchanges + explain",
+      "why": "Reason through 3-4 cases: log line, PII leak, collector vs direct export, retention"
+    },
+    {
+      "n": 7,
+      "goal": "Choose: 4 scenarios (new service launch, intermittent errors, cost blow-up, cross-queue delay) with signal, best fit, accepted cost, what would change it",
+      "engine": "compare",
+      "why": "Scenario decision step"
+    },
+    {
+      "n": 8,
+      "goal": "Interview answer: wide final stack (apps, collector, stores, alerts) + 2 focused topologies (propagation path, sampling at collector); cards Evidence, Decision, Change the choice, Interview answer",
+      "engine": "exchanges + explain",
+      "why": "Recap in owner pattern"
+    }
+  ],
+  "engines": [
+    "overview",
+    "exchanges",
+    "board:columns",
+    "explain",
+    "prepsim:trace",
+    "prepsim:live",
+    "compare"
+  ],
+  "scenarios": [
+    {
+      "id": "S1",
+      "change": "Add user_id label to requests_total (100 series x 100,000 users)",
+      "expect": "series count shows 10,000,000 and memory/cost warning; removing it returns to 100"
+    },
+    {
+      "id": "S2",
+      "change": "Trace sim: remove traceparent at the payment queue hop",
+      "expect": "payment spans appear as a separate trace with a new trace id; waterfall breaks"
+    },
+    {
+      "id": "S3",
+      "change": "Switch sampling head 10% to tail",
+      "expect": "kept/s 100 -> 39.7; interesting kept 3 -> 30; buffer 30,000 traces shown"
+    },
+    {
+      "id": "S4",
+      "change": "Waterfall values: root 0-1800, inventory 20-80 (60), payments.charge 90-1690 (1600), fraud 100-160 (60), bank.authorize 170-1670 (1500), db.insert 1700-1760 (60)",
+      "expect": "payments.charge exclusive time = 1600 - 60 - 1500 = 40 ms; bank.authorize 83% of root; its log says timeout 1,000 ms then retry 500 ms"
+    }
+  ],
+  "outOfScope": [
+    "Vendor-specific setup (Datadog, Grafana config)",
+    "PromQL syntax",
+    "Profiling and eBPF",
+    "Log query languages",
+    "Burn-rate maths and percentiles (taught in latency-throughput-slos)",
+    "AI/LLM observability"
+  ],
+  "files": [
+    "src/content/lessons/system-design/observability-logs-metrics-tracing.ts",
+    "src/content/lessons/system-design/observability-logs-metrics-tracing.check.mjs"
+  ],
+  "assumptions": [
+    "All numbers are illustrative; per-series memory cost is not quoted as a fact",
+    "Board has 3 columns (Metric, Trace, Log)",
+    "simChapters not used; one sim per step",
+    "traceparent format version-traceid-spanid-flags per W3C Trace Context (known standard, no research round used)",
+    "Sampling decision window of 30 s is an illustrative collector setting"
+  ]
+}

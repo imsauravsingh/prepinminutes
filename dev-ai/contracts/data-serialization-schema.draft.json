@@ -1,0 +1,102 @@
+{
+  "topic": "data-serialization-schema",
+  "id": "FND020",
+  "title": "Data Serialization, Binary Formats & Schema Evolution",
+  "domain": "system-design",
+  "section": "Intermediate",
+  "category": "APIs & Communication",
+  "priority": "P2",
+  "type": "B",
+  "audience": "Beginner to mid-level. Has sent and read JSON in a REST call and knows from api-communication-fundamentals that gRPC exists and uses Protobuf over HTTP/2. Has probably never looked at bytes on the wire or thought about two service versions talking at once.",
+  "objectives": [
+    { "id": "O1", "text": "Explain what serialization is and why it matters: turning in-memory objects into bytes for the network, disk or a queue, and the cost in size and CPU of the format chosen.", "acceptance": "A diagram step shows a service object turning into bytes, crossing a link, and turning back into an object in a second service. Step text names serialize, deserialize and payload size, and says the format affects bandwidth, latency and CPU. Max 3 floating labels.", "interview": "What is serialization and why would you care which format you pick?" },
+    { "id": "O2", "text": "Compare text formats (JSON, XML) with binary formats (Protobuf, Avro, Thrift, MessagePack) on size, speed, readability, schema and tooling.", "acceptance": "A compare board has one row per format (JSON, Protobuf, Avro, MessagePack) with columns for encoding, schema needed, human-readable and best fit. Cells under 10 words. Protobuf row says field numbers on the wire; Avro row says schema travels with or is looked up for the data.", "interview": "Why might you choose Protobuf or Avro over JSON, and when would you stay with JSON?" },
+    { "id": "O3", "text": "Explain why binary is smaller: JSON repeats field names in every message, Protobuf sends a field number plus value, with varint encoding for small integers.", "acceptance": "A trace shows one small record (id 150, name 'Ann', active true) encoded frame by frame in JSON (text bytes counted) and in Protobuf (tag byte, then value bytes, running byte total). The final frame shows the byte totals side by side with the saving in percent; the Protobuf field-1 value 150 shows as 3 bytes (tag 0x08, varint 0x96 0x01). Counter updates per frame and numbers are labelled illustrative for this record.", "interview": "Why is Protobuf smaller and faster than JSON?" },
+    { "id": "O4", "text": "Explain schema evolution: backward and forward compatibility, and which changes are safe (add optional field with default, remove unused optional field and reserve it) and which break (reuse or renumber a field, change a type, make a new field required).", "acceptance": "A trace runs old and new readers/writers against each other in at least 4 frames: new writer adds field, old reader ignores it (pass); a field number is reused with a different type, old reader misreads or fails (break); a field is removed and its number reserved (safe). Each frame shows a compatible or broken verdict and which side (backward or forward) it is. Text defines backward (new code reads old data) and forward (old code reads new data) in one line each.", "interview": "How do you change a message schema without breaking running services?" },
+    { "id": "O5", "text": "Explain how the rollout order and the contract mechanism keep a fleet safe during rolling deploys and long-lived stored or queued data: schema registry, field numbers, reserved fields, defaults, and why producers and consumers upgrade at different times.", "acceptance": "A live sim has a switch for change type (add optional field, rename field number, change type) and a switch for upgrade order (consumers first, producers first). Counters show decode errors and dropped or misread messages for old and new consumers. Safe additive change shows 0 errors in either order; breaking change shows errors in at least one order; direction of each counter is proven by a check file.", "interview": "During a rolling deploy, half your consumers are on the old schema. What can go wrong and how do you prevent it?" },
+    { "id": "O6", "text": "Choose a format for a given situation: public REST API, internal service-to-service RPC, event stream through Kafka, and long-term storage or analytics files.", "acceptance": "A sort board classifies at least 6 scenarios into JSON, Protobuf/gRPC, Avro with registry, or columnar file (Parquet) with a one-line reason each, including the nuance that JSON stays right for public and browser-facing APIs. A pick or flip step recalls the main decisions and the 30-second answer.", "interview": "Which serialization format would you use for our event bus, and which for the public API?" }
+  ],
+  "mandatoryConcepts": [
+    "Serialization and deserialization, and the cost of a format in size, CPU and debuggability",
+    "Text vs binary formats: JSON, XML vs Protobuf, Avro, Thrift, MessagePack",
+    "Schema-based vs self-describing formats; IDL and code generation",
+    "Protobuf basics: field numbers (tags), wire types, varint, unknown fields skipped",
+    "Backward vs forward compatibility and safe vs breaking schema changes",
+    "Schema evolution rules: add optional with default, never reuse or renumber a field, reserve removed fields",
+    "Schema registry and compatibility checks for event streams (Avro with Kafka as an example)",
+    "Rolling deploys: old and new versions run at the same time; storage and queues keep old data for long"
+  ],
+  "supportingConcepts": [
+    "Avro resolves writer schema against reader schema by field name, so field order is not on the wire",
+    "Thrift as a Protobuf cousin, one sentence",
+    "Columnar file formats (Parquet, ORC) for analytics, one sentence; detail belongs to data-warehouse topics",
+    "Compression (gzip, zstd) is separate from encoding and stacks on top of it",
+    "Human debugging: binary needs tooling to inspect; JSON can be read in a terminal",
+    "Numbers and dates in JSON: no int64 safety in JavaScript, no native date type",
+    "JSON Schema / OpenAPI as the schema story for REST",
+    "Tolerant reader pattern and API versioning (URL or header) as the alternative to in-place evolution",
+    "Real systems as examples only: Google (Protobuf), Kafka with Confluent Schema Registry (Avro), gRPC, Thrift at Facebook origins"
+  ],
+  "prerequisites": ["api-communication-fundamentals"],
+  "misconceptions": [
+    "Binary is always better than JSON (it costs debuggability, tooling and browser friendliness; JSON is right for public APIs and small payloads).",
+    "Smaller payload means a faster system (network and DB usually dominate; measure before switching).",
+    "gRPC and Protobuf are the same thing (Protobuf is the encoding, gRPC is the RPC framework that commonly uses it; transport is covered in api-communication-fundamentals).",
+    "Deleting a field is safe if nobody uses it (old data and old readers may still carry its number; reserve it).",
+    "Renaming a field in Protobuf breaks the wire (the name is not on the wire, the number is; renaming breaks JSON and Avro by name).",
+    "Adding a required field is just an addition (old writers never send it so new readers fail; use optional with a default).",
+    "All consumers upgrade at the same time (rolling deploys, mobile apps, retained queue messages and stored files mean mixed versions are normal)."
+  ],
+  "interviewQuestions": [
+    "What is serialization and which formats do you know?",
+    "Why is Protobuf smaller and faster than JSON, and what do you give up?",
+    "What is the difference between backward and forward compatibility?",
+    "How do you add or remove a field without breaking consumers?",
+    "How do you evolve events on Kafka when producers and consumers deploy independently?",
+    "What does a schema registry do?",
+    "Which format would you pick for a public API vs internal services vs data lake storage?"
+  ],
+  "steps": [
+    { "n": 1, "goal": "Why serialization matters: objects cannot cross a network, so service A turns an object into bytes and service B turns them back; the format sets size, CPU and what can be debugged (O1).", "engine": "diagram", "why": "Something flows between places. 3 nodes: service A, a link or queue block, service B. Max 3 labels: 'object', 'bytes' size pill, 'object' on the far side. Stage focus on the encode, then decode. Keep it short; do not teach protocols (api-communication-fundamentals)." },
+    { "n": 2, "goal": "Format landscape: JSON and XML text vs Protobuf, Avro, Thrift and MessagePack binary, on encoding, schema, readability and best fit (O2).", "engine": "board:columns", "why": "Pure comparison with row-by-row reveal, one row per format, columns encoding, schema, human-readable, best fit. Cells under 10 words. Highlight that a schema is what makes small and fast possible and also what makes evolution a discipline." },
+    { "n": 3, "goal": "Why binary is smaller: JSON repeats field names in every message; Protobuf sends a tag plus value and packs small ints as varints; count the bytes for one record (O3).", "engine": "prepsim:trace", "why": "State over time: encoded bytes per field and a running byte total in two formats. Frames: JSON field by field, Protobuf field by field (08 96 01 for id 150), then side-by-side totals. A diagram cannot show the byte counter growing. Numbers are exact for this record but labelled illustrative for real payloads (savings depend on field names and values; gzip narrows the gap). Phone: counters carry the lesson." },
+    { "n": 4, "goal": "Schema evolution rules: old and new readers and writers meet; adding an optional field is safe, reusing a field number or changing a type breaks, removing a field needs reserve (O4).", "engine": "prepsim:trace", "why": "State over time: writer version, reader version, bytes, verdict per frame, with backward and forward labelled. Frames: add optional field (old reader skips unknown), reuse number with new type (misread), remove and reserve (safe), add required (old data fails). Shows the failure instead of a rule list." },
+    { "n": 5, "goal": "Mixed fleets: during a rolling deploy producers and consumers run different versions; a safe additive change survives any order, a breaking one fails in one order, so changes ship expand then contract and a registry checks compatibility (O5).", "engine": "prepsim:live", "why": "Weighted traffic with counters and switches shows decode errors with a safe vs breaking change and with consumers-first vs producers-first (pattern: live sim for what-ifs). Switches: change type, upgrade order. Counters: decode errors, messages misread, messages OK. Check file proves counter direction only. Mention schema registry as the guard that rejects the breaking change at publish time." },
+    { "n": 6, "goal": "Which format where: classify 6-7 scenarios into JSON, Protobuf/gRPC, Avro with registry, or Parquet (O6).", "engine": "board:sort", "why": "Classification with a reason each. Items: public REST API for browsers, internal microservice RPC, Kafka event stream with many consumers, mobile client with bandwidth limits, config file edited by humans, analytics files in a data lake, cache values in Redis. Includes the nuance that JSON stays for public and human-edited data." },
+    { "n": 7, "goal": "Decide: need to rename a field, remove an old field, add a required field, pick a format for an event bus; choose the safe move (O4-O6).", "engine": "board:pick", "why": "Scenario to decision with plausible wrong options (rename in place vs add new field and migrate; reuse number vs reserve; required vs optional with default; JSON everywhere vs Avro plus registry). Tests applied judgment." },
+    { "n": 8, "goal": "Say it: recall serialization, varint and tag, backward vs forward, safe changes, reserve, schema registry, and the 30-second answer (O1-O6).", "engine": "board:flip", "why": "Facts to recall map to flip cards; ends with the interview-ready summary and pointers to kafka-event-streaming and event-driven-pub-sub for where the schema lives in practice." }
+  ],
+  "engines": ["diagram", "board:columns", "prepsim:trace", "prepsim:live", "board:sort", "board:pick", "board:flip"],
+  "scenarios": [
+    { "id": "S1", "change": "Step 1: play encode then decode", "expect": "object becomes bytes at service A, bytes cross the link with a size pill, object is rebuilt at service B" },
+    { "id": "S2", "change": "Step 3: advance frames through JSON then Protobuf", "expect": "JSON counter grows with repeated field names; Protobuf shows tag 0x08 then varint 0x96 0x01 for 150; final frame shows both totals and the saving" },
+    { "id": "S3", "change": "Step 4: advance frames add optional field, reuse field number, reserve removed field", "expect": "add optional shows old reader skipping it with a pass verdict; reuse with new type shows a broken verdict; reserve shows safe; each frame names backward or forward" },
+    { "id": "S4", "change": "Step 5: change type from add optional field to change field type, upgrade order consumers-first to producers-first", "expect": "additive change keeps decode errors at 0 in both orders; breaking change raises errors in at least one order" },
+    { "id": "S5", "change": "Step 6: place all items", "expect": "browser API and human-edited config go to JSON; internal RPC to Protobuf/gRPC; Kafka events to Avro with registry; analytics files to Parquet; each placement shows its reason" }
+  ],
+  "outOfScope": [
+    "gRPC, HTTP/2 and REST transport mechanics (api-communication-fundamentals)",
+    "Kafka internals, partitions and consumer groups (kafka-event-streaming)",
+    "Pub-sub delivery semantics (event-driven-pub-sub)",
+    "API versioning strategies beyond a one-line alternative",
+    "Parquet and ORC internals, data warehouse design",
+    "Compression algorithms in depth, cryptographic signing, TLS",
+    "Hand-writing bit-level encodings beyond the one varint example",
+    "AI/LLM topics"
+  ],
+  "files": [
+    "src/content/lessons/system-design/data-serialization-schema.ts",
+    "src/content/lessons/system-design/data-serialization-schema.check.mjs"
+  ],
+  "assumptions": [
+    "Research rounds not used: Protobuf wire format (tag = field_number<<3 | wire_type; field 1 varint 150 encodes as 08 96 01; field numbers 1-15 take a one-byte tag; unknown fields skipped; reserved for removed fields) and Avro writer/reader schema resolution are stable, well-known material (protobuf.dev encoding guide). The builder must re-verify exact byte counts for the step 3 record against the protobuf.dev encoding page, and record the URL in dev-ai/knowledge/research/data-serialization-schema.md.",
+    "Step 3 byte numbers are computed for one tiny record and labelled illustrative; real savings depend on payload, and gzip narrows the gap for JSON.",
+    "No Try It step: no existing rules module fits byte maths or compatibility; a new module would be an engine change. PrepSim trace and live carry the state-over-time content.",
+    "Skeleton is not the default columns+pick+flip: two traces and a live sim lead because the lesson is about bytes and mixed versions over time; columns, sort, pick and flip frame them.",
+    "Phone readability: step 1 diagram has 3 nodes and 3 labels; steps 3 and 5 are counter-led.",
+    "Length about 10 minutes, priority P2 and id FND020 taken from dev-ai/state/curriculum/system-design.json.",
+    "Prerequisite is only api-communication-fundamentals; no other slug is assumed to exist before this topic.",
+    "No AI/LLM content."
+  ],
+  "engineChange": null
+}

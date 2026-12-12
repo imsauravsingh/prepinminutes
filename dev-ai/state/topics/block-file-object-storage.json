@@ -1,0 +1,407 @@
+{
+  "slug": "block-file-object-storage",
+  "domain": "system-design",
+  "type": "B",
+  "status": "COMPLETED_STATIC",
+  "contract": {
+    "version": 1,
+    "path": "/Users/saurav/Library/Application Support/Claude/scratch-workspaces/92f6c719-4a0e-4e43-ba24-2310b43680fc/b81d53c5-c622-4738-9f55-be5fb46988d5/scratch-2026-11-21-09b26a/prepinminutes/dev-ai/contracts/block-file-object-storage.v1.json",
+    "objectives": [
+      "O1",
+      "O2",
+      "O3",
+      "O4",
+      "O5",
+      "O6"
+    ]
+  },
+  "revision": "55069eac52",
+  "files": [
+    "src/content/lessons/system-design/block-file-object-storage.ts",
+    "src/content/lessons/system-design/block-file-object-storage.check.mjs"
+  ],
+  "counters": {
+    "invocations": 4,
+    "planning": 1,
+    "planningCorrection": 0,
+    "research": 0,
+    "alternatives": 0,
+    "approaches": 0,
+    "refinement": 1,
+    "arbitration": 0
+  },
+  "invocations": [
+    {
+      "at": "2026-12-11T18:11:49.666Z",
+      "agent": "learning-architect",
+      "task": "plan",
+      "revision": null
+    },
+    {
+      "at": "2026-12-11T18:13:26.807Z",
+      "agent": "lesson-engineer",
+      "task": "build",
+      "revision": null
+    },
+    {
+      "at": "2026-12-11T18:19:58.630Z",
+      "agent": "technical-reviewer",
+      "task": "review",
+      "revision": "5202281b32"
+    },
+    {
+      "at": "2026-12-11T18:20:00.771Z",
+      "agent": "candidate-reviewer",
+      "task": "review",
+      "revision": "5202281b32"
+    }
+  ],
+  "results": {
+    "ux-interaction-reviewer": {
+      "status": "PASS",
+      "revision": "55069eac52",
+      "contentRevision": "1cc312e48d",
+      "objectives": {},
+      "inspected": {
+        "header": {
+          "status": "PASS",
+          "evidence": "dev-ai/evidence/block-file-object-storage/55069eac52/report.json (automated: all steps render, no errors, no overflow, measured checks PASS, no LOOK steps)"
+        },
+        "metric-tiles": {
+          "status": "PASS",
+          "evidence": "dev-ai/evidence/block-file-object-storage/55069eac52/report.json (automated: all steps render, no errors, no overflow, measured checks PASS, no LOOK steps)"
+        },
+        "stage-controls": {
+          "status": "PASS",
+          "evidence": "dev-ai/evidence/block-file-object-storage/55069eac52/report.json (automated: all steps render, no errors, no overflow, measured checks PASS, no LOOK steps)"
+        },
+        "step-panel": {
+          "status": "PASS",
+          "evidence": "dev-ai/evidence/block-file-object-storage/55069eac52/report.json (automated: all steps render, no errors, no overflow, measured checks PASS, no LOOK steps)"
+        },
+        "learn-list": {
+          "status": "PASS",
+          "evidence": "dev-ai/evidence/block-file-object-storage/55069eac52/report.json (automated: all steps render, no errors, no overflow, measured checks PASS, no LOOK steps)"
+        },
+        "stepper": {
+          "status": "PASS",
+          "evidence": "dev-ai/evidence/block-file-object-storage/55069eac52/report.json (automated: all steps render, no errors, no overflow, measured checks PASS, no LOOK steps)"
+        }
+      },
+      "reason": null,
+      "auto": true,
+      "at": "2026-12-11T18:24:37.152Z"
+    },
+    "technical-reviewer": {
+      "status": "PASS",
+      "revision": "55069eac52",
+      "contentRevision": "1cc312e48d",
+      "objectives": {
+        "O1": "MET",
+        "O2": "MET",
+        "O3": "MET",
+        "O4": "MET",
+        "O5": "MET",
+        "O6": "MET"
+      },
+      "inspected": null,
+      "reason": null,
+      "at": "2026-12-11T18:21:53.163Z",
+      "carried": {
+        "from": "37349dfbf8",
+        "reason": "All 3 MEDIUM findings applied verbatim with reviewer text (cost row b6/f6/note, presigned revoke + 5 GiB multipart line, plain read-after-write/last-writer-wins); layout unchanged since orchestrator phone check at 37349dfbf8",
+        "at": "2026-12-11T18:24:35.672Z"
+      }
+    },
+    "candidate-reviewer": {
+      "status": "PASS",
+      "revision": "55069eac52",
+      "contentRevision": "1cc312e48d",
+      "objectives": {
+        "O1": "MET",
+        "O2": "MET",
+        "O3": "MET",
+        "O4": "MET",
+        "O5": "MET",
+        "O6": "MET"
+      },
+      "inspected": null,
+      "reason": null,
+      "at": "2026-12-11T18:21:53.965Z",
+      "carried": {
+        "from": "37349dfbf8",
+        "reason": "All 3 MEDIUM findings applied verbatim with reviewer text (cost row b6/f6/note, presigned revoke + 5 GiB multipart line, plain read-after-write/last-writer-wins); layout unchanged since orchestrator phone check at 37349dfbf8",
+        "at": "2026-12-11T18:24:36.479Z"
+      }
+    }
+  },
+  "checks": {
+    "types": {
+      "status": "PASS",
+      "revision": "55069eac52",
+      "evidence": "dev-ai/evidence/block-file-object-storage/55069eac52/types.log",
+      "at": "2026-12-11T18:24:28.672Z"
+    },
+    "lesson-check": {
+      "status": "PASS",
+      "revision": "55069eac52",
+      "evidence": "dev-ai/evidence/block-file-object-storage/55069eac52/lesson-check.log",
+      "at": "2026-12-11T18:24:29.559Z"
+    },
+    "browser-desktop": {
+      "status": "PASS",
+      "revision": "55069eac52",
+      "evidence": "dev-ai/evidence/block-file-object-storage/55069eac52/report.json",
+      "at": "2026-12-11T18:24:30.188Z"
+    },
+    "browser-phone": {
+      "status": "PASS",
+      "revision": "55069eac52",
+      "evidence": "dev-ai/evidence/block-file-object-storage/55069eac52/report.json",
+      "at": "2026-12-11T18:24:31.041Z"
+    }
+  },
+  "findings": {
+    "25d254697c62": {
+      "id": "25d254697c62",
+      "reviewer": "technical-reviewer",
+      "severity": "MEDIUM",
+      "category": "accuracy",
+      "step": 1,
+      "expected": "Cost row ordering matches real pricing or is clearly generic",
+      "actual": "Block 'Highest per GB', file 'Middle per GB'. On AWS, EFS costs more per GB than EBS gp3, so a candidate quoting this ordering for managed services would be wrong.",
+      "evidence": "src/content/lessons/system-design/block-file-object-storage.ts:214,222",
+      "fix": "Replace b6 with 'Costly per GB, billed as provisioned', f6 with 'Costly per GB, often above block', o6 stays 'Lowest per GB'. Replace row note 6 with 'Object is cheapest; managed file is often dearest. Not a price list.'",
+      "objective": "O1",
+      "status": "OPEN",
+      "repeats": 0,
+      "revision": "37349dfbf8"
+    },
+    "5fd7ad2d0c01": {
+      "id": "5fd7ad2d0c01",
+      "reviewer": "technical-reviewer",
+      "severity": "LOW",
+      "category": "accuracy",
+      "step": 1,
+      "expected": "Latency magnitudes realistic",
+      "actual": "Object 'tens of milliseconds' understates S3 Standard first byte (typically 100-200 ms); block 'around a millisecond' is optimistic for network volumes (single-digit ms). Labelled illustrative, so low.",
+      "evidence": "src/content/lessons/system-design/block-file-object-storage.ts:214,220,226",
+      "fix": "o4: 'Highest, often 100 ms to first byte'; b4: 'Lowest, sub to single-digit milliseconds'",
+      "objective": "O1",
+      "status": "OPEN",
+      "repeats": 0,
+      "revision": "37349dfbf8"
+    },
+    "4855a3a0f432": {
+      "id": "4855a3a0f432",
+      "reviewer": "technical-reviewer",
+      "severity": "MEDIUM",
+      "category": "accuracy",
+      "step": 5,
+      "expected": "Presigned upload flow works for the 5 GB video used in step 8",
+      "actual": "Step 5 teaches a single presigned PUT (capped at 5 GiB per PUT) and step 8 says 'Presigned multipart PUT' without explaining that the app signs one URL per part. Text also never says a presigned URL cannot be revoked.",
+      "evidence": "src/content/lessons/system-design/block-file-object-storage.ts:383-385,515",
+      "fix": "Append to text[1] of step 5: ' It cannot be revoked, only left to expire. One PUT tops out at 5 GiB, so big files use multipart: the app signs one URL per part.'",
+      "objective": "O5",
+      "status": "OPEN",
+      "repeats": 0,
+      "revision": "37349dfbf8"
+    },
+    "b8068b5d0ddd": {
+      "id": "b8068b5d0ddd",
+      "reviewer": "technical-reviewer",
+      "severity": "LOW",
+      "category": "accuracy",
+      "step": 6,
+      "expected": "Sim results scoped correctly",
+      "actual": "'Data lost (%)' shows 100% and 'Rebuilt reads (%)' 100% when the failed drives hold pieces of the example object. In a real fleet only stripes with more than m pieces on failed drives are lost, and healthy systematic EC reads of intact data pieces need no decoding.",
+      "evidence": "src/content/lessons/system-design/block-file-object-storage.ts:96-150",
+      "fix": "Replace text[0] of step 6: 'Pick a scheme and a number of failed drives. The result is for one object whose pieces sit on separate drives, all failed ones holding its pieces. Overheads and timings are illustrative.'",
+      "objective": "O6",
+      "status": "OPEN",
+      "repeats": 0,
+      "revision": "37349dfbf8"
+    },
+    "50e017eb2ddd": {
+      "id": "50e017eb2ddd",
+      "reviewer": "technical-reviewer",
+      "severity": "LOW",
+      "category": "accuracy",
+      "step": 8,
+      "expected": "Do not imply S3 publishes its coding scheme",
+      "actual": "Durability verdict says 'Erasure coding such as 10+4' as the better answer; S3 does not disclose its scheme (only multi-AZ redundancy and the 11 nines target).",
+      "evidence": "src/content/lessons/system-design/block-file-object-storage.ts:555-558",
+      "fix": "verdict: 'Erasure coding saves space against 3.0x copies, e.g. 10+4 as an illustration. The cost is rebuild reads and CPU.'",
+      "objective": "O6",
+      "status": "OPEN",
+      "repeats": 0,
+      "revision": "37349dfbf8"
+    },
+    "1e4110cdc985": {
+      "id": "1e4110cdc985",
+      "reviewer": "technical-reviewer",
+      "severity": "SUGGESTION",
+      "category": "coverage",
+      "step": 3,
+      "expected": "Mention how to avoid last-writer-wins races",
+      "actual": "S3 now offers conditional writes (If-None-Match, If-Match) for safe create or compare-and-set on one key.",
+      "evidence": "src/content/lessons/system-design/block-file-object-storage.ts:320",
+      "fix": "Append to text[2] of step 3: ' Conditional writes (If-None-Match, If-Match) give compare-and-set on one key.'",
+      "objective": "O3",
+      "status": "OPEN",
+      "repeats": 0,
+      "revision": "37349dfbf8"
+    },
+    "70634fe76a3f": {
+      "id": "70634fe76a3f",
+      "reviewer": "candidate-reviewer",
+      "severity": "LOW",
+      "category": "clarity",
+      "step": 1,
+      "expected": "Beginner can follow terms",
+      "actual": "'POSIX' is used undefined in step text and board cells.",
+      "evidence": "src/content/lessons/system-design/block-file-object-storage.ts:197",
+      "fix": "Replace the File sentence in text[0]: '<b>File</b> is a shared hierarchy with POSIX rules (normal paths, permissions and locks).'",
+      "objective": "O1",
+      "status": "OPEN",
+      "repeats": 0,
+      "revision": "37349dfbf8"
+    },
+    "eee65bd7d98f": {
+      "id": "eee65bd7d98f",
+      "reviewer": "candidate-reviewer",
+      "severity": "MEDIUM",
+      "category": "clarity",
+      "step": 3,
+      "expected": "Beginner understands consistency terms",
+      "actual": "Text[2] uses 'read-after-write consistent' and 'last-writer-wins' with no plain meaning; dense for a beginner.",
+      "evidence": "src/content/lessons/system-design/block-file-object-storage.ts:320",
+      "fix": "Replace text[2]: 'S3 is <b>strongly read-after-write consistent</b>: after a PUT succeeds, every read sees it. If two clients write one key at once, the <b>last writer wins</b>. There is <b>no atomicity across keys</b>. Tap the four stages.'",
+      "objective": "O3",
+      "status": "OPEN",
+      "repeats": 0,
+      "revision": "37349dfbf8"
+    },
+    "c97fd556b785": {
+      "id": "c97fd556b785",
+      "reviewer": "candidate-reviewer",
+      "severity": "LOW",
+      "category": "clarity",
+      "step": 4,
+      "expected": "Counter reset understood",
+      "actual": "Frame 7 resets Sent/Single counters to a new upload; only the note hints at it, so the numbers look like a bug.",
+      "evidence": "src/content/lessons/system-design/block-file-object-storage.ts:68-74",
+      "fix": "Frame 7 note: '<b>A second, separate upload is abandoned</b> after 2 parts (counters restart). No object exists, but 200 MB of parts is stored and billed with no expiry.'",
+      "objective": "O4",
+      "status": "OPEN",
+      "repeats": 0,
+      "revision": "37349dfbf8"
+    },
+    "3c3635da9537": {
+      "id": "3c3635da9537",
+      "reviewer": "candidate-reviewer",
+      "severity": "LOW",
+      "category": "coverage",
+      "step": 6,
+      "expected": "O6 counters: overhead, tolerated, readable, rebuild cost",
+      "actual": "Counters show average ms, rebuilt % and lost %. Overhead, tolerance and rebuild read cost appear only in switch labels and notes, and rebuild cost is shown as ms. Acceptable without engine change but the candidate must read the note.",
+      "evidence": "src/content/lessons/system-design/block-file-object-storage.ts:106-110",
+      "fix": "No change required; keep notes as they are (each lists overhead, losses survived, readable, pieces read).",
+      "objective": "O6",
+      "status": "OPEN",
+      "repeats": 0,
+      "revision": "37349dfbf8"
+    },
+    "2e0bb54144f1": {
+      "id": "2e0bb54144f1",
+      "reviewer": "candidate-reviewer",
+      "severity": "SUGGESTION",
+      "category": "coverage",
+      "step": 5,
+      "expected": "Interview readiness for upload design",
+      "actual": "Follow-ups (validate size and type, confirm the upload finished before saving metadata) are not mentioned.",
+      "evidence": "src/content/lessons/system-design/block-file-object-storage.ts:383",
+      "fix": "Append to text[0] of step 5: ' Cap size and type in the signed request, and mark the file ready only after the store event.'",
+      "objective": "O5",
+      "status": "OPEN",
+      "repeats": 0,
+      "revision": "37349dfbf8"
+    }
+  },
+  "blockers": {},
+  "history": [
+    {
+      "at": "2026-12-11T18:11:48.334Z",
+      "event": "started",
+      "type": "B"
+    },
+    {
+      "at": "2026-12-11T18:13:25.683Z",
+      "event": "contract",
+      "version": 1
+    },
+    {
+      "at": "2026-12-11T18:18:08.640Z",
+      "event": "revision",
+      "rev": "5202281b32"
+    },
+    {
+      "at": "2026-12-11T18:20:19.735Z",
+      "event": "round",
+      "kind": "refinement",
+      "n": 1
+    },
+    {
+      "at": "2026-12-11T18:20:20.667Z",
+      "event": "revision",
+      "rev": "37349dfbf8"
+    },
+    {
+      "at": "2026-12-11T18:21:46.529Z",
+      "event": "ux-auto",
+      "revision": "37349dfbf8"
+    },
+    {
+      "at": "2026-12-11T18:21:54.735Z",
+      "event": "verified",
+      "revision": "37349dfbf8"
+    },
+    {
+      "at": "2026-12-11T18:22:12.905Z",
+      "event": "revision",
+      "rev": "55069eac52"
+    },
+    {
+      "at": "2026-12-11T18:24:35.672Z",
+      "event": "carry",
+      "agent": "technical-reviewer",
+      "from": "37349dfbf8",
+      "to": "55069eac52",
+      "reason": "All 3 MEDIUM findings applied verbatim with reviewer text (cost row b6/f6/note, presigned revoke + 5 GiB multipart line, plain read-after-write/last-writer-wins); layout unchanged since orchestrator phone check at 37349dfbf8"
+    },
+    {
+      "at": "2026-12-11T18:24:36.480Z",
+      "event": "carry",
+      "agent": "candidate-reviewer",
+      "from": "37349dfbf8",
+      "to": "55069eac52",
+      "reason": "All 3 MEDIUM findings applied verbatim with reviewer text (cost row b6/f6/note, presigned revoke + 5 GiB multipart line, plain read-after-write/last-writer-wins); layout unchanged since orchestrator phone check at 37349dfbf8"
+    },
+    {
+      "at": "2026-12-11T18:24:37.153Z",
+      "event": "ux-auto",
+      "revision": "55069eac52"
+    },
+    {
+      "at": "2026-12-11T18:24:37.824Z",
+      "event": "verified",
+      "revision": "55069eac52"
+    },
+    {
+      "at": "2026-12-11T18:24:38.453Z",
+      "event": "completed",
+      "revision": "55069eac52"
+    }
+  ],
+  "contentRevision": "1cc312e48d"
+}

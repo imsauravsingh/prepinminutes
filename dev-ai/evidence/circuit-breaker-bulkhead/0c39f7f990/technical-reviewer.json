@@ -1,0 +1,56 @@
+{
+  "status": "PASS",
+  "revision": "0c39f7f990",
+  "summary": "All recomputed numbers hold: 20, 50, 160, 200, 1,000, 10 req/s, 0.2 threads, 6.67 req/s, 27, 5,400, 220, and 193.33/200 = 96.7%, which the lesson rounds to 97%. Sim data matches the text and the illustrative labels are present. Four accuracy points could mislead in an interview: the Resilience4j/Polly default claim, the \"not charged\" message after timeouts, \"dead is cheap\", and why the bulkhead sheds load.",
+  "objectives": {
+    "O1": "MET",
+    "O2": "MET",
+    "O3": "MET",
+    "O4": "MET",
+    "O5": "MET",
+    "O6": "MET"
+  },
+  "findings": [
+    {
+      "severity": "MEDIUM",
+      "category": "accuracy",
+      "objective": "O6",
+      "step": 6,
+      "expected": "Claims about library defaults are true as stated. In Resilience4j's default aspect order, Retry wraps CircuitBreaker, which wraps TimeLimiter, which wraps Bulkhead. The TimeLimiter is outside the bulkhead and there is no overall deadline layer. Polly's guidance is retry outside the breaker, with an overall timeout outside and an attempt timeout inside. This is from memory and was not checked against current docs.",
+      "actual": "The full chain fallback(deadline(retry(breaker(bulkhead(timeout(call)))))) is called \"the Resilience4j and Polly default\". An interviewer who knows R4j could challenge the bulkhead/timeout placement and the deadline layer.",
+      "evidence": "circuit-breaker-bulkhead.ts:414 (the same idea sits in the contract O6 acceptance)",
+      "fix": "Replace the COMPOSITION takeaway with: \"Fallback( deadline( retry( breaker( bulkhead( timeout( call )))))). Retry outside the breaker matches Resilience4j's default order and Polly's guidance. Where the bulkhead and timeout sit varies by library; the timeout must bound how long a thread is held.\""
+    },
+    {
+      "severity": "MEDIUM",
+      "category": "accuracy",
+      "objective": "O5",
+      "step": 7,
+      "expected": "A payments failure message must be true. When a call timed out, the charge may have succeeded, so \"you were not charged\" can be false. It is only safe when the breaker was open and no call was sent.",
+      "actual": "The exchange says \"Payment unavailable, you were not charged\" with the takeaway \"Fail fast and say so\". The Choose step reuses it for the \"Payments slow\" case, where earlier attempts timed out. That teaches an unsafe message.",
+      "evidence": "circuit-breaker-bulkhead.ts:364-366 (reused at line 790)",
+      "fix": "Replace the paymentsError takeaway with: \"Fail fast and say so. Never show “paid” when no charge happened. “Not charged” is only safe when no call was sent, as with an open breaker. After a timeout the charge may have gone through, so say “we are checking” and settle it later with the same idempotency key.\""
+    },
+    {
+      "severity": "MEDIUM",
+      "category": "accuracy",
+      "objective": "O1",
+      "step": 2,
+      "expected": "\"Down is cheap\" holds only when the dependency fails fast, for example with connection refused. A host that never answers holds threads like a slow one.",
+      "actual": "The note says \"A dead dependency is cheap\". A candidate could carry \"down is harmless\" into an interview. The var text \"refused in 5 ms\" is correct but the note does not repeat the condition.",
+      "evidence": "circuit-breaker-bulkhead.ts:73",
+      "fix": "Replace the note with: \"A dependency that refuses connections is cheap: it fails at once and holds a thread for 5 ms. <b>Slow is worse than down</b>, because slow calls hold threads. A dead host that never answers behaves like a slow one, which is why timeouts still matter.\""
+    },
+    {
+      "severity": "MEDIUM",
+      "category": "accuracy",
+      "objective": "O5",
+      "step": 5,
+      "expected": "The reason 193.3 req/s go to the fallback is stated. A bulkhead rejects extra calls immediately when its 20 slots are busy. If it queued them, they would wait like the shared case.",
+      "actual": "The text says \"the other 193.3 take a fallback\" and the switch note says the same. Neither says that rejection is what triggers the fallback, so the numbers look arbitrary.",
+      "evidence": "circuit-breaker-bulkhead.ts:723 and :312",
+      "fix": "In text[1] replace \"and the other 193.3 take a fallback\" with \"and the other 193.3 are rejected at once by the full bulkhead, so they take the fallback instead of queuing\". In the switch note replace \"The other 193.3 get the fallback.\" with \"The other 193.3 are rejected at once and get the fallback.\""
+    }
+  ],
+  "inspected": {}
+}

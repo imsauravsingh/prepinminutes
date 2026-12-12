@@ -1,0 +1,13 @@
+ok - 8 steps with the planned engines
+ok - shown nodes exist, at most 3 labels per view, 2-4 short paragraphs under 900 chars
+ok - step 1 hit ends at the edge, miss reaches the origin
+ok - sims validate
+ok - key trace: hit ratio recomputed per request, utm misses then hits after the fix
+ok - deploy trace: stale window for same URL, instant fresh for new URL
+ok - shield sim: origin share drops with the shield, edge hit ratio unchanged, text numbers match
+ok - Cache-Control board: 6 rows, 3 columns, cells under 10 words, s-maxage is shared-only
+ok - sort board: 7 items, right sides, a reason each, unplaced start
+ok - pick board starts unanswered with 4 scenarios
+ok - flip board has the recap answers and the next-topic pointer
+11 checks passed
+layout-lint: ok (8 steps)

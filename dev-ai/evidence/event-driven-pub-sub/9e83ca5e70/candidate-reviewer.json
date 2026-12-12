@@ -1,0 +1,56 @@
+{
+ "status": "PASS",
+ "revision": "9e83ca5e70",
+ "summary": "Order is sound and every objective is met; the engineering fixes do not change the walk-through. Only the earlier minor clarity LOWs remain.",
+ "objectives": {
+  "O1": "MET",
+  "O2": "MET",
+  "O3": "MET",
+  "O4": "MET",
+  "O5": "MET",
+  "O6": "MET"
+ },
+ "findings": [
+  {
+   "severity": "LOW",
+   "category": "clarity",
+   "objective": "O1",
+   "step": 1,
+   "expected": "Beginner meets 'broker' and 'subscription' defined once before use.",
+   "actual": "Step 1 uses broker, subscriptions and topic without a definition.",
+   "evidence": "event-driven-pub-sub.ts:309-310",
+   "fix": "Add to text 2: 'A broker is a middleman service that stores events and hands a copy to each subscriber.'"
+  },
+  {
+   "severity": "LOW",
+   "category": "clarity",
+   "objective": "O3",
+   "step": 4,
+   "expected": "Named stages for retries/DLQ appear, or jargon is not promised.",
+   "actual": "Frame 4 says retries and dead-letter queue 'are named stages here' but no such stage exists; beginner may search for it.",
+   "evidence": "event-driven-pub-sub.ts:49",
+   "fix": "'Real brokers retry, then park failures in a dead-letter queue (message-queues-async-processing).'"
+  },
+  {
+   "severity": "LOW",
+   "category": "clarity",
+   "objective": "O3",
+   "step": 4,
+   "expected": "Each frame adds something.",
+   "actual": "Frames 5 and 6 show identical variables; frame 6 repeats the point.",
+   "evidence": "event-driven-pub-sub.ts:52-63",
+   "fix": "Merge frame 6 text into frame 5 note, or keep and shorten to 'B still down; order service unaware.'"
+  },
+  {
+   "severity": "LOW",
+   "category": "coverage",
+   "objective": "O2",
+   "step": 2,
+   "expected": "Choreography vs orchestration as a row (mandatory concept) and 'exactly-once is not default' misconception stated.",
+   "actual": "Choreography/orchestration appears only as a text line and summary point; exactly-once not stated.",
+   "evidence": "event-driven-pub-sub.ts:377,416",
+   "fix": "Keep summary line; add to flip card f4: 'Most brokers do not give exactly-once by default.'"
+  }
+ ],
+ "inspected": {}
+}

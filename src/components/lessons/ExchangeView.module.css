@@ -18,3 +18,5 @@
 .receive span { color: var(--blue-ink); }
 .receive span::after { left: 1px; transform: rotate(-135deg); }
 .grid p { margin-bottom: 0; }
+.grid .wide { grid-column: 1 / -1; }
+.grid .wide svg { max-width: 46rem; margin: 0 auto; }

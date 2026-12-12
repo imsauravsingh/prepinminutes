@@ -15,6 +15,7 @@ import {
   ArrowRight,
   X,
 } from "lucide-react";
+import { INTERVIEWS_ENABLED } from "@/lib/features";
 
 export function PlanReadyWorkspace() {
   const [showHowItWorksModal, setShowHowItWorksModal] = useState(false);
@@ -33,8 +34,9 @@ export function PlanReadyWorkspace() {
             <span className="text-2xl sm:text-3xl">👋</span>
           </h1>
           <p className="text-sm text-ink-muted sm:text-[15px]">
-            We&apos;ve got your details. Now, how would you like to continue
-            your preparation journey?
+            {INTERVIEWS_ENABLED
+              ? "We've got your details. Now, how would you like to continue your preparation journey?"
+              : "We've got your details. Create your plan and start preparing."}
           </p>
         </div>
 
@@ -47,7 +49,8 @@ export function PlanReadyWorkspace() {
       {/* 2. Main Two Path Cards + Optional Journey Decoration */}
       <div className="flex flex-col xl:flex-row items-stretch gap-6 xl:gap-8 w-full">
         {/* Left & Right Cards Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 flex-1">
+        <div className={`grid grid-cols-1 gap-6 flex-1 ${INTERVIEWS_ENABLED ? "md:grid-cols-2" : "max-w-xl"}`}>
+          {INTERVIEWS_ENABLED && (<>
           {/* CARD 1: Take AI Assessment (Recommended) */}
           <div className="flex flex-col justify-between rounded-3xl border-[1.5px] border-[#ffd8cc] bg-gradient-to-b from-[#fff6f2] via-white to-white p-6 sm:p-7 shadow-[0_8px_30px_rgba(255,108,71,0.06)] transition-all hover:shadow-[0_12px_36px_rgba(255,108,71,0.1)] relative overflow-hidden">
             <div className="flex flex-col gap-5">
@@ -134,6 +137,7 @@ export function PlanReadyWorkspace() {
               </div>
             </div>
           </div>
+          </>)}
 
           {/* CARD 2: Create My Preparation Plan */}
           <div className="flex flex-col justify-between rounded-3xl border-[1.5px] border-[#dbeafe] bg-gradient-to-b from-[#f0f7ff] via-white to-white p-6 sm:p-7 shadow-[0_8px_30px_rgba(59,130,246,0.06)] transition-all hover:shadow-[0_12px_36px_rgba(59,130,246,0.1)] relative overflow-hidden">
@@ -233,6 +237,7 @@ export function PlanReadyWorkspace() {
         </div>
       </div>
 
+      {INTERVIEWS_ENABLED && (<>
       {/* 3. Bottom Guidance Banner */}
       <div className="flex w-full flex-col sm:flex-row sm:items-center justify-between gap-4 rounded-2xl border border-[#ede6db] bg-white p-4 sm:p-5 shadow-[0_4px_16px_rgba(30,28,26,0.02)]">
         <div className="flex items-start sm:items-center gap-3.5">
@@ -259,6 +264,7 @@ export function PlanReadyWorkspace() {
           <ArrowRight className="size-3" />
         </button>
       </div>
+      </>)}
 
       {/* 4. How It Works Modal */}
       {showHowItWorksModal && (

@@ -18,6 +18,8 @@ import {
   type AreaTopic,
   type Bucket,
 } from "@/lib/prepPlan";
+import { ALL_AREAS_ENABLED } from "@/lib/features";
+import { launchHierarchy } from "@/lib/launch";
 
 export type { AreaCategory, AreaTopic, Bucket, TopicStatus } from "@/lib/prepPlan";
 
@@ -176,7 +178,7 @@ export function useAreaDetail(slug: string) {
       weightPct: Math.round((share[slug] ?? 0) * 100),
       isWeekFocus,
       categories: area.categories,
-      sections: (hierarchy.sections ?? []).map((s) => ({ slug: s.slug, name: s.name })),
+      sections: (launchHierarchy(hierarchy).sections ?? []).map((s) => ({ slug: s.slug, name: s.name })),
       counts: area.counts,
       mustDone: area.mustDone,
       mustMinutesLeft: area.mustMinutesLeft,
@@ -195,7 +197,8 @@ export function useAreaDetail(slug: string) {
             matched: matched?.matched.map((x) => x.name) ?? [],
             unmatched: companyFocus?.unmatched ?? [],
             topicCount: area.companyTopicCount,
-            interviewSharePct: company[slug] !== undefined ? Math.round(company[slug] * 100) : null,
+            // With one area open the share is always 100%, which says nothing about the real interview.
+            interviewSharePct: ALL_AREAS_ENABLED && company[slug] !== undefined ? Math.round(company[slug] * 100) : null,
           }
         : null,
     };

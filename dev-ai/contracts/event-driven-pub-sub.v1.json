@@ -1,0 +1,103 @@
+{
+  "topic": "event-driven-pub-sub",
+  "id": "CMP010",
+  "title": "Event-Driven Architecture & Pub/Sub Brokers",
+  "domain": "system-design",
+  "section": "Intermediate",
+  "category": "Architecture Styles",
+  "priority": "P1",
+  "type": "C",
+  "audience": "Beginner to mid-level. Knows sync vs async calls, what a message and a serialization schema are, and that services can be split. Often says 'use Kafka and events' without saying who knows whom, what happens when a consumer is slow or down, or what duplicates and ordering cost.",
+  "objectives": [
+    { "id": "O1", "text": "Explain why event-driven architecture exists: the producer announces a fact and does not know or wait for its consumers, so new consumers are added without changing it.", "acceptance": "A diagram step shows an order service calling three services directly (it knows three addresses, waits on all), then publishing one event to a broker with the same three services subscribed. A later stage adds a fourth subscriber with no change on the producer side. Max 3 floating labels per stage. The candidate can say 'producer announces, consumers decide'.", "interview": "Why would you use events instead of direct calls between services?" },
+    { "id": "O2", "text": "Tell apart command, event and query, and pub/sub, point-to-point queue and log, and say which one a given message is.", "acceptance": "A compare board has columns for command, event, query (tense of name, who knows whom, expects a reply) with row reveal. A second sort board classifies at least 8 messages (e.g. ChargeCard, OrderPlaced, GetStock, SendEmail, PaymentFailed) as command or event with a one-line reason. Queue vs topic vs log is stated in text with a pointer to message-queues-async-processing and kafka-event-streaming, no internals.", "interview": "What is the difference between an event and a command? Between pub/sub and a queue?" },
+    { "id": "O3", "text": "Follow one event through a broker: publish, store, fan out to independent subscriptions, ack per subscriber, and see that one slow or down subscriber does not block the others.", "acceptance": "A trace has at least 6 frames with a stage label (publish, broker stores, deliver to A, B, C, subscriber down, catch-up). One frame shows subscriber B down with the event kept for it while A and C finish; one frame shows B receiving it after recovery. Status shown in frame text. Retries and DLQ appear only as named stages with a pointer to message-queues-async-processing.", "interview": "Walk me through what happens when a service publishes an event and one consumer is down." },
+    { "id": "O4", "text": "Show the trade-off live: producer latency stays flat as subscribers grow, but a slow consumer builds lag and the system becomes eventually consistent.", "acceptance": "A live sim has switches for subscriber count (1 or 3), one consumer slow, one consumer down, and a 'synchronous calls instead' toggle. Counters: producer latency, backlog (lag) on the slow subscriber, events delivered. Direction proven by the check file: sync mode latency rises and fails with a consumer down; event mode keeps latency flat, backlog grows then drains on recovery. Text says every number is illustrative.", "interview": "What do you gain and what do you give up with events?" },
+    { "id": "O5", "text": "State the delivery risks and the fixes: at-least-once means duplicates (make consumers idempotent), ordering holds only per key or partition, and the event schema is a contract that must evolve compatibly.", "acceptance": "A trace has at least 5 frames: duplicate delivery after a lost ack with a visible dedupe by event id; two events for one order arriving out of order across keys and the same key kept in order; a schema change breaking an old consumer vs an additive field accepted. Each frame names the risk and the fix. Pointers: serialization topic, outbox topic, no mechanics.", "interview": "How do you handle duplicate or out-of-order events? How do you change an event's shape safely?" },
+    { "id": "O6", "text": "Decide and say it: when events fit, when a direct call or queue fits better, and name the cost accepted.", "acceptance": "A pick board has at least 4 scenarios with plausible wrong options (e.g. user needs an immediate answer to a pricing check, order placed fanning out to email, analytics and inventory, one worker pool processing jobs, audit trail needing replay). Explanations state choice, reason and cost. A flip board recalls definitions, the delivery risks and the trade-off list.", "interview": "Would you make this event-driven? Why or why not?" }
+  ],
+  "mandatoryConcepts": [
+    "Event: an immutable fact that something happened (past tense); command asks for something; query asks for data",
+    "Producer, broker, topic, subscription, consumer; producer does not know consumers",
+    "Pub/sub fan-out: each subscription gets its own copy; consumers progress independently",
+    "Pub/sub vs point-to-point queue (competing consumers) vs log, differences only",
+    "Decoupling in time and knowledge; eventual consistency as the price",
+    "Consumer lag and slow-consumer isolation",
+    "At-least-once delivery means duplicates: idempotent consumers, event id",
+    "Ordering: guaranteed only within a key or partition, not globally",
+    "Event schema as a contract: add fields compatibly, version when breaking",
+    "Choreography (services react to events) vs orchestration (a coordinator commands), one row, with pointer to saga topic",
+    "Cons: hard to trace flow, debugging, duplicates, no immediate answer, schema coupling"
+  ],
+  "supportingConcepts": [
+    "Event notification vs event-carried state transfer (thin vs fat events), one sentence each",
+    "Event sourcing named only, pointer to saga-pattern-cqrs",
+    "Dual-write problem named, pointer to transactional-outbox-cdc",
+    "Broker examples as names only: Kafka, RabbitMQ, SNS/SQS, Google Pub/Sub, NATS; no feature comparison",
+    "Retention and replay for new consumers, one sentence",
+    "Correlation id for tracing a flow across services, one sentence",
+    "Real system: order placed event fanning out to email, inventory, analytics"
+  ],
+  "prerequisites": ["sync-vs-async-communication", "data-serialization-schema", "api-communication-fundamentals", "monolith-to-microservices"],
+  "misconceptions": [
+    "Event-driven means using Kafka (it is a design style; a broker is one tool, and pub/sub works on many brokers).",
+    "Events make everything faster (the producer returns sooner, but end-to-end completion is later and consistency is eventual).",
+    "An event and a command are the same message (a command targets one handler and may fail; an event states a fact and anyone may react).",
+    "Exactly-once delivery is the default (most brokers give at-least-once; consumers must tolerate duplicates).",
+    "Events arrive in the order they were sent (only within a key or partition, if at all).",
+    "Pub/sub and a queue are the same (a queue shares work among consumers; pub/sub gives each subscriber its own copy).",
+    "Decoupled means independent of the event shape (consumers still depend on the schema contract).",
+    "Every interaction should be an event (requests needing an immediate answer stay synchronous)."
+  ],
+  "interviewQuestions": [
+    "Why use an event-driven design instead of direct service calls?",
+    "What is the difference between an event and a command?",
+    "How is pub/sub different from a message queue?",
+    "What happens if one consumer is slow or down?",
+    "How do you handle duplicate and out-of-order events?",
+    "How do you change an event schema without breaking consumers?",
+    "What are the downsides of event-driven systems, and how do you debug one?",
+    "Choreography or orchestration for this workflow?"
+  ],
+  "steps": [
+    { "n": 1, "goal": "Direct calls vs publishing a fact: the producer stops knowing its consumers, and a fourth consumer joins without touching it (O1).", "engine": "diagram", "why": "Something is built up and traffic flows. Stage 1 order service with three direct lines and waiting badges. Stage 2 one event to a broker with three subscriptions. Stage 3 add a fourth subscriber, producer unchanged. Max 3 labels per stage. Not the default skeleton opener." },
+    { "n": 2, "goal": "Command, event, query side by side, plus queue vs topic vs log in one row each (O2).", "engine": "board:columns", "why": "Pure comparison with row reveal. Columns: name tense, who knows whom, expects reply. Final rows give pub/sub, queue, log with pointers to later topics." },
+    { "n": 3, "goal": "Classify messages: command or event, with a reason (O2).", "engine": "board:sort", "why": "Classification builds the naming habit interviewers probe (ChargeCard vs PaymentCharged). At least 8 items including a grey one such as a thin vs fat event." },
+    { "n": 4, "goal": "Follow one event through the broker to three subscribers, one of them down, then catching up (O3).", "engine": "prepsim:trace", "why": "State over time: publish, store, deliver, per-subscriber ack, outage kept, catch-up. Shows isolation and why the broker stores events. Retries/DLQ named only." },
+    { "n": 5, "goal": "Add subscribers, slow or fail one, or switch to synchronous calls, and watch producer latency, lag and delivery (O4).", "engine": "prepsim:live", "why": "Switches and counters show the gain (flat producer latency, isolation) and the price (lag, eventual consistency) better than prose. Numbers illustrative." },
+    { "n": 6, "goal": "Delivery risks: duplicate after a lost ack, out-of-order across keys, a breaking schema change, each with its fix (O5).", "engine": "prepsim:trace", "why": "Three short event sequences over time; second trace in the lesson but a different question from step 4. Frames name risk and fix; pointers to outbox and serialization topics." },
+    { "n": 7, "goal": "Decide four scenarios: event, direct call, queue, or events with replay (O6).", "engine": "board:pick", "why": "Applied judgment with plausible wrong options. Explanations name the cost accepted. No AI/LLM scenarios." },
+    { "n": 8, "goal": "Say it: definitions, risks and fixes, trade-offs and a 30-second answer (O2, O5, O6).", "engine": "board:flip", "why": "Recall cards for event vs command, pub/sub vs queue, at-least-once plus idempotency, ordering per key, and the cost list. Ends with pointers to queues, Kafka, outbox and saga topics." }
+  ],
+  "engines": ["diagram", "board:columns", "board:sort", "prepsim:trace", "prepsim:live", "board:pick", "board:flip"],
+  "scenarios": [
+    { "id": "S1", "change": "Step 1: advance through the three stages", "expect": "direct lines collapse to one publish; fourth subscriber appears with the producer unchanged; no stage has more than 3 labels" },
+    { "id": "S2", "change": "Step 2: reveal all rows", "expect": "command, event and query each have distinct tense, knowledge and reply columns; queue, topic and log rows carry pointers, no internals" },
+    { "id": "S3", "change": "Step 3: place all 8 messages", "expect": "past-tense facts accepted as events, imperative asks as commands, each with a reason; grey item explained" },
+    { "id": "S4", "change": "Step 4: advance through all frames", "expect": "stage label advances; one frame shows B down while A and C are acked; a later frame shows B receiving the stored event" },
+    { "id": "S5", "change": "Step 5: set subscribers to 3, slow one consumer, then fail it, then switch to synchronous", "expect": "event mode: producer latency flat, backlog grows on the slow one and drains on recovery; sync mode: latency rises and requests fail while a consumer is down; switching back reverses it" },
+    { "id": "S6", "change": "Step 6: advance through all frames", "expect": "duplicate is dropped by event id; same-key events stay ordered while cross-key order is not promised; additive field accepted and breaking change flagged" },
+    { "id": "S7", "change": "Step 7: choose a wrong option", "expect": "feedback names the requirement the option misses and what the right option costs" }
+  ],
+  "outOfScope": [
+    "Kafka internals: partitions, offsets, consumer groups, replication (kafka-event-streaming)",
+    "Point-to-point queues, retries, backoff and DLQ in depth (message-queues-async-processing)",
+    "Transactional outbox and CDC mechanics (transactional-outbox-cdc)",
+    "Saga, CQRS and event sourcing mechanics (saga-pattern-cqrs)",
+    "Schema formats and registries in depth (data-serialization-schema)",
+    "Broker vendor feature, configuration or pricing comparisons",
+    "AI/LLM event pipelines and any AI topics"
+  ],
+  "files": [
+    "src/content/lessons/system-design/event-driven-pub-sub.ts",
+    "src/content/lessons/system-design/event-driven-pub-sub.check.mjs"
+  ],
+  "assumptions": [
+    "No research: pub/sub, command vs event, at-least-once and per-key ordering are stable, standard interview material; brokers named only. Sources empty.",
+    "All numbers illustrative and labelled; check file proves counter direction and step/engine structure.",
+    "No Try It: no rules module models brokers; PrepSim live covers the what-if. No engine change.",
+    "Steps: 8 (type C allows the upper range). Skeleton deliberately differs from columns+pick+flip: diagram opener, two traces, a live sim and a sort carry the teaching.",
+    "Prerequisite monolith-to-microservices precedes this topic in curriculum order; priority P1 and id CMP010 taken from dev-ai/state/curriculum/system-design.json."
+  ],
+  "engineChange": null
+}

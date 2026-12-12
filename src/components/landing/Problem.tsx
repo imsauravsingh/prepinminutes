@@ -3,6 +3,7 @@ import type { CSSProperties } from "react";
 import { PrepSection } from "./journey/PrepSection";
 import { RevealOnView } from "./RevealOnView";
 import { TiltCard } from "./motion/TiltCard";
+import { RESULTS_ENABLED } from "@/lib/features";
 
 /**
  * Each common prep problem is a sticky note pinned to the wall, with a small
@@ -34,7 +35,7 @@ const problems: {
     rot: 1.6,
     title: "Generic questions",
     description: "Practicing questions that never come up, instead of scenarios for the role you want.",
-    fix: "Questions tailored to your role, company, and level.",
+    fix: RESULTS_ENABLED ? "Questions tailored to your role, company, and level." : "Topics picked for your role, company, and level.",
   },
   {
     icon: EyeOff,
@@ -43,7 +44,7 @@ const problems: {
     rot: -1.2,
     title: "No feedback",
     description: "Practicing in the dark, so the same mistakes keep repeating without you noticing.",
-    fix: "Every answer graded, with clear and specific feedback.",
+    fix: RESULTS_ENABLED ? "Every answer graded, with clear and specific feedback." : "Lessons that show what happens when a design choice goes wrong.",
   },
   {
     icon: RotateCcw,
@@ -52,7 +53,7 @@ const problems: {
     rot: 2.1,
     title: "No structured revision",
     description: "Key concepts fade within days because nothing brings weak spots back for review.",
-    fix: "Smart revision that brings weak topics back on time.",
+    fix: RESULTS_ENABLED ? "Smart revision that brings weak topics back on time." : "A short recap in every lesson, and days kept for revision.",
   },
 ];
 

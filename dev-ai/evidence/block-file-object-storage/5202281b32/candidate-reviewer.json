@@ -1,0 +1,65 @@
+{
+  "status": "PASS",
+  "revision": "5202281b32",
+  "summary": "All six objectives are met in order: compare, match, object anatomy, multipart, upload flow, durability, then recall and a spoken recap. Beginners may stumble on POSIX and consistency jargon; this is a proxy review, not real-user measurement.",
+  "objectives": {
+    "O1": "MET",
+    "O2": "MET",
+    "O3": "MET",
+    "O4": "MET",
+    "O5": "MET",
+    "O6": "MET"
+  },
+  "findings": [
+    {
+      "severity": "LOW",
+      "category": "clarity",
+      "step": 1,
+      "expected": "Beginner can follow terms",
+      "actual": "'POSIX' is used undefined in step text and board cells.",
+      "evidence": "src/content/lessons/system-design/block-file-object-storage.ts:197",
+      "fix": "Replace the File sentence in text[0]: '<b>File</b> is a shared hierarchy with POSIX rules (normal paths, permissions and locks).'",
+      "objective": "O1"
+    },
+    {
+      "severity": "MEDIUM",
+      "category": "clarity",
+      "step": 3,
+      "expected": "Beginner understands consistency terms",
+      "actual": "Text[2] uses 'read-after-write consistent' and 'last-writer-wins' with no plain meaning; dense for a beginner.",
+      "evidence": "src/content/lessons/system-design/block-file-object-storage.ts:320",
+      "fix": "Replace text[2]: 'S3 is <b>strongly read-after-write consistent</b>: after a PUT succeeds, every read sees it. If two clients write one key at once, the <b>last writer wins</b>. There is <b>no atomicity across keys</b>. Tap the four stages.'",
+      "objective": "O3"
+    },
+    {
+      "severity": "LOW",
+      "category": "clarity",
+      "step": 4,
+      "expected": "Counter reset understood",
+      "actual": "Frame 7 resets Sent/Single counters to a new upload; only the note hints at it, so the numbers look like a bug.",
+      "evidence": "src/content/lessons/system-design/block-file-object-storage.ts:68-74",
+      "fix": "Frame 7 note: '<b>A second, separate upload is abandoned</b> after 2 parts (counters restart). No object exists, but 200 MB of parts is stored and billed with no expiry.'",
+      "objective": "O4"
+    },
+    {
+      "severity": "LOW",
+      "category": "coverage",
+      "step": 6,
+      "expected": "O6 counters: overhead, tolerated, readable, rebuild cost",
+      "actual": "Counters show average ms, rebuilt % and lost %. Overhead, tolerance and rebuild read cost appear only in switch labels and notes, and rebuild cost is shown as ms. Acceptable without engine change but the candidate must read the note.",
+      "evidence": "src/content/lessons/system-design/block-file-object-storage.ts:106-110",
+      "fix": "No change required; keep notes as they are (each lists overhead, losses survived, readable, pieces read).",
+      "objective": "O6"
+    },
+    {
+      "severity": "SUGGESTION",
+      "category": "coverage",
+      "step": 5,
+      "expected": "Interview readiness for upload design",
+      "actual": "Follow-ups (validate size and type, confirm the upload finished before saving metadata) are not mentioned.",
+      "evidence": "src/content/lessons/system-design/block-file-object-storage.ts:383",
+      "fix": "Append to text[0] of step 5: ' Cap size and type in the signed request, and mark the file ready only after the store event.'",
+      "objective": "O5"
+    }
+  ]
+}

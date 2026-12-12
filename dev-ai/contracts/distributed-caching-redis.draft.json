@@ -1,0 +1,198 @@
+{
+  "topic": "distributed-caching-redis",
+  "title": "Distributed Caching: Redis, Strategies, Eviction & Invalidation",
+  "domain": "system-design",
+  "section": "Caching & Distribution",
+  "type": "C",
+  "audience": "Intermediate. Knows why cache, hit ratio, cache-aside and TTL (caching-fundamentals) and the hash ring (consistent-hashing). Does not yet know write strategies, the update race, eviction policies, failure patterns or Redis topologies.",
+  "objectives": [
+    {
+      "id": "O1",
+      "text": "Choose in-process vs shared cache and pick a write strategy (cache-aside, read-through, write-through, write-behind) by its stale or loss window",
+      "acceptance": "Columns board compares the 4 strategies row by row (who loads, write path, stale window, loss window); a shop-price case ends with a named strategy and its accepted cost",
+      "interview": "Where would you cache product prices and how do writes reach the cache?"
+    },
+    {
+      "id": "O2",
+      "text": "Explain the update race and why the safe rule is delete after DB commit plus a TTL, not set",
+      "acceptance": "Trace shows two writers (price 10 to 12 and 12 to 15) where set-in-cache leaves 12 cached while DB holds 15; same frames with delete leave an empty key refilled with 15; TTL shown as the backstop bound",
+      "interview": "How do you keep cache and DB consistent on update?"
+    },
+    {
+      "id": "O3",
+      "text": "Compare eviction policies and say which to configure (LRU, LFU, volatile-* vs allkeys-*, noeviction)",
+      "acceptance": "Explain cards cover 4 cases (scan pollution, stable popular set, mixed cache and session keys, full memory with noeviction returning OOM errors) each ending in a policy and why",
+      "interview": "Memory is full; what does Redis do and what do you set?"
+    },
+    {
+      "id": "O4",
+      "text": "Name stampede, hot key, penetration and avalanche and give one fix for each",
+      "acceptance": "Live sim shows each failure with its counter (DB queries/s, node load, miss rate) and a switch that applies the fix and visibly drops the counter (switch labels pair problem and fix)",
+      "interview": "A popular key expires and the DB falls over; why and what do you do?"
+    },
+    {
+      "id": "O5",
+      "text": "Describe Redis replication, Sentinel vs Cluster (16384 slots) and the data loss from async replication",
+      "acceptance": "Trace shows master acks a write before the replica has it, master crashes, promoted replica lacks the write; topology shows 3 masters owning slot ranges and Sentinel as failover only",
+      "interview": "How does Redis scale and what do you lose on failover?"
+    },
+    {
+      "id": "O6",
+      "text": "Say what happens when the cache dies and how to survive it",
+      "acceptance": "Live sim: cache down at 20,000 req/s sends all misses to a DB with capacity 2,000/s (10x overload); switches for rate limit/shed, request coalescing and warm restart show DB load back under capacity",
+      "interview": "Redis goes down at peak; what happens to the system?"
+    }
+  ],
+  "mandatoryConcepts": [
+    "in-process vs shared cache",
+    "cache-aside, read-through, write-through, write-behind",
+    "stale window vs loss window",
+    "update race; delete after commit plus TTL",
+    "LRU, LFU, volatile-* vs allkeys-*, noeviction",
+    "cache stampede, hot key, penetration, avalanche and fixes",
+    "Redis replication (async)",
+    "Sentinel vs Cluster, 16384 hash slots",
+    "cache failure and DB protection"
+  ],
+  "supportingConcepts": [
+    "request coalescing / single flight",
+    "TTL jitter",
+    "null caching and Bloom filter",
+    "local near-cache for hot keys or key splitting",
+    "WAIT and min-replicas as partial mitigation",
+    "MOVED redirect and hash tags",
+    "RDB/AOF persistence is not a cache-as-source-of-truth guarantee",
+    "delayed double delete as a mention only"
+  ],
+  "prerequisites": [
+    "caching-fundamentals",
+    "consistent-hashing"
+  ],
+  "misconceptions": [
+    "Updating the cache with set after the DB write is safe (it races)",
+    "Write-through means no stale data under concurrent writers",
+    "Redis replication is synchronous so failover loses nothing",
+    "Cluster uses a consistent-hashing ring (it uses 16384 fixed slots)",
+    "Sentinel shards data (it only monitors and fails over)",
+    "TTL alone is enough for consistency",
+    "Eviction and expiry are the same thing",
+    "A bigger cache fixes a stampede"
+  ],
+  "interviewQuestions": [
+    "In-process or Redis for product prices?",
+    "Cache-aside vs write-through vs write-behind: when each?",
+    "Why delete the key instead of updating it?",
+    "Which eviction policy and why?",
+    "Explain stampede, penetration and avalanche fixes",
+    "Sentinel vs Cluster?",
+    "What if Redis dies?"
+  ],
+  "steps": [
+    {
+      "n": 1,
+      "goal": "Start here (PROBLEM): shop product page serves 20,000 reads/s; price changes must show quickly. Options: in-process cache, shared Redis, write strategies, no cache; 3-4 stages (read path, write path, failure, scale); scenario pair with exercise (price 10 to 12: how long can a shopper see 10?)",
+      "engine": "overview",
+      "why": "Frames the decision and the worked case before techniques."
+    },
+    {
+      "n": 2,
+      "goal": "Compare in-process vs shared (N app servers each hold own copy: N different stale values, no cross-node invalidation, dies with the process) then 4 write strategies by stale window and loss window. Cache-aside: stale until delete or TTL, no loss. Read-through: same, loader in cache layer. Write-through: cache and DB written together, no stale in single writer, slower writes, 2 writes can fail apart. Write-behind: DB lags cache, loss of unflushed writes on crash (e.g. batch every 5 s means up to 5 s of prices lost)",
+      "engine": "exchanges + board:columns",
+      "why": "Pure comparison; exchange shows the write direction per strategy."
+    },
+    {
+      "n": 3,
+      "goal": "Update race trace. Frames: price 10 cached; writer A sets DB=12; writer B sets DB=15; B sets cache=15; A (slow) sets cache=12 -> cache 12, DB 15, wrong until TTL (e.g. TTL 300 s means up to 300 s). Replay with delete-after-commit: A commits 12, B commits 15, both DEL key; next read misses, loads 15, caches. Show reader-in-flight edge: reader loaded 12 before commit and writes after DEL; stale until TTL, so TTL is mandatory. Order matters: DEL before commit lets a reader refill the old price",
+      "engine": "prepsim:trace",
+      "why": "State over time and ordering of events; a trace shows the interleaving."
+    },
+    {
+      "n": 4,
+      "goal": "Eviction. Policies: allkeys-lru, allkeys-lfu, volatile-lru, volatile-lfu, volatile-ttl, *-random, noeviction. Redis LRU is approximated by sampling (default maxmemory-samples 5). Cases: one-off catalogue scan (LRU pollution, LFU resists), stable hot products (LFU), cache and session keys sharing one Redis (sessions have TTLs too, so both LRU families can evict a live session: put sessions in their own instance sized for them, with noeviction and a memory alert), noeviction returns OOM on writes (right for a primary store, wrong for a cache). Distinguish expiry (TTL) from eviction (memory pressure)",
+      "engine": "exchanges + explain",
+      "why": "Reasoning across 4 cases, not motion; explain cards fit."
+    },
+    {
+      "n": 5,
+      "goal": "Failure patterns, live sim. Stampede: 10,000 req/s on one key, 50 ms load, ~500 concurrent DB loads at expiry; fix single-flight lock/coalescing -> 1 load (plus early refresh). Hot key: 100,000 reads/s on one key pinned to one node (a node handles ~100,000 ops/s); fix near-cache 1 s TTL in app or key copies price#0..#7 -> ~12,500/s each. Penetration: 1,000 req/s for non-existent ids always miss, all hit DB; fix cache null 60 s and Bloom filter. Avalanche: 100,000 keys all TTL 600 s expire together; fix jitter TTL 600 s ±10% (540-660) spreads load over 120 s, about 830 expiries/s instead of one spike. ONE live sim with one exclusive switch group (problem / problem + fix pairs, 8 options); counters as shares or counts of paths; exact numbers go in switch notes and text",
+      "engine": "prepsim:live",
+      "why": "Weighted traffic with counters and fix switches; before/after numbers are the lesson."
+    },
+    {
+      "n": 6,
+      "engine": "exchanges + board:columns",
+      "goal": "Sentinel vs Cluster. Two topology pictures: Sentinel = one dataset, primary + replica, monitors and fails over, no sharding; Cluster = 3 masters owning slots 0-5460, 5461-10922, 10923-16383 (slot = CRC16(key) mod 16384), replica each, MOVED redirect, multi-key ops need hash tags. Columns compare them row by row (splits data? failover? client needs? cost)",
+      "why": "The shape is the point; a comparison follows"
+    },
+    {
+      "n": 7,
+      "engine": "simChapters (trace, live)",
+      "goal": "Chapter A trace: async replication loss: primary acks SET price=15, crashes before the replica has it, Sentinel promotes the replica (2 of 3 agree), price reverts to 12; WAIT 1 narrows but does not close it. Chapter B live: cache down at 20,000 req/s; at a 95% hit ratio the DB normally gets 1,000/s, with the cache dead 20,000/s vs capacity 2,000/s (10x); switches: shed/rate-limit, coalesce repeats, warm standby; DB load back under 2,000/s",
+      "why": "State over time, then what-if"
+    },
+    {
+      "n": 8,
+      "goal": "Choose: 4 scenarios, each with signal, best fit, rationale with accepted cost, what would change it. S-a read-heavy catalogue, tolerates 60 s stale: cache-aside + TTL + jitter. S-b price must change fast, correctness matters: cache-aside with delete after commit, short TTL. S-c view counters, 100k writes/s, loss of seconds OK: write-behind. S-d sessions/cart, large dataset beyond one node's memory: Redis Cluster with replicas, noeviction sized with headroom (evicting a session logs a shopper out)",
+      "engine": "compare",
+      "why": "Owner pattern SOLUTION step."
+    },
+    {
+      "n": 9,
+      "goal": "Interview answer (RECAP): wide final topology (app servers with small near-cache, Redis Cluster 3 masters + replicas, DB, single-flight on miss) plus 2 focused exchanges (price update delete path; cache-down degraded path). Explain cards order Evidence -> Decision -> Change the choice -> Interview answer",
+      "engine": "exchanges + explain",
+      "why": "Owner pattern RECAP step."
+    }
+  ],
+  "engines": [
+    "overview",
+    "exchanges",
+    "board:columns",
+    "explain",
+    "prepsim:trace",
+    "prepsim:live",
+    "simChapters",
+    "compare"
+  ],
+  "scenarios": [
+    {
+      "id": "S1",
+      "change": "Step 3: toggle set vs delete after commit",
+      "expect": "set leaves cache 12 vs DB 15 until TTL; delete ends with cache 15 after next read; reader-in-flight edge shows TTL backstop"
+    },
+    {
+      "id": "S2",
+      "change": "Step 5: switch on each fix",
+      "expect": "stampede loads 500 to 1; hot key 100,000/s to ~12,500/s per copy; penetration DB 1,000/s to ~0; avalanche expiry spike flattened to ~830/s"
+    },
+    {
+      "id": "S3",
+      "change": "Step 7: kill the cache at 20,000 req/s, then enable shedding",
+      "expect": "DB load 20,000/s vs capacity 2,000/s (10x) before; under 2,000/s after, with shed requests counted"
+    },
+    {
+      "id": "S4",
+      "change": "Step 7: crash master after ack, WAIT on/off",
+      "expect": "without WAIT the promoted replica lacks the write; with WAIT 1 the window shrinks but the sim still notes a residual risk"
+    }
+  ],
+  "outOfScope": [
+    "Redis data structures and commands beyond SET/DEL/WAIT",
+    "Memcached comparison",
+    "Redlock and distributed locks",
+    "RDB/AOF tuning",
+    "CDN and HTTP caching",
+    "Raft or quorum internals",
+    "AI/LLM caching"
+  ],
+  "files": [
+    "src/content/lessons/system-design/distributed-caching-redis.ts",
+    "src/content/lessons/system-design/distributed-caching-redis.check.mjs"
+  ],
+  "assumptions": [
+    "No web research round used; facts (16384 slots, CRC16 mod 16384, async replication, eviction policy names, maxmemory-samples default 5) are from Redis official docs knowledge and should be spot-checked at redis.io before build",
+    "Sim numbers are illustrative and seeded",
+    "Cache rules module (cache.ts) is not needed; sims use PrepSim live",
+    "Step 6 sim chapters stay at 3 and each is short",
+    "Existing step-6 topology can use ScalingTopology cache/replica/shard variants; if slots cannot be labelled, a blocker for the engine owner"
+  ]
+}

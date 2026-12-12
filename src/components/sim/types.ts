@@ -25,8 +25,11 @@ export interface TraceSim {
   v: 1;
   kind: "trace";
   title: string;
-  vars: { id: string; label: string }[];
+  /** text: the value is a short phrase, shown smaller and wrapped instead of a big mono number. */
+  vars: { id: string; label: string; text?: boolean }[];
   tapeLabel?: string;
+  /** Tape cells hold words, not single characters: cells size to their text and wrap. */
+  tapeWide?: boolean;
   frames: TraceFrame[];
   /** Seconds per frame at 1× speed. */
   pace?: number;

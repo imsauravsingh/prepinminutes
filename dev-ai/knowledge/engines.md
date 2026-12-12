@@ -23,3 +23,7 @@ Update this file when an engine gains or loses a capability (orchestrator, after
 - PrepFlow scene: floating labels (pills, flow labels, badges, names) scale up around their centre when they would render under 9 px (`--label-boost`, max 1.9x). The scene measures in the page how far they can grow without any NEW overlap (3 px clearance) with another label, a meter or a block label; crowded steps keep the original size. Desktop stays at 1. Labels inside blocks are not boosted.
 - Board compare (columns): on ≤700 px the prompt, guided controls and table flow vertically; row labels take a full-width line so columns keep their width (`--cmp-cols` set by Board.tsx).
 - Try It log: max-height 132 px on ≤700 px (was 64).
+
+## 2026-12-12 PrepSim fix (additive)
+- Live sim dots keep one id counter across pause and speed changes, so React no longer reports duplicate keys. No visual or data change; lessons need no edits.
+- Tooling, not engines: shoot.mjs opens overview-first lessons, shoots every tab and chapter, and reads dev errors from the Next overlay. layout-lint.mjs prints LOOK lines for close blocks, topology boxes that overlap or leave the canvas, edge labels hidden behind a box or cut off, lines that run through a box, and words split on phone.

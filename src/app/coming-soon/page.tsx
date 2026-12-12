@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { BrandMark } from "@/components/BrandMark";
 import { Blob, DotGrid } from "@/components/landing/decorative";
+import { INTERVIEWS_ENABLED } from "@/lib/features";
 
 export const metadata: Metadata = {
   title: "PrepInMinutes — Coming Soon",
@@ -35,7 +36,7 @@ export default function ComingSoon() {
 
         <p className="text-base leading-6 text-ink-muted sm:text-lg sm:leading-7">
           We&apos;re building a personalized, AI-powered interview preparation journey — resume
-          intelligence, mock interviews, and readiness scoring in one place. Launching soon.
+          intelligence, {INTERVIEWS_ENABLED ? "mock interviews" : "guided lessons"}, and readiness scoring in one place. Launching soon.
         </p>
 
         <p className="text-[13px] text-ink-muted">© 2026 PrepInMinutes. All rights reserved.</p>

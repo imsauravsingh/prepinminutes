@@ -1,0 +1,157 @@
+{
+  "slug": "message-queues-async-processing",
+  "rev": "47431e41f5",
+  "at": "2026-12-11T18:04:42.559Z",
+  "desktop": "PASS",
+  "phone": "PASS",
+  "detail": {
+    "desktop": {
+      "total": 8,
+      "steps": [
+        {
+          "step": 1,
+          "file": "/Users/saurav/Library/Application Support/Claude/scratch-workspaces/92f6c719-4a0e-4e43-ba24-2310b43680fc/b81d53c5-c622-4738-9f55-be5fb46988d5/scratch-2026-11-21-09b26a/prepinminutes/dev-ai/evidence/message-queues-async-processing/47431e41f5/desktop-step1.jpg",
+          "overflow": false,
+          "label": "Step 1 of 8"
+        },
+        {
+          "step": 2,
+          "file": "/Users/saurav/Library/Application Support/Claude/scratch-workspaces/92f6c719-4a0e-4e43-ba24-2310b43680fc/b81d53c5-c622-4738-9f55-be5fb46988d5/scratch-2026-11-21-09b26a/prepinminutes/dev-ai/evidence/message-queues-async-processing/47431e41f5/desktop-step2.jpg",
+          "overflow": false,
+          "label": "Step 2 of 8"
+        },
+        {
+          "step": 3,
+          "file": "/Users/saurav/Library/Application Support/Claude/scratch-workspaces/92f6c719-4a0e-4e43-ba24-2310b43680fc/b81d53c5-c622-4738-9f55-be5fb46988d5/scratch-2026-11-21-09b26a/prepinminutes/dev-ai/evidence/message-queues-async-processing/47431e41f5/desktop-step3.jpg",
+          "overflow": false,
+          "label": "Step 3 of 8"
+        },
+        {
+          "step": 4,
+          "file": "/Users/saurav/Library/Application Support/Claude/scratch-workspaces/92f6c719-4a0e-4e43-ba24-2310b43680fc/b81d53c5-c622-4738-9f55-be5fb46988d5/scratch-2026-11-21-09b26a/prepinminutes/dev-ai/evidence/message-queues-async-processing/47431e41f5/desktop-step4.jpg",
+          "overflow": false,
+          "label": "Step 4 of 8"
+        },
+        {
+          "step": 5,
+          "file": "/Users/saurav/Library/Application Support/Claude/scratch-workspaces/92f6c719-4a0e-4e43-ba24-2310b43680fc/b81d53c5-c622-4738-9f55-be5fb46988d5/scratch-2026-11-21-09b26a/prepinminutes/dev-ai/evidence/message-queues-async-processing/47431e41f5/desktop-step5.jpg",
+          "overflow": false,
+          "label": "Step 5 of 8"
+        },
+        {
+          "step": 6,
+          "file": "/Users/saurav/Library/Application Support/Claude/scratch-workspaces/92f6c719-4a0e-4e43-ba24-2310b43680fc/b81d53c5-c622-4738-9f55-be5fb46988d5/scratch-2026-11-21-09b26a/prepinminutes/dev-ai/evidence/message-queues-async-processing/47431e41f5/desktop-step6.jpg",
+          "overflow": false,
+          "label": "Step 6 of 8"
+        },
+        {
+          "step": 7,
+          "file": "/Users/saurav/Library/Application Support/Claude/scratch-workspaces/92f6c719-4a0e-4e43-ba24-2310b43680fc/b81d53c5-c622-4738-9f55-be5fb46988d5/scratch-2026-11-21-09b26a/prepinminutes/dev-ai/evidence/message-queues-async-processing/47431e41f5/desktop-step7.jpg",
+          "overflow": false,
+          "label": "Step 7 of 8"
+        },
+        {
+          "step": 8,
+          "file": "/Users/saurav/Library/Application Support/Claude/scratch-workspaces/92f6c719-4a0e-4e43-ba24-2310b43680fc/b81d53c5-c622-4738-9f55-be5fb46988d5/scratch-2026-11-21-09b26a/prepinminutes/dev-ai/evidence/message-queues-async-processing/47431e41f5/desktop-step8.jpg",
+          "overflow": false,
+          "label": "Step 8 of 8"
+        }
+      ],
+      "components": [
+        {
+          "step": 1,
+          "name": "stage",
+          "pass": true,
+          "detail": "labels 2, controls inside"
+        },
+        {
+          "step": 1,
+          "name": "stepper",
+          "pass": true,
+          "detail": "aligned (8 steps)"
+        },
+        {
+          "step": 8,
+          "name": "stepper",
+          "pass": true,
+          "detail": "aligned (8 steps)"
+        }
+      ],
+      "errors": []
+    },
+    "phone": {
+      "total": 8,
+      "steps": [
+        {
+          "step": 1,
+          "file": "/Users/saurav/Library/Application Support/Claude/scratch-workspaces/92f6c719-4a0e-4e43-ba24-2310b43680fc/b81d53c5-c622-4738-9f55-be5fb46988d5/scratch-2026-11-21-09b26a/prepinminutes/dev-ai/evidence/message-queues-async-processing/47431e41f5/phone-step1.jpg",
+          "overflow": false,
+          "label": "Step 1 of 8"
+        },
+        {
+          "step": 2,
+          "file": "/Users/saurav/Library/Application Support/Claude/scratch-workspaces/92f6c719-4a0e-4e43-ba24-2310b43680fc/b81d53c5-c622-4738-9f55-be5fb46988d5/scratch-2026-11-21-09b26a/prepinminutes/dev-ai/evidence/message-queues-async-processing/47431e41f5/phone-step2.jpg",
+          "overflow": false,
+          "label": "Step 2 of 8"
+        },
+        {
+          "step": 3,
+          "file": "/Users/saurav/Library/Application Support/Claude/scratch-workspaces/92f6c719-4a0e-4e43-ba24-2310b43680fc/b81d53c5-c622-4738-9f55-be5fb46988d5/scratch-2026-11-21-09b26a/prepinminutes/dev-ai/evidence/message-queues-async-processing/47431e41f5/phone-step3.jpg",
+          "overflow": false,
+          "label": "Step 3 of 8"
+        },
+        {
+          "step": 4,
+          "file": "/Users/saurav/Library/Application Support/Claude/scratch-workspaces/92f6c719-4a0e-4e43-ba24-2310b43680fc/b81d53c5-c622-4738-9f55-be5fb46988d5/scratch-2026-11-21-09b26a/prepinminutes/dev-ai/evidence/message-queues-async-processing/47431e41f5/phone-step4.jpg",
+          "overflow": false,
+          "label": "Step 4 of 8"
+        },
+        {
+          "step": 5,
+          "file": "/Users/saurav/Library/Application Support/Claude/scratch-workspaces/92f6c719-4a0e-4e43-ba24-2310b43680fc/b81d53c5-c622-4738-9f55-be5fb46988d5/scratch-2026-11-21-09b26a/prepinminutes/dev-ai/evidence/message-queues-async-processing/47431e41f5/phone-step5.jpg",
+          "overflow": false,
+          "label": "Step 5 of 8"
+        },
+        {
+          "step": 6,
+          "file": "/Users/saurav/Library/Application Support/Claude/scratch-workspaces/92f6c719-4a0e-4e43-ba24-2310b43680fc/b81d53c5-c622-4738-9f55-be5fb46988d5/scratch-2026-11-21-09b26a/prepinminutes/dev-ai/evidence/message-queues-async-processing/47431e41f5/phone-step6.jpg",
+          "overflow": false,
+          "label": "Step 6 of 8"
+        },
+        {
+          "step": 7,
+          "file": "/Users/saurav/Library/Application Support/Claude/scratch-workspaces/92f6c719-4a0e-4e43-ba24-2310b43680fc/b81d53c5-c622-4738-9f55-be5fb46988d5/scratch-2026-11-21-09b26a/prepinminutes/dev-ai/evidence/message-queues-async-processing/47431e41f5/phone-step7.jpg",
+          "overflow": false,
+          "label": "Step 7 of 8"
+        },
+        {
+          "step": 8,
+          "file": "/Users/saurav/Library/Application Support/Claude/scratch-workspaces/92f6c719-4a0e-4e43-ba24-2310b43680fc/b81d53c5-c622-4738-9f55-be5fb46988d5/scratch-2026-11-21-09b26a/prepinminutes/dev-ai/evidence/message-queues-async-processing/47431e41f5/phone-step8.jpg",
+          "overflow": false,
+          "label": "Step 8 of 8"
+        }
+      ],
+      "components": [
+        {
+          "step": 1,
+          "name": "stage",
+          "pass": true,
+          "detail": "labels 2, controls inside"
+        },
+        {
+          "step": 1,
+          "name": "stepper",
+          "pass": true,
+          "detail": "aligned (8 steps)"
+        },
+        {
+          "step": 8,
+          "name": "stepper",
+          "pass": true,
+          "detail": "aligned (8 steps)"
+        }
+      ],
+      "errors": []
+    }
+  }
+}

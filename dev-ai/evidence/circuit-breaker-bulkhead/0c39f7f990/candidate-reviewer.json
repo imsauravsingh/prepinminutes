@@ -1,0 +1,56 @@
+{
+  "status": "PASS",
+  "revision": "0c39f7f990",
+  "summary": "The learning order is sound: problem, threads and deadline, retries, breaker, bulkhead, fallbacks and composition, choose, recap. Every objective meets its acceptance criterion at mid level. Four on-screen wording issues remain, all LOW or MEDIUM.",
+  "objectives": {
+    "O1": "MET",
+    "O2": "MET",
+    "O3": "MET",
+    "O4": "MET",
+    "O5": "MET",
+    "O6": "MET"
+  },
+  "findings": [
+    {
+      "severity": "MEDIUM",
+      "category": "clarity",
+      "objective": "O6",
+      "step": 6,
+      "expected": "Text points to the right tab. The composition picture is in the exchange stage, not the Comparison table, so the candidate is told which tab to open.",
+      "actual": "\"Open Comparison table and reveal each row. The first picture shows the order of composition\" leaves the candidate in the board tab. \"The first picture\" is not visible there. The Design diagram tab holding the composition picture is inferred from the tab names and was not checked on screen.",
+      "evidence": "circuit-breaker-bulkhead.ts:769",
+      "fix": "Replace with: \"Open the <b>Design diagram</b> tab to see the order of composition, outside in. Then open <b>Comparison table</b> and reveal each row.\""
+    },
+    {
+      "severity": "LOW",
+      "category": "clarity",
+      "objective": "O4",
+      "step": 4,
+      "expected": "The instruction names only what is on screen. The live sim counters are Average ms, Calls waiting on the provider (%) and Calls failed fast (%).",
+      "actual": "The instruction says \"Compare average ms and threads held\", but no counter shows threads held. Threads appear only inside the switch notes.",
+      "evidence": "circuit-breaker-bulkhead.ts:705",
+      "fix": "Replace with: \"Switch between a slow provider with no breaker and an open breaker. Compare the average ms and the percentages, and read the threads needed in the note.\""
+    },
+    {
+      "severity": "LOW",
+      "category": "clarity",
+      "objective": "O3",
+      "step": 3,
+      "expected": "The text tells the candidate what the worked example does. It holds four reasoned cards, not a placement exercise.",
+      "actual": "\"Open Worked example and place four cases\" suggests dragging or placing, which does not exist.",
+      "evidence": "circuit-breaker-bulkhead.ts:687",
+      "fix": "Replace with: \"Open <b>Worked example</b> and read the four cases. The last one is the trap: layers multiply.\""
+    },
+    {
+      "severity": "LOW",
+      "category": "clarity",
+      "objective": "O6",
+      "step": 8,
+      "expected": "Pointers to next topics use readable names.",
+      "actual": "The recap card shows raw slugs: \"Next: backpressure-load-shedding, fault-tolerance-failover.\"",
+      "evidence": "circuit-breaker-bulkhead.ts:865",
+      "fix": "Replace the ending with: \"Next topics: Backpressure and Load Shedding, and Fault Tolerance and Failover.\""
+    }
+  ],
+  "inspected": {}
+}

@@ -2,8 +2,9 @@
 
 import { useEffect, useRef } from "react";
 import Link from "next/link";
-import { Building2, Check, Clock, Mic, X } from "lucide-react";
+import { Building2, Check, CheckSquare, Clock, Mic, X } from "lucide-react";
 import type { PlanWeek } from "@/hooks/usePlanOverview";
+import { INTERVIEWS_ENABLED, REVISE_HREF } from "@/lib/features";
 
 /**
  * Centred popup with one week of the plan: its goal, progress, a day-by-day split
@@ -32,7 +33,9 @@ export function WeekDrawer({ week: w, color, onClose }: { week: PlanWeek; color:
 
   const goal =
     w.plannedMin === 0 && w.reserveDays > 0
-      ? "No new topics this week. Revise what you've covered, do mock interviews, and practise your weak areas."
+      ? INTERVIEWS_ENABLED
+        ? "No new topics this week. Revise what you've covered, do mock interviews, and practise your weak areas."
+        : "No new topics this week. Revise what you've covered and practise your weak areas."
       : families.length
         ? `Cover ${families.join(", ")}${w.groups.length > 3 ? " and more" : ""}.${
             companyTopics.length ? ` ${companyTopics.length} of these are asked often at ${companies.join(", ")}.` : ""
@@ -61,7 +64,7 @@ export function WeekDrawer({ week: w, color, onClose }: { week: PlanWeek; color:
             <p className="mt-1 flex flex-wrap items-center gap-x-3 text-[12.5px] text-ink-muted">
               <span className="inline-flex items-center gap-1">
                 <Clock className="size-3.5" aria-hidden="true" />
-                {w.plannedMin ? `${Math.round((w.plannedMin / 60) * 10) / 10} h planned` : "Mocks and revision"}
+                {w.plannedMin ? `${Math.round((w.plannedMin / 60) * 10) / 10} h planned` : INTERVIEWS_ENABLED ? "Mocks and revision" : "Revision"}
               </span>
               <span>
                 {w.done} of {w.topics.length} topics done
@@ -91,9 +94,9 @@ export function WeekDrawer({ week: w, color, onClose }: { week: PlanWeek; color:
               <li key={d.label} className="rounded-2xl border border-[#f0e8de] bg-white">
                 <p className="border-b border-[#f3ede5] px-4 py-2 text-[12.5px] font-bold text-ink">{d.label}</p>
                 {d.reserve ? (
-                  <Link href="/mock-interview" className="flex items-center gap-2 px-4 py-3 text-[13px] text-ink hover:text-brand">
-                    <Mic className="size-4 text-brand" aria-hidden="true" />
-                    Mock interview and revision
+                  <Link href={INTERVIEWS_ENABLED ? "/mock-interview" : REVISE_HREF} className="flex items-center gap-2 px-4 py-3 text-[13px] text-ink hover:text-brand">
+                    {INTERVIEWS_ENABLED ? <Mic className="size-4 text-brand" aria-hidden="true" /> : <CheckSquare className="size-4 text-brand" aria-hidden="true" />}
+                    {INTERVIEWS_ENABLED ? "Mock interview and revision" : "Revision"}
                   </Link>
                 ) : d.topics.length ? (
                   <ul>

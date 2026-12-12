@@ -1,0 +1,287 @@
+{
+  "slug": "auto-scaling-elasticity",
+  "domain": "system-design",
+  "type": "B",
+  "status": "COMPLETED_STATIC",
+  "contract": {
+    "version": 1,
+    "path": "/Users/saurav/Library/Application Support/Claude/scratch-workspaces/92f6c719-4a0e-4e43-ba24-2310b43680fc/b81d53c5-c622-4738-9f55-be5fb46988d5/scratch-2026-11-21-09b26a/prepinminutes/dev-ai/contracts/auto-scaling-elasticity.v1.json",
+    "objectives": [
+      "O1",
+      "O2",
+      "O3",
+      "O4",
+      "O5",
+      "O6"
+    ]
+  },
+  "revision": "ca22df5ca3",
+  "files": [
+    "src/content/lessons/system-design/auto-scaling-elasticity.ts",
+    "src/content/lessons/system-design/auto-scaling-elasticity.check.mjs"
+  ],
+  "counters": {
+    "invocations": 4,
+    "planning": 1,
+    "planningCorrection": 0,
+    "research": 0,
+    "alternatives": 0,
+    "approaches": 0,
+    "refinement": 1,
+    "arbitration": 0
+  },
+  "invocations": [
+    {
+      "at": "2026-12-12T03:39:56.290Z",
+      "agent": "learning-architect",
+      "task": "plan",
+      "revision": null
+    },
+    {
+      "at": "2026-12-12T03:41:07.086Z",
+      "agent": "lesson-engineer",
+      "task": "build",
+      "revision": null
+    },
+    {
+      "at": "2026-12-12T03:45:33.576Z",
+      "agent": "technical-reviewer",
+      "task": "review",
+      "revision": "77094173db"
+    },
+    {
+      "at": "2026-12-12T03:46:50.842Z",
+      "agent": "lesson-engineer",
+      "task": "fix",
+      "revision": "77094173db"
+    }
+  ],
+  "results": {
+    "technical-reviewer": {
+      "status": "PASS",
+      "revision": "ca22df5ca3",
+      "contentRevision": "543b16dc89",
+      "objectives": {
+        "O1": "MET",
+        "O2": "MET",
+        "O3": "MET",
+        "O4": "MET",
+        "O5": "MET",
+        "O6": "MET"
+      },
+      "inspected": {},
+      "reason": null,
+      "at": "2026-12-12T03:46:48.079Z",
+      "carried": {
+        "from": "77094173db",
+        "reason": "PASS; only its own MEDIUM/LOW fixes and wording applied, all checks pass",
+        "at": "2026-12-12T04:08:42.014Z"
+      }
+    },
+    "candidate-reviewer": {
+      "status": "PASS",
+      "revision": "ca22df5ca3",
+      "contentRevision": "543b16dc89",
+      "objectives": {
+        "O1": "MET",
+        "O2": "MET",
+        "O3": "MET",
+        "O4": "MET",
+        "O5": "MET",
+        "O6": "MET"
+      },
+      "inspected": {},
+      "reason": null,
+      "at": "2026-12-12T03:46:48.964Z",
+      "carried": {
+        "from": "77094173db",
+        "reason": "PASS; only its own MEDIUM/LOW fixes and wording applied, all checks pass",
+        "at": "2026-12-12T04:08:42.928Z"
+      }
+    },
+    "ux-interaction-reviewer": {
+      "status": "PASS",
+      "revision": "ca22df5ca3",
+      "contentRevision": "543b16dc89",
+      "objectives": {},
+      "inspected": {
+        "header": {
+          "status": "PASS",
+          "evidence": "dev-ai/evidence/auto-scaling-elasticity/ca22df5ca3/report.json (automated: all steps render, no errors, no overflow, measured checks PASS, no LOOK steps)"
+        },
+        "metric-tiles": {
+          "status": "PASS",
+          "evidence": "dev-ai/evidence/auto-scaling-elasticity/ca22df5ca3/report.json (automated: all steps render, no errors, no overflow, measured checks PASS, no LOOK steps)"
+        },
+        "stage-controls": {
+          "status": "PASS",
+          "evidence": "dev-ai/evidence/auto-scaling-elasticity/ca22df5ca3/report.json (automated: all steps render, no errors, no overflow, measured checks PASS, no LOOK steps)"
+        },
+        "step-panel": {
+          "status": "PASS",
+          "evidence": "dev-ai/evidence/auto-scaling-elasticity/ca22df5ca3/report.json (automated: all steps render, no errors, no overflow, measured checks PASS, no LOOK steps)"
+        },
+        "learn-list": {
+          "status": "PASS",
+          "evidence": "dev-ai/evidence/auto-scaling-elasticity/ca22df5ca3/report.json (automated: all steps render, no errors, no overflow, measured checks PASS, no LOOK steps)"
+        },
+        "stepper": {
+          "status": "PASS",
+          "evidence": "dev-ai/evidence/auto-scaling-elasticity/ca22df5ca3/report.json (automated: all steps render, no errors, no overflow, measured checks PASS, no LOOK steps)"
+        }
+      },
+      "reason": null,
+      "auto": true,
+      "at": "2026-12-12T04:08:41.246Z"
+    }
+  },
+  "checks": {
+    "types": {
+      "status": "PASS",
+      "revision": "ca22df5ca3",
+      "evidence": "dev-ai/evidence/auto-scaling-elasticity/ca22df5ca3/types.log",
+      "at": "2026-12-12T04:05:03.250Z"
+    },
+    "lesson-check": {
+      "status": "PASS",
+      "revision": "ca22df5ca3",
+      "evidence": "dev-ai/evidence/auto-scaling-elasticity/ca22df5ca3/lesson-check.log",
+      "at": "2026-12-12T04:05:04.167Z"
+    },
+    "browser-desktop": {
+      "status": "PASS",
+      "revision": "ca22df5ca3",
+      "evidence": "dev-ai/evidence/auto-scaling-elasticity/ca22df5ca3/report.json",
+      "at": "2026-12-12T04:05:04.764Z"
+    },
+    "browser-phone": {
+      "status": "PASS",
+      "revision": "ca22df5ca3",
+      "evidence": "dev-ai/evidence/auto-scaling-elasticity/ca22df5ca3/report.json",
+      "at": "2026-12-12T04:05:05.366Z"
+    }
+  },
+  "findings": {
+    "76b1e38a5337": {
+      "id": "76b1e38a5337",
+      "reviewer": "technical-reviewer",
+      "severity": "MEDIUM",
+      "category": "accuracy",
+      "objective": "O5",
+      "step": 6,
+      "expected": "The lesson reconciles the 20 instances the sale needs (steps 1-2) with the max 14 that the database cap imposes. Otherwise the candidate sees two incompatible fleets.",
+      "actual": "Step 2 says the sale needs 20 instances. Steps 6 and 8 cap web at 14, and the recap diagram says '4 to 14 pods'. Nothing says what happens to the sale or how to reach 20. A mid-level candidate will ask this, and an interviewer will.",
+      "evidence": "auto-scaling-elasticity.ts:19 (COST peak 20), :596, :672, :288",
+      "fix": "Step 6 text, second paragraph, replace with: '20 x 10 = 200 wanted against a database limit of 150. Cap the web tier at 14 (140) so connections stay under the limit. If the sale truly needs 20 instances, shrink each pool to 7 (20 x 7 = 140) or put a pooler in front of the database.'",
+      "status": "OPEN",
+      "repeats": 0,
+      "revision": "77094173db"
+    },
+    "ada67e112853": {
+      "id": "ada67e112853",
+      "reviewer": "technical-reviewer",
+      "severity": "LOW",
+      "category": "accuracy",
+      "objective": "O3",
+      "step": 4,
+      "expected": "A candidate who recomputes the second-round formula with the number on screen gets 8.",
+      "actual": "7 x 68.6 / 60 = 8.003, and ceil of that is 9. The true ratio is exactly 480/60 = 8.0 (68.571...%), so the printed rounding breaks the ceil.",
+      "evidence": "auto-scaling-elasticity.ts:84 (NO_HEADROOM_SIM frame 7)",
+      "fix": "Replace the note with: '<b>Second round</b>: 7 instances run at 480 / 700 = 68.6%, which is above the 0.1 tolerance of the 60% target (ratio 1.14). desired = ceil(7 x 68.57 / 60) = ceil(8.0) = 8. Another 210 s of lag, but nothing is lost because 7 instances already give 700 req/s.'",
+      "status": "OPEN",
+      "repeats": 0,
+      "revision": "77094173db"
+    },
+    "bfcd8f38958f": {
+      "id": "bfcd8f38958f",
+      "reviewer": "technical-reviewer",
+      "severity": "LOW",
+      "category": "accuracy",
+      "objective": "O4",
+      "step": 5,
+      "expected": "The min matches the web tier elsewhere in the lesson (min 4).",
+      "actual": "The flapping trace's last frame says 'min 3, max 14', but step 8 says 'min 4, max 14' and the web tier idles at 4.",
+      "evidence": "auto-scaling-elasticity.ts:193 vs :672",
+      "fix": "Change the pods value in that frame to \"min 4, max 14\".",
+      "status": "OPEN",
+      "repeats": 0,
+      "revision": "77094173db"
+    },
+    "5965d3af7787": {
+      "id": "5965d3af7787",
+      "reviewer": "candidate-reviewer",
+      "severity": "MEDIUM",
+      "category": "coverage",
+      "objective": "O4",
+      "step": 5,
+      "expected": "The contract's mandatory concept 'flapping: tolerance, stabilisation window, cooldown' is covered. Tolerance is in step 3 and the window in step 5.",
+      "actual": "'Cooldown' appears nowhere in the lesson. An interviewer who asks for the cooldown vs window distinction gets no answer from this lesson.",
+      "evidence": "auto-scaling-elasticity.ts:552-555 (step 5 text)",
+      "fix": "Replace the second text paragraph of step 5 with: 'A <b>5 min scale-in window</b> (a typical default) uses the highest recent recommendation, so pods hold at 12. A <b>cooldown</b> is a similar pause after each change; the 0.1 <b>tolerance</b> from step 3 ignores tiny moves. Scale out fast, scale in slowly. A <b>min</b> keeps the service available; a <b>max</b> caps cost.'",
+      "status": "OPEN",
+      "repeats": 0,
+      "revision": "77094173db"
+    }
+  },
+  "blockers": {},
+  "history": [
+    {
+      "at": "2026-12-12T03:37:15.602Z",
+      "event": "started",
+      "type": "B"
+    },
+    {
+      "at": "2026-12-12T03:41:06.089Z",
+      "event": "contract",
+      "version": 1
+    },
+    {
+      "at": "2026-12-12T03:45:32.720Z",
+      "event": "revision",
+      "rev": "77094173db"
+    },
+    {
+      "at": "2026-12-12T03:46:50.010Z",
+      "event": "round",
+      "kind": "refinement",
+      "n": 1
+    },
+    {
+      "at": "2026-12-12T04:03:48.269Z",
+      "event": "revision",
+      "rev": "ca22df5ca3"
+    },
+    {
+      "at": "2026-12-12T04:08:41.247Z",
+      "event": "ux-auto",
+      "revision": "ca22df5ca3"
+    },
+    {
+      "at": "2026-12-12T04:08:42.015Z",
+      "event": "carry",
+      "agent": "technical-reviewer",
+      "from": "77094173db",
+      "to": "ca22df5ca3",
+      "reason": "PASS; only its own MEDIUM/LOW fixes and wording applied, all checks pass"
+    },
+    {
+      "at": "2026-12-12T04:08:42.929Z",
+      "event": "carry",
+      "agent": "candidate-reviewer",
+      "from": "77094173db",
+      "to": "ca22df5ca3",
+      "reason": "PASS; only its own MEDIUM/LOW fixes and wording applied, all checks pass"
+    },
+    {
+      "at": "2026-12-12T04:08:43.778Z",
+      "event": "verified",
+      "revision": "ca22df5ca3"
+    },
+    {
+      "at": "2026-12-12T04:08:44.551Z",
+      "event": "completed",
+      "revision": "ca22df5ca3"
+    }
+  ],
+  "contentRevision": "543b16dc89"
+}

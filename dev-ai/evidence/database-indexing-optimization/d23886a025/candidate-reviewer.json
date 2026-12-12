@@ -1,0 +1,45 @@
+{
+  "status": "PASS",
+  "revision": "d23886a025",
+  "summary": "Order is sound (why index, which index, cost, read plans, fewer queries, pool, decide, recall) and all six objectives are met for both beginner and mid-level readers, with every listed misconception addressed. A few gaps in clarity and interview phrasing remain, none blocking.",
+  "objectives": { "O1": "MET", "O2": "MET", "O3": "MET", "O4": "MET", "O5": "MET", "O6": "MET" },
+  "findings": [
+    {
+      "severity": "MEDIUM", "category": "clarity", "objective": "O3", "step": 4,
+      "expected": "A candidate can explain 'estimated vs actual rows and loops'.",
+      "actual": "Loops is named in the text and frame 7 but never explained; 'Run ANALYZE' next to 'ANALYZE executes' confuses beginners.",
+      "evidence": "database-indexing-optimization.ts:193-199",
+      "fix": "Frame 7 note: \"<b>EXPLAIN ANALYZE</b> adds actual rows and loops (actual rows are per loop; multiply by loops). Big gaps often mean stale statistics: refresh with ANALYZE.\""
+    },
+    {
+      "severity": "MEDIUM", "category": "clarity", "objective": "O2", "step": 2,
+      "expected": "Beginner sees why b alone fails before being given the rule.",
+      "actual": "The leftmost-prefix rule is stated in text before frame 4-5 show it, and 'heap fetch' and 'visibility map' are introduced in one dense paragraph. No picture of the sorted (a, b) order (phone book idea) explains why b alone cannot seek.",
+      "evidence": "database-indexing-optimization.ts:438-441",
+      "fix": "Para 2: \"Think of a phone book sorted by last name, then first name: you can look up a last name, or both, but not a first name alone. That is the <b>leftmost prefix</b>: (a, b) serves a, and a with b, not b alone. Put <b>equality columns first</b>, the range column last.\""
+    },
+    {
+      "severity": "LOW", "category": "coverage", "objective": "O6", "step": 7,
+      "expected": "'Right order' of fixes is applied: connection errors are a first-fix symptom, not a late step.",
+      "actual": "Intro lists pool after cache as the typical order, while the pool scenario treats it as the first fix; a candidate may recite the wrong order.",
+      "evidence": "database-indexing-optimization.ts:539, 582-591",
+      "fix": "\"Typical order for a slow query: <b>index or rewrite</b>, <b>batch</b>, <b>cache</b>, then <b>replicas</b> or <b>sharding</b>. Connection errors are a separate symptom: fix the <b>pool</b> first.\""
+    },
+    {
+      "severity": "LOW", "category": "coverage", "objective": "O2", "step": 2,
+      "expected": "Interview question 'which queries use (a, b)?' includes SELECT of only a and b.",
+      "actual": "Covering is shown only with INCLUDE; a candidate may think INCLUDE is required for any index-only scan.",
+      "evidence": "database-indexing-optimization.ts:98-109",
+      "fix": "Frame 9 note: \"<b>Covering</b>: c is stored in the index (INCLUDE), so zero heap fetches. Selecting only a and b would also work. Recently changed rows still need a visit (visibility map).\""
+    },
+    {
+      "severity": "SUGGESTION", "category": "clarity", "objective": "O5", "step": 6,
+      "expected": "Candidate can say why PgBouncer helps and its limit.",
+      "actual": "Technical review flags the pooler numbers; once corrected, add one line that a pooler multiplexes many client connections onto few server ones but adds no query capacity.",
+      "evidence": "database-indexing-optimization.ts:529",
+      "fix": "\"At scale use an external pooler (PgBouncer, RDS Proxy): it shares few server connections among many clients, but adds no capacity. A bigger pool never fixes a slow query.\""
+    }
+  ],
+  "inspected": {},
+  "note": "Proxy for learning quality, not measured with real users."
+}

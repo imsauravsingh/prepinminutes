@@ -1,0 +1,11 @@
+ok - 8 steps, engines, RECAP last
+ok - text length, no AI content
+ok - step 1 nodes exist, <=5 nodes, <=3 labels per view
+ok - log vs linear: 1M rows ~3 levels, 1000x rows adds ~2
+ok - index lab: leftmost prefix, range last, covering
+ok - explain: Seq Scan, Index Scan, Index Only Scan, correct seq scan, ANALYZE warning
+ok - paging: N+1 reaches 51 then 2; offset 200,000 read; keyset 20
+ok - pool: maths per switch
+ok - sims validate
+ok - pick: 5 options, replica and shard pointers; flip 8 cards; columns 3x4
+layout-lint: ok (8 steps)

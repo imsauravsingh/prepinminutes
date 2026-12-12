@@ -1,0 +1,46 @@
+{
+ "status": "PASS",
+ "revision": "9e83ca5e70",
+ "summary": "All four earlier MEDIUM fixes verified in place (lines 146-147, 230, 234-236, 391, 409, 492). One LOW wording leftover and two earlier LOWs remain.",
+ "objectives": {
+  "O1": "MET",
+  "O2": "MET",
+  "O3": "MET",
+  "O4": "MET",
+  "O5": "MET",
+  "O6": "MET"
+ },
+ "findings": [
+  {
+   "severity": "LOW",
+   "category": "accuracy",
+   "objective": "O4",
+   "step": 5,
+   "expected": "Switch note matches the relabelled counter (% of B's copies).",
+   "actual": "ev3slow note still says '33% of events sit in B's backlog'.",
+   "evidence": "event-driven-pub-sub.ts:166",
+   "fix": "'about 33% of B's copies sit in its backlog'"
+  },
+  {
+   "severity": "LOW",
+   "category": "accuracy",
+   "objective": "O2",
+   "step": 2,
+   "expected": "Queue delivery is at-least-once in practice; log order is per partition.",
+   "actual": "'each handled once' and 'events kept in order' overstate, conflicting with step 6.",
+   "evidence": "event-driven-pub-sub.ts:376",
+   "fix": "'Queue: workers share the messages, each message goes to one worker.' and 'Log: events kept in order per key so readers can replay.'"
+  },
+  {
+   "severity": "LOW",
+   "category": "coverage",
+   "objective": "O5",
+   "step": 8,
+   "expected": "Misconception 'exactly-once is the default' and event sourcing named (supporting).",
+   "actual": "Not stated explicitly; step 6 only says at-least-once means duplicates.",
+   "evidence": "event-driven-pub-sub.ts:224,605",
+   "fix": "Flip card f4 back: add 'Most brokers do not give exactly-once by default.' Optional: name event sourcing with pointer to saga-pattern-cqrs."
+  }
+ ],
+ "inspected": {}
+}

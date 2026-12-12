@@ -1,0 +1,15 @@
+ok - 7 steps with the planned engines, RECAP last
+ok - shown nodes exist, at most 3 labels per view, text sizes
+ok - step 1: fixed call ok, replaced call fails, registry stage succeeds
+ok - lifecycle trace: 8 frames, stale entry returned, then expired and absent
+ok - columns board: 3 rows x 3 columns, short cells, DNS TTL cost, named examples
+ok - sort board: 8+ situations, db out of liveness with restart reason, warm-up and drain in readiness
+ok - sim spec passes validateSim
+ok - every switch matches the model: detection, dead share and wrongly removed, weights total 100
+ok - direction: short interval lowers detection and dead requests; threshold 1 + slow removes more, threshold 3 less but slower
+ok - notes carry the numbers, text names switches and counters, says illustrative
+ok - pick board: 4+ scenarios, unanswered, each names a cost accepted, no AI
+ok - flip board covers definitions, lifecycle, check types and pointers
+12 checks passed
+LOOK - step 5 (Tune it): 908 chars of text
+layout-lint: ok (7 steps)
