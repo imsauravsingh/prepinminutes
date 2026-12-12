@@ -128,8 +128,9 @@ Use a new test account, on desktop and on a phone.
 - [ ] Privacy policy opens
 - [ ] No errors in the browser console or Worker logs
 
-Run before each merge: `npx tsc --noEmit`, `npm run build` and `npm run check:lessons` in the frontend; `npm run typecheck`
-in the backend.
+Run before each merge: `npx tsc --noEmit`, `npm run build` and `node src/content/lessons/ready.check.mjs` in the frontend;
+`npm run typecheck` in the backend. The full `npm run check:lessons` currently stops on an import error in one of its older
+scripts, so it cannot be used as a gate until that is fixed.
 
 ## Go / no-go
 
