@@ -1,78 +1,110 @@
 import type { Lesson, LessonBadge, LessonFlow } from "@/components/lessons/types";
-import type { LiveSim, TraceSim } from "@/components/sim/types";
+import type { DatabaseLesson, DatabaseTable } from "@/components/database/types";
+import type { LiveSim } from "@/components/sim/types";
 
 /*
  * Relational vs NoSQL & Access Patterns (FND006).
- * Engines per step: 1 diagram (focus: tables, keys, join) · 2 PrepSim trace · 3 columns · 4 diagram (focus: queries, keys, copy) ·
+ * Engines per step: 1 diagram (focus: tables, keys, join) · 2 PrepDB · 3 columns · 4 diagram (focus: queries, keys, copy) ·
  * 5 PrepSim live · 6 diagram (focus: one transaction, relational failure, denormalised failure, fixes) · 7 pick · 8 flip.
  * No rules module. Product names are examples only. All numbers are illustrative (see sql-vs-nosql-modeling.check.mjs).
  */
 
+const balances = (name: string, a?: number, b?: number, extra: Partial<DatabaseTable> = {}): DatabaseTable => ({
+  name,
+  columns: ["account", "balance"],
+  rows: [...(a === undefined ? [] : [{ id: "a", cells: ["A", a] }]), ...(b === undefined ? [] : [{ id: "b", cells: ["B", b] }])],
+  ...extra,
+});
+const TX = "transaction";
+const tx = (a?: number, b?: number, wrong?: string[]) => balances(TX, a, b, { role: "session", wrong });
+const DEBIT = "UPDATE accounts SET balance = balance - 30 WHERE id = 'A';";
+const CREDIT = "UPDATE accounts SET balance = balance + 30 WHERE id = 'B';";
+
 /**
- * Step 2: a transfer of 30 from A to B, then a second one that fails at the credit.
- * "In flight" is money taken from A and not yet in B, so A + B + in flight is 150 in every frame.
+ * Step 2: a transfer of 30 from A to B that commits, then a second one that fails at the credit.
+ * The stored table always totals 150: both changes reach it together, or neither does.
  */
-export const TRANSFER_SIM: TraceSim = {
-  v: 1,
-  kind: "trace",
-  title: "Transfer of 30 from A to B (illustrative)",
-  pace: 3.4,
-  vars: [
-    { id: "a", label: "Account A" },
-    { id: "b", label: "Account B" },
-    { id: "fly", label: "In flight" },
-    { id: "state", label: "Transaction" },
-  ],
-  frames: [
+export const TRANSFER_DB: DatabaseLesson = {
+  kind: "database",
+  title: "Transfer of 30 from A to B",
+  scenarios: [
     {
-      vars: { a: "100", b: "50", fly: "0", state: "not started" },
-      hot: "a",
-      note: "Two accounts hold <b>150</b> in all: A has 100 and B has 50. Moving 30 takes two writes, a debit and a credit.",
+      title: "Both writes work",
+      frames: [
+        {
+          label: "Before",
+          sql: "-- Move 30 from A to B",
+          note: "A has 100 and B has 50, so 150 in all. Moving 30 takes two writes, a debit and a credit.",
+          tables: [tx(), balances("accounts", 100, 50)],
+        },
+        {
+          label: "Begin",
+          sql: "BEGIN;",
+          note: "The database opens a transaction. Writes made now count only if the transaction commits.",
+          tables: [tx(), balances("accounts", 100, 50)],
+          callouts: [{ at: TX, text: "open" }],
+        },
+        {
+          label: "Debit A",
+          sql: `BEGIN;\n${DEBIT}`,
+          note: "Inside the transaction A drops to 70. The 30 has not reached B yet, and the stored table has not changed.",
+          tables: [tx(70), balances("accounts", 100, 50)],
+          flights: [{ from: "accounts/a", to: `${TX}/a` }],
+          callouts: [{ at: TX, text: "30 not in B yet", tone: "warn" }],
+        },
+        {
+          label: "Credit B",
+          sql: `BEGIN;\n${DEBIT}\n${CREDIT}`,
+          note: "B rises to 80. Both changes are ready, and still only this transaction sees them.",
+          tables: [tx(70, 80), balances("accounts", 100, 50)],
+          flights: [{ from: "accounts/b", to: `${TX}/b` }],
+        },
+        {
+          label: "Commit",
+          sql: `BEGIN;\n${DEBIT}\n${CREDIT}\nCOMMIT;`,
+          note: "Both changes become permanent together. A has 70, B has 80, and the total is still 150.",
+          tables: [tx(), balances("accounts", 70, 80)],
+          flights: [
+            { from: `${TX}/a`, to: "accounts/a" },
+            { from: `${TX}/b`, to: "accounts/b" },
+          ],
+          callouts: [{ at: "accounts", text: "70 + 80 = 150", tone: "ok" }],
+        },
+      ],
     },
     {
-      vars: { a: "100", b: "50", fly: "0", state: "open" },
-      hot: "state",
-      note: "<b>BEGIN.</b> The database opens a transaction. Writes made now count only if the transaction commits.",
-    },
-    {
-      vars: { a: "70", b: "50", fly: "30", state: "open" },
-      hot: "a",
-      tone: "warn",
-      note: "<b>Debit A by 30.</b> The 30 is now in flight: out of A, not yet in B. Without a transaction, a crash here would lose it.",
-    },
-    {
-      vars: { a: "70", b: "80", fly: "0", state: "open" },
-      hot: "b",
-      note: "<b>Credit B by 30.</b> The money has landed. A + B is 150 again.",
-    },
-    {
-      vars: { a: "70", b: "80", fly: "0", state: "committed" },
-      hot: "state",
-      tone: "good",
-      note: "<b>COMMIT.</b> Both writes become permanent together. Run 1 is done: A 70, B 80, total 150.",
-    },
-    {
-      vars: { a: "70", b: "80", fly: "0", state: "open" },
-      hot: "state",
-      note: "<b>Run 2:</b> another transfer of 30 from A to B. <b>BEGIN</b> again. A has 70 and B has 80.",
-    },
-    {
-      vars: { a: "40", b: "80", fly: "30", state: "open" },
-      hot: "a",
-      tone: "warn",
-      note: "<b>Debit A by 30.</b> A drops to 40 and 30 is in flight, exactly as before.",
-    },
-    {
-      vars: { a: "40", b: "80", fly: "30", state: "open" },
-      hot: "fly",
-      tone: "bad",
-      note: "<b>The credit fails</b> (say B's account row is locked or a check fails). The 30 is still in flight. Do not commit.",
-    },
-    {
-      vars: { a: "70", b: "80", fly: "0", state: "rolled back" },
-      hot: "state",
-      tone: "good",
-      note: "<b>ROLLBACK.</b> The debit is undone: A is back to 70, B is 80, total 150. No money was lost. That is <b>atomicity</b>.",
+      title: "The credit fails",
+      frames: [
+        {
+          label: "Begin",
+          sql: "BEGIN;",
+          note: "Another transfer of 30 from A to B. A has 70 and B has 80.",
+          tables: [tx(), balances("accounts", 70, 80)],
+          callouts: [{ at: TX, text: "open" }],
+        },
+        {
+          label: "Debit A",
+          sql: `BEGIN;\n${DEBIT}`,
+          note: "Inside the transaction A drops to 40, exactly as before.",
+          tables: [tx(40), balances("accounts", 70, 80)],
+          flights: [{ from: "accounts/a", to: `${TX}/a` }],
+          callouts: [{ at: TX, text: "30 not in B yet", tone: "warn" }],
+        },
+        {
+          label: "Credit fails",
+          sql: `BEGIN;\n${DEBIT}\n${CREDIT} -- ERROR`,
+          note: "The credit fails, for example because a check on B rejects it. Committing now would lose the 30.",
+          tables: [tx(40, undefined, ["a"]), balances("accounts", 70, 80)],
+          callouts: [{ at: TX, text: "half a transfer", tone: "warn" }],
+        },
+        {
+          label: "Roll back",
+          sql: "ROLLBACK;",
+          note: "The debit is undone. The stored table never changed, so no money was lost. That is atomicity.",
+          tables: [tx(), balances("accounts", 70, 80)],
+          callouts: [{ at: "accounts", text: "70 + 80 = 150", tone: "ok" }],
+        },
+      ],
     },
   ],
 };
@@ -315,9 +347,9 @@ export const sqlNosqlLesson: Lesson = {
       metrics: {},
       text: [
         "Moving money is two writes: debit A, credit B. If the credit fails after the debit, money has vanished. A <b class='k'>transaction</b> groups the two so they both happen or neither does.",
-        "The trace has 9 frames: press the arrow to step through it. Run 1 commits. Run 2 fails at the credit and rolls back. A + B + in flight is 150 in every frame. Numbers are illustrative.",
+        "Press Next to follow the rows. In the first run both writes work and commit together. In the second the credit fails and everything is rolled back. The stored table totals 150 at every step. Numbers are illustrative.",
       ],
-      sim: TRANSFER_SIM,
+      database: TRANSFER_DB,
       note: {
         type: "tip",
         title: "ACID, NAMED ONCE",

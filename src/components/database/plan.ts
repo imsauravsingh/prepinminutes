@@ -57,7 +57,8 @@ export function planMotion(now: Map<string, Look>, next: Scene): Plan {
     tweens.push({
       id,
       from: look,
-      to: { ...look, y: look.y - 12, o: 0 },
+      // A copy that has landed covers an identical row, so it fades where it is.
+      to: { ...look, y: look.y - (id.startsWith("flight/") ? 0 : 12), o: 0 },
       delay: 0,
       duration: quick ? TIME.calloutOut : TIME.leave,
       fade: "ease",
@@ -107,8 +108,11 @@ export function planMotion(now: Map<string, Look>, next: Scene): Plan {
     turn.set(node.zone, i + 1);
     const delay = base(node.zone) + i * TIME.stagger;
     cue(node.zone, delay);
-    const parent = node.from ? next.nodes.get(node.from) : undefined;
-    const from = visible ? look! : parent ? { ...rest(parent), o: 0 } : { ...to, y: to.y - 16, o: 0 };
+    const origin = node.from ? next.nodes.get(node.from) : undefined;
+    const leaving = node.from ? now.get(node.from) : undefined;
+    const parent = origin ? rest(origin) : leaving && leaving.o > 0.01 ? leaving : undefined;
+    if (!visible && parent && !["result", "app"].includes(node.zone)) cue(node.from!.split("/")[0], 0);
+    const from = visible ? look! : parent ? { ...parent, o: 0, s: 1 } : { ...to, y: to.y - 16, o: 0 };
     tweens.push({
       id: node.id,
       from,

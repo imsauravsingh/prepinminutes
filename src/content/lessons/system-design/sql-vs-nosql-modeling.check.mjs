@@ -1,7 +1,7 @@
 // Checks for the Relational vs NoSQL lesson: engines per step, shown nodes, label limits, sim specs, and every number the
 // step text and switch notes state, recomputed from the specs.
 import assert from "node:assert/strict";
-import { sqlNosqlLesson as L, TRANSFER_SIM, PARTITION_SIM } from "./sql-vs-nosql-modeling.ts";
+import { sqlNosqlLesson as L, TRANSFER_DB, PARTITION_SIM } from "./sql-vs-nosql-modeling.ts";
 import { validateSim } from "../../../components/sim/validate.ts";
 
 let n = 0;
@@ -11,13 +11,13 @@ const ok = (name, fn) => {
   console.log("ok -", name);
 };
 const nodes = new Set(L.nodes.map((x) => x.id));
-const engine = (s) => (s.board ? `board:${s.board.mode}` : s.sim ? `prepsim:${s.sim.kind}` : "diagram");
+const engine = (s) => (s.board ? `board:${s.board.mode}` : s.database ? "prepdb" : s.sim ? `prepsim:${s.sim.kind}` : "diagram");
 const views = (s) => [s, ...(s.focus ?? []).map((f) => f.view)];
 
 ok("8 steps with the planned engines", () => {
   assert.deepEqual(L.steps.map(engine), [
     "diagram",
-    "prepsim:trace",
+    "prepdb",
     "board:columns",
     "diagram",
     "prepsim:live",
@@ -79,32 +79,19 @@ ok("O1 step 1: 4 blocks, 3 sample rows, foreign key labels, join flows, three st
   for (const w of ["one copy of each fact", "flexible queries", "transactions across several rows"]) assert.ok(t.includes(w), w);
 });
 ok("sim specs are valid", () => {
-  assert.deepEqual(validateSim(TRANSFER_SIM), []);
   assert.deepEqual(validateSim(PARTITION_SIM), []);
 });
-ok("O1 transfer: A + B + in flight is 150 in every frame, never committed with money in flight, ends rolled back", () => {
-  const num = (x) => Number(x);
-  TRANSFER_SIM.frames.forEach((f, i) => assert.equal(num(f.vars.a) + num(f.vars.b) + num(f.vars.fly), 150, `frame ${i + 1}`));
-  const F = TRANSFER_SIM.frames;
-  assert.equal(F.length, 9);
-  assert.match(L.steps[1].text.join(" "), /9 frames/);
-  assert.match(L.steps[1].text.join(" "), /press the arrow/);
+ok("O1 transfer: the stored table totals 150 at every step; commit applies both changes, rollback applies none", () => {
+  const value = (f, t, id) => f.tables[t].rows.find((r) => r.id === id)?.cells[1];
+  const [good, bad] = TRANSFER_DB.scenarios.map((s) => s.frames);
+  for (const f of [...good, ...bad]) assert.equal(value(f, 1, "a") + value(f, 1, "b"), 150, f.label);
+  assert.equal(value(good[0], 1, "a") - value(good[2], 0, "a"), 30);
+  assert.equal(value(good[3], 0, "a") + value(good[3], 0, "b"), 150);
+  assert.deepEqual([value(good[4], 1, "a"), value(good[4], 1, "b")], [70, 80]);
+  assert.equal(good[4].flights.length, 2);
+  assert.ok(bad[2].tables[0].wrong.includes("a") && value(bad[2], 0, "b") === undefined);
+  assert.deepEqual(bad.at(-1).tables[1].rows, bad[0].tables[1].rows);
   assert.match(L.steps[1].text.join(" "), /150/);
-  for (const f of F) if (f.vars.state === "committed" || f.vars.state === "rolled back") assert.equal(f.vars.fly, "0");
-  assert.equal(F[0].vars.state, "not started");
-  assert.equal(F[4].vars.state, "committed");
-  assert.equal(F[8].vars.state, "rolled back");
-  // failure frame: credit fails with money still in flight and B unchanged
-  assert.equal(F[7].tone, "bad");
-  assert.equal(F[7].vars.b, F[6].vars.b);
-  assert.equal(F[7].vars.fly, "30");
-  // rollback restores the pre-debit balances of run 2 (frame 6)
-  assert.equal(F[8].vars.a, F[5].vars.a);
-  assert.equal(F[8].vars.b, F[5].vars.b);
-  // the debit is 30 in both runs
-  assert.equal(Number(F[1].vars.a) - Number(F[2].vars.a), 30);
-  assert.equal(Number(F[5].vars.a) - Number(F[6].vars.a), 30);
-  assert.match(TRANSFER_SIM.title, /30/);
   assert.match(L.steps[1].note.text, /ACID/);
 });
 ok("O2 step 3: 4 families x 4 rows, cells under 8 words, products named, notes for every row", () => {
@@ -274,6 +261,6 @@ ok("no AI topics; products only as examples; learned counters are monotonic and 
     prev = s.learned;
   }
   assert.equal(prev, L.learn.length);
-  assert.doesNotMatch(JSON.stringify([L, TRANSFER_SIM, PARTITION_SIM]).toLowerCase(), /\b(llm|rag|gpt|embedding|vector)\b/);
+  assert.doesNotMatch(JSON.stringify([L, TRANSFER_DB, PARTITION_SIM]).toLowerCase(), /\b(llm|rag|gpt|embedding|vector)\b/);
 });
 console.log(`${n} checks passed`);

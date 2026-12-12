@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type PointerEvent } from "react";
-import { Database, Focus, LockKeyhole, Maximize, Minus, Plus, RotateCcw, Scissors, Table2 } from "lucide-react";
+import { Database, Focus, LockKeyhole, Maximize, Minus, Plus, RotateCcw, Scissors, SquareTerminal, Table2 } from "lucide-react";
 import { prefersReduced } from "@/components/motion/engine";
 import { orderedPage } from "./orderedPage";
 import { buildScene, type Scene, type SceneNode } from "./scene";
@@ -32,9 +32,15 @@ function NodeBody({ node }: { node: SceneNode }) {
       return (
         <>
           <div className={styles.slabHead}>
-            {node.zone === "result" ? <Table2 size={15} /> : <Database size={15} />}
+            {node.state === "session" ? (
+              <SquareTerminal size={15} />
+            ) : node.zone === "result" ? (
+              <Table2 size={15} />
+            ) : (
+              <Database size={15} />
+            )}
             <b>{node.text}</b>
-            <small>{node.sub}</small>
+            {node.sub && <small>{node.sub}</small>}
           </div>
           <div className={styles.columns}>
             <Cells node={node} head />
@@ -124,7 +130,7 @@ function Canvas({
   const nodes = useNodes(scenes, stage);
   const pairs = [
     ...new Set(
-      scenes.flatMap((s) => [...s.nodes.values()].filter((n) => n.kind === "row" && n.from).map((n) => `${n.from}>${n.id}`)),
+      scenes.flatMap((s) => [...s.nodes.values()].filter((n) => n.zone === "result" && n.from).map((n) => `${n.from}>${n.id}`)),
     ),
   ];
   const wired = scenes.some((s) => s.nodes.has("packet"));
@@ -346,7 +352,10 @@ export function PrepDB({
 
   if (!scenario) return <p>No database scenario is configured.</p>;
   const frame = scenario.frames[stage];
-  const known = new Set(scenario.frames[stage - 1]?.sql.split("\n"));
+  const following = scenarios[choice + 1];
+  // A query that grows shows its new lines; a different statement is new from top to bottom.
+  const previous = scenario.frames[stage - 1]?.sql.split("\n") ?? [];
+  const known = new Set(previous[0] === frame.sql.split("\n")[0] ? previous : []);
   return (
     <section
       ref={root}
@@ -436,8 +445,20 @@ export function PrepDB({
             >
               <RotateCcw size={14} />
             </button>
-            <button type="button" data-main onClick={() => setStage(stage === last ? 0 : stage + 1)}>
-              {stage === last ? "Start again" : `Next: ${scenario.frames[stage + 1].label} →`}
+            <button
+              type="button"
+              data-main
+              onClick={() => {
+                if (stage < last) return setStage(stage + 1);
+                if (following) setChoice(choice + 1);
+                setStage(0);
+              }}
+            >
+              {stage < last
+                ? `Next: ${scenario.frames[stage + 1].label} →`
+                : following
+                  ? `Next: ${following.title} →`
+                  : "Start again"}
             </button>
           </div>
         </div>

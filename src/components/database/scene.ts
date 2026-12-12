@@ -22,7 +22,7 @@ export interface SceneNode extends Rect {
   cells?: (string | number | null)[];
   columns?: string[];
   widths?: number[];
-  state?: "picked" | "cut" | "new" | "ok" | "warn" | "request" | "response";
+  state?: "picked" | "cut" | "new" | "wrong" | "ok" | "warn" | "request" | "response" | "session";
   /** Position in its list, used for staggering. */
   order?: number;
 }
@@ -72,7 +72,7 @@ function panelsOf(frames: DatabaseFrame[]): Panel[] {
   if (!deliveries.length) {
     return frames[0].tables.map((t, i) => ({
       zone: t.name,
-      label: "Table",
+      label: t.role === "session" ? "Session" : "Database",
       ...measure(
         frames.flatMap((f) => f.tables[i] ?? []),
         0,
@@ -147,7 +147,7 @@ export function buildScene(frames: DatabaseFrame[], index: number, stacked: bool
     const box = inner.get(zone)!;
     const scale = (box.w - 20) / panels.find((p) => p.zone === zone)!.widths.reduce((a, b) => a + b, 0);
     const widths = panels.find((p) => p.zone === zone)!.widths.map((w) => w * scale);
-    add({ id: `slab/${zone}`, kind: "slab", zone, text: t.name, sub: count, columns: t.columns, widths, ...box });
+    add({ id: `slab/${zone}`, kind: "slab", state: t.role, zone, text: t.name, sub: count, columns: t.columns, widths, ...box });
     const old =
       zone === "source" ? before?.tables[0] : zone === "result" ? undefined : before?.tables.find((b) => b.name === t.name);
     t.rows.forEach((row, i) => {
@@ -166,13 +166,15 @@ export function buildScene(frames: DatabaseFrame[], index: number, stacked: bool
         widths,
         order: i,
         from: options.from ? `${options.from}/${row.id}` : undefined,
-        state: fresh
-          ? "new"
-          : options.kept && !options.kept.has(row.id)
-            ? "cut"
-            : options.from || t.highlighted?.includes(row.id)
-              ? "picked"
-              : undefined,
+        state: t.wrong?.includes(row.id)
+          ? "wrong"
+          : fresh
+            ? "new"
+            : options.kept && !options.kept.has(row.id)
+              ? "cut"
+              : options.from || t.highlighted?.includes(row.id)
+                ? "picked"
+                : undefined,
       });
     });
     options.cuts?.forEach((cut, i) =>
@@ -191,7 +193,20 @@ export function buildScene(frames: DatabaseFrame[], index: number, stacked: bool
 
   const { delivery } = frame;
   if (!delivery) {
-    for (const t of frame.tables) table(t.name, t, plural(t.rows.length, "row"));
+    for (const t of frame.tables) table(t.name, t, t.role === "session" ? "" : plural(t.rows.length, "row"));
+    for (const { from, to } of frame.flights ?? []) {
+      const target = nodes.get(to);
+      const [zone, id] = to.split("/");
+      const old = before?.tables.find((t) => t.name === zone)?.rows.find((r) => r.id === id);
+      if (!target) continue;
+      if (!old) {
+        target.from = from;
+        continue;
+      }
+      // The stored row keeps its old value until the copy lands on top of it.
+      add({ ...target, id: `flight/${to}`, from });
+      add({ ...target, cells: old.cells, state: undefined });
+    }
   } else {
     const { ranked, result, appTitle, packet } = delivery;
     table("source", frame.tables[0], plural(frame.tables[0].rows.length, "row"));
@@ -267,7 +282,7 @@ export function buildScene(frames: DatabaseFrame[], index: number, stacked: bool
       text,
       state: tone,
       x: box.x + box.w / 2,
-      y: bubble ? box.y - 10 : box.y + box.h,
+      y: bubble ? box.y - 10 : box.y + box.h + 6,
       w: 0,
       h: 0,
     });

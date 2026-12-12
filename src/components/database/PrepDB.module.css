@@ -131,7 +131,7 @@
   z-index: 1;
   overflow: hidden;
 }
-.node[data-kind="slab"]:not([data-zone="result"]) {
+.node[data-kind="slab"]:not([data-zone="result"], [data-state="session"]) {
   border-color: var(--green-ink);
   box-shadow: 3px 3px 0 var(--green-ink);
 }
@@ -214,6 +214,14 @@
 }
 .node[data-kind="row"][data-state="new"] span {
   animation: cellIn 0.42s ease-out both;
+}
+.node[data-kind="row"][data-state="wrong"] {
+  background: var(--red);
+  border-color: var(--red-ink);
+  transition-delay: 0ms;
+}
+.node[data-node^="flight/"] {
+  z-index: 6;
 }
 .node[data-kind="row"][data-state="cut"] {
   color: var(--muted);
@@ -578,10 +586,9 @@
 /* Short and wide, as inside a walkthrough: the words move beside the canvas. */
 @container (max-height: 31rem) and (min-width: 46rem) {
   .layout {
-    grid-template: "canvas bar" max-content "canvas sql" max-content "canvas note" minmax(
-        0,
-        1fr
-      ) "steps tools" max-content / minmax(0, 1fr) 16.5rem;
+    grid-template:
+      "canvas bar" max-content "canvas sql" max-content "canvas note" minmax(0, 1fr)
+      "steps tools" max-content / minmax(0, 1fr) 16.5rem;
   }
   .canvas {
     border-top: 0;
@@ -616,10 +623,8 @@
 @container (max-width: 45.99rem) {
   .layout {
     grid-template:
-      "bar bar" max-content "canvas canvas" minmax(
-        19rem,
-        1fr
-      ) "steps tools" max-content "note note" max-content "sql sql" max-content / minmax(0, 1fr)
+      "bar bar" max-content "canvas canvas" minmax(19rem, 1fr)
+      "steps tools" max-content "note note" max-content "sql sql" max-content / minmax(0, 1fr)
       auto;
   }
   .lab[data-standalone="true"] .bar {

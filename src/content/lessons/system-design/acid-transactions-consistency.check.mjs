@@ -3,8 +3,8 @@
 import assert from "node:assert/strict";
 import {
   acidLesson as L,
-  READ_ANOMALY_SIM as RA,
-  WRITE_ANOMALY_SIM as WA,
+  READ_ANOMALY_DB as RA,
+  WRITE_ANOMALY_DB as WA,
   RACE_SIM as R,
 } from "./acid-transactions-consistency.ts";
 import { validateSim } from "../../../components/sim/validate.ts";
@@ -66,28 +66,53 @@ ok("diagram: <=5 nodes, nodes exist, <=3 labels per view, 4 stages", () => {
   assert.ok(/Postgres and InnoDB/.test(s.text.join("")));
 });
 ok("sim specs pass validateSim", () => {
-  for (const s of [RA, WA, R]) assert.deepEqual(validateSim(s), []);
+  assert.deepEqual(validateSim(R), []);
 });
-ok("trace A: 9 frames, dirty/non-repeatable/phantom each with a bad frame; phrase vars use text", () => {
-  assert.equal(RA.frames.length, 9);
-  for (const name of ["Dirty read", "Non-repeatable read", "Phantom"]) {
-    const fr = RA.frames.filter((f) => f.note.includes(name));
-    assert.equal(fr.length, 3, name);
-    assert.ok(fr.some((f) => f.tone === "bad"));
-  }
-  assert.ok(RA.vars.every((v) => v.text));
+const cell = (frame, table, row, col = 1) =>
+  frame.tables.find((t) => t.name === table).rows.find((r) => r.id === row)?.cells[col];
+ok("every flight starts and lands on a row that exists", () => {
+  for (const { frames } of [...RA.scenarios, ...WA.scenarios])
+    frames.forEach((f, i) => {
+      for (const { from, to } of f.flights ?? []) {
+        const has = (frame, key) => cell(frame, ...key.split("/"), 0) !== undefined;
+        assert.ok(has(f, to), to);
+        assert.ok(has(f, from) || has(frames[i - 1], from), from);
+      }
+    });
 });
-ok("trace B: lost update 100 + 10 + 20 -> 120 not 130; write skew 2 -> 0", () => {
-  assert.equal(WA.frames.length, 12);
-  const lu = WA.frames.slice(0, 6);
-  assert.ok(lu[3].vars.db === "balance = 110" && lu[4].vars.db === "balance = 120" && lu[5].vars.db.includes("should be 130"));
-  assert.equal(100 + 10 + 20, 130);
-  const ws = WA.frames.slice(6);
-  assert.ok(ws[0].vars.db.includes("(2)") && ws[3].vars.db.includes("(1)") && ws[4].vars.db.includes("(0)"));
-  assert.ok(WA.vars.every((v) => v.text));
-  assert.ok(
-    L.steps[2].simChapters[0].instruction.includes("9 frames") && L.steps[2].simChapters[1].instruction.includes("12 frames"),
+ok("read bugs: 3 scenarios of 3 steps, each ends with a wrong value in red", () => {
+  assert.deepEqual(
+    RA.scenarios.map((s) => [s.title, s.frames.length]),
+    [
+      ["Dirty read", 3],
+      ["Non-repeatable read", 3],
+      ["Phantom", 3],
+    ],
   );
+  for (const s of RA.scenarios)
+    assert.ok(
+      s.frames.at(-1).tables.some((t) => t.wrong?.length),
+      s.title,
+    );
+  const [dirty, repeat, phantom] = RA.scenarios.map((s) => s.frames);
+  assert.ok(dirty.every((f) => cell(f, "accounts", "a") === 100) && cell(dirty[1], "T2", "r") === 50);
+  assert.deepEqual([cell(repeat[2], "T1", "r1"), cell(repeat[2], "T1", "r2")], [10, 20]);
+  for (const [f, id] of [
+    [phantom[0], "c1"],
+    [phantom[2], "c2"],
+  ])
+    assert.equal(cell(f, "T1", id), f.tables[1].rows.length, "the count matches the rows on screen");
+});
+ok("write bugs: lost update 100 + 10 + 20 -> 120 not 130; write skew 2 -> 0", () => {
+  const [lost, skew] = WA.scenarios.map((s) => s.frames);
+  assert.deepEqual(
+    lost.map((f) => cell(f, "accounts", "a")),
+    [100, 100, 100, 110, 120, 120],
+  );
+  assert.match(lost[5].callouts[0].text, /130/);
+  const onCall = (f) => f.tables[1].rows.filter((r) => r.cells[1] === "yes").length;
+  assert.deepEqual(skew.map(onCall), [2, 2, 2, 1, 0, 0]);
+  assert.equal(cell(skew[1], "T1", "c"), onCall(skew[1]));
 });
 const stats = (sw) => {
   const w = { ...Object.fromEntries(R.paths.map((p) => [p.id, p.weight])), ...(sw.weights ?? {}) };
