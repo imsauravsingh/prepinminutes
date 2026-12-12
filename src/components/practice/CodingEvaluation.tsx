@@ -28,6 +28,7 @@ import {
   Loader2,
 } from "lucide-react";
 import { backendApi, EvaluationReportDetail } from "@/lib/api-client";
+import { INTERVIEWS_ENABLED } from "@/lib/features";
 
 interface CodingCriterionItem {
   title: string;
@@ -758,6 +759,7 @@ export function CodingEvaluation() {
             </span>
           </Link>
 
+          {INTERVIEWS_ENABLED && (
           <Link
             href="/mock-interview/configure"
             className="flex flex-col justify-between gap-3 rounded-xl border border-line p-4 hover:border-brand hover:bg-[#fffbf8] transition-all group"
@@ -778,6 +780,7 @@ export function CodingEvaluation() {
               Start Coding Mock <ChevronRight className="size-3.5" />
             </span>
           </Link>
+          )}
         </div>
       </div>
 

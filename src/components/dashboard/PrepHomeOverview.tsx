@@ -19,6 +19,7 @@ import {
   Target,
   Trophy,
 } from "lucide-react";
+import { INTERVIEWS_ENABLED } from "@/lib/features";
 
 type IconType = ComponentType<{ className?: string }>;
 
@@ -299,7 +300,9 @@ export function PrepHomeOverview({
               </span>
             </h1>
             <p className="text-base leading-relaxed text-ink sm:text-[17px]">
-              Structured learning, hands-on practice, and real interview experience — all in one place.
+              {INTERVIEWS_ENABLED
+                ? "Structured learning, hands-on practice, and real interview experience — all in one place."
+                : "Structured learning, hands-on practice, and a clear plan — all in one place."}
             </p>
 
             {/* Countdown · Target company · Start learning · Edit setup */}
@@ -455,11 +458,11 @@ export function PrepHomeOverview({
           <div className="mt-3">
             <ReadinessGauge value={progressPercent} />
           </div>
-          <div className="mt-4 grid grid-cols-3 gap-2">
+          <div className={`mt-4 grid gap-2 ${INTERVIEWS_ENABLED ? "grid-cols-3" : "grid-cols-2"}`}>
             {[
               { icon: Trophy, value: totalTopics, label: "Topics", tone: "text-emerald-500" },
               { icon: Code2, value: completedTopics, label: "Practices", tone: "text-blue-600" },
-              { icon: BarChart3, value: 0, label: "Mocks", tone: "text-purple-500" },
+              ...(INTERVIEWS_ENABLED ? [{ icon: BarChart3, value: 0, label: "Mocks", tone: "text-purple-500" }] : []),
             ].map((s) => (
               <div key={s.label} className="flex flex-col items-center gap-0.5 rounded-2xl bg-[#fbf9f6] py-3 shadow-[inset_0_0_0_1px_#f1ebe3]">
                 <s.icon className={`size-5 ${s.tone}`} aria-hidden="true" />

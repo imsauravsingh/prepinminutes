@@ -2,10 +2,13 @@ import type { Metadata } from "next";
 import { AuthGate } from "@/components/dashboard/AuthGate";
 import { Sidebar } from "@/components/dashboard/Sidebar";
 import { SystemDesignTopicTabs } from "@/components/practice/SystemDesignTopicTabs";
+import { INTERVIEWS_ENABLED } from "@/lib/features";
 
 export const metadata: Metadata = {
-  title: "System Design - Learn & Interview | PrepInMinutes",
-  description: "Learn a System Design topic step by step, then practise it in a live AI interview",
+  title: INTERVIEWS_ENABLED ? "System Design - Learn & Interview | PrepInMinutes" : "System Design - Learn | PrepInMinutes",
+  description: INTERVIEWS_ENABLED
+    ? "Learn a System Design topic step by step, then practise it in a live AI interview"
+    : "Learn a System Design topic step by step",
 };
 
 export default function PracticeSystemDesignPage() {

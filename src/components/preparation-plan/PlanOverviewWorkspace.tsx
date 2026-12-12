@@ -15,6 +15,7 @@ import {
   FileText,
   Layers,
   Loader,
+  CheckSquare,
   Mic,
   PencilLine,
   Play,
@@ -27,6 +28,7 @@ import { WeekDrawer } from "@/components/preparation-plan/WeekDrawer";
 import { PlanMenu } from "@/components/preparation-plan/PlanMenu";
 import { AREA_ICONS } from "@/components/preparation-plan/areaIcons";
 import { RoadmapScene, type PageInfo } from "@/components/preparation-plan/roadmap/RoadmapScene";
+import { INTERVIEWS_ENABLED } from "@/lib/features";
 
 /**
  * My Plan: the candidate's time-boxed roadmap as a little journey: a road of
@@ -379,7 +381,9 @@ function WeekPanel({
       : { label: "Upcoming", cls: "border-[#e6dfd6] text-ink-muted", icon: CalendarDays };
 
   const description = reserveOnly
-    ? "No new topics this week: revise what you've covered, take mock interviews and practise your weak areas."
+    ? INTERVIEWS_ENABLED
+      ? "No new topics this week: revise what you've covered, take mock interviews and practise your weak areas."
+      : "No new topics this week: revise what you've covered and practise your weak areas."
     : families.length
       ? `Build key concepts in ${families.join(", ")}${w.groups.length > 3 ? " and more" : ""}, practise them, and strengthen the topics your interview needs.`
       : "Buffer time to catch up on anything left from earlier weeks.";
@@ -418,7 +422,11 @@ function WeekPanel({
         <WeekStat icon={Clock} value={w.plannedMin ? fmtHours(w.plannedMin) : "—"} label="Planned" />
         <WeekStat icon={CalendarCheck2} value={`${w.done} of ${w.topics.length}`} label="Tasks completed" />
         <WeekStat icon={Layers} value={`${areas.length}`} label={areas.length === 1 ? "Area" : "Areas"} />
-        <WeekStat icon={Mic} value={`${w.reserveDays}`} label="Mock & revision days" />
+        <WeekStat
+          icon={INTERVIEWS_ENABLED ? Mic : CheckSquare}
+          value={`${w.reserveDays}`}
+          label={INTERVIEWS_ENABLED ? "Mock & revision days" : "Revision days"}
+        />
       </div>
 
       <div className="rounded-2xl border border-[#f3ede5]">
@@ -474,7 +482,9 @@ function WeekPanel({
         ) : (
           <p className="px-4 py-4 text-[13px] text-ink-muted">
             {reserveOnly
-              ? "Mock interviews and revision — no new topics."
+              ? INTERVIEWS_ENABLED
+                ? "Mock interviews and revision — no new topics."
+                : "Revision — no new topics."
               : done
                 ? "No topics were finished this week."
                 : "Nothing planned yet."}
@@ -501,11 +511,11 @@ function WeekPanel({
           </Link>
         ) : (
           <Link
-            href="/mock-interview"
+            href={INTERVIEWS_ENABLED ? "/mock-interview" : "/revision"}
             className="flex items-center justify-center gap-2 rounded-full bg-brand py-3 text-[15px] font-semibold text-white"
           >
-            <Mic className="size-4" aria-hidden="true" />
-            Take a Mock Interview
+            {INTERVIEWS_ENABLED ? <Mic className="size-4" aria-hidden="true" /> : <CheckSquare className="size-4" aria-hidden="true" />}
+            {INTERVIEWS_ENABLED ? "Take a Mock Interview" : "Start Revision"}
           </Link>
         )}
         <button

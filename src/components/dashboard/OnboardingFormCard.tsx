@@ -1292,7 +1292,7 @@ export function OnboardingFormCard() {
             <div className="py-4">
               <p className="text-xs text-ink-muted mb-2">
                 Paste the responsibilities, requirements, or qualifications from
-                the job posting to align mock scenarios with this role.
+                the job posting to align your plan with this role.
               </p>
               <textarea
                 value={tempJd}

@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState, type CSSProperties } from "react";
 import { Check, Mic, Sparkles, Users } from "lucide-react";
 import { API_BASE_URL } from "@/lib/api-client";
 import { RevealOnView } from "../RevealOnView";
+import { INTERVIEWS_ENABLED } from "@/lib/features";
 
 /** One active plan, as configured in the admin panel (subscription_plans table). */
 export type PricingPlan = {
@@ -68,8 +69,10 @@ function PlanCard({ plan, index, featured }: { plan: PricingPlan; index: number;
   const isFree = plan.price <= 0;
   const months = MONTHS_PER_INTERVAL[plan.billingInterval];
   const perMonth = months && months > 1 && !isFree ? plan.price / months : null;
-  const features = expanded ? plan.features : plan.features.slice(0, VISIBLE_FEATURES);
-  const hidden = plan.features.length - VISIBLE_FEATURES;
+  // Plans come from the admin panel; leave out lines that sell interviews while they are switched off.
+  const offered = INTERVIEWS_ENABLED ? plan.features : plan.features.filter((f) => !/\b(mock|voice|interviews?)\b/i.test(f));
+  const features = expanded ? offered : offered.slice(0, VISIBLE_FEATURES);
+  const hidden = offered.length - VISIBLE_FEATURES;
 
   return (
     <div className={`price-card group relative flex h-full flex-col gap-5 rounded-3xl p-6 ${featured ? "price-card-featured" : ""}`} style={{ "--c": accent } as CSSProperties}>
@@ -102,6 +105,7 @@ function PlanCard({ plan, index, featured }: { plan: PricingPlan; index: number;
         </p>
       </div>
 
+      {INTERVIEWS_ENABLED && (
       <div className="grid grid-cols-2 gap-2">
         <span className="price-chip">
           <Mic className="size-4" aria-hidden="true" />
@@ -116,6 +120,7 @@ function PlanCard({ plan, index, featured }: { plan: PricingPlan; index: number;
           </span>
         </span>
       </div>
+      )}
 
       <ul className="flex flex-1 flex-col gap-2.5">
         {features.map((f) => (

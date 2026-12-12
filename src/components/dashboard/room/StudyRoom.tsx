@@ -26,13 +26,14 @@ import { useSetupStatus } from "@/hooks/useSetupStatus";
 import { BrandMark } from "@/components/BrandMark";
 import { toTitleCase } from "@/lib/format";
 import styles from "./StudyRoom.module.css";
+import { INTERVIEWS_ENABLED } from "@/lib/features";
 
 export type RoomPhase = "setup" | "prepare";
 
 type NavItem = { icon: LucideIcon; label: string; short: string; href: string; match: (p: string) => boolean };
 
 /** Learning menus, shown once setup is done (Start Preparing phase). */
-export const PREP_NAV: NavItem[] = [
+const ALL_NAV: NavItem[] = [
   {
     icon: Home,
     label: "My Focus",
@@ -64,6 +65,7 @@ export const PREP_NAV: NavItem[] = [
   { icon: ClipboardCheck, label: "Evaluation", short: "Results", href: "/evaluation", match: (p) => p.startsWith("/evaluation") },
   { icon: CheckSquare, label: "Revision", short: "Revise", href: "/revision", match: (p) => p.startsWith("/revision") },
 ];
+export const PREP_NAV = ALL_NAV.filter((item) => INTERVIEWS_ENABLED || item.href !== "/mock-interview");
 
 /**
  * Avatar button with a dropdown (profile, sign out). Shared by the dashboard
