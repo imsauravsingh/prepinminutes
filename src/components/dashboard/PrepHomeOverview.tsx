@@ -59,6 +59,8 @@ type Props = {
   completedTopics: number;
   totalTopics: number;
   areas: PrepArea[];
+  /** Areas for this role that open later. */
+  comingSoon?: { slug: string; name: string }[];
   today: TodayActivity[];
   targetCompany: string;
   onEditSetup?: () => void;
@@ -206,6 +208,7 @@ export function PrepHomeOverview({
   completedTopics,
   totalTopics,
   areas,
+  comingSoon = [],
   today,
   targetCompany,
   onEditSetup,
@@ -433,6 +436,23 @@ export function PrepHomeOverview({
               );
             })}
           </div>
+          {comingSoon.length > 0 && (
+            <div className={`${card} flex flex-col gap-3 p-4 sm:p-5`}>
+              <h3 className="text-sm font-bold text-ink">Coming soon for your role</h3>
+              <ul className="flex flex-wrap gap-2">
+                {comingSoon.map((a) => {
+                  const icon = areaIcon(a.slug);
+                  return (
+                    <li key={a.slug} className="flex items-center gap-2 rounded-full border border-[#f0e8de] bg-[#fbf9f6] py-1.5 pl-2 pr-3.5 text-[13px] font-semibold text-ink-muted">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      {icon && <img src={icon} alt="" aria-hidden="true" className="size-6 opacity-70" />}
+                      {a.name}
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          )}
         </section>
       </div>
       {/* ---------- Right rail: readiness, this week, next up, today ---------- */}

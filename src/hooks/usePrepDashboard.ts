@@ -12,6 +12,10 @@ import {
 } from "@/hooks/useCurriculum";
 import { targetCompanyNames, useCompanyFocus } from "@/hooks/useCompanyFocus";
 import { withLanguageDomains } from "@/lib/techStack";
+import { SHORT_NAME } from "@/lib/areaNames";
+import { READY_LESSON_SLUGS } from "@/content/lessons/ready";
+import { ALL_AREAS_ENABLED } from "@/lib/features";
+import { isAreaOpen, launchHierarchy, openAreas } from "@/lib/launch";
 
 /**
  * Builds the "Start preparing" dashboard from real data:
@@ -68,32 +72,7 @@ export const WEIGHT_TO_SLUG: Record<string, string> = {
   "data-engineering": "data-engineering",
 };
 
-/** Short card names for long curriculum area names. */
-export const SHORT_NAME: Record<string, string> = {
-  "system-design": "System Design",
-  "ai-system-design": "AI System Design",
-  "low-level-design": "Low-Level Design",
-  dsa: "Coding & Algorithms",
-  "backend-engineering": "Backend & Runtime",
-  "frontend-engineering": "Frontend Architecture",
-  "cloud-devops": "Cloud & DevOps",
-  "behavioral-leadership": "Behavioral & Leadership",
-  "data-engineering": "Data Engineering",
-  "mobile-engineering": "Mobile Engineering",
-  databases: "Databases",
-  nodejs: "Node.js",
-  java: "Java",
-  python: "Python",
-  go: "Go",
-  php: "PHP",
-  csharp: "C#",
-  javascript: "JavaScript",
-  typescript: "TypeScript",
-  react: "React",
-  nextjs: "Next.js",
-  angular: "Angular",
-  vue: "Vue",
-};
+export { SHORT_NAME };
 
 export type PlanTopic = {
   slug: string;
@@ -210,12 +189,13 @@ export function usePrepDashboard({ profile, activePlan, roleDomainKeys, ready }:
     return out;
   }, [activePlan]);
 
-  const slugs = useMemo(() => {
+  const candidateSlugs = useMemo(() => {
     const fromRole = roleDomainKeys.map((k) => KEY_TO_SLUG[k]).filter((s): s is string => Boolean(s));
     const all = Array.from(new Set([...Object.keys(weights), ...fromRole]));
     const sorted = all.sort((a, b) => (weights[b] ?? 0) - (weights[a] ?? 0) || fromRole.indexOf(a) - fromRole.indexOf(b));
     return withLanguageDomains(sorted, profile);
   }, [weights, roleDomainKeys, profile]);
+  const slugs = useMemo(() => openAreas(candidateSlugs), [candidateSlugs]);
   const slugsKey = slugs.join(",");
 
   // 2. Load each area's curriculum (cached by the shared curriculum cache).
@@ -321,7 +301,7 @@ export function usePrepDashboard({ profile, activePlan, roleDomainKeys, ready }:
     return slugs
       .filter((slug) => hierarchies[slug])
       .map((slug) => {
-        const h = hierarchies[slug];
+        const h = launchHierarchy(hierarchies[slug]);
         const topics: PlanTopic[] = h.categories
           .slice()
           .sort((a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0))
@@ -380,7 +360,9 @@ export function usePrepDashboard({ profile, activePlan, roleDomainKeys, ready }:
   >[];
   const weekIndex = Math.min(Math.floor(elapsedDays / 7), Math.max(0, milestones.length - 1));
   const m = milestones[weekIndex];
-  const milestone: WeekMilestone | null = m
+  // The plan may name a focus area that isn't open yet; don't show that week's title.
+  const focusKey = String(m?.focusDomain ?? "").toLowerCase();
+  const milestone: WeekMilestone | null = m && (ALL_AREAS_ENABLED || isAreaOpen(WEIGHT_TO_SLUG[focusKey] ?? focusKey))
     ? {
         weekNumber: Number(m.weekNumber ?? weekIndex + 1),
         totalWeeks,
@@ -440,8 +422,10 @@ export function usePrepDashboard({ profile, activePlan, roleDomainKeys, ready }:
   useEffect(() => {
     if (!ready || !progressLoaded) return;
     if (serverToday && serverToday.length) {
+      // Lists saved before the launch can hold topics that aren't open yet.
+      const open = serverToday.filter((r) => ALL_AREAS_ENABLED || READY_LESSON_SLUGS.has(r.id));
       // eslint-disable-next-line react-hooks/set-state-in-effect -- adopt today's saved list
-      setTodayTasks(serverToday.map(rowToTask));
+      setTodayTasks(open.length ? open.map(rowToTask) : freshTasks);
       return;
     }
     if (loading || !freshTasks.length || savingRef.current) return;
@@ -511,6 +495,8 @@ export function usePrepDashboard({ profile, activePlan, roleDomainKeys, ready }:
   return {
     loading: loading && areas.length === 0,
     areas,
+    /** The candidate's other areas, not open yet. */
+    comingSoon: candidateSlugs.filter((s) => !isAreaOpen(s)).map((s) => ({ slug: s, name: SHORT_NAME[s] ?? s })),
     todayTasks,
     practiced,
     setTopicDone,

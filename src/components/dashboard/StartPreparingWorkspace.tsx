@@ -761,6 +761,7 @@ export function StartPreparingWorkspace({
         completedTopics={prep.doneTopics}
         totalTopics={prep.totalTopics}
         areas={realAreas}
+        comingSoon={prep.comingSoon}
         today={realToday}
         onTaskToggle={(id, isDone) => prep.setTopicDone(id, isDone)}
         milestone={prep.milestone}

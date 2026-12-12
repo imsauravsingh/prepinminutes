@@ -6,3 +6,10 @@
  * NEXT_PUBLIC_ENABLE_INTERVIEWS="true" to bring it all back.
  */
 export const INTERVIEWS_ENABLED = process.env.NEXT_PUBLIC_ENABLE_INTERVIEWS === "true";
+
+/**
+ * ALL_AREAS_ENABLED: MVP 1 teaches System Design only; every other area shows "coming soon". While it is off, plans and
+ * topic lists also leave out System Design topics that have no lesson yet (see src/lib/launch.ts).
+ * Set NEXT_PUBLIC_ENABLE_ALL_AREAS="true" to open everything.
+ */
+export const ALL_AREAS_ENABLED = process.env.NEXT_PUBLIC_ENABLE_ALL_AREAS === "true";

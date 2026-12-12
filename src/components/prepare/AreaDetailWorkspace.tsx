@@ -199,7 +199,7 @@ export function AreaDetailWorkspace({ slug }: { slug: string }) {
                 <span className="font-bold text-ink">
                   {detail.mustDone} of {counts.must} topics ({pct}%)
                 </span>
-                {detail.weightPct > 0 && (
+                {detail.weightPct > 0 && detail.weightPct < 100 && (
                   <span className="text-ink-muted">
                     {detail.name} is {detail.weightPct}% of your overall plan
                     {detail.isWeekFocus ? " · this week's focus" : ""}

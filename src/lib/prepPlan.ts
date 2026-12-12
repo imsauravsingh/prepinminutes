@@ -17,6 +17,7 @@
 import { evaluateCandidateProfileDomains } from "@/components/dashboard/InteractiveRoadmap";
 import { companyAreaShares, type CompanyFocus } from "@/hooks/useCompanyFocus";
 import { KEY_TO_SLUG, WEIGHT_TO_SLUG, daysSince, priorityAllowed } from "@/hooks/usePrepDashboard";
+import { launchHierarchy, openAreas } from "@/lib/launch";
 import { getPracticeSessionUrl } from "@/lib/practice-router";
 import { chosenStackCategory, deprioritisedCategory, withLanguageDomains } from "@/lib/techStack";
 import type { CurriculumHierarchyResponse, CurriculumProblem } from "@/types/curriculum";
@@ -123,7 +124,7 @@ export function candidateAreaSlugs(profile: Row, plan: Row): string[] {
   const fromRole = roleKeys.map((k) => KEY_TO_SLUG[k]).filter((s): s is string => Boolean(s));
   const all = Array.from(new Set([...Object.keys(weights), ...fromRole]));
   const sorted = all.sort((a, b) => (weights[b] ?? 0) - (weights[a] ?? 0) || fromRole.indexOf(a) - fromRole.indexOf(b));
-  return withLanguageDomains(sorted, profile);
+  return openAreas(withLanguageDomains(sorted, profile));
 }
 
 /**
@@ -177,7 +178,7 @@ export function planTiming(profile: Row, plan: Row) {
 /** Rank one area's topics for the candidate and split them by the area's study time. */
 export function buildAreaPlan({
   slug,
-  hierarchy,
+  hierarchy: fullHierarchy,
   experience,
   practiced,
   progress,
@@ -196,6 +197,7 @@ export function buildAreaPlan({
   /** Technologies from setup; categories of stacks they don't use drop out of Must do. */
   technologies?: string[];
 }): AreaPlan {
+  const hierarchy = launchHierarchy(fullHierarchy);
   const otherStack = deprioritisedCategory(technologies);
   const ownStack = chosenStackCategory(technologies);
   const allowed = priorityAllowed(experience);

@@ -19,7 +19,7 @@ export default function PracticeCloudPage() {
       <div className="flex flex-1 flex-col bg-[#fbf9f4] lg:flex-row lg:items-stretch min-h-screen">
         <Sidebar />
         <main className="flex flex-1 flex-col min-h-screen min-w-0 bg-[#fbf9f4]">
-          {INTERVIEWS_ENABLED ? <CloudWorkspace /> : <div className="px-4"><LessonComingSoon /></div>}
+          {INTERVIEWS_ENABLED ? <CloudWorkspace /> : <LessonComingSoon />}
         </main>
       </div>
     </AuthGate>
