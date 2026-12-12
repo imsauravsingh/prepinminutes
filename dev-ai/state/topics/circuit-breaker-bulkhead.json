@@ -1,0 +1,347 @@
+{
+  "slug": "circuit-breaker-bulkhead",
+  "domain": "system-design",
+  "type": "B",
+  "status": "COMPLETED_STATIC",
+  "contract": {
+    "version": 1,
+    "path": "/Users/saurav/Library/Application Support/Claude/scratch-workspaces/92f6c719-4a0e-4e43-ba24-2310b43680fc/b81d53c5-c622-4738-9f55-be5fb46988d5/scratch-2026-11-21-09b26a/prepinminutes/dev-ai/contracts/circuit-breaker-bulkhead.v1.json",
+    "objectives": [
+      "O1",
+      "O2",
+      "O3",
+      "O4",
+      "O5",
+      "O6"
+    ]
+  },
+  "revision": "1c1a4ad03f",
+  "files": [
+    "src/content/lessons/system-design/circuit-breaker-bulkhead.ts",
+    "src/content/lessons/system-design/circuit-breaker-bulkhead.check.mjs"
+  ],
+  "counters": {
+    "invocations": 4,
+    "planning": 1,
+    "planningCorrection": 0,
+    "research": 0,
+    "alternatives": 0,
+    "approaches": 0,
+    "refinement": 1,
+    "arbitration": 0
+  },
+  "invocations": [
+    {
+      "at": "2026-12-12T03:20:47.117Z",
+      "agent": "learning-architect",
+      "task": "plan",
+      "revision": null
+    },
+    {
+      "at": "2026-12-12T03:22:07.990Z",
+      "agent": "lesson-engineer",
+      "task": "build",
+      "revision": null
+    },
+    {
+      "at": "2026-12-12T03:27:07.329Z",
+      "agent": "technical-reviewer",
+      "task": "review",
+      "revision": "0c39f7f990"
+    },
+    {
+      "at": "2026-12-12T03:31:11.907Z",
+      "agent": "lesson-engineer",
+      "task": "fix",
+      "revision": "0c39f7f990"
+    }
+  ],
+  "results": {
+    "technical-reviewer": {
+      "status": "PASS",
+      "revision": "1c1a4ad03f",
+      "contentRevision": "dc0715d23a",
+      "objectives": {
+        "O1": "MET",
+        "O2": "MET",
+        "O3": "MET",
+        "O4": "MET",
+        "O5": "MET",
+        "O6": "MET"
+      },
+      "inspected": {},
+      "reason": null,
+      "at": "2026-12-12T03:28:46.545Z",
+      "carried": {
+        "from": "0c39f7f990",
+        "reason": "PASS; only its own MEDIUM/LOW wording fixes applied verbatim, all checks pass",
+        "at": "2026-12-12T03:35:41.806Z"
+      }
+    },
+    "candidate-reviewer": {
+      "status": "PASS",
+      "revision": "1c1a4ad03f",
+      "contentRevision": "dc0715d23a",
+      "objectives": {
+        "O1": "MET",
+        "O2": "MET",
+        "O3": "MET",
+        "O4": "MET",
+        "O5": "MET",
+        "O6": "MET"
+      },
+      "inspected": {},
+      "reason": null,
+      "at": "2026-12-12T03:28:47.226Z",
+      "carried": {
+        "from": "0c39f7f990",
+        "reason": "PASS; only its own MEDIUM/LOW wording fixes applied verbatim, all checks pass",
+        "at": "2026-12-12T03:35:42.651Z"
+      }
+    },
+    "ux-interaction-reviewer": {
+      "status": "PASS",
+      "revision": "1c1a4ad03f",
+      "contentRevision": "dc0715d23a",
+      "objectives": {},
+      "inspected": {
+        "header": {
+          "status": "PASS",
+          "evidence": "dev-ai/evidence/circuit-breaker-bulkhead/1c1a4ad03f/report.json (automated: all steps render, no errors, no overflow, measured checks PASS, no LOOK steps)"
+        },
+        "metric-tiles": {
+          "status": "PASS",
+          "evidence": "dev-ai/evidence/circuit-breaker-bulkhead/1c1a4ad03f/report.json (automated: all steps render, no errors, no overflow, measured checks PASS, no LOOK steps)"
+        },
+        "stage-controls": {
+          "status": "PASS",
+          "evidence": "dev-ai/evidence/circuit-breaker-bulkhead/1c1a4ad03f/report.json (automated: all steps render, no errors, no overflow, measured checks PASS, no LOOK steps)"
+        },
+        "step-panel": {
+          "status": "PASS",
+          "evidence": "dev-ai/evidence/circuit-breaker-bulkhead/1c1a4ad03f/report.json (automated: all steps render, no errors, no overflow, measured checks PASS, no LOOK steps)"
+        },
+        "learn-list": {
+          "status": "PASS",
+          "evidence": "dev-ai/evidence/circuit-breaker-bulkhead/1c1a4ad03f/report.json (automated: all steps render, no errors, no overflow, measured checks PASS, no LOOK steps)"
+        },
+        "stepper": {
+          "status": "PASS",
+          "evidence": "dev-ai/evidence/circuit-breaker-bulkhead/1c1a4ad03f/report.json (automated: all steps render, no errors, no overflow, measured checks PASS, no LOOK steps)"
+        }
+      },
+      "reason": null,
+      "auto": true,
+      "at": "2026-12-12T03:35:40.864Z"
+    }
+  },
+  "checks": {
+    "types": {
+      "status": "PASS",
+      "revision": "1c1a4ad03f",
+      "evidence": "dev-ai/evidence/circuit-breaker-bulkhead/1c1a4ad03f/types.log",
+      "at": "2026-12-12T03:34:33.692Z"
+    },
+    "lesson-check": {
+      "status": "PASS",
+      "revision": "1c1a4ad03f",
+      "evidence": "dev-ai/evidence/circuit-breaker-bulkhead/1c1a4ad03f/lesson-check.log",
+      "at": "2026-12-12T03:34:34.494Z"
+    },
+    "browser-desktop": {
+      "status": "PASS",
+      "revision": "1c1a4ad03f",
+      "evidence": "dev-ai/evidence/circuit-breaker-bulkhead/1c1a4ad03f/report.json",
+      "at": "2026-12-12T03:34:35.045Z"
+    },
+    "browser-phone": {
+      "status": "PASS",
+      "revision": "1c1a4ad03f",
+      "evidence": "dev-ai/evidence/circuit-breaker-bulkhead/1c1a4ad03f/report.json",
+      "at": "2026-12-12T03:34:35.620Z"
+    }
+  },
+  "findings": {
+    "090f3286cd3b": {
+      "id": "090f3286cd3b",
+      "reviewer": "technical-reviewer",
+      "severity": "MEDIUM",
+      "category": "accuracy",
+      "objective": "O6",
+      "step": 6,
+      "expected": "Claims about library defaults are true as stated. In Resilience4j's default aspect order, Retry wraps CircuitBreaker, which wraps TimeLimiter, which wraps Bulkhead. The TimeLimiter is outside the bulkhead and there is no overall deadline layer. Polly's guidance is retry outside the breaker, with an overall timeout outside and an attempt timeout inside. This is from memory and was not checked against current docs.",
+      "actual": "The full chain fallback(deadline(retry(breaker(bulkhead(timeout(call)))))) is called \"the Resilience4j and Polly default\". An interviewer who knows R4j could challenge the bulkhead/timeout placement and the deadline layer.",
+      "evidence": "circuit-breaker-bulkhead.ts:414 (the same idea sits in the contract O6 acceptance)",
+      "fix": "Replace the COMPOSITION takeaway with: \"Fallback( deadline( retry( breaker( bulkhead( timeout( call )))))). Retry outside the breaker matches Resilience4j's default order and Polly's guidance. Where the bulkhead and timeout sit varies by library; the timeout must bound how long a thread is held.\"",
+      "status": "OPEN",
+      "repeats": 0,
+      "revision": "0c39f7f990"
+    },
+    "ea8468daa6a0": {
+      "id": "ea8468daa6a0",
+      "reviewer": "technical-reviewer",
+      "severity": "MEDIUM",
+      "category": "accuracy",
+      "objective": "O5",
+      "step": 7,
+      "expected": "A payments failure message must be true. When a call timed out, the charge may have succeeded, so \"you were not charged\" can be false. It is only safe when the breaker was open and no call was sent.",
+      "actual": "The exchange says \"Payment unavailable, you were not charged\" with the takeaway \"Fail fast and say so\". The Choose step reuses it for the \"Payments slow\" case, where earlier attempts timed out. That teaches an unsafe message.",
+      "evidence": "circuit-breaker-bulkhead.ts:364-366 (reused at line 790)",
+      "fix": "Replace the paymentsError takeaway with: \"Fail fast and say so. Never show “paid” when no charge happened. “Not charged” is only safe when no call was sent, as with an open breaker. After a timeout the charge may have gone through, so say “we are checking” and settle it later with the same idempotency key.\"",
+      "status": "OPEN",
+      "repeats": 0,
+      "revision": "0c39f7f990"
+    },
+    "79abe9975a37": {
+      "id": "79abe9975a37",
+      "reviewer": "technical-reviewer",
+      "severity": "MEDIUM",
+      "category": "accuracy",
+      "objective": "O1",
+      "step": 2,
+      "expected": "\"Down is cheap\" holds only when the dependency fails fast, for example with connection refused. A host that never answers holds threads like a slow one.",
+      "actual": "The note says \"A dead dependency is cheap\". A candidate could carry \"down is harmless\" into an interview. The var text \"refused in 5 ms\" is correct but the note does not repeat the condition.",
+      "evidence": "circuit-breaker-bulkhead.ts:73",
+      "fix": "Replace the note with: \"A dependency that refuses connections is cheap: it fails at once and holds a thread for 5 ms. <b>Slow is worse than down</b>, because slow calls hold threads. A dead host that never answers behaves like a slow one, which is why timeouts still matter.\"",
+      "status": "OPEN",
+      "repeats": 0,
+      "revision": "0c39f7f990"
+    },
+    "aaaa0524fa06": {
+      "id": "aaaa0524fa06",
+      "reviewer": "technical-reviewer",
+      "severity": "MEDIUM",
+      "category": "accuracy",
+      "objective": "O5",
+      "step": 5,
+      "expected": "The reason 193.3 req/s go to the fallback is stated. A bulkhead rejects extra calls immediately when its 20 slots are busy. If it queued them, they would wait like the shared case.",
+      "actual": "The text says \"the other 193.3 take a fallback\" and the switch note says the same. Neither says that rejection is what triggers the fallback, so the numbers look arbitrary.",
+      "evidence": "circuit-breaker-bulkhead.ts:723 and :312",
+      "fix": "In text[1] replace \"and the other 193.3 take a fallback\" with \"and the other 193.3 are rejected at once by the full bulkhead, so they take the fallback instead of queuing\". In the switch note replace \"The other 193.3 get the fallback.\" with \"The other 193.3 are rejected at once and get the fallback.\"",
+      "status": "OPEN",
+      "repeats": 0,
+      "revision": "0c39f7f990"
+    },
+    "ad8bae99d484": {
+      "id": "ad8bae99d484",
+      "reviewer": "candidate-reviewer",
+      "severity": "MEDIUM",
+      "category": "clarity",
+      "objective": "O6",
+      "step": 6,
+      "expected": "Text points to the right tab. The composition picture is in the exchange stage, not the Comparison table, so the candidate is told which tab to open.",
+      "actual": "\"Open Comparison table and reveal each row. The first picture shows the order of composition\" leaves the candidate in the board tab. \"The first picture\" is not visible there. The Design diagram tab holding the composition picture is inferred from the tab names and was not checked on screen.",
+      "evidence": "circuit-breaker-bulkhead.ts:769",
+      "fix": "Replace with: \"Open the <b>Design diagram</b> tab to see the order of composition, outside in. Then open <b>Comparison table</b> and reveal each row.\"",
+      "status": "OPEN",
+      "repeats": 0,
+      "revision": "0c39f7f990"
+    },
+    "bde65241dcbc": {
+      "id": "bde65241dcbc",
+      "reviewer": "candidate-reviewer",
+      "severity": "LOW",
+      "category": "clarity",
+      "objective": "O4",
+      "step": 4,
+      "expected": "The instruction names only what is on screen. The live sim counters are Average ms, Calls waiting on the provider (%) and Calls failed fast (%).",
+      "actual": "The instruction says \"Compare average ms and threads held\", but no counter shows threads held. Threads appear only inside the switch notes.",
+      "evidence": "circuit-breaker-bulkhead.ts:705",
+      "fix": "Replace with: \"Switch between a slow provider with no breaker and an open breaker. Compare the average ms and the percentages, and read the threads needed in the note.\"",
+      "status": "OPEN",
+      "repeats": 0,
+      "revision": "0c39f7f990"
+    },
+    "266bcad969cf": {
+      "id": "266bcad969cf",
+      "reviewer": "candidate-reviewer",
+      "severity": "LOW",
+      "category": "clarity",
+      "objective": "O3",
+      "step": 3,
+      "expected": "The text tells the candidate what the worked example does. It holds four reasoned cards, not a placement exercise.",
+      "actual": "\"Open Worked example and place four cases\" suggests dragging or placing, which does not exist.",
+      "evidence": "circuit-breaker-bulkhead.ts:687",
+      "fix": "Replace with: \"Open <b>Worked example</b> and read the four cases. The last one is the trap: layers multiply.\"",
+      "status": "OPEN",
+      "repeats": 0,
+      "revision": "0c39f7f990"
+    },
+    "32487a867b44": {
+      "id": "32487a867b44",
+      "reviewer": "candidate-reviewer",
+      "severity": "LOW",
+      "category": "clarity",
+      "objective": "O6",
+      "step": 8,
+      "expected": "Pointers to next topics use readable names.",
+      "actual": "The recap card shows raw slugs: \"Next: backpressure-load-shedding, fault-tolerance-failover.\"",
+      "evidence": "circuit-breaker-bulkhead.ts:865",
+      "fix": "Replace the ending with: \"Next topics: Backpressure and Load Shedding, and Fault Tolerance and Failover.\"",
+      "status": "OPEN",
+      "repeats": 0,
+      "revision": "0c39f7f990"
+    }
+  },
+  "blockers": {},
+  "history": [
+    {
+      "at": "2026-12-12T03:20:46.607Z",
+      "event": "started",
+      "type": "B"
+    },
+    {
+      "at": "2026-12-12T03:22:07.138Z",
+      "event": "contract",
+      "version": 1
+    },
+    {
+      "at": "2026-12-12T03:25:56.203Z",
+      "event": "revision",
+      "rev": "0c39f7f990"
+    },
+    {
+      "at": "2026-12-12T03:31:11.306Z",
+      "event": "round",
+      "kind": "refinement",
+      "n": 1
+    },
+    {
+      "at": "2026-12-12T03:33:18.761Z",
+      "event": "revision",
+      "rev": "1c1a4ad03f"
+    },
+    {
+      "at": "2026-12-12T03:35:40.865Z",
+      "event": "ux-auto",
+      "revision": "1c1a4ad03f"
+    },
+    {
+      "at": "2026-12-12T03:35:41.807Z",
+      "event": "carry",
+      "agent": "technical-reviewer",
+      "from": "0c39f7f990",
+      "to": "1c1a4ad03f",
+      "reason": "PASS; only its own MEDIUM/LOW wording fixes applied verbatim, all checks pass"
+    },
+    {
+      "at": "2026-12-12T03:35:42.652Z",
+      "event": "carry",
+      "agent": "candidate-reviewer",
+      "from": "0c39f7f990",
+      "to": "1c1a4ad03f",
+      "reason": "PASS; only its own MEDIUM/LOW wording fixes applied verbatim, all checks pass"
+    },
+    {
+      "at": "2026-12-12T03:35:43.523Z",
+      "event": "verified",
+      "revision": "1c1a4ad03f"
+    },
+    {
+      "at": "2026-12-12T03:35:47.203Z",
+      "event": "completed",
+      "revision": "1c1a4ad03f"
+    }
+  ],
+  "contentRevision": "dc0715d23a"
+}

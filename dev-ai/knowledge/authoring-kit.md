@@ -26,7 +26,7 @@ export const fooLesson: Lesson = {
   slug: "<slug>",
   title: "…",
   subtitle: "…",
-  level: "Beginner",
+  level: "Intermediate",
   minutes: 10,
   nodes: [ … ],
   links: [ … ],
@@ -62,6 +62,20 @@ fail), `badges: { nodeId: { text, tone? } }`, `captions: { nodeId: "…" }`, `st
 Focus (tap targets over the diagram; the first one starts on):
 `focus: [{ id: "hit", label: "1 · Hit", text: "one line", view: { badges, flows, state, captions, metrics } }]`
 
+## Owner's pattern fields (default for new lessons: see `patterns.md`)
+
+A step uses ONE of: `overview` · `compare` · `exchanges` with (`board:columns` or `explain`) · `sim` · `simChapters` · diagram.
+Steps without a diagram omit `show`. `steps[].metrics` still fills the metric tiles. Pattern to copy: `service-discovery-health.ts`.
+
+- `overview: { title, context, options: [{ name, interaction, useWhen, poorFit, example, benefit, cost, limitation }], stages: [{ label, summary }], comparisons: [{ label, question, cases: [2 × { situation, choice, path: ["A","B","C"], benefit, cost }], exercise: { prompt, choices: [{ label, consequence }] } }] }`. One sentence per field, 3–4 options, 4 stages, 1 comparison.
+- `exchanges: ExchangeDiagram[]` (2–3). Message kind: `{ name, caller, service, messages: [{ direction: "send"|"receive", label }], takeaway }`. Picture kind: `{ name, topology: { nodes: [[x, y, "Label", "sub?"]], edges: [[from, to, "label?", dashed?]], description }, takeaway }`.
+  Default canvas 345×172, box centres; a box is max(88, 7.6·label chars, 6.2·sub chars + 20) wide and 42 high with a sub (30 without). `wide: true` pictures set `width: 600, height: 220–240`. Keep boxes inside the canvas and ≥ 60px of clear line for a labelled edge; edges horizontal or vertical where possible; edge labels ≤ 3 words.
+- `explain: [{ label, question, example, reasoning }]`: 3–4 cards. The example sets the case, the reasoning reveals the answer.
+- `compare: { subject, question, cases: [{ title, signal, bestFit, situation, rationale, reconsider, exchange? }] }`: 4 cases, distinct titles; an `exchange` must be a message kind.
+- `simChapters: [{ label, instruction, sim }]`: 2–3 sims that make one decision together.
+- RECAP: `exchanges: [wide final design, focused, focused]` + `explain` cards Evidence, Decision, Change the choice, Interview answer.
+- Reuse one `exchanges` const object across steps; keep `text` to 2–3 paragraphs because the stage carries the detail.
+
 ## Nodes and links
 
 `{ id, label, sub?, caption?, shape?: "box"|"hex"|"cyl"|"crowd"|"laptop"|"phone"|"zone"|"panel"|"queue"|"ring", color?: "client"|"server"|"cache"|"db"|"lb"|"dns"|"cdn", u, v }`.
@@ -71,7 +85,7 @@ Links: `{ a, b, via?: [[u,v],…], dash?, until? }`. Waypoints share u or v with
 
 ## Board (step `board`)
 
-- `columns` (comparisons): `{ mode: "columns", columns: [{id,label,tone?}], cards: [{id,text,col}], compare: { rows: ["…"], reveal: true, guided: true, notes: ["…"], summary: { title, points } } }`. The nth card of each column is row n. Cells are ≤ 8 words.
+- `columns` (comparisons): `{ mode: "columns", columns: [{id,label,tone?}], cards: [{id,text,col}], compare: { rows: ["…"], reveal: true, guided: true, notes: ["…"], summary: { title, points } } }`. The nth card of each column is row n. Cells are ≤ 8 words. Prefer 3 columns; with 4, every word must be ≤ 7 characters or the phone splits it.
 - `sort` (classify): `{ mode: "sort", prompt, columns, cards: [{ id, text, col, why }] }`. Every card needs `col` and `why`, and nothing is pre-placed.
 - `pick` (which would you choose): `{ mode: "pick", prompt, start: null, options: [{ id, label, rows: [[k, v, tone?]], verdict }] }`. Always `start: null`.
 - `flip` (recall): `{ mode: "flip", prompt, cards: [{ id, text, back }] }`.
@@ -106,9 +120,13 @@ entry in `rules/index.ts`. Only add one when the contract approves a new rules m
 - Use ≤ 3 floating labels (flow labels + badges + captions) per diagram view or focus view, and 4–5 nodes per stage. Keep routes inside the stage.
 - Boards start unanswered: pick uses `start: null`, and sort has no pre-placed cards.
 - Tiles for concepts not taught yet show "—".
+- Explain cards are read and revealed, never "placed". Tell the candidate which tab to open by its name on screen: `Message diagram` (or `Design diagram` when a picture is `wide`), then `Comparison table` (board) or `Worked example` (explain).
+- Point only at things on screen: name counters, switches and frames exactly as labelled.
+- When a trace replays a scenario, say so in that frame ("Replay: …"); every frame's values must follow from the one before.
+- Next topics by readable title, never by slug. Do not call something a library's "default" unless the contract does.
 - Trace steps say the frame count and "press the arrow".
 - The last step is a RECAP with a 3–4 sentence "say it in the interview" answer, plus pointers to the next topics.
-- Don't use the default skeleton (columns + pick + flip) unless the content really is a comparison, a choice or a recall.
+- Follow the owner's pattern above; clear every layout-lint `LOOK … overlap`/`canvas` line yourself.
 
 ## Checks you run (no screenshots, no dev server)
 

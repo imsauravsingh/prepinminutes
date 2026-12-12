@@ -27,6 +27,9 @@ import { messageQueuesLesson } from "./system-design/message-queues-async-proces
 import { acidLesson } from "./system-design/acid-transactions-consistency";
 import { databaseIndexingLesson } from "./system-design/database-indexing-optimization";
 import { serviceDiscoveryLesson } from "./system-design/service-discovery-health";
+import { distributedCachingLesson } from "./system-design/distributed-caching-redis";
+import { circuitBreakerLesson } from "./system-design/circuit-breaker-bulkhead";
+import { rateLimitingLesson } from "./system-design/rate-limiting-admission-control";
 import { blockFileObjectLesson } from "./system-design/block-file-object-storage";
 import { tradeoffsTechnologySelectionLesson } from "./system-design/tradeoffs-technology-selection";
 
@@ -59,6 +62,9 @@ const LESSONS: Record<string, Lesson> = {
   [acidLesson.slug]: acidLesson,
   [databaseIndexingLesson.slug]: databaseIndexingLesson,
   [serviceDiscoveryLesson.slug]: serviceDiscoveryLesson,
+  [distributedCachingLesson.slug]: distributedCachingLesson,
+  [circuitBreakerLesson.slug]: circuitBreakerLesson,
+  [rateLimitingLesson.slug]: rateLimitingLesson,
   [monolithToMicroservicesLesson.slug]: monolithToMicroservicesLesson,
   [dataSerializationLesson.slug]: dataSerializationLesson,
   [blockFileObjectLesson.slug]: blockFileObjectLesson,

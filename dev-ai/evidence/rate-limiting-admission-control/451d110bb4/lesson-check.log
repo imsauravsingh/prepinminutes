@@ -1,0 +1,19 @@
+ok - 8 steps in the owner's pattern, RECAP last, level Intermediate
+ok - boundary burst: fixed window 200 in 1 s, sliding log 100
+ok - sliding window counter: 99 allows, then 100 rejects
+ok - token bucket 14 gives 10 allowed, 4 rejected, then 6 of 6 after 3 s; leaky bucket queues 10, drops 4, 10th leaves at 5 s
+ok - Redis race: GET+SET gives 101, atomic INCR rejects the second; local+global cuts calls to 1 in 25 (4%)
+ok - chapters step says frame counts
+ok - Retry-After: 15 s at :45, 1 s for an empty bucket refilling 2/s
+ok - admission sim: Little's law and slot shares match every switch
+ok - columns board: 5 rows x 4 columns, short cells
+ok - explain cards: 4 cases, compare has 4 distinct cases, recap cards
+ok - sim specs pass validateSim
+11 checks passed
+LOOK - step 2 (Algorithms): "timestamps" is split on phone (4 columns hold ~7 letters per word: shorten it or use 3 columns)
+LOOK - step 2 (Algorithms): "boundary" is split on phone (4 columns hold ~7 letters per word: shorten it or use 3 columns)
+LOOK - step 2 (Algorithms): "smoothed" is split on phone (4 columns hold ~7 letters per word: shorten it or use 3 columns)
+LOOK - step 2 (Algorithms): "Approximate" is split on phone (4 columns hold ~7 letters per word: shorten it or use 3 columns)
+LOOK - step 2 (Algorithms): "downstream" is split on phone (4 columns hold ~7 letters per word: shorten it or use 3 columns)
+LOOK - step 2 (Algorithms): "Accuracy" is split on phone (4 columns hold ~7 letters per word: shorten it or use 3 columns)
+layout-lint: ok (8 steps)

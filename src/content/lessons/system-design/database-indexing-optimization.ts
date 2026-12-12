@@ -538,7 +538,7 @@ const OVERVIEW = base({
     stages: [
       { label: "B-tree", summary: "Log n page reads instead of n rows." },
       { label: "Composite", summary: "Leftmost prefix, equality before range." },
-      { label: "EXPLAIN", summary: "See the plan; ANALYZE runs it." },
+      { label: "EXPLAIN", summary: "See the plan; EXPLAIN ANALYZE runs it." },
       { label: "Pool", summary: "Instances × pool under max connections." },
     ],
     comparisons: [
@@ -614,7 +614,7 @@ export const databaseIndexingLesson: Lesson = {
   learn: [
     "Say an index is a sorted copy of some columns pointing to rows, and why lookups grow with log n",
     "Apply leftmost prefix, put equality before range, and know what covering means and what indexes cost",
-    "Read a plan: Seq Scan, Index Scan, Index Only Scan, estimates vs actuals, and that ANALYZE runs the query",
+    "Read a plan: Seq Scan, Index Scan, Index Only Scan, estimates vs actuals, and that EXPLAIN ANALYZE runs the query",
     "Fix N+1 with batching and deep OFFSET with keyset pagination",
     "Size a pool so instances x pool stays under max connections",
     "Pick the right first fix for a slow query or load symptom",

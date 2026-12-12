@@ -1,0 +1,25 @@
+{
+  "status": "PASS",
+  "revision": "7487d5e1a0",
+  "summary": "Every number recomputes: 10,000 req/s x 50 ms = 500 loads, 100,000/8 = 12,500, 100,000/120 s = 833/s, 20,000 x 5% = 1,000/s, the 1,800/s limiter at 9% share, slots 5461+5462+5461 = 16384, and 13 and 7 trace frames. One MEDIUM overclaim on single-flight is worth fixing. Sim numbers are labelled illustrative and the sim weights match the notes.",
+  "objectives": {
+    "O1": "MET",
+    "O2": "MET",
+    "O3": "MET",
+    "O4": "MET",
+    "O5": "MET",
+    "O6": "MET"
+  },
+  "findings": [
+    {
+      "severity": "MEDIUM",
+      "category": "accuracy",
+      "objective": "O4",
+      "step": 5,
+      "expected": "Single-flight is scoped honestly. In-process coalescing gives one load per app server, so 8 servers can send 8 loads. A key-level lock in Redis is needed for exactly 1 load across all servers.",
+      "actual": "The stampFix note and the final-design description claim '1 load instead of 500' and 'one request loads ... for each key' with no scope. In a multi-server design, which the lesson itself draws, an interviewer will ask 'across 50 servers?'.",
+      "evidence": "distributed-caching-redis.ts stampFix note (about line 141) and recapDiagrams description (about line 456); exchanges also appear in step 8 'add single-flight on the loader'",
+      "fix": "stampFix note: 'One request loads while the rest wait for its answer: <b>1</b> load instead of 500 with a short lock on the key (in-process merging gives one load per app server). Early refresh before expiry avoids the wait. Share back to <b>5%</b>.' Recap description: 'On a miss, single-flight (a short lock on the key, or a merge per app server) lets one request load from the database for each key.'"
+    }
+  ]
+}

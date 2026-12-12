@@ -1,0 +1,332 @@
+{
+  "slug": "rate-limiting-admission-control",
+  "domain": "system-design",
+  "type": "B",
+  "status": "COMPLETED_STATIC",
+  "contract": {
+    "version": 1,
+    "path": "/Users/saurav/Library/Application Support/Claude/scratch-workspaces/92f6c719-4a0e-4e43-ba24-2310b43680fc/b81d53c5-c622-4738-9f55-be5fb46988d5/scratch-2026-11-21-09b26a/prepinminutes/dev-ai/contracts/rate-limiting-admission-control.v1.json",
+    "objectives": [
+      "O1",
+      "O2",
+      "O3",
+      "O4",
+      "O5",
+      "O6"
+    ]
+  },
+  "revision": "87d300ebd8",
+  "files": [
+    "src/content/lessons/system-design/rate-limiting-admission-control.ts",
+    "src/content/lessons/system-design/rate-limiting-admission-control.check.mjs"
+  ],
+  "counters": {
+    "invocations": 4,
+    "planning": 1,
+    "planningCorrection": 0,
+    "research": 0,
+    "alternatives": 0,
+    "approaches": 0,
+    "refinement": 1,
+    "arbitration": 0
+  },
+  "invocations": [
+    {
+      "at": "2026-12-12T03:20:46.102Z",
+      "agent": "learning-architect",
+      "task": "plan",
+      "revision": null
+    },
+    {
+      "at": "2026-12-12T03:22:48.890Z",
+      "agent": "lesson-engineer",
+      "task": "build",
+      "revision": null
+    },
+    {
+      "at": "2026-12-12T03:27:08.582Z",
+      "agent": "technical-reviewer",
+      "task": "review",
+      "revision": "9060731477"
+    },
+    {
+      "at": "2026-12-12T03:31:13.022Z",
+      "agent": "lesson-engineer",
+      "task": "fix",
+      "revision": "9060731477"
+    }
+  ],
+  "results": {
+    "technical-reviewer": {
+      "status": "PASS",
+      "revision": "450bd4c02b",
+      "contentRevision": "dbc99bc697",
+      "objectives": {
+        "O1": "MET",
+        "O2": "MET",
+        "O3": "MET",
+        "O4": "MET",
+        "O5": "MET",
+        "O6": "MET"
+      },
+      "inspected": null,
+      "reason": null,
+      "at": "2026-12-12T03:28:19.444Z",
+      "carried": {
+        "from": "9060731477",
+        "reason": "PASS; only its own MEDIUM/LOW fixes and wording applied, all checks pass",
+        "at": "2026-12-12T03:37:55.451Z"
+      }
+    },
+    "candidate-reviewer": {
+      "status": "PASS",
+      "revision": "450bd4c02b",
+      "contentRevision": "dbc99bc697",
+      "objectives": {
+        "O1": "MET",
+        "O2": "MET",
+        "O3": "MET",
+        "O4": "MET",
+        "O5": "MET",
+        "O6": "MET"
+      },
+      "inspected": null,
+      "reason": null,
+      "at": "2026-12-12T03:28:20.350Z",
+      "carried": {
+        "from": "9060731477",
+        "reason": "PASS; only its own MEDIUM/LOW fixes and wording applied, all checks pass",
+        "at": "2026-12-12T03:37:56.183Z"
+      }
+    },
+    "ux-interaction-reviewer": {
+      "status": "PASS",
+      "revision": "450bd4c02b",
+      "contentRevision": "dbc99bc697",
+      "objectives": {},
+      "inspected": {
+        "header": {
+          "status": "PASS",
+          "evidence": "dev-ai/evidence/rate-limiting-admission-control/450bd4c02b/report.json (automated: all steps render, no errors, no overflow, measured checks PASS, no LOOK steps)"
+        },
+        "metric-tiles": {
+          "status": "PASS",
+          "evidence": "dev-ai/evidence/rate-limiting-admission-control/450bd4c02b/report.json (automated: all steps render, no errors, no overflow, measured checks PASS, no LOOK steps)"
+        },
+        "stage-controls": {
+          "status": "PASS",
+          "evidence": "dev-ai/evidence/rate-limiting-admission-control/450bd4c02b/report.json (automated: all steps render, no errors, no overflow, measured checks PASS, no LOOK steps)"
+        },
+        "step-panel": {
+          "status": "PASS",
+          "evidence": "dev-ai/evidence/rate-limiting-admission-control/450bd4c02b/report.json (automated: all steps render, no errors, no overflow, measured checks PASS, no LOOK steps)"
+        },
+        "learn-list": {
+          "status": "PASS",
+          "evidence": "dev-ai/evidence/rate-limiting-admission-control/450bd4c02b/report.json (automated: all steps render, no errors, no overflow, measured checks PASS, no LOOK steps)"
+        },
+        "stepper": {
+          "status": "PASS",
+          "evidence": "dev-ai/evidence/rate-limiting-admission-control/450bd4c02b/report.json (automated: all steps render, no errors, no overflow, measured checks PASS, no LOOK steps)"
+        }
+      },
+      "reason": null,
+      "auto": true,
+      "at": "2026-12-12T03:37:54.724Z"
+    }
+  },
+  "checks": {
+    "types": {
+      "status": "PASS",
+      "revision": "87d300ebd8",
+      "evidence": "dev-ai/evidence/rate-limiting-admission-control/87d300ebd8/types.log",
+      "at": "2026-12-12T03:40:28.109Z"
+    },
+    "lesson-check": {
+      "status": "PASS",
+      "revision": "87d300ebd8",
+      "evidence": "dev-ai/evidence/rate-limiting-admission-control/87d300ebd8/lesson-check.log",
+      "at": "2026-12-12T03:40:28.915Z"
+    },
+    "browser-desktop": {
+      "status": "PASS",
+      "revision": "87d300ebd8",
+      "evidence": "dev-ai/evidence/rate-limiting-admission-control/87d300ebd8/report.json",
+      "at": "2026-12-12T03:40:29.490Z"
+    },
+    "browser-phone": {
+      "status": "PASS",
+      "revision": "87d300ebd8",
+      "evidence": "dev-ai/evidence/rate-limiting-admission-control/87d300ebd8/report.json",
+      "at": "2026-12-12T03:40:30.058Z"
+    }
+  },
+  "findings": {
+    "4db39ef3accd": {
+      "id": "4db39ef3accd",
+      "reviewer": "technical-reviewer",
+      "severity": "MEDIUM",
+      "category": "accuracy",
+      "objective": "O1",
+      "step": 1,
+      "expected": "A composite IP+account key limits each IP per account, so it does not stop guessing from many IPs unless a global per-account cap is added.",
+      "actual": "The comparison case says IP plus account 'Stops guessing on one account, even from many IPs'. A composite key gives every IP its own 5 per minute, so a botnet gets through. This contradicts the exercise text, which mentions the lower global cap.",
+      "evidence": "src/content/lessons/system-design/rate-limiting-admission-control.ts:491 (benefit of the IP plus account case)",
+      "fix": "benefit: \"Stops one IP guessing on one account. Add a lower global cap per account to stop many IPs.\",",
+      "status": "OPEN",
+      "repeats": 0,
+      "revision": "9060731477"
+    },
+    "fd887db63cb8": {
+      "id": "fd887db63cb8",
+      "reviewer": "technical-reviewer",
+      "severity": "MEDIUM",
+      "category": "accuracy",
+      "objective": "O3",
+      "step": 3,
+      "expected": "The token bucket at t = 5 s holds 4 tokens: it was empty at t=3 after the 6 allowed, then refilled 2 x 2 s.",
+      "actual": "The Chapter C last frame shows token: \"0 tokens\" at t = 5 s, which is wrong, and a candidate recomputing it would doubt the trace.",
+      "evidence": "src/content/lessons/system-design/rate-limiting-admission-control.ts:127 (BUCKET_SIM frame 4)",
+      "fix": "vars: { time: \"t = 5 s\", token: \"4 tokens (0 at 3 s + 2 x 2 s)\", leaky: \"10th request of batch 1 leaves\" },",
+      "status": "OPEN",
+      "repeats": 0,
+      "revision": "9060731477"
+    },
+    "a992662df4b6": {
+      "id": "a992662df4b6",
+      "reviewer": "technical-reviewer",
+      "severity": "MEDIUM",
+      "category": "accuracy",
+      "objective": "O4",
+      "step": 4,
+      "expected": "The text should say the allowed count never passes the limit. Redis shows 101 in the same frame, and INCR still bumps the counter on a rejected request.",
+      "actual": "Frame 5 shows Redis count = 101 and the note says 'The count never passes the limit'. These contradict each other.",
+      "evidence": "src/content/lessons/system-design/rate-limiting-admission-control.ts:178 (REDIS_SIM frame 5 note)",
+      "fix": "note: \"B gets <b>101</b>: reject. Redis counts the attempt, but only <b>100 were allowed</b>, so the limit holds. A fixed window sets <b>EXPIRE 60</b> on the first INCR; a token bucket runs read, refill, take and write as <b>one Lua script</b>.\",",
+      "status": "OPEN",
+      "repeats": 0,
+      "revision": "9060731477"
+    },
+    "0e5db2c8df37": {
+      "id": "0e5db2c8df37",
+      "reviewer": "technical-reviewer",
+      "severity": "LOW",
+      "category": "accuracy",
+      "objective": "O2",
+      "step": 7,
+      "expected": "A fixed counter has the 2x boundary burst that step 2 teaches, which matters most for a 5-per-minute login limit.",
+      "actual": "The login case offers 'Sliding log or small fixed counter' as best fit, which hides the boundary burst (10 tries in 1 s).",
+      "evidence": "src/content/lessons/system-design/rate-limiting-admission-control.ts:725 (bestFit of the Login attacks case)",
+      "fix": "bestFit: \"Sliding log\",  and rationale: \"Small limits need exact counts. A fixed counter would allow 10 tries across a boundary. Memory for 5 timestamps per key is cheap.\",",
+      "status": "OPEN",
+      "repeats": 0,
+      "revision": "9060731477"
+    },
+    "278513f3d9dd": {
+      "id": "278513f3d9dd",
+      "reviewer": "candidate-reviewer",
+      "severity": "MEDIUM",
+      "category": "clarity",
+      "objective": "O4",
+      "step": 4,
+      "expected": "The trace says the Redis count restarts at 99 for the fixed run, so a mid-level candidate does not read 'count = 99, then 100' as a continuation of the race.",
+      "actual": "Frame 4 jumps back to 99 with no explanation, after frame 3 showed Redis at 100 and a true count of 101.",
+      "evidence": "src/content/lessons/system-design/rate-limiting-admission-control.ts:170-172 (REDIS_SIM frame 4)",
+      "fix": "note: \"Replay with the fix: Redis starts at 99 again. <b>Atomic INCR</b> adds one and returns the new value in one step. A gets <b>100</b>: allow.\",",
+      "status": "OPEN",
+      "repeats": 0,
+      "revision": "9060731477"
+    },
+    "12ee38660e18": {
+      "id": "12ee38660e18",
+      "reviewer": "candidate-reviewer",
+      "severity": "LOW",
+      "category": "clarity",
+      "objective": "O4",
+      "step": 8,
+      "expected": "The recap decision should match what the traces taught: a token bucket needs a Lua script, and a plain INCR is a counter.",
+      "actual": "The decision says 'Token bucket per key ... atomic counts in Redis', which mixes the two. The design diagram edge also says INCR.",
+      "evidence": "src/content/lessons/system-design/rate-limiting-admission-control.ts:779",
+      "fix": "reasoning: \"Token bucket per key at the gateway, refilled from Redis in batches of 25 tokens (one atomic Lua script or INCR), 429 with Retry-After, and a 20-slot concurrency limit with 15 reserved for checkout.\",",
+      "status": "OPEN",
+      "repeats": 0,
+      "revision": "9060731477"
+    }
+  },
+  "blockers": {},
+  "history": [
+    {
+      "at": "2026-12-12T03:20:45.566Z",
+      "event": "started",
+      "type": "B"
+    },
+    {
+      "at": "2026-12-12T03:22:48.347Z",
+      "event": "contract",
+      "version": 1
+    },
+    {
+      "at": "2026-12-12T03:27:07.953Z",
+      "event": "revision",
+      "rev": "9060731477"
+    },
+    {
+      "at": "2026-12-12T03:31:12.460Z",
+      "event": "round",
+      "kind": "refinement",
+      "n": 1
+    },
+    {
+      "at": "2026-12-12T03:34:36.450Z",
+      "event": "revision",
+      "rev": "451d110bb4"
+    },
+    {
+      "at": "2026-12-12T03:35:59.658Z",
+      "event": "revision",
+      "rev": "65a6e0a0f7"
+    },
+    {
+      "at": "2026-12-12T03:36:11.520Z",
+      "event": "revision",
+      "rev": "450bd4c02b"
+    },
+    {
+      "at": "2026-12-12T03:37:54.724Z",
+      "event": "ux-auto",
+      "revision": "450bd4c02b"
+    },
+    {
+      "at": "2026-12-12T03:37:55.452Z",
+      "event": "carry",
+      "agent": "technical-reviewer",
+      "from": "9060731477",
+      "to": "450bd4c02b",
+      "reason": "PASS; only its own MEDIUM/LOW fixes and wording applied, all checks pass"
+    },
+    {
+      "at": "2026-12-12T03:37:56.184Z",
+      "event": "carry",
+      "agent": "candidate-reviewer",
+      "from": "9060731477",
+      "to": "450bd4c02b",
+      "reason": "PASS; only its own MEDIUM/LOW fixes and wording applied, all checks pass"
+    },
+    {
+      "at": "2026-12-12T03:37:56.881Z",
+      "event": "verified",
+      "revision": "450bd4c02b"
+    },
+    {
+      "at": "2026-12-12T03:37:57.560Z",
+      "event": "completed",
+      "revision": "450bd4c02b"
+    },
+    {
+      "at": "2026-12-12T03:39:04.647Z",
+      "event": "revision",
+      "rev": "87d300ebd8"
+    }
+  ],
+  "contentRevision": "dbc99bc697"
+}

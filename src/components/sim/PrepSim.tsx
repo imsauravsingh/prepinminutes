@@ -151,6 +151,8 @@ function Live({ sim, running, speed, reduced }: { sim: LiveSim; running: boolean
   const [view, setView] = useState<{ dots: Dot[]; clock: number }>({ dots: [], clock: 0 });
   const dotsRef = useRef<Dot[]>([]);
   const clockRef = useRef(0);
+  // kept across pause/speed changes: restarting it would reuse the keys of dots still on screen
+  const seqRef = useRef(0);
   const [tally, setTally] = useState({ total: 0, ms: 0, by: {} as Record<string, number> });
 
   useLayoutEffect(() => {
@@ -186,7 +188,6 @@ function Live({ sim, running, speed, reduced }: { sim: LiveSim; running: boolean
     let last = performance.now();
     let clock = clockRef.current;
     let carry = 0;
-    let seq = 0;
     const tick = (now: number) => {
       const dt = Math.min(0.1, (now - last) / 1000) * speed;
       last = now;
@@ -199,7 +200,7 @@ function Live({ sim, running, speed, reduced }: { sim: LiveSim; running: boolean
         const p = paths.find((x) => (r -= x.weight) < 0) ?? paths[0];
         if (p.weight <= 0) continue;
         const legs = p.hops.length - 1;
-        born.push({ id: ++seq, path: p.id, hops: p.hops, born: clock, dur: Math.min(5, 0.55 * legs * 2 + p.ms / 60), ms: p.ms });
+        born.push({ id: ++seqRef.current, path: p.id, hops: p.hops, born: clock, dur: Math.min(5, 0.55 * legs * 2 + p.ms / 60), ms: p.ms });
       }
       const keep: Dot[] = [];
       const done: Dot[] = [];

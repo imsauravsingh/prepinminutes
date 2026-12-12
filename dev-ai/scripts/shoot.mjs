@@ -124,8 +124,12 @@ export default async (page) => {
     await page.waitForTimeout(2500);
     const count = () => page.evaluate(() => {
       const m = document.body.innerText.match(/Step\\s+\\d+\\s+of\\s+(\\d+)/i);
-      return m ? Number(m[1]) : 0;
+      if (m) return Number(m[1]);
+      // an overview first step is a full-page intro without a stepper: the step count is in the header chip
+      const intro = document.querySelector('[class*="LessonPlayer_overviewPage__"]');
+      return intro ? Number((intro.innerText.match(/(\\d+)\\s+steps/i) || [0, 0])[1]) : 0;
     });
+    const isIntro = () => page.evaluate(() => Boolean(document.querySelector('[class*="LessonPlayer_overviewPage__"]')));
     let total = await count();
     if (!total) {
       // The dev server answers 500 while it recompiles; retry once before judging the lesson.
@@ -138,6 +142,7 @@ export default async (page) => {
     const steps = [];
     const components = [];
     await page.screenshot({ path: out + "/" + name + "-full.jpg", quality: 70, type: "jpeg", fullPage: true });
+    const introFirst = await isIntro();
     const stepper = page.locator('[class*="LessonPlayer_stepper__"]').first();
     for (let i = 1; i <= Math.max(total, 1); i++) {
       await page.waitForTimeout(1800);
@@ -154,7 +159,16 @@ export default async (page) => {
       for (let k = 0, prev = await boostNow(); k < 10; k++) { await page.waitForTimeout(500); const b = await boostNow(); if (b === prev) break; prev = b; }
       const st = await page.evaluate("(" + checkStage.toString() + ")()");
       if (!st.pass || i === 1 || /capped/.test(st.detail)) components.push({ step: i, ...st });
-      if (i === 1 || i === total) {
+      // owner-pattern stages: open every other tab (exchange views) or chapter (sim walkthroughs), one shot each
+      const tabs = page.locator('[aria-label="Presentation"] button, [aria-label="Case chapters"] button');
+      for (let t = 1; t < (await tabs.count()); t++) {
+        await tabs.nth(t).click();
+        await page.waitForTimeout(900);
+        await page.screenshot({ path: out + "/" + name + "-step" + i + "-tab" + (t + 1) + ".jpg", quality: 70, type: "jpeg" });
+        if (await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1)) steps[steps.length - 1].overflow = true;
+      }
+      await page.evaluate(() => document.activeElement?.blur?.());
+      if (i === (introFirst ? 2 : 1) || i === total) {
         // The progress rail animates its width; measure only once two readings agree (or after ~5 s).
         const measure = () => page.evaluate("(" + checkStepper.toString() + ")(" + (i === total) + ")");
         let res = await measure();
@@ -167,8 +181,28 @@ export default async (page) => {
         components.push({ step: i, ...res });
         await stepper.screenshot({ path: out + "/" + name + "-stepper-step" + i + ".png" }).catch(() => {});
       }
-      if (i < total) { await page.keyboard.press("ArrowRight"); }
+      if (i < total) {
+        // a key press can be lost while the page hydrates or recompiles: press again until the step label moves
+        for (let k = 0; k < 4; k++) {
+          await page.keyboard.press("ArrowRight");
+          await page.waitForTimeout(600);
+          const at = await page.evaluate(() => Number((document.body.innerText.match(/Step\\s+(\\d+)\\s+of/i) || [0, 0])[1]));
+          if (at === i + 1) break;
+          if (at > i + 1) await page.keyboard.press("ArrowLeft");
+        }
+      }
     }
+    // The browser runner does not forward console events, so read what the Next dev overlay collected (React warnings,
+    // runtime errors). Build errors are another file being written meanwhile, not this lesson.
+    const issue = await page.evaluate(async () => {
+      const root = document.querySelector("nextjs-portal")?.shadowRoot;
+      const b = [...(root?.querySelectorAll("button") ?? [])].find((x) => /\\d+\\s*issue/i.test(x.textContent ?? ""));
+      if (!b) return "";
+      b.click();
+      await new Promise((r) => setTimeout(r, 1200));
+      return root.querySelector("[role=dialog]")?.innerText?.slice(0, 500) ?? "issue reported by the dev overlay";
+    });
+    if (issue && !/Build Error|Module not found/i.test(issue)) errors.push(issue);
     res[name] = { total, steps, components, errors: [...new Set(errors)].slice(0, 20) };
     page.removeAllListeners("console"); page.removeAllListeners("pageerror");
   }

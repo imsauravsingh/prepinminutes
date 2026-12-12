@@ -1,0 +1,193 @@
+{
+  "topic": "circuit-breaker-bulkhead",
+  "title": "Circuit Breakers, Retries, Jitter & Bulkheads",
+  "domain": "system-design",
+  "section": "Traffic & Resilience",
+  "type": "B",
+  "audience": "Intermediate. Knows client/server, timeouts exist, thread pools and latency vs throughput. Likely believes 'just add retries' is safe.",
+  "objectives": [
+    {
+      "id": "O1",
+      "text": "Explain how one slow dependency exhausts threads and cascades, using threads = rate x latency",
+      "acceptance": "Sim shows checkout at 200 req/s: payments 100 ms needs 20 threads of a 50 pool; at 5 s needs 1,000, pool saturates, queue grows, and healthy endpoints (cart) also stall. Candidate can say why slow is worse than down",
+      "interview": "Payments gets slow, why does the whole checkout service die?"
+    },
+    {
+      "id": "O2",
+      "text": "Set timeouts first and carry a deadline budget across hops",
+      "acceptance": "Step shows a 2 s checkout deadline, 800 ms per payments attempt, and that a third attempt is skipped because only 400 ms remain; inner timeout is always smaller than outer",
+      "interview": "What timeout would you put on each call and why?"
+    },
+    {
+      "id": "O3",
+      "text": "Retry safely: transient errors only, idempotent calls (idempotency key), exponential backoff with full jitter, retry budget, amplification across layers",
+      "acceptance": "Explain cards show 3 tries x 3 layers = 27 attempts on one request (200 req/s becomes 5,400/s at the provider), a 10% retry budget capping extra load at 20/s, backoff ceilings 100/200/400/800 ms with sleep = random(0, ceiling), and a payment retried with the same idempotency key charging once",
+      "interview": "How do retries make an outage worse, and how do you stop that?"
+    },
+    {
+      "id": "O4",
+      "text": "Describe breaker states closed, open, half-open with thresholds, and what the caller gets while open",
+      "acceptance": "Trace chapter steps closed -> open -> half-open -> closed: window of 20 calls, opens at 50% failures (10 of 20), stays open 30 s, half-open lets 3 probes, 3/3 closes, any failure reopens. Live chapter compares no breaker vs breaker open with the provider down/slow. While open a call fails in about 1 ms, holds no thread for the timeout, and returns a fallback or a clear fast error. Text says thresholds are illustrative, tuned per service",
+      "interview": "Walk me through a circuit breaker. What trips it, what happens next?"
+    },
+    {
+      "id": "O5",
+      "text": "Isolate dependencies with bulkheads and choose honest fallbacks",
+      "acceptance": "Sim with switch: recommendations pool capped at 20 threads, payments keeps its own 50; recommendations at 3 s saturates only its pool (needs 600, serves about 6.7 req/s) while checkout still completes. Compare shows recommendations fallback = empty or popular items, payments fallback = clear failure or pending-and-retry, never a fake success",
+      "interview": "How do you stop a non-critical service taking checkout down? What do you return when payments is down?"
+    },
+    {
+      "id": "O6",
+      "text": "State the order of composition and when to pick each tool",
+      "acceptance": "Choose step covers 4 scenarios with signal, best fit and accepted cost; the recap states the order from outside in: fallback( overall deadline( retry with budget and jitter( breaker( bulkhead( per-attempt timeout( call )))))). Retry sits OUTSIDE the breaker so every attempt is counted and an open breaker stops further attempts (Resilience4j and Polly defaults)",
+      "interview": "How do you combine timeout, retry, breaker and bulkhead?"
+    }
+  ],
+  "mandatoryConcepts": [
+    "threads = rate x latency",
+    "timeouts and deadline propagation",
+    "transient vs permanent errors",
+    "idempotency key",
+    "exponential backoff with full jitter",
+    "retry amplification and retry budget",
+    "breaker states closed/open/half-open",
+    "failure-rate threshold, window, open duration, probe count",
+    "bulkhead (thread pool or semaphore per dependency)",
+    "fallback and when none is honest",
+    "order of composition"
+  ],
+  "supportingConcepts": [
+    "slow-call threshold counts as failure",
+    "thundering herd on recovery (why jitter and limited probes)",
+    "semaphore vs thread-pool bulkhead",
+    "per-instance vs shared breaker state",
+    "metrics: breaker state, pool saturation, retry rate",
+    "Resilience4j / Hystrix / Envoy outlier detection as real examples"
+  ],
+  "prerequisites": [
+    "latency-vs-throughput",
+    "availability-reliability-durability",
+    "api-communication-fundamentals"
+  ],
+  "misconceptions": [
+    "More retries means more reliability",
+    "A dead dependency is the worst case (slow is worse: threads stay held)",
+    "Retry every error, including 400s",
+    "Jitter is optional polish",
+    "A breaker replaces timeouts",
+    "Every failed call needs a fallback (payments must not fake success)",
+    "One shared thread pool is simpler and fine"
+  ],
+  "interviewQuestions": [
+    "Payments is slow, checkout is down. Why and how do you fix it?",
+    "Calculate threads needed at 200 req/s and 5 s latency",
+    "Why full jitter?",
+    "Three layers each retry 3 times, what load hits the provider?",
+    "Explain half-open",
+    "What do you show the user when payments breaker is open?",
+    "Where does the breaker sit relative to retry?"
+  ],
+  "steps": [
+    {
+      "n": 1,
+      "goal": "Start here: checkout calls a slow payments provider and optional recommendations. Question, 4 options (wait longer, retry, add threads, isolate and fail fast) with trade-offs, 4 stages (timeout, retry, breaker, bulkhead), scenario pair healthy vs slow with an exercise",
+      "engine": "overview",
+      "why": "Owner pattern PROBLEM step"
+    },
+    {
+      "n": 2,
+      "goal": "Why slow kills: threads = rate x latency, 200 x 0.1 = 20 of 50 vs 200 x 5 = 1,000; pool saturates, queue and cart stall. Then timeouts and deadline budget (2 s total, 800 ms per attempt)",
+      "engine": "sim trace",
+      "why": "State over time (pool filling); frames recompute the maths"
+    },
+    {
+      "n": 3,
+      "goal": "Safe retries: which errors, idempotency key on payments, backoff ceilings 100/200/400/800 ms with full jitter, amplification 3 x 3 = 27, retry budget 10%",
+      "engine": "exchanges + explain",
+      "why": "Four reasoned cases: transient vs permanent, idempotent vs not, jitter vs none, layered amplification"
+    },
+    {
+      "n": 4,
+      "goal": "Breaker lifecycle: failure rate vs 50% threshold over 20 calls, open 30 s, half-open 3 probes; switches for provider healthy/slow/down; counters show threads held and caller result",
+      "engine": "simChapters (trace: breaker states; live: breaker off vs open)",
+      "why": "Weighted traffic, counters and switches show state transitions"
+    },
+    {
+      "n": 5,
+      "goal": "Bulkheads: shared pool vs per-dependency pools; recommendations slow at 3 s, switch bulkhead on/off, payments pool unaffected (6.7 req/s vs 600 needed)",
+      "engine": "sim live",
+      "why": "What-if on isolation; one sim per step"
+    },
+    {
+      "n": 6,
+      "goal": "Fallbacks and composition: row-by-row compare of recommendations vs payments (fallback, user sees, accepted cost) and the order deadline, bulkhead, breaker, retry, fallback",
+      "engine": "exchanges + board:columns",
+      "why": "Comparison belongs in columns"
+    },
+    {
+      "n": 7,
+      "goal": "Choose: 4 scenarios (payments slow, flaky 503s, optional service down, provider rate-limiting us) with signal, best fit, rationale with accepted cost, what would change it",
+      "engine": "compare",
+      "why": "Owner pattern SOLUTION step"
+    },
+    {
+      "n": 8,
+      "goal": "Interview answer: wide final topology (checkout, bulkheaded pools, breakers, payments, recommendations) plus 2 focused ones; cards Evidence, Decision, Change the choice, Interview answer",
+      "engine": "exchanges + explain",
+      "why": "Owner pattern RECAP step"
+    }
+  ],
+  "engines": [
+    "overview",
+    "sim trace",
+    "sim live",
+    "exchanges",
+    "explain",
+    "board:columns",
+    "compare"
+  ],
+  "scenarios": [
+    {
+      "id": "S1",
+      "change": "payments latency 100 ms to 5 s with pool 50",
+      "expect": "threads needed 20 to 1,000, pool saturates, cart latency rises, queue grows"
+    },
+    {
+      "id": "S2",
+      "change": "retry budget off, 3 layers x 3 tries",
+      "expect": "provider load 200 to 5,400 req/s; with 10% budget about 220 req/s"
+    },
+    {
+      "id": "S3",
+      "change": "provider down, breaker open",
+      "expect": "calls fail in about 1 ms, zero threads held, payments returns clear error or pending, no fake success"
+    },
+    {
+      "id": "S4",
+      "change": "after 30 s open, provider recovered",
+      "expect": "3 probes succeed, breaker closes; one failing probe reopens it"
+    },
+    {
+      "id": "S5",
+      "change": "recommendations bulkhead off",
+      "expect": "recommendations 3 s latency takes shared threads, checkout degrades; on, only recommendations falls back"
+    }
+  ],
+  "outOfScope": [
+    "backpressure-load-shedding (pointer only)",
+    "fault-tolerance-failover (pointer only)",
+    "rate limiting (pointer only)",
+    "service mesh configuration",
+    "library-specific APIs"
+  ],
+  "files": [
+    "src/content/lessons/system-design/circuit-breaker-bulkhead.ts",
+    "src/content/lessons/system-design/circuit-breaker-bulkhead.check.mjs"
+  ],
+  "assumptions": [
+    "Numbers illustrative: 200 req/s, pool 50, payments 100 ms normal and 5 s slow, recommendations 50 ms normal and 3 s slow with pool 20; thresholds are common defaults (Resilience4j style), not universal",
+    "Full jitter = random(0, min(cap, base x 2^n)) per AWS Architecture Blog (well-known; no new research round used)",
+    "Breaker wraps retry attempts; counted per instance for simplicity",
+    "Sim numbers are recomputed by a check: 200 x 0.1 = 20, 200 x 5 = 1,000, 200 x 0.05 = 10, 200 x 3 = 600, 20 / 3 = 6.7, 3^3 = 27, 200 x 27 = 5,400, 200 x 1.1 = 220"
+  ]
+}
