@@ -1,10 +1,11 @@
 import type { ExchangeDiagram, Lesson, LessonStep } from "@/components/lessons/types";
-import type { LiveSim, TraceSim } from "@/components/sim/types";
+import type { DatabaseLesson, DatabaseTable } from "@/components/database/types";
+import type { LiveSim } from "@/components/sim/types";
 
 /*
  * ACID, isolation and transactions. The candidate leaves able to name the four ACID promises, the five concurrency
  * anomalies, the real defaults, how MVCC works, and the cheapest fix per race.
- * Engines per step (owner's pattern): 1 overview · 2 exchanges + columns · 3 simChapters (trace, trace) ·
+ * Engines per step (owner's pattern): 1 overview · 2 exchanges + columns · 3 simChapters (PrepDB, PrepDB) ·
  * 4 diagram + focus (row versions are the lesson) · 5 exchanges + columns · 6 PrepSim live · 7 PrepCompare · 8 exchanges + explain recap.
  * All simulated numbers are illustrative.
  */
@@ -14,139 +15,304 @@ const base = (s: Omit<LessonStep, "show" | "metrics"> & Partial<Pick<LessonStep,
   ...s,
 });
 
-export const READ_ANOMALY_SIM: TraceSim = {
-  v: 1,
-  kind: "trace",
-  title: "Read anomalies: two sessions, one row (illustrative values)",
-  vars: [
-    { id: "t1", label: "Session T1", text: true },
-    { id: "t2", label: "Session T2", text: true },
-    { id: "db", label: "Committed value", text: true },
-  ],
-  frames: [
+type Row = [id: string, ...cells: (string | number)[]];
+const rowsOf = (rows: Row[]) => rows.map(([id, ...cells]) => ({ id, cells }));
+/** T1 on the left, the stored table in the middle, T2 on the right. */
+const sessions = (
+  stored: { name: string; columns: string[]; rows: Row[]; wrong?: string[] },
+  columns: string[],
+  t1: Row[],
+  t2: Row[],
+  wrong: { t1?: string[]; t2?: string[] } = {},
+): DatabaseTable[] => [
+  { name: "T1", role: "session", columns, rows: rowsOf(t1), wrong: wrong.t1 },
+  { ...stored, rows: rowsOf(stored.rows) },
+  { name: "T2", role: "session", columns, rows: rowsOf(t2), wrong: wrong.t2 },
+];
+const account = (balance: number, wrong?: string[]) => ({
+  name: "accounts",
+  columns: ["id", "balance"],
+  rows: [["a", 1, balance] as Row],
+  wrong,
+});
+const product = (price: number) => ({ name: "products", columns: ["id", "price"], rows: [["p", 7, price] as Row] });
+const orders = (ids: number[]) => ({
+  name: "orders",
+  columns: ["id", "status"],
+  rows: ids.map((id): Row => [String(id), id, "open"]),
+});
+const doctors = (alice: string, bob: string, wrong?: string[]) => ({
+  name: "doctors",
+  columns: ["name", "on_call"],
+  rows: [["alice", "Alice", alice] as Row, ["bob", "Bob", bob] as Row],
+  wrong,
+});
+const BALANCE = ["step", "balance"];
+const PRICE = ["step", "price"];
+const COUNT = ["step", "orders"];
+const ON_CALL = ["step", "on call"];
+
+export const READ_ANOMALY_DB: DatabaseLesson = {
+  kind: "database",
+  title: "Read anomalies: two sessions, one table",
+  scenarios: [
     {
-      vars: { t1: "UPDATE balance = 50 (not committed)", t2: "idle", db: "balance = 100" },
-      hot: "t1",
-      note: "<b>Dirty read</b>, 1/3. T1 changes the balance but has not committed.",
+      title: "Dirty read",
+      frames: [
+        {
+          label: "T1 updates",
+          sql: "-- T1\nBEGIN;\nUPDATE accounts SET balance = 50 WHERE id = 1;",
+          note: "T1 changes the balance but has not committed. The committed value is still 100.",
+          tables: sessions(account(100), BALANCE, [["w", "update", 50]], []),
+          callouts: [{ at: "T1", text: "not committed" }],
+        },
+        {
+          label: "T2 reads 50",
+          sql: "-- T2, at Read Uncommitted\nSELECT balance FROM accounts WHERE id = 1;",
+          note: "T2 sees 50, a value nobody committed.",
+          tables: sessions(account(100), BALANCE, [["w", "update", 50]], [["r", "read", 50]], { t2: ["r"] }),
+          flights: [{ from: "T1/w", to: "T2/r" }],
+          callouts: [{ at: "T2", text: "wrong value seen", tone: "warn" }],
+        },
+        {
+          label: "T1 rolls back",
+          sql: "-- T1\nROLLBACK;",
+          note: "The 50 never existed, yet T2 used it. Read Committed and above stop this.",
+          tables: sessions(account(100), BALANCE, [], [["r", "read", 50]], { t2: ["r"] }),
+          callouts: [{ at: "T2", text: "acted on 50", tone: "warn" }],
+        },
+      ],
     },
     {
-      vars: { t1: "still open", t2: "SELECT balance returns 50", db: "balance = 100" },
-      hot: "t2",
-      tone: "bad",
-      note: "<b>Dirty read</b>, 2/3. T2 sees <b>50</b>, a value nobody committed. Wrong value seen.",
+      title: "Non-repeatable read",
+      frames: [
+        {
+          label: "T1 reads 10",
+          sql: "-- T1\nBEGIN;\nSELECT price FROM products WHERE id = 7;",
+          note: "T1 reads the price once and gets 10. Its transaction stays open.",
+          tables: sessions(product(10), PRICE, [["r1", "1st read", 10]], []),
+          flights: [{ from: "products/p", to: "T1/r1" }],
+        },
+        {
+          label: "T2 commits 20",
+          sql: "-- T2\nUPDATE products SET price = 20 WHERE id = 7;\nCOMMIT;",
+          note: "T2 commits a change in the middle of T1.",
+          tables: sessions(product(20), PRICE, [["r1", "1st read", 10]], [["w", "update", 20]]),
+          flights: [{ from: "T2/w", to: "products/p" }],
+        },
+        {
+          label: "T1 reads 20",
+          sql: "-- T1, at Read Committed\nSELECT price FROM products WHERE id = 7;",
+          note: "Same query, same transaction: 10, then 20.",
+          tables: sessions(
+            product(20),
+            PRICE,
+            [
+              ["r1", "1st read", 10],
+              ["r2", "2nd read", 20],
+            ],
+            [["w", "update", 20]],
+            { t1: ["r2"] },
+          ),
+          flights: [{ from: "products/p", to: "T1/r2" }],
+          callouts: [{ at: "T1", text: "10, then 20", tone: "warn" }],
+        },
+      ],
     },
     {
-      vars: { t1: "ROLLBACK", t2: "acted on 50", db: "balance = 100" },
-      hot: "t2",
-      tone: "bad",
-      note: "<b>Dirty read</b>, 3/3. The 50 never existed, yet T2 used it. Read Committed and above stop this.",
-    },
-    {
-      vars: { t1: "BEGIN, SELECT price returns 10", t2: "idle", db: "price = 10" },
-      hot: "t1",
-      note: "<b>Non-repeatable read</b>, 1/3. T1 reads the price once.",
-    },
-    {
-      vars: { t1: "open", t2: "UPDATE price = 20, COMMIT", db: "price = 20" },
-      hot: "t2",
-      note: "<b>Non-repeatable read</b>, 2/3. T2 commits a change in the middle of T1.",
-    },
-    {
-      vars: { t1: "SELECT price returns 20", t2: "done", db: "price = 20" },
-      hot: "t1",
-      tone: "bad",
-      note: "<b>Non-repeatable read</b>, 3/3. Same query, same transaction, <b>10 then 20</b>. Wrong value seen.",
-    },
-    {
-      vars: { t1: "BEGIN, COUNT orders returns 3", t2: "idle", db: "3 orders" },
-      hot: "t1",
-      note: "<b>Phantom</b>, 1/3. T1 counts the rows that match a condition.",
-    },
-    {
-      vars: { t1: "open", t2: "INSERT a matching order, COMMIT", db: "4 orders" },
-      hot: "t2",
-      note: "<b>Phantom</b>, 2/3. T2 adds a new row that matches T1's condition.",
-    },
-    {
-      vars: { t1: "COUNT orders returns 4", t2: "done", db: "4 orders" },
-      hot: "t1",
-      tone: "bad",
-      note: "<b>Phantom</b>, 3/3. A row <b>appeared</b> mid-transaction: 3 then 4. Wrong value seen.",
+      title: "Phantom",
+      frames: [
+        {
+          label: "T1 counts 3",
+          sql: "-- T1\nBEGIN;\nSELECT COUNT(*) FROM orders WHERE status = 'open';",
+          note: "T1 counts the rows that match a condition. There are 3.",
+          tables: sessions(orders([71, 72, 73]), COUNT, [["c1", "1st count", 3]], []),
+          flights: [{ from: "orders/72", to: "T1/c1" }],
+        },
+        {
+          label: "T2 inserts",
+          sql: "-- T2\nINSERT INTO orders (id, status) VALUES (74, 'open');\nCOMMIT;",
+          note: "T2 adds a new row that matches T1's condition.",
+          tables: sessions(orders([71, 72, 73, 74]), COUNT, [["c1", "1st count", 3]], [["i", "insert", 1]]),
+          flights: [{ from: "T2/i", to: "orders/74" }],
+        },
+        {
+          label: "T1 counts 4",
+          sql: "-- T1, at Read Committed\nSELECT COUNT(*) FROM orders WHERE status = 'open';",
+          note: "A row appeared in the middle of the transaction: 3, then 4.",
+          tables: sessions(
+            orders([71, 72, 73, 74]),
+            COUNT,
+            [
+              ["c1", "1st count", 3],
+              ["c2", "2nd count", 4],
+            ],
+            [["i", "insert", 1]],
+            { t1: ["c2"] },
+          ),
+          flights: [{ from: "orders/74", to: "T1/c2" }],
+          callouts: [{ at: "T1", text: "3, then 4", tone: "warn" }],
+        },
+      ],
     },
   ],
 };
 
-export const WRITE_ANOMALY_SIM: TraceSim = {
-  v: 1,
-  kind: "trace",
-  title: "Write anomalies: both sessions commit, result is wrong (illustrative values)",
-  vars: [
-    { id: "t1", label: "Session T1", text: true },
-    { id: "t2", label: "Session T2", text: true },
-    { id: "db", label: "Committed value", text: true },
-  ],
-  frames: [
+export const WRITE_ANOMALY_DB: DatabaseLesson = {
+  kind: "database",
+  title: "Write anomalies: both sessions commit, the result is wrong",
+  scenarios: [
     {
-      vars: { t1: "idle", t2: "idle", db: "balance = 100" },
-      note: "<b>Lost update</b>, 1/6. Two buyers each add money to one balance. Each does read, compute, write.",
+      title: "Lost update",
+      frames: [
+        {
+          label: "Two deposits",
+          sql: "-- T1 will add 10, T2 will add 20",
+          note: "Two sessions each add money to one balance. Each one reads, computes, then writes.",
+          tables: sessions(account(100), BALANCE, [], []),
+        },
+        {
+          label: "T1 reads",
+          sql: "-- T1\nSELECT balance FROM accounts WHERE id = 1;",
+          note: "T1 reads 100.",
+          tables: sessions(account(100), BALANCE, [["r", "read", 100]], []),
+          flights: [{ from: "accounts/a", to: "T1/r" }],
+        },
+        {
+          label: "T2 reads",
+          sql: "-- T2\nSELECT balance FROM accounts WHERE id = 1;",
+          note: "T2 also reads 100, before T1 writes.",
+          tables: sessions(account(100), BALANCE, [["r", "read", 100]], [["r", "read", 100]]),
+          flights: [{ from: "accounts/a", to: "T2/r" }],
+        },
+        {
+          label: "T1 commits",
+          sql: "-- T1: 100 + 10\nUPDATE accounts SET balance = 110 WHERE id = 1;\nCOMMIT;",
+          note: "T1 adds 10 to the 100 it read and commits 110.",
+          tables: sessions(
+            account(110),
+            BALANCE,
+            [
+              ["r", "read", 100],
+              ["w", "write", 110],
+            ],
+            [["r", "read", 100]],
+          ),
+          flights: [{ from: "T1/w", to: "accounts/a" }],
+        },
+        {
+          label: "T2 commits",
+          sql: "-- T2: 100 + 20\nUPDATE accounts SET balance = 120 WHERE id = 1;\nCOMMIT;",
+          note: "T2 adds 20 to its stale 100 and overwrites T1. Both commits succeeded.",
+          tables: sessions(
+            account(120, ["a"]),
+            BALANCE,
+            [
+              ["r", "read", 100],
+              ["w", "write", 110],
+            ],
+            [
+              ["r", "read", 100],
+              ["w", "write", 120],
+            ],
+          ),
+          flights: [{ from: "T2/w", to: "accounts/a" }],
+        },
+        {
+          label: "10 is missing",
+          sql: "-- 100 + 10 + 20 = 130\nSELECT balance FROM accounts WHERE id = 1;",
+          note: "T1's 10 is gone. The fixes are in step 6.",
+          tables: sessions(
+            account(120, ["a"]),
+            BALANCE,
+            [
+              ["r", "read", 100],
+              ["w", "write", 110],
+            ],
+            [
+              ["r", "read", 100],
+              ["w", "write", 120],
+            ],
+          ),
+          callouts: [{ at: "accounts", text: "should be 130", tone: "warn" }],
+        },
+      ],
     },
     {
-      vars: { t1: "SELECT balance returns 100", t2: "idle", db: "balance = 100" },
-      hot: "t1",
-      note: "<b>Lost update</b>, 2/6. T1 reads 100.",
-    },
-    {
-      vars: { t1: "holds 100", t2: "SELECT balance returns 100", db: "balance = 100" },
-      hot: "t2",
-      note: "<b>Lost update</b>, 3/6. T2 also reads 100, before T1 writes.",
-    },
-    {
-      vars: { t1: "UPDATE balance = 110, COMMIT", t2: "holds 100", db: "balance = 110" },
-      hot: "t1",
-      note: "<b>Lost update</b>, 4/6. T1 adds 10 and commits.",
-    },
-    {
-      vars: { t1: "done", t2: "UPDATE balance = 120, COMMIT", db: "balance = 120" },
-      hot: "t2",
-      tone: "bad",
-      note: "<b>Lost update</b>, 5/6. T2 adds 20 to its stale 100 and overwrites. Both succeeded.",
-    },
-    {
-      vars: { t1: "done", t2: "done", db: "balance = 120, should be 130" },
-      hot: "db",
-      tone: "bad",
-      note: "<b>Lost update</b>, 6/6. T1's +10 is gone. Fixes are in step 6.",
-    },
-    {
-      vars: { t1: "idle", t2: "idle", db: "Alice on call, Bob on call (2)" },
-      note: "<b>Write skew</b>, 1/6. Rule: at least one doctor must stay on call. Two are.",
-    },
-    {
-      vars: { t1: "COUNT on call returns 2, so Alice may leave", t2: "idle", db: "2 on call" },
-      hot: "t1",
-      note: "<b>Write skew</b>, 2/6. T1 checks the rule: 2 on call, safe to leave.",
-    },
-    {
-      vars: { t1: "holds 2", t2: "COUNT on call returns 2, so Bob may leave", db: "2 on call" },
-      hot: "t2",
-      note: "<b>Write skew</b>, 3/6. T2 checks the same rule and sees 2 as well.",
-    },
-    {
-      vars: { t1: "UPDATE Alice off, COMMIT", t2: "holds 2", db: "Bob on call (1)" },
-      hot: "t1",
-      note: "<b>Write skew</b>, 4/6. T1 writes <b>Alice's</b> row only.",
-    },
-    {
-      vars: { t1: "done", t2: "UPDATE Bob off, COMMIT", db: "nobody on call (0)" },
-      hot: "t2",
-      tone: "bad",
-      note: "<b>Write skew</b>, 5/6. T2 writes <b>Bob's</b> row. Different rows, so no write conflict is raised.",
-    },
-    {
-      vars: { t1: "rule was true when checked", t2: "rule was true when checked", db: "0 on call: rule broken" },
-      hot: "db",
-      tone: "bad",
-      note: "<b>Write skew</b>, 6/6. Each check passed, the rule is broken. Not a lost update: no row was overwritten.",
+      title: "Write skew",
+      frames: [
+        {
+          label: "The rule",
+          sql: "-- Rule: at least one doctor stays on call",
+          note: "Two doctors are on call, and both want to leave.",
+          tables: sessions(doctors("yes", "yes"), ON_CALL, [], []),
+        },
+        {
+          label: "T1 checks",
+          sql: "-- T1, for Alice\nSELECT COUNT(*) FROM doctors WHERE on_call = 'yes';",
+          note: "T1 checks the rule. Two are on call, so Alice may leave.",
+          tables: sessions(doctors("yes", "yes"), ON_CALL, [["c", "count", 2]], []),
+          flights: [{ from: "doctors/alice", to: "T1/c" }],
+        },
+        {
+          label: "T2 checks",
+          sql: "-- T2, for Bob\nSELECT COUNT(*) FROM doctors WHERE on_call = 'yes';",
+          note: "T2 checks the same rule and also sees 2, so Bob may leave.",
+          tables: sessions(doctors("yes", "yes"), ON_CALL, [["c", "count", 2]], [["c", "count", 2]]),
+          flights: [{ from: "doctors/bob", to: "T2/c" }],
+        },
+        {
+          label: "Alice leaves",
+          sql: "-- T1\nUPDATE doctors SET on_call = 'no' WHERE name = 'Alice';\nCOMMIT;",
+          note: "T1 writes Alice's row only.",
+          tables: sessions(
+            doctors("no", "yes"),
+            ON_CALL,
+            [
+              ["c", "count", 2],
+              ["w", "Alice", "no"],
+            ],
+            [["c", "count", 2]],
+          ),
+          flights: [{ from: "T1/w", to: "doctors/alice" }],
+        },
+        {
+          label: "Bob leaves",
+          sql: "-- T2\nUPDATE doctors SET on_call = 'no' WHERE name = 'Bob';\nCOMMIT;",
+          note: "T2 writes Bob's row. The rows are different, so the database sees no write conflict.",
+          tables: sessions(
+            doctors("no", "no"),
+            ON_CALL,
+            [
+              ["c", "count", 2],
+              ["w", "Alice", "no"],
+            ],
+            [
+              ["c", "count", 2],
+              ["w", "Bob", "no"],
+            ],
+          ),
+          flights: [{ from: "T2/w", to: "doctors/bob" }],
+        },
+        {
+          label: "Nobody on call",
+          sql: "-- The rule, checked again\nSELECT COUNT(*) FROM doctors WHERE on_call = 'yes';",
+          note: "Each check passed, yet the rule is broken. This is not a lost update: no row was overwritten.",
+          tables: sessions(
+            doctors("no", "no", ["alice", "bob"]),
+            ON_CALL,
+            [
+              ["c", "count", 2],
+              ["w", "Alice", "no"],
+            ],
+            [
+              ["c", "count", 2],
+              ["w", "Bob", "no"],
+            ],
+          ),
+          callouts: [{ at: "doctors", text: "0 on call", tone: "warn" }],
+        },
+      ],
     },
   ],
 };
@@ -574,14 +740,14 @@ export const acidLesson: Lesson = {
         {
           label: "Read bugs",
           instruction:
-            "Step through 9 frames, three anomalies of 3 frames each, and watch the red frame where the wrong value shows up: dirty read, non-repeatable read, phantom.",
-          sim: READ_ANOMALY_SIM,
+            "Three anomalies, 3 steps each: dirty read, non-repeatable read, phantom. Follow each row and watch for the red one, where the wrong value shows up.",
+          sim: READ_ANOMALY_DB,
         },
         {
           label: "Write bugs",
           instruction:
-            "Step through 12 frames. Frames 1 to 6 show a lost update; frames 7 to 12 show write skew with two on-call doctors. Both sessions commit and the result is still wrong.",
-          sim: WRITE_ANOMALY_SIM,
+            "Two anomalies, 6 steps each: a lost update, then write skew with two on-call doctors. Both sessions commit and the result is still wrong.",
+          sim: WRITE_ANOMALY_DB,
         },
       ],
       text: [

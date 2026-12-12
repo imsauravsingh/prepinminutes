@@ -25,6 +25,7 @@ import { LessonScene } from "./scene";
 import { TryIt } from "./TryIt";
 import { PrepExplain, PrepExplainOverview } from "./PrepExplain";
 import { SimulationWalkthrough } from "./SimulationWalkthrough";
+import { PrepDB } from "@/components/database/PrepDB";
 import { PrepCompare } from "./PrepCompare";
 import { ExchangeView } from "./ExchangeView";
 import { Board } from "./Board";
@@ -247,12 +248,12 @@ export function LessonPlayer({ lesson, crumb, onFinish, finishLabel = "Start the
           })}
         </div>
 
-        <div className={styles.stage} ref={stageRef}>
-          <svg aria-hidden={s.explain || s.overview || s.compare ? true : undefined} ref={svgRef} preserveAspectRatio="xMidYMid meet" aria-label="Animated diagram" />
+        <div className={`${styles.stage} ${s.database || s.simChapters?.some((c) => c.sim.kind === "database") ? styles.dbStage : ""}`} ref={stageRef}>
+          <svg aria-hidden={(s.explain || s.overview || s.compare) && !s.sceneTab ? true : undefined} ref={svgRef} preserveAspectRatio="xMidYMid meet" aria-label="Animated diagram" />
           {s.overview && !intro && <PrepExplainOverview overview={s.overview} />}
           {s.compare && <PrepCompare key={cur} comparison={s.compare} />}
           {s.exchanges ? (
-            <ExchangeView key={cur} diagrams={s.exchanges} activityLabel={s.board ? "Comparison table" : "Worked example"}>
+            <ExchangeView key={cur} diagrams={s.exchanges} sceneLabel={s.sceneTab} activityLabel={s.board ? "Comparison table" : "Worked example"}>
               {s.explain && <PrepExplain cards={s.explain} />}
               {s.board && <Board board={s.board} />}
             </ExchangeView>
@@ -262,6 +263,7 @@ export function LessonPlayer({ lesson, crumb, onFinish, finishLabel = "Start the
               {s.board && <Board key={cur} board={s.board} />}
             </>
           )}
+          {s.database && <PrepDB key={`${cur}-${simRun}`} spec={s.database} paused={paused} speed={walkthroughSpeed} standalone />}
           {s.simChapters && <SimulationWalkthrough key={cur} chapters={s.simChapters} paused={paused} replay={simRun} speed={walkthroughSpeed} />}
           {s.sim && <PrepSim key={`${cur}-${simRun}`} sim={s.sim} paused={paused} />}
           {s.callout && (
@@ -277,7 +279,7 @@ export function LessonPlayer({ lesson, crumb, onFinish, finishLabel = "Start the
             </div>
           )}
           <div className={styles.stageBtns}>
-            {s.simChapters && (
+            {(s.simChapters || s.database) && (
               <div className={styles.walkthroughSpeed} role="group" aria-label="Walkthrough speed">
                 {[0.5, 1, 2].map(rate => (
                   <button type="button" key={rate} aria-pressed={walkthroughSpeed === rate}

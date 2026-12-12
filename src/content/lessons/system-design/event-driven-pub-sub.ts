@@ -344,33 +344,6 @@ const exchanges = {
 
 const recapDiagrams: ExchangeDiagram[] = [
   {
-    name: "Final design: publish once, subscribers decide",
-    wide: true,
-    topology: {
-      width: 600,
-      height: 240,
-      nodes: [
-        [75, 120, "Order service"],
-        [290, 120, "Broker", "OrderPlaced topic"],
-        [510, 30, "Email"],
-        [510, 90, "Inventory"],
-        [510, 150, "Analytics"],
-        [510, 210, "Fraud", "joins later"],
-      ],
-      edges: [
-        [0, 1, "publish once"],
-        [1, 2],
-        [1, 3],
-        [1, 4],
-        [1, 5, "new subscription", true],
-      ],
-      description:
-        "The order service publishes OrderPlaced once to a broker topic. Email, Inventory and Analytics each get their own copy, and Fraud subscribes later without any change to the producer.",
-    },
-    takeaway:
-      "The producer knows one address. Each subscription lags on its own; consumers are idempotent and keyed by order id.",
-  },
-  {
     name: "Command, then event",
     topology: {
       nodes: [
@@ -819,6 +792,21 @@ export const eventDrivenLesson: Lesson = {
       tag: "RECAP",
       title: "A short answer that shows your reasoning",
       exchanges: recapDiagrams,
+      sceneTab: "Final design",
+      show: ["order", "broker", "email", "inv", "ana", "fraud"],
+      flows: [
+        { from: "order", to: "broker", kind: "request", count: 1, speed: 0.4 },
+        { from: "broker", to: "email", kind: "request", count: 1, speed: 0.4 },
+        { from: "broker", to: "inv", kind: "request", count: 1, speed: 0.25 },
+        { from: "broker", to: "ana", kind: "request", count: 1, speed: 0.4 },
+        { from: "broker", to: "fraud", kind: "request", count: 1, speed: 0.4 },
+      ],
+      badges: {
+        order: { text: "publishes OrderPlaced once", tone: "good" },
+        inv: { text: "slow: lags alone", tone: "warn" },
+        fraud: { text: "joined later", tone: "good" },
+      },
+      state: { broker: "ok", fraud: "ok" },
       explain: [
         {
           label: "Evidence",

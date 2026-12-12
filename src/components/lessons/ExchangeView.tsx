@@ -5,23 +5,30 @@ import type { ExchangeDiagram } from "./types";
 import { ScalingTopology } from "./ScalingTopology";
 import styles from "./ExchangeView.module.css";
 
-export function ExchangeView({ diagrams, activityLabel, children }: {
+export function ExchangeView({ diagrams, activityLabel, sceneLabel, children }: {
   diagrams: ExchangeDiagram[];
   activityLabel: string;
+  /** When set, the first tab lets the lesson's isometric diagram underneath show through. */
+  sceneLabel?: string;
   children: ReactNode;
 }) {
-  const [activity, setActivity] = useState(false);
+  const diagramLabel = sceneLabel ? "Detail diagrams" : diagrams.some(diagram => diagram.wide) ? "Design diagram" : "Message diagram";
+  const tabs = sceneLabel ? [sceneLabel, diagramLabel, activityLabel] : [diagramLabel, activityLabel];
+  const [tab, setTab] = useState(0);
+  const offset = sceneLabel ? 1 : 0;
+  const scene = sceneLabel !== undefined && tab === 0;
+  const activity = tab === offset + 1;
   return (
-    <section className={styles.surface} aria-label="Explore the exchange">
+    <section className={`${styles.surface} ${scene ? styles.scene : ""}`} aria-label="Explore the exchange">
       <div className={styles.controls} role="group" aria-label="Presentation"
         onKeyDown={event => { if (event.key === " ") event.stopPropagation(); }}>
-        {[diagrams.some(diagram => diagram.wide) ? "Design diagram" : "Message diagram", activityLabel].map((label, index) => (
-          <button key={label} type="button" aria-pressed={activity === Boolean(index)}
-            onClick={() => setActivity(Boolean(index))}>{label}</button>
+        {tabs.map((label, index) => (
+          <button key={label} type="button" aria-pressed={tab === index}
+            onClick={() => setTab(index)}>{label}</button>
         ))}
       </div>
       <div className={styles.body}>
-        {activity ? children : (
+        {scene ? null : activity ? children : (
           <div className={styles.grid}>
             {diagrams.map(diagram => (
               <figure key={diagram.name} className={diagram.wide ? styles.wide : undefined}>

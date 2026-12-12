@@ -1277,6 +1277,22 @@
 }
 
 /* Desktop: the diagram keeps one fixed height on every step; the side panel scrolls instead of stretching the row. */
+/* PrepDB needs room for its canvas and the query under it when the stage has no fixed height. */
+@media (max-width: 1100px) {
+  .root .dbStage {
+    flex: none;
+    height: 640px;
+  }
+}
+@media (max-width: 700px) {
+  .root .dbStage {
+    height: 780px;
+  }
+  /* Inside a walkthrough the chapter tabs and instructions take their own space first. */
+  .root .dbStage:has([aria-label="Case walkthrough"]) {
+    height: 1020px;
+  }
+}
 @media (min-width: 1101px) {
   .root:not(:fullscreen) .sceneCard {
     min-height: 0;

@@ -110,3 +110,31 @@ labelled arrows, dashed for async). Use one with `wide: true` to show the finish
 design across the full row, then two or three focused pictures beneath it. Prefer
 pictures over message arrows when the point is the shape of the system.
 Order the worked example by evidence, decision, changed requirement and answer.
+
+
+## PrepDB
+
+Use a `database: DatabaseLesson` lesson step or a database chapter in a walkthrough.
+For sorting and paging, supply the source rows, numeric sort key and page size. For other
+database operations, author scenarios as ordered frames. Each frame contains the active SQL,
+an explanation and one or more tables showing the state visible at that event. Table names
+and row IDs should stay stable across frames. Row cells follow the declared column order.
+Use separate tables for writer/reader visibility, source/result or intermediate join results.
+A query's logical working order is distinct from its physical storage order. Keep physical
+plan costs illustrative unless they come from an actual plan. The renderer fills its box and
+uses the lesson theme. `scene.ts` gives every row a position, `plan.ts` decides what moves and when,
+`stage.ts` draws each frame, and all timing lives in `timing.ts`. Run `prepdb.check.mjs` after a change.
+Preview at `/prepdb`, which uses the real lesson player.
+
+Approved by the owner on 2026-12-12 as the engine for database content: keep its motion, layout and colours
+as they are, and extend it only with optional fields. Copy the closest example:
+
+| To show | Author | Example |
+| --- | --- | --- |
+| Table → query result → app screen | `delivery`, with `packet` for the request and the reply | `database/cartLesson.ts` |
+| ORDER BY, LIMIT, OFFSET | `page` (frames are generated) | `database-indexing-optimization.ts`, `ORDER_PAGE_SIM` |
+| Reads, commits and races between connections | a table per connection with `role: "session"`, plus `flights` | `acid-transactions-consistency.ts` |
+| A join built row by row | an answer table with `role: "result"`, one join per frame | `sql-vs-nosql-modeling.ts`, `JOIN_DB` |
+
+`flights` copy a row from `"table/rowId"` to `"table/rowId"`. Landing on an existing row keeps its old value
+on screen until the copy arrives. `wrong` marks bad values in red and `callouts` label the outcome.

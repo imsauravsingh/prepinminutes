@@ -20,3 +20,6 @@
 .grid p { margin-bottom: 0; }
 .grid .wide { grid-column: 1 / -1; }
 .grid .wide svg { max-width: 46rem; margin: 0 auto; }
+/* scene tab: the isometric diagram underneath shows through and stays pannable; only the tabs take clicks */
+.surface.scene { background: transparent; pointer-events: none; }
+.surface.scene .controls { pointer-events: auto; align-self: flex-start; }

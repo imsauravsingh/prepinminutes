@@ -1,3 +1,4 @@
+import type { DatabaseLesson } from "@/components/database/types";
 import type { SimSpec } from "@/components/sim/types";
 
 /**
@@ -304,12 +305,17 @@ export interface ComparisonSpec {
 export interface SimulationChapter {
   label: string;
   instruction: string;
-  sim: SimSpec;
+  sim: SimSpec | DatabaseLesson;
 }
 
 export interface LessonStep {
   compare?: ComparisonSpec;
   exchanges?: ExchangeDiagram[];
+  /**
+   * With `exchanges`: adds a first tab, under this label (e.g. "Final design"), that shows this step's own isometric
+   * diagram from `show`, `flows` and `badges`. The exchange pictures move to a "Detail diagrams" tab.
+   */
+  sceneTab?: string;
   overview?: ExplanationOverview;
   /** A candidate-paced explanation. Supply one or more cards in teaching order. */
   explain?: [ExplanationCard, ...ExplanationCard[]];
@@ -350,6 +356,7 @@ export interface LessonStep {
   /** Tap targets over the diagram (the first one starts on). */
   focus?: StepFocus[];
   /** PrepSim: a simulation drawn in the stage instead of the diagram. */
+  database?: DatabaseLesson;
   sim?: SimSpec;
   simChapters?: [SimulationChapter, ...SimulationChapter[]];
 }

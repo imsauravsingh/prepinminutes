@@ -1,3 +1,4 @@
+import type { DatabaseLesson, DatabaseTable } from "@/components/database/types";
 import type { ExchangeDiagram, Lesson, LessonStep } from "@/components/lessons/types";
 import type { LiveSim, TraceSim } from "@/components/sim/types";
 
@@ -13,6 +14,35 @@ const base = (s: Omit<LessonStep, "show" | "metrics"> & Partial<Pick<LessonStep,
   metrics: {},
   ...s,
 });
+
+function inventoryView(name: string, available: number): DatabaseTable {
+  return { name, columns: ["sku", "available"], rows: [{ id: "lamp", cells: ["desk-lamp", available] }] };
+}
+
+export const ORDER_PAGE_SIM: DatabaseLesson = {
+  kind: "database",
+  title: "Follow a database operation",
+  page: {
+    appTitle: "Dispatch queue", table: "orders", labelColumn: "destination", sortColumn: "boxes", pageSize: 3,
+    rows: [
+      { id: 41, label: "Pune", value: 4 }, { id: 42, label: "Delhi", value: 9 },
+      { id: 43, label: "Surat", value: 2 }, { id: 44, label: "Kochi", value: 9 },
+      { id: 45, label: "Indore", value: 6 }, { id: 46, label: "Jaipur", value: 1 },
+    ],
+  },
+  scenarios: [{
+    title: "Roll back a stock reservation",
+    frames: [
+      { label: "Open transaction", sql: "BEGIN;", note: "One lamp is available. Compare the writer’s view with a separate READ COMMITTED reader.",
+        tables: [inventoryView("Writer session", 1), inventoryView("Other reader", 1)] },
+      { label: "Reserve stock", sql: "UPDATE inventory SET available = 0 WHERE sku = 'desk-lamp';",
+        note: "The writer sees its own change. An ordinary SELECT in the other session still sees the committed count.",
+        tables: [{ ...inventoryView("Writer session", 0), highlighted: ["lamp"] }, inventoryView("Other reader", 1)] },
+      { label: "Roll back", sql: "ROLLBACK;", note: "Payment failed. Undoing the reservation restores the writer’s count to one. The other session never saw the uncommitted value.",
+        tables: [inventoryView("Writer session", 1), inventoryView("Other reader", 1)] },
+    ],
+  }],
+};
 
 /** Index lab: table of 1,000,000 rows with columns a, b, c. Counts are illustrative. */
 export const TABLE_ROWS = 1_000_000;
@@ -758,6 +788,11 @@ export const databaseIndexingLesson: Lesson = {
           instruction:
             "Step through 8 frames. First 1 query for 50 orders plus 50 for their items, then batched into 2. Then OFFSET reading and discarding skipped rows against keyset reading only the page.",
           sim: PAGING_SIM,
+        },
+        {
+          label: "Query playback",
+          instruction: "Predict which three orders dispatch will see. Follow the sort and page cut, then change the direction or offset.",
+          sim: ORDER_PAGE_SIM,
         },
       ],
       text: [
