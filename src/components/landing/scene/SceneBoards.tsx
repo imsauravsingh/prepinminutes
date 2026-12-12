@@ -158,16 +158,19 @@ export function SceneMonitor() {
 
 /** Wall clock showing the visitor's real local time. */
 export function SceneClock() {
-  const [now, setNow] = useState<Date | null>(null);
+  const [time, setTime] = useState<{ now: Date; startMinute: number } | null>(null);
+  const now = time?.now;
 
   useEffect(() => {
-    const tick = () => setNow(new Date());
-    const first = window.setTimeout(tick, 0);
-    const id = window.setInterval(tick, 1000);
-    return () => {
-      window.clearTimeout(first);
-      window.clearInterval(id);
+    let id = 0;
+    const tick = () => {
+      const date = new Date();
+      setTime((prev) => ({ now: date, startMinute: prev?.startMinute ?? Math.floor(date.getTime() / 60_000) }));
+      // Wait for the next full second, so no second is skipped or shown twice.
+      id = window.setTimeout(tick, 1010 - date.getMilliseconds());
     };
+    id = window.setTimeout(tick, 0);
+    return () => window.clearTimeout(id);
   }, []);
 
   const size = CLOCK.r * 2;
@@ -176,13 +179,14 @@ export function SceneClock() {
   let hourDeg = 0;
   let minDeg = 0;
   let secDeg = 0;
-  if (now) {
+  if (time) {
+    const { now, startMinute } = time;
     const s = now.getSeconds();
     const m = now.getMinutes();
     const h = now.getHours() % 12;
-    // Seconds count up without wrapping, so the hand never sweeps backwards.
-    const totalSeconds = Math.floor(now.getTime() / 1000);
-    secDeg = totalSeconds * 6;
+    // Seconds count up without wrapping, so the hand never sweeps backwards. They count from the minute the page
+    // opened: browsers lose precision on very large angles, which makes the hand jump around.
+    secDeg = (Math.floor(now.getTime() / 1000) - startMinute * 60) * 6;
     minDeg = m * 6 + s * 0.1;
     hourDeg = h * 30 + m * 0.5;
   }
@@ -215,7 +219,7 @@ export function SceneClock() {
           );
         })}
         <text x="0" y="34" textAnchor="middle" className={styles.clockBrand}>
-          in minutes
+          PIM
         </text>
         {now && (
           <>
