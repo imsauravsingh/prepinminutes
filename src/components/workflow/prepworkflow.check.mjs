@@ -3,6 +3,8 @@ import assert from "node:assert/strict";
 import { buildRun, gateRank, queueRank, storyOf, workerAt, WORKERS } from "./run.ts";
 import { LAYOUTS, viewAt } from "./layout.ts";
 import { releaseWorkflow as spec } from "./releaseWorkflow.ts";
+import { buildMap, cardAt, MapPlan, mapStory, stateOf } from "./map.ts";
+import { apiGatewayWorkflow, DOWN } from "../../content/lessons/system-design/workflows/api-gateway.ts";
 
 const run = buildRun(spec);
 assert.deepEqual(buildRun(spec), run, "the same lesson gives the same run");
@@ -79,3 +81,75 @@ for (const [name, L] of Object.entries(LAYOUTS)) {
 }
 for (const level of spec.levels) assert(level.parts.length >= 3 && level.parts.every((p) => p.text && p.watch));
 console.log("prepworkflow ok");
+
+// ---- component maps: every lesson map goes in this list ----
+for (const map of [apiGatewayWorkflow]) {
+  const made = buildMap(map);
+  const has = (at) => {
+    const [id, port] = at.split(".");
+    const node = map.nodes[id];
+    if (!node || port === undefined) return Boolean(node);
+    if (node.body?.type === "stages") return port === "back" || port === "reply" || Number(port) < node.body.items.length;
+    return node.body?.type === "rows" && Number(port) < node.body.rows.length;
+  };
+  for (const l of map.links) assert(has(l.from) && has(l.to), `link ${l.from} > ${l.to}`);
+  for (const { trip } of made.journeys)
+    for (const s of trip.stops) for (const at of [s.at, ...(s.lights ?? [])]) assert(has(at), `${trip.id} goes to ${at}`);
+  for (const tall of [false, true]) {
+    const plan = new MapPlan(map, tall);
+    map.levels.forEach((level, i) => {
+      const view = plan.views()[i];
+      const inside = (id) => {
+        const b = plan.box(id);
+        return b.x >= view.x && b.y >= view.y && b.x + b.w <= view.x + view.w && b.y + b.h <= view.y + view.h;
+      };
+      const here = Object.keys(map.nodes).filter((id) => map.nodes[id].show[0] <= i && map.nodes[id].show[1] >= i);
+      for (const id of here) assert(inside(id), `${id} is in view at level ${i + 1}, ${tall ? "tall" : "wide"}`);
+      for (const a of here)
+        for (const b of here) {
+          if (a >= b) continue;
+          const [p, q] = [plan.box(a), plan.box(b)];
+          const apart = p.x + p.w <= q.x || q.x + q.w <= p.x || p.y + p.h <= q.y || q.y + q.h <= p.y;
+          assert(apart, `${a} and ${b} do not overlap, ${tall ? "tall" : "wide"}`);
+        }
+      for (const part of level.parts)
+        for (const at of [part.at].flat()) {
+          const [from, to] = at.split(">");
+          if (to) assert(plan.link(from, to), at);
+          else assert(has(at) && here.includes(at.split(".")[0]), `${at} is on screen at level ${i + 1}`);
+        }
+    });
+    for (const j of made.journeys)
+      for (let t = j.trip.start; t < j.end; t += 0.05) assert(cardAt(plan, j, t, 30).at.every(Number.isFinite), j.trip.id);
+  }
+  for (let level = 0; level < 4; level++) {
+    const story = mapStory(made, level);
+    assert(story.length > 5, `level ${level + 1} has a story`);
+    for (let i = 2; i < story.length; i++) assert(story[i].t - story[i - 1].t > 0.4, `level ${level + 1}: lines can be read`);
+  }
+}
+
+// The gateway story has every answer the lesson explains, and the totals agree with the trips.
+const gateway = buildMap(apiGatewayWorkflow);
+const codes = apiGatewayWorkflow.trips.map((x) => x.stops.findLast((s) => s.label).label);
+assert.deepEqual([...new Set(codes)].sort(), ["200", "401", "429", "502", "504"]);
+const last = stateOf(gateway, gateway.end);
+["2", "4", "5"].forEach((d, i) => assert.equal(last.monitor[i].value, codes.filter((x) => x[0] === d).length, `${d}xx total`));
+const served = ["users", "orders", "payments"].reduce((n, id) => n + last[id].count.value, 0);
+assert.equal(served, codes.filter((x) => x === "200").length, "services count what they answered");
+for (const { state } of gateway.states) assert((state.limit?.count.value ?? 0) >= 0, "the partner never goes below zero calls");
+for (const level of [2, 3]) {
+  const lines = mapStory(gateway, level)
+    .map((s) => s.text)
+    .join(" ");
+  for (const word of ["401", "429", "504"]) assert(lines.includes(word), `level ${level + 1} explains ${word}`);
+}
+const failure = mapStory(gateway, 3)
+  .map((s) => s.text)
+  .join(" ");
+for (const word of ["stopped", "502", "health check", "healthy again"]) assert(failure.includes(word), word);
+for (const { trip } of gateway.journeys)
+  for (const l of gateway.journeys.find((j) => j.trip === trip).legs)
+    if (l.stop.at === "copy")
+      assert(l.end <= DOWN.from + 0.001 || l.arrive >= DOWN.to, "nothing runs on copy 2 while it is down");
+console.log("component maps ok");

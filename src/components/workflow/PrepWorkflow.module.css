@@ -436,6 +436,123 @@
   }
 }
 
+/* ---- component maps ---- */
+.svg [data-line="quiet"],
+.svg [data-line="reply"] {
+  stroke: #9c8f7e;
+  stroke-dasharray: 5 5;
+  stroke-linecap: butt;
+}
+.svg [data-line="reply-on"] {
+  stroke: var(--green-ink);
+  stroke-width: 2.5;
+}
+.svg [data-icon] {
+  color: var(--green-ink);
+}
+.svg [data-box="node"] {
+  transition: fill 0.2s;
+}
+.svg [data-lit] [data-box="node"] {
+  fill: #e6f0d8;
+  stroke: var(--green-ink);
+}
+.svg [data-node-state="slow"] [data-box="node"] {
+  fill: var(--amber);
+  stroke: var(--amber-ink);
+}
+.svg [data-node-state="slow"] [data-box="node-shadow"] {
+  fill: var(--amber-ink);
+  stroke: var(--amber-ink);
+}
+.svg [data-node-state="down"] [data-box="node"] {
+  fill: var(--red);
+  stroke: var(--red-ink);
+}
+.svg [data-node-state="down"] [data-box="node-shadow"] {
+  fill: var(--red-ink);
+  stroke: var(--red-ink);
+}
+.svg [data-text="slow"] {
+  fill: #7d5410;
+}
+.svg [data-box="row"] {
+  fill: var(--green);
+  stroke: none;
+}
+.svg [data-box="bar-ok"] {
+  fill: var(--green-ink);
+  stroke: none;
+}
+.svg [data-box="bar-slow"] {
+  fill: #d9a233;
+  stroke: none;
+}
+.svg [data-box="bar-bad"] {
+  fill: var(--red-ink);
+  stroke: none;
+}
+.svg [data-token-slot] {
+  fill: none;
+  stroke: var(--line-2);
+  stroke-width: 1.5;
+}
+.svg [data-token-full] {
+  fill: #d9a233;
+  stroke: var(--amber-ink);
+  stroke-width: 1.5;
+}
+.svg [data-stage-dot] {
+  fill: var(--sheet);
+  stroke: var(--green-ink);
+  stroke-width: 2;
+}
+.svg [data-stage="on"] [data-stage-dot] {
+  fill: var(--green);
+}
+.svg [data-stage="ok"] [data-stage-dot] {
+  fill: var(--green-ink);
+}
+.svg [data-stage="bad"] [data-stage-dot] {
+  fill: var(--red-ink);
+  stroke: var(--red-ink);
+}
+.svg [data-stage-glow] {
+  fill: var(--green);
+  opacity: 0.55;
+}
+.svg [data-stage-number] {
+  fill: var(--green-ink);
+  font-weight: 700;
+}
+.svg [data-stage-mark] {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.svg [data-packet] rect {
+  fill: var(--sheet);
+  stroke: var(--ink);
+  stroke-width: 1.4;
+}
+.svg [data-packet] text {
+  font-weight: 700;
+}
+.svg [data-packet="ok"] rect {
+  fill: var(--green);
+  stroke: var(--green-ink);
+}
+.svg [data-packet="slow"] rect {
+  fill: var(--amber);
+  stroke: var(--amber-ink);
+}
+.svg [data-packet="bad"] rect {
+  fill: var(--red);
+  stroke: var(--red-ink);
+}
+
 /* ---- status and controls ---- */
 .status {
   display: flex;

@@ -319,13 +319,13 @@ const tall = (): Layout => {
 export const LAYOUTS = { wide: wide(), tall: tall() };
 
 /** The part of the world on screen at zoom z (0 to 3), grown to the shape of the stage. */
-export function viewAt(layout: Layout, worker: number, z: number, aspect: number): Box {
+export function cameraAt(boxes: Box[], z: number, aspect: number): Box {
   const fit = (b: Box): Box => {
     const w = Math.max(b.w, b.h * aspect);
     const h = w / aspect;
     return { x: b.x + (b.w - w) / 2, y: b.y + (b.h - h) / 2, w, h };
   };
-  const views = layout.views(worker).map(fit);
+  const views = boxes.map(fit);
   const i = Math.min(2, Math.floor(z));
   const p = z - i;
   const [a, b] = [views[i], views[i + 1]];
@@ -335,6 +335,7 @@ export function viewAt(layout: Layout, worker: number, z: number, aspect: number
   const h = w / aspect;
   return { x: mix(a.x + a.w / 2, b.x + b.w / 2, f) - w / 2, y: mix(a.y + a.h / 2, b.y + b.h / 2, f) - h / 2, w, h };
 }
+export const viewAt = (layout: Layout, worker: number, z: number, aspect: number) => cameraAt(layout.views(worker), z, aspect);
 
 /** Point on a loop. Turns run clockwise from the top. */
 export const onLoop = ({ x, y, r }: { x: number; y: number; r: number }, turn: number, grow = 0): Pt => {

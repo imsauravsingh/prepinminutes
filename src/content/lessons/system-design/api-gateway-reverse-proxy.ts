@@ -1,5 +1,6 @@
 import type { ExchangeDiagram, Lesson, LessonStep } from "@/components/lessons/types";
 import type { LiveSim, TraceSim } from "@/components/sim/types";
+import { apiGatewayWorkflow } from "./workflows/api-gateway";
 
 /*
  * API Gateway & Reverse Proxy Architecture (CMP002). The candidate leaves able to say why one front door exists, tell reverse proxy,
@@ -289,6 +290,11 @@ const OVERVIEW = base({
     title: "What should sit in front of your services?",
     context:
       "A shop has a website, a mobile app and partners calling its API. Behind them run Users, Orders and Payments, each owned by a different team. Each piece in front of them does a different job. Ask how many backends there are, who calls them, and whether different clients need different responses.",
+    workflow: {
+      title: "See it work",
+      intro: "Start with one request, then zoom out. Choose a level, or select a part to find it in the picture.",
+      map: apiGatewayWorkflow,
+    },
     options: [
       {
         name: "Reverse proxy",

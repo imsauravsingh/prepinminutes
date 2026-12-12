@@ -143,7 +143,7 @@ on screen until the copy arrives. `wrong` marks bad values in red and `callouts`
 
 `src/components/workflow`: one running system explained at four zoom levels. Use it when the lesson is about a
 process that repeats and grows: one loop, the box that keeps it safe, many of them behind a queue and a gate, and
-the feedback that improves the next run. Preview at `/prepworkflow`. It is not wired into `LessonPlayer` yet.
+the feedback that improves the next run. Preview at `/prepworkflow`.
 
 Author a `WorkflowLesson` (`types.ts`); `releaseWorkflow.ts` is the example. All text, parts, tasks, alerts and status
 lines are data. The shape is fixed: three steps in the loop, three workers, one queue, one gate, one result, one store.
@@ -152,3 +152,17 @@ Each part names a place in the picture with `at`; hovering or selecting it light
 `run.ts` works out the whole run in advance and `WorkflowScene.tsx` draws any moment of it from a time and a zoom, so
 Pause, Step, Replay and the camera never disagree. `layout.ts` holds the wide and phone layouts, `timing.ts` all timing.
 Numbers are illustrative. Run `prepworkflow.check.mjs` after a change.
+
+### Component maps
+
+When the fixed shape does not fit, author a `WorkflowMap` (`mapTypes.ts`): the topic brings its own components, links, four
+levels, trips and events. `content/lessons/system-design/workflows/api-gateway.ts` is the example. `map.ts` turns it into
+exact times and `MapScene.tsx` draws it; the player, camera and controls are the same.
+
+- Each component has a `wide` and a `tall` (phone) box and the levels it is on screen for. Use `short` for a phone title.
+- A trip is a list of stops. Work out every answer from the topic's rules, never write a result by hand.
+- Mark a status line `urgent` when it explains a refusal or a failure, so a busy moment cannot hide it.
+- Show it in a lesson's first section with `overview.workflow`. It sits above the comparison, which stays.
+- Add the map to the list in `prepworkflow.check.mjs`.
+
+Components and levels planned per topic: `dev-ai/knowledge/prepworkflow-components.md`.

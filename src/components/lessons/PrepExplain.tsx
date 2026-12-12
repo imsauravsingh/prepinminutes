@@ -1,5 +1,6 @@
 "use client";
 
+import { PrepWorkflow } from "@/components/workflow/PrepWorkflow";
 import { useState } from "react";
 import type { ComparisonOption, ExplanationCard, ExplanationOverview, ScenarioPair } from "./types";
 import styles from "./PrepExplain.module.css";
@@ -146,6 +147,13 @@ export function PrepExplainOverview({ overview }: { overview: ExplanationOvervie
         <h3>{overview.title}</h3>
         <p>{overview.context}</p>
       </header>
+      {overview.workflow && (
+        <section className={styles.workflow}>
+          <h4>{overview.workflow.title}</h4>
+          <p>{overview.workflow.intro}</p>
+          <PrepWorkflow spec={overview.workflow.map} />
+        </section>
+      )}
       {overview.options && <ComparisonGuide options={overview.options} />}
       {overview.comparisons && <CompareScenarios pairs={overview.comparisons} />}
       {!overview.options && <ol className={styles.overviewList}>

@@ -3,7 +3,10 @@
 import { JetBrains_Mono } from "next/font/google";
 import { Pause, Play, RotateCcw, StepForward, ZoomIn, ZoomOut } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
-import { LAYOUTS, viewAt } from "./layout";
+import { cameraAt, LAYOUTS } from "./layout";
+import { buildMap, MapPlan, mapStory } from "./map";
+import type { WorkflowMap } from "./mapTypes";
+import { MapScene } from "./MapScene";
 import { buildRun, storyOf } from "./run";
 import { cameraTime, clamp, inOut, mix, UI } from "./timing";
 import type { PartTarget, WorkflowLesson } from "./types";
@@ -13,15 +16,22 @@ import styles from "./PrepWorkflow.module.css";
 const mono = JetBrains_Mono({ subsets: ["latin"], weight: ["500", "700"], variable: "--font-lesson-mono" });
 type Glide = { from: number; to: number; at: number; length: number };
 
-/** PrepWorkflow: one running system explained at four zoom levels. See README.md in this folder. */
-export function PrepWorkflow({ spec }: { spec: WorkflowLesson }) {
-  const run = useMemo(() => buildRun(spec), [spec]);
+/** What the player needs from either kind of lesson: its length, its status lines and its simulation. */
+const modelOf = (spec: WorkflowLesson | WorkflowMap) =>
+  spec.kind === "workflow"
+    ? { kind: spec.kind, spec, run: buildRun(spec) }
+    : { kind: spec.kind, spec, run: buildMap(spec), wide: new MapPlan(spec, false), tall: new MapPlan(spec, true) };
+
+/** PrepWorkflow: one running system explained at four zoom levels. See the PrepWorkflow section of lessons/README.md. */
+export function PrepWorkflow({ spec }: { spec: WorkflowLesson | WorkflowMap }) {
+  const model = useMemo(() => modelOf(spec), [spec]);
+  const { run } = model;
   const [now, setNow] = useState({ t: 0, z: 0 });
   const [level, setLevel] = useState(0);
   const [worker, setWorker] = useState(1);
   const [playing, setPlaying] = useState(true);
-  const [pinned, setPinned] = useState<PartTarget>();
-  const [hovered, setHovered] = useState<PartTarget>();
+  const [pinned, setPinned] = useState<number>();
+  const [hovered, setHovered] = useState<number>();
   const [stage, setStage] = useState({ w: 0, h: 0 });
   const root = useRef<HTMLDivElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
@@ -36,7 +46,10 @@ export function PrepWorkflow({ spec }: { spec: WorkflowLesson }) {
   });
   const playingRef = useRef(playing);
 
-  const story = useMemo(() => storyOf(run, level < 2 ? worker : undefined), [run, level, worker]);
+  const story = useMemo(
+    () => (model.kind === "workflow" ? storyOf(model.run, level < 2 ? worker : undefined) : mapStory(model.run, level)),
+    [model, level, worker],
+  );
   const said = story.findLast((s) => s.t <= now.t + 0.001) ?? story[0];
 
   useEffect(() => {
@@ -142,7 +155,8 @@ export function PrepWorkflow({ spec }: { spec: WorkflowLesson }) {
 
   const tall = stage.w > 0 && stage.w < 660;
   const layout = tall ? LAYOUTS.tall : LAYOUTS.wide;
-  const view = stage.w ? viewAt(layout, worker, now.z, stage.w / stage.h) : undefined;
+  const plan = model.kind === "workflow" ? undefined : tall ? model.tall : model.wide;
+  const view = stage.w ? cameraAt(plan ? plan.views() : layout.views(worker), now.z, stage.w / stage.h) : undefined;
   const k = view ? stage.w / view.w : 1;
   // The dots are part of the world: they spread as the camera moves in, and a finer set fades in before they get sparse.
   const octave = Math.floor(Math.log2(k * 1.2));
@@ -153,9 +167,15 @@ export function PrepWorkflow({ spec }: { spec: WorkflowLesson }) {
   };
   const info = spec.levels[level];
   const shown = hovered ?? pinned;
+  const lit = shown === undefined ? undefined : info.parts[shown]?.at;
 
   return (
-    <div className={`${styles.root} ${mono.variable}`} ref={root}>
+    <div
+      className={`${styles.root} ${mono.variable}`}
+      ref={root}
+      // Space presses the focused button here; a lesson page would otherwise use it to pause.
+      onKeyDown={(e) => e.key === " " && (e.target as HTMLElement).closest("button") && e.stopPropagation()}
+    >
       <div className={styles.tabs} role="tablist" aria-label={spec.title}>
         {spec.levels.map((l, i) => (
           <button
@@ -187,15 +207,18 @@ export function PrepWorkflow({ spec }: { spec: WorkflowLesson }) {
 
       <div className={styles.main}>
         <div className={styles.stage} ref={stageRef} style={dots as CSSProperties}>
-          {stage.w > 0 && (
+          {view && model.kind === "workflow-map" && (
+            <MapScene map={model.spec} run={model.run} plan={plan!} t={now.t} z={now.z} view={view} stage={stage} part={lit} />
+          )}
+          {view && model.kind === "workflow" && (
             <WorkflowScene
-              spec={spec}
-              run={run}
+              spec={model.spec}
+              run={model.run}
               layout={layout}
               t={now.t}
               z={now.z}
               worker={worker}
-              part={shown}
+              part={lit as PartTarget | undefined}
               stage={stage}
               onWorker={(i) => go(1, i)}
             />
@@ -276,19 +299,19 @@ export function PrepWorkflow({ spec }: { spec: WorkflowLesson }) {
           <p>{info.text}</p>
           <h3>Parts</h3>
           <ul>
-            {info.parts.map((p) => (
-              <li key={p.at}>
+            {info.parts.map((p, i) => (
+              <li key={p.name}>
                 <button
                   type="button"
-                  aria-pressed={pinned === p.at}
-                  data-on={shown === p.at || undefined}
-                  onPointerEnter={(e) => e.pointerType === "mouse" && setHovered(p.at)}
+                  aria-pressed={pinned === i}
+                  data-on={shown === i || undefined}
+                  onPointerEnter={(e) => e.pointerType === "mouse" && setHovered(i)}
                   onPointerLeave={() => setHovered(undefined)}
-                  onClick={() => setPinned((x) => (x === p.at ? undefined : p.at))}
+                  onClick={() => setPinned((x) => (x === i ? undefined : i))}
                 >
                   <b>{p.name}</b>
                   <span>{p.text}</span>
-                  {shown === p.at && <em>{p.watch}</em>}
+                  {shown === i && <em>{p.watch}</em>}
                 </button>
               </li>
             ))}

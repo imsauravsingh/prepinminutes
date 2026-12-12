@@ -1,5 +1,5 @@
-import type { ReactNode } from "react";
 import { arc, onLoop, viewAt, type Anchor, type Box, type Layout, type Path, type Pt } from "./layout";
+import { pen } from "./pen";
 import { gateRank, queueRank, workerAt, type Run, type Trip } from "./run";
 import { clamp, inOut, mix, ramp, SIM } from "./timing";
 import type { PartTarget, WorkflowLesson } from "./types";
@@ -42,35 +42,8 @@ export function WorkflowScene({
   const far = on(z, 1.45, 1.9);
   const back = on(z, 2.25, 2.9);
 
-  const text = (
-    at: Anchor,
-    value: ReactNode,
-    o: number,
-    { size = 12, line = 0, kind = "name" }: { size?: number; line?: number; kind?: string } = {},
-  ) =>
-    o > 0.01 && (
-      <text x={at.x} y={at.y + line * u} textAnchor={at.a} fontSize={size * u} opacity={o} data-text={kind} strokeWidth={4 * u}>
-        {value}
-      </text>
-    );
-  const named = (at: Anchor, label: { name: string; note: string }, o: number, size = 12) => (
-    <>
-      {text(at, label.name, o, { size })}
-      {text(at, label.note, o, { size: size - 0.5, line: size + 2, kind: "note" })}
-    </>
-  );
+  const { text, named, rect, panel } = pen(u);
   const line = (path: Path, p: number, kind = "line") => p > 0.001 && <path d={path.d(0, p)} data-line={kind} />;
-  const rect = ({ x, y, w, h }: Box, kind: string, r = 6, o = 1) => (
-    <rect x={x} y={y} width={w} height={h} rx={r} data-box={kind} opacity={o} />
-  );
-  /** A card with the app's hard shadow. */
-  const panel = (b: Box, o: number, kind = "panel") =>
-    o > 0.01 && (
-      <g opacity={o}>
-        {rect({ ...b, x: b.x + 2.5 * u, y: b.y + 2.5 * u }, `${kind}-shadow`)}
-        {rect(b, kind)}
-      </g>
-    );
 
   // ---- cards -----------------------------------------------------------------------------------------------
   const unit = Math.min(u, 1.25);
