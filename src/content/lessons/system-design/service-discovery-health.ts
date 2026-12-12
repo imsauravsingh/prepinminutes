@@ -439,16 +439,16 @@ export const serviceDiscoveryLesson: Lesson = {
   minutes: 12,
   nodes: [
     { id: "caller", label: "Caller", shape: "hex", color: "client", icon: "server", u: 0, v: 5, size: 1.0 },
-    { id: "reg", label: "Registry", sub: "name to addresses", shape: "cyl", color: "lb", u: 5, v: 5, size: 1.0 },
-    { id: "a", label: "Instance A", sub: "10.0.0.4", shape: "hex", color: "server", icon: "server", u: 11, v: 3, size: 0.85 },
-    { id: "b", label: "Instance B", sub: "10.0.0.5", shape: "hex", color: "server", icon: "server", u: 11, v: 8, size: 0.85 },
+    { id: "reg", label: "Registry", sub: "name to addresses", shape: "cyl", color: "lb", u: 7, v: 5, size: 1.0 },
+    { id: "a", label: "Instance A", sub: "10.0.0.4", shape: "hex", color: "server", icon: "server", u: 17, v: 0, size: 0.85 },
+    { id: "b", label: "Instance B", sub: "10.0.0.5", shape: "hex", color: "server", icon: "server", u: 17, v: 10, size: 0.85 },
   ],
   links: [
     { a: "caller", b: "reg" },
-    { a: "caller", b: "a", via: [[0, 3]] },
-    { a: "caller", b: "b", via: [[0, 8]] },
-    { a: "reg", b: "a", via: [[5, 3]] },
-    { a: "reg", b: "b", via: [[5, 8]] },
+    { a: "caller", b: "a", branch: true },
+    { a: "caller", b: "b", branch: true },
+    { a: "reg", b: "a", via: [[7, 0]] },
+    { a: "reg", b: "b", via: [[17, 5]] },
   ],
   metricsSpec: [
     { id: "call", label: "Call to B", icon: "activity" },

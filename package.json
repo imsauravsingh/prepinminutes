@@ -4,6 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev --webpack",
+    "dev:full": "NEXT_PUBLIC_SHOW_ALL_FEATURES=true next dev --webpack",
     "dev:turbo": "next dev --turbo",
     "build": "next build",
     "start": "next start",

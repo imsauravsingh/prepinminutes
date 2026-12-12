@@ -16,6 +16,7 @@ import { SHORT_NAME } from "@/lib/areaNames";
 import { READY_LESSON_SLUGS } from "@/content/lessons/ready";
 import { ALL_AREAS_ENABLED } from "@/lib/features";
 import { isAreaOpen, launchHierarchy, openAreas } from "@/lib/launch";
+import { countTopics } from "@/lib/learningPath";
 
 /**
  * Builds the "Start preparing" dashboard from real data:
@@ -331,7 +332,8 @@ export function usePrepDashboard({ profile, activePlan, roleDomainKeys, ready }:
             href: t.href,
           }));
         const companyTopics = h.categories.reduce((n, c) => n + c.topics.filter((t) => boostOf(t) > 0).length, 0);
-        const done = topics.filter((t) => practiced.has(t.slug)).length;
+        // Counts cover every topic in the area, also those without a lesson yet.
+        const { done, total } = countTopics(hierarchies[slug], practiced);
         const next = topics.find((t) => !practiced.has(t.slug)) ?? topics[0];
         return {
           slug,
@@ -340,14 +342,14 @@ export function usePrepDashboard({ profile, activePlan, roleDomainKeys, ready }:
           weight: weights[slug] ?? 0,
           topics,
           done,
-          total: topics.length,
-          progress: topics.length ? Math.round((done / topics.length) * 100) : 0,
+          total,
+          progress: total ? Math.round((done / total) * 100) : 0,
           nextHref: next?.href ?? "/practice",
           companyTopics,
           companyNames: companyFocus?.matched.map((m) => m.name) ?? [],
         };
       })
-      .filter((a) => a.total > 0);
+      .filter((a) => a.topics.length > 0);
   }, [slugs, hierarchies, practiced, experience, weights, companyFocus]);
 
   // 5. Plan timing: current week, milestone, days left.

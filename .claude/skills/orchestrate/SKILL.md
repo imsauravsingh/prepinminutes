@@ -39,6 +39,36 @@ Claude Code subagents cannot start other subagents, so the main session is the o
 - `blocker-resolver` only on a recorded blocker. Research inside planning only when facts are uncertain (type C usually).
 - Pass each subagent only its task, the contract and file paths — not the whole conversation.
 
+## Models (cheapest one that does the job well)
+Applies to lessons and to normal coding work.
+
+| Model | Use it for | Who |
+| --- | --- | --- |
+| Opus | Planning, splitting work, briefs, final verification; architecture, tricky bugs, security, auth, payments | main session, `blocker-resolver` |
+| Sonnet | Lesson planning and writing, the three lesson reviews, UI, features, normal bug fixes, tests | learning-architect, lesson-engineer, the 3 reviewers; `model: sonnet` subagent for coding |
+| Haiku | Search, lookups, log reading, formatting, lint/type/test runs, read-only schema checks, drafts of commit messages and handoff notes | `quick-helper` |
+
+### Order of work
+1. Opus plans and writes a short brief: goal, files, limits, and acceptance checks that a command or a reader can answer yes or no.
+2. Sonnet builds. It gets only the brief and file paths, never the conversation.
+3. Automatic checks run (types, lint, tests, build, lesson check). Nothing goes to an Opus review while a check fails.
+4. Opus reads the diff against the acceptance checks, not the whole code again.
+5. Report the result and the tokens used.
+
+### Escalation: Haiku → Sonnet → Opus
+- Move up one model only after the same check fails twice on the current model. After one failure, retry on the same model with the exact error in the brief.
+- Move up by passing `model` when starting the agent; do not edit the agent's file. Only the failed task moves up.
+- The higher model gets the error and what was tried, not the conversation.
+- Escalation adds no budget. In a topic it uses the remaining invocations and rounds; if the script refuses or stops the topic, follow the script.
+- Still failing on Opus → stop and tell the owner (in a topic: record a blocker).
+- Security, auth and payment work starts on Opus; it does not climb the ladder.
+
+### Keep it cheap
+- Starting an agent has a fixed cost. One or two commands, or a one-file edit of a few lines, stays in the main session.
+- One task per session where possible. Long sessions re-read everything on every call; write the handoff and start fresh.
+- `quick-helper`: at most twice per topic, not through `O invoke` (it changes no state). It never counts as a review, and the orchestrator still runs `checks.sh`.
+- The owner picks the main session's model in the app; these rules cannot change it. For a session that is only coding, suggest Sonnet.
+
 ## Engine changes
 Shared engine files are hashed into every topic's revision, so an engine change makes all earlier visual evidence stale. After an engine change: re-run `shoot.mjs` on every lesson using the component; reopen affected completed topics with `O reopen <slug> --reason "..."` (uses one of their 2 refinement rounds) and re-review.
 

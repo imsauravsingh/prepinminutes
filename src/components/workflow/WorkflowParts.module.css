@@ -1,0 +1,51 @@
+.parts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+  gap: 12px;
+  margin-bottom: 22px;
+}
+.parts button {
+  display: block;
+  padding: 12px 16px;
+  text-align: left;
+  font: inherit;
+  color: #2a2622;
+  background: #fffdf9;
+  border: 1.5px solid #cdbfab;
+  border-radius: 12px;
+  cursor: pointer;
+}
+.parts button:hover {
+  border-color: #2a2622;
+}
+/* The open part stands out twice: the green of the lesson and its hard shadow. */
+.parts button[aria-pressed="true"] {
+  background: #cfe5b8;
+  border-color: #3d6b26;
+  box-shadow: 3px 3px 0 #3d6b26;
+}
+.parts small {
+  display: flex;
+  justify-content: space-between;
+  color: #6f665c;
+}
+.parts button[aria-pressed="true"] small {
+  color: #315720;
+  font-weight: 600;
+}
+.parts button:focus-visible {
+  outline: 2px solid #3d6b26;
+  outline-offset: 2px;
+}
+.parts button > span {
+  display: block;
+}
+.parts small,
+.parts span {
+  font-size: 13px;
+  line-height: 1.5;
+}
+.parts b {
+  font-size: 17px;
+  line-height: 1.35;
+}

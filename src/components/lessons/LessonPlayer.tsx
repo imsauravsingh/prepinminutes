@@ -218,12 +218,24 @@ export function LessonPlayer({ lesson, crumb, onFinish, finishLabel = "Start the
 
         {intro && (
           <>
-            <PrepExplainOverview overview={intro} />
-            <div className={styles.nav}>
-              <button type="button" className={styles.next} onClick={() => go(1)}>
-                Next: {next.short} →
-              </button>
-            </div>
+            <PrepExplainOverview
+              overview={intro}
+              after={{
+                name: next.short,
+                go: () => {
+                  go(1);
+                  // This button sits halfway down a long page; the next step starts at the top.
+                  rootRef.current?.scrollIntoView({ block: "start" });
+                },
+              }}
+            />
+            {!intro.workflow && (
+              <div className={styles.nav}>
+                <button type="button" className={styles.next} onClick={() => go(1)}>
+                  Next: {next.short} →
+                </button>
+              </div>
+            )}
           </>
         )}
         <div className={styles.metrics}>

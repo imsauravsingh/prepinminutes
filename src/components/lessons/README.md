@@ -16,7 +16,9 @@ Lessons themselves are data only, under `src/content/lessons/<domain>/<slug>.ts`
 
 - **Blocks:** `box`, `hex`, `cyl` (database), `crowd` (users), `laptop`, `phone`
 - **Scene pieces:** `zone` (dashed floor region), `panel` (card with rows, per step via `panels`), `queue` (waiting messages, per step via `queues`), `ring` (hash ring)
-- **States:** `busy`, `down`, `ok`, `ghost`
+- **States:** `busy`, `down`, `ok`, `ghost`. A ghost is on screen only while traffic or a badge is on it; otherwise the engine leaves it out (`layout.ts`)
+- **Arrows that fan out:** give the links of one block `branch: true`; they leave on one line and turn at the same point. `via` sets a route by hand
+- **Room:** keep 6 grid units or more between linked blocks, 10 when a branching arrow ends there, so the arrow and its head show
 - **Dots:** `request`, `response`, `lookup`, `slow`, `heavy`, `health`, `fail`
 - **Per step:** `show`, `flows`, `state`, `badges`, `meters`, `metrics`, `note` (`tip` / `insight` / `warn` / `next`), `changed` (rows start with `+ `, `~ ` or `− `)
 - **Chapters:** `PROBLEM` (red), `TECHNIQUE` (blue), `SOLUTION` (green), `RECAP` (ink)
@@ -138,3 +140,33 @@ as they are, and extend it only with optional fields. Copy the closest example:
 
 `flights` copy a row from `"table/rowId"` to `"table/rowId"`. Landing on an existing row keeps its old value
 on screen until the copy arrives. `wrong` marks bad values in red and `callouts` label the outcome.
+
+## PrepWorkflow
+
+`src/components/workflow`: one running system explained at four zoom levels. Use it when the lesson is about a
+process that repeats and grows: one loop, the box that keeps it safe, many of them behind a queue and a gate, and
+the feedback that improves the next run. Preview at `/prepworkflow`.
+
+Author a `WorkflowLesson` (`types.ts`); `releaseWorkflow.ts` is the example. All text, parts, tasks, alerts and status
+lines are data. The shape is fixed: three steps in the loop, three workers, one queue, one gate, one result, one store.
+Each part names a place in the picture with `at`; hovering or selecting it lights that place up.
+
+`run.ts` works out the whole run in advance and `WorkflowScene.tsx` draws any moment of it from a time and a zoom, so
+Pause, Step, Replay and the camera never disagree. Next and Back under the picture are the main way through the levels. `layout.ts` holds the wide and phone layouts, `timing.ts` all timing.
+Numbers are illustrative. Run `prepworkflow.check.mjs` after a change.
+
+### Component maps
+
+When the fixed shape does not fit, author a `WorkflowMap` (`mapTypes.ts`): the topic brings its own components, links, four
+levels, trips and events. `content/lessons/system-design/workflows/api-gateway.ts` is the example. `map.ts` turns it into
+exact times and `MapScene.tsx` draws it; the player, camera and controls are the same.
+
+- Each component has a `wide` and a `tall` (phone) box and the levels it is on screen for. Use `short` for a phone title.
+- A trip is a list of stops. Work out every answer from the topic's rules, never write a result by hand.
+- Mark a status line `urgent` when it explains a refusal or a failure, so a busy moment cannot hide it.
+- `makeMap.ts` is the short way to write one; `workflows/reverse-proxy.ts` is the example.
+- A lesson about two things gives `overview.workflow` a list of parts (`{ name, what, map }`), shown one after another.
+- Show it in a lesson's first section with `overview.workflow`. It sits above the comparison, which stays.
+- Add the map to the list in `prepworkflow.check.mjs`.
+
+Components and levels planned per topic: `dev-ai/knowledge/prepworkflow-components.md`.

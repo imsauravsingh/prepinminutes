@@ -1,0 +1,51 @@
+"use client";
+
+import { useRef, useState } from "react";
+import type { WorkflowPart } from "./mapTypes";
+import { PrepWorkflow, type After } from "./PrepWorkflow";
+import styles from "./WorkflowParts.module.css";
+
+/** Two or more systems of one lesson, one after another. Next on the last level leads to the next part. */
+export function WorkflowParts({ parts, after }: { parts: WorkflowPart[]; after?: After }) {
+  const [now, setNow] = useState(0);
+  const heads = useRef<(HTMLButtonElement | null)[]>([]);
+  const part = parts[now];
+  const go = (to: number) => {
+    setNow(to);
+    // The button that was pressed goes away with its part, so the reader continues from the new part's name.
+    heads.current[to]?.focus({ preventScroll: true });
+    heads.current[to]?.scrollIntoView({ block: "center" });
+  };
+  return (
+    <>
+      <div className={styles.parts} role="group" aria-label="Parts of this lesson">
+        {parts.map((p, i) => (
+          <button
+            key={p.name}
+            type="button"
+            aria-pressed={i === now}
+            ref={(el) => {
+              heads.current[i] = el;
+            }}
+            onClick={() => setNow(i)}
+          >
+            <small>
+              <span>
+                Part {i + 1} of {parts.length}
+              </span>
+              <span>{i === now ? "Showing now" : "Open"}</span>
+            </small>
+            <b>{p.name}</b>
+            <span>{p.what}</span>
+          </button>
+        ))}
+      </div>
+      <PrepWorkflow
+        key={part.name}
+        spec={part.map}
+        before={now > 0 ? () => go(now - 1) : undefined}
+        after={now < parts.length - 1 ? { name: parts[now + 1].name, part: true, go: () => go(now + 1) } : after}
+      />
+    </>
+  );
+}

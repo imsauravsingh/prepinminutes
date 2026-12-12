@@ -2,8 +2,10 @@ import type { Metadata } from "next";
 import { AuthGate } from "@/components/dashboard/AuthGate";
 import { StudyRoom } from "@/components/dashboard/room/StudyRoom";
 import { AreaDetailWorkspace } from "@/components/prepare/AreaDetailWorkspace";
+import { AreaPathWorkspace } from "@/components/prepare/AreaPathWorkspace";
 import { AreaComingSoon } from "@/components/practice/LessonComingSoon";
 import { SHORT_NAME } from "@/lib/areaNames";
+import { AREA_BUCKETS_ENABLED } from "@/lib/features";
 import { isAreaOpen } from "@/lib/launch";
 
 export const metadata: Metadata = {
@@ -17,10 +19,11 @@ export const metadata: Metadata = {
  */
 export default async function PrepareAreaPage({ params }: { params: Promise<{ area: string }> }) {
   const { area } = await params;
+  const Workspace = AREA_BUCKETS_ENABLED ? AreaDetailWorkspace : AreaPathWorkspace;
   return (
     <AuthGate>
       <StudyRoom phase="prepare" stickyDock={false}>
-        {isAreaOpen(area) ? <AreaDetailWorkspace slug={area} /> : <AreaComingSoon name={SHORT_NAME[area]} />}
+        {isAreaOpen(area) ? <Workspace slug={area} /> : <AreaComingSoon name={SHORT_NAME[area]} />}
       </StudyRoom>
     </AuthGate>
   );
