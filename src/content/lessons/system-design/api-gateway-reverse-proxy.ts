@@ -292,8 +292,16 @@ const OVERVIEW = base({
     context:
       "A shop has a website, a mobile app and partners calling its API. Behind them run Users, Orders and Payments, each owned by a different team. Each piece in front of them does a different job. Ask how many backends there are, who calls them, and whether different clients need different responses.",
     workflow: [
-      { name: "API gateway", what: "One front door for many services. It knows the APIs, so it checks tokens and limits.", map: apiGatewayWorkflow },
-      { name: "Reverse proxy", what: "One front door for one app. It hides the server, opens HTTPS and saves pages.", map: reverseProxyWorkflow },
+      {
+        name: "API gateway",
+        what: "One front door for many services. It knows the APIs, so it checks tokens and limits.",
+        map: apiGatewayWorkflow,
+      },
+      {
+        name: "Reverse proxy",
+        what: "One front door for one app. It hides the server, opens HTTPS and saves pages.",
+        map: reverseProxyWorkflow,
+      },
     ],
     options: [
       {
@@ -413,7 +421,14 @@ export const apiGatewayLesson: Lesson = {
     { a: "client", b: "gw" },
     { a: "client", b: "users", via: [[0, -2]] },
     { a: "client", b: "orders" },
-    { a: "client", b: "pay", via: [[3.5, 4], [3.5, 10]] },
+    {
+      a: "client",
+      b: "pay",
+      via: [
+        [3.5, 4],
+        [3.5, 10],
+      ],
+    },
     { a: "gw", b: "users", via: [[7, -2]] },
     { a: "gw", b: "orders" },
     { a: "gw", b: "pay", via: [[7, 10]] },
