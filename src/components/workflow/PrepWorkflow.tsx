@@ -14,6 +14,8 @@ import { WorkflowScene } from "./WorkflowScene";
 import styles from "./PrepWorkflow.module.css";
 
 const mono = JetBrains_Mono({ subsets: ["latin"], weight: ["500", "700"], variable: "--font-lesson-mono" });
+/** What follows the last level: another part of the lesson, or its next step. */
+export type After = { name: string; part?: boolean; go: () => void };
 type Glide = { from: number; to: number; at: number; length: number };
 
 /** What the player needs from either kind of lesson: its length, its status lines and its simulation. */
@@ -23,7 +25,16 @@ const modelOf = (spec: WorkflowLesson | WorkflowMap) =>
     : { kind: spec.kind, spec, run: buildMap(spec), wide: new MapPlan(spec, false), tall: new MapPlan(spec, true) };
 
 /** PrepWorkflow: one running system explained at four zoom levels. See the PrepWorkflow section of lessons/README.md. */
-export function PrepWorkflow({ spec }: { spec: WorkflowLesson | WorkflowMap }) {
+export function PrepWorkflow({
+  spec,
+  before,
+  after,
+}: {
+  spec: WorkflowLesson | WorkflowMap;
+  /** Where Back leads from the first level, and Next from the last one. Without `after` the last level starts again. */
+  before?: () => void;
+  after?: After;
+}) {
   const model = useMemo(() => modelOf(spec), [spec]);
   const { run } = model;
   const [now, setNow] = useState({ t: 0, z: 0 });
@@ -232,13 +243,21 @@ export function PrepWorkflow({ spec }: { spec: WorkflowLesson | WorkflowMap }) {
         <div className={styles.controls}>
           {/* The main way through the four levels. The tabs, slider and keys do the same. */}
           <div className={styles.walk}>
-            <button type="button" disabled={level === 0} onClick={() => go(level - 1)}>
+            <button type="button" disabled={level === 0 && !before} onClick={() => (level > 0 ? go(level - 1) : before?.())}>
               <ArrowLeft size={16} /> Back
             </button>
             {level < 3 ? (
               <button type="button" className={styles.next} onClick={() => go(level + 1)}>
                 <span>
-                  Next: <b>{spec.levels[level + 1].name}</b>
+                  Next: <b className={styles.long}>{spec.levels[level + 1].name}</b>
+                  <b className={styles.short}>{spec.levels[level + 1].short}</b>
+                </span>
+                <ArrowRight size={16} />
+              </button>
+            ) : after ? (
+              <button type="button" className={styles.next} onClick={after.go}>
+                <span>
+                  {after.part ? "Next part" : "Next"}: <b>{after.name}</b>
                 </span>
                 <ArrowRight size={16} />
               </button>

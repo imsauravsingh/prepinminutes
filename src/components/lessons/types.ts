@@ -1,4 +1,4 @@
-import type { WorkflowMap } from "@/components/workflow/mapTypes";
+import type { WorkflowMap, WorkflowPart } from "@/components/workflow/mapTypes";
 import type { DatabaseLesson } from "@/components/database/types";
 import type { SimSpec } from "@/components/sim/types";
 
@@ -260,7 +260,7 @@ export interface ExplanationOverview {
   context: string;
   stages: { label: string; summary: string }[];
   /** The system at four zoom levels, shown before the comparison. See PrepWorkflow in README.md. */
-  workflow?: WorkflowMap;
+  workflow?: WorkflowMap | WorkflowPart[];
 }
 
 /**

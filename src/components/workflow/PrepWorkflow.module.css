@@ -83,7 +83,8 @@
 .tabs button[aria-selected="true"] .tabTop {
   color: var(--green-ink);
 }
-.tabs .short {
+.tabs .short,
+.next .short {
   display: none;
 }
 
@@ -821,8 +822,12 @@
   }
   .tabTop i,
   .tabs .long,
+  .next .long,
   .panel .keys {
     display: none;
+  }
+  .next .short {
+    display: inline;
   }
   .tabs .short {
     display: block;

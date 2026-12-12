@@ -111,7 +111,12 @@ export function MapScene({
       return (
         <g key={id} opacity={o}>
           {rect(b, "group", 10)}
-          {text({ x: b.x + 10, y: b.y + 14 * u, a: "start" }, (tall && node.short) || node.title, 1, { size: 11, kind: "plain" })}
+          {text(
+            tall ? { x: b.x + b.w - 10, y: b.y + 13 * u, a: "end" } : { x: b.x + 10, y: b.y + 14 * u, a: "start" },
+            (tall && node.short) || node.title,
+            1,
+            { size: 11, kind: "plain" },
+          )}
         </g>
       );
     const status = String(textOf(state, id, "status") ?? "up");
@@ -130,6 +135,8 @@ export function MapScene({
     const pictured = Icon && fit(title, inner - icon - 5 * u, 12) >= 10;
     const start = left + (pictured ? icon + 5 * u : 0);
     const room = b.x + b.w - pad - start;
+    // The word beside the title moves to the foot of the box when the two would touch.
+    const below = tall || (title.length + String(extra ?? "").length + 2) * 6.9 * u > room;
     const lines = (i: number) => top + (i + 1) * 15 * u;
     const oneRow = body?.type === "rows" && tall && (b.h - pad * 1.6 - 15 * u) / body.rows.length < 13 * u;
 
@@ -146,7 +153,7 @@ export function MapScene({
         )}
         {status !== "up" &&
           extra &&
-          text({ x: b.x + b.w - pad, y: tall ? b.y + b.h - pad - 3 * u : top, a: "end" }, String(extra), 1, {
+          text({ x: b.x + b.w - pad, y: below ? b.y + b.h - pad - 3 * u : top, a: "end" }, String(extra), 1, {
             size: 11,
             kind: status === "down" ? "bad" : "slow",
           })}

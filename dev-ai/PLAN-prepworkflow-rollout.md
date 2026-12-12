@@ -25,6 +25,11 @@ The same picture must never be reused for another topic.
 - Order: remaining components first, then the other topics.
 - Only System Design for now. Node.js, Java and Python come later, on the owner's word.
 - SQL vs NoSQL keeps PrepDB.
+- One Next button on the first page: the one under the picture. After the last level it leads to the next part, then to the
+  lesson's next step. The page adds no second Next.
+- A topic about two things (API gateway **and** reverse proxy) shows both, as Part 1 and Part 2.
+- Diagrams in the other steps need room between nodes so every arrow is seen: 6 units or more between neighbours, as in
+  `client-server-request-lifecycle`.
 
 ## Rules
 
@@ -46,11 +51,11 @@ The same picture must never be reused for another topic.
 | --- | --- |
 | Engine, player, camera, four levels | done |
 | API Gateway sample | done, approved |
-| New components (`src/components/workflow/MapBodies.tsx`): queue slots, topic log, pool, states, gauge, time bars, tree, blocks, group border, switched-off copy | written; **not yet seen in a browser** |
-| Short way to write a topic (`src/components/workflow/makeMap.ts`) | written; **not yet used by a lesson** |
+| New components (`src/components/workflow/MapBodies.tsx`): queue slots, topic log, pool, states, gauge, time bars, tree, blocks, group border, switched-off copy | blocks and group border seen in a lesson; the others written, **not yet seen in a browser** |
+| Short way to write a topic (`src/components/workflow/makeMap.ts`) | done, used by `workflows/reverse-proxy.ts` |
 
 If these two files are missing from your checkout, the groundwork has not been pushed yet. Stop and tell the owner.
-The first topic built is also their first real test. Fix what it shows before going on.
+The first topic that uses a new component is also its first real test. Fix what it shows before going on.
 
 ### 2. Intermediate topics
 
@@ -59,7 +64,7 @@ The lesson file is `src/content/lessons/system-design/<slug>.ts`.
 
 | # | Slug | Status |
 | --- | --- | --- |
-| 1 | `api-gateway-reverse-proxy` | done, approved |
+| 1 | `api-gateway-reverse-proxy` | Part 1 done, approved; Part 2 (reverse proxy) done, waits for approval |
 | 2 | `message-queues-async-processing` | open |
 | 3 | `event-driven-pub-sub` | open |
 | 4 | `circuit-breaker-bulkhead` | open |
@@ -103,7 +108,9 @@ Node.js, Java and Python internals with the same four levels.
 2. Choose one story with a few real cases, including at least one refusal or failure. Work out each result from rules in code
    (is there space, is the copy up, is the limit reached). Do not write results by hand.
 3. Create `src/content/lessons/system-design/workflows/<topic>.ts` that exports one map.
-4. In the lesson add `workflow: <name>` inside `overview`, after `context`.
+4. In the lesson add `workflow: <name>` inside `overview`, after `context`. For two subjects give a list of
+   `{ name, what, map }`; see `api-gateway-reverse-proxy.ts`. `workflows/reverse-proxy.ts` is the example written with
+   `makeMap`.
 5. Run the checks below and look at all four levels on desktop and phone.
 6. Set the status here, commit and push.
 

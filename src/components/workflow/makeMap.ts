@@ -172,7 +172,9 @@ function placeTall(nodes: Record<string, NodeSpec>, rows: string[], gap: number)
           const s = size(nodes[id]);
           const grow = layer.length > 1 || ids.length > 1 ? more : 0;
           const lone = grow === 0 ? (high - s.th) / 2 : 0;
-          boxes[id] = { x, y: y + (ids.length === 1 ? lone : 0), w: unit * share, h: s.th + grow };
+          // A small icon node keeps its size and stands in the middle.
+          const small = s.w < 60 ? (unit * share - s.w) / 2 : 0;
+          boxes[id] = { x: x + small, y: y + (ids.length === 1 ? lone : 0), w: unit * share - small * 2, h: s.th + grow };
           y += s.th + grow + GAP.beside;
         }
         x += unit * share + GAP.beside;
@@ -222,7 +224,7 @@ export function makeMap(spec: {
           body.of.map((x) => boxes[x]),
           boxes === places.wide ? 13 : 6,
         );
-        const head = boxes === places.wide ? 12 : 18;
+        const head = boxes === places.wide ? 12 : 22;
         boxes[id] = { ...b, y: b.y - head, h: b.h + head };
       }
 
