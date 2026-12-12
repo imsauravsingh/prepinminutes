@@ -124,4 +124,17 @@ A query's logical working order is distinct from its physical storage order. Kee
 plan costs illustrative unless they come from an actual plan. The renderer fills its box and
 uses the lesson theme. `scene.ts` gives every row a position, `plan.ts` decides what moves and when,
 `stage.ts` draws each frame, and all timing lives in `timing.ts`. Run `prepdb.check.mjs` after a change.
-Preview at `/prepdb`, which uses the real lesson player. See the database indexing lesson for both modes.
+Preview at `/prepdb`, which uses the real lesson player.
+
+Approved by the owner on 2026-12-12 as the engine for database content: keep its motion, layout and colours
+as they are, and extend it only with optional fields. Copy the closest example:
+
+| To show | Author | Example |
+| --- | --- | --- |
+| Table → query result → app screen | `delivery`, with `packet` for the request and the reply | `database/cartLesson.ts` |
+| ORDER BY, LIMIT, OFFSET | `page` (frames are generated) | `database-indexing-optimization.ts`, `ORDER_PAGE_SIM` |
+| Reads, commits and races between connections | a table per connection with `role: "session"`, plus `flights` | `acid-transactions-consistency.ts` |
+| A join built row by row | an answer table with `role: "result"`, one join per frame | `sql-vs-nosql-modeling.ts`, `JOIN_DB` |
+
+`flights` copy a row from `"table/rowId"` to `"table/rowId"`. Landing on an existing row keeps its old value
+on screen until the copy arrives. `wrong` marks bad values in red and `callouts` label the outcome.
