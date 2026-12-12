@@ -714,7 +714,7 @@ export function StartPreparingWorkspace({
     duration: t.duration,
     href: t.href,
     icon: BookOpen,
-    badge: "",
+    badge: prep.startedSlugs.has(t.id) ? "In progress" : "",
   }));
 
   return (

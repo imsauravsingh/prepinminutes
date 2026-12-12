@@ -599,6 +599,9 @@ function fitInside(lab: SVGGElement, top: SVGGeometryElement, cx: number, cy: nu
 }
 
 const LABEL_MIN_PX = 9;
+/** Diagrams are drawn 10% smaller than the stage allows. Narrow (phone) stages use all of it: they are small already. */
+const DEFAULT_ZOOM = 0.9;
+const NARROW_STAGE_PX = 600;
 const LABEL_MAX_BOOST = 1.9;
 
 /** Pill with optional icon and text, centred on (x, y). Returns its width. */
@@ -1170,7 +1173,11 @@ export class LessonScene {
       h = minH;
     }
     const pad = 24;
-    this.target = [x0 - pad, y0 - pad, w + pad * 2, h + pad * 2];
+    const fw = w + pad * 2;
+    const fh = h + pad * 2;
+    const zoom = this.lesson.steps[this.curStep]?.zoom ?? (this.svg.clientWidth < NARROW_STAGE_PX ? 1 : DEFAULT_ZOOM);
+    const out = 1 / zoom; // a wider frame draws everything smaller
+    this.target = [x0 - pad - (fw * (out - 1)) / 2, y0 - pad - (fh * (out - 1)) / 2, fw * out, fh * out];
     // grid covers the framed area plus a margin, so its fade sits at the stage edges
     const [tx, ty, tw, th] = this.target;
     Object.entries({ x: tx - tw * 0.1, y: ty - th * 0.1, width: tw * 1.2, height: th * 1.2 }).forEach(([k, v]) =>

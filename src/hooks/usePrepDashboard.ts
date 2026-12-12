@@ -259,6 +259,7 @@ export function usePrepDashboard({ profile, activePlan, roleDomainKeys, ready }:
   const [serverToday, setServerToday] = useState<DashboardTaskRow[] | null>(null);
   const [weekProgress, setWeekProgress] = useState<Record<string, { total: number; done: number }>>({});
   const [streakDays, setStreakDays] = useState(0);
+  const [startedSlugs, setStartedSlugs] = useState<Set<string>>(new Set());
   const [progressLoaded, setProgressLoaded] = useState(false);
 
   useEffect(() => {
@@ -272,6 +273,7 @@ export function usePrepDashboard({ profile, activePlan, roleDomainKeys, ready }:
         setServerToday(res.todayTasks);
         setWeekProgress(res.week ?? {});
         setStreakDays(res.streakDays ?? 0);
+        setStartedSlugs(new Set((res.topicProgress ?? []).filter((t) => t.status === "IN_PROGRESS").map((t) => t.slug)));
         // Mirror into the shared overlay for the curriculum pages.
         const overlays = getStoredCandidateOverlays();
         for (const slug of res.practicedTopicSlugs) {
@@ -500,6 +502,7 @@ export function usePrepDashboard({ profile, activePlan, roleDomainKeys, ready }:
     /** The candidate's other areas, not open yet. */
     comingSoon: candidateSlugs.filter((s) => !isAreaOpen(s)).map((s) => ({ slug: s, name: SHORT_NAME[s] ?? s })),
     todayTasks,
+    startedSlugs,
     practiced,
     setTopicDone,
     doneTodayIds,

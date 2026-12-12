@@ -359,6 +359,8 @@ export interface LessonStep {
   callout?: { pos?: "bl" | "br" | "tl" | "tr"; title: string; items: string[]; hot?: number };
   changed?: string[];
   learned: number;
+  /** How large the diagram is drawn: 1 fills the stage. Default 0.9 (1 on phones), see DEFAULT_ZOOM in scene.ts. */
+  zoom?: number;
   config?: StepConfig;
   /** Board format: the step shows cards instead of the diagram. */
   board?: LessonBoard;

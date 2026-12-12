@@ -677,6 +677,16 @@ export const backendApi = {
     return handleResponse<{ success: boolean; created: boolean; todayTasks: DashboardTaskRow[] }>(res);
   },
 
+  /** POST /api/dashboard/topics/:slug/start — the candidate opened a topic's lesson, so it shows as in progress. */
+  async markTopicStarted(topicSlug: string, options: RequestOptions = {}) {
+    const res = await fetch(`${API_BASE_URL}/api/dashboard/topics/${encodeURIComponent(topicSlug)}/start`, {
+      method: "POST",
+      headers: buildHeaders(options),
+      credentials: "include",
+    });
+    return handleResponse<{ success: boolean }>(res);
+  },
+
   /**
    * POST /api/dashboard/topics/:slug/done — the candidate finished a topic's lesson.
    * Also ticks the topic in today's list when it is there.
