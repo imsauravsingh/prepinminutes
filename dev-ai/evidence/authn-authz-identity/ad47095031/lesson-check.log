@@ -1,0 +1,9 @@
+ok - 9 steps in the owner's pattern, RECAP last, no diagram
+ok - every sim passes validateSim
+ok - refresh trace: access 10 min, rotation at 10:10, replay of R1 at 10:12, family revoked, A2 valid to 10:20
+ok - stolen token: stolen 10:03, expires 10:10, window 7 min, worst case 10, denylist stops at once
+ok - PKCE trace: 8 frames in order; id_token = who, access_token = what
+ok - live sim: 100 req/s split, ON gives 12 x 403, OFF gives 12 leaks, no mTLS adds 10 of 110
+ok - overview, compare, explain and exchanges have the required shape
+7 checks passed
+layout-lint: ok (9 steps)

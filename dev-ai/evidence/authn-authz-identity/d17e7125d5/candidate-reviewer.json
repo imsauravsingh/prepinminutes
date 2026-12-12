@@ -1,0 +1,35 @@
+{
+  "status": "PASS",
+  "revision": "d17e7125d5",
+  "summary": "The learning order is sound, every objective is met, and the tab names in the text match the stage tabs. Two clarity gaps remain: the unexplained 'state' check in step 5, and an implicit assumption in step 7's no-mTLS switch.",
+  "objectives": {
+    "O1": "MET",
+    "O2": "MET",
+    "O3": "MET",
+    "O4": "MET",
+    "O5": "MET",
+    "O6": "MET"
+  },
+  "findings": [
+    {
+      "severity": "LOW",
+      "category": "clarity",
+      "objective": "O4",
+      "step": 5,
+      "expected": "A mid-level candidate learns why the 'state' check exists, since it is a common follow-up question.",
+      "actual": "Frames 2 and 4 mention 'state' but never say what it prevents.",
+      "evidence": "authn-authz-identity.ts:213",
+      "fix": "Frame 4 note: '<b>4</b> The browser redirects to the app with a one-time <b>code=abc</b>. The app checks that <b>state</b> matches what it sent, which blocks a forged redirect (CSRF on the login).'"
+    },
+    {
+      "severity": "LOW",
+      "category": "clarity",
+      "objective": "O5",
+      "step": 7,
+      "expected": "The third switch states what else is assumed, because all three switches are exclusive.",
+      "actual": "The no-mTLS note does not say the ownership check stays ON. A candidate may wonder why the leak counter is 0.",
+      "evidence": "authn-authz-identity.ts:303",
+      "fix": "Replace the note with: 'Here the ownership check stays ON (12 get 403). Without a service identity, Payments cannot tell the Order API from an attacker inside the network, so 10 extra requests per second from an unknown caller are served: <b>9%</b> of 110.'"
+    }
+  ]
+}

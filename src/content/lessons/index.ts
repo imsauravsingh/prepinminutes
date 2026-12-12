@@ -27,10 +27,13 @@ import { messageQueuesLesson } from "./system-design/message-queues-async-proces
 import { acidLesson } from "./system-design/acid-transactions-consistency";
 import { databaseIndexingLesson } from "./system-design/database-indexing-optimization";
 import { serviceDiscoveryLesson } from "./system-design/service-discovery-health";
+import { faultToleranceLesson } from "./system-design/fault-tolerance-failover";
+import { latencyThroughputSlosLesson } from "./system-design/latency-throughput-slos";
 import { distributedCachingLesson } from "./system-design/distributed-caching-redis";
 import { circuitBreakerLesson } from "./system-design/circuit-breaker-bulkhead";
 import { rateLimitingLesson } from "./system-design/rate-limiting-admission-control";
 import { blockFileObjectLesson } from "./system-design/block-file-object-storage";
+import { authnAuthzIdentityLesson } from "./system-design/authn-authz-identity";
 import { tradeoffsTechnologySelectionLesson } from "./system-design/tradeoffs-technology-selection";
 
 /** Lessons keyed by curriculum topic slug. */
@@ -62,12 +65,15 @@ const LESSONS: Record<string, Lesson> = {
   [acidLesson.slug]: acidLesson,
   [databaseIndexingLesson.slug]: databaseIndexingLesson,
   [serviceDiscoveryLesson.slug]: serviceDiscoveryLesson,
+  [faultToleranceLesson.slug]: faultToleranceLesson,
+  [latencyThroughputSlosLesson.slug]: latencyThroughputSlosLesson,
   [distributedCachingLesson.slug]: distributedCachingLesson,
   [circuitBreakerLesson.slug]: circuitBreakerLesson,
   [rateLimitingLesson.slug]: rateLimitingLesson,
   [monolithToMicroservicesLesson.slug]: monolithToMicroservicesLesson,
   [dataSerializationLesson.slug]: dataSerializationLesson,
   [blockFileObjectLesson.slug]: blockFileObjectLesson,
+  [authnAuthzIdentityLesson.slug]: authnAuthzIdentityLesson,
 };
 
 export function getLesson(topicSlug: string | null | undefined): Lesson | null {

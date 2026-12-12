@@ -1,0 +1,55 @@
+{
+  "status": "PASS",
+  "revision": "d17e7125d5",
+  "summary": "Facts, times and numbers recompute correctly: the 8-minute remainder of A2, the 7-minute and 10-minute windows, 100 = 8+12+80, and 10/110 = 9%. Four wording points are worth fixing; none teaches something false enough to block the lesson.",
+  "objectives": {
+    "O1": "MET",
+    "O2": "MET",
+    "O3": "MET",
+    "O4": "MET",
+    "O5": "MET",
+    "O6": "MET"
+  },
+  "findings": [
+    {
+      "severity": "MEDIUM",
+      "category": "accuracy",
+      "objective": "O5",
+      "step": 6,
+      "expected": "Text matches the four cases. The RBAC case returns 200 and only the ABAC and scope cases return 403.",
+      "actual": "Step 6 text says 'The 403 cases are decided by roles (RBAC), by attributes such as the owner (ABAC), or by scope.' Roles decide the 200 for the support agent, not a 403.",
+      "evidence": "authn-authz-identity.ts:781",
+      "fix": "Replace with: 'Four cases, one question each: <b>who are you</b> (401) and <b>may you</b> (403 or 200). A role (RBAC) can grant broad access, an attribute such as the owner (ABAC) limits it per object, and a scope limits what a token may do.'"
+    },
+    {
+      "severity": "MEDIUM",
+      "category": "accuracy",
+      "objective": "O5",
+      "step": 6,
+      "expected": "Object-level authorization is a placement concept. ABAC is one policy model that can implement it.",
+      "actual": "'This is ABAC ... It is also called object-level authorization' equates the two terms, which an interviewer may challenge.",
+      "evidence": "authn-authz-identity.ts:763",
+      "fix": "Replace with: '403, or 404 by policy. This is an <b>ABAC</b> rule: allow only when <b>order.customerId == token.sub</b>. Doing this check per object is called object-level authorization, and skipping it is an <b>IDOR</b> bug.'"
+    },
+    {
+      "severity": "MEDIUM",
+      "category": "accuracy",
+      "objective": "O2",
+      "step": 3,
+      "expected": "Explain why A2 matters after revocation. The attacker's replay of R1 is rejected, so the attacker never holds A2.",
+      "actual": "Frames 5-6 say 'A2 is a signed token and has 8 minutes left' and 'A2 still passes'. This implies the attacker has A2, but in this trace only the legitimate client does. The point is easy to miss.",
+      "evidence": "authn-authz-identity.ts:92,104",
+      "fix": "Frame 5 note: '<b>10:12</b> Reuse detected. The server revokes the whole family F1, so <b>R2 stops working at once</b>. Access tokens are signed and not looked up: if the attacker had refreshed first, the A2 they hold would keep working for its 8 remaining minutes.' Frame 6 note: '<b>10:15</b> An API call with A2 still passes the local checks (signature and exp), because revoking the family does not touch access tokens already issued. Only a denylist lookup would stop it earlier.'"
+    },
+    {
+      "severity": "LOW",
+      "category": "accuracy",
+      "objective": "O3",
+      "step": 9,
+      "expected": "The final design shows the gateway fetching keys, as in the step 4 picture.",
+      "actual": "Edge [5,1,'',true] points from the auth server to the gateway with no label. Step 4 shows the gateway fetching keys from the auth server.",
+      "evidence": "authn-authz-identity.ts:424 against 474-475",
+      "fix": "Replace `[5, 1, \"\", true]` with `[1, 5, \"fetch keys\", true]`."
+    }
+  ]
+}

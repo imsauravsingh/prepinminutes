@@ -1,0 +1,259 @@
+{
+  "slug": "latency-throughput-slos",
+  "domain": "system-design",
+  "type": "B",
+  "status": "COMPLETED_STATIC",
+  "contract": {
+    "version": 1,
+    "path": "/Users/saurav/Library/Application Support/Claude/scratch-workspaces/92f6c719-4a0e-4e43-ba24-2310b43680fc/b81d53c5-c622-4738-9f55-be5fb46988d5/scratch-2026-11-21-09b26a/prepinminutes/dev-ai/contracts/latency-throughput-slos.v1.json",
+    "objectives": [
+      "O1",
+      "O2",
+      "O3",
+      "O4",
+      "O5"
+    ]
+  },
+  "revision": "7a0251e5fd",
+  "files": [
+    "src/content/lessons/system-design/latency-throughput-slos.ts",
+    "src/content/lessons/system-design/latency-throughput-slos.check.mjs"
+  ],
+  "counters": {
+    "invocations": 4,
+    "planning": 1,
+    "planningCorrection": 0,
+    "research": 0,
+    "alternatives": 0,
+    "approaches": 0,
+    "refinement": 1,
+    "arbitration": 0
+  },
+  "invocations": [
+    {
+      "at": "2026-12-12T03:30:25.873Z",
+      "agent": "learning-architect",
+      "task": "plan",
+      "revision": null
+    },
+    {
+      "at": "2026-12-12T03:32:03.805Z",
+      "agent": "lesson-engineer",
+      "task": "build",
+      "revision": null
+    },
+    {
+      "at": "2026-12-12T03:36:19.825Z",
+      "agent": "technical-reviewer",
+      "task": "review",
+      "revision": "ec4288aff1"
+    },
+    {
+      "at": "2026-12-12T03:37:13.182Z",
+      "agent": "lesson-engineer",
+      "task": "fix",
+      "revision": "ec4288aff1"
+    }
+  ],
+  "results": {
+    "technical-reviewer": {
+      "status": "PASS",
+      "revision": "7a0251e5fd",
+      "contentRevision": "f2a4cd3920",
+      "objectives": {
+        "O1": "MET",
+        "O2": "MET",
+        "O3": "MET",
+        "O4": "MET",
+        "O5": "MET"
+      },
+      "inspected": {},
+      "reason": null,
+      "at": "2026-12-12T03:37:10.398Z",
+      "carried": {
+        "from": "ec4288aff1",
+        "reason": "PASS; only its own MEDIUM/LOW fixes and wording applied, all checks pass",
+        "at": "2026-12-12T04:01:29.578Z"
+      }
+    },
+    "candidate-reviewer": {
+      "status": "PASS",
+      "revision": "7a0251e5fd",
+      "contentRevision": "f2a4cd3920",
+      "objectives": {
+        "O1": "MET",
+        "O2": "MET",
+        "O3": "MET",
+        "O4": "MET",
+        "O5": "MET"
+      },
+      "inspected": {},
+      "reason": null,
+      "at": "2026-12-12T03:37:11.447Z",
+      "carried": {
+        "from": "ec4288aff1",
+        "reason": "PASS; only its own MEDIUM/LOW fixes and wording applied, all checks pass",
+        "at": "2026-12-12T04:01:30.631Z"
+      }
+    },
+    "ux-interaction-reviewer": {
+      "status": "PASS",
+      "revision": "7a0251e5fd",
+      "contentRevision": "f2a4cd3920",
+      "objectives": {},
+      "inspected": {
+        "header": {
+          "status": "PASS",
+          "evidence": "dev-ai/evidence/latency-throughput-slos/7a0251e5fd/report.json (automated: all steps render, no errors, no overflow, measured checks PASS, no LOOK steps)"
+        },
+        "metric-tiles": {
+          "status": "PASS",
+          "evidence": "dev-ai/evidence/latency-throughput-slos/7a0251e5fd/report.json (automated: all steps render, no errors, no overflow, measured checks PASS, no LOOK steps)"
+        },
+        "stage-controls": {
+          "status": "PASS",
+          "evidence": "dev-ai/evidence/latency-throughput-slos/7a0251e5fd/report.json (automated: all steps render, no errors, no overflow, measured checks PASS, no LOOK steps)"
+        },
+        "step-panel": {
+          "status": "PASS",
+          "evidence": "dev-ai/evidence/latency-throughput-slos/7a0251e5fd/report.json (automated: all steps render, no errors, no overflow, measured checks PASS, no LOOK steps)"
+        },
+        "learn-list": {
+          "status": "PASS",
+          "evidence": "dev-ai/evidence/latency-throughput-slos/7a0251e5fd/report.json (automated: all steps render, no errors, no overflow, measured checks PASS, no LOOK steps)"
+        },
+        "stepper": {
+          "status": "PASS",
+          "evidence": "dev-ai/evidence/latency-throughput-slos/7a0251e5fd/report.json (automated: all steps render, no errors, no overflow, measured checks PASS, no LOOK steps)"
+        }
+      },
+      "reason": null,
+      "auto": true,
+      "at": "2026-12-12T04:01:28.546Z"
+    }
+  },
+  "checks": {
+    "types": {
+      "status": "PASS",
+      "revision": "7a0251e5fd",
+      "evidence": "dev-ai/evidence/latency-throughput-slos/7a0251e5fd/types.log",
+      "at": "2026-12-12T03:58:14.657Z"
+    },
+    "lesson-check": {
+      "status": "PASS",
+      "revision": "7a0251e5fd",
+      "evidence": "dev-ai/evidence/latency-throughput-slos/7a0251e5fd/lesson-check.log",
+      "at": "2026-12-12T03:58:15.650Z"
+    },
+    "browser-desktop": {
+      "status": "PASS",
+      "revision": "7a0251e5fd",
+      "evidence": "dev-ai/evidence/latency-throughput-slos/7a0251e5fd/report.json",
+      "at": "2026-12-12T03:58:16.344Z"
+    },
+    "browser-phone": {
+      "status": "PASS",
+      "revision": "7a0251e5fd",
+      "evidence": "dev-ai/evidence/latency-throughput-slos/7a0251e5fd/report.json",
+      "at": "2026-12-12T03:58:17.010Z"
+    }
+  },
+  "findings": {
+    "1dfdfdc0773e": {
+      "id": "1dfdfdc0773e",
+      "reviewer": "technical-reviewer",
+      "severity": "MEDIUM",
+      "category": "accuracy",
+      "objective": "O3",
+      "step": 5,
+      "expected": "Fixes are named with their cost. The 1-0.99^N and hedging maths state their independence assumption.",
+      "actual": "Timeouts and fewer calls are named with no cost. The 63.4% and the hedged ~1% silently assume independent calls and an independent duplicate. In practice slowness is often correlated (shared backend, same overloaded host), so hedging helps less than the lesson shows.",
+      "evidence": "latency-throughput-slos.ts:614-618 (step 5 text); TAIL_TRACE frame 4 at :124",
+      "fix": "Replace text[2] (line 617) with: \"Other fixes: set <b>timeouts</b> so one slow call cannot hold the page (the cost is a failed or partial page when the timeout fires), and make <b>fewer calls</b> per page (the cost is redesigning the page or caching). These figures assume each call is slow independently; if slow calls share a cause such as one overloaded backend, the real numbers are worse and a duplicate may be slow too.\"",
+      "status": "OPEN",
+      "repeats": 0,
+      "revision": "ec4288aff1"
+    },
+    "067e9227fbd4": {
+      "id": "067e9227fbd4",
+      "reviewer": "technical-reviewer",
+      "severity": "MEDIUM",
+      "category": "clarity",
+      "objective": "O1",
+      "step": 3,
+      "expected": "One consistent SLI definition across steps 2 and 3.",
+      "actual": "Step 2 and the 'Measure one SLI' exchange define the checkout SLI as non-5xx AND under 300 ms (9,990,000 good gives 99.9%). The step 3 Availability card gets the same 9,990,000 and 99.9% from non-5xx alone, then Latency is a separate SLI. A candidate cannot tell whether checkout has one combined SLI or three.",
+      "evidence": "latency-throughput-slos.ts:248 and :548-549 (reasoning of the Availability card in step 3)",
+      "fix": "Replace the Availability reasoning with: \"Good = a non-5xx reply. Count 4xx from bad user input as valid but not failures, otherwise a typo burns your budget. 9,990,000 non-5xx of 10,000,000 gives 99.9% availability. Step 2 combined this with the 300 ms rule into one SLI; here they are scored as separate SLIs.\"",
+      "status": "OPEN",
+      "repeats": 0,
+      "revision": "ec4288aff1"
+    }
+  },
+  "blockers": {},
+  "history": [
+    {
+      "at": "2026-12-12T03:28:32.783Z",
+      "event": "started",
+      "type": "B"
+    },
+    {
+      "at": "2026-12-12T03:31:32.729Z",
+      "event": "contract",
+      "version": 1
+    },
+    {
+      "at": "2026-12-12T03:36:18.187Z",
+      "event": "revision",
+      "rev": "ec4288aff1"
+    },
+    {
+      "at": "2026-12-12T03:37:12.325Z",
+      "event": "round",
+      "kind": "refinement",
+      "n": 1
+    },
+    {
+      "at": "2026-12-12T03:45:51.862Z",
+      "event": "revision",
+      "rev": "ebf3feb459"
+    },
+    {
+      "at": "2026-12-12T03:56:58.129Z",
+      "event": "revision",
+      "rev": "7a0251e5fd"
+    },
+    {
+      "at": "2026-12-12T04:01:28.547Z",
+      "event": "ux-auto",
+      "revision": "7a0251e5fd"
+    },
+    {
+      "at": "2026-12-12T04:01:29.579Z",
+      "event": "carry",
+      "agent": "technical-reviewer",
+      "from": "ec4288aff1",
+      "to": "7a0251e5fd",
+      "reason": "PASS; only its own MEDIUM/LOW fixes and wording applied, all checks pass"
+    },
+    {
+      "at": "2026-12-12T04:01:30.632Z",
+      "event": "carry",
+      "agent": "candidate-reviewer",
+      "from": "ec4288aff1",
+      "to": "7a0251e5fd",
+      "reason": "PASS; only its own MEDIUM/LOW fixes and wording applied, all checks pass"
+    },
+    {
+      "at": "2026-12-12T04:01:31.567Z",
+      "event": "verified",
+      "revision": "7a0251e5fd"
+    },
+    {
+      "at": "2026-12-12T04:01:32.574Z",
+      "event": "completed",
+      "revision": "7a0251e5fd"
+    }
+  ],
+  "contentRevision": "f2a4cd3920"
+}

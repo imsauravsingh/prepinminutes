@@ -15,7 +15,7 @@
       "O6"
     ]
   },
-  "revision": "1c1a4ad03f",
+  "revision": "07141aecb7",
   "files": [
     "src/content/lessons/system-design/circuit-breaker-bulkhead.ts",
     "src/content/lessons/system-design/circuit-breaker-bulkhead.check.mjs"
@@ -27,7 +27,7 @@
     "research": 0,
     "alternatives": 0,
     "approaches": 0,
-    "refinement": 1,
+    "refinement": 2,
     "arbitration": 0
   },
   "invocations": [
@@ -59,7 +59,7 @@
   "results": {
     "technical-reviewer": {
       "status": "PASS",
-      "revision": "1c1a4ad03f",
+      "revision": "07141aecb7",
       "contentRevision": "dc0715d23a",
       "objectives": {
         "O1": "MET",
@@ -73,14 +73,14 @@
       "reason": null,
       "at": "2026-12-12T03:28:46.545Z",
       "carried": {
-        "from": "0c39f7f990",
-        "reason": "PASS; only its own MEDIUM/LOW wording fixes applied verbatim, all checks pass",
-        "at": "2026-12-12T03:35:41.806Z"
+        "from": "1c1a4ad03f",
+        "reason": "PASS; only its own MEDIUM/LOW fixes and wording applied, all checks pass",
+        "at": "2026-12-12T04:08:47.787Z"
       }
     },
     "candidate-reviewer": {
       "status": "PASS",
-      "revision": "1c1a4ad03f",
+      "revision": "07141aecb7",
       "contentRevision": "dc0715d23a",
       "objectives": {
         "O1": "MET",
@@ -94,71 +94,71 @@
       "reason": null,
       "at": "2026-12-12T03:28:47.226Z",
       "carried": {
-        "from": "0c39f7f990",
-        "reason": "PASS; only its own MEDIUM/LOW wording fixes applied verbatim, all checks pass",
-        "at": "2026-12-12T03:35:42.651Z"
+        "from": "1c1a4ad03f",
+        "reason": "PASS; only its own MEDIUM/LOW fixes and wording applied, all checks pass",
+        "at": "2026-12-12T04:08:48.569Z"
       }
     },
     "ux-interaction-reviewer": {
       "status": "PASS",
-      "revision": "1c1a4ad03f",
+      "revision": "07141aecb7",
       "contentRevision": "dc0715d23a",
       "objectives": {},
       "inspected": {
         "header": {
           "status": "PASS",
-          "evidence": "dev-ai/evidence/circuit-breaker-bulkhead/1c1a4ad03f/report.json (automated: all steps render, no errors, no overflow, measured checks PASS, no LOOK steps)"
+          "evidence": "dev-ai/evidence/circuit-breaker-bulkhead/07141aecb7/report.json (automated: all steps render, no errors, no overflow, measured checks PASS, no LOOK steps)"
         },
         "metric-tiles": {
           "status": "PASS",
-          "evidence": "dev-ai/evidence/circuit-breaker-bulkhead/1c1a4ad03f/report.json (automated: all steps render, no errors, no overflow, measured checks PASS, no LOOK steps)"
+          "evidence": "dev-ai/evidence/circuit-breaker-bulkhead/07141aecb7/report.json (automated: all steps render, no errors, no overflow, measured checks PASS, no LOOK steps)"
         },
         "stage-controls": {
           "status": "PASS",
-          "evidence": "dev-ai/evidence/circuit-breaker-bulkhead/1c1a4ad03f/report.json (automated: all steps render, no errors, no overflow, measured checks PASS, no LOOK steps)"
+          "evidence": "dev-ai/evidence/circuit-breaker-bulkhead/07141aecb7/report.json (automated: all steps render, no errors, no overflow, measured checks PASS, no LOOK steps)"
         },
         "step-panel": {
           "status": "PASS",
-          "evidence": "dev-ai/evidence/circuit-breaker-bulkhead/1c1a4ad03f/report.json (automated: all steps render, no errors, no overflow, measured checks PASS, no LOOK steps)"
+          "evidence": "dev-ai/evidence/circuit-breaker-bulkhead/07141aecb7/report.json (automated: all steps render, no errors, no overflow, measured checks PASS, no LOOK steps)"
         },
         "learn-list": {
           "status": "PASS",
-          "evidence": "dev-ai/evidence/circuit-breaker-bulkhead/1c1a4ad03f/report.json (automated: all steps render, no errors, no overflow, measured checks PASS, no LOOK steps)"
+          "evidence": "dev-ai/evidence/circuit-breaker-bulkhead/07141aecb7/report.json (automated: all steps render, no errors, no overflow, measured checks PASS, no LOOK steps)"
         },
         "stepper": {
           "status": "PASS",
-          "evidence": "dev-ai/evidence/circuit-breaker-bulkhead/1c1a4ad03f/report.json (automated: all steps render, no errors, no overflow, measured checks PASS, no LOOK steps)"
+          "evidence": "dev-ai/evidence/circuit-breaker-bulkhead/07141aecb7/report.json (automated: all steps render, no errors, no overflow, measured checks PASS, no LOOK steps)"
         }
       },
       "reason": null,
       "auto": true,
-      "at": "2026-12-12T03:35:40.864Z"
+      "at": "2026-12-12T04:08:46.997Z"
     }
   },
   "checks": {
     "types": {
       "status": "PASS",
-      "revision": "1c1a4ad03f",
-      "evidence": "dev-ai/evidence/circuit-breaker-bulkhead/1c1a4ad03f/types.log",
-      "at": "2026-12-12T03:34:33.692Z"
+      "revision": "07141aecb7",
+      "evidence": "dev-ai/evidence/circuit-breaker-bulkhead/07141aecb7/types.log",
+      "at": "2026-12-12T04:06:21.769Z"
     },
     "lesson-check": {
       "status": "PASS",
-      "revision": "1c1a4ad03f",
-      "evidence": "dev-ai/evidence/circuit-breaker-bulkhead/1c1a4ad03f/lesson-check.log",
-      "at": "2026-12-12T03:34:34.494Z"
+      "revision": "07141aecb7",
+      "evidence": "dev-ai/evidence/circuit-breaker-bulkhead/07141aecb7/lesson-check.log",
+      "at": "2026-12-12T04:06:22.631Z"
     },
     "browser-desktop": {
       "status": "PASS",
-      "revision": "1c1a4ad03f",
-      "evidence": "dev-ai/evidence/circuit-breaker-bulkhead/1c1a4ad03f/report.json",
-      "at": "2026-12-12T03:34:35.045Z"
+      "revision": "07141aecb7",
+      "evidence": "dev-ai/evidence/circuit-breaker-bulkhead/07141aecb7/report.json",
+      "at": "2026-12-12T04:06:23.244Z"
     },
     "browser-phone": {
       "status": "PASS",
-      "revision": "1c1a4ad03f",
-      "evidence": "dev-ai/evidence/circuit-breaker-bulkhead/1c1a4ad03f/report.json",
-      "at": "2026-12-12T03:34:35.620Z"
+      "revision": "07141aecb7",
+      "evidence": "dev-ai/evidence/circuit-breaker-bulkhead/07141aecb7/report.json",
+      "at": "2026-12-12T04:06:23.855Z"
     }
   },
   "findings": {
@@ -341,6 +341,47 @@
       "at": "2026-12-12T03:35:47.203Z",
       "event": "completed",
       "revision": "1c1a4ad03f"
+    },
+    {
+      "at": "2026-12-12T04:05:06.249Z",
+      "event": "revision",
+      "rev": "07141aecb7"
+    },
+    {
+      "at": "2026-12-12T04:08:45.386Z",
+      "event": "reopened",
+      "reason": "shared PrepSim key fix changed the revision"
+    },
+    {
+      "at": "2026-12-12T04:08:46.998Z",
+      "event": "ux-auto",
+      "revision": "07141aecb7"
+    },
+    {
+      "at": "2026-12-12T04:08:47.788Z",
+      "event": "carry",
+      "agent": "technical-reviewer",
+      "from": "1c1a4ad03f",
+      "to": "07141aecb7",
+      "reason": "PASS; only its own MEDIUM/LOW fixes and wording applied, all checks pass"
+    },
+    {
+      "at": "2026-12-12T04:08:48.569Z",
+      "event": "carry",
+      "agent": "candidate-reviewer",
+      "from": "1c1a4ad03f",
+      "to": "07141aecb7",
+      "reason": "PASS; only its own MEDIUM/LOW fixes and wording applied, all checks pass"
+    },
+    {
+      "at": "2026-12-12T04:08:49.341Z",
+      "event": "verified",
+      "revision": "07141aecb7"
+    },
+    {
+      "at": "2026-12-12T04:08:50.218Z",
+      "event": "completed",
+      "revision": "07141aecb7"
     }
   ],
   "contentRevision": "dc0715d23a"

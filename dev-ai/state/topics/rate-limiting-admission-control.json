@@ -27,7 +27,7 @@
     "research": 0,
     "alternatives": 0,
     "approaches": 0,
-    "refinement": 1,
+    "refinement": 2,
     "arbitration": 0
   },
   "invocations": [
@@ -59,7 +59,7 @@
   "results": {
     "technical-reviewer": {
       "status": "PASS",
-      "revision": "450bd4c02b",
+      "revision": "87d300ebd8",
       "contentRevision": "dbc99bc697",
       "objectives": {
         "O1": "MET",
@@ -73,14 +73,14 @@
       "reason": null,
       "at": "2026-12-12T03:28:19.444Z",
       "carried": {
-        "from": "9060731477",
+        "from": "450bd4c02b",
         "reason": "PASS; only its own MEDIUM/LOW fixes and wording applied, all checks pass",
-        "at": "2026-12-12T03:37:55.451Z"
+        "at": "2026-12-12T04:01:52.051Z"
       }
     },
     "candidate-reviewer": {
       "status": "PASS",
-      "revision": "450bd4c02b",
+      "revision": "87d300ebd8",
       "contentRevision": "dbc99bc697",
       "objectives": {
         "O1": "MET",
@@ -94,45 +94,45 @@
       "reason": null,
       "at": "2026-12-12T03:28:20.350Z",
       "carried": {
-        "from": "9060731477",
+        "from": "450bd4c02b",
         "reason": "PASS; only its own MEDIUM/LOW fixes and wording applied, all checks pass",
-        "at": "2026-12-12T03:37:56.183Z"
+        "at": "2026-12-12T04:01:53.116Z"
       }
     },
     "ux-interaction-reviewer": {
       "status": "PASS",
-      "revision": "450bd4c02b",
+      "revision": "87d300ebd8",
       "contentRevision": "dbc99bc697",
       "objectives": {},
       "inspected": {
         "header": {
           "status": "PASS",
-          "evidence": "dev-ai/evidence/rate-limiting-admission-control/450bd4c02b/report.json (automated: all steps render, no errors, no overflow, measured checks PASS, no LOOK steps)"
+          "evidence": "dev-ai/evidence/rate-limiting-admission-control/87d300ebd8/report.json (automated: all steps render, no errors, no overflow, measured checks PASS, no LOOK steps)"
         },
         "metric-tiles": {
           "status": "PASS",
-          "evidence": "dev-ai/evidence/rate-limiting-admission-control/450bd4c02b/report.json (automated: all steps render, no errors, no overflow, measured checks PASS, no LOOK steps)"
+          "evidence": "dev-ai/evidence/rate-limiting-admission-control/87d300ebd8/report.json (automated: all steps render, no errors, no overflow, measured checks PASS, no LOOK steps)"
         },
         "stage-controls": {
           "status": "PASS",
-          "evidence": "dev-ai/evidence/rate-limiting-admission-control/450bd4c02b/report.json (automated: all steps render, no errors, no overflow, measured checks PASS, no LOOK steps)"
+          "evidence": "dev-ai/evidence/rate-limiting-admission-control/87d300ebd8/report.json (automated: all steps render, no errors, no overflow, measured checks PASS, no LOOK steps)"
         },
         "step-panel": {
           "status": "PASS",
-          "evidence": "dev-ai/evidence/rate-limiting-admission-control/450bd4c02b/report.json (automated: all steps render, no errors, no overflow, measured checks PASS, no LOOK steps)"
+          "evidence": "dev-ai/evidence/rate-limiting-admission-control/87d300ebd8/report.json (automated: all steps render, no errors, no overflow, measured checks PASS, no LOOK steps)"
         },
         "learn-list": {
           "status": "PASS",
-          "evidence": "dev-ai/evidence/rate-limiting-admission-control/450bd4c02b/report.json (automated: all steps render, no errors, no overflow, measured checks PASS, no LOOK steps)"
+          "evidence": "dev-ai/evidence/rate-limiting-admission-control/87d300ebd8/report.json (automated: all steps render, no errors, no overflow, measured checks PASS, no LOOK steps)"
         },
         "stepper": {
           "status": "PASS",
-          "evidence": "dev-ai/evidence/rate-limiting-admission-control/450bd4c02b/report.json (automated: all steps render, no errors, no overflow, measured checks PASS, no LOOK steps)"
+          "evidence": "dev-ai/evidence/rate-limiting-admission-control/87d300ebd8/report.json (automated: all steps render, no errors, no overflow, measured checks PASS, no LOOK steps)"
         }
       },
       "reason": null,
       "auto": true,
-      "at": "2026-12-12T03:37:54.724Z"
+      "at": "2026-12-12T04:01:51.154Z"
     }
   },
   "checks": {
@@ -326,6 +326,42 @@
       "at": "2026-12-12T03:39:04.647Z",
       "event": "revision",
       "rev": "87d300ebd8"
+    },
+    {
+      "at": "2026-12-12T04:01:43.688Z",
+      "event": "reopened",
+      "reason": "shared PrepSim key fix changed the revision"
+    },
+    {
+      "at": "2026-12-12T04:01:51.156Z",
+      "event": "ux-auto",
+      "revision": "87d300ebd8"
+    },
+    {
+      "at": "2026-12-12T04:01:52.052Z",
+      "event": "carry",
+      "agent": "technical-reviewer",
+      "from": "450bd4c02b",
+      "to": "87d300ebd8",
+      "reason": "PASS; only its own MEDIUM/LOW fixes and wording applied, all checks pass"
+    },
+    {
+      "at": "2026-12-12T04:01:53.117Z",
+      "event": "carry",
+      "agent": "candidate-reviewer",
+      "from": "450bd4c02b",
+      "to": "87d300ebd8",
+      "reason": "PASS; only its own MEDIUM/LOW fixes and wording applied, all checks pass"
+    },
+    {
+      "at": "2026-12-12T04:01:54.053Z",
+      "event": "verified",
+      "revision": "87d300ebd8"
+    },
+    {
+      "at": "2026-12-12T04:01:54.916Z",
+      "event": "completed",
+      "revision": "87d300ebd8"
     }
   ],
   "contentRevision": "dbc99bc697"
