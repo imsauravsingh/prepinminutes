@@ -123,7 +123,7 @@ Look at it: `npm run dev`, then open `http://localhost:3000/login-dev/lesson/<sl
 
 - Every level fits, nothing overlaps or is cut off, and all text can be read on the phone.
 - Cards follow the lines. The status line explains each refusal and failure.
-- Pause, Step, Replay, the slider, the level tabs and part selection work.
+- Back and Next, Pause, Replay, Step (shown while paused), the slider, the level tabs and part selection work.
 - Each part named in the side panel lights up in the picture.
 - The picture is clearly different from the other topics.
 

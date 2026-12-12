@@ -1,7 +1,7 @@
 "use client";
 
 import { JetBrains_Mono } from "next/font/google";
-import { Pause, Play, RotateCcw, StepForward, ZoomIn, ZoomOut } from "lucide-react";
+import { ArrowLeft, ArrowRight, Pause, Play, RotateCcw, StepForward, ZoomIn, ZoomOut } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { cameraAt, LAYOUTS } from "./layout";
 import { buildMap, MapPlan, mapStory } from "./map";
@@ -71,7 +71,7 @@ export function PrepWorkflow({ spec }: { spec: WorkflowLesson | WorkflowMap }) {
         c.t = glide(c.skip);
         if (time - c.skip.at >= c.skip.length) c.skip = undefined;
       } else if (playingRef.current && c.seen) {
-        c.t += dt;
+        c.t += dt * UI.pace;
         if (c.t >= run.end) c.t = 0;
       }
       if (c.camera) {
@@ -230,16 +230,41 @@ export function PrepWorkflow({ spec }: { spec: WorkflowLesson | WorkflowMap }) {
           <small>Illustrative simulation</small>
         </div>
         <div className={styles.controls}>
-          <button type="button" onClick={() => setPlaying((p) => !p)}>
-            {playing ? <Pause size={15} /> : <Play size={15} />}
-            {playing ? "Pause" : "Play"}
-          </button>
-          <button type="button" onClick={step}>
-            <StepForward size={15} /> Step
-          </button>
-          <button type="button" onClick={replay}>
-            <RotateCcw size={15} /> Replay
-          </button>
+          {/* The main way through the four levels. The tabs, slider and keys do the same. */}
+          <div className={styles.walk}>
+            <button type="button" disabled={level === 0} onClick={() => go(level - 1)}>
+              <ArrowLeft size={16} /> Back
+            </button>
+            {level < 3 ? (
+              <button type="button" className={styles.next} onClick={() => go(level + 1)}>
+                <span>
+                  Next: <b>{spec.levels[level + 1].name}</b>
+                </span>
+                <ArrowRight size={16} />
+              </button>
+            ) : (
+              <button type="button" className={styles.next} onClick={() => go(0)}>
+                <b>Start again</b>
+                <RotateCcw size={15} />
+              </button>
+            )}
+          </div>
+          <div className={styles.play}>
+            <button type="button" title={playing ? "Pause" : "Play"} onClick={() => setPlaying((p) => !p)}>
+              {playing ? <Pause size={16} /> : <Play size={16} />}
+              <span>{playing ? "Pause" : "Play"}</span>
+            </button>
+            <button type="button" title="Replay from the start" onClick={replay}>
+              <RotateCcw size={16} />
+              <span>Replay</span>
+            </button>
+            {!playing && (
+              <button type="button" title="Move to the next event" onClick={step}>
+                <StepForward size={16} />
+                <span>Step</span>
+              </button>
+            )}
+          </div>
           <div className={styles.zoom}>
             <button
               type="button"

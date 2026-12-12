@@ -150,7 +150,7 @@ lines are data. The shape is fixed: three steps in the loop, three workers, one 
 Each part names a place in the picture with `at`; hovering or selecting it lights that place up.
 
 `run.ts` works out the whole run in advance and `WorkflowScene.tsx` draws any moment of it from a time and a zoom, so
-Pause, Step, Replay and the camera never disagree. `layout.ts` holds the wide and phone layouts, `timing.ts` all timing.
+Pause, Step, Replay and the camera never disagree. Next and Back under the picture are the main way through the levels. `layout.ts` holds the wide and phone layouts, `timing.ts` all timing.
 Numbers are illustrative. Run `prepworkflow.check.mjs` after a change.
 
 ### Component maps

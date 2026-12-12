@@ -15,7 +15,8 @@ export const SIM = {
   say: 1.2,
 } as const;
 
-export const UI = { level: 820, step: 620 } as const;
+/** `pace` slows the simulation so each event can be followed and its status line read. */
+export const UI = { level: 1000, step: 760, pace: 0.75 } as const;
 
 export const clamp = (v: number, lo = 0, hi = 1) => Math.min(hi, Math.max(lo, v));
 export const mix = (a: number, b: number, p: number) => a + (b - a) * p;

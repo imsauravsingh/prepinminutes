@@ -650,6 +650,31 @@
   opacity: 0.4;
   cursor: default;
 }
+.walk,
+.play {
+  display: flex;
+  gap: 8px;
+}
+.controls .next {
+  border-color: var(--green-ink);
+  background: var(--green-ink);
+  color: #fff;
+  font-weight: 500;
+}
+.controls .next:hover:not(:disabled) {
+  background: #315720;
+}
+/* The small buttons show a picture only; the name stays for screen readers. */
+.play button {
+  padding: 0;
+}
+.play span {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
 .zoom {
   display: flex;
   align-items: center;
@@ -803,17 +828,26 @@
     display: block;
     font-size: 14px;
   }
-  .controls > button {
-    flex: 1;
-    padding: 0 8px;
-  }
-  .zoom,
-  .slider {
+  .walk {
     flex: 1 1 100%;
+  }
+  .walk button {
+    min-height: 46px;
+  }
+  .walk .next {
+    flex: 1;
+    padding: 0 10px;
+  }
+  .zoom {
+    flex: 1;
     margin: 0;
   }
+  .zoom > button {
+    display: none;
+  }
   .slider {
     flex: 1;
+    width: auto;
   }
   .status {
     flex-wrap: wrap;
