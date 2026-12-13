@@ -201,7 +201,7 @@ export class DbStage {
       const from = this.looks.get(row);
       const to = this.looks.get(zone);
       const reach = from && to && this.scene?.dotted?.includes(key) ? Math.min(from.o, to.o) : 0;
-      line.style.opacity = String(this.scene?.nodes.get(zone)?.dim ? reach * 0.45 : reach);
+      line.style.opacity = String(reach);
       if (from && to && reach > 0) line.firstElementChild?.setAttribute("d", dottedPath(from, to));
     }
     for (const path of this.links.querySelectorAll<SVGGElement>("[data-link]")) {

@@ -654,18 +654,52 @@
 }
 
 /* Plain tables (`plain` in the data): no query box, light panels, rows that can be clicked. */
-.lab[data-plain="true"],
-.lab[data-plain="true"] .view {
+.lab[data-plain="true"] {
   background-color: var(--card);
 }
+/* One light grey layer behind the heading, the tables and the caption. The event strip stays below it. */
+.lab[data-plain="true"] .layout {
+  grid-template:
+    "bar bar" max-content "canvas canvas" minmax(19rem, 1fr)
+    "note note" max-content "steps tools" max-content / minmax(0, 1fr) auto;
+}
+.lab[data-plain="true"] .layout::before {
+  content: "";
+  grid-area: 1 / 1 / 4 / -1;
+  margin: 0.6rem;
+  border: 1.5px solid var(--line-2);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--ink) 7%, #fff);
+}
+.lab[data-plain="true"] :is(.bar, .canvas, .note) {
+  position: relative;
+  margin-inline: 0.7rem;
+}
+.lab[data-plain="true"] .bar {
+  margin-top: 0.7rem;
+}
+.lab[data-plain="true"] .canvas {
+  border: 0;
+}
+.lab[data-plain="true"] .view {
+  background: none;
+}
+.lab[data-plain="true"] .node[data-kind="zone"] {
+  background: none;
+}
 .lab[data-plain="true"] .note {
-  grid-column: sql-start / note-end;
+  grid-area: note;
+  margin-bottom: 0.7rem;
+}
+.lab[data-plain="true"] :is(.steps, .tools) {
+  border-top: 1.5px solid var(--line);
+  border-bottom: 0;
 }
 .node[data-opens] {
   cursor: pointer;
 }
 
-/* Chains of tables: a moving dotted line (no arrow) from the source row, and earlier tables fainter. */
+/* Chains of tables: a moving dotted line (no arrow) from the source row. Earlier tables stay fully readable. */
 .links .dotted path {
   stroke-width: 2.6;
   stroke-linecap: round;
@@ -676,10 +710,6 @@
   to {
     stroke-dashoffset: -8;
   }
-}
-/* A filter, because the engine sets each node's own opacity while it moves. */
-.node[data-dim] {
-  filter: opacity(0.6);
 }
 @media (prefers-reduced-motion: reduce) {
   .links .dotted path {
