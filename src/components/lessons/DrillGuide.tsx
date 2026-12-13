@@ -1,57 +1,60 @@
-"use client";
-
-import { useEffect, useRef } from "react";
 import type { DatabaseLesson } from "@/components/database/types";
 import styles from "./LessonPlayer.module.css";
+import type { LessonStep } from "./types";
 
 /**
- * The side list of a drill-down: every point under its stage, the current one with its explanation. It scrolls inside
- * itself to follow the reader. In a narrow box only the current point shows.
+ * The right panel of a drill-down, built like the lesson's side panel. Only the section the reader is in: its name as the
+ * heading, then the current point and its explanation. Both change on each Next.
  */
-export function DrillGuide({ drill, here, onJump }: { drill: DatabaseLesson; here: number; onJump: (frame: number) => void }) {
-  const list = useRef<HTMLOListElement>(null);
+export function DrillGuide({
+  drill,
+  here,
+  step,
+  total,
+  tag,
+}: {
+  drill: DatabaseLesson;
+  here: number;
+  step: number;
+  total: number;
+  tag: LessonStep["tag"];
+}) {
   const frames = drill.scenarios?.[0].frames ?? [];
   const stages = drill.plain?.stages ?? [];
-
-  useEffect(() => {
-    // Move only the list, never the page.
-    const box = list.current;
-    const item = box?.querySelector<HTMLElement>("[aria-current]")?.parentElement;
-    if (box && item) box.scrollTop = item.offsetTop - (box.clientHeight - item.offsetHeight) / 2;
-  }, [here]);
+  const now = frames[here];
+  const at = stages.reduce((found, stage, i) => (stage.from <= here ? i : found), 0);
+  const from = stages[at]?.from ?? 0;
+  const points = frames.slice(from, stages[at + 1]?.from ?? frames.length);
+  const name = stages[at]?.label.replace(/^\d+\s*·\s*/, "");
 
   return (
-    <ol className={styles.drillGuide} ref={list} aria-label="Where you are">
-      {stages.map((stage, s) => {
-        const end = stages[s + 1]?.from ?? frames.length;
-        return (
-          <li key={stage.label} data-current={here >= stage.from && here < end}>
-            <button type="button" className={styles.drillStage} onClick={() => onJump(stage.from)}>
-              {stage.label}
-            </button>
-            <ol>
-              {frames.slice(stage.from, end).map((frame, k) => {
-                const i = stage.from + k;
-                return (
-                  <li key={i} data-current={i === here}>
-                    <button
-                      type="button"
-                      className={styles.drillPoint}
-                      aria-current={i === here ? "step" : undefined}
-                      data-done={i < here}
-                      onClick={() => onJump(i)}
-                    >
-                      <span aria-hidden>{i < here ? "✓" : i + 1}</span>
-                      {frame.label}
-                    </button>
-                    {i === here && frame.explain && <p>{frame.explain}</p>}
-                  </li>
-                );
-              })}
-            </ol>
-          </li>
-        );
-      })}
-    </ol>
+    <aside className={styles.drillGuide} aria-label="Where you are">
+      <div>
+        <div className={`${styles.card} ${styles.panel}`}>
+          <div className={styles.panelTop}>
+            <span>
+              STEP {step} / {total}
+            </span>
+            <span className={`${styles.tag} ${styles[tag]}`}>{tag}</span>
+          </div>
+          <h5 className={styles.drillTitle}>{name}</h5>
+          <div className={styles.textIn}>
+            <div className={styles.subPanel} aria-live="polite">
+              <h6>
+                IN THIS SECTION · {here - from + 1} of {points.length}
+              </h6>
+              <div className={styles.subDots} aria-hidden>
+                {points.map((frame, i) => (
+                  <i key={i} className={i === here - from ? styles.subAt : i < here - from ? styles.subSeen : ""} />
+                ))}
+              </div>
+              <b>{now?.label}</b>
+              {now?.note && <p>{now.note}</p>}
+              {now?.explain && <p>{now.explain}</p>}
+            </div>
+          </div>
+        </div>
+      </div>
+    </aside>
   );
 }

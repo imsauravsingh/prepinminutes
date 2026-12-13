@@ -307,17 +307,6 @@ export function LessonPlayer({ lesson, crumb, onFinish, finishLabel = "Start the
               drill={
                 intro.drill && (
                   <div className={styles.drill}>
-                    <LessonBar
-                      back={backButton}
-                      next={{
-                        label: nextButton.label,
-                        onClick: () => {
-                          nextButton.onClick();
-                          // This bar sits down a long page; the next step starts at the top.
-                          if (!nextPoint) rootRef.current?.scrollIntoView({ block: "start" });
-                        },
-                      }}
-                    />
                     <div
                       className={styles.drillBody}
                       // On phones the tables stack, so the box grows with them.
@@ -327,13 +316,32 @@ export function LessonPlayer({ lesson, crumb, onFinish, finishLabel = "Start the
                         } as CSSProperties
                       }
                     >
-                      {intro.drill.plain?.stages && (
-                        <DrillGuide drill={intro.drill} here={opened.length - 1} onJump={(i) => setOpened(firstIds(i + 1))} />
-                      )}
-                      <div className={styles.drillBox}>
-                        {/* Always paused: only the reader moves it. */}
-                        <PrepDB spec={intro.drill} paused speed={1} control={reveal} />
+                      <div className={styles.drillMain}>
+                        <LessonBar
+                          back={backButton}
+                          next={{
+                            label: nextButton.label,
+                            onClick: () => {
+                              nextButton.onClick();
+                              // This bar sits down a long page; the next step starts at the top.
+                              if (!nextPoint) rootRef.current?.scrollIntoView({ block: "start" });
+                            },
+                          }}
+                        />
+                        <div className={styles.drillBox}>
+                          {/* Always paused: only the reader moves it. */}
+                          <PrepDB spec={intro.drill} paused speed={1} control={reveal} />
+                        </div>
                       </div>
+                      {intro.drill.plain?.stages && (
+                        <DrillGuide
+                          drill={intro.drill}
+                          here={opened.length - 1}
+                          step={cur + 1}
+                          total={total}
+                          tag={s.tag}
+                        />
+                      )}
                     </div>
                   </div>
                 )
