@@ -318,7 +318,7 @@ export function TradeoffBlock({ p }: { p: TradeoffPanel }) {
         const ok = side === it.win;
         const fill = (me: "left" | "right") => (side === me ? (ok ? "#cfe5b8" : "#f3c9c2") : "#fff");
         return (
-          <div key={it.left + it.right} className={`${s.tcard} ${s.rv}`} style={idx(i + 3)}>
+          <div key={i} className={`${s.tcard} ${s.rv}`} style={idx(i + 3)}>
             <svg viewBox="0 0 260 120" aria-hidden="true">
               <path d="M120 106 L130 86 L140 106Z" fill="#2a2622" />
               {/* the picked side goes down */}

@@ -176,6 +176,7 @@ exact times and `MapScene.tsx` draws it; the player, camera and controls are the
 - `makeMap.ts` is the short way to write one; `workflows/reverse-proxy.ts` is the example.
 - A lesson about two things gives `overview.workflow` a list of parts (`{ name, what, map }`), shown one after another.
 - Show it in a lesson's first section with `overview.workflow`. It sits above the comparison, which stays.
-- Add the map to the list in `prepworkflow.check.mjs`.
+- `overview.infographic` (an `InfographicSpec`) shows infographic panels under the workflow, numbered from 1.
+- Every file in the `workflows/` folder is checked by `prepworkflow.check.mjs`.
 
 Components and levels planned per topic: `dev-ai/knowledge/prepworkflow-components.md`.

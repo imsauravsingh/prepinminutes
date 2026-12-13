@@ -1,7 +1,7 @@
 // Checks for the TCP vs UDP lesson.
 // Run: node --import <ts+alias resolver> src/content/lessons/system-design/networking-protocols.check.mjs
 import assert from "node:assert/strict";
-import { tcpUdpLesson as L, APP_CARDS } from "./networking-protocols.ts";
+import { tcpUdpLesson as L, APP_CARDS, TRANSPORT_INFOGRAPHIC as G } from "./networking-protocols.ts";
 import { transportRules as R, transfer } from "../../../components/lessons/rules/transport.ts";
 
 let n = 0;
@@ -48,8 +48,34 @@ ok(
     for (const c of APP_CARDS) assert.ok(c.why && c.why.length > 10, c.id);
   },
 );
-ok("every step is either a board or a diagram, never both or neither", () => {
-  for (const [k, st] of L.steps.entries()) assert.ok(!!st.board !== st.show.length > 0, `step ${k + 1}`);
+ok("every step is an overview, a board or a diagram, only one of them", () => {
+  for (const [k, st] of L.steps.entries())
+    assert.equal([st.overview, st.board, st.show.length].filter(Boolean).length, 1, `step ${k + 1}`);
+});
+ok("opening page: TCP and UDP workflow tabs, and the infographic under them", () => {
+  const o = L.steps[0].overview;
+  assert.deepEqual(
+    o.workflow.map((p) => p.name),
+    ["TCP", "UDP"],
+  );
+  assert.equal(o.infographic, G);
+  for (const p of G.panels.filter((x) => x.kind === "split")) {
+    assert.deepEqual(
+      p.sides.map((s) => s.tint),
+      ["blue", "pink"],
+    );
+    for (const side of p.sides) assert.ok(side.svg.startsWith("<svg") && side.chips.every((c) => c.tip));
+  }
+  const cases = G.panels.find((x) => x.kind === "tradeoff").items;
+  assert.deepEqual(
+    cases.map((x) => [x.context.split(":")[0], x.win]),
+    [
+      ["File download", "left"],
+      ["Bank payment", "left"],
+      ["Video call", "right"],
+      ["Live game", "right"],
+    ],
+  );
 });
 ok("diagram steps, tap targets and every Try It setting only draw linked parts that are on screen", () => {
   const views = [];
