@@ -92,6 +92,7 @@ function boardSteps(board: NonNullable<LessonStep["board"]>): SubSteps | null {
 }
 
 function contentSteps(step: LessonStep): SubSteps | null {
+  if (step.overview?.drill) return inOrder(databasePoints(step.overview.drill), 1);
   if (step.board) return boardSteps(step.board);
   if (step.simChapters) {
     const points = step.simChapters.flatMap((c) => simPoints(c.sim).map((p) => ({ ...p, label: `${c.label}: ${p.label}` })));

@@ -1,3 +1,4 @@
+import type { DatabaseFrame, DatabaseLesson, DatabaseScenario, DatabaseTable } from "@/components/database/types";
 import type { BoardCard, Lesson, LessonStep } from "@/components/lessons/types";
 import { requirementsView } from "@/components/lessons/rules/requirements";
 
@@ -5,6 +6,7 @@ export { NINES, downtime } from "@/components/lessons/rules/requirements";
 
 /*
  * Functional & Non-Functional Requirements (FND002). One example all the way through: a URL shortener.
+ * The first step is a "Start here" overview page; the step numbers below count from the one after it.
  * Engines per step (see the engine rule): 1 columns · 2 comparison · 3 sort · 4–5 columns · 6 flip
  * · 7–8 diagram + Try It (rules: requirements) · 9 comparison · 10 diagram with tap targets · 11 columns.
  * Coverage: FR vs NFR · actors · scope must/later/out · NFR checklist as numbers · availability nines
@@ -81,6 +83,224 @@ export const SORT_CARDS: BoardCard[] = [
   },
 ];
 
+/*
+ * The "Start here" drill-down (PrepDB with a chain of plain tables): what the client asks → functional requirements →
+ * one of them in detail → non-functional requirements, drawn from the same asks → one of those in detail.
+ */
+export interface Requirement {
+  name: string;
+  /** Which client ask it came from: an id in CLIENT_ASKS. */
+  ask: string;
+  why: string;
+  /** Non-functional only: the number to hit. */
+  target?: string;
+  /** The full sentence under the table. */
+  note: string;
+  examples: string[];
+}
+
+export const CLIENT_ASKS = [
+  { id: "A1", says: "Help find good food" },
+  { id: "A2", says: "Let us order and pay" },
+  { id: "A3", says: "Show where food is" },
+  { id: "A4", says: "Do not make us wait" },
+  { id: "A5", says: "Work at dinner time" },
+  { id: "A6", says: "We want to grow" },
+  { id: "A7", says: "Keep money safe" },
+  { id: "A8", says: "Never lose an order" },
+];
+
+export const FUNCTIONAL: Requirement[] = [
+  {
+    name: "Search",
+    ask: "A1",
+    why: "Cannot order unseen",
+    note: "A user can find food by the name of a dish or a restaurant.",
+    examples: ["Search “paneer”", "Search “Green Bowl”", "Filter: veg only"],
+  },
+  {
+    name: "Add to cart",
+    ask: "A2",
+    why: "A meal is many items",
+    note: "A user can collect items and change them before buying.",
+    examples: ["Add 2 pizzas", "Change 2 to 1", "Remove the drink"],
+  },
+  {
+    name: "Place order",
+    ask: "A2",
+    why: "Kitchen must know",
+    note: "A user can turn the cart into an order.",
+    examples: ["Choose home address", "Tap “Place order”", "Get order no. 1042"],
+  },
+  {
+    name: "Pay",
+    ask: "A2",
+    why: "Shop must be paid",
+    note: "A user can pay for the order in more than one way.",
+    examples: ["Pay by card", "Pay by UPI", "Cash on delivery"],
+  },
+  {
+    name: "Track order",
+    ask: "A3",
+    why: "People want to know",
+    note: "A user can see the order status until the food arrives.",
+    examples: ["“Being cooked”", "“Rider has it”", "Rider on a map"],
+  },
+];
+
+export const NON_FUNCTIONAL: Requirement[] = [
+  {
+    name: "Speed",
+    ask: "A4",
+    why: "Slow loses orders",
+    target: "Menu in under 2 s",
+    note: "The user should not wait. A number makes speed testable.",
+    examples: ["Menu on mobile data", "Fast search results"],
+  },
+  {
+    name: "Availability",
+    ask: "A5",
+    why: "Closed sells nothing",
+    target: "99.9% up a month",
+    note: "The app must be up, most of all at meal times.",
+    examples: ["Open at 2 a.m.", "Up at dinner rush"],
+  },
+  {
+    name: "Scale",
+    ask: "A6",
+    why: "Growth must not slow",
+    target: "10,000 orders/hour",
+    note: "Growth in users and orders must not break the app.",
+    examples: ["5× match night rush", "A new city joins"],
+  },
+  {
+    name: "Security",
+    ask: "A7",
+    why: "Money is at risk",
+    target: "No plain card data",
+    note: "Only the right person can see an account or spend money.",
+    examples: ["Cards are encrypted", "Code on a new phone", "See only your orders"],
+  },
+  {
+    name: "Durability",
+    ask: "A8",
+    why: "Lost order, no trust",
+    target: "0 paid orders lost",
+    note: "Once the app says yes, the record must survive a crash.",
+    examples: ["Order survives crash", "Keep receipts 1 year"],
+  },
+];
+
+const ASKS = "Client asks";
+
+function chain(): DatabaseScenario {
+  const table = (name: string, columns: string[], rows: DatabaseTable["rows"], more: Partial<DatabaseTable> = {}) => ({
+    name,
+    zoneLabel: name,
+    role: "result" as const,
+    columns,
+    rows,
+    ...more,
+  });
+  const asks = (dim: boolean, hot: string[] = []) =>
+    table(
+      ASKS,
+      ["#", "The client says"],
+      CLIENT_ASKS.map((ask) => ({ id: ask.id, cells: [ask.id, ask.says] })),
+      { zoneLabel: "Food delivery app: the client", dim, highlighted: hot },
+    );
+  const sources = (items: Requirement[]) => [...new Set(items.map((item) => `${ASKS}/${item.ask}`))];
+
+  /* One side (functional or not): the frames of its list and of each item opened beside it. */
+  function side(kind: "Functional" | "Non-functional", means: string, note: string, items: Requirement[], start: number) {
+    const key = kind.toLowerCase();
+    const list = (all: boolean, more: Partial<DatabaseTable>) =>
+      table(
+        kind,
+        ["#", "Requirement"],
+        [
+          { id: `${key}-means`, cells: ["Is", means] },
+          ...(all
+            ? items.map((item, i) => ({ id: `${key}-${i}`, cells: [String(i + 1), item.name], opens: start + 2 + i }))
+            : []),
+        ],
+        { zoneLabel: `${kind} requirements`, linkFrom: sources(items), ...more },
+      );
+    const detail = (item: Requirement, i: number) =>
+      table(
+        `${kind} detail`,
+        ["", item.name],
+        [
+          { id: `${key}-${i}-why`, cells: ["Why", item.why] },
+          { id: `${key}-${i}-ask`, cells: ["Ask", `${item.ask}, from the client`] },
+          ...(item.target ? [{ id: `${key}-${i}-target`, cells: ["Target", item.target] }] : []),
+          ...item.examples.map((example, e) => ({ id: `${key}-${i}-${e}`, cells: ["e.g.", example] })),
+        ],
+        { zoneLabel: `${kind} detail`, linkFrom: [`${kind}/${key}-${i}`] },
+      );
+    return { list, detail, note };
+  }
+
+  const functional = side(
+    "Functional",
+    "What the app does",
+    "A functional requirement is something a user can do. We pull these out of the asks.",
+    FUNCTIONAL,
+    1,
+  );
+  const nonFunctionalStart = 3 + FUNCTIONAL.length;
+  const nonFunctional = side(
+    "Non-functional",
+    "How well it does it",
+    "A non-functional requirement is a quality with a target. The same client asks for these too. Numbers are examples.",
+    NON_FUNCTIONAL,
+    nonFunctionalStart,
+  );
+  const frame = (label: string, note: string, tables: DatabaseTable[]): DatabaseFrame => ({ label, sql: "", note, tables });
+  return {
+    title: "Food delivery app",
+    frames: [
+      frame("Client asks", "This is how a client talks: plain wishes, not requirements yet.", [asks(false)]),
+      frame("Functional", functional.note, [asks(true), functional.list(false, {})]),
+      frame("All 5", "Five things a user can do. Press Next, or tap one to open it.", [asks(true), functional.list(true, {})]),
+      ...FUNCTIONAL.map((item, i) =>
+        frame(item.name, item.note, [
+          asks(true, [item.ask]),
+          functional.list(true, { dim: true, highlighted: [`functional-${i}`] }),
+          functional.detail(item, i),
+        ]),
+      ),
+      frame("Non-functional", nonFunctional.note, [asks(true), nonFunctional.list(false, {})]),
+      frame("All 5 qualities", "Five qualities, each needs a number. Press Next, or tap one.", [
+        asks(true),
+        nonFunctional.list(true, {}),
+      ]),
+      ...NON_FUNCTIONAL.map((item, i) =>
+        frame(item.name, item.note, [
+          asks(true, [item.ask]),
+          nonFunctional.list(true, { dim: true, highlighted: [`non-functional-${i}`] }),
+          nonFunctional.detail(item, i),
+        ]),
+      ),
+    ],
+  };
+}
+
+export const DRILL: DatabaseLesson = {
+  kind: "database",
+  title: "Food delivery app: from client asks to requirements",
+  plain: {
+    picker: "Story",
+    events: "Story so far",
+    stages: [
+      { label: "1 · Client asks", from: 0 },
+      { label: "2 · Functional", from: 1 },
+      { label: "3 · Non-functional", from: 3 + FUNCTIONAL.length },
+    ],
+  },
+  scenarios: [chain()],
+};
+
 export const requirementsLesson: Lesson = {
   slug: "requirements-engineering",
   title: "Functional & Non-Functional Requirements",
@@ -152,6 +372,131 @@ export const requirementsLesson: Lesson = {
     "Run the first 5 minutes of an interview",
   ],
   steps: [
+    base({
+      short: "Start here",
+      tag: "PROBLEM",
+      title: "What are functional and non-functional requirements?",
+      text: [
+        "A <b>functional</b> requirement says what the system does. A <b>non-functional</b> requirement says how well it does it.",
+        "Read the two everyday examples first. Then see where each is needed and how each is used.",
+      ],
+      overview: {
+        tone: "light",
+        drill: DRILL,
+        title: "What is a functional requirement, and what is a non-functional one?",
+        context:
+          "A functional requirement is something the system must do: “a user can place an order”. A non-functional requirement is how well it must do it: “the menu loads in under 2 seconds”, “the service is available 24/7”.",
+        comparisons: [
+          {
+            label: "Food delivery",
+            question: "You order dinner on a phone. What must the app do, and how well?",
+            cases: [
+              {
+                situation: "Functional: an action you can name. A user can place an order.",
+                choice: "What it does",
+                path: ["Pick a dish", "Place order", "Order received"],
+                benefit: "Everyone agrees which features to build.",
+                cost: "Each new feature is more to build and test.",
+              },
+              {
+                situation: "Non-functional: a quality you can measure. The menu loads in under 2 seconds.",
+                choice: "How well it does it",
+                path: ["Open menu", "Under 2 seconds", "Menu shown"],
+                benefit: "Everyone agrees what “fast” means.",
+                cost: "A tighter target usually needs more work and money.",
+              },
+            ],
+          },
+          {
+            label: "ATM",
+            question: "You stand at a cash machine. Which is the action, and which is the quality?",
+            cases: [
+              {
+                situation: "Functional: a customer can withdraw cash.",
+                choice: "What it does",
+                path: ["Insert card", "Enter PIN", "Get cash"],
+                benefit: "The customer can finish the job.",
+                cost: "Each action needs its own rules, such as a wrong PIN.",
+              },
+              {
+                situation: "Non-functional: the machine is available 24/7.",
+                choice: "How well it does it",
+                path: ["2 a.m. visit", "Machine is on", "Get cash"],
+                benefit: "The customer can rely on it at any hour.",
+                cost: "You need backups, monitoring and repair staff.",
+              },
+            ],
+          },
+          {
+            label: "Where needed",
+            question: "Where is each one needed?",
+            cases: [
+              {
+                situation: "Functional: wherever you decide what to build, such as planning, screen design and testing.",
+                choice: "Deciding the features",
+                path: ["User need", "Feature list", "Feature tests"],
+                benefit: "The team builds the right thing.",
+                cost: "Features left unsaid get missed.",
+              },
+              {
+                situation: "Non-functional: wherever size, speed or failure matters, such as a dinner rush or a bank outage.",
+                choice: "Deciding the targets",
+                path: ["Expected load", "Targets with numbers", "Load tests"],
+                benefit: "The system holds up when many people use it.",
+                cost: "Someone has to agree the numbers early.",
+              },
+            ],
+          },
+          {
+            label: "How used",
+            question: "Once written down, what does each one change?",
+            cases: [
+              {
+                situation: "Functional requirements shape the features and the APIs.",
+                choice: "Shapes features and APIs",
+                path: ["Place an order", "Order screen", "POST /orders"],
+                benefit: "Each API has a clear job.",
+                cost: "A changed feature can change the API.",
+              },
+              {
+                situation: "Non-functional requirements shape the design behind those APIs.",
+                choice: "Shapes the design",
+                path: ["Menu under 2 seconds", "Slow reads found", "Add a cache"],
+                benefit: "Each added part has a reason.",
+                cost: "A cache is one more part to run, and its data can be old.",
+              },
+            ],
+          },
+          {
+            label: "In system design",
+            question: "A URL shortener: how do the two work together?",
+            cases: [
+              {
+                situation: "Functional: opening a short link goes to the long URL.",
+                choice: "Build the redirect",
+                path: ["Short link", "Redirect API", "Long URL"],
+                benefit: "You know which request the system must serve.",
+                cost: "You must store every short and long pair.",
+              },
+              {
+                situation: "Non-functional: the redirect feels instant, even for a popular link.",
+                choice: "Design for speed",
+                path: ["Fast redirect", "Popular links", "Cache them"],
+                benefit: "Repeat clicks can skip the database.",
+                cost: "A changed link may stay old in the cache for a while.",
+              },
+            ],
+          },
+        ],
+        stages: [
+          { label: "What it is", summary: "Functional: what the system does. Non-functional: how well it does it." },
+          { label: "Where needed", summary: "Functional: choosing and testing features. Non-functional: speed, size and failure." },
+          { label: "How it is used", summary: "Functional → features and APIs. Non-functional → design choices." },
+          { label: "Small example", summary: "Redirect a short link (functional) → make it feel instant (non-functional) → cache popular links." },
+        ],
+      },
+      learned: 0,
+    }),
     base({
       short: "Vague ask",
       tag: "PROBLEM",

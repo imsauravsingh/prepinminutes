@@ -109,6 +109,7 @@ function Canvas({
   speed,
   replay,
   onEnd,
+  onOpen,
 }: {
   frames: DatabaseFrame[];
   stage: number;
@@ -117,6 +118,7 @@ function Canvas({
   speed: number;
   replay: number;
   onEnd: (ms: number) => void;
+  onOpen: (frame: number) => void;
 }) {
   const view = useRef<HTMLDivElement>(null);
   const world = useRef<HTMLDivElement>(null);
@@ -126,8 +128,10 @@ function Canvas({
   const [follow, setFollow] = useState<boolean | null>(null);
   const seen = useRef<{ key: string; replay: number; stacked: boolean } | null>(null);
   const stacked = size?.stacked ?? false;
-  const following = follow ?? size?.tight ?? false;
   const scenes = useMemo(() => frames.map((_, i) => buildScene(frames, i, stacked)), [frames, stacked]);
+  const dotted = [...new Set(scenes.flatMap((s) => s.dotted ?? []))];
+  // A chain of tables is always read whole, so its camera fits everything instead of following.
+  const following = follow ?? (!dotted.length && (size?.tight ?? false));
   const nodes = useNodes(scenes, stage);
   const pairs = [
     ...new Set(
@@ -206,7 +210,8 @@ function Canvas({
           className={styles.view}
           aria-hidden
           onPointerDown={(event) => {
-            if (event.button !== 0) return;
+            // A row that opens something keeps its click: capturing the pointer would take it away.
+            if (event.button !== 0 || (event.target as HTMLElement).closest("[data-opens]")) return;
             grip.current = { x: event.clientX, y: event.clientY };
             event.currentTarget.setPointerCapture(event.pointerId);
           }}
@@ -219,6 +224,11 @@ function Canvas({
             <svg className={styles.links} width="1" height="1">
               <g ref={links}>
                 {wired && !stacked && <path data-wire className={styles.wire} d={`M60 18H${scenes[0].bounds.w - 60}`} />}
+                {dotted.map((key) => (
+                  <g key={key} data-dotted={key} className={styles.dotted}>
+                    <path />
+                  </g>
+                ))}
                 {pairs.map((pair) => (
                   <g key={pair} data-link={pair} data-state={scenes[stage].nodes.get(pair.split(">")[1])?.state}>
                     <path />
@@ -234,6 +244,9 @@ function Canvas({
                 data-kind={node.kind}
                 data-zone={node.zone}
                 data-state={node.state}
+                data-opens={node.opens}
+                data-dim={node.dim || undefined}
+                onClick={node.opens === undefined ? undefined : () => onOpen(node.opens!)}
                 className={styles.node}
                 style={node.order === undefined ? undefined : ({ "--i": node.order } as React.CSSProperties)}
               >
@@ -370,6 +383,7 @@ export function PrepDB({
       ref={root}
       className={styles.lab}
       data-standalone={standalone}
+      data-plain={spec.plain ? true : undefined}
       aria-label={spec.title}
       onKeyDown={(event) => {
         if (event.key === " " && (event.target as HTMLElement).closest("button, select")) event.stopPropagation();
@@ -379,7 +393,7 @@ export function PrepDB({
         <div className={styles.bar}>
           {scenarios.length > 1 ? (
             <label>
-              <span>Scenario</span>
+              <span>{spec.plain?.picker ?? "Scenario"}</span>
               <select
                 value={choice}
                 onChange={(event) => {
@@ -426,20 +440,23 @@ export function PrepDB({
           speed={speed}
           replay={replay}
           onEnd={onEnd}
+          onOpen={setStage}
         />
-        <div
-          className={styles.sql}
-          style={{ "--lines": Math.max(3, ...scenario.frames.map((f) => f.sql.split("\n").length)) } as React.CSSProperties}
-        >
-          <small>SQL</small>
-          <pre>
-            {frame.sql.split("\n").map((line, i) => (
-              <code key={`${i}-${line}`} data-active={stage > 0 && !known.has(line)}>
-                {line}
-              </code>
-            ))}
-          </pre>
-        </div>
+        {!spec.plain && (
+          <div
+            className={styles.sql}
+            style={{ "--lines": Math.max(3, ...scenario.frames.map((f) => f.sql.split("\n").length)) } as React.CSSProperties}
+          >
+            <small>SQL</small>
+            <pre>
+              {frame.sql.split("\n").map((line, i) => (
+                <code key={`${i}-${line}`} data-active={stage > 0 && !known.has(line)}>
+                  {line}
+                </code>
+              ))}
+            </pre>
+          </div>
+        )}
         <div className={styles.note}>
           <p aria-live="polite">
             <b>{frame.label}.</b> {frame.note}
@@ -477,7 +494,7 @@ export function PrepDB({
             )}
           </div>
         </div>
-        <nav ref={steps} aria-label="Database events" className={styles.steps}>
+        <nav ref={steps} aria-label={spec.plain?.events ?? "Database events"} className={styles.steps}>
           {scenario.frames.map((event, i) => (
             <button
               key={i}

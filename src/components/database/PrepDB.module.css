@@ -652,3 +652,37 @@
     animation: none !important;
   }
 }
+
+/* Plain tables (`plain` in the data): no query box, light panels, rows that can be clicked. */
+.lab[data-plain="true"],
+.lab[data-plain="true"] .view {
+  background-color: var(--card);
+}
+.lab[data-plain="true"] .note {
+  grid-column: sql-start / note-end;
+}
+.node[data-opens] {
+  cursor: pointer;
+}
+
+/* Chains of tables: a moving dotted line (no arrow) from the source row, and earlier tables fainter. */
+.links .dotted path {
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-dasharray: 1 7;
+  animation: march 0.8s linear infinite;
+}
+@keyframes march {
+  to {
+    stroke-dashoffset: -8;
+  }
+}
+/* A filter, because the engine sets each node's own opacity while it moves. */
+.node[data-dim] {
+  filter: opacity(0.6);
+}
+@media (prefers-reduced-motion: reduce) {
+  .links .dotted path {
+    animation: none;
+  }
+}

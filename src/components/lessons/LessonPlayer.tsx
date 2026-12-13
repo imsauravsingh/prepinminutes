@@ -298,11 +298,62 @@ export function LessonPlayer({ lesson, crumb, onFinish, finishLabel = "Start the
 
         {intro && (
           <>
-            {!intro.workflow && (
+            {!intro.workflow && !intro.drill && (
               <LessonBar back={{ onClick: back, disabled: true }} next={{ label: `Next: ${next.short}`, onClick: () => go(1) }} />
             )}
             <PrepExplainOverview
               overview={intro}
+              drill={
+                intro.drill && (
+                  <div className={styles.drill}>
+                    <LessonBar
+                      back={backButton}
+                      next={{
+                        label: nextButton.label,
+                        onClick: () => {
+                          nextButton.onClick();
+                          // This bar sits down a long page; the next step starts at the top.
+                          if (!nextPoint) rootRef.current?.scrollIntoView({ block: "start" });
+                        },
+                      }}
+                    />
+                    <div
+                      className={styles.drillBody}
+                      // On phones the tables stack, so the box grows with them.
+                      style={
+                        {
+                          "--tables": intro.drill.scenarios?.[0].frames[Math.max(0, opened.length - 1)]?.tables.length ?? 1,
+                        } as CSSProperties
+                      }
+                    >
+                      {intro.drill.plain?.stages && (
+                        <ol className={styles.drillStages} aria-label="Where you are">
+                          {intro.drill.plain.stages.map((stage, i, all) => {
+                            const here = opened.length - 1;
+                            const current = here >= stage.from && here < (all[i + 1]?.from ?? Infinity);
+                            return (
+                              <li key={stage.label}>
+                                <button
+                                  type="button"
+                                  aria-current={current ? "step" : undefined}
+                                  data-done={here >= stage.from}
+                                  onClick={() => setOpened(firstIds(stage.from + 1))}
+                                >
+                                  {stage.label}
+                                </button>
+                              </li>
+                            );
+                          })}
+                        </ol>
+                      )}
+                      <div className={styles.drillBox}>
+                        {/* Always paused: only the reader moves it. */}
+                        <PrepDB spec={intro.drill} paused speed={1} control={reveal} />
+                      </div>
+                    </div>
+                  </div>
+                )
+              }
               after={{
                 name: next.short,
                 go: () => {

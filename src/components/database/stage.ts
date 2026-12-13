@@ -6,6 +6,15 @@ const mix = (a: number, b: number, t: number) => a + (b - a) * t;
 const clamp = (v: number, lo = 0, hi = 1) => Math.min(hi, Math.max(lo, v));
 type Camera = { x: number; y: number; k: number };
 
+/** From the right edge of a source row to the table made from it. */
+function dottedPath(from: Look, to: Look) {
+  const x = from.x + from.w;
+  const y = from.y + from.h / 2;
+  // Stacked: down the right hand margin, then into the top of the table.
+  if (to.x < x) return `M${x} ${y}H${to.x + to.w + 10}V${to.y - 22}H${to.x + to.w / 2}V${to.y}`;
+  return `M${x} ${y}C${x + 34} ${y} ${to.x - 34} ${to.y + 48} ${to.x} ${to.y + 48}`;
+}
+
 /**
  * Moves the nodes React has rendered. Positions are kept here, not read back from the page, so a step that is
  * interrupted carries on from exactly where each row is, and the links can be redrawn on every frame.
@@ -185,6 +194,15 @@ export class DbStage {
       el.style.transform = `translate(${look.x.toFixed(2)}px, ${look.y.toFixed(2)}px) scaleX(${look.s})`;
       el.style.width = `${look.w}px`;
       el.style.height = `${look.h}px`;
+    }
+    for (const line of this.links.querySelectorAll<SVGGElement>("[data-dotted]")) {
+      const key = line.dataset.dotted!;
+      const [row, zone] = key.split(">");
+      const from = this.looks.get(row);
+      const to = this.looks.get(zone);
+      const reach = from && to && this.scene?.dotted?.includes(key) ? Math.min(from.o, to.o) : 0;
+      line.style.opacity = String(this.scene?.nodes.get(zone)?.dim ? reach * 0.45 : reach);
+      if (from && to && reach > 0) line.firstElementChild?.setAttribute("d", dottedPath(from, to));
     }
     for (const path of this.links.querySelectorAll<SVGGElement>("[data-link]")) {
       const [a, b] = path.dataset.link!.split(">");

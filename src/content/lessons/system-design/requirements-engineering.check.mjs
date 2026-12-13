@@ -1,6 +1,8 @@
 // Checks for the Functional & Non-Functional Requirements lesson (PrepFlow Board).
-// Run: node src/content/lessons/system-design/requirements-engineering.check.mjs
+// Run: node --no-warnings --import ./src/components/motion/test/ts-resolve.mjs src/content/lessons/system-design/requirements-engineering.check.mjs
 import assert from "node:assert/strict";
+import { buildScene } from "../../../components/database/scene.ts";
+import { subStepsOf } from "../../../components/lessons/subSteps.ts";
 import { requirementsLesson as L, SORT_CARDS, NINES, downtime } from "./requirements-engineering.ts";
 import { requirementsRules as R, ratioModel, ninesParts, RATIOS } from "../../../components/lessons/rules/requirements.ts";
 
@@ -41,8 +43,49 @@ ok("every board card sits in a column that exists; flip cards have a back", () =
     if (b.mode === "pick") assert.ok(!b.start || b.options.some((o) => o.id === b.start), `step ${k + 1} start`);
   }
 });
-ok("every step is either a board or a diagram, never both or neither", () => {
-  for (const [k, st] of L.steps.entries()) assert.ok(!!st.board !== st.show.length > 0, `step ${k + 1}`);
+ok("the first step is the light overview page", () => {
+  const o = L.steps[0].overview;
+  assert.equal(o.tone, "light");
+  assert.equal(L.steps[0].short, "Start here");
+  for (const pair of o.comparisons) for (const c of pair.cases) assert.equal(new Set(c.path).size, 3, pair.label);
+});
+ok("drill-down: asks, functional, non-functional; rows fit, clicks land, every dotted line has both ends", () => {
+  const drill = L.steps[0].overview.drill;
+  const [sc] = drill.scenarios;
+  assert.equal(sc.frames.length, 15);
+  assert.equal(subStepsOf(L.steps[0]).points.length, 15);
+  assert.deepEqual(
+    drill.plain.stages.map((s) => sc.frames[s.from].label),
+    ["Client asks", "Functional", "Non-functional"],
+  );
+  sc.frames.forEach((f, i) => {
+    assert.equal(f.sql, "");
+    for (const stacked of [false, true]) {
+      const scene = buildScene(sc.frames, i, stacked);
+      // Every table on screen is inside what the camera fits, three at most.
+      const boxes = [...scene.nodes.values()].filter((x) => x.kind === "slab");
+      assert.ok(boxes.length === f.tables.length && boxes.length <= 3);
+      for (const b of boxes) assert.ok(b.x >= 0 && b.x + b.w <= scene.bounds.w && b.y + b.h <= scene.bounds.h, f.label);
+      for (const key of scene.dotted)
+        for (const id of key.split(">")) assert.ok(scene.nodes.has(id), `${f.label}: ${id}`);
+    }
+    for (const t of f.tables)
+      for (const row of t.rows) {
+        for (const cell of row.cells) assert.ok(cell.length <= 20, cell);
+        if (row.opens !== undefined) assert.equal(sc.frames[row.opens].label, row.cells[1]);
+      }
+    assert.equal(f.tables.filter((t) => !t.dim).length, 1, f.label);
+  });
+  for (const i of [3, 4, 5, 6, 7, 10, 11, 12, 13, 14]) {
+    const rows = sc.frames[i].tables.at(-1).rows;
+    const examples = rows.filter((r) => r.cells[0] === "e.g.").length;
+    assert.ok(examples >= 2 && examples <= 3, sc.frames[i].label);
+    assert.ok(rows.some((r) => r.cells[0] === "Why") && rows.some((r) => r.cells[0] === "Ask"));
+    assert.equal(rows.some((r) => r.cells[0] === "Target"), i >= 10);
+  }
+});
+ok("every later step is either a board or a diagram, never both or neither", () => {
+  for (const [k, st] of L.steps.entries()) if (k > 0) assert.ok(!!st.board !== st.show.length > 0, `step ${k + 1}`);
 });
 ok("diagram step: flows, badges and states only use parts on screen", () => {
   for (const st of L.steps.filter((s) => s.show.length)) {

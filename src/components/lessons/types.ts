@@ -260,6 +260,10 @@ export interface ComparisonOption {
 }
 
 export interface ExplanationOverview {
+  /** Near-white panel instead of the default paper one. */
+  tone?: "light";
+  /** A PrepDB drill-down under the heading. The lesson's Back and Next walk its frames. */
+  drill?: DatabaseLesson;
   options?: [ComparisonOption, ...ComparisonOption[]];
   comparisons?: [ScenarioPair, ...ScenarioPair[]];
   title: string;
