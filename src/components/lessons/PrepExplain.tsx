@@ -2,7 +2,7 @@
 
 import { PrepWorkflow, type After } from "@/components/workflow/PrepWorkflow";
 import { WorkflowParts } from "@/components/workflow/WorkflowParts";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { usePosition, type Reveal } from "./reveal";
 import type { ComparisonOption, ExplanationCard, ExplanationOverview, ScenarioPair } from "./types";
 import styles from "./PrepExplain.module.css";
@@ -143,14 +143,24 @@ function ComparisonGuide({ options }: { options: [ComparisonOption, ...Compariso
 }
 
 /** `after` is the lesson's next step. The workflow's own Next button leads there, so the page has only one. */
-export function PrepExplainOverview({ overview, after }: { overview: ExplanationOverview; after?: After }) {
+export function PrepExplainOverview({
+  overview,
+  after,
+  drill,
+}: {
+  overview: ExplanationOverview;
+  after?: After;
+  /** Shown directly under the heading. */
+  drill?: ReactNode;
+}) {
   return (
-    <section className={styles.overview} aria-label="Decision overview">
+    <section className={overview.tone === "light" ? `${styles.overview} ${styles.light}` : styles.overview} aria-label="Decision overview" data-tone={overview.tone}>
       <header className={styles.overviewHeader}>
         <p className={styles.count}>Decision overview</p>
         <h3>{overview.title}</h3>
         <p>{overview.context}</p>
       </header>
+      {drill}
       {overview.workflow && (
         <section className={styles.workflow}>
           <h4>See it work</h4>

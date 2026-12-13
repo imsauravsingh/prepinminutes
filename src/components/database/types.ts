@@ -1,15 +1,25 @@
 export interface DatabaseTable {
   name: string;
   columns: string[];
-  rows: { id: string; cells: (string | number | null)[] }[];
+  /** `opens`: makes the row clickable; a click shows that frame of the scenario (by index). */
+  rows: { id: string; cells: (string | number | null)[]; opens?: number }[];
   highlighted?: string[];
   /** Rows holding a wrong value, drawn in red. */
   wrong?: string[];
   /** "session" is what one connection sees or has written, "result" is a query's answer; the default is a stored table. */
   role?: "session" | "result";
+  /** Replaces the panel's own "Database" / "Session" / "Query result" heading. */
+  zoneLabel?: string;
+  /**
+   * Rows ("table/rowId") this table was drawn from, joined to it by a dotted line. Using it anywhere makes a chain:
+   * each frame lays out only its own tables, left to right (downwards on phones), and the camera fits them all.
+   */
+  linkFrom?: string[];
 }
 
 export interface DatabaseFrame {
+  /** Side-panel text for this frame (see `plain.stages`): paragraphs split by a blank line. */
+  explain?: string;
   label: string;
   sql: string;
   note: string;
@@ -48,4 +58,19 @@ export interface DatabaseLesson {
   title: string;
   page?: OrderedPage;
   scenarios?: DatabaseScenario[];
+  /**
+   * The look. "clean" (opt-in): card background without the grid, one bordered layer around heading, tables and caption,
+   * bold green table headers, white card bodies. Left out, the database look. Meant to be used with `plain`.
+   */
+  panel?: "clean";
+  /** Behaviour for tables that are not about a database: hides the SQL box, renames the picker and the event strip. */
+  plain?: {
+    picker: string;
+    events: string;
+    /**
+     * Opts into the side panel (PrepDBGuide): the parts of the first scenario; `from` is the first frame of each part.
+     * The panel shows the part's name (a leading "1 · " is dropped) and the current frame's `label`, `note`, `explain`.
+     */
+    stages?: { label: string; from: number }[];
+  };
 }

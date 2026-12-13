@@ -23,6 +23,8 @@ export interface SceneNode extends Rect {
   columns?: string[];
   widths?: number[];
   state?: "picked" | "cut" | "new" | "wrong" | "ok" | "warn" | "request" | "response" | "session" | "result";
+  /** Frame a click on this node shows. */
+  opens?: number;
   /** Position in its list, used for staggering. */
   order?: number;
 }
@@ -30,10 +32,14 @@ export interface Scene {
   nodes: Map<string, SceneNode>;
   zones: Map<string, Rect>;
   bounds: Rect;
+  /** Chains only: dotted lines on show, as "row node>zone node". */
+  dotted?: string[];
 }
 
 export const ROW = { height: 30, pitch: 36 };
 const CHAR = 8.1;
+/** Chains hold sentences, not values: more room per letter so none is cut. */
+const CHAIN_CHAR = 9.2;
 const HEAD = 72;
 const LABEL = 28;
 const PAD = 12;
@@ -52,12 +58,12 @@ interface Panel {
   widths: number[];
 }
 
-function measure(tables: DatabaseTable[], cuts: number) {
+function measure(tables: DatabaseTable[], cuts: number, char = CHAR) {
   const columns = tables[0].columns;
   const natural = columns.map((name, i) =>
     Math.max(
       48,
-      ...[name, ...tables.flatMap((t) => t.rows.map((r) => String(r.cells[i] ?? "NULL")))].map((v) => v.length * CHAR + 18),
+      ...[name, ...tables.flatMap((t) => t.rows.map((r) => String(r.cells[i] ?? "NULL")))].map((v) => v.length * char + 18),
     ),
   );
   const sum = natural.reduce((a, b) => a + b, 0);
@@ -67,12 +73,29 @@ function measure(tables: DatabaseTable[], cuts: number) {
 }
 
 /** Panel sizes come from every frame of the scenario, so no panel changes size while its rows are moving. */
+const isChain = (frames: DatabaseFrame[]) => frames.some((f) => f.tables.some((t) => t.linkFrom));
+const zoneLabel = (t: DatabaseTable) =>
+  t.zoneLabel ?? (t.role === "session" ? "Session" : t.role === "result" ? "Query result" : "Database");
+
 function panelsOf(frames: DatabaseFrame[]): Panel[] {
+  if (isChain(frames)) {
+    const names = new Map<string, DatabaseTable>();
+    for (const f of frames) for (const t of f.tables) if (!names.has(t.name)) names.set(t.name, t);
+    return [...names.values()].map((t) => ({
+      zone: t.name,
+      label: zoneLabel(t),
+      ...measure(
+        frames.flatMap((f) => f.tables.filter((other) => other.name === t.name)),
+        0,
+        CHAIN_CHAR,
+      ),
+    }));
+  }
   const deliveries = frames.flatMap((f) => (f.delivery ? [f.delivery] : []));
   if (!deliveries.length) {
     return frames[0].tables.map((t, i) => ({
       zone: t.name,
-      label: t.role === "session" ? "Session" : t.role === "result" ? "Query result" : "Database",
+      label: zoneLabel(t),
       ...measure(
         frames.flatMap((f) => f.tables[i] ?? []),
         0,
@@ -116,6 +139,7 @@ export function buildScene(frames: DatabaseFrame[], index: number, stacked: bool
   const frame = frames[index];
   const before = frames[index - 1];
   const panels = panelsOf(frames);
+  const chain = isChain(frames);
   const nodes = new Map<string, SceneNode>();
   const zones = new Map<string, Rect>();
   const add = (node: SceneNode) => nodes.set(node.id, node);
@@ -126,9 +150,10 @@ export function buildScene(frames: DatabaseFrame[], index: number, stacked: bool
   let x = 0;
   let y = top;
   const inner = new Map<string, Rect>();
-  for (const panel of panels) {
+  // A chain closes up around the tables this frame has, so none of them can fall outside the view.
+  for (const panel of chain ? panels.filter((p) => frame.tables.some((t) => t.name === p.zone)) : panels) {
     const width = stacked ? widest : panel.width;
-    const zone = { x, y, w: width + PAD * 2, h: LABEL + (stacked ? panel.height : tallest) + PAD };
+    const zone = { x, y, w: width + PAD * 2, h: LABEL + (stacked || chain ? panel.height : tallest) + PAD };
     zones.set(panel.zone, zone);
     inner.set(panel.zone, { x: x + PAD, y: y + LABEL, w: width, h: panel.height });
     add({ id: `zone/${panel.zone}`, kind: "zone", zone: panel.zone, text: panel.label, ...zone });
@@ -136,7 +161,9 @@ export function buildScene(frames: DatabaseFrame[], index: number, stacked: bool
     else x += zone.w + GAP - PAD;
   }
   const last = [...zones.values()].at(-1)!;
-  const bounds = { x: 0, y: 0, w: last.x + last.w, h: last.y + last.h };
+  const tall = chain ? Math.max(...[...zones.values()].map((z) => z.y + z.h)) : last.y + last.h;
+  // Stacked chains keep room at the side for the dotted line.
+  const bounds = { x: 0, y: 0, w: last.x + last.w + (chain && stacked ? 18 : 0), h: tall };
 
   function table(
     zone: string,
@@ -165,6 +192,7 @@ export function buildScene(frames: DatabaseFrame[], index: number, stacked: bool
         cells: row.cells,
         widths,
         order: i,
+        opens: row.opens,
         from: options.from ? `${options.from}/${row.id}` : undefined,
         state: t.wrong?.includes(row.id)
           ? "wrong"
@@ -287,5 +315,7 @@ export function buildScene(frames: DatabaseFrame[], index: number, stacked: bool
       h: 0,
     });
   });
-  return { nodes, zones, bounds };
+  if (!chain) return { nodes, zones, bounds };
+  const dotted = frame.tables.flatMap((t) => (t.linkFrom ?? []).map((from) => `${from}>zone/${t.name}`));
+  return { nodes, zones, bounds, dotted };
 }

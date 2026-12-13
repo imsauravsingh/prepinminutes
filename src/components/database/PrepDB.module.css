@@ -652,3 +652,92 @@
     animation: none !important;
   }
 }
+
+/* `plain` in the data has no query box, so the caption takes its column. */
+.lab[data-plain="true"] .note {
+  grid-column: 1 / -1;
+}
+
+/* `panel: "clean"` in the data: light panels. */
+.lab[data-panel="clean"],
+.lab[data-panel="clean"] .view {
+  background-color: var(--card);
+}
+/* No grid, and headers that read clearly. */
+.lab[data-panel="clean"] .view {
+  background-image: none;
+}
+.lab[data-panel="clean"] .bar {
+  color: var(--ink);
+  font-weight: 700;
+}
+.lab[data-panel="clean"] .node[data-kind="zone"] span {
+  color: var(--ink);
+  font-size: 11px;
+}
+.lab[data-panel="clean"] .slabHead {
+  background: color-mix(in srgb, var(--green) 45%, var(--card));
+  color: var(--green-ink);
+  font-size: 14px;
+}
+.lab[data-panel="clean"] .columns {
+  color: var(--ink);
+}
+/* One bordered layer around the heading, the tables and the caption. The event strip stays below it. */
+.lab[data-panel="clean"] .layout {
+  grid-template:
+    "bar bar" max-content "canvas canvas" minmax(19rem, 1fr)
+    "note note" max-content "steps tools" max-content / minmax(0, 1fr) auto;
+}
+.lab[data-panel="clean"] .layout::before {
+  content: "";
+  grid-area: 1 / 1 / 4 / -1;
+  margin: 0.6rem;
+  border: 1.5px solid var(--line-2);
+  border-radius: 12px;
+  background: var(--card);
+}
+.lab[data-panel="clean"] :is(.bar, .canvas, .note) {
+  position: relative;
+  margin-inline: 0.7rem;
+}
+.lab[data-panel="clean"] .bar {
+  margin-top: 0.7rem;
+}
+.lab[data-panel="clean"] .canvas {
+  border: 0;
+}
+.lab[data-panel="clean"] .note {
+  grid-area: note;
+  margin-bottom: 0.7rem;
+}
+.lab[data-panel="clean"] :is(.steps, .tools) {
+  border-top: 1.5px solid var(--line);
+  border-bottom: 0;
+}
+.node[data-opens] {
+  cursor: pointer;
+}
+
+/* Chains of tables: a moving dotted line (no arrow) from the source row. Earlier tables stay fully readable. */
+.links .dotted path {
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-dasharray: 1 7;
+  animation: march 0.8s linear infinite;
+}
+@keyframes march {
+  to {
+    stroke-dashoffset: -8;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .links .dotted path {
+    animation: none;
+  }
+}
+
+/* White card body under the header. Rows keep their own colours. */
+.lab[data-panel="clean"] .node[data-kind="slab"] {
+  background: #fff;
+}

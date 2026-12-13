@@ -2254,3 +2254,60 @@ button.bCard:hover {
   border: 0;
   border-radius: 0;
 }
+
+/* A drill-down on an overview page: the button bar and the PrepDB box, with PrepDBGuide on the right. */
+.drill {
+  container-type: inline-size;
+  margin: 1rem 0;
+}
+.drillBody {
+  display: flex;
+  gap: 14px;
+}
+.drillMain {
+  flex: 1;
+  min-width: 0;
+  border: 1.5px solid var(--line);
+  border-radius: 10px;
+  overflow: clip;
+  background: var(--card);
+}
+.drillBox {
+  position: relative;
+  height: 38rem;
+}
+/* A narrow box: only the current point, between the buttons and the tables. */
+@container (max-width: 54rem) {
+  .drillBody {
+    flex-direction: column;
+    gap: 0;
+    border: 1.5px solid var(--line);
+    border-radius: 10px;
+    overflow: clip;
+    background: var(--card);
+  }
+  .drillMain {
+    display: contents;
+  }
+  .drillBox {
+    order: 2;
+  }
+}
+@media (max-width: 600px) {
+  .drillBox {
+    height: calc(var(--tables) * 22rem + 14rem);
+  }
+  /* Back and Next stay in reach while the newest table is far down. */
+  .drillMain > div:first-child {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    background: var(--card);
+  }
+}
+
+/* A light overview page is white: the card and the overview. The drill-down keeps its own colours. */
+.sceneCard:has([data-tone="light"]),
+.sceneCard:has([data-tone="light"]) [data-tone="light"] {
+  background: #fff;
+}

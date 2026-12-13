@@ -34,7 +34,11 @@ export function planMotion(now: Map<string, Look>, next: Scene): Plan {
   const tweens: Tween[] = [];
   const asks = next.nodes.get("packet")?.state === "request" && !!moving(now, next, "packet");
   const lag = asks ? TIME.request : 0;
-  const entering = [...next.nodes.values()].filter((n) => !((now.get(n.id)?.o ?? 0) > 0.01) || moved(now.get(n.id)!, rest(n)));
+  // In a chain, a quick second press can stop a fade halfway: finish it, so no table stays see-through.
+  const entering = [...next.nodes.values()].filter((n) => {
+    const o = now.get(n.id)?.o ?? 0;
+    return !(o > 0.01) || (!!next.dotted && o < 1) || moved(now.get(n.id)!, rest(n));
+  });
   const resultMoves = entering.some((n) => n.kind === "row" && n.zone === "result");
   const base = (zone: string) =>
     zone === "source"
