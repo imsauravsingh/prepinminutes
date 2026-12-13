@@ -257,6 +257,7 @@ export const tcpUdpLesson: Lesson = {
       title: "Watch TCP and UDP send data",
       text: ["TCP and UDP both carry data between two apps. Watch each one, then compare them."],
       overview: {
+        tone: "light",
         title: "TCP or UDP: what happens to your data?",
         context:
           "Data travels in small packets, and the network can lose some. TCP connects, checks and repeats. UDP just sends.",

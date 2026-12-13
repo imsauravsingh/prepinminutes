@@ -833,3 +833,17 @@
 .zoom {
   display: none;
 }
+
+/* On a light (white) lesson overview, the stage is plain cream: no darker tint, no dots. */
+:global([data-tone="light"]) .stage {
+  background-color: var(--card);
+  background-image: none;
+}
+
+/* The design rule there: every block (containers, steps, cards) is white on the cream stage. */
+:global([data-tone="light"]) .stage {
+  --sheet: #fff;
+}
+:global([data-tone="light"]) .stage .svg [data-box="floor"] {
+  fill: #fff;
+}

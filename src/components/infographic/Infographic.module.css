@@ -863,3 +863,13 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* Inside a lesson overview the panels are as wide as the boxes above them. */
+:global([data-tone="light"]) .root {
+  max-width: none;
+}
+
+/* On a light (white) lesson overview, panels use the same cream as the other boxes. */
+:global([data-tone="light"]) .panel {
+  background: var(--card);
+}
