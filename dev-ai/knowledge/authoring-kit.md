@@ -3,6 +3,10 @@
 Everything a builder needs to write a lesson file. It covers about 90% of cases. Only open engine source to
 settle a specific doubt, and grep first. Full types: `src/components/lessons/types.ts`, `src/components/sim/types.ts`.
 
+## Engine demos
+
+`engines/index.html` shows every engine running and which to use when. When an engine changes, update its demo in `engines/src/` and run `npm run engines` in the same change. A new engine gets a new demo there and a row in `engines/src/index.tsx`.
+
 ## File skeleton
 
 ```ts

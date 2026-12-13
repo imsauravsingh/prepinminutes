@@ -1,5 +1,7 @@
 # Engine capability registry
 
+Working demos: `engines/index.html`. When an engine changes, update its demo in `engines/src/` and run `npm run engines` in the same change. A new engine gets a new demo there and a row in `engines/src/index.tsx`.
+
 | Engine           | Code                                                        | Teaches                                                                                        | Configurable                                                                         | Limits / notes                                                  | Reference lessons                                       |
 | ---------------- | ----------------------------------------------------------- | ---------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ | --------------------------------------------------------------- | ------------------------------------------------------- |
 | PrepFlow diagram | `src/components/lessons/scene.ts`, `LessonPlayer.tsx`       | flows between components, step-by-step build-up                                                | `show`, `flows`, `state`, `badges`, `panels`, `queues`, `meters`, `callout`, `focus` | isometric blocks only; one stage per step                       | load-balancers-traffic, client-server-request-lifecycle |
