@@ -31,6 +31,7 @@ import { ExchangeView } from "./ExchangeView";
 import { Board } from "./Board";
 import { subStepsOf } from "./subSteps";
 import { LessonBar } from "./LessonBar";
+import { DrillGuide } from "./DrillGuide";
 import { firstIds } from "./reveal";
 import { PrepSim } from "@/components/sim/PrepSim";
 import { useLessonConfig } from "./useLessonConfig";
@@ -327,24 +328,7 @@ export function LessonPlayer({ lesson, crumb, onFinish, finishLabel = "Start the
                       }
                     >
                       {intro.drill.plain?.stages && (
-                        <ol className={styles.drillStages} aria-label="Where you are">
-                          {intro.drill.plain.stages.map((stage, i, all) => {
-                            const here = opened.length - 1;
-                            const current = here >= stage.from && here < (all[i + 1]?.from ?? Infinity);
-                            return (
-                              <li key={stage.label}>
-                                <button
-                                  type="button"
-                                  aria-current={current ? "step" : undefined}
-                                  data-done={here >= stage.from}
-                                  onClick={() => setOpened(firstIds(stage.from + 1))}
-                                >
-                                  {stage.label}
-                                </button>
-                              </li>
-                            );
-                          })}
-                        </ol>
+                        <DrillGuide drill={intro.drill} here={opened.length - 1} onJump={(i) => setOpened(firstIds(i + 1))} />
                       )}
                       <div className={styles.drillBox}>
                         {/* Always paused: only the reader moves it. */}

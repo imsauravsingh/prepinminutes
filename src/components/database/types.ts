@@ -20,6 +20,8 @@ export interface DatabaseTable {
 }
 
 export interface DatabaseFrame {
+  /** Side-list text for this frame in a drill-down: what just happened and why it matters. */
+  explain?: string;
   label: string;
   sql: string;
   note: string;

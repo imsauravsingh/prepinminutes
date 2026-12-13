@@ -2257,6 +2257,7 @@ button.bCard:hover {
 
 /* A drill-down on an overview page: the button bar and the PrepDB box under the heading. */
 .drill {
+  container-type: inline-size;
   margin: 1rem 0;
   border: 1.5px solid var(--line);
   border-radius: 10px;
@@ -2266,34 +2267,97 @@ button.bCard:hover {
 .drillBody {
   display: flex;
 }
-.drillStages {
+.drillGuide {
+  position: relative;
   flex: none;
-  width: 8.5rem;
+  width: clamp(14rem, 25%, 18rem);
+  height: 38rem;
+  overflow-y: auto;
   margin: 0;
-  padding: 0.75rem 0.4rem;
+  padding: 0.6rem 0.5rem;
   list-style: none;
   border-right: 1.5px solid var(--line);
 }
-.drillStages button {
+.drillGuide ol {
+  margin: 0 0 0.7rem;
+  padding: 0;
+  list-style: none;
+}
+.drillGuide button {
   width: 100%;
-  margin-bottom: 0.35rem;
-  padding: 0.45rem 0.5rem;
-  border: 1.5px solid var(--line);
+  border: 1.5px solid transparent;
   border-radius: 8px;
-  background: var(--card);
-  color: var(--muted);
+  background: none;
+  color: var(--ink);
   font: inherit;
-  font-size: 0.8rem;
   text-align: left;
   cursor: pointer;
 }
-.drillStages button[data-done="true"] {
-  color: var(--ink);
-  border-color: var(--green-ink);
-}
-.drillStages button[aria-current] {
-  background: var(--green);
+.drillGuide .drillStage {
+  padding: 0.25rem 0.4rem;
+  font-size: 0.74rem;
   font-weight: 700;
+  color: var(--muted);
+}
+.drillGuide .drillPoint {
+  display: flex;
+  gap: 0.45rem;
+  padding: 0.3rem 0.4rem;
+  font-size: 0.84rem;
+  color: var(--muted);
+}
+.drillPoint span {
+  flex: none;
+  width: 1.3rem;
+  text-align: center;
+}
+.drillGuide .drillPoint[data-done="true"] {
+  color: var(--ink);
+}
+.drillPoint[data-done="true"] span {
+  color: var(--green-ink);
+  font-weight: 700;
+}
+.drillGuide .drillPoint[aria-current] {
+  border-color: var(--green-ink);
+  background: var(--green);
+  color: var(--ink);
+  font-weight: 700;
+}
+.drillGuide p {
+  margin: 0.3rem 0 0.55rem;
+  padding: 0 0.4rem 0 2.15rem;
+  font-size: 0.84rem;
+  line-height: 1.5;
+  color: var(--ink);
+}
+/* A narrow box: only the current point, above the tables. */
+@container (max-width: 46rem) {
+  .drillBody {
+    flex-direction: column;
+  }
+  .drillGuide {
+    width: auto;
+    height: auto;
+    overflow: visible;
+    padding: 0.5rem;
+    border-right: 0;
+    border-bottom: 1.5px solid var(--line);
+  }
+  .drillGuide ol {
+    margin: 0;
+  }
+  .drillGuide > li[data-current="false"],
+  .drillGuide li li[data-current="false"],
+  .drillGuide .drillStage {
+    display: none;
+  }
+  .drillGuide p {
+    margin-bottom: 0;
+  }
+  .drillBox {
+    flex: none;
+  }
 }
 .drillBox {
   position: relative;
@@ -2302,21 +2366,6 @@ button.bCard:hover {
   height: 38rem;
 }
 @media (max-width: 600px) {
-  .drillBody {
-    flex-direction: column;
-  }
-  .drillStages {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.35rem;
-    width: auto;
-    padding: 0.5rem;
-    border-right: 0;
-    border-bottom: 1.5px solid var(--line);
-  }
-  .drillStages button {
-    margin: 0;
-  }
   .drillBox {
     flex: none;
     height: calc(var(--tables) * 22rem + 14rem);

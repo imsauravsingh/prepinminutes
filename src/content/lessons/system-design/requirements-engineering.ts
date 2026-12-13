@@ -1,16 +1,12 @@
 import type { DatabaseFrame, DatabaseLesson, DatabaseScenario, DatabaseTable } from "@/components/database/types";
 import type { BoardCard, Lesson, LessonStep } from "@/components/lessons/types";
-import { requirementsView } from "@/components/lessons/rules/requirements";
-
-export { NINES, downtime } from "@/components/lessons/rules/requirements";
 
 /*
  * Functional & Non-Functional Requirements (FND002). One example all the way through: a URL shortener.
  * The first step is a "Start here" overview page; the step numbers below count from the one after it.
- * Engines per step (see the engine rule): 1 columns · 2 comparison · 3 sort · 4–5 columns · 6 flip
- * · 7–8 diagram + Try It (rules: requirements) · 9 comparison · 10 diagram with tap targets · 11 columns.
- * Coverage: FR vs NFR · actors · scope must/later/out · NFR checklist as numbers · availability nines
- * · read/write ratio · NFR trade-offs · NFRs shape the design · 5-minute interview script and mistakes.
+ * Engines per step (see the engine rule): 1 comparison · 2 sort · 3–4 columns · 5 flip · 6 comparison · 7 columns.
+ * Coverage: FR vs NFR · actors · scope must/later/out · NFR checklist as numbers
+ * · NFR trade-offs · 5-minute interview script and mistakes.
  */
 
 const base = (s: Omit<LessonStep, "show" | "metrics"> & Partial<Pick<LessonStep, "show" | "metrics">>): LessonStep => ({
@@ -257,7 +253,24 @@ function chain(): DatabaseScenario {
     nonFunctionalStart,
   );
   const frame = (label: string, note: string, tables: DatabaseTable[]): DatabaseFrame => ({ label, sql: "", note, tables });
-  return {
+  const explain = [
+    "You see 8 wishes from the client, in their own words. Start by listening: every requirement must come from one of these.",
+    "A second table opened beside the asks. It will hold only actions. The dotted lines show which asks they come from.",
+    "Three of the eight asks gave five actions. This list is what you will build.",
+    "We opened Search. The new table shows why we need it, its ask and some examples. No example means it is not clear yet.",
+    "The line now starts at ask A2, “order and pay”. One wish can hide several features, so split it.",
+    "Ask A2 again, a second feature. This is where the customer’s choice reaches the kitchen.",
+    "One short ask, A2, gave three features. Paying is separate because it can fail on its own.",
+    "Tracking comes from ask A3. That is all five actions: we know what to build, but not yet how well.",
+    "A new list starts, for the asks we have not used yet. These are not buttons. They are qualities of the whole app.",
+    "The other five asks became five qualities. “Fast” and “safe” are vague, so each needs a number or a clear rule.",
+    "“Do not make us wait” became a limit in seconds. Now the team can test it: pass or fail.",
+    "99.9% still allows about 43 minutes down in a 30-day month. Say this out loud to show you understand the number.",
+    "10,000 orders an hour is about 3 orders every second. This number helps you decide how many servers you need.",
+    "Not every target is a speed. This one is a rule you can check with yes or no.",
+    "The app must save a paid order safely before it says “done”. You now have five actions and five qualities.",
+  ];
+  const story: DatabaseScenario = {
     title: "Food delivery app",
     frames: [
       frame("Client asks", "This is how a client talks: plain wishes, not requirements yet.", [asks(false)]),
@@ -284,6 +297,8 @@ function chain(): DatabaseScenario {
       ),
     ],
   };
+  story.frames.forEach((f, i) => (f.explain = explain[i]));
+  return story;
 }
 
 export const DRILL: DatabaseLesson = {
@@ -306,69 +321,21 @@ export const requirementsLesson: Lesson = {
   title: "Functional & Non-Functional Requirements",
   subtitle: "Turn “design a URL shortener” into a short list of features and a few numbers that decide the design.",
   level: "Beginner",
-  minutes: 10,
+  minutes: 7,
   noLegend: true,
-  nodes: [
-    { id: "users", label: "Visitors", shape: "crowd", color: "crowd", u: 0, v: 4, size: 1.0 },
-    { id: "lb", shape: "hex", label: "Load\nBalancer", color: "lb", icon: "split", u: 6, v: 4, size: 0.95 },
-    { id: "app", label: "App", sub: "redirect", shape: "hex", color: "server", icon: "server", u: 12, v: 4, size: 1.0 },
-    { id: "app2", label: "App 2", shape: "hex", color: "server", icon: "server", u: 12, v: 10, size: 1.0 },
-    { id: "cache", label: "Cache", sub: "Redis", shape: "hex", color: "cache", icon: "key", u: 12, v: -2, size: 0.9 },
-    { id: "db", label: "Database", caption: "short → long", shape: "cyl", color: "db", icon: "db", u: 19, v: 4, size: 1.0 },
-    { id: "replica", label: "Replica", shape: "cyl", color: "db", icon: "db", u: 19, v: 12, size: 0.85 },
-    { id: "region2", label: "Region 2", sub: "standby", shape: "box", color: "db", icon: "db", u: 26, v: 4, size: 0.85 },
-  ],
-  links: [
-    { a: "users", b: "lb" },
-    { a: "lb", b: "app" },
-    { a: "app", b: "cache" },
-    { a: "app", b: "db" },
-    { a: "db", b: "replica", dash: true },
-    { a: "users", b: "app" },
-    { a: "lb", b: "app2", via: [[6, 10]] },
-    {
-      a: "app2",
-      b: "db",
-      via: [
-        [16, 10],
-        [16, 4],
-      ],
-    },
-    { a: "db", b: "region2", dash: true },
-  ],
-  config: {
-    rules: "requirements",
-    controls: [
-      {
-        id: "nines",
-        kind: "slider",
-        label: "Availability target",
-        help: "Each extra 9 allows 10× less downtime.",
-        values: [99, 99.9, 99.99, 99.999],
-        unit: "%",
-      },
-      {
-        id: "ratio",
-        kind: "slider",
-        label: "Reads per write",
-        help: "How often a link is opened compared with created.",
-        values: [1, 10, 100, 1000],
-      },
-      { id: "cache", kind: "toggle", label: "Cache", help: "Keep popular links in memory in front of the database." },
-    ],
-  },
+  nodes: [],
+  links: [],
   metricsSpec: [
     { id: "fr", label: "Features in scope", icon: "server" },
     { id: "nfr", label: "Targets with numbers", icon: "gauge" },
     { id: "avail", label: "Availability", icon: "heart" },
-    { id: "ratio", label: "Reads : writes", icon: "activity" },
   ],
   learn: [
     "Tell a functional requirement from a non-functional one",
     "Name who uses the system and what each needs",
     "Say what's in, what's later and what's out",
     "Turn “fast” and “always up” into numbers",
-    "Use read/write ratio and trade-offs to pick a direction",
+    "Use trade-offs to pick a direction",
     "Run the first 5 minutes of an interview",
   ],
   steps: [
@@ -498,28 +465,6 @@ export const requirementsLesson: Lesson = {
       learned: 0,
     }),
     base({
-      short: "Vague ask",
-      tag: "PROBLEM",
-      title: "“Design a URL shortener.” Now what?",
-      text: [
-        "The interviewer gives one line and waits. Candidates who start drawing boxes now design the wrong thing.",
-        "On the board is everything people <b>might</b> mean by “URL shortener”. Some are features, some are qualities, and some don't belong in this interview at all.",
-      ],
-      board: {
-        mode: "columns",
-        prompt: "Ten things someone could mean. Which ones matter?",
-        columns: [{ id: "all", label: "Everything on the table" }],
-        cards: SORT_CARDS.map((c) => ({ id: c.id, text: c.text, col: "all" })),
-      },
-      metrics: { fr: ["?", "warn"], nfr: ["0", "bad"], avail: ["?", "warn"], ratio: ["?", "warn"] },
-      note: {
-        type: "warn",
-        title: "Common mistake",
-        text: "Drawing a load balancer in minute one. You can't size anything until you know what it must do and how well.",
-      },
-      learned: 0,
-    }),
-    base({
       short: "FR vs NFR",
       tag: "TECHNIQUE",
       title: "What it does vs how well it does it",
@@ -570,7 +515,7 @@ export const requirementsLesson: Lesson = {
           { id: "n6", text: "Has a number or ends in “-ility”", sub: "latency, availability", col: "nfr" },
         ],
       },
-      metrics: { fr: ["?", "warn"], nfr: ["0", "bad"], avail: ["?", "warn"], ratio: ["?", "warn"] },
+      metrics: { fr: ["?", "warn"], nfr: ["0", "bad"], avail: ["?", "warn"] },
       note: {
         type: "insight",
         title: "Why both",
@@ -597,7 +542,7 @@ export const requirementsLesson: Lesson = {
         ],
         cards: SORT_CARDS,
       },
-      metrics: { fr: ["3"], nfr: ["0", "bad"], avail: ["?", "warn"], ratio: ["?", "warn"] },
+      metrics: { fr: ["3"], nfr: ["0", "bad"], avail: ["?", "warn"] },
       note: {
         type: "tip",
         title: "Quick test",
@@ -630,7 +575,7 @@ export const requirementsLesson: Lesson = {
           { id: "a1", text: "Block a link that spreads malware", col: "admin" },
         ],
       },
-      metrics: { fr: ["6"], nfr: ["0", "bad"], avail: ["?", "warn"], ratio: ["?", "warn"] },
+      metrics: { fr: ["6"], nfr: ["0", "bad"], avail: ["?", "warn"] },
       note: {
         type: "insight",
         title: "Why ask “who”",
@@ -665,7 +610,7 @@ export const requirementsLesson: Lesson = {
           { id: "o3", text: "QR codes", col: "out" },
         ],
       },
-      metrics: { fr: ["2 core", "good"], nfr: ["0", "bad"], avail: ["?", "warn"], ratio: ["?", "warn"] },
+      metrics: { fr: ["2 core", "good"], nfr: ["0", "bad"], avail: ["?", "warn"] },
       note: {
         type: "tip",
         title: "Say it, then check",
@@ -704,7 +649,7 @@ export const requirementsLesson: Lesson = {
           { id: "cost", text: "Cost", sub: "What can we spend?", back: "Store 6B links for 5 years: ~3 TB, so cheap storage" },
         ],
       },
-      metrics: { fr: ["2 core", "good"], nfr: ["7", "good"], avail: ["99.99%"], ratio: ["?", "warn"] },
+      metrics: { fr: ["2 core", "good"], nfr: ["7", "good"], avail: ["99.99%"] },
       note: {
         type: "insight",
         title: "p99, not average",
@@ -712,54 +657,6 @@ export const requirementsLesson: Lesson = {
       },
       learned: 4,
     }),
-    requirementsView(
-      base({
-        short: "Nines",
-        tag: "TECHNIQUE",
-        title: "What “always up” costs",
-        text: [
-          "Availability is a percentage of the year the system works. Each extra 9 allows <b>10× less downtime</b>, and needs more of the design.",
-          "Slide the target up and watch what you'd have to build: a second server, then a replica, then a whole second region.",
-        ],
-        config: {
-          set: {},
-          hide: ["ratio", "cache"],
-          try: { control: "nines", text: "Slide to 99.999% and count the parts it takes." },
-        },
-        metrics: { fr: ["2 core", "good"], nfr: ["7", "good"], avail: ["?"], ratio: ["?", "warn"] },
-        note: {
-          type: "tip",
-          title: "Different parts, different targets",
-          text: "Redirects need 99.99%. The create page can live with 99.9%: a creator can retry, a visitor just sees a broken link.",
-        },
-        learned: 4,
-      }),
-      { mode: "nines", nines: 99 },
-    ),
-    requirementsView(
-      base({
-        short: "Reads vs writes",
-        tag: "TECHNIQUE",
-        title: "One number that points the design",
-        text: [
-          "Ask how often data is read compared with written. A link is made once and opened again and again: about <b>100 reads per write</b>.",
-          "Turn the cache on and off at different ratios. A cache only pays off when reads win by a lot.",
-        ],
-        config: {
-          set: {},
-          hide: ["nines"],
-          try: { control: "cache", text: "Turn the cache on at 100 : 1, then slide down to 1 : 1. Does it still help?" },
-        },
-        metrics: { fr: ["2 core", "good"], nfr: ["7", "good"], avail: ["99.99%", "good"], ratio: ["?"] },
-        note: {
-          type: "insight",
-          title: "Why the ratio matters",
-          text: "Every write must reach the database. A cache can only take reads, so at 1 : 1 half the traffic still hits the database.",
-        },
-        learned: 5,
-      }),
-      { mode: "ratio", ratio: 100, cache: false },
-    ),
     base({
       short: "Trade-offs",
       tag: "TECHNIQUE",
@@ -810,91 +707,11 @@ export const requirementsLesson: Lesson = {
           { id: "p4", text: "7 random characters", sub: "3.5 trillion codes: short and unguessable", col: "pick", tone: "good" },
         ],
       },
-      metrics: { fr: ["2 core", "good"], nfr: ["7", "good"], avail: ["99.99%", "good"], ratio: ["100 : 1", "good"] },
+      metrics: { fr: ["2 core", "good"], nfr: ["7", "good"], avail: ["99.99%", "good"] },
       note: {
         type: "tip",
         title: "Say it like this",
         text: "“I'll favour availability over strict consistency for redirects, because a slightly late new link hurts nobody.”",
-      },
-      learned: 5,
-    }),
-    base({
-      short: "Shape design",
-      tag: "SOLUTION",
-      title: "Each number becomes a part of the design",
-      text: [
-        "Now the boxes make sense: every part is there because a requirement asked for it.",
-        "Tap a requirement above the diagram to see which part it puts there.",
-      ],
-      show: ["users", "lb", "app", "cache", "db", "replica"],
-      flows: [
-        { from: "users", to: "lb", kind: "request", count: 3 },
-        { from: "lb", to: "app", kind: "request", count: 3 },
-        { from: "app", to: "cache", kind: "lookup", count: 2 },
-        { from: "app", to: "db", kind: "request", count: 1 },
-        { from: "db", to: "replica", kind: "response", count: 1 },
-      ],
-      focus: [
-        {
-          id: "lat",
-          label: "Redirect < 50 ms",
-          text: "100 reads per write, so a cache answers most redirects from memory in about 1 ms.",
-          view: {
-            state: { cache: "ok" },
-            badges: { cache: { text: "≈ 95% of redirects", tone: "good", icon: "gauge" } },
-          },
-        },
-        {
-          id: "avail",
-          label: "99.99% up",
-          text: "No single point of failure: a load balancer over several app servers, and a replica ready to take over.",
-          view: {
-            state: { lb: "ok", replica: "ok" },
-            badges: {
-              lb: { text: "server dies → route around", tone: "good", icon: "heart" },
-              replica: { text: "takes over in seconds", tone: "good" },
-            },
-          },
-        },
-        {
-          id: "dur",
-          label: "Never lose a link",
-          text: "Every new link is written to the database and copied to the replica before the creator sees “done”.",
-          view: {
-            state: { db: "ok", replica: "ok" },
-            badges: { db: { text: "write → 2 copies", tone: "good", icon: "db" } },
-            flows: [
-              { from: "app", to: "db", kind: "request", count: 2, label: "new link" },
-              { from: "db", to: "replica", kind: "response", count: 2 },
-            ],
-          },
-        },
-        {
-          id: "scale",
-          label: "10B redirects / month",
-          text: "App servers keep no state, so you add more behind the load balancer as traffic grows.",
-          view: {
-            state: { app: "ok" },
-            badges: { app: { text: "stateless: add more", tone: "good", icon: "server" } },
-          },
-        },
-        {
-          id: "cons",
-          label: "Fresh within 1 s",
-          text: "Eventual consistency is allowed, so the cache and replica can lag a moment behind the database.",
-          view: {
-            badges: {
-              cache: { text: "may lag ≤ 1 s", tone: "warn" },
-              replica: { text: "may lag ≤ 1 s", tone: "warn" },
-            },
-          },
-        },
-      ],
-      metrics: { fr: ["2 core", "good"], nfr: ["7", "good"], avail: ["99.99%", "good"], ratio: ["100 : 1", "good"] },
-      note: {
-        type: "insight",
-        title: "Requirements → design",
-        text: "If you can't say which requirement a box serves, you probably don't need that box.",
       },
       learned: 5,
     }),
@@ -928,7 +745,7 @@ export const requirementsLesson: Lesson = {
           { id: "o3", text: "QR codes", col: "out" },
         ],
       },
-      metrics: { fr: ["2 core", "good"], nfr: ["7", "good"], avail: ["99.99%", "good"], ratio: ["100 : 1", "good"] },
+      metrics: { fr: ["2 core", "good"], nfr: ["7", "good"], avail: ["99.99%", "good"] },
       note: {
         type: "next",
         title: "Up next",
