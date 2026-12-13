@@ -654,10 +654,31 @@
 }
 
 /* Plain tables (`plain` in the data): no query box, light panels, rows that can be clicked. */
-.lab[data-plain="true"] {
+.lab[data-plain="true"],
+.lab[data-plain="true"] .view {
   background-color: var(--card);
 }
-/* One light grey layer behind the heading, the tables and the caption. The event strip stays below it. */
+/* No grid, and headers that read clearly. */
+.lab[data-plain="true"] .view {
+  background-image: none;
+}
+.lab[data-plain="true"] .bar {
+  color: var(--ink);
+  font-weight: 700;
+}
+.lab[data-plain="true"] .node[data-kind="zone"] span {
+  color: var(--ink);
+  font-size: 11px;
+}
+.lab[data-plain="true"] .slabHead {
+  background: color-mix(in srgb, var(--green) 45%, var(--card));
+  color: var(--green-ink);
+  font-size: 14px;
+}
+.lab[data-plain="true"] .columns {
+  color: var(--ink);
+}
+/* One bordered layer around the heading, the tables and the caption. The event strip stays below it. */
 .lab[data-plain="true"] .layout {
   grid-template:
     "bar bar" max-content "canvas canvas" minmax(19rem, 1fr)
@@ -669,7 +690,7 @@
   margin: 0.6rem;
   border: 1.5px solid var(--line-2);
   border-radius: 12px;
-  background: color-mix(in srgb, var(--ink) 7%, #fff);
+  background: var(--card);
 }
 .lab[data-plain="true"] :is(.bar, .canvas, .note) {
   position: relative;
@@ -680,12 +701,6 @@
 }
 .lab[data-plain="true"] .canvas {
   border: 0;
-}
-.lab[data-plain="true"] .view {
-  background: none;
-}
-.lab[data-plain="true"] .node[data-kind="zone"] {
-  background: none;
 }
 .lab[data-plain="true"] .note {
   grid-area: note;
