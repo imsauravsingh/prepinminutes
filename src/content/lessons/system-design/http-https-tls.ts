@@ -239,7 +239,7 @@ export const httpLesson: Lesson = {
       short: "1.1 vs 2 vs 3",
       tag: "TECHNIQUE",
       title: "HTTP/1.1 vs HTTP/2 vs HTTP/3",
-      text: ["Tap <b>Next point</b> above the table to go row by row."],
+      text: ["Press <b>Next</b> to go row by row."],
       board: {
         mode: "columns",
         prompt: "Three versions",
@@ -431,7 +431,7 @@ export const httpLesson: Lesson = {
       short: "Say it",
       tag: "SOLUTION",
       title: "“What does HTTPS do?” in 30 seconds",
-      text: ["Tap <b>Next point</b> above the table for one line at a time; try to say it before you look."],
+      text: ["Press <b>Next</b> for one line at a time; try to say it before you look."],
       board: {
         mode: "columns",
         prompt: "The answer",

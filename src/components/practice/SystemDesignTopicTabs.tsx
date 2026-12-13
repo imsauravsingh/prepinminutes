@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { BookOpen, Mic } from "lucide-react";
 import { LessonPlayer } from "@/components/lessons/LessonPlayer";
@@ -32,6 +32,12 @@ export function SystemDesignTopicTabs() {
     router.replace(`?${next.toString()}`, { scroll: false });
   };
 
+  // An opened lesson counts as started. Nothing to show if it fails, so the lesson is never blocked.
+  const openedSlug = lesson?.slug;
+  useEffect(() => {
+    if (openedSlug) backendApi.markTopicStarted(openedSlug).catch((err) => console.warn("Could not mark the topic started:", err));
+  }, [openedSlug]);
+
   // Finishing the lesson marks the topic done, so the plan and dashboard move on to the next one.
   const [saving, setSaving] = useState<"idle" | "saving" | "failed">("idle");
   const finish = async (slug: string) => {
@@ -47,7 +53,7 @@ export function SystemDesignTopicTabs() {
     }
     setSaving("idle");
     if (INTERVIEWS_ENABLED) setTab("interview");
-    else router.push("/dashboard");
+    else router.push("/prepare/system-design");
   };
   const finishLabel =
     saving === "saving" ? "Saving…" : saving === "failed" ? "Not saved. Try again" : INTERVIEWS_ENABLED ? undefined : "Finish lesson";

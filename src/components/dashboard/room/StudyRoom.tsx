@@ -46,15 +46,15 @@ const ALL_NAV: NavItem[] = [
     label: "My Plan",
     short: "Plan",
     href: "/preparation-plan",
-    // With the Practice menu hidden, lessons belong to My Plan.
-    match: (p) => p.startsWith("/preparation-plan") || (!ALL_AREAS_ENABLED && p.startsWith("/practice")),
+    // While Practice is "coming soon", lessons belong to My Plan.
+    match: (p) => p.startsWith("/preparation-plan") || (!ALL_AREAS_ENABLED && p.startsWith("/practice/")),
   },
   {
     icon: Target,
     label: "Practice",
     short: "Practice",
     href: "/practice",
-    match: (p) => p.startsWith("/practice") || p.startsWith("/session/"),
+    match: (p) => p === "/practice" || (ALL_AREAS_ENABLED && p.startsWith("/practice")) || p.startsWith("/session/"),
   },
   {
     icon: SquarePen,
@@ -66,13 +66,13 @@ const ALL_NAV: NavItem[] = [
   { icon: ClipboardCheck, label: "Evaluation", short: "Results", href: "/evaluation", match: (p) => p.startsWith("/evaluation") },
   { icon: CheckSquare, label: "Revision", short: "Revise", href: "/revision", match: (p) => p.startsWith("/revision") },
 ];
-/** Menus that are switched off for now (see src/lib/features.ts). */
-const HIDDEN_MENUS = [
+/** Menus whose feature is switched off (see src/lib/features.ts). They stay visible, marked "Soon", and open a preview. */
+const SOON_MENUS = new Set([
   ...(INTERVIEWS_ENABLED ? [] : ["/mock-interview"]),
   ...(ALL_AREAS_ENABLED ? [] : ["/practice"]),
   ...(RESULTS_ENABLED ? [] : ["/evaluation", "/revision"]),
-];
-export const PREP_NAV = ALL_NAV.filter((item) => !HIDDEN_MENUS.includes(item.href));
+]);
+export const PREP_NAV = ALL_NAV.map((item) => ({ ...item, soon: SOON_MENUS.has(item.href) }));
 
 /**
  * Avatar button with a dropdown (profile, sign out). Shared by the dashboard
@@ -217,6 +217,7 @@ export function StudyRoom({
                 >
                   <item.icon className="size-4" aria-hidden="true" />
                   {item.label}
+                  {item.soon && <span className={styles.soon}>Soon</span>}
                 </Link>
               );
             })}
@@ -242,6 +243,7 @@ export function StudyRoom({
             >
               <item.icon className="size-5" aria-hidden="true" />
               <span>{item.short}</span>
+              {item.soon && <span className={styles.soon}>Soon</span>}
             </Link>
           );
         })}

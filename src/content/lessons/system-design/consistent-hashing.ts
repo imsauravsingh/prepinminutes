@@ -507,7 +507,7 @@ export const consistentHashingLesson: Lesson = {
       tag: "TECHNIQUE",
       title: "Where you will see it",
       text: [
-        "Three places an interviewer may ask about. Tap <b>Next point</b> above the table to go row by row. The trade-offs appear after the third point.",
+        "Three places an interviewer may ask about. Press <b>Next</b> to go row by row. The trade-offs appear after the third point.",
         "All three use the same idea: hash servers and keys onto a ring and pick the next point clockwise.",
       ],
       board: {

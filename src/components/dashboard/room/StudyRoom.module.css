@@ -440,3 +440,27 @@
     animation: none;
   }
 }
+
+/* Menu whose feature is not open yet. */
+.soon {
+  border-radius: 999px;
+  background: #fff1ea;
+  padding: 1px 5px;
+  color: #c2462a;
+  font-size: 9px;
+  font-weight: 700;
+  line-height: 1.4;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+/* Small desktop: the dock has no room for the word, so a dot marks the menu. */
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .navItem .soon {
+    width: 6px;
+    height: 6px;
+    padding: 0;
+    background: #ff6c47;
+    font-size: 0;
+  }
+}

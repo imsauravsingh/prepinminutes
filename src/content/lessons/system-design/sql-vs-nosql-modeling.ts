@@ -396,7 +396,7 @@ export const sqlNosqlLesson: Lesson = {
       metrics: {},
       text: [
         "NoSQL means <b class='k'>not only relational</b>. It is four families, each shaped for one way of reading data. Products named here are examples only.",
-        "Tap <b>Next point</b> above the table. Then match: <b>sessions by id</b>, <b>a product catalog with varying fields</b>, <b>time-ordered events by device</b>, <b>friends of friends</b>.",
+        "Press <b>Next</b> to go row by row. Then match: <b>sessions by id</b>, <b>a product catalog with varying fields</b>, <b>time-ordered events by device</b>, <b>friends of friends</b>.",
       ],
       board: {
         mode: "columns",

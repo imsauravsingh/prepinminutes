@@ -3,12 +3,14 @@
 import { PrepWorkflow, type After } from "@/components/workflow/PrepWorkflow";
 import { WorkflowParts } from "@/components/workflow/WorkflowParts";
 import { useState } from "react";
+import { usePosition, type Reveal } from "./reveal";
 import type { ComparisonOption, ExplanationCard, ExplanationOverview, ScenarioPair } from "./types";
 import styles from "./PrepExplain.module.css";
 
-export function PrepExplain({ cards }: { cards: [ExplanationCard, ...ExplanationCard[]] }) {
-  const [index, setIndex] = useState(0);
-  const card = cards[index];
+export function PrepExplain({ cards, control }: { cards: [ExplanationCard, ...ExplanationCard[]]; control?: Reveal }) {
+  const [position, setIndex] = usePosition(control);
+  const index = Math.max(0, position);
+  const card = cards[index] ?? cards[0];
 
   return (
     <section className={styles.stage} aria-label="Worked example"
@@ -30,7 +32,7 @@ export function PrepExplain({ cards }: { cards: [ExplanationCard, ...Explanation
             <summary>Explore the reasoning</summary>
             <p>{card.reasoning}</p>
           </details>
-          {cards.length > 1 && <div className={styles.choices}>
+          {cards.length > 1 && !control && <div className={styles.choices}>
             {index > 0 && <button type="button" onClick={() => setIndex(index - 1)}>Previous part</button>}
             {cards[index + 1] ? <button type="button" onClick={() => setIndex(index + 1)}>Next: {cards[index + 1].label} →</button>
               : <button type="button" onClick={() => setIndex(0)}>Review from start</button>}

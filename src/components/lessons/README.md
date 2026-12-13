@@ -50,6 +50,15 @@ Full guide, name list and layout: [PREPFLOW-WITH-CONFIGURATION.md](PREPFLOW-WITH
 - **Sync rules:** until the reader touches a control the authored step shows unchanged; after that every number comes from the rules. "changed · reset" returns to the step's setup.
 - **Checks:** `npm run check:lessons` (rule checks plus every control combination for contradictions).
 
+## Buttons (one rule for every engine)
+
+Back and Next sit in one bar on top of the content card (`LessonBar.tsx`), with the card's tools (replay, pause, step,
+full screen) on the right. Next is light green. The side panel holds explanation and progress only.
+
+A lesson author writes no button code. A new interactive component must not draw its own Back or Next: take the
+`control` (Reveal) prop, list its points in `subSteps.ts`, and the bar walks them. Tabs and cards stay tappable. An
+engine with its own levels (PrepWorkflow) renders `LessonBar` itself and walks the levels with the arrow keys too.
+
 ## Controls
 
 ← / → step · R replay · Space pause · Ctrl/⌘ + scroll zoom · drag to pan · Replay also resets the view.

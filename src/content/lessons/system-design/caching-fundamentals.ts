@@ -358,7 +358,7 @@ export const cachingFundamentalsLesson: Lesson = {
       tag: "TECHNIQUE",
       title: "Where caches live",
       text: [
-        "The same idea shows up at five layers, from the user's device to inside the database. Tap <b>Next point</b> above the table to reveal one layer at a time.",
+        "The same idea shows up at five layers, from the user's device to inside the database. Press <b>Next</b> to reveal one layer at a time.",
         "Two to remember: an <b>in-process</b> cache is the fastest, but every app server has its own copy. A <b>shared cache</b> fixes that, at the cost of a network hop.",
       ],
       board: {
@@ -465,7 +465,7 @@ export const cachingFundamentalsLesson: Lesson = {
       tag: "TECHNIQUE",
       title: "Four ways to read and write through a cache",
       text: [
-        "The patterns differ in <b>who talks to the database</b> and when the write reaches it. Tap <b>Next point</b> to reveal one pattern at a time.",
+        "The patterns differ in <b>who talks to the database</b> and when the write reaches it. Press <b>Next</b> to reveal one pattern at a time.",
         "<b>Cache-aside</b> is the usual default: the app checks the cache, and on a miss reads the database and fills the cache itself. The others trade speed, safety or simplicity.",
       ],
       board: {

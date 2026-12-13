@@ -347,7 +347,7 @@ export const urlShortenerLesson: Lesson = {
       title: "Making a short code that never collides",
       text: [
         "Take a unique number for each link and write it in <b>base62</b> (0–9, a–z, A–Z). Watch the code being built.",
-        "Use the arrows to go back and forth, or change the speed at the top.",
+        "Use Back and Next to go back and forth, or change the speed at the top.",
       ],
       sim: BASE62_SIM,
       metrics: { ...BASIC, codes: ["3.5T", "good"] },
@@ -402,7 +402,7 @@ export const urlShortenerLesson: Lesson = {
       short: "301 vs 302",
       tag: "TECHNIQUE",
       title: "Which redirect do you send?",
-      text: ["The status code decides whether clicks come back to you. Tap <b>Next point</b> above the table to go row by row."],
+      text: ["The status code decides whether clicks come back to you. Press <b>Next</b> to go row by row."],
       board: {
         mode: "columns",
         prompt: "301 Moved Permanently vs 302 Found",

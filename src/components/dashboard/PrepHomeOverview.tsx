@@ -571,7 +571,7 @@ export function PrepHomeOverview({
                     href={nextTask.href}
                     className="inline-flex items-center gap-1 rounded-full bg-[#fff1ec] px-4 py-2 text-sm font-bold text-brand shadow-2xs transition-colors hover:bg-brand hover:text-white"
                   >
-                    Start Now <ArrowRight className="size-4" aria-hidden="true" />
+                    {nextTask.badge ? "Continue" : "Start Now"} <ArrowRight className="size-4" aria-hidden="true" />
                   </Link>
                 </div>
               </div>
@@ -611,6 +611,9 @@ export function PrepHomeOverview({
                   >
                     {t.title}
                   </Link>
+                  {t.badge && !checked && (
+                    <span className="shrink-0 rounded-full bg-[#fff1ea] px-2 py-0.5 text-[11px] font-bold text-[#c2451f]">{t.badge}</span>
+                  )}
                   <span className="shrink-0 text-xs text-ink-muted">({t.duration})</span>
                 </li>
               );

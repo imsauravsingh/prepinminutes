@@ -261,7 +261,7 @@ export const clientServerLesson: Lesson = {
       text: [
         "A <b>thin</b> client shows what the server sends. A <b>thick</b> client runs the app itself and only asks the server for data.",
         "On the web this is <b>server-rendered</b> (HTML from the server) vs <b>client-rendered</b> (JavaScript builds the page).",
-        "Tap <b>Next point</b> above the table to compare them one difference at a time.",
+        "Press <b>Next</b> to compare them one difference at a time.",
       ],
       board: {
         mode: "columns",

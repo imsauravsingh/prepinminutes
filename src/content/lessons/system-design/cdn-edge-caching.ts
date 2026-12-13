@@ -331,7 +331,7 @@ export const cdnEdgeCachingLesson: Lesson = {
       tag: "TECHNIQUE",
       title: "How long may a copy live, and where?",
       text: [
-        "The origin sets freshness with the <b class='k'>Cache-Control</b> response header. Tap <b>Next point</b> to reveal one directive at a time.",
+        "The origin sets freshness with the <b class='k'>Cache-Control</b> response header. Press <b>Next</b> to reveal one directive at a time.",
         "The classic mix: <b>public, max-age=60, s-maxage=3600</b> lets browsers keep it for 1 minute and the CDN for 1 hour.",
       ],
       board: {

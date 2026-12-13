@@ -358,7 +358,7 @@ export const spofRedundancyLesson: Lesson = {
       metrics: {},
       text: [
         "Interviewers want a method, not a guess. Go from the user inward and ask at each layer: <i>what if this one box dies?</i>",
-        "Tap <b>Next point</b> to reveal one layer at a time. The last row is the one people forget: it is not hardware.",
+        "Press <b>Next</b> to reveal one layer at a time. The last row is the one people forget: it is not hardware.",
       ],
       board: {
         mode: "columns",
@@ -437,7 +437,7 @@ export const spofRedundancyLesson: Lesson = {
       title: "Active-active or active-passive?",
       show: [],
       metrics: {},
-      text: ["Two ways to run the spare. Compare them one row at a time.", "Tap <b>Next point</b> above the table."],
+      text: ["Two ways to run the spare. Compare them one row at a time.", "Press <b>Next</b> to go row by row."],
       board: {
         mode: "columns",
         prompt: "Active-active vs active-passive",

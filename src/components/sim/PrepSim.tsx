@@ -3,6 +3,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { ChevronLeft, ChevronRight, RotateCcw } from "lucide-react";
 import { prefersReduced } from "@/components/motion";
+import { usePosition, type Reveal } from "@/components/lessons/reveal";
 import type { LiveSim, SimSpec, SimTone, TraceSim } from "./types";
 import { validateSim } from "./validate";
 import styles from "./PrepSim.module.css";
@@ -12,7 +13,18 @@ import styles from "./PrepSim.module.css";
  * Same look as PrepFlow (cream stage, ink borders, amber highlight, 3D blocks).
  * Pauses with the lesson's Pause button, when scrolled off-screen, and honours reduced motion.
  */
-export function PrepSim({ sim, paused, playbackSpeed }: { sim: SimSpec; paused: boolean; playbackSpeed?: number }) {
+export function PrepSim({
+  sim,
+  paused,
+  playbackSpeed,
+  control,
+}: {
+  sim: SimSpec;
+  paused: boolean;
+  playbackSpeed?: number;
+  /** Lets the lesson's Back and Next move through a trace's frames. */
+  control?: Reveal;
+}) {
   const ref = useRef<HTMLDivElement>(null);
   const [visible, setVisible] = useState(true);
   const [localSpeed, setSpeed] = useState(1);
@@ -45,7 +57,7 @@ export function PrepSim({ sim, paused, playbackSpeed }: { sim: SimSpec; paused: 
       {errors.length ? (
         <div className={styles.err}>This simulation can&apos;t be shown: {errors.join("; ")}</div>
       ) : sim.kind === "trace" ? (
-        <Trace sim={sim} running={running && !reduced} speed={speed} />
+        <Trace sim={sim} running={running && !reduced} speed={speed} control={control} />
       ) : (
         <Live sim={sim} running={running} speed={speed} reduced={reduced} />
       )}
@@ -55,13 +67,14 @@ export function PrepSim({ sim, paused, playbackSpeed }: { sim: SimSpec; paused: 
 
 /* ---------- trace: one value changing frame by frame ---------- */
 
-function Trace({ sim, running, speed }: { sim: TraceSim; running: boolean; speed: number }) {
-  const [i, setI] = useState(0);
+function Trace({ sim, running, speed, control }: { sim: TraceSim; running: boolean; speed: number; control?: Reveal }) {
+  const [position, setI] = usePosition(control);
   const last = sim.frames.length - 1;
+  const i = Math.min(last, Math.max(0, position));
   const f = sim.frames[i];
   useEffect(() => {
     if (!running || i >= last) return;
-    const id = window.setTimeout(() => setI((n) => Math.min(last, n + 1)), ((sim.pace ?? 2.6) * 1000) / speed);
+    const id = window.setTimeout(() => setI(Math.min(last, i + 1)), ((sim.pace ?? 2.6) * 1000) / speed);
     return () => window.clearTimeout(id);
   }, [running, i, last, speed, sim.pace]);
 
@@ -89,16 +102,20 @@ function Trace({ sim, running, speed }: { sim: TraceSim; running: boolean; speed
       )}
       <p key={i} className={`${styles.note} ${f.tone ? styles[f.tone] : ""}`} dangerouslySetInnerHTML={{ __html: f.note }} />
       <div className={styles.frameNav}>
-        <button type="button" onClick={() => setI((n) => Math.max(0, n - 1))} disabled={i === 0} aria-label="Previous frame">
-          <ChevronLeft size={14} />
-        </button>
+        {!control && (
+          <button type="button" onClick={() => setI(Math.max(0, i - 1))} disabled={i === 0} aria-label="Previous frame">
+            <ChevronLeft size={14} />
+          </button>
+        )}
         <span>
           {i + 1} / {sim.frames.length}
         </span>
         {i < last ? (
-          <button type="button" onClick={() => setI((n) => n + 1)} aria-label="Next frame">
-            <ChevronRight size={14} />
-          </button>
+          !control && (
+            <button type="button" onClick={() => setI(i + 1)} aria-label="Next frame">
+              <ChevronRight size={14} />
+            </button>
+          )
         ) : (
           <button type="button" onClick={() => setI(0)} aria-label="Play again">
             <RotateCcw size={13} />

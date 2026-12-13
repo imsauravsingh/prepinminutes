@@ -12,13 +12,15 @@ import { RecentlyReinforcedCard } from "@/components/revision/RecentlyReinforced
 import { RecallDrillModal } from "@/components/revision/RecallDrillModal";
 import { backendApi, RevisionItemsResponse } from "@/lib/api-client";
 
-export function RevisionWorkspace() {
+/** preview: the sample data only, with no backend call (used under the "Coming soon" card). */
+export function RevisionWorkspace({ preview = false }: { preview?: boolean }) {
   const [isDrillOpen, setIsDrillOpen] = useState(false);
   const [selectedTopicId, setSelectedTopicId] = useState<string | undefined>();
   const [revisionData, setRevisionData] = useState<RevisionItemsResponse | null>(null);
   const [refreshKey, setRefreshKey] = useState(0);
 
   useEffect(() => {
+    if (preview) return;
     backendApi
       .getRevisionItems({ dueOnly: false })
       .then((res) => {
@@ -29,7 +31,7 @@ export function RevisionWorkspace() {
       .catch((err) => {
         console.warn("Could not fetch live revision items in workspace:", err);
       });
-  }, [refreshKey]);
+  }, [preview, refreshKey]);
 
   const handleStartDrill = (topicId?: string) => {
     setSelectedTopicId(topicId);

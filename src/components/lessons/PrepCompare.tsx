@@ -1,13 +1,15 @@
 "use client";
 
 import { useState, type CSSProperties } from "react";
+import { usePosition, type Reveal } from "./reveal";
 import type { ComparisonSpec } from "./types";
 import styles from "./PrepCompare.module.css";
 
-export function PrepCompare({ comparison }: { comparison: ComparisonSpec }) {
+export function PrepCompare({ comparison, control }: { comparison: ComparisonSpec; control?: Reveal }) {
   const { cases, subject, question } = comparison;
-  const [selected, setSelected] = useState(0);
-  const example = cases[selected];
+  const [position, setSelected] = usePosition(control);
+  const selected = Math.max(0, position);
+  const example = cases[selected] ?? cases[0];
   const [playthrough, setPlaythrough] = useState(0);
   const exchange = example.exchange;
 
