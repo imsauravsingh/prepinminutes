@@ -154,7 +154,7 @@ export function PrepExplainOverview({
   drill?: ReactNode;
 }) {
   return (
-    <section className={overview.tone === "light" ? `${styles.overview} ${styles.light}` : styles.overview} aria-label="Decision overview">
+    <section className={overview.tone === "light" ? `${styles.overview} ${styles.light}` : styles.overview} aria-label="Decision overview" data-tone={overview.tone}>
       <header className={styles.overviewHeader}>
         <p className={styles.count}>Decision overview</p>
         <h3>{overview.title}</h3>

@@ -51,9 +51,9 @@ ok("drill-down: asks, functional, non-functional; rows fit, clicks land, every d
   );
   sc.frames.forEach((f, i) => {
     assert.equal(f.sql, "");
-    // The side list: 1 to 3 short sentences that do not repeat the caption.
-    const sentences = f.explain.match(/[.!?](?=\s|$)/g).length;
-    assert.ok(sentences >= 1 && sentences <= 3 && f.explain.length <= 130, f.label);
+    // The right panel: two or three short paragraphs that do not repeat the caption.
+    const paragraphs = f.explain.split("\n\n").length;
+    assert.ok(paragraphs >= 2 && paragraphs <= 3 && f.explain.length <= 500, f.label);
     for (const line of f.note.split(/(?<=[.!?])\s+/)) assert.ok(!f.explain.includes(line), f.label);
     for (const stacked of [false, true]) {
       const scene = buildScene(sc.frames, i, stacked);

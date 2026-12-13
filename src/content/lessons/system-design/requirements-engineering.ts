@@ -254,21 +254,81 @@ function chain(): DatabaseScenario {
   );
   const frame = (label: string, note: string, tables: DatabaseTable[]): DatabaseFrame => ({ label, sql: "", note, tables });
   const explain = [
-    "You see 8 wishes from the client, in their own words. Start by listening: every requirement must come from one of these.",
-    "A second table opened beside the asks. It will hold only actions. The dotted lines show which asks they come from.",
-    "Three of the eight asks gave five actions. This list is what you will build.",
-    "We opened Search. The new table shows why we need it, its ask and some examples. No example means it is not clear yet.",
-    "The line now starts at ask A2, “order and pay”. One wish can hide several features, so split it.",
-    "Ask A2 again, a second feature. This is where the customer’s choice reaches the kitchen.",
-    "One short ask, A2, gave three features. Paying is separate because it can fail on its own.",
-    "Tracking comes from ask A3. That is all five actions: we know what to build, but not yet how well.",
-    "A new list starts, for the asks we have not used yet. These are not buttons. They are qualities of the whole app.",
-    "The other five asks became five qualities. “Fast” and “safe” are vague, so each needs a number or a clear rule.",
-    "“Do not make us wait” became a limit in seconds. Now the team can test it: pass or fail.",
-    "99.9% still allows about 43 minutes down in a 30-day month. Say this out loud to show you understand the number.",
-    "10,000 orders an hour is about 3 orders every second. This number helps you decide how many servers you need.",
-    "Not every target is a speed. This one is a rule you can check with yes or no.",
-    "The app must save a paid order safely before it says “done”. You now have five actions and five qualities.",
+    [
+      "A client is the person who wants the app built. Here it is someone who runs a food delivery business. They do not talk like an engineer. They say what they wish for, in everyday words.",
+      "On the screen are 8 such wishes, A1 to A8. Some are about things people can do, like “let us order and pay”. Others are about how good the app must be, like “do not make us wait”.",
+      "Your first job is only to listen and write them down. Every requirement you make later must come from one of these wishes.",
+    ].join("\n\n"),
+    [
+      "A functional requirement is something a person can do in the app. Think of it as a button or a screen: search, order, pay.",
+      "A second table has opened next to the client’s wishes. We will put only actions in it. The dotted lines show which wish each action comes from.",
+      "Quick test: can you finish the sentence “A user can …”? If yes, it is functional.",
+    ].join("\n\n"),
+    [
+      "Three of the 8 wishes turned into 5 actions: search, add to cart, place order, pay and track the order.",
+      "This list is what the team will build. If an action is missing here, nobody builds it, and the customer cannot do it.",
+      "In an interview, say this short list out loud first and ask the interviewer if it is enough.",
+    ].join("\n\n"),
+    [
+      "The client said “help people find good food”. That is a wish. “Search” is the action that makes the wish come true.",
+      "The new table shows why we need it, which wish it came from, and examples: searching for paneer, for a restaurant name, or showing only veg food.",
+      "Examples make the idea clear. If you cannot give one, ask the client again what they mean.",
+    ].join("\n\n"),
+    [
+      "The client said “let us order and pay”. It sounds like one thing, but it hides several actions. The first is adding food to a cart.",
+      "A cart lets a person collect many items and change them before paying: add 2 pizzas, change to 1, remove a drink.",
+      "Breaking one big wish into small actions helps the team build and test each one.",
+    ].join("\n\n"),
+    [
+      "This comes from the same wish, “order and pay”. Placing the order means the customer says yes to what is in the cart.",
+      "From this moment the restaurant must know about it. So the app needs a delivery address, a confirm button and an order number.",
+      "One wish can give you more than one requirement.",
+    ].join("\n\n"),
+    [
+      "Paying also comes from the same wish. We keep it apart from ordering because payment can fail on its own, for example when a card is declined.",
+      "If it is a separate requirement, the team has to decide what happens then: try again, or pick cash.",
+      "Examples: pay by card, by UPI, or cash when the food arrives.",
+    ].join("\n\n"),
+    [
+      "The client said “show them where the food is”. The action is tracking the order.",
+      "The customer can see: being cooked, picked up by the rider, and the rider on a map.",
+      "Now we have all 5 actions. We know what the app does. We still do not know how fast or how safe it must be. That comes next.",
+    ].join("\n\n"),
+    [
+      "A non-functional requirement says how well the app must work. It is not a new button. It is a quality of the whole app: fast, always open, safe.",
+      "Five of the client’s wishes are still unused. They are about waiting, dinner time, growing, money and lost orders.",
+      "Quick test: if the app can do the job but you are still unhappy, because it is slow or it loses data, that is non-functional.",
+    ].join("\n\n"),
+    [
+      "The five remaining wishes become five qualities: speed, availability, scale, security and durability.",
+      "Words like “fast” or “safe” are not enough, because everyone understands them differently. So each quality gets a number or a clear rule.",
+      "These numbers decide how big and how careful your design has to be.",
+    ].join("\n\n"),
+    [
+      "The client said “do not make us wait”. Speed means how long a person waits after tapping.",
+      "We turn it into a limit, for example the menu opens in under 2 seconds. Now the team can measure it: pass or fail.",
+      "If it is slow, people close the app and order somewhere else.",
+    ].join("\n\n"),
+    [
+      "The client said “work at dinner time”. Availability means the app is open and working when people need it.",
+      "99.9% sounds like always, but it still allows about 43 minutes of failure in a 30-day month.",
+      "A higher number costs more, so agree on it with the client before you design.",
+    ].join("\n\n"),
+    [
+      "The client said “we want to grow”. Scale means the app keeps working well when many more people use it.",
+      "For example 10,000 orders an hour, which is about 3 orders every second.",
+      "This number helps you decide how many servers and how large a database you need.",
+    ].join("\n\n"),
+    [
+      "The client said “keep money safe”. Security means only the right person can see an account or spend money.",
+      "Not every target is a speed. Here it is a rule you can check with yes or no, such as: card numbers are never stored as plain text.",
+      "One leak can break the trust of all customers.",
+    ].join("\n\n"),
+    [
+      "The client said “never lose an order”. Durability means saved data stays saved, even if a server crashes.",
+      "So the app writes the paid order safely, with a second copy, before it says “done”.",
+      "You now have 5 actions (functional) and 5 qualities (non-functional). That is your requirement sheet.",
+    ].join("\n\n"),
   ];
   const story: DatabaseScenario = {
     title: "Food delivery app",

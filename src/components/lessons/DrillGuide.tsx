@@ -39,7 +39,7 @@ export function DrillGuide({
           </div>
           <h5 className={styles.drillTitle}>{name}</h5>
           <div className={styles.textIn}>
-            <div className={styles.subPanel} aria-live="polite">
+            <div className={styles.drillText} aria-live="polite">
               <h6>
                 IN THIS SECTION · {here - from + 1} of {points.length}
               </h6>
@@ -48,9 +48,9 @@ export function DrillGuide({
                   <i key={i} className={i === here - from ? styles.subAt : i < here - from ? styles.subSeen : ""} />
                 ))}
               </div>
-              <b>{now?.label}</b>
+              {now && now.label !== name && <b>{now.label}</b>}
               {now?.note && <p>{now.note}</p>}
-              {now?.explain && <p>{now.explain}</p>}
+              {now?.explain?.split("\n\n").map((text) => <p key={text}>{text}</p>)}
             </div>
           </div>
         </div>

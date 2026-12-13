@@ -2289,6 +2289,7 @@ button.bCard:hover {
 }
 .drillGuide .panel {
   min-height: 0;
+  overflow-y: auto;
   padding: 14px;
 }
 .drillTitle {
@@ -2296,8 +2297,24 @@ button.bCard:hover {
   font-size: 1.15rem;
   line-height: 1.25;
 }
-.drillGuide .subPanel {
-  margin: 0;
+/* Plain reading text: no box inside the panel. */
+.drillText {
+  font-size: 14px;
+  line-height: 1.6;
+}
+.drillText h6 {
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  font-weight: 700;
+  color: var(--muted);
+}
+.drillText b {
+  display: block;
+  font-size: 15px;
+  margin-bottom: 6px;
+}
+.drillText p {
+  margin-bottom: 10px;
 }
 .drillBox {
   position: relative;
@@ -2349,4 +2366,10 @@ button.bCard:hover {
     z-index: 5;
     background: var(--card);
   }
+}
+
+/* A light overview page is white: the card and the overview. The drill-down keeps its own colours. */
+.sceneCard:has([data-tone="light"]),
+.sceneCard:has([data-tone="light"]) [data-tone="light"] {
+  background: #fff;
 }
