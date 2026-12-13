@@ -26,12 +26,12 @@ import { TryIt } from "./TryIt";
 import { PrepExplain, PrepExplainOverview } from "./PrepExplain";
 import { SimulationWalkthrough } from "./SimulationWalkthrough";
 import { PrepDB } from "@/components/database/PrepDB";
+import { PrepDBGuide } from "@/components/database/PrepDBGuide";
 import { PrepCompare } from "./PrepCompare";
 import { ExchangeView } from "./ExchangeView";
 import { Board } from "./Board";
 import { subStepsOf } from "./subSteps";
 import { LessonBar } from "./LessonBar";
-import { DrillGuide } from "./DrillGuide";
 import { firstIds } from "./reveal";
 import { PrepSim } from "@/components/sim/PrepSim";
 import { useLessonConfig } from "./useLessonConfig";
@@ -334,8 +334,8 @@ export function LessonPlayer({ lesson, crumb, onFinish, finishLabel = "Start the
                         </div>
                       </div>
                       {intro.drill.plain?.stages && (
-                        <DrillGuide
-                          drill={intro.drill}
+                        <PrepDBGuide
+                          spec={intro.drill}
                           here={opened.length - 1}
                           step={cur + 1}
                           total={total}

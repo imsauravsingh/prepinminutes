@@ -245,7 +245,6 @@ function Canvas({
                 data-zone={node.zone}
                 data-state={node.state}
                 data-opens={node.opens}
-                data-dim={node.dim || undefined}
                 onClick={node.opens === undefined ? undefined : () => onOpen(node.opens!)}
                 className={styles.node}
                 style={node.order === undefined ? undefined : ({ "--i": node.order } as React.CSSProperties)}
@@ -384,6 +383,7 @@ export function PrepDB({
       className={styles.lab}
       data-standalone={standalone}
       data-plain={spec.plain ? true : undefined}
+      data-panel={spec.panel}
       aria-label={spec.title}
       onKeyDown={(event) => {
         if (event.key === " " && (event.target as HTMLElement).closest("button, select")) event.stopPropagation();

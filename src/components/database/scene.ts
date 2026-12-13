@@ -25,7 +25,6 @@ export interface SceneNode extends Rect {
   state?: "picked" | "cut" | "new" | "wrong" | "ok" | "warn" | "request" | "response" | "session" | "result";
   /** Frame a click on this node shows. */
   opens?: number;
-  dim?: boolean;
   /** Position in its list, used for staggering. */
   order?: number;
 }
@@ -157,8 +156,7 @@ export function buildScene(frames: DatabaseFrame[], index: number, stacked: bool
     const zone = { x, y, w: width + PAD * 2, h: LABEL + (stacked || chain ? panel.height : tallest) + PAD };
     zones.set(panel.zone, zone);
     inner.set(panel.zone, { x: x + PAD, y: y + LABEL, w: width, h: panel.height });
-    const shown = chain ? frame.tables.find((t) => t.name === panel.zone) : undefined;
-    add({ id: `zone/${panel.zone}`, kind: "zone", zone: panel.zone, text: panel.label, dim: shown?.dim, ...zone });
+    add({ id: `zone/${panel.zone}`, kind: "zone", zone: panel.zone, text: panel.label, ...zone });
     if (stacked) y += zone.h + GAP;
     else x += zone.w + GAP - PAD;
   }
@@ -176,7 +174,7 @@ export function buildScene(frames: DatabaseFrame[], index: number, stacked: bool
     const box = inner.get(zone)!;
     const scale = (box.w - 20) / panels.find((p) => p.zone === zone)!.widths.reduce((a, b) => a + b, 0);
     const widths = panels.find((p) => p.zone === zone)!.widths.map((w) => w * scale);
-    add({ id: `slab/${zone}`, kind: "slab", dim: t.dim, state: t.role, zone, text: t.name, sub: count, columns: t.columns, widths, ...box });
+    add({ id: `slab/${zone}`, kind: "slab", state: t.role, zone, text: t.name, sub: count, columns: t.columns, widths, ...box });
     const old =
       zone === "source" ? before?.tables[0] : zone === "result" ? undefined : before?.tables.find((b) => b.name === t.name);
     t.rows.forEach((row, i) => {
@@ -195,7 +193,6 @@ export function buildScene(frames: DatabaseFrame[], index: number, stacked: bool
         widths,
         order: i,
         opens: row.opens,
-        dim: t.dim,
         from: options.from ? `${options.from}/${row.id}` : undefined,
         state: t.wrong?.includes(row.id)
           ? "wrong"

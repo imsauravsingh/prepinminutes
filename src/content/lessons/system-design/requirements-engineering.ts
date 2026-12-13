@@ -198,12 +198,12 @@ function chain(): DatabaseScenario {
     rows,
     ...more,
   });
-  const asks = (dim: boolean, hot: string[] = []) =>
+  const asks = (hot: string[] = []) =>
     table(
       ASKS,
       ["#", "The client says"],
       CLIENT_ASKS.map((ask) => ({ id: ask.id, cells: [ask.id, ask.says] })),
-      { zoneLabel: "Food delivery app: the client", dim, highlighted: hot },
+      { zoneLabel: "Food delivery app: the client", highlighted: hot },
     );
   const sources = (items: Requirement[]) => [...new Set(items.map((item) => `${ASKS}/${item.ask}`))];
 
@@ -333,25 +333,25 @@ function chain(): DatabaseScenario {
   const story: DatabaseScenario = {
     title: "Food delivery app",
     frames: [
-      frame("Client asks", "This is how a client talks: plain wishes, not requirements yet.", [asks(false)]),
-      frame("Functional", functional.note, [asks(true), functional.list(false, {})]),
-      frame("All 5", "Five things a user can do. Press Next, or tap one to open it.", [asks(true), functional.list(true, {})]),
+      frame("Client asks", "This is how a client talks: plain wishes, not requirements yet.", [asks()]),
+      frame("Functional", functional.note, [asks(), functional.list(false, {})]),
+      frame("All 5", "Five things a user can do. Press Next, or tap one to open it.", [asks(), functional.list(true, {})]),
       ...FUNCTIONAL.map((item, i) =>
         frame(item.name, item.note, [
-          asks(true, [item.ask]),
-          functional.list(true, { dim: true, highlighted: [`functional-${i}`] }),
+          asks([item.ask]),
+          functional.list(true, { highlighted: [`functional-${i}`] }),
           functional.detail(item, i),
         ]),
       ),
-      frame("Non-functional", nonFunctional.note, [asks(true), nonFunctional.list(false, {})]),
+      frame("Non-functional", nonFunctional.note, [asks(), nonFunctional.list(false, {})]),
       frame("All 5 qualities", "Five qualities, each needs a number. Press Next, or tap one.", [
-        asks(true),
+        asks(),
         nonFunctional.list(true, {}),
       ]),
       ...NON_FUNCTIONAL.map((item, i) =>
         frame(item.name, item.note, [
-          asks(true, [item.ask]),
-          nonFunctional.list(true, { dim: true, highlighted: [`non-functional-${i}`] }),
+          asks([item.ask]),
+          nonFunctional.list(true, { highlighted: [`non-functional-${i}`] }),
           nonFunctional.detail(item, i),
         ]),
       ),
@@ -364,6 +364,7 @@ function chain(): DatabaseScenario {
 export const DRILL: DatabaseLesson = {
   kind: "database",
   title: "Food delivery app: from client asks to requirements",
+  panel: "clean",
   plain: {
     picker: "Story",
     events: "Story so far",

@@ -653,38 +653,43 @@
   }
 }
 
-/* Plain tables (`plain` in the data): no query box, light panels, rows that can be clicked. */
-.lab[data-plain="true"],
-.lab[data-plain="true"] .view {
+/* `plain` in the data has no query box, so the caption takes its column. */
+.lab[data-plain="true"] .note {
+  grid-column: 1 / -1;
+}
+
+/* `panel: "clean"` in the data: light panels. */
+.lab[data-panel="clean"],
+.lab[data-panel="clean"] .view {
   background-color: var(--card);
 }
 /* No grid, and headers that read clearly. */
-.lab[data-plain="true"] .view {
+.lab[data-panel="clean"] .view {
   background-image: none;
 }
-.lab[data-plain="true"] .bar {
+.lab[data-panel="clean"] .bar {
   color: var(--ink);
   font-weight: 700;
 }
-.lab[data-plain="true"] .node[data-kind="zone"] span {
+.lab[data-panel="clean"] .node[data-kind="zone"] span {
   color: var(--ink);
   font-size: 11px;
 }
-.lab[data-plain="true"] .slabHead {
+.lab[data-panel="clean"] .slabHead {
   background: color-mix(in srgb, var(--green) 45%, var(--card));
   color: var(--green-ink);
   font-size: 14px;
 }
-.lab[data-plain="true"] .columns {
+.lab[data-panel="clean"] .columns {
   color: var(--ink);
 }
 /* One bordered layer around the heading, the tables and the caption. The event strip stays below it. */
-.lab[data-plain="true"] .layout {
+.lab[data-panel="clean"] .layout {
   grid-template:
     "bar bar" max-content "canvas canvas" minmax(19rem, 1fr)
     "note note" max-content "steps tools" max-content / minmax(0, 1fr) auto;
 }
-.lab[data-plain="true"] .layout::before {
+.lab[data-panel="clean"] .layout::before {
   content: "";
   grid-area: 1 / 1 / 4 / -1;
   margin: 0.6rem;
@@ -692,21 +697,21 @@
   border-radius: 12px;
   background: var(--card);
 }
-.lab[data-plain="true"] :is(.bar, .canvas, .note) {
+.lab[data-panel="clean"] :is(.bar, .canvas, .note) {
   position: relative;
   margin-inline: 0.7rem;
 }
-.lab[data-plain="true"] .bar {
+.lab[data-panel="clean"] .bar {
   margin-top: 0.7rem;
 }
-.lab[data-plain="true"] .canvas {
+.lab[data-panel="clean"] .canvas {
   border: 0;
 }
-.lab[data-plain="true"] .note {
+.lab[data-panel="clean"] .note {
   grid-area: note;
   margin-bottom: 0.7rem;
 }
-.lab[data-plain="true"] :is(.steps, .tools) {
+.lab[data-panel="clean"] :is(.steps, .tools) {
   border-top: 1.5px solid var(--line);
   border-bottom: 0;
 }
@@ -730,4 +735,9 @@
   .links .dotted path {
     animation: none;
   }
+}
+
+/* White card body under the header. Rows keep their own colours. */
+.lab[data-panel="clean"] .node[data-kind="slab"] {
+  background: #fff;
 }

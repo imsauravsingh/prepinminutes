@@ -43,6 +43,7 @@ ok("the first step is the light overview page", () => {
 ok("drill-down: asks, functional, non-functional; rows fit, clicks land, every dotted line has both ends", () => {
   const drill = L.steps[0].overview.drill;
   const [sc] = drill.scenarios;
+  assert.equal(drill.panel, "clean");
   assert.equal(sc.frames.length, 15);
   assert.equal(subStepsOf(L.steps[0]).points.length, 15);
   assert.deepEqual(
@@ -69,7 +70,6 @@ ok("drill-down: asks, functional, non-functional; rows fit, clicks land, every d
         for (const cell of row.cells) assert.ok(cell.length <= 20, cell);
         if (row.opens !== undefined) assert.equal(sc.frames[row.opens].label, row.cells[1]);
       }
-    assert.equal(f.tables.filter((t) => !t.dim).length, 1, f.label);
   });
   for (const i of [3, 4, 5, 6, 7, 10, 11, 12, 13, 14]) {
     const rows = sc.frames[i].tables.at(-1).rows;
