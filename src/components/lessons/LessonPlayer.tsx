@@ -40,6 +40,9 @@ import styles from "./LessonPlayer.module.css";
 
 const NOTE_ICONS: Record<string, LucideIcon> = { tip: Lightbulb, insight: Sparkles, warn: AlertTriangle, next: ArrowRight };
 
+/** A metric with a real number: "?" and "—" mean the step has none. */
+const hasValue = (metric?: [string, string?]) => !!metric && metric[0] !== "?" && metric[0] !== "—";
+
 /** "+ text" added, "~ text" changed, "− text" / "- text" removed; plain text counts as added. */
 function changeRow(c: string): { kind: "add" | "mod" | "del"; text: string } {
   const m = c.match(/^([+~\-−])\s+(.*)$/);
@@ -357,28 +360,6 @@ export function LessonPlayer({ lesson, crumb, onFinish, finishLabel = "Start the
             />
           </>
         )}
-        <div className={styles.metrics}>
-          {lesson.metricsSpec.map((m) => {
-            const [v, tone] = s.metrics[m.id] || ["—"];
-            const Icon = m.icon ? METRIC_ICONS[m.icon] : undefined;
-            const changed = (shown[m.id]?.[0] ?? "—") !== v;
-            return (
-              <div
-                key={changed ? `${m.id}-${v}` : m.id}
-                className={`${styles.metric} ${tone ? styles[tone] : ""} ${changed ? styles.flash : ""}`}
-              >
-                <small>
-                  {Icon && <Icon size={11} aria-hidden />}
-                  {m.label}
-                </small>
-                <b key={v} className={changed ? styles.valueIn : undefined}>
-                  {v}
-                </b>
-              </div>
-            );
-          })}
-        </div>
-
         {/* A plain overview has no diagram card: the bar sits on the page instead. */}
         <div className={intro ? styles.plain : styles.topCard}>
           {!intro && (
@@ -388,6 +369,31 @@ export function LessonPlayer({ lesson, crumb, onFinish, finishLabel = "Start the
           )}
           <div className={`${styles.stage} ${s.database || s.simChapters?.some((c) => c.sim.kind === "database") ? styles.dbStage : ""}`} ref={stageRef}>
             <svg aria-hidden={(s.explain || s.overview || s.compare) && !s.sceneTab ? true : undefined} ref={svgRef} preserveAspectRatio="xMidYMid meet" aria-label="Animated diagram" />
+            {/* Only the numbers this step has; no box when it has none. */}
+            {lesson.metricsSpec.some((m) => hasValue(s.metrics[m.id])) && (
+              <dl className={showTrafficControls ? styles.metrics : `${styles.metrics} ${styles.metricsFlow}`}>
+                {lesson.metricsSpec.map((m) => {
+                  if (!hasValue(s.metrics[m.id])) return null;
+                  const [v, tone] = s.metrics[m.id];
+                  const Icon = m.icon ? METRIC_ICONS[m.icon] : undefined;
+                  const changed = (shown[m.id]?.[0] ?? "—") !== v;
+                  return (
+                    <div
+                      key={changed ? `${m.id}-${v}` : m.id}
+                      className={`${styles.metric} ${tone ? styles[tone] : ""} ${changed ? styles.flash : ""}`}
+                    >
+                      <dt>
+                        {Icon && <Icon size={11} aria-hidden />}
+                        {m.label}
+                      </dt>
+                      <dd key={v} className={changed ? styles.valueIn : undefined}>
+                        {v}
+                      </dd>
+                    </div>
+                  );
+                })}
+              </dl>
+            )}
             {s.overview && !intro && <PrepExplainOverview overview={s.overview} />}
             {s.compare && <PrepCompare key={cur} comparison={s.compare} control={reveal} />}
             {s.exchanges ? (
