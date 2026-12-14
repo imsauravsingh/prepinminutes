@@ -4,6 +4,7 @@
  * RaceWait: the same job done two ways, side by side. Numbered moments stand in the same column in both lanes (on a phone:
  * in the same row), and the story plays through them one message at a time.
  */
+import { JetBrains_Mono } from "next/font/google";
 import { Pause, Play, RotateCcw, StepForward } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState, type CSSProperties } from "react";
 import { LessonBar } from "@/components/lessons/LessonBar";
@@ -12,8 +13,11 @@ import type { After } from "./PrepWorkflow";
 import frame from "./LiveScene.module.css";
 import styles from "./RaceWait.module.css";
 
+const mono = JetBrains_Mono({ subsets: ["latin"], weight: ["700"], variable: "--font-lesson-mono" });
 /** Real seconds between two messages. */
 const BEAT = 1.1;
+/** A measurement is read, not watched: its moment stays longer. */
+const READ = 2.6;
 const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 export function RaceWait({ spec, before, after }: { spec: RaceWaitSpec; before?: () => void; after?: After }) {
@@ -50,10 +54,10 @@ export function RaceWait({ spec, before, after }: { spec: RaceWaitSpec; before?:
         setT(Math.min(total, t + 1));
         if (t + 1 >= total) setPlaying(false);
       },
-      (t === 0 ? 0.5 : BEAT) * 1000,
+      (t === 0 ? 0.5 : spec.steps[at].lanes[0].meter ? READ : BEAT) * 1000,
     );
     return () => clearTimeout(next);
-  }, [playing, t, total]);
+  }, [playing, t, total, at, spec]);
 
   const open = (step: number) => {
     setPlaying(false);
@@ -88,7 +92,7 @@ export function RaceWait({ spec, before, after }: { spec: RaceWaitSpec; before?:
 
   return (
     <div
-      className={frame.root}
+      className={`${frame.root} ${mono.variable}`}
       // Space presses the focused button here; a lesson page would otherwise use it to pause.
       onKeyDown={(e) => e.key === " " && (e.target as HTMLElement).closest("button") && e.stopPropagation()}
     >
@@ -152,7 +156,7 @@ export function RaceWait({ spec, before, after }: { spec: RaceWaitSpec; before?:
                       aria-label={`${spec.lanes[l].name}, ${s + 1} ${moment.name}`}
                     >
                       <p className={styles.tag}>{spec.lanes[l].name}</p>
-                      {!cell.gets && (
+                      {!cell.gets && !cell.meter && (
                         <p className={styles.ends} aria-hidden>
                           <span>Sender</span>
                           <span>Receiver</span>
@@ -178,6 +182,7 @@ export function RaceWait({ spec, before, after }: { spec: RaceWaitSpec; before?:
                           {cell.none}
                         </p>
                       )}
+                      {cell.meter && <Meter {...cell.meter} on={shown(0)} />}
                       {cell.gets && (
                         <div className={styles.gets} data-on={shown(0)}>
                           <p>The app gets</p>
@@ -213,7 +218,7 @@ export function RaceWait({ spec, before, after }: { spec: RaceWaitSpec; before?:
         </div>
       </div>
 
-      <aside className={frame.panel} aria-label="TCP and UDP compared">
+      <aside className={frame.panel} aria-label={`${spec.lanes[0].name} and ${spec.lanes[1].name} compared`}>
         {spec.sections.map((part) => (
           <section key={part.title}>
             <h3>{part.title}</h3>
@@ -223,6 +228,27 @@ export function RaceWait({ spec, before, after }: { spec: RaceWaitSpec; before?:
           </section>
         ))}
       </aside>
+    </div>
+  );
+}
+
+/** A stopwatch (one job) or a tally counter (many jobs), with the number in words beside it. */
+function Meter({ kind, value, unit, share, note, on }: NonNullable<RaceWaitSpec["steps"][number]["lanes"][number]["meter"]> & { on?: true }) {
+  return (
+    <div className={styles.meter} data-kind={kind} data-on={on}>
+      {kind === "watch" ? (
+        <span className={styles.dial} style={{ "--share": share } as CSSProperties} aria-hidden>
+          <i />
+        </span>
+      ) : (
+        <span className={styles.tally} aria-hidden>
+          {String(value).padStart(2, "0")}
+        </span>
+      )}
+      <p className={styles.value}>
+        <b>{value}</b> {unit}
+      </p>
+      <p className={styles.sub}>{note}</p>
     </div>
   );
 }

@@ -1,11 +1,15 @@
+import type { InfographicSpec } from "@/components/infographic/types";
 import type { Lesson, LessonStep } from "@/components/lessons/types";
 import type { LiveSim, TraceSim } from "@/components/sim/types";
+import { latencyCompareScene } from "./workflows/latency-compare";
+import { latencyWatchScene } from "./workflows/latency-watch";
+import { throughputCountScene } from "./workflows/throughput-count";
 
 /*
  * Latency vs Throughput. Two measures of "fast", how they link (Little's Law) and how load bends them.
- * Engines per step: 1 diagram + tap targets · 2 Try It (Little's Law) · 3 Try It (utilisation knee)
- * · 4 PrepSim trace (mean vs p50 vs p95) · 5 Board columns (latency numbers) · 6 PrepSim live (batching)
- * · 7 Board pick · 8 Board flip.
+ * Engines per step: 1 overview (compare + two live scenes + infographic) · 2 diagram + tap targets
+ * · 3 Try It (Little's Law) · 4 Try It (utilisation knee) · 5 PrepSim trace (mean vs p50 vs p95)
+ * · 6 Board columns (latency numbers) · 7 PrepSim live (batching) · 8 Board pick · 9 Board flip.
  * Rules module: latency (src/components/lessons/rules/latency.ts), a simplified single-queue model.
  * All numbers are illustrative orders of magnitude, not measurements.
  */
@@ -124,6 +128,134 @@ export const BATCH_SIM: LiveSim = {
   ],
 };
 
+/** A small drawing for one side of the infographic: a row of labelled boxes joined by arrows. */
+const pic = (label: string, fill: string, words: string[]) =>
+  `<svg viewBox="0 0 440 70" aria-label="${label}">${words
+    .map(
+      (w, i) =>
+        `<rect x="${i * 115 + 4}" y="14" width="86" height="40" rx="9" fill="${fill}" stroke="#2a2622" stroke-width="1.5"/>` +
+        `<text x="${i * 115 + 47}" y="39" text-anchor="middle" font-size="14" font-weight="700">${w}</text>` +
+        (i < words.length - 1
+          ? `<path d="M${i * 115 + 93} 34h20m-7-6l7 6l-7 6" fill="none" stroke="#2a2622" stroke-width="2"/>`
+          : ""),
+    )
+    .join("")}</svg>`;
+
+type Chips = [label: string, tip: string][];
+/** "What it tells you" and "what changes it" for one of the two measures. */
+const lists = (
+  tint: "blue" | "pink",
+  name: string,
+  title: string,
+  lead: string,
+  does: { words: string[]; chips: Chips },
+  well: { words: string[]; chips: Chips },
+): InfographicSpec["panels"][number] => ({
+  kind: "split",
+  tint,
+  kicker: `${name} IN TWO LISTS`,
+  title,
+  lead,
+  sides: [
+    {
+      label: "MEASURE",
+      title: `What ${name.toLowerCase()} tells you`,
+      sub: "What you count or time.",
+      tint: "blue",
+      svg: pic(does.words.join(", "), "#cfe0f5", does.words),
+      chips: does.chips.map(([label, tip]) => ({ label, tip })),
+    },
+    {
+      label: "CHANGE",
+      title: "What moves it",
+      sub: "What helps, what hurts.",
+      tint: "pink",
+      svg: pic(well.words.join(", "), "#f5d3e1", well.words),
+      chips: well.chips.map(([label, tip]) => ({ label, tip })),
+    },
+  ],
+});
+
+export const LATENCY_THROUGHPUT_INFOGRAPHIC: InfographicSpec = {
+  domain: "system-design",
+  slug: "latency-vs-throughput",
+  title: "Latency vs Throughput",
+  panels: [
+    lists(
+      "blue",
+      "LATENCY",
+      "Latency: time for one order",
+      "You tap Place order and watch the screen. Tap any chip.",
+      {
+        words: ["start", "wait", "done"],
+        chips: [
+          ["Unit is time", "Milliseconds or seconds. Here one order takes 6 s."],
+          ["Waiting counts", "30 s in line + 6 s of work = 36 s."],
+          ["Report p50 and p95", "The typical order and the slow tail, not only the average."],
+        ],
+      },
+      {
+        words: ["line", "work", "far"],
+        chips: [
+          ["A line raises it", "Near full load, the wait grows fast."],
+          ["Faster work lowers it", "Payment in 2 s makes an order 4 s."],
+          ["Fewer hops lower it", "Each network call adds its time."],
+          ["Workers only cut waiting", "With no line, more workers do not help one order."],
+        ],
+      },
+    ),
+    lists(
+      "pink",
+      "THROUGHPUT",
+      "Throughput: orders done per minute",
+      "The restaurant counts finished orders at lunch.",
+      {
+        words: ["come", "work", "count"],
+        chips: [
+          ["Unit is a rate", "Orders a minute, or requests a second."],
+          ["Has a ceiling", "1 worker does 10 a minute at 6 s each, so 2 do 20."],
+          ["Demand limits it too", "If only 30 come, you finish 30, even with room for 40."],
+        ],
+      },
+      {
+        words: ["add", "batch", "limit"],
+        chips: [
+          ["More workers raise it", "4 workers can do 40 a minute."],
+          ["Batching raises it", "Grouping work shares a fixed cost, but each item waits more."],
+          ["The slowest part caps it", "If Payment takes only 3 calls at once, extra workers just queue there."],
+          ["Costs money", "Every worker must be paid for, even when idle."],
+        ],
+      },
+    ),
+    {
+      kind: "when",
+      tint: "pink",
+      kicker: "WHICH ONE FIRST",
+      title: "Which one, where?",
+      columns: [
+        {
+          title: "Watch latency",
+          tint: "blue",
+          items: [
+            { place: "Paying for the order", pick: "Latency", why: "A person is waiting on the button." },
+            { place: "Search as you type", pick: "Latency", why: "A late answer is useless." },
+            { place: "Live order tracking", pick: "Latency", why: "An old position misleads." },
+          ],
+        },
+        {
+          title: "Watch throughput",
+          tint: "pink",
+          items: [
+            { place: "Lunch rush capacity", pick: "Throughput", why: "All orders must get through, or a line grows." },
+            { place: "Nightly sales report", pick: "Throughput", why: "Only the total time of the job matters." },
+            { place: "Offer emails to everyone", pick: "Throughput", why: "Nobody waits for one email." },
+          ],
+        },
+      ],
+    },
+  ],
+};
+
 export const latencyThroughputLesson: Lesson = {
   slug: "latency-vs-throughput",
   title: "Latency vs Throughput",
@@ -197,6 +329,26 @@ export const latencyThroughputLesson: Lesson = {
     "Trade latency for throughput on purpose",
   ],
   steps: [
+    base({
+      short: "Watch both",
+      tag: "PROBLEM",
+      title: "Watch latency and throughput",
+      text: ["One food delivery kitchen. Time one order, then count all orders."],
+      overview: {
+        tone: "light",
+        title: "One order fast, or many orders done?",
+        context:
+          "Your order goes App → Order Service → Payment Service. A stopwatch times your one order. A counter counts orders finished each minute.",
+        stages: [],
+        workflow: [
+          { name: "Compare", what: "Stopwatch and counter, at once.", scene: latencyCompareScene },
+          { name: "Latency", what: "Time one order: rush, workers, payment.", scene: latencyWatchScene },
+          { name: "Throughput", what: "Count a minute: load and workers.", scene: throughputCountScene },
+        ],
+        infographic: LATENCY_THROUGHPUT_INFOGRAPHIC,
+      },
+      learned: 1,
+    }),
     base({
       short: "Two numbers",
       tag: "PROBLEM",

@@ -3,6 +3,8 @@
 import { useRef, useState } from "react";
 import { CallWait } from "./CallWait";
 import { QueueWait } from "./QueueWait";
+import { OrderCount } from "./OrderCount";
+import { OrderWatch } from "./OrderWatch";
 import { RaceWait } from "./RaceWait";
 import { TlsWait } from "./TlsWait";
 import { WebWait } from "./WebWait";
@@ -55,6 +57,10 @@ export function WorkflowParts({ parts, after }: { parts: WorkflowPart[]; after?:
         <TlsWait key={part.name} spec={part.scene} before={before} after={then} />
       ) : part.scene?.kind === "race-wait" ? (
         <RaceWait key={part.name} spec={part.scene} before={before} after={then} />
+      ) : part.scene?.kind === "order-watch" ? (
+        <OrderWatch key={part.name} spec={part.scene} before={before} after={then} />
+      ) : part.scene?.kind === "order-count" ? (
+        <OrderCount key={part.name} spec={part.scene} before={before} after={then} />
       ) : part.scene ? (
         <QueueWait key={part.name} spec={part.scene} before={before} after={then} />
       ) : (

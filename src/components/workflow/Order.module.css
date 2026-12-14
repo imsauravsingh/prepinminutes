@@ -1,0 +1,208 @@
+/* The stopwatch and the order counter. Colours come from LiveScene's root. */
+.watch,
+.kitchen {
+  display: grid;
+  grid-template-columns: minmax(150px, 0.8fr) minmax(0, 2fr);
+  gap: 14px;
+  padding: 14px 12px;
+}
+.watch p,
+.watch ol,
+.kitchen p,
+.kitchen ul {
+  margin: 0;
+}
+
+.stopwatch,
+.board {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  text-align: center;
+}
+.stopwatch svg {
+  width: 130px;
+  max-width: 100%;
+}
+.face {
+  fill: #fff;
+  stroke: var(--ink);
+  stroke-width: 4;
+}
+.knob {
+  fill: var(--ink);
+}
+.sweep {
+  fill: none;
+  stroke: var(--amber);
+  stroke-width: 14;
+  transform: rotate(-90deg);
+  transform-origin: 60px 72px;
+}
+.hand {
+  stroke: var(--ink);
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+.read,
+.board > b {
+  font-family: var(--font-lesson-mono), ui-monospace, monospace;
+  font-weight: 700;
+}
+.read {
+  font-size: 24px;
+}
+.small {
+  font-size: 11.5px;
+  color: var(--muted);
+}
+.watch button.place,
+.kitchen button.place {
+  min-height: 40px;
+  padding: 6px 14px;
+  border: 1.5px solid var(--ink);
+  border-radius: 10px;
+  background: var(--green);
+  box-shadow: 0 3px 0 var(--ink);
+  font-weight: 700;
+}
+
+.road {
+  display: grid;
+  gap: 8px;
+  padding: 0;
+  list-style: none;
+  align-content: center;
+}
+.road li {
+  padding: 8px 10px;
+  border: 1.5px solid var(--line-2);
+  border-radius: 10px;
+  background: #fff;
+}
+.road li p {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 7px;
+}
+.road li p span {
+  margin-left: auto;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--muted);
+}
+.road li[data-now] {
+  border-color: var(--ink);
+  background: #eaf4df;
+  box-shadow: 0 3px 0 var(--ink);
+}
+.road li[data-bad] {
+  border-color: var(--amber-ink);
+  background: #fdf3da;
+}
+.road li[data-done] {
+  border-color: var(--green-ink);
+}
+
+/* order tickets: paper slips with a torn lower edge */
+.tickets,
+.rail {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  min-height: 24px;
+}
+.tickets {
+  margin-top: 6px;
+}
+.tickets span,
+.rail span {
+  width: 17px;
+  height: 22px;
+  border: 1.3px solid var(--amber-ink);
+  border-radius: 3px 3px 7px 7px;
+  background:
+    linear-gradient(var(--amber-ink), var(--amber-ink)) 50% 7px / 60% 1.5px no-repeat,
+    var(--amber);
+}
+.tickets span[data-you] {
+  width: auto;
+  padding: 0 7px;
+  border-color: var(--ink);
+  background: var(--green);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 20px;
+}
+
+.board {
+  padding: 12px 8px;
+  border: 1.5px solid var(--ink);
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 3px 0 var(--line);
+  font-size: 13px;
+  font-weight: 700;
+}
+.board > b {
+  min-width: 96px;
+  padding: 10px 8px;
+  border-radius: 10px;
+  background: linear-gradient(transparent calc(50% - 1px), #fff5 50%, transparent calc(50% + 1px)), var(--ink);
+  color: #fff;
+  font-size: 46px;
+  line-height: 1.1;
+}
+.floor {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+.label {
+  font-size: 12.5px;
+}
+.label span {
+  color: var(--muted);
+}
+.rail {
+  align-content: flex-start;
+  min-height: 62px;
+  padding: 8px;
+  border: 1.5px dashed var(--line-2);
+  border-top: 4px solid var(--ink);
+  border-radius: 6px;
+}
+.rail[data-bad] {
+  background: #fdf3da;
+}
+.workers {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+  padding: 0;
+  list-style: none;
+}
+.workers li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 5px 2px;
+  border: 1.5px dashed var(--line-2);
+  border-radius: 9px;
+  font-size: 12px;
+  font-weight: 700;
+}
+.workers li[data-on] {
+  border: 1.5px solid var(--green-ink);
+  background: var(--green);
+}
+@container (max-width: 560px) {
+  .watch,
+  .kitchen {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

@@ -2,8 +2,8 @@
 
 /*
  * LiveScene: the shared frame of a live, choose-and-watch scene. Choices on top, the scene's own picture, "who is waiting"
- * time bars, three result facts and a side panel, under the lesson's one button bar. CallWait, QueueWait, WebWait and TlsWait
- * use it.
+ * time bars, three result facts and a side panel, under the lesson's one button bar. CallWait, QueueWait, WebWait, TlsWait,
+ * OrderWatch and OrderCount use it.
  */
 import { JetBrains_Mono } from "next/font/google";
 import { Hourglass, Pause, Play, RotateCcw, StepForward } from "lucide-react";
@@ -21,7 +21,7 @@ export const CASES: Health[] = ["slow", "ok", "down"];
 export const sec = (n: number) => `${Math.max(0, n).toFixed(1)} s`;
 
 /** The scene's clock. Nothing runs until the learner asks; with less motion it only moves by Step. */
-export function useClock(run: SceneRun) {
+export function useClock(run: SceneRun, pace: { hop: number; wait: number } = PACE) {
   const [t, setT] = useState(0);
   const [started, setStarted] = useState(false);
   const [playing, setPlaying] = useState(false);
@@ -32,10 +32,10 @@ export function useClock(run: SceneRun) {
       frame = requestAnimationFrame(tick);
       const dt = Math.min(64, Math.max(0, now - last)) / 1000;
       last = now;
-      setT((x) => Math.min(run.end, x + dt * (run.messages.some((m) => x >= m.start && x < m.end) ? PACE.hop : PACE.wait)));
+      setT((x) => Math.min(run.end, x + dt * (run.messages.some((m) => x >= m.start && x < m.end) ? pace.hop : pace.wait)));
     });
     return () => cancelAnimationFrame(frame);
-  }, [playing, run]);
+  }, [playing, run, pace.hop, pace.wait]);
   if (playing && t >= run.end) setPlaying(false);
 
   const start = useCallback(() => {

@@ -447,7 +447,7 @@ export function LessonPlayer({ lesson, crumb, onFinish, finishLabel = "Start the
         )}
         <TryIt cfg={cfg} paused={paused} />
 
-        {!lesson.noLegend && (
+        {!lesson.noLegend && intro?.tone !== "light" && (
           <div className={styles.legend}>
             <span>
               <Dot kind="request" />

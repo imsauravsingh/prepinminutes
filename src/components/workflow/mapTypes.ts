@@ -1,5 +1,6 @@
 import type { CallWaitSpec } from "./callRules";
 import type { TlsWaitSpec, WebWaitSpec } from "./netRules";
+import type { OrderCountSpec, OrderWatchSpec } from "./orderRules";
 import type { QueueWaitSpec } from "./queueRules";
 import type { Box } from "./layout";
 
@@ -156,6 +157,8 @@ type RaceCell = {
   /** What reaches the app; "" is a packet that never came. `time.share` is the length of its bar, 1 being the slowest. */
   gets?: string[];
   time?: { share: number; word: string };
+  /** Opt-in: one measurement in place of messages. A stopwatch dial or an order counter; `share` 0 to 1 fills it. */
+  meter?: { kind: "watch" | "count"; value: number; unit: string; share: number; note: string };
   say: string;
 };
 /** Two ways of one job through the same numbered moments, side by side. See RaceWait.tsx. */
@@ -170,8 +173,8 @@ export type RaceWaitSpec = {
 /** A lesson about more than one thing shows them one after another, each with its own map. */
 export type WorkflowPart = { name: string; what: string } & (
   | { map: WorkflowMap; scene?: never }
-  /** Opt-in: a live scene (CallWait, QueueWait, WebWait, TlsWait or RaceWait.tsx, by `kind`) in place of a map. */
-  | { scene: CallWaitSpec | QueueWaitSpec | WebWaitSpec | TlsWaitSpec | RaceWaitSpec; map?: never }
+  /** Opt-in: a live scene (CallWait, QueueWait, WebWait, TlsWait, RaceWait, OrderWatch or OrderCount.tsx, by `kind`) in place of a map. */
+  | { scene: CallWaitSpec | QueueWaitSpec | WebWaitSpec | TlsWaitSpec | RaceWaitSpec | OrderWatchSpec | OrderCountSpec; map?: never }
 );
 
 /** A system built from components, with its own story. The same four levels, camera and controls as every PrepWorkflow. */

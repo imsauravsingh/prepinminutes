@@ -103,6 +103,7 @@
 .message,
 .none,
 .gets,
+.meter,
 .say {
   opacity: 0.4;
   transition: opacity 0.3s;
@@ -240,6 +241,70 @@
   border-radius: 5px;
   background: var(--amber-ink);
 }
+/* a stopwatch for one job, a tally counter for many */
+.meter {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  text-align: center;
+}
+.dial {
+  position: relative;
+  width: 58px;
+  height: 58px;
+  margin-top: 8px;
+  border: 2.5px solid var(--ink);
+  border-radius: 50%;
+  background:
+    radial-gradient(closest-side, #fff 62%, transparent 63%),
+    conic-gradient(var(--amber-ink) calc(var(--share) * 1turn), #efe6d8 0);
+}
+.dial::before {
+  content: "";
+  position: absolute;
+  top: -9px;
+  left: 50%;
+  width: 12px;
+  height: 6px;
+  margin-left: -6px;
+  border-radius: 2px;
+  background: var(--ink);
+}
+.dial i {
+  position: absolute;
+  bottom: 50%;
+  left: calc(50% - 1px);
+  width: 2px;
+  height: 36%;
+  background: var(--ink);
+  transform-origin: bottom;
+  transform: rotate(calc(var(--share) * 1turn));
+}
+.tally {
+  display: grid;
+  place-items: center;
+  width: 66px;
+  height: 58px;
+  margin-top: 8px;
+  border-radius: 8px;
+  background: linear-gradient(transparent calc(50% - 1px), #fff6 50%, transparent calc(50% + 1px)), var(--ink);
+  color: #fff;
+  font:
+    700 28px/1 var(--font-lesson-mono),
+    ui-monospace,
+    monospace;
+}
+.value {
+  font-size: 12px;
+}
+.value b {
+  font-size: 20px;
+}
+.sub {
+  font-size: 11.5px;
+  color: var(--muted);
+}
+
 .say {
   margin-top: auto !important;
   padding-top: 6px;

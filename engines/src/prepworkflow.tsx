@@ -1,6 +1,11 @@
 import { enginePage, pick, player } from "./shared/page";
 import { PrepWorkflow } from "@/components/workflow/PrepWorkflow";
 import { CallWait } from "@/components/workflow/CallWait";
+import { OrderCount } from "@/components/workflow/OrderCount";
+import { OrderWatch } from "@/components/workflow/OrderWatch";
+import { latencyCompareScene } from "@/content/lessons/system-design/workflows/latency-compare";
+import { latencyWatchScene } from "@/content/lessons/system-design/workflows/latency-watch";
+import { throughputCountScene } from "@/content/lessons/system-design/workflows/throughput-count";
 import { QueueWait } from "@/components/workflow/QueueWait";
 import { RaceWait } from "@/components/workflow/RaceWait";
 import { TlsWait } from "@/components/workflow/TlsWait";
@@ -45,7 +50,9 @@ Live scenes (a part gives "scene" in place of "map", frame shared in LiveScene.t
 CallWaitSpec "call-wait": one blocking call chain. Used by: Sync vs Async, Synchronous part.
 QueueWaitSpec "queue-wait": queue, retries, dead-letter. Used by: Sync vs Async, Asynchronous part.
 WebWaitSpec "web-wait": one login over HTTP or HTTPS, with an attacker and a certificate to choose. Used by: HTTP, HTTPS & TLS.
-TlsWaitSpec "tls-wait": TLS 1.3 handshake steps on website, database, email and mTLS. Used by: HTTP, HTTPS & TLS.`,
+TlsWaitSpec "tls-wait": TLS 1.3 handshake steps on website, database, email and mTLS. Used by: HTTP, HTTPS & TLS.
+OrderWatchSpec "order-watch": a stopwatch follows one order. OrderCountSpec "order-count": a tally, ticket rail and workers
+count one minute. Used by: Latency vs Throughput. RaceWaitSpec cells may carry a "meter" (dial or counter) instead of messages.`,
   files: [
     "src/components/workflow/PrepWorkflow.tsx",
     "src/components/workflow/makeMap.ts",
@@ -104,6 +111,33 @@ TlsWaitSpec "tls-wait": TLS 1.3 handshake steps on website, database, email and 
       view: () => (
         <div className={styles.page}>
           <TlsWait spec={tlsScene} />
+        </div>
+      ),
+    },
+    {
+      label: "Compare: stopwatch and counter",
+      note: "Used by Latency vs Throughput. The same moments, measured two ways.",
+      view: () => (
+        <div className={styles.page}>
+          <RaceWait spec={latencyCompareScene} />
+        </div>
+      ),
+    },
+    {
+      label: "Scene: time one order",
+      note: "Used by Latency vs Throughput. Rush, workers, payment speed.",
+      view: () => (
+        <div className={styles.page}>
+          <OrderWatch spec={latencyWatchScene} />
+        </div>
+      ),
+    },
+    {
+      label: "Scene: count one minute",
+      note: "Same kitchen: orders arriving and workers.",
+      view: () => (
+        <div className={styles.page}>
+          <OrderCount spec={throughputCountScene} />
         </div>
       ),
     },

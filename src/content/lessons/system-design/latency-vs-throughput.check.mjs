@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 import { latencyThroughputLesson as L, PERCENTILE_SIM, BATCH_SIM, REQUEST_TIMES } from "./latency-vs-throughput.ts";
 import { validateSim } from "../../../components/sim/validate.ts";
 import { latencyRules as R } from "../../../components/lessons/rules/latency.ts";
+import { kitchen, runCount, runWatch } from "../../../components/workflow/orderRules.ts";
 
 let n = 0;
 const ok = (name, fn) => {
@@ -16,11 +17,42 @@ const num = (s) => Number(String(s).replace(/[^0-9.]/g, ""));
 const pctl = (xs, p) => [...xs].sort((a, b) => a - b)[Math.ceil((p / 100) * xs.length) - 1];
 const mean = (xs) => xs.reduce((a, b) => a + b, 0) / xs.length;
 
-ok("8 steps; engines in the order the contract asks; one engine per step", () => {
-  assert.equal(L.steps.length, 8);
+ok("overview: compare, latency and throughput parts; numbers follow one kitchen and Little's law", () => {
+  const parts = L.steps[0].overview.workflow;
   assert.deepEqual(
-    L.steps.map((s) => (s.sim ? "prepsim:" + s.sim.kind : s.board ? "board:" + s.board.mode : s.config ? "tryit" : "diagram")),
-    ["diagram", "tryit", "tryit", "prepsim:trace", "board:columns", "prepsim:live", "board:pick", "board:flip"],
+    parts.map((p) => p.scene.kind),
+    ["race-wait", "order-watch", "order-count"],
+  );
+  const [cmp, watch, count] = parts.map((p) => p.scene);
+  // moments: quiet 2 workers, rush 2 workers, rush 4 workers, the same again as the result
+  const cases = [kitchen(2, 4, 2, 10), kitchen(2, 4, 2, 30), kitchen(2, 4, 4, 30), kitchen(2, 4, 4, 30)];
+  cases.forEach((k, i) => {
+    const [time, rate] = cmp.steps[i].lanes.map((l) => l.meter);
+    assert.equal(time.value, k.total);
+    assert.equal(rate.value, k.done);
+  });
+  assert.deepEqual(cases.map((k) => k.busy), [1, 2, 3, 3]);
+  const rush = runWatch(watch, { rush: true, workers: 2, pay: 4 });
+  assert.deepEqual([rush.ahead, rush.wait, rush.total], [10, 30, 36]);
+  assert.equal(runWatch(watch, { rush: true, workers: 4, pay: 4 }).total, 6);
+  assert.equal(runWatch(watch, { rush: false, workers: 2, pay: 2 }).total, 4);
+  for (const arrive of count.arrivals)
+    for (const workers of count.workers) {
+      const r = runCount(count, { arrive, workers });
+      assert.ok(Number.isInteger(r.done) && Number.isInteger(r.busy) && Number.isInteger(r.total) && r.busy <= workers);
+      assert.deepEqual(r.at(60), { finished: r.done, line: r.ahead });
+    }
+  const G = L.steps[0].overview.infographic;
+  assert.deepEqual(
+    G.panels.map((p) => p.kind),
+    ["split", "split", "when"],
+  );
+});
+ok("9 steps: overview first, then the 8 kept steps; one engine per step", () => {
+  assert.equal(L.steps.length, 9);
+  assert.deepEqual(
+    L.steps.map((s) => (s.overview ? "overview" : s.sim ? "prepsim:" + s.sim.kind : s.board ? "board:" + s.board.mode : s.config ? "tryit" : "diagram")),
+    ["overview", "diagram", "tryit", "tryit", "prepsim:trace", "board:columns", "prepsim:live", "board:pick", "board:flip"],
   );
   for (const st of L.steps) assert.ok([!!st.board, !!st.sim, !!st.focus].filter(Boolean).length <= 1);
 });
@@ -43,17 +75,17 @@ ok("phone: at most 3 floating labels in any diagram view", () => {
     for (const f of st.focus ?? []) assert.ok(count({ ...st, ...f.view, captions: {} }) <= 3, f.id);
   }
   // Try It steps: users caption + server caption + overload badge
-  assert.ok(Object.keys(L.steps[2].captions).length + 1 <= 3);
+  assert.ok(Object.keys(L.steps[3].captions).length + 1 <= 3);
 });
 ok("every PrepSim spec is valid", () => {
   for (const s of [PERCENTILE_SIM, BATCH_SIM]) assert.deepEqual(validateSim(s), [], s.title);
   for (const st of L.steps) if (st.sim) assert.deepEqual(validateSim(st.sim), []);
 });
 ok("step 1 text: latency in ms and throughput in req/s; bandwidth is not throughput", () => {
-  assert.match(L.steps[0].text.join(" "), /milliseconds/);
-  assert.match(L.steps[0].text.join(" "), /finish per second/);
-  assert.match(L.steps[0].note.text, /Bandwidth is the size of the pipe/);
-  const f = L.steps[0].focus;
+  assert.match(L.steps[1].text.join(" "), /milliseconds/);
+  assert.match(L.steps[1].text.join(" "), /finish per second/);
+  assert.match(L.steps[1].note.text, /Bandwidth is the size of the pipe/);
+  const f = L.steps[1].focus;
   assert.equal(f.length, 3);
   assert.ok(f[0].view.flows.some((x) => /ms/.test(x.label)));
   assert.match(f[0].view.badges.server.text, /done \/ s/);
@@ -97,18 +129,18 @@ ok("trace frames match the data; dropping the 900 ms request moves the mean, not
 });
 ok("try it steps: configs use the latency rules; starting views match the rules", () => {
   assert.equal(L.config.rules, "latency");
-  const s2 = L.steps[1].config.set;
-  const v2 = R.resolve(L.steps[1], s2, R.initRuntime(s2));
+  const s2 = L.steps[2].config.set;
+  const v2 = R.resolve(L.steps[2], s2, R.initRuntime(s2));
   assert.deepEqual(v2.view.metrics.flight, ["4.0", "good"]);
-  const s3 = L.steps[2].config.set;
-  const v3 = R.resolve(L.steps[2], s3, R.initRuntime(s3));
-  assert.deepEqual(v3.view.metrics, L.steps[2].metrics);
-  assert.match(L.steps[2].changed.join(" "), /Simplified, illustrative/);
-  assert.match(L.steps[2].note.title, /headroom/i);
-  assert.match(L.steps[1].text.join(" "), /2,000 × 0\.05 = <b>100 in flight/);
+  const s3 = L.steps[3].config.set;
+  const v3 = R.resolve(L.steps[3], s3, R.initRuntime(s3));
+  assert.deepEqual(v3.view.metrics, L.steps[3].metrics);
+  assert.match(L.steps[3].changed.join(" "), /Simplified, illustrative/);
+  assert.match(L.steps[3].note.title, /headroom/i);
+  assert.match(L.steps[2].text.join(" "), /2,000 × 0\.05 = <b>100 in flight/);
 });
 ok("table: 7 rows, 2 columns, times ascend, memory ~5,000x faster than a datacentre hop, cross-region ~100 ms", () => {
-  const b = L.steps[4].board;
+  const b = L.steps[5].board;
   assert.equal(b.compare.rows.length, 7);
   for (const c of b.columns) assert.equal(b.cards.filter((x) => x.col === c.id).length, 7);
   assert.equal(b.compare.notes.length, 7);
@@ -127,7 +159,7 @@ ok("table: 7 rows, 2 columns, times ascend, memory ~5,000x faster than a datacen
   assert.equal(t[2] / t[0], 5000);
   assert.equal(t[6], 1e8);
   assert.match(b.compare.notes[2], /about 5,000 times/);
-  assert.match(L.steps[4].note.title + L.steps[4].note.text, /orders of magnitude/i);
+  assert.match(L.steps[5].note.title + L.steps[5].note.text, /orders of magnitude/i);
 });
 ok("batching: per-item time and capacity follow the stated model and rise together", () => {
   const gap = 10; // 100 items/s
@@ -149,15 +181,15 @@ ok("batching: per-item time and capacity follow the stated model and rise togeth
   assert.ok(BATCH_SIM.counters.some((c) => c.value === "avg" && c.warnAbove > ms("b10") && c.warnAbove < ms("b100")));
 });
 ok("pick: 4 scenarios with the right side first; checkout and email carry a nuance", () => {
-  const pick = L.steps[6].board;
+  const pick = L.steps[7].board;
   const side = Object.fromEntries(pick.options.map((o) => [o.id, o.verdict.split(" first")[0]]));
   assert.deepEqual(side, { checkout: "Latency", logs: "Throughput", video: "Latency", email: "Throughput" });
   assert.match(JSON.stringify(pick.options[0]), /receipt email can be batched/);
   assert.ok(pick.options.every((o) => o.verdict.length > 30 && o.rows.length >= 3));
-  assert.match(L.steps[6].text.join(" "), /Decide in your head first/);
+  assert.match(L.steps[7].text.join(" "), /Decide in your head first/);
 });
 ok("flip: 4 answer cards cover definitions, Little's Law, headroom, percentiles and the trade; next-topic cards", () => {
-  const c = L.steps[7].board.cards;
+  const c = L.steps[8].board.cards;
   assert.equal(c.length, 7);
   const txt = c.map((x) => x.back).join(" ");
   for (const re of [/milliseconds/, /Little|in flight/, /60-70%/, /p95/, /Batching/, /SLO|p99/, /auto|Add workers/i])
