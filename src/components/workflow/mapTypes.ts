@@ -1,4 +1,5 @@
 import type { CallWaitSpec } from "./callRules";
+import type { TlsWaitSpec, WebWaitSpec } from "./netRules";
 import type { QueueWaitSpec } from "./queueRules";
 import type { Box } from "./layout";
 
@@ -66,8 +67,6 @@ export type MapBody =
   | { type: "postcard"; ends: [string, string]; lines: string[]; reply: string; reader: string }
   /** A locked tunnel. With `steps` it shows a handshake, then sealed data; with `lines`, a postcard travelling inside. */
   | { type: "tunnel"; ends: [string, string]; reader: string; steps?: string[]; lines?: string[]; reply?: string }
-  /** Numbered packets through a router that loses one. With `ack`, confirmations come back and it is sent again. */
-  | { type: "packets"; ends: [string, string]; router: string; ack?: boolean }
   /** A border around other nodes, such as a zone or a team. `strong` draws its name large. */
   | { type: "group"; of: string[]; strong?: boolean };
 
@@ -149,11 +148,30 @@ export type MapLevel = {
   parts: { at: string | string[]; name: string; text: string; watch?: string; down?: string; tool?: string }[];
 };
 
+/** One lane's share of one moment: the messages, then what it means in plain words. */
+type RaceCell = {
+  lines: { text: string; way: "go" | "back"; lost?: boolean }[];
+  /** Said where a message would be, when there is none. */
+  none?: string;
+  /** What reaches the app; "" is a packet that never came. `time.share` is the length of its bar, 1 being the slowest. */
+  gets?: string[];
+  time?: { share: number; word: string };
+  say: string;
+};
+/** Two ways of one job through the same numbered moments, side by side. See RaceWait.tsx. */
+export type RaceWaitSpec = {
+  kind: "race-wait";
+  title: string;
+  lanes: [{ name: string; what: string }, { name: string; what: string }];
+  steps: { name: string; differs?: string; lanes: [RaceCell, RaceCell] }[];
+  sections: { title: string; lines: string[] }[];
+};
+
 /** A lesson about more than one thing shows them one after another, each with its own map. */
 export type WorkflowPart = { name: string; what: string } & (
   | { map: WorkflowMap; scene?: never }
-  /** Opt-in: a live scene (CallWait.tsx or QueueWait.tsx, by `kind`) in place of a map. */
-  | { scene: CallWaitSpec | QueueWaitSpec; map?: never }
+  /** Opt-in: a live scene (CallWait, QueueWait, WebWait, TlsWait or RaceWait.tsx, by `kind`) in place of a map. */
+  | { scene: CallWaitSpec | QueueWaitSpec | WebWaitSpec | TlsWaitSpec | RaceWaitSpec; map?: never }
 );
 
 /** A system built from components, with its own story. The same four levels, camera and controls as every PrepWorkflow. */

@@ -2,6 +2,12 @@ import { enginePage, pick, player } from "./shared/page";
 import { PrepWorkflow } from "@/components/workflow/PrepWorkflow";
 import { CallWait } from "@/components/workflow/CallWait";
 import { QueueWait } from "@/components/workflow/QueueWait";
+import { RaceWait } from "@/components/workflow/RaceWait";
+import { TlsWait } from "@/components/workflow/TlsWait";
+import { WebWait } from "@/components/workflow/WebWait";
+import { httpScene } from "@/content/lessons/system-design/workflows/http";
+import { httpsScene } from "@/content/lessons/system-design/workflows/https";
+import { tlsScene } from "@/content/lessons/system-design/workflows/tls";
 import { syncQueueScene } from "@/content/lessons/system-design/workflows/sync-queue";
 import { syncCallWorkflow } from "@/content/lessons/system-design/workflows/sync-call";
 import { releaseWorkflow } from "@/components/workflow/releaseWorkflow";
@@ -11,7 +17,7 @@ import { reverseProxyWorkflow } from "@/content/lessons/system-design/workflows/
 import { asyncQueueWorkflow } from "@/content/lessons/system-design/workflows/async-queue";
 import { syncCompareWorkflow } from "@/content/lessons/system-design/workflows/sync-compare";
 import { compareWorkflow } from "@/content/lessons/system-design/workflows/http-compare";
-import { transportCompareWorkflow } from "@/content/lessons/system-design/workflows/transport-compare";
+import { transportCompareScene } from "@/content/lessons/system-design/workflows/transport-compare";
 import styles from "@/app/prepworkflow/page.module.css";
 
 const solo = (label: string, note: string, spec: Parameters<typeof PrepWorkflow>[0]["spec"]) => ({
@@ -34,10 +40,12 @@ enginePage({
 WorkflowMap: own parts per topic (makeMap), shown through step.overview.workflow
 Opt-in: one level = one picture (no tabs), with headed "sections"; "heading"; body "pipe" draws a queue; group "strong";
 level "notes"; part "down" / "tool" lines in the side panel; "places" for exact positions;
-bodies "postcard", "tunnel", "packets" (living protocol pictures); detailed() adds heading + down/tool to a map
+bodies "postcard", "tunnel" (living protocol pictures); detailed() adds heading + down/tool to a map
 Live scenes (a part gives "scene" in place of "map", frame shared in LiveScene.tsx):
 CallWaitSpec "call-wait": one blocking call chain. Used by: Sync vs Async, Synchronous part.
-QueueWaitSpec "queue-wait": queue, retries, dead-letter. Used by: Sync vs Async, Asynchronous part.`,
+QueueWaitSpec "queue-wait": queue, retries, dead-letter. Used by: Sync vs Async, Asynchronous part.
+WebWaitSpec "web-wait": one login over HTTP or HTTPS, with an attacker and a certificate to choose. Used by: HTTP, HTTPS & TLS.
+TlsWaitSpec "tls-wait": TLS 1.3 handshake steps on website, database, email and mTLS. Used by: HTTP, HTTPS & TLS.`,
   files: [
     "src/components/workflow/PrepWorkflow.tsx",
     "src/components/workflow/makeMap.ts",
@@ -45,6 +53,8 @@ QueueWaitSpec "queue-wait": queue, retries, dead-letter. Used by: Sync vs Async,
     "src/components/workflow/LiveScene.tsx",
     "src/components/workflow/CallWait.tsx",
     "src/components/workflow/QueueWait.tsx",
+    "src/components/workflow/WebWait.tsx",
+    "src/components/workflow/TlsWait.tsx",
     "src/content/lessons/system-design/workflows/",
   ],
   demos: [
@@ -70,9 +80,44 @@ QueueWaitSpec "queue-wait": queue, retries, dead-letter. Used by: Sync vs Async,
         </div>
       ),
     },
+    {
+      label: "Scene: HTTP login",
+      note: "Used by HTTP, HTTPS & TLS. Choose who is on the path.",
+      view: () => (
+        <div className={styles.page}>
+          <WebWait spec={httpScene} />
+        </div>
+      ),
+    },
+    {
+      label: "Scene: HTTPS login",
+      note: "Same login, plus valid, expired or fake certificate.",
+      view: () => (
+        <div className={styles.page}>
+          <WebWait spec={httpsScene} />
+        </div>
+      ),
+    },
+    {
+      label: "Scene: TLS handshake",
+      note: "Tap the steps. Choose website, database, email or mTLS.",
+      view: () => (
+        <div className={styles.page}>
+          <TlsWait spec={tlsScene} />
+        </div>
+      ),
+    },
     solo("Map: queue pipes", "Messages wait in line, oldest first.", asyncQueueWorkflow),
     solo("Map: postcard and tunnel", "HTTP, TLS and HTTPS, each drawn as what it is.", compareWorkflow),
-    solo("Map: packets", "TCP resends a lost packet; UDP does not.", transportCompareWorkflow),
+    {
+      label: "Scene: two ways side by side",
+      note: "TCP and UDP through the same four moments. Tap a number, or play.",
+      view: () => (
+        <div className={styles.page}>
+          <RaceWait spec={transportCompareScene} />
+        </div>
+      ),
+    },
     player("Inside a lesson", "How a candidate sees it.", pick(apiGatewayLesson, "API gateway", (s) => s.overview?.workflow)),
   ],
 });

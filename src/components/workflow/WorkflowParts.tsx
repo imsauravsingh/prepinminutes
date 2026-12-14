@@ -3,6 +3,9 @@
 import { useRef, useState } from "react";
 import { CallWait } from "./CallWait";
 import { QueueWait } from "./QueueWait";
+import { RaceWait } from "./RaceWait";
+import { TlsWait } from "./TlsWait";
+import { WebWait } from "./WebWait";
 import type { WorkflowPart } from "./mapTypes";
 import { PrepWorkflow, type After } from "./PrepWorkflow";
 import styles from "./WorkflowParts.module.css";
@@ -46,6 +49,12 @@ export function WorkflowParts({ parts, after }: { parts: WorkflowPart[]; after?:
       </div>
       {part.scene?.kind === "call-wait" ? (
         <CallWait key={part.name} spec={part.scene} before={before} after={then} />
+      ) : part.scene?.kind === "web-wait" ? (
+        <WebWait key={part.name} spec={part.scene} before={before} after={then} />
+      ) : part.scene?.kind === "tls-wait" ? (
+        <TlsWait key={part.name} spec={part.scene} before={before} after={then} />
+      ) : part.scene?.kind === "race-wait" ? (
+        <RaceWait key={part.name} spec={part.scene} before={before} after={then} />
       ) : part.scene ? (
         <QueueWait key={part.name} spec={part.scene} before={before} after={then} />
       ) : (

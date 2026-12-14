@@ -58,10 +58,18 @@ ok("opening page: compare first, then TCP and UDP workflow tabs, and the infogra
     o.workflow.map((p) => p.name),
     ["Compare", "TCP", "UDP"],
   );
-  const [compare, ...tabs] = o.workflow.map((p) => p.map);
-  assert.equal(compare.views, 1);
+  const compare = o.workflow[0].scene;
+  const tabs = o.workflow.slice(1).map((p) => p.map);
   assert.deepEqual(
-    compare.levels[0].sections.map((s) => s.title),
+    compare.steps.map((s) => s.name),
+    ["Connect", "Send", "Packet 2 is lost", "What the app gets"],
+  );
+  assert.deepEqual(
+    compare.steps.at(-1).lanes.map((l) => l.gets.join(",")),
+    ["1,2,3", "1,,3"],
+  );
+  assert.deepEqual(
+    compare.sections.map((s) => s.title),
     ["TCP", "UDP", "How they differ"],
   );
   for (const map of tabs) for (const l of map.levels) assert.ok(l.parts.every((p) => p.down && p.tool), map.title);

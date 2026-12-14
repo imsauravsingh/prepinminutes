@@ -1,171 +1,123 @@
-import { at, detailed, makeMap, trip, type Step } from "@/components/workflow/makeMap";
-import type { MapTrip } from "@/components/workflow/mapTypes";
+import type { WebWaitSpec } from "@/components/workflow/netRules";
 
 /*
- * HTTPS at four levels: the same login, now inside TLS. A change on the way is detected. All timings are illustrative.
+ * HTTPS, live: the same login inside TLS 1.3. The learner chooses who is on the path and what certificate the server shows.
  */
-const HOP = { travel: 0.6 };
-
-const ask = (start: number, label: string, say: string[][], wifi: Step[3] = {}, wifiSay?: string[]): MapTrip =>
-  trip(start, label, label, [
-    ["app", 0.1],
-    ["https.0", 0.6, say[0], { travel: 0.5 }],
-    ["https.1", 0.7, say[1], { travel: 0.3, mark: "ok" }],
-    ["https.2", 0.5, undefined, { travel: 0.3 }],
-    ["net", 0.8, wifiSay, { ...HOP, ...wifi }],
-    ["server", 0.6, say[2], { ...HOP, add: { server: { count: 1 } } }],
-  ]);
-
-const trips: MapTrip[] = [
-  ask(
-    0.4,
-    "password",
-    [
-      ["n: The same login as HTTP: POST /login, with a password.", "f: The browser sends a login."],
-      ["n: TLS encrypts it before it leaves.", "f: TLS locks it."],
-      ["n: The server unlocks it and reads normal HTTP.", "f: Only the server can unlock it."],
-    ],
-    {},
-    ["n: On the Wi-Fi it is only scrambled bytes.", "3: The Wi-Fi sees scrambled bytes.", "l!: The snooper gets only junk."],
-  ),
-  trip(
-    7,
-    "200 OK",
-    "200 OK",
-    [
-      ["server", 0.6, ["n: The answer is locked too.", "f: The answer comes back locked."]],
-      ["net", 0.6, undefined, HOP],
-      ["https.back", 0.6, ["n: The browser unlocks it and checks it was not changed."], HOP],
-    ],
-    [0, 3],
-    "ok",
-  ),
-  trip(12, "pay ₹500", "pay ₹500", [
-    ["app", 0.1],
-    ["https.0", 0.6, ["n: Now a payment request.", "f: Next, a payment."], { travel: 0.5 }],
-    ["https.1", 0.7, ["n: TLS adds a tag that shows any change."], { travel: 0.3, mark: "ok" }],
-    ["https.2", 0.5, undefined, { travel: 0.3 }],
-    [
-      "net",
-      1,
-      ["n: Someone changes a few bytes on the way.", "f!: Someone changes a few bytes on the way."],
-      { ...HOP, tone: "bad", label: "changed", set: { net: { status: "down", text: "bytes changed" } } },
-    ],
-    [
-      "server",
-      1,
-      ["n!: The tag is wrong. The server drops the connection.", "f!: The change is caught. The connection is closed."],
-      { ...HOP, tone: "bad", mark: "bad", add: { dropped: { count: 1 } } },
-    ],
-  ]),
-];
-
-const map = makeMap({
-  title: "HTTPS, from one request to a failed attack",
-  begin: "The same café Wi-Fi, but the address starts with https.",
-  follow: "https",
-  nodes: {
-    app: { title: "Browser", icon: "browser", show: [2, 3] },
-    https: {
-      title: "HTTPS (browser)",
-      short: "HTTPS",
-      icon: "lock",
-      w: 300,
-      show: [0, 3],
-      body: {
-        type: "stages",
-        reply: "a locked answer comes back",
-        items: [
-          { name: "HTTP", note: "as before" },
-          { name: "Encrypt", note: "with TLS" },
-          { name: "Send", note: "port 443" },
-        ],
-      },
-    },
-    same: { title: "HTTP", icon: "page", body: { type: "fact", text: "unchanged" }, show: [1, 1] },
-    keys: { title: "Keys", icon: "key", body: { type: "fact", text: "from TLS" }, show: [1, 1] },
-    tag: { title: "Tag", icon: "shield", body: { type: "fact", text: "finds change" }, show: [1, 1] },
-    cert: { title: "Certificate", icon: "page", body: { type: "fact", text: "proves name" }, show: [1, 1] },
-    net: { title: "Café Wi-Fi", icon: "route", body: { type: "fact", text: "sees junk" }, show: [2, 3] },
-    server: { title: "shop.com", icon: "service", body: { type: "count", unit: "requests" }, show: [2, 3] },
-    snoop: { title: "Snooper", icon: "person", body: { type: "count", unit: "secrets read" }, show: [3, 3] },
-    dropped: { title: "Caught", icon: "shield", body: { type: "count", unit: "changes" }, show: [3, 3] },
+export const httpsScene: WebWaitSpec = {
+  kind: "web-wait",
+  title: "HTTPS: the same login, locked",
+  heading: "HTTPS",
+  secure: true,
+  actors: ["Browser", "Café Wi-Fi router", "shop.com web server"],
+  url: "https://shop.com/login",
+  user: "asha@mail.com",
+  request: ["POST /login", "user=asha@mail.com", "password=chai123"],
+  locked: ["17 03 03 00 5a", "9f a2 c1 7e 04 d8", "b3 51 e6 0a 2c …"],
+  choices: {
+    path: { none: "Nobody", snoop: "Wi-Fi snooper", change: "Someone who changes it" },
+    cert: { valid: "Valid", expired: "Expired", fake: "Fake" },
   },
-  wide: ["app", "same keys|https|tag cert", "_|net|snoop", "_|server|dropped"],
-  tall: ["app / same keys", "https", "tag cert", "net", "snoop", "server dropped"],
-  gaps: [70, 40],
-  links: [
-    "app>https@3-4",
-    "https>net",
-    "net>server",
-    "same~https.0",
-    "keys~https.1",
-    "tag~https.1",
-    "cert~https.2",
-    "net~snoop",
-    "server~dropped",
+  about: {
+    none: { title: "What TLS adds", text: "Secrecy, a change check, and proof that the server is shop.com." },
+    snoop: { title: "What a snooper can still see", text: "The server address, usually the site name, sizes and timing." },
+    change: { title: "Every piece has a check tag", text: "Change one byte and the tag no longer matches." },
+    expired: { title: "Certificates have an end date", text: "After that date browsers stop trusting it. Renew automatically." },
+    fake: { title: "Who signed it matters", text: "Anyone can make a certificate that says shop.com. Only a trusted CA counts." },
+  },
+  idle: { title: "Press Log in", text: "Same café Wi-Fi. This time the address starts with https." },
+  say: {
+    hello: {
+      title: "First, say hello",
+      text: "TCP is connected. The browser asks for a TLS connection to shop.com. No password yet.",
+    },
+    certificate: { title: "The server shows its certificate", text: "It also proves that it holds the matching private key." },
+    checked: {
+      title: "The browser checks the certificate",
+      text: "Trusted signer, right name, not expired. All good. Both sides now share secret keys.",
+    },
+    expired: {
+      title: "The certificate is out of date",
+      text: "The browser stops here and shows a warning. The password is not sent.",
+    },
+    fakeServer: {
+      title: "No trusted signer",
+      text: "The certificate says shop.com, but no authority your browser trusts signed it.",
+    },
+    fakeMiddle: {
+      title: "Someone pretends to be shop.com",
+      text: "The one on the path answered with their own certificate. No trusted authority signed it.",
+    },
+    locked: { title: "The login is locked, then sent", text: "It is the same HTTP request, encrypted before it leaves." },
+    junk: { title: "The Wi-Fi sees scrambled bytes", text: "No path, no headers, no password." },
+    unlocked: { title: "Only shop.com can unlock it", text: "Inside is the normal HTTP request." },
+    lockedReply: { title: "The answer is locked too", text: "200 OK comes back encrypted, with its own check tag." },
+    tamper: { title: "Bytes are changed on the way", text: "The attacker cannot read the answer, but flips some bytes." },
+  },
+  outcomes: {
+    safe: {
+      screen: "Welcome, Asha",
+      attacker: "No attacker here",
+      server: "Your login",
+      title: "Private and checked",
+      why: [
+        "You are logged in. Routers on the way saw only scrambled bytes.",
+        "TLS 1.3 added one round trip before the request.",
+        "Methods, headers and status codes stay the same as HTTP.",
+      ],
+      next: "Put a Wi-Fi snooper on the path.",
+    },
+    unread: {
+      screen: "Welcome, Asha",
+      attacker: "Only shop.com, sizes and timing",
+      server: "Your login",
+      title: "The snooper gets nothing useful",
+      why: [
+        "They saw you visit shop.com, but not your password or the page.",
+        "They watched the whole handshake and still cannot work out the keys.",
+        "HTTPS does not hide which site you visit, unless extra tools are used.",
+      ],
+      next: "Now let someone change the bytes.",
+    },
+    caught: {
+      screen: "Connection error, try again",
+      attacker: "Only scrambled bytes",
+      server: "Your login",
+      title: "The change is caught",
+      why: [
+        "The check tag does not match, so the browser throws the data away and closes the connection.",
+        "The changed page is never shown to you.",
+        "An attacker can still block or break the connection. They cannot fake it.",
+      ],
+      next: "Try an expired or a fake certificate.",
+    },
+    expired: {
+      screen: "Your connection is not private: NET::ERR_CERT_DATE_INVALID",
+      attacker: "Only shop.com. No password",
+      server: "No login",
+      title: "A warning, and nothing is sent",
+      why: [
+        "The browser stopped before sending your login.",
+        "Often the site simply forgot to renew. You still cannot be sure.",
+        "If you click past the warning, you give up that protection. With HSTS there is no such button.",
+      ],
+      next: "Try a fake certificate.",
+    },
+    fake: {
+      screen: "Your connection is not private: NET::ERR_CERT_AUTHORITY_INVALID",
+      attacker: "No password: you stopped",
+      server: "No login",
+      title: "The fake is refused",
+      why: [
+        "The browser stopped before sending your login.",
+        "The certificate is the proof of identity. Without a trusted signer it proves nothing.",
+        "If you click past the warning, a fake server can read everything you type.",
+      ],
+      next: "Set the certificate back to Valid.",
+    },
+  },
+  tools: [
+    "HTTPS uses port 443.",
+    "Let’s Encrypt gives free certificates that renew automatically.",
+    "A load balancer or CDN often ends TLS, so it can read the request.",
   ],
-  trips,
-  events: [at(20, "Done: nothing was read, and the change was caught.")],
-  levels: [
-    {
-      name: "One request",
-      short: "Request",
-      text: "HTTPS is the same HTTP, locked by TLS before it leaves.",
-      parts: [
-        { at: "https.0", name: "HTTP", text: "Same methods, headers and codes.", watch: "Nothing new to learn here." },
-        { at: "https.1", name: "Encrypt", text: "TLS scrambles it.", watch: "Path, headers and body are hidden." },
-        { at: "https.2", name: "Send", text: "Usually port 443.", watch: "Plain HTTP uses port 80." },
-      ],
-    },
-    {
-      name: "What TLS adds",
-      short: "TLS",
-      adds: "Open it up",
-      text: "TLS gives three things: secrecy, a change check, and proof of who the server is.",
-      parts: [
-        { at: ["same", "https.0"], name: "HTTP", text: "It is not changed.", watch: "TLS wraps around it." },
-        { at: ["keys", "https.1"], name: "Keys", text: "Agreed when the connection opens.", watch: "They encrypt the data." },
-        { at: ["tag", "https.1"], name: "Tag", text: "A check added to each piece.", watch: "A changed byte is caught." },
-        { at: "cert", name: "Certificate", text: "Signed by a trusted authority.", watch: "The name must match." },
-      ],
-    },
-    {
-      name: "Both ends",
-      short: "Ends",
-      adds: "Add the network",
-      text: "Only the browser and the server see the text. The network still sees the server address and how much is sent.",
-      parts: [
-        { at: "app", name: "Browser", text: "Checks the certificate first.", watch: "A bad one shows a warning." },
-        { at: "net", name: "Network", text: "Usually sees the site name, not the page.", watch: "Sizes and timing show too." },
-        { at: "server", name: "Server", text: "Unlocks and reads it.", watch: "HTTPS does not hide data from it." },
-      ],
-    },
-    {
-      name: "Attack fails",
-      short: "Attack",
-      adds: "Attack it",
-      text: "A snooper cannot read it, and a change on the way is caught.",
-      parts: [
-        { at: "snoop", name: "Reading", text: "Copies only scrambled bytes.", watch: "The count stays at zero." },
-        { at: "dropped", name: "Changing", text: "The check fails.", watch: "The connection closes." },
-        { at: "net", name: "Faking", text: "A fake server has no valid certificate.", watch: "The browser warns you." },
-      ],
-    },
-  ],
-});
-
-export const httpsWorkflow = detailed(map, "HTTPS", {
-  "HTTP": ["Its errors stay the same: 404, 500.", "curl -v https://…"],
-  "Encrypt": ["No shared version or cipher: no connection.", "OpenSSL, inside the browser."],
-  "Send": ["A blocked port 443 means no connection.", "Nginx listening on 443."],
-  "Keys": ["A stolen session key exposes that session.", "Fresh keys for each connection."],
-  "Tag": ["A wrong tag closes the connection.", "AES-GCM does this."],
-  "Certificate": ["Expired: the browser warns every visitor.", "Let’s Encrypt, auto-renewed."],
-  "Browser": ["A wrong clock can reject a good certificate.", "The lock or site icon shows details."],
-  "Network": ["It can still block or drop the connection.", "A VPN hides the site from it."],
-  "Server": ["A leaked private key allows faking it.", "Load balancer or CDN ends TLS."],
-  "Reading": ["Sizes and timing can still leak hints.", "Wireshark shows only noise."],
-  "Changing": ["The request fails and is not processed.", "The browser may open a new connection."],
-  "Faking": ["Clicking past the warning is the risk.", "HSTS removes that button."],
-});
+};

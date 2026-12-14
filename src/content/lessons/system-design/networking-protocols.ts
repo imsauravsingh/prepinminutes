@@ -1,7 +1,7 @@
 import type { InfographicSpec } from "@/components/infographic/types";
 import type { BoardCard, Lesson, LessonFlow, LessonStep } from "@/components/lessons/types";
 import { transportView } from "@/components/lessons/rules/transport";
-import { transportCompareWorkflow } from "./workflows/transport-compare";
+import { transportCompareScene } from "./workflows/transport-compare";
 import { tcpWorkflow } from "./workflows/tcp";
 import { udpWorkflow } from "./workflows/udp";
 
@@ -264,7 +264,7 @@ export const tcpUdpLesson: Lesson = {
           "Data travels in small packets, and the network can lose some. TCP connects, checks and repeats. UDP just sends.",
         stages: [],
         workflow: [
-          { name: "Compare", what: "Both side by side, at once.", map: transportCompareWorkflow },
+          { name: "Compare", what: "Both side by side, at once.", scene: transportCompareScene },
           { name: "TCP", what: "Connects first. Lost data is sent again, and arrives in order.", map: tcpWorkflow },
           { name: "UDP", what: "Just sends. Lost data stays lost, and order can mix.", map: udpWorkflow },
         ],

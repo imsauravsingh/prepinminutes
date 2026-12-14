@@ -38,7 +38,7 @@ export function MapBodies({
     </g>
   );
 
-  if (body.type === "postcard" || body.type === "tunnel" || body.type === "packets")
+  if (body.type === "postcard" || body.type === "tunnel")
     return <MapArt body={body} area={area} t={t} u={u} />;
 
   if (body.type === "slots") {

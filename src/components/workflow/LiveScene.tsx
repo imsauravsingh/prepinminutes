@@ -2,7 +2,8 @@
 
 /*
  * LiveScene: the shared frame of a live, choose-and-watch scene. Choices on top, the scene's own picture, "who is waiting"
- * time bars, three result facts and a side panel, under the lesson's one button bar. CallWait and QueueWait use it.
+ * time bars, three result facts and a side panel, under the lesson's one button bar. CallWait, QueueWait, WebWait and TlsWait
+ * use it.
  */
 import { JetBrains_Mono } from "next/font/google";
 import { Hourglass, Pause, Play, RotateCcw, StepForward } from "lucide-react";
@@ -133,6 +134,7 @@ export function LiveScene({
   rows,
   marks,
   timer,
+  timeTitle = "Who is waiting",
   legend,
   facts,
   heading,
@@ -157,7 +159,9 @@ export function LiveScene({
   marks?: { row: number; t: number }[];
   /** The number over the time bars. */
   timer: { label: string; value: number };
-  legend: { wait: string; work: string; pause: string };
+  /** Heading over the time bars. */
+  timeTitle?: string;
+  legend: { wait: string; work: string; pause?: string };
   facts: { name: string; value: string; bad?: boolean }[];
   heading: string;
   caseLine: string;
@@ -233,7 +237,7 @@ export function LiveScene({
 
           <div className={styles.time}>
             <div className={styles.timeHead}>
-              <h4>Who is waiting</h4>
+              <h4>{timeTitle}</h4>
               <p>
                 {timer.label} <b>{sec(timer.value)}</b>
               </p>
@@ -277,7 +281,7 @@ export function LiveScene({
             <p className={styles.legend}>
               <span data-kind="wait">{legend.wait}</span>
               <span data-kind="work">{legend.work}</span>
-              <span data-kind="pause">{legend.pause}</span>
+              {legend.pause && <span data-kind="pause">{legend.pause}</span>}
               <small>Drag to move through time. Illustrative timings.</small>
             </p>
           </div>

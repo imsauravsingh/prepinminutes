@@ -1,59 +1,100 @@
-import { at, makeMap } from "@/components/workflow/makeMap";
-import type { MapBody, MapIcon } from "@/components/workflow/mapTypes";
+import type { RaceWaitSpec } from "@/components/workflow/mapTypes";
 
 /*
- * TCP and UDP in one picture: both send numbered packets through a router that loses packet 2. Both lanes play at the same
- * time. All timings are illustrative.
+ * TCP and UDP side by side: the same packets 1, 2, 3 sent both ways, and packet 2 is lost. Four moments, the same columns in
+ * both lanes. All timings are illustrative.
  */
-const ENDS: [string, string] = ["Sender", "Receiver"];
-const lane = (title: string, icon: MapIcon, body: MapBody) => ({ title, icon, body, show: [0, 3] as [number, number] });
-const stack = (w: number, h: number) => ({ tcp: { x: 0, y: 0, w, h }, udp: { x: 0, y: h + 12, w, h } });
-
-export const transportCompareWorkflow = makeMap({
-  title: "TCP and UDP side by side",
-  begin: "The same packets, sent two ways.",
-  nodes: {
-    tcp: lane("TCP: confirmed and in order", "shield", { type: "packets", ends: ENDS, router: "Internet router", ack: true }),
-    udp: lane("UDP: sent once, no reply", "route", { type: "packets", ends: ENDS, router: "Internet router" }),
-  },
-  places: { wide: stack(640, 196), tall: stack(484, 350) },
-  links: [],
-  trips: [],
-  events: [
-    at(2.3, "Packet 2 is lost at a router, in both lanes."),
-    at(4.2, "TCP: the receiver only confirms up to 1. UDP sends no reply."),
-    at(6.3, "TCP sends packet 2 again. UDP never does."),
-    at(8.4, "TCP gives the app 1, 2, 3. UDP gave it 1, 4, 3."),
-    at(9.5, "TCP: nothing missing. UDP: no waiting, but a gap."),
+export const transportCompareScene: RaceWaitSpec = {
+  kind: "race-wait",
+  title: "Send 1, 2, 3. Packet 2 gets lost.",
+  lanes: [
+    { name: "TCP", what: "Checks that everything arrives" },
+    { name: "UDP", what: "Just sends" },
   ],
-  levels: [
+  steps: [
     {
-      name: "Side by side",
-      short: "Both",
-      text: "Both lanes play together.",
-      parts: [],
-      sections: [
+      name: "Connect",
+      lanes: [
         {
-          title: "TCP",
-          lines: ["Connects first, numbers the data, confirms it and resends what is lost.", "Real example: downloading a file."],
+          lines: [
+            { text: "SYN: can we talk?", way: "go" },
+            { text: "SYN-ACK: yes", way: "back" },
+            { text: "ACK: good", way: "go" },
+          ],
+          say: "Handshake first. No data yet.",
+        },
+        { none: "No handshake", lines: [], say: "Nothing to set up. It can send at once." },
+      ],
+    },
+    {
+      name: "Send",
+      lanes: [
+        {
+          lines: [
+            { text: "packet 1", way: "go" },
+            { text: "packet 2", way: "go" },
+            { text: "packet 3", way: "go" },
+          ],
+          say: "Sends 1, 2, 3. Waits to hear they arrived.",
         },
         {
-          title: "UDP",
           lines: [
-            "Sends each packet at once. No connection, no confirmation, no resend.",
-            "Real example: the sound and video of a live call.",
+            { text: "packet 1", way: "go" },
+            { text: "packet 2", way: "go" },
+            { text: "packet 3", way: "go" },
           ],
-        },
-        {
-          title: "How they differ",
-          lines: [
-            "Start: TCP does a handshake. UDP just sends.",
-            "Loss: TCP resends. UDP does not.",
-            "Order: TCP delivers in order. UDP may not.",
-            "Use: TCP when every byte matters, UDP when late data is useless.",
-          ],
+          say: "Sends 1, 2, 3. Waits for no reply.",
         },
       ],
     },
+    {
+      name: "Packet 2 is lost",
+      differs: "They differ here",
+      lanes: [
+        {
+          lines: [
+            { text: "packet 2", way: "go", lost: true },
+            { text: "ACK: I have only 1", way: "back" },
+            { text: "packet 2 again", way: "go" },
+            { text: "ACK: I have 1, 2, 3", way: "back" },
+          ],
+          say: "Sends 2 again. Packet 3 waits for it.",
+        },
+        {
+          lines: [{ text: "packet 2", way: "go", lost: true }],
+          none: "No reply. No resend.",
+          say: "The sender never knows. 2 is gone.",
+        },
+      ],
+    },
+    {
+      name: "What the app gets",
+      lanes: [
+        { lines: [], gets: ["1", "2", "3"], time: { share: 1, word: "Later" }, say: "All three, in order. But later." },
+        { lines: [], gets: ["1", "", "3"], time: { share: 0.5, word: "Sooner" }, say: "Sooner. But 2 is missing." },
+      ],
+    },
   ],
-});
+  sections: [
+    {
+      title: "TCP",
+      lines: ["Connects first, numbers the data, confirms it and resends what is lost.", "Real example: downloading a file."],
+    },
+    {
+      title: "UDP",
+      lines: [
+        "Sends each packet at once. No connection, no confirmation, no resend.",
+        "Real example: the sound and video of a live call.",
+      ],
+    },
+    {
+      title: "How they differ",
+      lines: [
+        "Start: TCP does a handshake. UDP just sends.",
+        "Loss: TCP resends. UDP does not.",
+        "Order: TCP delivers in order. UDP may not.",
+        "Use: TCP when every byte matters, UDP when late data is useless.",
+      ],
+    },
+  ],
+};

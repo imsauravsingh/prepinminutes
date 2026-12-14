@@ -1,14 +1,14 @@
 import type { InfographicSpec } from "@/components/infographic/types";
 import type { BoardCard, Lesson, LessonFlow, LessonStep } from "@/components/lessons/types";
 import { httpView } from "@/components/lessons/rules/http";
-import { httpWorkflow } from "./workflows/http";
-import { httpsWorkflow } from "./workflows/https";
-import { tlsWorkflow } from "./workflows/tls";
+import { httpScene } from "./workflows/http";
+import { httpsScene } from "./workflows/https";
+import { tlsScene } from "./workflows/tls";
 import { compareWorkflow } from "./workflows/http-compare";
 
 /*
  * HTTP, HTTPS & TLS (FND). The language spoken over the connection, and how it's kept private.
- * Engines per step: 1 overview (compare + three workflows + infographic) · 2 diagram · 3 diagram (snooper) · 4 diagram + tap targets
+ * Engines per step: 1 overview (compare map + three live scenes + infographic) · 2 diagram · 3 diagram (snooper) · 4 diagram + tap targets
  * · 5 diagram + Try It (rules: http) · 6 comparison · 7 flip · 8 pick · 9 sort · 10 comparison · 11 columns.
  */
 
@@ -286,9 +286,9 @@ export const httpLesson: Lesson = {
         stages: [],
         workflow: [
           { name: "Compare", what: "HTTP, TLS and HTTPS side by side.", map: compareWorkflow },
-          { name: "HTTP", what: "Readable text. Anyone on the path can read or change it.", map: httpWorkflow },
-          { name: "HTTPS", what: "The same HTTP, locked. Changes are caught.", map: httpsWorkflow },
-          { name: "TLS", what: "The lock itself. Also used by email, databases and services.", map: tlsWorkflow },
+          { name: "HTTP", what: "Readable text. Anyone on the path can read or change it.", scene: httpScene },
+          { name: "HTTPS", what: "The same HTTP, locked. Changes are caught.", scene: httpsScene },
+          { name: "TLS", what: "The lock itself. Also used by email, databases and services.", scene: tlsScene },
         ],
         infographic: HTTP_INFOGRAPHIC,
       },
