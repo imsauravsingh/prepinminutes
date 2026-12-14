@@ -2,147 +2,197 @@ import { at, detailed, makeMap, trip, type Step } from "@/components/workflow/ma
 import type { MapTrip } from "@/components/workflow/mapTypes";
 
 /*
- * UDP at four levels: four packets are just sent. Packet 2 is lost and stays lost, and packet 4 overtakes packet 3.
- * All timings are illustrative.
+ * UDP at four levels: calling the delivery partner from a food delivery app. Three words go out, the middle one is lost and
+ * is never sent again, the partner hears a short gap and the call goes on. All timings are illustrative.
  */
-const send = (start: number, label: string, say: string[], land: Step[3], slow = 0.6): MapTrip =>
+const send = (start: number, label: string, say: string[], land: Step[3]): MapTrip =>
   trip(start, label, label, [
     ["app", 0.1],
     ["udp.0", 0.4, undefined, { travel: 0.5 }],
     ["udp.1", 0.5, say, { travel: 0.3, mark: "ok" }],
     ["net", 0.15, undefined, { travel: 0.6 }],
-    ["server", 0.6, undefined, { travel: slow, ...land }],
+    ["server", 0.3, undefined, { travel: 0.6 }],
+    ["partner", 0.6, undefined, { travel: 0.6, ...land }],
   ]);
 
-const got = (cell: number, n: string): Step[3] => ({ add: { server: { count: 1 } }, set: { order: { [cell]: n } } });
+const heard = (cells: Record<string, string>): Step[3] => ({ add: { partner: { count: 1 } }, set: { heard: cells } });
 
 const trips: MapTrip[] = [
-  send(0.4, "packet 1", ["n: No handshake. Packet 1 just goes.", "f: UDP sends at once."], got(0, "1")),
-  trip(4.2, "packet 2", "packet 2", [
+  send(0.4, "Come", ["n: No hello first. “Come” just goes.", "f: UDP sends “Come” at once."], heard({ 0: "Come" })),
+  trip(4.2, "to the", "to the", [
     ["app", 0.1],
     ["udp.0", 0.4, undefined, { travel: 0.5 }],
-    ["udp.1", 0.5, "n: Packet 2 goes. No copy is kept.", { travel: 0.3 }],
+    ["udp.1", 0.5, "n: “to the” goes. No copy is kept.", { travel: 0.3 }],
     [
       "net",
       1.2,
-      "!: Packet 2 is lost. Nobody sends it again.",
+      "!: “to the” is lost. Nobody sends it again.",
       {
         travel: 0.6,
         tone: "bad",
         label: "lost",
         mark: "bad",
         add: { lost: { count: 1 } },
-        set: { net: { status: "down", text: "dropped 2" } },
+        set: { net: { status: "down" } },
       },
     ],
   ]),
-  // packet 3 takes a slower road, so packet 4 gets there first
-  send(8.4, "packet 3", ["n: Packet 3 goes. It takes a slow road."], got(2, "3"), 4.2),
-  send(9.8, "packet 4", ["n: Packet 4 goes right after it.", "f!: Packet 4 gets there before packet 3."], got(1, "4")),
-  send(17, "packet 5", ["n: The sender never waits. It keeps the same pace.", "f: No goodbye either. It just stops."], {
-    add: { server: { count: 1 } },
+  send(8.4, "blue gate", ["n: “blue gate” goes right on time.", "f!: The partner hears a short gap, then “blue gate”."], {
+    ...heard({ 1: "(gap)", 2: "blue gate" }),
   }),
 ];
 
 const map = makeMap({
-  title: "UDP, from one packet to a lost one",
-  begin: "A game sends the player’s position again and again.",
+  title: "UDP, calling your delivery partner",
+  begin: "You call the delivery partner from the app and say: “Come to the blue gate”.",
   follow: "udp",
   nodes: {
-    app: { title: "Sender app", icon: "browser", show: [2, 3] },
+    app: { title: "Your Phone", icon: "phone", show: [2, 3] },
     udp: {
-      title: "UDP (sender)",
+      title: "UDP (on your phone)",
       short: "UDP",
       icon: "route",
       w: 300,
       show: [0, 3],
       body: {
         type: "stages",
-        reply: "nothing comes back",
+        reply: "no OK comes back",
         items: [
-          { name: "Label", note: "add port" },
+          { name: "Add port", note: "which app" },
           { name: "Send", note: "right now" },
-          { name: "Forget", note: "no copy" },
         ],
       },
     },
-    header: { title: "Header", icon: "page", body: { type: "fact", text: "8 bytes" }, show: [1, 1] },
-    hello: { title: "Handshake", icon: "key", body: { type: "fact", text: "none" }, show: [1, 1] },
-    copies: { title: "Copy kept", icon: "storage", body: { type: "fact", text: "none" }, show: [1, 1] },
-    lost: { title: "Lost for good", icon: "chart", body: { type: "count", unit: "packets" }, show: [2, 3] },
-    net: { title: "Network", icon: "route", body: { type: "fact", text: "can lose data" }, show: [2, 3] },
-    server: { title: "Receiver", icon: "service", body: { type: "count", unit: "packets" }, show: [2, 3] },
-    order: { title: "Arrival order", icon: "timer", body: { type: "blocks", cols: 3, cells: ["", "", ""] }, show: [2, 3] },
+    port: { title: "Port", icon: "page", body: { type: "fact", text: "call app" }, show: [1, 1] },
+    hello: { title: "Hello first", icon: "key", body: { type: "fact", text: "not needed" }, show: [1, 1] },
+    gone: { title: "If lost", icon: "timer", body: { type: "fact", text: "no resend" }, show: [1, 1] },
+    lost: { title: "Lost for good", icon: "chart", body: { type: "count", unit: "lost" }, show: [2, 3] },
+    net: { title: "Internet", icon: "route", body: { type: "fact", text: "can lose data" }, show: [2, 3] },
+    server: { title: "Call Server", icon: "service", body: { type: "fact", text: "passes it on" }, show: [2, 3] },
+    partner: {
+      title: "Delivery Partner’s Phone",
+      short: "Partner’s Phone",
+      icon: "phone",
+      w: 250,
+      body: { type: "count", unit: "heard" },
+      show: [2, 3],
+    },
+    heard: {
+      title: "Partner hears",
+      icon: "person",
+      w: 250,
+      body: { type: "blocks", cols: 3, cells: ["", "", ""] },
+      show: [2, 3],
+    },
   },
-  wide: ["app", "header hello|udp|copies / _|udp|lost", "net", "server|order"],
-  tall: ["app / header hello", "udp", "copies / lost", "net", "server order*2"],
-  gaps: [70, 40],
-  links: ["app>udp@3-4", "udp>net", "net>server", "header~udp.0", "hello~udp.1", "copies~udp.2", "server~order"],
+  wide: ["app", "port hello|udp|gone / _|udp|lost", "net", "server|partner|heard"],
+  tall: ["app / port hello", "udp", "gone / lost", "net", "server _*2", "partner heard*2"],
+  gaps: [50, 40],
+  links: ["app>udp@3-4", "udp>net", "net>server", "server>partner", "port~udp.0", "hello~udp.1", "gone~udp.1", "partner~heard"],
   trips,
-  events: [at(21, "Done: one packet is missing, and the order was mixed.")],
+  events: [at(13, "“to the” never came. The call just goes on.")],
   levels: [
     {
-      name: "One packet",
-      short: "Packet",
-      text: "UDP adds a port number and sends. It does not connect, wait or check.",
+      name: "One word",
+      short: "Word",
+      text: "UDP adds a port number and sends. Real calls send a tiny piece of sound about every 20 ms; we use words.",
+      notes: ["With TCP here: a lost word is sent again, so the call would pause."],
       parts: [
-        { at: "udp.0", name: "Label", text: "Adds which app should get it.", watch: "This is the port number." },
-        { at: "udp.1", name: "Send", text: "Goes out at once.", watch: "No handshake comes first." },
-        { at: "udp.2", name: "Forget", text: "UDP keeps nothing.", watch: "So it cannot send it again." },
+        {
+          at: "udp.0",
+          name: "Add port",
+          text: "Says which app should get the sound.",
+          watch: "Like a door number on the phone.",
+        },
+        { at: "udp.1", name: "Send", text: "Sends the word at once.", watch: "It does not wait for any OK." },
       ],
     },
     {
       name: "Inside UDP",
       short: "UDP",
       adds: "Open it up",
-      text: "There is very little inside. No handshake, no copies, no numbers for order. That is why it is quick.",
+      text: "There is very little inside. No hello, no copy, no resend. That is why it is quick.",
+      notes: ["With TCP here: hello first, a copy kept, and a wait for OK."],
       parts: [
-        { at: ["header", "udp.0"], name: "Header", text: "Only 8 bytes.", watch: "TCP needs 20 bytes or more." },
-        { at: ["hello", "udp.1"], name: "Handshake", text: "There is none.", watch: "The first packet carries data." },
-        { at: ["copies", "udp.2"], name: "Copy kept", text: "There is none.", watch: "A lost packet cannot be repeated." },
+        { at: ["port", "udp.0"], name: "Port", text: "Picks the call app on the other side.", watch: "UDP adds only 8 bytes." },
+        {
+          at: ["hello", "udp.1"],
+          name: "Hello first",
+          text: "UDP has none. The first piece carries sound.",
+          watch: "The call app sets up the call separately.",
+        },
+        {
+          at: ["gone", "udp.1"],
+          name: "If lost",
+          text: "UDP does not notice and does not resend.",
+          watch: "Old sound is not useful in a live call.",
+        },
       ],
     },
     {
-      name: "Both ends",
-      short: "Ends",
-      adds: "Add the network",
-      text: "The receiving app gets each packet as it arrives. No answer goes back to the sender.",
+      name: "The call path",
+      short: "Path",
+      adds: "Add the services",
+      text: "The sound goes over the internet to the Call Server, which passes it on to the partner’s phone, again with UDP.",
+      notes: ["With TCP here: one lost word would hold back the words after it."],
       parts: [
-        { at: "net", name: "Network", text: "Routers may drop or delay packets.", watch: "It turns red when packet 2 is lost." },
-        { at: "server", name: "Receiver", text: "Takes what comes.", watch: "It sends no confirmation." },
-        { at: "order", name: "Arrival order", text: "What the app saw, in order.", watch: "4 comes before 3." },
-      ],
-    },
-    {
-      name: "Loss stays lost",
-      short: "Loss",
-      adds: "Break it",
-      text: "If order or loss matters, the app must handle it itself. A game simply uses the newest position.",
-      parts: [
-        { at: "lost", name: "Lost for good", text: "Nobody sends it again.", watch: "It counts packet 2." },
-        { at: "order", name: "No order", text: "UDP does not sort packets.", watch: "The app sees 1, 4, 3." },
+        {
+          at: "app",
+          name: "Your Phone",
+          text: "Turns your voice into small pieces.",
+          watch: "It keeps sending at the same pace.",
+        },
         {
           at: "net",
-          name: "No slowing",
-          text: "UDP alone does not slow down on loss.",
-          watch: "Packet 5 goes at the same pace.",
+          name: "Internet",
+          text: "Carries the pieces. It may drop or delay them.",
+          watch: "It turns red when “to the” is lost.",
+        },
+        {
+          at: "server",
+          name: "Call Server",
+          text: "Passes your voice to the partner.",
+          watch: "It does not ask for lost pieces here.",
+        },
+        { at: "partner", name: "Partner’s Phone", text: "Plays each piece as it comes.", watch: "It sends no OK back." },
+      ],
+    },
+    {
+      name: "A lost word",
+      short: "Loss",
+      adds: "Break it",
+      text: "The partner hears “Come … blue gate”. The gap is short and the call goes on.",
+      notes: ["With TCP here: all three words arrive, but late."],
+      parts: [
+        { at: "lost", name: "Lost for good", text: "“to the” is never sent again.", watch: "UDP kept no copy." },
+        {
+          at: "heard",
+          name: "Short gap",
+          text: "The partner hears a gap where the word was.",
+          watch: "You can say it again if needed.",
+        },
+        {
+          at: "net",
+          name: "Call goes on",
+          text: "UDP alone does not stop or slow down on loss.",
+          watch: "“blue gate” comes on time.",
         },
       ],
     },
   ],
 });
 
-export const udpWorkflow = detailed(map, "UDP", {
-  "Label": ["No app on that port: the data is dropped.", "DNS uses port 53."],
-  "Send": ["Sending too fast can flood the network.", "sendto() on a socket."],
-  "Forget": ["A lost packet is gone unless the app resends.", "Voice calls skip the gap."],
-  "Header": ["A bad checksum: the packet is dropped.", "Wireshark shows its 4 fields."],
-  "Handshake": ["The sender cannot tell if anyone listens.", "A DNS query is sent directly."],
-  "Copy kept": ["The app must keep its own copy if needed.", "QUIC does this over UDP."],
-  "Network": ["Some firewalls block UDP.", "Video apps then fall back to TCP."],
-  "Receiver": ["If it is slow, extra packets are dropped.", "A game server."],
-  "Arrival order": ["Old data may arrive after new data.", "RTP adds its own numbers."],
-  "Lost for good": ["A glitch in sound or picture.", "The app may conceal it."],
-  "No order": ["The app may show stale positions.", "Games ignore older updates."],
-  "No slowing": ["It can crowd out other traffic.", "QUIC adds congestion control."],
+export const udpWorkflow = detailed(map, "Calling the delivery partner: UDP", {
+  "Add port": ["A wrong or closed port: the piece is dropped.", "Wireshark shows the port."],
+  Send: ["A lost piece stays lost. A slow one comes late.", "sendto() on a socket."],
+  Port: ["No app on that port: nothing is heard.", "A UDP socket."],
+  "Hello first": ["The phone cannot tell if a piece arrived.", "WebRTC sets up the call first."],
+  "If lost": ["A small gap in the sound.", "The call app may hide the gap."],
+  "Your Phone": ["On weak signal, your voice breaks up.", "A WebRTC call."],
+  Internet: ["Some networks block UDP; calls may then use TCP.", "ping and traceroute."],
+  "Call Server": ["If it is slow, you both hear a delay.", "A TURN or media server."],
+  "Partner’s Phone": ["Very late pieces are thrown away.", "A jitter buffer."],
+  "Lost for good": ["More losses make the call hard to follow.", "Call quality stats show loss."],
+  "Short gap": ["A long gap: the partner asks you to repeat.", "Opus can hide small gaps."],
+  "Call goes on": ["Heavy loss: the app must lower sound quality itself.", "WebRTC does this."],
 });

@@ -92,6 +92,31 @@ ok("opening page: compare first, then TCP and UDP workflow tabs, and the infogra
     ],
   );
 });
+ok("TCP and UDP tabs: the food app's services, and every link, stop and part ends on a real node and stage", () => {
+  const [tcp, udp] = L.steps[0].overview.workflow.slice(1).map((p) => p.map);
+  for (const [map, names] of [
+    [tcp, ["Your Phone", "Internet", "Order Service", "Payment Service"]],
+    [udp, ["Your Phone", "Internet", "Call Server", "Delivery Partner’s Phone"]],
+  ]) {
+    const titles = Object.values(map.nodes).map((x) => x.title);
+    for (const name of names) assert.ok(titles.includes(name), name);
+    for (const bad of ["Numbers", "Copy kept", "Header"]) assert.ok(!titles.includes(bad), bad);
+    const real = (place) => {
+      const [id, port] = place.split(".");
+      const node = map.nodes[id];
+      assert.ok(node, `${map.title}: ${place}`);
+      if (port === undefined) return;
+      const b = node.body;
+      assert.ok(port === "back" ? b.reply : Number(port) < b.items.length, `${map.title}: ${place}`);
+    };
+    for (const l of map.links) [l.from, l.to].forEach(real);
+    for (const t of map.trips) for (const x of t.stops) real(x.at);
+    for (const l of map.levels) {
+      for (const p of l.parts) [p.at].flat().forEach(real);
+      assert.equal(l.notes.length, 1, `${map.title}: one line on the other protocol`);
+    }
+  }
+});
 ok("diagram steps, tap targets and every Try It setting only draw linked parts that are on screen", () => {
   const views = [];
   for (const st of L.steps.filter((s) => s.show.length)) {
