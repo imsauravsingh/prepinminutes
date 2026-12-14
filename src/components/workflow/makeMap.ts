@@ -77,6 +77,8 @@ const size = ({ body, w, h, th }: NodeSpec): { w: number; h: number; th: number 
         return [136, 58, 64];
       case "bars":
         return [300, 66, 78];
+      case "pipe":
+        return [210, 84, 92];
       case "slots":
         return [Math.max(130, 42 * body.size + 18), 70, 84];
       case "log":
@@ -205,20 +207,29 @@ export function makeMap(spec: {
   begin: string;
   follow?: string;
   nodes: Record<string, NodeSpec>;
-  wide: string[];
-  tall: string[];
+  wide?: string[];
+  tall?: string[];
+  /** Exact places, for a picture the column and row forms cannot describe. Groups then need their own too. */
+  places?: { wide: Record<string, Box>; tall: Record<string, Box> };
   /** Space between columns, and between phone rows, when the usual does not suit. */
   gaps?: [number, number];
   /** "a>b" is a road for cards, "a~b" a quiet lookup line. A stage can be an end: "key~gate.2". Add "@2-3" for some levels only. */
   links: string[];
-  levels: [LevelSpec, LevelSpec, LevelSpec, LevelSpec];
+  /** Four levels, or one for a picture that shows everything at once. */
+  levels: [LevelSpec, LevelSpec, LevelSpec, LevelSpec] | [LevelSpec];
+  heading?: string;
   trips: MapTrip[];
   events?: MapEvent[];
 }): WorkflowMap {
   const [col, row] = spec.gaps ?? [GAP.col, GAP.row];
-  const places = { wide: placeWide(spec.nodes, spec.wide, col), tall: placeTall(spec.nodes, spec.tall, row) };
+  const places = spec.places ?? {
+    wide: placeWide(spec.nodes, spec.wide!, col),
+    tall: placeTall(spec.nodes, spec.tall!, row),
+  };
+  const given: LevelSpec[] = spec.levels;
+  const levels = [0, 1, 2, 3].map((i) => given[Math.min(i, given.length - 1)]);
   for (const [id, { body }] of Object.entries(spec.nodes))
-    if (body?.type === "group")
+    if (body?.type === "group" && !spec.places)
       for (const boxes of [places.wide, places.tall]) {
         const b = around(
           body.of.map((x) => boxes[x]),
@@ -272,10 +283,13 @@ export function makeMap(spec: {
         to,
         quiet: quiet || undefined,
         show: only ? [only[0], only.at(-1)!] : [Math.max(a.show[0], b.show[0]), Math.min(a.show[1], b.show[1])],
-        sides: { wide: sidesOf(a.wide, b.wide, false), tall: sidesOf(a.tall, b.tall, true) },
+        // Exact places put phone columns side by side, so there a link leaves by the side when it can.
+        sides: { wide: sidesOf(a.wide, b.wide, false), tall: sidesOf(a.tall, b.tall, !spec.places) },
       };
     }),
-    levels: spec.levels.map((l, i) => ({ ...l, wide: view(i, "wide"), tall: view(i, "tall") })) as WorkflowMap["levels"],
+    views: given.length < 4 ? given.length : undefined,
+    heading: spec.heading,
+    levels: levels.map((l, i) => ({ ...l, wide: view(i, "wide"), tall: view(i, "tall") })) as WorkflowMap["levels"],
     trips: spec.trips
       .map((t) => ({
         ...t,

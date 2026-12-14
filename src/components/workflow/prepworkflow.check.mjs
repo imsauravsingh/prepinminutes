@@ -127,7 +127,7 @@ for (const [file, map] of maps) {
       const n = cells.count?.value ?? 0;
       assert(n >= 0, `${id} count is ${n}`);
       if (body?.type === "pool" || body?.type === "tokens") assert(n <= body.size, `${id} holds ${n}`);
-      if (body?.type === "slots") assert(cells.items?.value.split(" ").length <= body.size, `${id}: ${cells.items?.value}`);
+      if (body?.type === "slots" || body?.type === "pipe") assert((cells.items?.value.split(" ").filter(Boolean).length ?? 0) <= body.size, `${id}: ${cells.items?.value}`);
     }
   for (const tall of [false, true]) {
     const plan = new MapPlan(map, tall);
@@ -171,7 +171,7 @@ for (const [file, map] of maps) {
     for (const j of made.journeys)
       for (let t = j.trip.start; t < j.end; t += 0.05) assert(cardAt(plan, j, t, 30).at.every(Number.isFinite), j.trip.id);
   }
-  for (let level = 0; level < 4; level++) {
+  for (let level = 0; level < (map.views ?? 4); level++) {
     const story = mapStory(made, level);
     assert(story.length > 4, `level ${level + 1} has a story`);
     for (let i = 2; i < story.length; i++) assert(story[i].t - story[i - 1].t > 0.4, `level ${level + 1}: lines can be read`);

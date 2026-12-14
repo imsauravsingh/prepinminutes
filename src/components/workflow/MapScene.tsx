@@ -115,7 +115,7 @@ export function MapScene({
             tall ? { x: b.x + b.w - 10, y: b.y + 13 * u, a: "end" } : { x: b.x + 10, y: b.y + 14 * u, a: "start" },
             (tall && node.short) || node.title,
             1,
-            { size: 11, kind: "plain" },
+            body.strong ? { size: 14.5, kind: "core" } : { size: 11, kind: "plain" },
           )}
         </g>
       );

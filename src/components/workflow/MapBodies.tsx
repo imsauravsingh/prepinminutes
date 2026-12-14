@@ -2,7 +2,7 @@ import type { Box } from "./layout";
 import { numberOf, textOf, type stateOf } from "./map";
 import type { MapBody } from "./mapTypes";
 import { pen } from "./pen";
-import { clamp } from "./timing";
+import { clamp, ramp } from "./timing";
 
 /** The inside of the components that fill their box. `area` is the room left under the title. */
 export function MapBodies({
@@ -45,6 +45,73 @@ export function MapBodies({
     const high = Math.min(h, Math.max(24 * u, step * 0.7));
     return Array.from({ length: body.size }, (_, i) =>
       cell(i, { x: x + i * step, y: y + (h - high) / 2, w: step - 4, h: high }, items[i] ?? "", items[i] ? "cell-full" : "cell"),
+    );
+  }
+
+  if (body.type === "pipe") {
+    const cell = state[id]?.items;
+    const list = (value: unknown) =>
+      String(value ?? "")
+        .split(" ")
+        .filter(Boolean);
+    const [now, was] = [list(cell?.value), list(cell?.was)];
+    const moved = cell ? ramp(t, cell.t, 0.45) : 1;
+    const high = Math.min(h - 13 * u, 36 * u);
+    const mid = y + (h - 13 * u - high) / 2 + high / 2;
+    const end = 7 * u;
+    const room = w - end * 4;
+    const step = room / body.size;
+    // The oldest message waits at the right, next to the way out.
+    // `back` mirrors it: in on the right, out on the left.
+    const flip = (left: number) => (body.back ? 2 * x + w - left - step : left);
+    const place = (i: number) => flip(x + w - end * 2 - (i + 1) * step);
+    const [enter, out] = [flip(x + end), flip(x + w - end - step)];
+    const message = (label: string, left: number, o: number) => (
+      <g key={label} opacity={o}>
+        {rect({ x: left + 2 * u, y: mid - high / 2 + 5 * u, w: step - 4 * u, h: high - 10 * u }, "message", 3 * u)}
+        {text({ x: left + step / 2, y: mid + 4 * u, a: "middle" }, label, 1, {
+          size: fit(label, step - 6 * u, 11),
+          kind: "step-on",
+        })}
+      </g>
+    );
+    const gap = 18 * u;
+    const drift = (t * 14 * u) % gap;
+    const point = body.back ? -4 * u : 4 * u;
+    return (
+      <g data-pipe={id}>
+        {rect({ x: x + end, y: mid - high / 2, w: w - end * 2, h: high }, "pipe", 0)}
+        {Array.from({ length: Math.floor((w - end * 4) / gap) }, (_, i) => (
+          <path
+            key={i}
+            d={`M${x + end * 2 + i * gap + (body.back ? gap - drift : drift)},${mid - 4 * u}l${point},${4 * u}l${-point},${4 * u}`}
+            data-flow=""
+          />
+        ))}
+        {[x + end, x + w - end].map((cx) => (
+          <ellipse key={cx} cx={cx} cy={mid} rx={end} ry={high / 2} data-box="pipe-mouth" />
+        ))}
+        {now.map((label, i) => {
+          const before = was.indexOf(label);
+          const from = before < 0 ? enter : place(before);
+          return message(label, from + (place(i) - from) * moved, before < 0 ? moved : 1);
+        })}
+        {moved < 1 &&
+          was.map((label, i) => (now.includes(label) ? null : message(label, place(i) + (out - place(i)) * moved, 1 - moved)))}
+        {text({ x: body.back ? x + w : x, y: mid + high / 2 + 12 * u, a: body.back ? "end" : "start" }, "in", 1, {
+          size: 10.5,
+          kind: "plain",
+        })}
+        {text(
+          { x: body.back ? x : x + w, y: mid + high / 2 + 12 * u, a: body.back ? "start" : "end" },
+          w > 130 * u ? "out: oldest first" : "out",
+          1,
+          {
+            size: 10.5,
+            kind: "plain",
+          },
+        )}
+      </g>
     );
   }
 

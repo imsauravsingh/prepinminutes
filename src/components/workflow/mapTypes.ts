@@ -55,8 +55,10 @@ export type MapBody =
   | { type: "tree"; levels: string[][] }
   /** Cells in a grid. Light one with "id.0". State "0", "1" … replaces a label; an empty one is free space. */
   | { type: "blocks"; cols: number; cells: string[] }
-  /** A border around other nodes, such as a zone or a team. */
-  | { type: "group"; of: string[] };
+  /** A message queue drawn as a pipe: in on the left, out on the right (`back` turns it round), oldest first. State: items, as for slots. */
+  | { type: "pipe"; size: number; back?: boolean }
+  /** A border around other nodes, such as a zone or a team. `strong` draws its name large. */
+  | { type: "group"; of: string[]; strong?: boolean };
 
 export type MapNode = {
   title: string;
@@ -128,7 +130,12 @@ export type MapLevel = {
   text: string;
   wide: Box;
   tall: Box;
-  parts: { at: string | string[]; name: string; text: string; watch: string }[];
+  /** Short lines under the level text. */
+  notes?: string[];
+  /** Headed blocks of short lines, for a level that explains ideas rather than parts (`parts` is then empty). */
+  sections?: { title: string; lines: string[] }[];
+  /** `down` and `tool` are optional short lines: what happens if it is slow or down, and a real example. */
+  parts: { at: string | string[]; name: string; text: string; watch?: string; down?: string; tool?: string }[];
 };
 
 /** A lesson about more than one thing shows them one after another, each with its own map. */
@@ -141,6 +148,10 @@ export type WorkflowMap = {
   nodes: Record<string, MapNode>;
   links: MapLink[];
   levels: [MapLevel, MapLevel, MapLevel, MapLevel];
+  /** Fewer than four levels: only this many tabs, and Next leads on after the last. The rest repeat it, unseen. */
+  views?: number;
+  /** A small heading over every level in the side panel, so two parts of a lesson are never mixed up. */
+  heading?: string;
   /** Node whose current visitor is named under the picture at the first two levels. */
   follow?: string;
   trips: MapTrip[];

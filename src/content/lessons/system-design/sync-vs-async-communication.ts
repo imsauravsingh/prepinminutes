@@ -1,11 +1,15 @@
+import type { InfographicSpec } from "@/components/infographic/types";
 import type { Lesson, LessonStep } from "@/components/lessons/types";
 import type { LiveSim, TraceSim } from "@/components/sim/types";
+import { asyncQueueWorkflow } from "./workflows/async-queue";
+import { syncCallWorkflow } from "./workflows/sync-call";
+import { syncCompareWorkflow } from "./workflows/sync-compare";
 
 /*
  * Synchronous vs Asynchronous Communication (FND026). Who waits, and what that does to a system.
- * Engines per step: 1 diagram + tap targets (sync / async) · 2 diagram · 3 PrepSim live + switches (C slow, C down)
- * · 4 PrepSim trace (queue absorbs a spike and an outage) · 5 columns comparison · 6 diagram (202 + job id)
- * · 7 pick · 8 flip.
+ * Engines per step: 1 overview (compare + two workflows + infographic) · 2 diagram + tap targets (sync / async) · 3 diagram
+ * · 4 PrepSim live + switches (C slow, C down) · 5 PrepSim trace (queue absorbs a spike and an outage) · 6 columns comparison
+ * · 7 diagram (202 + job id) · 8 pick · 9 flip.
  * Numbers: chain of 3 services at 99.9% each = 0.999^3 = 99.7% (independent failures); latency 20 + 30 + 100 ms work + 3 x 10 ms hops = 180 ms.
  */
 
@@ -115,6 +119,137 @@ export const QUEUE_SIM: TraceSim = {
   ],
 };
 
+/** A small drawing for one side of the infographic: a row of labelled boxes joined by arrows. */
+const pic = (label: string, fill: string, words: string[]) =>
+  `<svg viewBox="0 0 440 70" aria-label="${label}">${words
+    .map(
+      (w, i) =>
+        `<rect x="${i * 115 + 4}" y="14" width="86" height="40" rx="9" fill="${fill}" stroke="#2a2622" stroke-width="1.5"/>` +
+        `<text x="${i * 115 + 47}" y="39" text-anchor="middle" font-size="14" font-weight="700">${w}</text>` +
+        (i < words.length - 1
+          ? `<path d="M${i * 115 + 93} 34h20m-7-6l7 6l-7 6" fill="none" stroke="#2a2622" stroke-width="2"/>`
+          : ""),
+    )
+    .join("")}</svg>`;
+
+type Chips = [label: string, tip: string][];
+/** "What it does" and "how well" for one of the two. */
+const lists = (
+  tint: "blue" | "pink",
+  name: string,
+  title: string,
+  lead: string,
+  does: { words: string[]; chips: Chips },
+  well: { words: string[]; chips: Chips },
+): InfographicSpec["panels"][number] => ({
+  kind: "split",
+  tint,
+  kicker: `${name} IN TWO LISTS`,
+  title,
+  lead,
+  sides: [
+    {
+      label: "FUNCTIONAL",
+      title: `What ${name} does`,
+      sub: "The jobs it takes on.",
+      tint: "blue",
+      svg: pic(does.words.join(", "), "#cfe0f5", does.words),
+      chips: does.chips.map(([label, tip]) => ({ label, tip })),
+    },
+    {
+      label: "NON-FUNCTIONAL",
+      title: "How well it does it",
+      sub: "The quality you get, and what it costs.",
+      tint: "pink",
+      svg: pic(well.words.join(", "), "#f5d3e1", well.words),
+      chips: well.chips.map(([label, tip]) => ({ label, tip })),
+    },
+  ],
+});
+
+export const SYNC_ASYNC_INFOGRAPHIC: InfographicSpec = {
+  domain: "system-design",
+  slug: "sync-vs-async-communication",
+  title: "Synchronous vs Asynchronous Communication",
+  panels: [
+    lists(
+      "blue",
+      "SYNC",
+      "Synchronous: ask, then wait",
+      "Paying for your food order. Tap any chip.",
+      {
+        words: ["ask", "wait", "answer"],
+        chips: [
+          ["Sends a request", "Order service asks Payment to charge ₹300."],
+          ["Waits", "Nothing moves on until Payment answers or a timeout fires."],
+          ["Returns the result", "Paid or declined, straight back to the caller."],
+        ],
+      },
+      {
+        words: ["simple", "tied"],
+        chips: [
+          ["Easy to follow", "One request, one answer, one place to see the error."],
+          ["Both must be up", "If Payment is down, this order cannot finish now."],
+          ["Waits add up", "Your wait includes every service behind the call."],
+          ["Needs a timeout", "Without one, a hung service holds its callers."],
+        ],
+      },
+    ),
+    lists(
+      "pink",
+      "ASYNC",
+      "Asynchronous: hand over, move on",
+      "The confirmation email and the kitchen ticket.",
+      {
+        words: ["send", "queue", "work"],
+        chips: [
+          ["Sends a message", "Order service writes “order 7 paid” to a queue."],
+          ["Replies early", "The app shows Order placed once the queue has the message."],
+          ["Works later", "A worker sends the email and the kitchen ticket."],
+        ],
+      },
+      {
+        words: ["fast", "loose", "later"],
+        chips: [
+          ["Survives outages", "Messages wait while the worker is down."],
+          ["Absorbs spikes", "A dinner rush fills the queue, not your screen."],
+          ["Delay", "For a while the email is not sent yet."],
+          ["Repeats", "A message can arrive twice, so the job must be safe to repeat."],
+          ["More to run", "A queue, retries, a dead-letter queue and alerts."],
+        ],
+      },
+    ),
+    {
+      kind: "when",
+      tint: "pink",
+      kicker: "WHEN TO USE, WHEN NOT",
+      title: "Which one, where?",
+      columns: [
+        {
+          title: "Use it",
+          tint: "blue",
+          items: [
+            { place: "Paying for the order", pick: "Sync", why: "You need yes or no before the food is made." },
+            { place: "Login or search", pick: "Sync", why: "The screen is waiting for the answer." },
+            { place: "Email and kitchen ticket", pick: "Async", why: "They can follow a few seconds later." },
+            { place: "Video processing, reports", pick: "Async", why: "Too slow to keep a request open." },
+          ],
+        },
+        {
+          title: "Do not, or not enough",
+          tint: "pink",
+          items: [
+            { place: "A long chain of calls", pick: "Not all sync", why: "One slow service stalls every caller." },
+            { place: "A result needed now", pick: "Not a queue alone", why: "The caller still needs a way to get the answer." },
+            { place: "A call that may hang", pick: "Sync needs a timeout", why: "A timeout does not say if the work happened." },
+            { place: "A charge sent twice", pick: "Retry is not enough", why: "Use one order id so it happens only once." },
+          ],
+        },
+      ],
+    },
+  ],
+};
+
 export const syncAsyncLesson: Lesson = {
   slug: "sync-vs-async-communication",
   title: "Synchronous vs Asynchronous Communication",
@@ -153,6 +288,26 @@ export const syncAsyncLesson: Lesson = {
     "Walk through the hybrid design: 202 Accepted, background work, status",
   ],
   steps: [
+    base({
+      short: "Watch all",
+      tag: "PROBLEM",
+      title: "Watch sync and async work",
+      text: ["Order food. Payment makes you wait. The email and kitchen ticket go on a queue. Watch each one."],
+      overview: {
+        tone: "light",
+        title: "Sync or async: do you wait for the answer?",
+        context:
+          "You order food. You must know if the payment worked, so you wait. The email and kitchen ticket can follow, so they go on a queue.",
+        stages: [],
+        workflow: [
+          { name: "Compare", what: "Both side by side, at once.", map: syncCompareWorkflow },
+          { name: "Synchronous", what: "Call and wait: payment, timeout, retry.", map: syncCallWorkflow },
+          { name: "Asynchronous", what: "Queue and worker: email and kitchen ticket.", map: asyncQueueWorkflow },
+        ],
+        infographic: SYNC_ASYNC_INFOGRAPHIC,
+      },
+      learned: 1,
+    }),
     base({
       short: "Who waits",
       tag: "PROBLEM",
