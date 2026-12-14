@@ -1,5 +1,9 @@
 import { enginePage, pick, player } from "./shared/page";
 import { PrepWorkflow } from "@/components/workflow/PrepWorkflow";
+import { CallWait } from "@/components/workflow/CallWait";
+import { QueueWait } from "@/components/workflow/QueueWait";
+import { syncQueueScene } from "@/content/lessons/system-design/workflows/sync-queue";
+import { syncCallWorkflow } from "@/content/lessons/system-design/workflows/sync-call";
 import { releaseWorkflow } from "@/components/workflow/releaseWorkflow";
 import { apiGatewayLesson } from "@/content/lessons/system-design/api-gateway-reverse-proxy";
 import { apiGatewayWorkflow } from "@/content/lessons/system-design/workflows/api-gateway";
@@ -30,11 +34,17 @@ enginePage({
 WorkflowMap: own parts per topic (makeMap), shown through step.overview.workflow
 Opt-in: one level = one picture (no tabs), with headed "sections"; "heading"; body "pipe" draws a queue; group "strong";
 level "notes"; part "down" / "tool" lines in the side panel; "places" for exact positions;
-bodies "postcard", "tunnel", "packets" (living protocol pictures); detailed() adds heading + down/tool to a map`,
+bodies "postcard", "tunnel", "packets" (living protocol pictures); detailed() adds heading + down/tool to a map
+Live scenes (a part gives "scene" in place of "map", frame shared in LiveScene.tsx):
+CallWaitSpec "call-wait": one blocking call chain. Used by: Sync vs Async, Synchronous part.
+QueueWaitSpec "queue-wait": queue, retries, dead-letter. Used by: Sync vs Async, Asynchronous part.`,
   files: [
     "src/components/workflow/PrepWorkflow.tsx",
     "src/components/workflow/makeMap.ts",
     "src/components/workflow/MapArt.tsx",
+    "src/components/workflow/LiveScene.tsx",
+    "src/components/workflow/CallWait.tsx",
+    "src/components/workflow/QueueWait.tsx",
     "src/content/lessons/system-design/workflows/",
   ],
   demos: [
@@ -42,6 +52,24 @@ bodies "postcard", "tunnel", "packets" (living protocol pictures); detailed() ad
     solo("Map: API gateway", "A topic map with its own parts.", apiGatewayWorkflow),
     solo("Map: reverse proxy", "A second topic map. Not yet approved for the lesson.", reverseProxyWorkflow),
     solo("Map: two lanes", "Both lanes playing at once in one picture.", syncCompareWorkflow),
+    {
+      label: "Scene: call and wait",
+      note: "Used by Sync vs Async (Synchronous). Tap Pay, then change Payment.",
+      view: () => (
+        <div className={styles.page}>
+          <CallWait spec={syncCallWorkflow} />
+        </div>
+      ),
+    },
+    {
+      label: "Scene: send and move on",
+      note: "Used by Sync vs Async (Asynchronous). Queue, retry, dead-letter.",
+      view: () => (
+        <div className={styles.page}>
+          <QueueWait spec={syncQueueScene} />
+        </div>
+      ),
+    },
     solo("Map: queue pipes", "Messages wait in line, oldest first.", asyncQueueWorkflow),
     solo("Map: postcard and tunnel", "HTTP, TLS and HTTPS, each drawn as what it is.", compareWorkflow),
     solo("Map: packets", "TCP resends a lost packet; UDP does not.", transportCompareWorkflow),

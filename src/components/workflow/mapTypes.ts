@@ -1,3 +1,5 @@
+import type { CallWaitSpec } from "./callRules";
+import type { QueueWaitSpec } from "./queueRules";
 import type { Box } from "./layout";
 
 export type MapIcon =
@@ -148,7 +150,11 @@ export type MapLevel = {
 };
 
 /** A lesson about more than one thing shows them one after another, each with its own map. */
-export type WorkflowPart = { name: string; what: string; map: WorkflowMap };
+export type WorkflowPart = { name: string; what: string } & (
+  | { map: WorkflowMap; scene?: never }
+  /** Opt-in: a live scene (CallWait.tsx or QueueWait.tsx, by `kind`) in place of a map. */
+  | { scene: CallWaitSpec | QueueWaitSpec; map?: never }
+);
 
 /** A system built from components, with its own story. The same four levels, camera and controls as every PrepWorkflow. */
 export type WorkflowMap = {

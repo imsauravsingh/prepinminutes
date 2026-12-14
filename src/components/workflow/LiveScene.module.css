@@ -1,0 +1,615 @@
+/* CallWait uses the lesson colours. The layout answers to the width of its own box, like PrepWorkflow. */
+.root {
+  --card: #fbf6ef;
+  --ink: #2a2622;
+  --muted: #6f665c;
+  --line: #e2d6c6;
+  --line-2: #cdbfab;
+  --green: #cfe5b8;
+  --green-ink: #3d6b26;
+  --red: #f3c9c2;
+  --red-ink: #a8402f;
+  --amber: #f6e2b5;
+  --amber-ink: #a8741f;
+  position: relative;
+  container-type: inline-size;
+  color: var(--ink);
+  font-size: 14px;
+  line-height: 1.5;
+}
+.root p,
+.root h2,
+.root h3,
+.root h4,
+.root dl,
+.root dd,
+.root ul {
+  margin: 0;
+}
+.root button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+.root button:focus-visible,
+.scrub:focus-visible {
+  outline: 2px solid var(--green-ink);
+  outline-offset: 2px;
+}
+.main {
+  min-width: 0;
+  container-type: inline-size;
+}
+.card {
+  border: 1.5px solid var(--line-2);
+  border-radius: 14px;
+  overflow: hidden;
+  background: var(--card);
+}
+
+/* ---- the learner's choices ---- */
+.choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 18px;
+  padding: 12px;
+  border-bottom: 1.5px solid var(--line);
+}
+.choice {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+.choice legend {
+  padding: 0;
+  margin-bottom: 4px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--muted);
+}
+.choice div {
+  display: flex;
+}
+.choice button {
+  min-height: 36px;
+  padding: 5px 12px;
+  border: 1.5px solid var(--ink);
+  border-left-width: 0;
+  background: #fff;
+  font-size: 13px;
+}
+.choice button:first-child {
+  border-left-width: 1.5px;
+  border-radius: 8px 0 0 8px;
+}
+.choice button:last-child {
+  border-radius: 0 8px 8px 0;
+}
+.choice button[aria-pressed="true"] {
+  background: var(--green);
+  font-weight: 700;
+}
+.choice:disabled {
+  opacity: 0.45;
+}
+.choice:disabled button {
+  cursor: default;
+}
+
+/* ---- the three services and the wires between them ---- */
+.chain {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 76px minmax(0, 1fr) 76px minmax(0, 1fr);
+  padding: 14px 12px;
+}
+.actor {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  padding: 10px;
+  border: 1.5px solid var(--ink);
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 3px 0 var(--line);
+  transition: background-color 0.2s;
+}
+.actor[data-tone="wait"] {
+  background: #fdf3da;
+  border-color: var(--amber-ink);
+}
+.actor[data-tone="work"] {
+  background: #eaf4df;
+  border-color: var(--green-ink);
+}
+.actor[data-tone="bad"] {
+  background: #fbe6e2;
+  border-color: var(--red-ink);
+}
+.head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  line-height: 1.25;
+}
+.head svg {
+  flex: none;
+}
+.state {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 21px;
+  font-size: 13px;
+  font-weight: 700;
+}
+.does,
+.actor small {
+  font-size: 12px;
+  color: var(--muted);
+}
+.clock {
+  font:
+    700 15px/1.4 var(--font-lesson-mono),
+    ui-monospace,
+    monospace;
+}
+.meter {
+  height: 8px;
+  overflow: hidden;
+  border: 1.5px solid var(--ink);
+  border-radius: 5px;
+  background: #fff;
+}
+.meter i {
+  display: block;
+  height: 100%;
+  max-width: 100%;
+  background: var(--amber-ink);
+}
+.meter[data-off] {
+  border-style: dashed;
+  opacity: 0.5;
+}
+.money {
+  margin-top: auto !important;
+  padding: 5px 8px;
+  border: 1.5px dashed var(--line-2);
+  border-radius: 8px;
+  font-size: 12.5px;
+}
+.money[data-twice] {
+  border: 1.5px solid var(--red-ink);
+  background: var(--red);
+}
+.pay,
+.screen {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 72px;
+  padding: 8px;
+  border-radius: 10px;
+  text-align: center;
+  font-weight: 700;
+}
+.root .pay {
+  border: 1.5px solid var(--ink);
+  background: var(--green);
+  box-shadow: 0 4px 0 var(--ink);
+  font-size: 17px;
+  animation: nudge 1.6s ease-in-out infinite;
+}
+.pay:active {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 var(--ink);
+}
+/* a ring, not a size change: a button must hold still to be tapped */
+@keyframes nudge {
+  50% {
+    box-shadow:
+      0 4px 0 var(--ink),
+      0 0 0 7px var(--green);
+  }
+}
+.screen {
+  flex-direction: column;
+  border: 1.5px solid var(--line-2);
+  background: var(--card);
+  font-size: 13px;
+}
+.screen[data-tone="ok"] {
+  background: var(--green);
+}
+.screen[data-tone="wait"] {
+  background: var(--amber);
+}
+.screen[data-tone="bad"] {
+  background: var(--red);
+}
+.ring,
+.spin {
+  width: 22px;
+  height: 22px;
+  box-sizing: border-box;
+  border: 3px solid var(--line-2);
+  border-top-color: var(--amber-ink);
+  border-radius: 50%;
+}
+.spin {
+  animation: turn 0.9s linear infinite;
+}
+.turn {
+  animation: turn 1.4s ease-in-out infinite;
+}
+@keyframes turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.wire {
+  position: relative;
+}
+.wire i {
+  position: absolute;
+  inset: 50% 0 auto;
+  border-top: 2px dashed var(--line-2);
+}
+.packet {
+  position: absolute;
+  z-index: 1;
+  top: 50%;
+  left: calc(var(--at) * 100%);
+  transform: translate(calc(var(--at) * -100%), -50%);
+  padding: 2px 7px;
+  border: 1.5px solid var(--ink);
+  border-radius: 7px;
+  background: var(--amber);
+  font:
+    700 11px/1.5 var(--font-lesson-mono),
+    ui-monospace,
+    monospace;
+  white-space: nowrap;
+}
+.packet[data-bad] {
+  background: var(--red);
+}
+
+/* ---- who is waiting: one bar per caller, so the waits add up ---- */
+.time {
+  padding: 12px;
+  border-top: 1.5px solid var(--line);
+}
+.timeHead {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 12px;
+  margin-bottom: 8px;
+}
+.root .timeHead h4 {
+  font-size: 14px;
+  font-weight: 700;
+}
+.timeHead b {
+  font-family: var(--font-lesson-mono), ui-monospace, monospace;
+}
+.rows {
+  display: grid;
+  gap: 6px;
+}
+.row {
+  display: grid;
+  grid-template-columns: 112px minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  line-height: 1.25;
+}
+.track {
+  position: relative;
+  height: 20px;
+  border-radius: 6px;
+  background: #efe6d8;
+}
+.track i {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  box-sizing: border-box;
+  border: 1px solid;
+  border-radius: 4px;
+}
+.track [data-kind="wait"],
+.legend [data-kind="wait"]::before {
+  border-color: var(--amber-ink);
+  background: repeating-linear-gradient(135deg, var(--amber) 0 5px, #fff 5px 9px);
+}
+.track [data-kind="work"],
+.legend [data-kind="work"]::before {
+  border-color: var(--green-ink);
+  background: var(--green);
+}
+.track [data-kind="pause"],
+.legend [data-kind="pause"]::before {
+  border: 1px dashed var(--muted);
+  background: #fff;
+}
+.track [data-kind="wait"][data-bad] {
+  border-color: var(--red-ink);
+  background: repeating-linear-gradient(135deg, var(--red) 0 5px, #fff 5px 9px);
+}
+.track [data-kind="work"][data-bad] {
+  border-color: var(--red-ink);
+  background: var(--red);
+}
+.track em {
+  position: absolute;
+  top: -3px;
+  bottom: -3px;
+  width: 3px;
+  margin-left: -2px;
+  background: var(--red-ink);
+}
+.track b {
+  position: absolute;
+  top: -3px;
+  bottom: -3px;
+  width: 2px;
+  margin-left: -1px;
+  background: var(--ink);
+}
+.root .scrub {
+  display: block;
+  width: calc(100% - 120px);
+  margin: 6px 0 0 120px;
+  accent-color: var(--green-ink);
+}
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 14px;
+  margin-top: 6px !important;
+  font-size: 12px;
+}
+.legend span::before {
+  content: "";
+  display: inline-block;
+  width: 14px;
+  height: 10px;
+  margin-right: 5px;
+  border: 1px solid;
+  border-radius: 3px;
+}
+.legend small {
+  color: var(--muted);
+}
+.result {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border-top: 1.5px solid var(--line);
+}
+.result div {
+  padding: 10px 12px;
+}
+.result div + div {
+  border-left: 1.5px solid var(--line);
+}
+.result div[data-tone="bad"] {
+  background: var(--red);
+}
+.result dt {
+  font-size: 12px;
+  color: var(--muted);
+}
+.result dd {
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+/* ---- explanation ---- */
+.panel {
+  margin-top: 18px;
+  padding: 18px 20px;
+  border: 1.5px solid var(--line);
+  border-radius: 14px;
+  background: var(--card);
+}
+.kicker {
+  font-weight: 700;
+  color: var(--green-ink);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+.case {
+  font-size: 12px;
+  color: var(--muted);
+}
+.root .panel h2 {
+  margin: 10px 0 6px;
+  font-size: 21px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+.root .panel h3 {
+  margin: 16px 0 4px;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--green-ink);
+}
+.panel p + p {
+  margin-top: 4px;
+}
+.panel ul {
+  padding-left: 18px;
+  list-style: disc;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+@container (min-width: 980px) {
+  .main {
+    margin-right: 358px;
+  }
+  .panel {
+    position: absolute;
+    inset: 0 0 0 auto;
+    width: 340px;
+    margin: 0;
+    box-sizing: border-box;
+    overflow: auto;
+  }
+}
+/* A narrow stage: the chain reads top to bottom, like a call stack. */
+@container (max-width: 560px) {
+  .chain {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .wire {
+    height: 46px;
+  }
+  .wire i {
+    inset: 0 auto 0 50%;
+    border-top: 0;
+    border-left: 2px dashed var(--line-2);
+  }
+  .packet {
+    top: calc(var(--at) * 100%);
+    left: 50%;
+    transform: translate(-50%, calc(var(--at) * -100%));
+  }
+  .pay,
+  .screen {
+    min-height: 56px;
+  }
+  .screen {
+    flex-direction: row;
+  }
+  .choice:first-child,
+  .choice:first-child div button {
+    flex: 1;
+  }
+  .choice:first-child {
+    flex-basis: 100%;
+  }
+  .row {
+    grid-template-columns: 78px minmax(0, 1fr);
+    font-size: 11.5px;
+  }
+  .root .scrub {
+    width: calc(100% - 86px);
+    margin-left: 86px;
+  }
+  .result div {
+    padding: 8px;
+    font-size: 13px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .root * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* ---- queues: a pipe with round mouths, green messages, oldest at the way out (same look as the map pipes) ---- */
+.chain.queued {
+  grid-template-columns: minmax(0, 1fr) 40px minmax(0, 1fr) 40px minmax(0, 1.25fr) 40px minmax(0, 1fr);
+}
+.queued .actor {
+  padding: 8px;
+}
+.queues {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 12px;
+  min-width: 0;
+}
+.queue p {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 6px;
+  font-size: 12px;
+  line-height: 1.3;
+}
+.queue p span {
+  color: var(--muted);
+}
+.pipe {
+  position: relative;
+  display: flex;
+  flex-direction: row-reverse;
+  justify-content: flex-start;
+  align-items: center;
+  gap: 4px;
+  height: 34px;
+  margin: 3px 6px 0;
+  padding: 0 10px;
+  border-block: 1.5px solid var(--ink);
+  background: #f3ead9;
+}
+.pipe::before,
+.pipe::after {
+  content: "";
+  position: absolute;
+  top: -1.5px;
+  bottom: -1.5px;
+  width: 12px;
+  border: 1.5px solid var(--ink);
+  border-radius: 50%;
+  background: var(--line-2);
+}
+.pipe::before {
+  left: -6px;
+}
+.pipe::after {
+  right: -6px;
+}
+.pipe span {
+  padding: 0 6px;
+  border: 1.3px solid var(--green-ink);
+  border-radius: 4px;
+  background: var(--green);
+  font:
+    700 11px/20px var(--font-lesson-mono),
+    ui-monospace,
+    monospace;
+  animation: enter 0.35s ease-out;
+}
+.queue[data-box="dead"] .pipe span {
+  border-color: var(--red-ink);
+  background: var(--red);
+}
+@keyframes enter {
+  from {
+    opacity: 0;
+    transform: translateX(-16px);
+  }
+}
+@container (max-width: 640px) {
+  .chain.queued {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .queued .wire {
+    height: 46px;
+  }
+  .queued .wire i {
+    inset: 0 auto 0 50%;
+    border-top: 0;
+    border-left: 2px dashed var(--line-2);
+  }
+  .queued .packet {
+    top: calc(var(--at) * 100%);
+    left: 50%;
+    transform: translate(-50%, calc(var(--at) * -100%));
+  }
+  .queued .pay,
+  .queued .screen {
+    min-height: 56px;
+  }
+}

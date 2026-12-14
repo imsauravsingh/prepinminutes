@@ -4,6 +4,7 @@ import type { MapTrip } from "@/components/workflow/mapTypes";
 /*
  * Asynchronous at four levels: payment goes through a queue and its result comes back later, then email and kitchen get their
  * own messages. A service outage, a retry, a repeat delivery and a dead-letter queue. All timings are illustrative.
+ * The lesson now shows sync-queue.ts instead; this map stays as the engine demo of queue pipes.
  */
 const HOP = { travel: 0.6 };
 

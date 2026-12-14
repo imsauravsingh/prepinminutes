@@ -1,6 +1,8 @@
 "use client";
 
 import { useRef, useState } from "react";
+import { CallWait } from "./CallWait";
+import { QueueWait } from "./QueueWait";
 import type { WorkflowPart } from "./mapTypes";
 import { PrepWorkflow, type After } from "./PrepWorkflow";
 import styles from "./WorkflowParts.module.css";
@@ -16,6 +18,8 @@ export function WorkflowParts({ parts, after }: { parts: WorkflowPart[]; after?:
     heads.current[to]?.focus({ preventScroll: true });
     heads.current[to]?.scrollIntoView({ block: "center" });
   };
+  const before = now > 0 ? () => go(now - 1) : undefined;
+  const then: After | undefined = now < parts.length - 1 ? { name: parts[now + 1].name, part: true, go: () => go(now + 1) } : after;
   return (
     <>
       <div className={styles.parts} role="group" aria-label="Parts of this lesson">
@@ -40,12 +44,13 @@ export function WorkflowParts({ parts, after }: { parts: WorkflowPart[]; after?:
           </button>
         ))}
       </div>
-      <PrepWorkflow
-        key={part.name}
-        spec={part.map}
-        before={now > 0 ? () => go(now - 1) : undefined}
-        after={now < parts.length - 1 ? { name: parts[now + 1].name, part: true, go: () => go(now + 1) } : after}
-      />
+      {part.scene?.kind === "call-wait" ? (
+        <CallWait key={part.name} spec={part.scene} before={before} after={then} />
+      ) : part.scene ? (
+        <QueueWait key={part.name} spec={part.scene} before={before} after={then} />
+      ) : (
+        <PrepWorkflow key={part.name} spec={part.map} before={before} after={then} />
+      )}
     </>
   );
 }

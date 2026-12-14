@@ -1,202 +1,125 @@
-import { at, makeMap, trip, type Step } from "@/components/workflow/makeMap";
-import type { MapTrip } from "@/components/workflow/mapTypes";
+import type { CallWaitSpec } from "@/components/workflow/callRules";
 
 /*
- * Synchronous at four levels: paying for a food order. A normal payment, a slow one that hits the timeout while other orders
- * pile up, and a crashed one that is retried with the same order id. All timings are illustrative.
+ * Synchronous as a live scene: tap Pay and watch every caller wait. The learner chooses a healthy, slow or down Payment
+ * Service, a timeout, a retry and an idempotency key. All timings are illustrative.
  */
-const HOP = { travel: 0.6 };
-const HOLD = { travel: 0 };
-const busy = (n: number): Step[3] => ({ ...HOP, add: { order: { count: n } } });
-const wait = (s: number): Step[3] => ({ ...HOLD, set: { wait: { count: s } } });
-
-/** Another order that arrives while Payment is slow, and waits for it too. */
-const queued = (start: number, label: string, stay: number): MapTrip =>
-  trip(
-    start,
-    label,
-    "another order",
-    [
-      ["app", 0.1],
-      ["order", 0.3, undefined, busy(1)],
-      ["pay", stay, undefined, HOP],
-      ["order", 0.3, undefined, { ...busy(-1), tone: "bad" }],
-      ["app", 0.5, undefined, HOP],
-    ],
-    [0, 3],
-  );
-
-const trips: MapTrip[] = [
-  trip(0.4, "₹300", "normal payment", [
-    ["app", 0.1],
-    ["order", 0.9, "Order 1: you tap Pay. The app now waits.", busy(1)],
-    ["pay", 1.4, "Order service calls Payment and waits for the answer.", { ...HOP, set: { wait: { count: 1 } } }],
-    ["order", 0.8, "After 1 s Payment says: paid.", { ...busy(-1), label: "paid", tone: "ok" }],
-    ["app", 1, "Only now does the app show: order placed.", { ...HOP, mark: "ok" }],
-  ]),
-  trip(7, "₹450", "slow payment", [
-    ["app", 0.1],
-    ["order", 0.8, "Order 2: Payment has become slow today.", { ...busy(1), set: { wait: { count: 0 } } }],
-    [
-      "pay",
-      1.3,
-      "You wait. The app can do nothing else.",
-      { ...HOP, set: { pay: { status: "slow", text: "slow" }, wait: { count: 1 } } },
-    ],
-    ["pay", 1.3, "2 s. Still waiting.", wait(2)],
-    ["pay", 1.3, "3 s: the timeout. Order service stops waiting.", wait(3)],
-    [
-      "order",
-      1.6,
-      "A timeout does not prove the payment failed. Check before charging.",
-      { ...busy(-1), tone: "bad", label: "timeout", mark: "bad" },
-    ],
-    ["app", 1.4, "You see: we are still checking your payment.", HOP],
-  ]),
-  queued(8.6, "#3", 3.4),
-  queued(9.6, "#4", 3.4),
-  trip(18, "₹200", "crashed payment", [
-    ["app", 0.1],
-    [
-      "order",
-      0.9,
-      "Order 5: Payment has crashed.",
-      { ...busy(1), set: { wait: { count: 0 }, pay: { status: "down", text: "down" } } },
-    ],
-    ["pay", 1.3, "The call fails at once: nothing answers.", { ...HOP, mark: "bad" }],
-    [
-      "order",
-      1.6,
-      "Wait a moment, then retry with the same order id.",
-      { ...HOP, tone: "bad", label: "retry", set: { retry: { note: "attempt 2" } } },
-    ],
-    [
-      "pay",
-      1.4,
-      "Payment is back. The same id stops a double charge.",
-      { ...HOP, set: { pay: { status: "up", text: "" } }, mark: "ok" },
-    ],
-    ["order", 0.8, undefined, { ...busy(-1), tone: "ok", label: "paid" }],
-    ["app", 1, "Order placed. You waited for every step.", { ...HOP, mark: "ok" }],
-  ]),
-];
-
-export const syncCallWorkflow = makeMap({
+export const syncCallWorkflow: CallWaitSpec = {
+  kind: "call-wait",
   title: "A synchronous call: paying for a food order",
   heading: "Synchronous",
-  begin: "You tap Pay. Someone has to wait for the answer.",
-  nodes: {
-    app: { title: "Your App", icon: "phone", body: { type: "fact", text: "the caller" }, show: [0, 3] },
-    order: { title: "Order Service", icon: "service", body: { type: "pool", size: 3 }, show: [0, 3] },
-    pay: { title: "Payment Service", icon: "service", body: { type: "fact", text: "charges card" }, show: [0, 3] },
-    wait: { title: "You wait", icon: "timer", body: { type: "gauge", max: 4, unit: "s", warn: 2 }, show: [1, 3] },
-    limit: { title: "Timeout", icon: "timer", body: { type: "fact", text: "stop at 3 s" }, show: [2, 3] },
-    retry: { title: "Retry", icon: "route", body: { type: "fact", text: "same order id" }, show: [3, 3] },
+  actors: [
+    { name: "Your App" },
+    { name: "Order Service", does: "takes your order" },
+    { name: "Payment Service", does: "charges your card" },
+  ],
+  pay: "₹300",
+  times: { hop: 0.3, before: 0.3, after: 0.2, charge: 1, slow: 8, timeout: 3, pause: 1 },
+  backAt: 1.5,
+  choices: { health: { ok: "OK", slow: "Slow", down: "Down briefly" } },
+  labels: {
+    health: "Payment Service is",
+    timeout: "Timeout",
+    retry: "Retry once",
+    key: "Same order key",
+    charged: "Card charged",
+    card: ["no", "once", "twice"],
+    second: "Payment, 2nd charge",
   },
-  wide: ["app|wait", "order|limit", "pay|retry"],
-  tall: ["app wait", "order limit", "pay retry"],
-  gaps: [90, 50],
-  links: ["app>order", "order>pay", "wait~app", "limit~order", "retry~pay"],
-  trips,
-  events: [
-    at(14, "", { set: { pay: { status: "up", text: "" } } }),
-    at(28, "Done: a sync call gives an answer now, but it ties you to the other service."),
-  ],
-  levels: [
-    {
-      name: "Call and wait",
-      short: "Call",
-      text: "The caller sends a request and waits until the answer comes back.",
-      parts: [
-        { at: "app", name: "Your App", text: "Sends Pay, then waits.", down: "You cannot order.", tool: "Mobile or web app." },
-        {
-          at: "order",
-          name: "Order Service",
-          text: "Calls Payment and waits.",
-          down: "No new orders.",
-          tool: "Spring Boot, Node.js.",
-        },
-        {
-          at: "pay",
-          name: "Payment Service",
-          text: "Charges you. Says paid or declined.",
-          down: "The caller is stuck too.",
-          tool: "Razorpay or Stripe behind it.",
-        },
+  about: {
+    title: "Synchronous means",
+    text: "The caller sends a request and waits. It goes on only after the answer, or after it gives up.",
+  },
+  idle: {
+    title: "Tap Pay and watch who waits",
+    text: "First choose how Payment Service behaves. Then tap Pay in the app.",
+  },
+  say: {
+    send: { title: "Your App waits", text: "The app sends Pay. It cannot finish the order until an answer comes." },
+    work: { title: "Order Service works", text: "It checks your order. You are still waiting." },
+    call: { title: "Order Service waits too", text: "It calls Payment and stops here. Now two callers are waiting." },
+    charge: { title: "Payment charges the card", text: "Only this service is working. Both callers wait for it." },
+    slow: { title: "Payment is very slow", text: "The delay travels back up. A slow Payment makes your app slow." },
+    refused: { title: "Payment is down", text: "Nothing is listening, so the call fails fast. No money moved." },
+    timeout: {
+      title: "Timeout: stop waiting",
+      text: "Order Service gives up after 3 s. This does not prove that the payment failed.",
+    },
+    pause: { title: "Wait, then retry", text: "A short pause gives Payment time to recover." },
+    retry: { title: "Second try", text: "Order Service calls again. The user is still waiting." },
+    sameKey: {
+      title: "Same key: no new charge",
+      text: "Payment has seen this order id. It answers: already in progress.",
+    },
+    noKey: { title: "No key: a second charge starts", text: "Payment thinks this is a new payment. It charges again." },
+    reply: { title: "The answer comes back", text: "Each caller unblocks in turn: Order Service first, then your app." },
+    lateCharge: { title: "Card charged late", text: "Payment finished after the caller had stopped listening." },
+    secondCharge: { title: "Charged twice", text: "The second charge also finished. You paid two times." },
+  },
+  outcomes: {
+    paid: {
+      screen: "Order placed",
+      order: "Placed",
+      title: "Simple and clear",
+      why: [
+        "The app knows the result at once. That is why payment is often a sync call.",
+        "Your wait is the total of every step behind the call.",
       ],
     },
-    {
-      name: "Waiting time",
-      short: "Wait",
-      adds: "Time the wait",
-      text: "Your wait includes every service behind the call. A slow one makes you slow.",
-      parts: [
-        {
-          at: "wait",
-          name: "You wait",
-          text: "Time from tap to answer.",
-          down: "Grows with each slow service.",
-          tool: "Prometheus, Datadog.",
-        },
-        {
-          at: "order",
-          name: "Held threads",
-          text: "One per waiting order.",
-          down: "All busy: new orders queue.",
-          tool: "Thread or connection pool.",
-        },
+    recovered: {
+      screen: "Order placed",
+      order: "Placed",
+      title: "The retry hid the outage",
+      why: [
+        "The first call never ran, so one retry worked. You only waited a little longer.",
+        "You cannot always know that the first call never ran. So always send the same order key.",
       ],
     },
-    {
-      name: "Slow service",
-      short: "Slow",
-      adds: "Add a timeout",
-      text: "Always set a timeout. It turns a long hang into a quick, clear failure.",
-      parts: [
-        {
-          at: "limit",
-          name: "Timeout",
-          text: "Stop waiting after 3 s.",
-          down: "Without it, calls hang.",
-          tool: "HTTP timeout, gRPC deadline.",
-        },
-        {
-          at: "pay",
-          name: "Slow Payment Service",
-          text: "Answers too late.",
-          down: "It may still charge you.",
-          tool: "Circuit breaker: Resilience4j.",
-        },
+    paidLate: {
+      screen: "Order placed",
+      order: "Placed",
+      title: "No timeout: a long hang",
+      why: [
+        "It worked, but you stared at a spinner for many seconds.",
+        "Order Service held a worker the whole time. Many slow calls can use up all workers.",
       ],
     },
-    {
-      name: "Down and retry",
-      short: "Retry",
-      adds: "Add a retry",
-      text: "A short outage can be retried. Send the same order id so the card is charged only once.",
-      parts: [
-        {
-          at: "retry",
-          name: "Retry",
-          text: "Try again after a pause.",
-          down: "Too many retries add load.",
-          tool: "Resilience4j, gRPC retry.",
-        },
-        {
-          at: "pay",
-          name: "Idempotency key",
-          text: "Same order id, one charge.",
-          down: "Without it: double charge.",
-          tool: "Idempotency-Key header.",
-        },
-        {
-          at: "order",
-          name: "Give up",
-          text: "Retries failed: stay unpaid.",
-          down: "You try again later.",
-          tool: "Order status in PostgreSQL.",
-        },
+    failed: {
+      screen: "Payment failed",
+      order: "Not paid",
+      title: "A clear failure",
+      why: [
+        "No money moved, so the app can safely say: please try again.",
+        "Turn Retry on to hide a short outage from the user.",
       ],
     },
-  ],
-});
+    checking: {
+      screen: "Checking payment",
+      order: "Unknown",
+      title: "A timeout means: not sure",
+      why: [
+        "Do not say it failed. Payment may still charge the card.",
+        "Ask Payment for the status of this order, then update the app.",
+      ],
+    },
+    checkingKey: {
+      screen: "Checking payment",
+      order: "Unknown",
+      title: "Retry was safe, not helpful",
+      why: [
+        "The key stopped a double charge, but you waited even longer.",
+        "Retrying a slow service adds load. Retry once or twice, with a pause.",
+      ],
+    },
+    twice: {
+      screen: "Checking payment",
+      order: "Unknown",
+      title: "Double charge",
+      why: [
+        "A retry without an idempotency key can charge you twice.",
+        "Send the same key on every try. Payment then charges only once.",
+      ],
+    },
+  },
+  tools: ["Timeout: HTTP timeout, gRPC deadline", "Retry and circuit breaker: Resilience4j", "Key: Idempotency-Key header"],
+};

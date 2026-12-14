@@ -87,7 +87,9 @@ console.log("prepworkflow ok");
 const folder = new URL("../../content/lessons/system-design/workflows/", import.meta.url);
 const maps = [];
 for (const file of readdirSync(folder).filter((f) => f.endsWith(".ts") && (!process.env.ONLY || f.includes(process.env.ONLY)))) {
-  const found = Object.values(await import(new URL(file, folder))).find((x) => x?.kind === "workflow-map");
+  const exported = Object.values(await import(new URL(file, folder)));
+  if (exported.some((x) => x?.kind === "call-wait" || x?.kind === "queue-wait")) continue; // a live scene, checked with its lesson
+  const found = exported.find((x) => x?.kind === "workflow-map");
   assert(found, `${file} exports a map`);
   maps.push([file, found]);
 }
