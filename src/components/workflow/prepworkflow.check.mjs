@@ -131,6 +131,15 @@ for (const [file, map] of maps) {
     }
   for (const tall of [false, true]) {
     const plan = new MapPlan(map, tall);
+    // Every line is drawn by the engine, so each one must work out: a line to a stage needs its number, not "back" or "reply".
+    for (const l of map.links) {
+      let ok = false;
+      try {
+        const path = plan.link(l.from, l.to);
+        ok = [0, 0.5, 1].every((t) => path.at(t).every(Number.isFinite));
+      } catch {}
+      assert(ok, `line ${l.from} > ${l.to} cannot be drawn, ${tall ? "tall" : "wide"}`);
+    }
     map.levels.forEach((level, i) => {
       const view = plan.views()[i];
       const inside = (id) => {

@@ -13,6 +13,7 @@ import {
   StepsBlock,
   TradeoffBlock,
   TransferBlock,
+  WhenBlock,
 } from "./blocks";
 import type { InfographicSpec, Panel } from "./types";
 
@@ -34,6 +35,8 @@ function Body({ p, file }: { p: Panel; file: string }) {
       return <StepsBlock p={p} />;
     case "transfer":
       return <TransferBlock p={p} />;
+    case "when":
+      return <WhenBlock p={p} />;
     case "image":
       return <ImageBlock p={p} file={file} />;
   }

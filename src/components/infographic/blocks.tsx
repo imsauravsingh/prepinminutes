@@ -15,6 +15,7 @@ import type {
   Tint,
   TradeoffPanel,
   TransferPanel,
+  WhenPanel,
 } from "./types";
 
 /** CSS variables for one tint: --tint (fill) and --tint-ink (text). */
@@ -149,6 +150,28 @@ export function SplitBlock({ p }: { p: SplitPanel }) {
         )}
       </div>
     </>
+  );
+}
+
+/* ---------- when to use ---------- */
+export function WhenBlock({ p }: { p: WhenPanel }) {
+  return (
+    <div className={`${s.split} ${s.rv}`} style={{ ...idx(3), gridTemplateColumns: `repeat(${p.columns.length}, 1fr)` }}>
+      {p.columns.map((col) => (
+        <div key={col.title} className={s.side} style={tintVars(col.tint)}>
+          <h3>{col.title}</h3>
+          <ul className={s.when}>
+            {col.items.map((it) => (
+              <li key={it.place}>
+                <b>{it.place}</b>
+                <span>{it.pick}</span>
+                <p>{it.why}</p>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </div>
   );
 }
 

@@ -1,7 +1,7 @@
 // Checks for the HTTP, HTTPS & TLS lesson.
 // Run: node --import <ts+alias resolver> src/content/lessons/system-design/http-https-tls.check.mjs
 import assert from "node:assert/strict";
-import { httpLesson as L, HEADER_CARDS } from "./http-https-tls.ts";
+import { httpLesson as L, HEADER_CARDS, HTTP_INFOGRAPHIC as G } from "./http-https-tls.ts";
 import { httpRules as R, pageLoad } from "../../../components/lessons/rules/http.ts";
 
 let n = 0;
@@ -47,8 +47,29 @@ ok(
     for (const c of HEADER_CARDS) assert.ok(c.why && c.why.length > 10, c.id);
   },
 );
-ok("every step is either a board or a diagram, never both or neither", () => {
-  for (const [k, st] of L.steps.entries()) assert.ok(!!st.board !== st.show.length > 0, `step ${k + 1}`);
+ok("every step is an overview, a board or a diagram, only one of them", () => {
+  for (const [k, st] of L.steps.entries())
+    assert.equal([st.overview, st.board, st.show.length].filter(Boolean).length, 1, `step ${k + 1}`);
+});
+ok("opening page: compare first, then three workflow tabs, the two lists for each, and when to use them", () => {
+  const o = L.steps[0].overview;
+  assert.deepEqual(
+    o.workflow.map((p) => p.name),
+    ["Compare", "HTTP", "HTTPS", "TLS"],
+  );
+  assert.equal(o.infographic, G);
+  assert.deepEqual(
+    G.panels.map((p) => p.kind),
+    ["split", "split", "split", "when"],
+  );
+  for (const p of G.panels.slice(0, 3)) {
+    assert.deepEqual(
+      p.sides.map((s) => s.tint),
+      ["blue", "pink"],
+    );
+    for (const side of p.sides) assert.ok(side.svg.startsWith("<svg") && side.chips.every((c) => c.tip));
+  }
+  for (const col of G.panels[3].columns) assert.ok(col.items.length && col.items.every((i) => i.place && i.pick && i.why));
 });
 ok("diagram steps, tap targets and every Try It setting only draw linked parts that are on screen", () => {
   const views = [];
