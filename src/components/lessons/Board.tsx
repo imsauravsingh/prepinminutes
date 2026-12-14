@@ -403,11 +403,11 @@ function Flip({ cards, control }: { cards: BoardCard[]; control?: Reveal }) {
             onClick={() => setOpened(open[c.id] ? opened.filter((id) => id !== c.id) : [...opened, c.id])}
             aria-pressed={!!open[c.id]}
           >
-            <span className={styles.bFront}>
+            <span className={styles.bFront} aria-hidden={!!open[c.id]}>
               <b>{c.text}</b>
               {c.sub && <small>{c.sub}</small>}
             </span>
-            <span className={`${styles.bBack} ${c.tone ? styles[`b_${c.tone}`] : ""}`}>
+            <span className={`${styles.bBack} ${c.tone ? styles[`b_${c.tone}`] : ""}`} aria-hidden={!open[c.id]}>
               <small>{c.text}</small>
               <b>{c.back}</b>
             </span>

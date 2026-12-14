@@ -1653,47 +1653,58 @@ button.bCard:hover {
 }
 .bFlips {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
-  gap: 10px;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr));
+  gap: 12px 10px;
+  padding-bottom: 4px;
 }
+/* Both faces share one grid cell, so a card is as tall as its longer side. Never position them absolutely. */
 .bFlip {
-  position: relative;
-  min-height: 112px;
+  display: grid;
+  min-width: 0;
   padding: 0;
   border: 0;
+  border-radius: 10px;
   background: none;
-  perspective: 700px;
+  perspective: 900px;
   text-align: left;
+}
+.bFlip:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 5px;
 }
 .bFront,
 .bBack {
-  position: absolute;
-  inset: 0;
+  grid-area: 1 / 1;
   display: flex;
   flex-direction: column;
-  justify-content: center;
-  gap: 4px;
-  padding: 12px;
+  gap: 6px;
+  min-width: 0;
+  min-height: 112px;
+  padding: 12px 14px;
   border: 1.5px solid var(--ink);
   border-radius: 10px;
-  background: #fff;
-  box-shadow: 2px 2px 0 rgba(42, 38, 34, 0.12);
+  box-shadow: 0 3px 0 var(--line), 0 3px 0 1.5px var(--ink);
+  overflow-wrap: break-word;
   backface-visibility: hidden;
   transition: transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
+.bFront {
+  background: #fff;
+}
 .bFront b {
   font-size: 14px;
+  line-height: 1.35;
 }
 .bFront small,
 .bBack small {
   color: var(--muted);
   font-size: 11px;
+  line-height: 1.35;
 }
 .bFront::after {
   content: "tap to turn";
-  position: absolute;
-  right: 10px;
-  bottom: 8px;
+  align-self: flex-end;
+  margin-top: auto;
   font-size: 10px;
   color: var(--muted);
 }
@@ -1701,9 +1712,14 @@ button.bCard:hover {
   transform: rotateY(180deg);
   background: #eef6e6;
 }
+.bBack small {
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--line-2);
+}
 .bBack b {
   font-size: 13px;
-  line-height: 1.35;
+  font-weight: 500;
+  line-height: 1.45;
 }
 .bTurned .bFront {
   transform: rotateY(-180deg);
@@ -1713,6 +1729,12 @@ button.bCard:hover {
 }
 .bFlip:hover .bFront {
   background: var(--amber);
+}
+@media (prefers-reduced-motion: reduce) {
+  .bFront,
+  .bBack {
+    transition: none;
+  }
 }
 .bPick {
   display: flex;

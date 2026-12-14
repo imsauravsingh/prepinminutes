@@ -96,6 +96,9 @@ function checkStage() {
     const added = [...now].filter((k) => !base.has(k)).length;
     if (added) problems.push(added + " new label overlap(s) caused by enlarging labels (boost " + boost.toFixed(2) + ", cap " + (svg.dataset.boostCap || "?") + ")");
   }
+  const spilled = [...stage.querySelectorAll('[class*="LessonPlayer_bFlip__"] > span')]
+    .filter((f) => f.scrollHeight > f.clientHeight + 1 || f.scrollWidth > f.clientWidth + 1).length;
+  if (spilled) problems.push(spilled + " flip card face(s) with text spilling out");
   const hint = document.querySelector('[class*="LessonPlayer_tryHint__"]');
   if (hint && hint.getBoundingClientRect().width < 160) problems.push("Try It hint squeezed to " + Math.round(hint.getBoundingClientRect().width) + "px");
   return { name: "stage", pass: problems.length === 0, detail: problems.concat(notes).join("; ") || "labels " + labels.length + ", controls inside" };
