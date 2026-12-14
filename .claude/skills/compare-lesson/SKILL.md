@@ -8,20 +8,32 @@ description: Design or redesign any comparison topic or comparison section (X vs
 Reference implementation: `src/content/lessons/system-design/sync-vs-async-communication.ts` with
 `workflows/sync-compare.ts`, `sync-call.ts`, `async-queue.ts` and `src/components/workflow/LiveScene.tsx`.
 
-## 1. Think first, write it down (before any code)
+## 1. Think first, share it, then build
 
-Answer these in a few lines and put them in the report:
+**No code before the owner has seen this plan and said yes.** Write it in his language, short:
 
-1. **What is really being compared?** The one question the candidate must answer ("who waits?", "what happens to a lost
-   packet?", "who can read it on the way?").
-2. **From which point of view?** Pick the view where the difference is visible: the user's screen, the wire, the server,
-   the failure.
-3. **One real example** used by every option (same food order, same login, same three packets). Never a different story per
-   option.
-4. **Which 3 to 5 points differ?** Only those. Each must be something the candidate can *see* happen.
-5. **What goes wrong?** The failure or slow case where the options behave most differently.
+1. **What is wrong or hard now?** For an existing view: why can a beginner not get it? For a new topic: what usually confuses?
+2. **The real question.** The one thing the candidate must answer ("who waits?", "what happens when a packet is lost?",
+   "who can read it on the way?"). Build the whole view around it.
+3. **Point of view.** Where the difference is visible: the user's screen, the wire, the server, the failure.
+4. **The same job in every option.** Same food order, same login, same packets 1 2 3, same failure. Never a different story
+   per option.
+5. **3 to 5 moments or points that differ,** each something the candidate can *see*. Mark the one where they split.
+6. **The result and its cost** for each option: what you get and what you pay ("all data, but later" / "fast, but with a
+   gap"). This is the sentence to say in an interview.
+7. **The component:** what it looks like and why it looks like that thing.
 
-If a candidate cannot say the difference after looking at the Compare view for ten seconds, the design is not done.
+If a candidate cannot say the difference after ten seconds on the Compare view, the design is not done.
+
+### Worked examples
+
+| | Sync vs async | TCP vs UDP |
+| --- | --- | --- |
+| Real question | Who waits? | What happens when a packet is lost? |
+| Same job | One food order, same Payment Service | Packets 1, 2, 3; packet 2 is lost in both |
+| Layout | Two labelled lanes, visible together | Two lanes stacked; same moment in the same column |
+| Moments | call, wait, slow or down | connect, send, loss, what the app gets |
+| Result and cost | Sync: answer now, stuck if slow. Async: free at once, result later | TCP: 1 2 3, later. UDP: 1 3, sooner |
 
 ## 2. Page shape
 
@@ -37,7 +49,7 @@ Skip "who wins, who loses" unless the owner asks.
 
 - The same moment sits in the same column in every lane, so the eye compares straight down.
 - Name the moments (numbered step strip) and play them one by one; let the learner tap a step.
-- Every lane says in plain words what is happening **now**. No unlabelled shapes, lines or boxes.
+- **Words first, animation second:** every box says in plain words what is happening. No unlabelled shapes, lines or boxes.
 - Mark the moment they differ (colour and a word, never colour alone).
 - End with a plain result per lane ("app gets 1 2 3" / "app gets 1 3").
 - Fewer parts beat more motion.
