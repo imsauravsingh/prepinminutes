@@ -57,6 +57,13 @@ ok("opening page: compare first, then three workflow tabs, the two lists for eac
     o.workflow.map((p) => p.name),
     ["Compare", "HTTP", "HTTPS", "TLS"],
   );
+  const [compare, ...tabs] = o.workflow.map((p) => p.map);
+  assert.equal(compare.views, 1);
+  assert.deepEqual(
+    compare.levels[0].sections.map((s) => s.title),
+    ["HTTP", "TLS", "HTTPS", "How they differ"],
+  );
+  for (const map of tabs) for (const l of map.levels) assert.ok(l.parts.every((p) => p.down && p.tool), map.title);
   assert.equal(o.infographic, G);
   assert.deepEqual(
     G.panels.map((p) => p.kind),

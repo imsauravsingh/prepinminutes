@@ -1,4 +1,4 @@
-import { at, makeMap, trip, type Step } from "@/components/workflow/makeMap";
+import { at, detailed, makeMap, trip, type Step } from "@/components/workflow/makeMap";
 import type { MapTrip } from "@/components/workflow/mapTypes";
 
 /*
@@ -60,7 +60,7 @@ const trips: MapTrip[] = [
   ]),
 ];
 
-export const httpsWorkflow = makeMap({
+const map = makeMap({
   title: "HTTPS, from one request to a failed attack",
   begin: "The same café Wi-Fi, but the address starts with https.",
   follow: "https",
@@ -153,4 +153,19 @@ export const httpsWorkflow = makeMap({
       ],
     },
   ],
+});
+
+export const httpsWorkflow = detailed(map, "HTTPS", {
+  "HTTP": ["Its errors stay the same: 404, 500.", "curl -v https://…"],
+  "Encrypt": ["No shared version or cipher: no connection.", "OpenSSL, inside the browser."],
+  "Send": ["A blocked port 443 means no connection.", "Nginx listening on 443."],
+  "Keys": ["A stolen session key exposes that session.", "Fresh keys for each connection."],
+  "Tag": ["A wrong tag closes the connection.", "AES-GCM does this."],
+  "Certificate": ["Expired: the browser warns every visitor.", "Let’s Encrypt, auto-renewed."],
+  "Browser": ["A wrong clock can reject a good certificate.", "The lock or site icon shows details."],
+  "Network": ["It can still block or drop the connection.", "A VPN hides the site from it."],
+  "Server": ["A leaked private key allows faking it.", "Load balancer or CDN ends TLS."],
+  "Reading": ["Sizes and timing can still leak hints.", "Wireshark shows only noise."],
+  "Changing": ["The request fails and is not processed.", "The browser may open a new connection."],
+  "Faking": ["Clicking past the warning is the risk.", "HSTS removes that button."],
 });

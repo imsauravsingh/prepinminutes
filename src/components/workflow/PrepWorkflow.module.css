@@ -514,6 +514,28 @@
   stroke: var(--green-ink);
   stroke-width: 1.3;
 }
+.svg [data-box="art-end"] {
+  fill: var(--green);
+  stroke: var(--green-ink);
+}
+.svg [data-box="art-card"] {
+  fill: var(--sheet);
+  stroke: var(--ink);
+}
+.svg [data-box="art-stamp"] {
+  fill: var(--amber);
+  stroke: var(--amber-ink);
+  stroke-width: 1;
+}
+.svg [data-box="art-bad"] {
+  fill: var(--red);
+  stroke: var(--red-ink);
+}
+.svg [data-box="art-empty"] {
+  fill: none;
+  stroke: var(--line-2);
+  stroke-dasharray: 3 3;
+}
 .svg [data-flow] {
   fill: none;
   stroke: var(--line-2);

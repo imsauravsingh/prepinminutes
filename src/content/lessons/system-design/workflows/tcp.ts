@@ -1,4 +1,4 @@
-import { at, makeMap, trip, type Step } from "@/components/workflow/makeMap";
+import { at, detailed, makeMap, trip, type Step } from "@/components/workflow/makeMap";
 import type { MapTrip } from "@/components/workflow/mapTypes";
 
 /*
@@ -78,7 +78,7 @@ const trips: MapTrip[] = [
   out(32.6, "ACK", 3, ["n: Last ACK. The connection is closed."]),
 ];
 
-export const tcpWorkflow = makeMap({
+const map = makeMap({
   title: "TCP, from one piece to a lost packet",
   begin: "An app has a small file to send.",
   follow: "tcp",
@@ -168,4 +168,21 @@ export const tcpWorkflow = makeMap({
       ],
     },
   ],
+});
+
+export const tcpWorkflow = detailed(map, "TCP", {
+  "Connect": ["No SYN-ACK: retries, then a timeout.", "netstat shows SYN_SENT."],
+  "Number": ["Without numbers, order could not be fixed.", "Wireshark shows sequence numbers."],
+  "Resend": ["Many losses make the transfer slow.", "The operating system does it."],
+  "Close": ["Unclosed connections use up server resources.", "netstat shows TIME_WAIT."],
+  "Handshake": ["A slow network makes every new connection slow.", "Keep-alive reuses a connection."],
+  "Numbers": ["Data past a gap has to wait.", "Sequence numbers in the TCP header."],
+  "Not confirmed": ["A full window makes the sender stop and wait.", "The send buffer."],
+  "Goodbye": ["A crash sends no FIN; timeouts clean up.", "close() on the socket."],
+  "Network": ["Loss makes TCP slow down its sending.", "ping and traceroute."],
+  "Receiver": ["If it is slow, TCP tells the sender to slow down.", "A web server’s socket."],
+  "App gets": ["The app waits while a gap is open.", "recv() on the socket."],
+  "The copy": ["No ACK after many tries: the connection breaks.", "The kernel send buffer."],
+  "Sent again": ["A high count points to a bad link.", "netstat -s shows retransmits."],
+  "Waiting": ["One loss delays everything behind it.", "HTTP/3 (QUIC) avoids it across streams."],
 });

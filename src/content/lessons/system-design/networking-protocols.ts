@@ -1,12 +1,13 @@
 import type { InfographicSpec } from "@/components/infographic/types";
 import type { BoardCard, Lesson, LessonFlow, LessonStep } from "@/components/lessons/types";
 import { transportView } from "@/components/lessons/rules/transport";
+import { transportCompareWorkflow } from "./workflows/transport-compare";
 import { tcpWorkflow } from "./workflows/tcp";
 import { udpWorkflow } from "./workflows/udp";
 
 /*
  * TCP vs UDP (FND). What carries the bytes once you have the address.
- * Engines per step: 1 overview (two workflows + infographic) · 2 diagram · 3 diagram + tap targets · 4 diagram
+ * Engines per step: 1 overview (compare + two workflows + infographic) · 2 diagram · 3 diagram + tap targets · 4 diagram
  * · 5 diagram + Try It (rules: transport) · 6 comparison · 7 sort · 8 diagram (head-of-line blocking) · 9 flip
  * · 10 comparison · 11 columns.
  */
@@ -263,6 +264,7 @@ export const tcpUdpLesson: Lesson = {
           "Data travels in small packets, and the network can lose some. TCP connects, checks and repeats. UDP just sends.",
         stages: [],
         workflow: [
+          { name: "Compare", what: "Both side by side, at once.", map: transportCompareWorkflow },
           { name: "TCP", what: "Connects first. Lost data is sent again, and arrives in order.", map: tcpWorkflow },
           { name: "UDP", what: "Just sends. Lost data stays lost, and order can mix.", map: udpWorkflow },
         ],

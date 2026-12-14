@@ -1,4 +1,4 @@
-import { at, makeMap, trip, type Step } from "@/components/workflow/makeMap";
+import { at, detailed, makeMap, trip, type Step } from "@/components/workflow/makeMap";
 import type { MapTrip } from "@/components/workflow/mapTypes";
 
 /*
@@ -57,7 +57,7 @@ const trips: MapTrip[] = [
   ),
 ];
 
-export const httpWorkflow = makeMap({
+const map = makeMap({
   title: "HTTP, from one request to a snooper",
   begin: "A browser on café Wi-Fi opens a shop.",
   follow: "http",
@@ -148,4 +148,18 @@ export const httpWorkflow = makeMap({
       ],
     },
   ],
+});
+
+export const httpWorkflow = detailed(map, "HTTP", {
+  "Method": ["A wrong method gets 405 Method Not Allowed.", "curl -X POST https://…"],
+  "Headers": ["A missing cookie or token gets 401.", "Browser DevTools, Network tab."],
+  "Send": ["Lost data is re-sent below HTTP, by TCP.", "Wireshark shows the text."],
+  "Body": ["Too large: the server answers 413.", "JSON or a form."],
+  "Status": ["500 means the server itself failed.", "DevTools shows each code."],
+  "Browser": ["It shows a timeout or an error page.", "Chrome, Firefox, Safari."],
+  "Network": ["Requests stall or never arrive.", "traceroute shows the path."],
+  "Server": ["It answers 503, or not at all.", "Nginx, Apache."],
+  "Reading": ["A stolen cookie can log in as you.", "Wireshark on open Wi-Fi."],
+  "Changing": ["You see content the site never sent.", "HTTPS stops it."],
+  "Fake server": ["You may type your password into it.", "HSTS keeps browsers on HTTPS."],
 });

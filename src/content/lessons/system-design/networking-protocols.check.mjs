@@ -52,12 +52,19 @@ ok("every step is an overview, a board or a diagram, only one of them", () => {
   for (const [k, st] of L.steps.entries())
     assert.equal([st.overview, st.board, st.show.length].filter(Boolean).length, 1, `step ${k + 1}`);
 });
-ok("opening page: TCP and UDP workflow tabs, and the infographic under them", () => {
+ok("opening page: compare first, then TCP and UDP workflow tabs, and the infographic under them", () => {
   const o = L.steps[0].overview;
   assert.deepEqual(
     o.workflow.map((p) => p.name),
-    ["TCP", "UDP"],
+    ["Compare", "TCP", "UDP"],
   );
+  const [compare, ...tabs] = o.workflow.map((p) => p.map);
+  assert.equal(compare.views, 1);
+  assert.deepEqual(
+    compare.levels[0].sections.map((s) => s.title),
+    ["TCP", "UDP", "How they differ"],
+  );
+  for (const map of tabs) for (const l of map.levels) assert.ok(l.parts.every((p) => p.down && p.tool), map.title);
   assert.equal(o.infographic, G);
   for (const p of G.panels.filter((x) => x.kind === "split")) {
     assert.deepEqual(

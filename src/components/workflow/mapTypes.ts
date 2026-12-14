@@ -57,6 +57,15 @@ export type MapBody =
   | { type: "blocks"; cols: number; cells: string[] }
   /** A message queue drawn as a pipe: in on the left, out on the right (`back` turns it round), oldest first. State: items, as for slots. */
   | { type: "pipe"; size: number; back?: boolean }
+  /*
+   * Living pictures of one protocol between its two named ends, timed by the story clock. See MapArt.
+   */
+  /** An open postcard that `reader`, on the way, can read; `reply` comes back. */
+  | { type: "postcard"; ends: [string, string]; lines: string[]; reply: string; reader: string }
+  /** A locked tunnel. With `steps` it shows a handshake, then sealed data; with `lines`, a postcard travelling inside. */
+  | { type: "tunnel"; ends: [string, string]; reader: string; steps?: string[]; lines?: string[]; reply?: string }
+  /** Numbered packets through a router that loses one. With `ack`, confirmations come back and it is sent again. */
+  | { type: "packets"; ends: [string, string]; router: string; ack?: boolean }
   /** A border around other nodes, such as a zone or a team. `strong` draws its name large. */
   | { type: "group"; of: string[]; strong?: boolean };
 

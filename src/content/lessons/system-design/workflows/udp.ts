@@ -1,4 +1,4 @@
-import { at, makeMap, trip, type Step } from "@/components/workflow/makeMap";
+import { at, detailed, makeMap, trip, type Step } from "@/components/workflow/makeMap";
 import type { MapTrip } from "@/components/workflow/mapTypes";
 
 /*
@@ -44,7 +44,7 @@ const trips: MapTrip[] = [
   }),
 ];
 
-export const udpWorkflow = makeMap({
+const map = makeMap({
   title: "UDP, from one packet to a lost one",
   begin: "A game sends the player’s position again and again.",
   follow: "udp",
@@ -130,4 +130,19 @@ export const udpWorkflow = makeMap({
       ],
     },
   ],
+});
+
+export const udpWorkflow = detailed(map, "UDP", {
+  "Label": ["No app on that port: the data is dropped.", "DNS uses port 53."],
+  "Send": ["Sending too fast can flood the network.", "sendto() on a socket."],
+  "Forget": ["A lost packet is gone unless the app resends.", "Voice calls skip the gap."],
+  "Header": ["A bad checksum: the packet is dropped.", "Wireshark shows its 4 fields."],
+  "Handshake": ["The sender cannot tell if anyone listens.", "A DNS query is sent directly."],
+  "Copy kept": ["The app must keep its own copy if needed.", "QUIC does this over UDP."],
+  "Network": ["Some firewalls block UDP.", "Video apps then fall back to TCP."],
+  "Receiver": ["If it is slow, extra packets are dropped.", "A game server."],
+  "Arrival order": ["Old data may arrive after new data.", "RTP adds its own numbers."],
+  "Lost for good": ["A glitch in sound or picture.", "The app may conceal it."],
+  "No order": ["The app may show stale positions.", "Games ignore older updates."],
+  "No slowing": ["It can crowd out other traffic.", "QUIC adds congestion control."],
 });

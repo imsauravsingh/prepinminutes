@@ -202,6 +202,16 @@ const sidesOf = (a: Box, b: Box, tall: boolean): NonNullable<MapLink["sides"]>["
   return (tall ? (along ?? across) : (across ?? along)) ?? ["right", "left"];
 };
 
+/** A heading over the side panel, and for every part (by name) what goes wrong and a real tool. */
+export const detailed = (map: WorkflowMap, heading: string, more: Record<string, [down: string, tool: string]>): WorkflowMap => ({
+  ...map,
+  heading,
+  levels: map.levels.map((level) => ({
+    ...level,
+    parts: level.parts.map((p) => ({ ...p, down: more[p.name][0], tool: more[p.name][1] })),
+  })) as WorkflowMap["levels"],
+});
+
 export function makeMap(spec: {
   title: string;
   begin: string;

@@ -1,4 +1,4 @@
-import { at, makeMap, trip } from "@/components/workflow/makeMap";
+import { at, detailed, makeMap, trip } from "@/components/workflow/makeMap";
 import type { MapTrip } from "@/components/workflow/mapTypes";
 
 /*
@@ -50,7 +50,7 @@ const trips: MapTrip[] = [
   other(22.8, "mesh", "mTLS", "l: Services: in mTLS both sides show a certificate."),
 ];
 
-export const tlsWorkflow = makeMap({
+const map = makeMap({
   title: "TLS, from the handshake to everywhere it is used",
   begin: "Before any data, the two sides agree on a secret.",
   follow: "tls",
@@ -138,4 +138,19 @@ export const tlsWorkflow = makeMap({
       ],
     },
   ],
+});
+
+export const tlsWorkflow = detailed(map, "TLS", {
+  "Hello": ["No common cipher: the handshake fails.", "openssl s_client shows it."],
+  "Check": ["Any failed check stops the connection.", "The browser warning page."],
+  "Keys": ["Without them, no data can be read.", "ECDHE key exchange."],
+  "Data": ["A changed byte closes the connection.", "AES-GCM or ChaCha20."],
+  "Certificate": ["Expired or wrong name: rejected.", "Let’s Encrypt."],
+  "Secret key": ["Leaked, it exposes that connection.", "ECDHE makes a new one each time."],
+  "Client": ["Skipping the check lets anyone pose as the server.", "Browser, curl, app SDK."],
+  "Web server": ["An expired certificate stops all clients.", "Nginx, Envoy, a load balancer."],
+  "Email": ["Without TLS, a hop sends mail readable.", "STARTTLS on SMTP."],
+  "Database": ["Unchecked certificate: a fake database can sit between.", "PostgreSQL sslmode=verify-full."],
+  "mTLS": ["One expired certificate breaks service calls.", "Istio or Linkerd."],
+  "HTTPS": ["Browsers warn, and users leave.", "Every bank website."],
 });

@@ -1,5 +1,6 @@
 import type { Box } from "./layout";
 import { numberOf, textOf, type stateOf } from "./map";
+import { MapArt } from "./MapArt";
 import type { MapBody } from "./mapTypes";
 import { pen } from "./pen";
 import { clamp, ramp } from "./timing";
@@ -36,6 +37,9 @@ export function MapBodies({
         })}
     </g>
   );
+
+  if (body.type === "postcard" || body.type === "tunnel" || body.type === "packets")
+    return <MapArt body={body} area={area} t={t} u={u} />;
 
   if (body.type === "slots") {
     const items = String(textOf(state, id, "items") ?? "")
