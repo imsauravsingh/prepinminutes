@@ -89,7 +89,6 @@ export const latencyCompareScene: RaceWaitSpec = {
         "Unit: seconds, against orders a minute.",
         "More workers raise throughput. They do not make one order faster.",
         "Too much load: a line forms and latency rises.",
-        "Little's Law: 30 a minute × 0.1 minute each = 3 orders in progress.",
       ],
     },
   ],

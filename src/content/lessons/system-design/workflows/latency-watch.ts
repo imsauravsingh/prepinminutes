@@ -8,5 +8,5 @@ export const latencyWatchScene: OrderWatchSpec = {
   kitchen: { own: 2, quiet: 10, rush: 30 },
   idle: { title: "Tap Place order", text: "The stopwatch times your order only. It is lunch rush with 2 workers." },
   about: { title: "Latency means", text: "The time one request takes, from start to answer. Waiting in line counts." },
-  tools: ["Measure it as p50 and p95, not only the average", "Tracing shows where the time went: OpenTelemetry"],
+  tools: ["Tracing shows where the time went: OpenTelemetry"],
 };

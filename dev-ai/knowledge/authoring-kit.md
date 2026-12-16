@@ -120,7 +120,7 @@ Step-level `config: { set: { … }, lock?, hide?, try?: { control, text } }`.
 It needs a rules module (`src/components/lessons/rules/<id>.ts`, `RulesModule` in `rules/types.ts`: initRuntime, isIdle,
 resolve(step, values, rt) → { view, summary }, disabled, onChange, onEvent, tick, format), plus `<id>.check.mjs` and one
 entry in `rules/index.ts`. Only add one when the contract approves a new rules module. Copy the shape of
-`rules/latency.ts`, which is small.
+`rules/dns.ts`, which is small.
 
 ## Get it right first time (from past reviews)
 
