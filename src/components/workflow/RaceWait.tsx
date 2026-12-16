@@ -24,7 +24,7 @@ export function RaceWait({ spec, before, after }: { spec: RaceWaitSpec; before?:
   // A moment takes one beat per message, then one for its sentence. `ends[i]` is the beat count once moment i is complete.
   const ends = useMemo(() => {
     let n = 0;
-    return spec.steps.map((s) => (n += Math.max(...s.lanes.map((l) => l.lines.length)) + 1));
+    return spec.steps.map((s) => (n += Math.max(...s.lanes.map((l) => Math.max(l.lines.length, l.facts?.length ?? 0))) + 1));
   }, [spec]);
   const total = ends[ends.length - 1];
   const [t, setT] = useState(0);
@@ -117,7 +117,7 @@ export function RaceWait({ spec, before, after }: { spec: RaceWaitSpec; before?:
 
           <h3 className={styles.title}>{spec.title}</h3>
 
-          <div className={styles.grid}>
+          <div className={styles.grid} data-lanes={spec.lanes.length}>
             {spec.lanes.map((lane, l) => (
               <p key={lane.name} className={styles.lane} data-lane={l} style={place(0, l)}>
                 <b>{lane.name}</b> <span>{lane.what}</span>
@@ -144,7 +144,7 @@ export function RaceWait({ spec, before, after }: { spec: RaceWaitSpec; before?:
                 </button>,
                 ...moment.lanes.map((cell, l) => {
                   const shown = (beat: number) => (t > from + beat ? true : undefined);
-                  const after = cell.lines.length;
+                  const after = Math.max(cell.lines.length, cell.facts?.length ?? 0);
                   return (
                     <div
                       key={`${moment.name}-${l}`}
@@ -156,7 +156,7 @@ export function RaceWait({ spec, before, after }: { spec: RaceWaitSpec; before?:
                       aria-label={`${spec.lanes[l].name}, ${s + 1} ${moment.name}`}
                     >
                       <p className={styles.tag}>{spec.lanes[l].name}</p>
-                      {!cell.gets && !cell.meter && (
+                      {!cell.gets && !cell.meter && !cell.facts && (
                         <p className={styles.ends} aria-hidden>
                           <span>Sender</span>
                           <span>Receiver</span>
@@ -175,6 +175,12 @@ export function RaceWait({ spec, before, after }: { spec: RaceWaitSpec; before?:
                             {line.lost && <b> lost</b>}
                           </span>
                           <i aria-hidden />
+                        </p>
+                      ))}
+                      {cell.facts?.map((f, i) => (
+                        <p key={f.head} className={styles.fact} data-tone={f.tone} data-on={shown(i)}>
+                          <b>{f.head}</b>
+                          {f.text}
                         </p>
                       ))}
                       {cell.none && (
@@ -218,7 +224,7 @@ export function RaceWait({ spec, before, after }: { spec: RaceWaitSpec; before?:
         </div>
       </div>
 
-      <aside className={frame.panel} aria-label={`${spec.lanes[0].name} and ${spec.lanes[1].name} compared`}>
+      <aside className={frame.panel} aria-label={`${spec.lanes.map((l) => l.name).join(" and ")} compared`}>
         {spec.sections.map((part) => (
           <section key={part.title}>
             <h3>{part.title}</h3>

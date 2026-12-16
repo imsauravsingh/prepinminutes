@@ -102,6 +102,7 @@
 /* what has not happened yet keeps its place, faintly */
 .message,
 .none,
+.fact,
 .gets,
 .meter,
 .say {
@@ -202,6 +203,34 @@
   font-weight: 700;
   text-align: center;
   color: var(--muted);
+}
+/* a plain-word box: a short heading, then one or two sentences */
+.fact {
+  padding: 6px 8px;
+  border: 1.5px solid var(--line-2);
+  border-radius: 8px;
+  background: var(--card);
+  font-size: 12.5px;
+  line-height: 1.35;
+}
+.fact b {
+  display: block;
+  margin-bottom: 2px;
+  font-size: 12.5px;
+}
+.fact[data-tone="bad"] {
+  border-color: var(--red-ink);
+  background: var(--red);
+}
+.fact[data-tone="bad"] b {
+  color: var(--red-ink);
+}
+.fact[data-tone="ok"] {
+  border-color: var(--green-ink);
+  background: var(--green);
+}
+.fact[data-tone="ok"] b {
+  color: var(--green-ink);
 }
 .gets {
   display: grid;
@@ -352,5 +381,22 @@
     font-size: 11px;
     font-weight: 700;
     color: var(--muted);
+  }
+}
+
+/* three lanes: the lanes stack under each moment, named by their tag */
+@container (max-width: 620px) {
+  .grid[data-lanes="3"] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .grid[data-lanes="3"] .lane {
+    display: none;
+  }
+  .grid[data-lanes="3"] button.step {
+    grid-area: calc(1 + var(--s) * 4) / 1 / auto / -1;
+  }
+  .grid[data-lanes="3"] .cell {
+    grid-row: calc(2 + var(--s) * 4 + var(--l));
+    grid-column: 1;
   }
 }

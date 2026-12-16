@@ -1,6 +1,7 @@
 import type { CallWaitSpec } from "./callRules";
 import type { TlsWaitSpec, WebWaitSpec } from "./netRules";
 import type { OrderCountSpec, OrderWatchSpec } from "./orderRules";
+import type { PromiseWaitSpec } from "./promiseRules";
 import type { QueueWaitSpec } from "./queueRules";
 import type { Box } from "./layout";
 
@@ -159,14 +160,17 @@ type RaceCell = {
   time?: { share: number; word: string };
   /** Opt-in: one measurement in place of messages. A stopwatch dial or an order counter; `share` 0 to 1 fills it. */
   meter?: { kind: "watch" | "count"; value: number; unit: string; share: number; note: string };
+  /** Opt-in: plain-word boxes in place of messages, each with a short heading. One beat each. */
+  facts?: { head: string; text: string; tone?: "ok" | "bad" }[];
   say: string;
 };
 /** Two ways of one job through the same numbered moments, side by side. See RaceWait.tsx. */
 export type RaceWaitSpec = {
   kind: "race-wait";
   title: string;
-  lanes: [{ name: string; what: string }, { name: string; what: string }];
-  steps: { name: string; differs?: string; lanes: [RaceCell, RaceCell] }[];
+  /** Two ways, or (opt-in) three: with three, a phone stacks the lanes under each moment. */
+  lanes: { name: string; what: string }[];
+  steps: { name: string; differs?: string; lanes: RaceCell[] }[];
   sections: { title: string; lines: string[] }[];
 };
 
@@ -174,7 +178,7 @@ export type RaceWaitSpec = {
 export type WorkflowPart = { name: string; what: string } & (
   | { map: WorkflowMap; scene?: never }
   /** Opt-in: a live scene (CallWait, QueueWait, WebWait, TlsWait, RaceWait, OrderWatch or OrderCount.tsx, by `kind`) in place of a map. */
-  | { scene: CallWaitSpec | QueueWaitSpec | WebWaitSpec | TlsWaitSpec | RaceWaitSpec | OrderWatchSpec | OrderCountSpec; map?: never }
+  | { scene: CallWaitSpec | QueueWaitSpec | WebWaitSpec | TlsWaitSpec | RaceWaitSpec | PromiseWaitSpec | OrderWatchSpec | OrderCountSpec; map?: never }
 );
 
 /** A system built from components, with its own story. The same four levels, camera and controls as every PrepWorkflow. */

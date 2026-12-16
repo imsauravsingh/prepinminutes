@@ -90,6 +90,19 @@ interface LessonPlayerProps {
 export function LessonPlayer({ lesson, crumb, onFinish, finishLabel = "Start the interview" }: LessonPlayerProps) {
   const svgRef = useRef<SVGSVGElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
+  // The figures box floats over the diagram's top-left corner. The diagram is moved down by the box's height, so a title or
+  // caption in that corner is never covered.
+  const metricsWatch = useRef<ResizeObserver | null>(null);
+  const fitMetrics = useCallback((el: HTMLDListElement | null) => {
+    metricsWatch.current?.disconnect();
+    const stage = el?.parentElement ?? stageRef.current;
+    if (!stage) return;
+    if (!el) return void stage.style.removeProperty("--metrics-h");
+    const set = () => stage.style.setProperty("--metrics-h", `${Math.ceil(el.offsetHeight) + 14}px`);
+    set();
+    metricsWatch.current = new ResizeObserver(set);
+    metricsWatch.current.observe(el);
+  }, []);
   const rootRef = useRef<HTMLDivElement>(null);
   const [isFull, setIsFull] = useState(false);
   const sceneRef = useRef<LessonScene | null>(null);
@@ -371,7 +384,7 @@ export function LessonPlayer({ lesson, crumb, onFinish, finishLabel = "Start the
             <svg aria-hidden={(s.explain || s.overview || s.compare) && !s.sceneTab ? true : undefined} ref={svgRef} preserveAspectRatio="xMidYMid meet" aria-label="Animated diagram" />
             {/* Only the numbers this step has; no box when it has none. */}
             {lesson.metricsSpec.some((m) => hasValue(s.metrics[m.id])) && (
-              <dl className={showTrafficControls ? styles.metrics : `${styles.metrics} ${styles.metricsFlow}`}>
+              <dl ref={fitMetrics} className={styles.metrics}>
                 {lesson.metricsSpec.map((m) => {
                   if (!hasValue(s.metrics[m.id])) return null;
                   const [v, tone] = s.metrics[m.id];

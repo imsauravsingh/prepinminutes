@@ -20,7 +20,7 @@ Lessons themselves are data only, under `src/content/lessons/<domain>/<slug>.ts`
 - **Arrows that fan out:** give the links of one block `branch: true`; they leave on one line and turn at the same point. `via` sets a route by hand
 - **Room:** keep 6 grid units or more between linked blocks, 10 when a branching arrow ends there, so the arrow and its head show
 - **Dots:** `request`, `response`, `lookup`, `slow`, `heavy`, `health`, `fail`
-- **Per step:** `show`, `flows`, `state`, `badges`, `meters`, `metrics`, `note` (`tip` / `insight` / `warn` / `next`), `changed` (rows start with `+ `, `~ ` or `− `)
+- **Per step:** `show`, `flows`, `state`, `badges`, `meters`, `metrics` (one shared design: a row of labelled figures, `.metrics` in `LessonPlayer.module.css`), `note` (`tip` / `insight` / `warn` / `next`), `changed` (rows start with `+ `, `~ ` or `− `)
 - **Chapters:** `PROBLEM` (red), `TECHNIQUE` (blue), `SOLUTION` (green), `RECAP` (ink)
 
 ## Look rules (agreed, keep them)

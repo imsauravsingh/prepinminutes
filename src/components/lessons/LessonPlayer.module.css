@@ -91,51 +91,56 @@
   background: var(--purple);
 }
 
-/* The step's numbers: a small box in the diagram's top-left corner. */
+/* The step's numbers: one even row of labelled figures in the diagram's top-left corner. Label above, value below, regular
+   weight in the lesson font. On a phone: three columns. This is the one definition for every lesson. */
 .metrics {
   position: absolute;
   top: 8px;
   left: 8px;
   z-index: 3;
-  display: grid;
-  grid-template-columns: auto auto;
-  gap: 1px 14px;
+  display: flex;
+  flex-wrap: wrap;
+  width: fit-content;
+  max-width: calc(100% - 16px);
   margin: 0;
-  padding: 4px 8px;
+  padding: 0;
+  overflow: hidden;
   line-height: 1.3;
   border: 1.5px solid var(--line-2);
   border-radius: 8px;
   background: rgba(255, 249, 242, 0.94);
   pointer-events: none;
 }
-/* Over text content (tables, cards) it takes its own space, so it covers nothing. */
-.metricsFlow {
-  position: static;
-  width: fit-content;
-  margin: 8px;
-}
 .metric {
   position: relative;
   display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 12px;
-  padding-left: 12px;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1px;
+  min-width: 96px;
+  max-width: 100%;
+  padding: 5px 12px;
+}
+.metric + .metric {
+  border-left: 1.5px solid var(--line);
 }
 .metric dt {
   display: flex;
   align-items: center;
   gap: 4px;
-  font-size: 9.5px;
-  letter-spacing: 0.06em;
+  font-size: 10.5px;
+  letter-spacing: 0.04em;
   color: var(--muted);
   text-transform: uppercase;
 }
 .metric dd {
   margin: 0;
-  font-family: var(--font-lesson-mono), ui-monospace, monospace;
-  font-weight: 800;
-  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  font-size: 15px;
+  line-height: 1.2;
+  color: var(--ink);
+  overflow-wrap: break-word;
   transition: color 0.4s;
 }
 .bad::before,
@@ -143,11 +148,13 @@
 .good::before {
   content: "";
   position: absolute;
-  left: -1.5px;
-  top: 6px;
-  bottom: 6px;
+  inset: 0 auto 0 0;
   width: 3px;
-  border-radius: 2px;
+}
+.metric.bad,
+.metric.warn,
+.metric.good {
+  background: transparent;
 }
 .metric.bad::before {
   background: #e0674f;
@@ -167,6 +174,28 @@
 .metric.good dd {
   color: var(--green-ink);
 }
+@media (max-width: 520px) {
+  .metrics {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    width: auto;
+  }
+  .metrics:has(.metric:nth-child(4)) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .metric {
+    min-width: 0;
+    padding: 6px 8px;
+  }
+  .metric dt {
+    align-items: flex-start;
+    font-size: 9.5px;
+    line-height: 1.25;
+  }
+  .metric dd {
+    font-size: 13.5px;
+  }
+}
 
 .stage {
   position: relative;
@@ -177,16 +206,23 @@
   background: #f7efe4;
   border: 1.5px solid var(--line);
   min-height: 420px;
+  /* room under the floating figures box for content that sits in the flow (tabs, tables, cards) */
+  padding-top: var(--metrics-h, 0px);
+  box-sizing: border-box;
 }
 .stage:fullscreen {
   border-radius: 0;
 }
 .stage > svg {
   position: absolute;
-  inset: 0;
+  inset: var(--metrics-h, 0px) 0 0;
   width: 100%;
-  height: 100%;
+  height: calc(100% - var(--metrics-h, 0px));
   display: block;
+}
+.stage > :not(dl):not(svg):not(button):not([class*="stageBtns"]) {
+  /* a layer that covers the stage (PrepSim, scenes) also starts under the figures box */
+  top: var(--metrics-h, 0px);
 }
 .stageBtns {
   position: absolute;
@@ -1857,12 +1893,12 @@ button.bCard:hover {
   .bCmpHead {
     padding: 6px 7px;
     font-size: 12px;
-    overflow-wrap: anywhere;
+    overflow-wrap: break-word;
   }
   .bCmpRow .bCard {
     padding: 6px 7px;
     font-size: 12px;
-    overflow-wrap: anywhere;
+    overflow-wrap: break-word;
   }
 }
 
@@ -1905,7 +1941,7 @@ button.bCard:hover {
   background: var(--paper);
   font-family: var(--font-lesson-mono), ui-monospace, monospace;
   font-size: 12px;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
 }
 .brExample code.brShort {
   border: 1.5px solid var(--ink);

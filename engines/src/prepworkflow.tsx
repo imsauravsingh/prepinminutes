@@ -7,6 +7,7 @@ import { latencyCompareScene } from "@/content/lessons/system-design/workflows/l
 import { latencyWatchScene } from "@/content/lessons/system-design/workflows/latency-watch";
 import { throughputCountScene } from "@/content/lessons/system-design/workflows/throughput-count";
 import { QueueWait } from "@/components/workflow/QueueWait";
+import { PromiseWait } from "@/components/workflow/PromiseWait";
 import { RaceWait } from "@/components/workflow/RaceWait";
 import { TlsWait } from "@/components/workflow/TlsWait";
 import { WebWait } from "@/components/workflow/WebWait";
@@ -23,6 +24,12 @@ import { asyncQueueWorkflow } from "@/content/lessons/system-design/workflows/as
 import { syncCompareWorkflow } from "@/content/lessons/system-design/workflows/sync-compare";
 import { compareWorkflow } from "@/content/lessons/system-design/workflows/http-compare";
 import { transportCompareScene } from "@/content/lessons/system-design/workflows/transport-compare";
+import {
+  availabilityScene,
+  durabilityScene,
+  promiseCompareScene,
+  reliabilityScene,
+} from "@/content/lessons/system-design/workflows/promises";
 import styles from "@/app/prepworkflow/page.module.css";
 
 const solo = (label: string, note: string, spec: Parameters<typeof PrepWorkflow>[0]["spec"]) => ({
@@ -52,7 +59,10 @@ QueueWaitSpec "queue-wait": queue, retries, dead-letter. Used by: Sync vs Async,
 WebWaitSpec "web-wait": one login over HTTP or HTTPS, with an attacker and a certificate to choose. Used by: HTTP, HTTPS & TLS.
 TlsWaitSpec "tls-wait": TLS 1.3 handshake steps on website, database, email and mTLS. Used by: HTTP, HTTPS & TLS.
 OrderWatchSpec "order-watch": a stopwatch follows one order. OrderCountSpec "order-count": a tally, ticket rail and workers
-count one minute. Used by: Latency vs Throughput. RaceWaitSpec cells may carry a "meter" (dial or counter) instead of messages.`,
+count one minute. Used by: Latency vs Throughput. RaceWaitSpec cells may carry a "meter" (dial or counter) instead of messages,
+or plain-word "facts" boxes; a RaceWaitSpec may have three lanes (a phone stacks them).
+PromiseWaitSpec "promise-wait" (rules in promiseRules.ts): availability = shop door + downtime clock, reliability = receipt + charge
+counter, durability = copies on shelves in three zones. Used by: Availability, Reliability & Durability.`,
   files: [
     "src/components/workflow/PrepWorkflow.tsx",
     "src/components/workflow/makeMap.ts",
@@ -62,6 +72,7 @@ count one minute. Used by: Latency vs Throughput. RaceWaitSpec cells may carry a
     "src/components/workflow/QueueWait.tsx",
     "src/components/workflow/WebWait.tsx",
     "src/components/workflow/TlsWait.tsx",
+    "src/components/workflow/PromiseWait.tsx",
     "src/content/lessons/system-design/workflows/",
   ],
   demos: [
@@ -149,6 +160,42 @@ count one minute. Used by: Latency vs Throughput. RaceWaitSpec cells may carry a
       view: () => (
         <div className={styles.page}>
           <RaceWait spec={transportCompareScene} />
+        </div>
+      ),
+    },
+    {
+      label: "Compare: three lanes",
+      note: "Availability, reliability and durability through the same four moments.",
+      view: () => (
+        <div className={styles.page}>
+          <RaceWait spec={promiseCompareScene} />
+        </div>
+      ),
+    },
+    {
+      label: "Scene: availability (door and clock)",
+      note: "Kill the server. One server, or a standby. Pick the nines.",
+      view: () => (
+        <div className={styles.page}>
+          <PromiseWait spec={availabilityScene} />
+        </div>
+      ),
+    },
+    {
+      label: "Scene: reliability (receipt)",
+      note: "A lost reply and a retry, with and without an idempotency key.",
+      view: () => (
+        <div className={styles.page}>
+          <PromiseWait spec={reliabilityScene} />
+        </div>
+      ),
+    },
+    {
+      label: "Scene: durability (shelves)",
+      note: "One copy or three, and a disk, a zone or a wrong delete.",
+      view: () => (
+        <div className={styles.page}>
+          <PromiseWait spec={durabilityScene} />
         </div>
       ),
     },

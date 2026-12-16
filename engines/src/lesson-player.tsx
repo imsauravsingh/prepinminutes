@@ -8,8 +8,9 @@ enginePage({
   use: ["Every lesson. It picks the engine from the fields in each step."],
   avoid: ["Do not add your own Back / Next buttons inside lesson content."],
   shape: `Lesson: { slug, title, subtitle, level, minutes, nodes, links, metricsSpec, learn, steps }
-Step: { short, tag, title, show, metrics, text, learned, note? } + at most one stage:
-      board | explain | compare | exchanges | sim | simChapters | database | overview | (diagram)`,
+Step: { short, tag, title, show, metrics, text, learned, note? }  + at most one stage:
+      board | explain | compare | exchanges | sim | simChapters | database | overview | (diagram)
+metrics: drawn as one shared row of labelled figures (same design in every lesson).`,
   files: [
     "src/components/lessons/LessonPlayer.tsx",
     "src/components/lessons/LessonBar.tsx",

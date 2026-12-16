@@ -2,9 +2,10 @@
 // PrepSim arithmetic and the Board content.
 // Run: node --no-warnings --import ./src/components/motion/test/ts-resolve.mjs src/content/lessons/system-design/availability-reliability-durability.check.mjs
 import assert from "node:assert/strict";
-import { availabilityLesson as L, MTBF_SIM } from "./availability-reliability-durability.ts";
+import { availabilityLesson as L, MTBF_SIM, AVAILABILITY_INFOGRAPHIC as G } from "./availability-reliability-durability.ts";
 import { availabilityRules as R } from "../../../components/lessons/rules/availability.ts";
 import { getRules } from "../../../components/lessons/rules/index.ts";
+import { runPromise, allowed, span, OUTAGE } from "../../../components/workflow/promiseRules.ts";
 import { validateSim } from "../../../components/sim/validate.ts";
 
 let n = 0;
@@ -14,13 +15,14 @@ const ok = (name, fn) => {
   console.log("ok -", name);
 };
 const nodes = new Set(L.nodes.map((x) => x.id));
-const engine = (s) => (s.board ? `board:${s.board.mode}` : s.sim ? `prepsim:${s.sim.kind}` : s.config ? "tryit" : "diagram");
+const engine = (s) => (s.overview ? "overview" : s.board ? `board:${s.board.mode}` : s.sim ? `prepsim:${s.sim.kind}` : s.config ? "tryit" : "diagram");
 const textOf = (s) => [s.title, ...s.text, s.note?.title ?? "", s.note?.text ?? ""].join(" ").toLowerCase();
 
-ok("rules registered; 8 steps with the planned engines", () => {
+ok("rules registered; 9 steps with the planned engines", () => {
   assert.equal(L.config.rules, "availability");
   assert.ok(getRules("availability"));
   assert.deepEqual(L.steps.map(engine), [
+    "overview",
     "diagram",
     "board:columns",
     "tryit",
@@ -81,7 +83,7 @@ ok("controls: target nines 99-99.999, part, count 1-4, serial/parallel, shared t
   assert.equal(c.shared.kind, "toggle");
 });
 ok("O1: three failure states on one tiny system; compare table has five rows and five cells per word", () => {
-  const f = L.steps[0].focus;
+  const f = L.steps[1].focus;
   assert.deepEqual(
     f.map((x) => x.id),
     ["down", "wrong", "lost"],
@@ -89,7 +91,7 @@ ok("O1: three failure states on one tiny system; compare table has five rows and
   assert.equal(f[0].view.state.app, "down");
   assert.equal(f[0].view.state.db, "ok");
   assert.equal(f[2].view.state.db, "down");
-  const b = L.steps[1].board;
+  const b = L.steps[2].board;
   assert.equal(b.compare.rows.length, 5);
   assert.equal(b.compare.notes.length, 5);
   for (const col of b.columns) {
@@ -97,11 +99,11 @@ ok("O1: three failure states on one tiny system; compare table has five rows and
     assert.equal(cards.length, 5);
     for (const x of cards) assert.ok(x.text.split(/\s+/).length <= 8, x.text);
   }
-  const t = textOf(L.steps[1]) + JSON.stringify(b.compare);
+  const t = textOf(L.steps[2]) + JSON.stringify(b.compare);
   assert.match(t, /measured as|uptime/i);
 });
 ok("O2: step 3 states the nines table, 10x rule and maintenance note", () => {
-  const t = textOf(L.steps[2]);
+  const t = textOf(L.steps[3]);
   assert.match(t, /8\.76 hours/);
   assert.match(t, /3\.65 days/);
   assert.match(t, /52\.6 minutes/);
@@ -110,15 +112,15 @@ ok("O2: step 3 states the nines table, 10x rule and maintenance note", () => {
   assert.match(t, /planned maintenance counts/);
 });
 ok("O3: step 4 states series, parallel, independence and the shared cap", () => {
-  const t = textOf(L.steps[3]);
+  const t = textOf(L.steps[4]);
   assert.match(t, /99\.7%/);
   assert.match(t, /99\.99%/);
   assert.match(t, /independently/);
   assert.match(t, /caps the pool/);
-  assert.equal(L.steps[3].config.set.mode, "serial");
-  assert.equal(L.steps[3].config.set.count, 3);
-  assert.deepEqual(L.steps[3].config.hide, ["target"]);
-  assert.deepEqual(L.steps[2].config.hide.sort(), ["count", "mode", "part", "shared"]);
+  assert.equal(L.steps[4].config.set.mode, "serial");
+  assert.equal(L.steps[4].config.set.count, 3);
+  assert.deepEqual(L.steps[4].config.hide, ["target"]);
+  assert.deepEqual(L.steps[3].config.hide.sort(), ["count", "mode", "part", "shared"]);
   // interview aside: A, B, C at 99.9% with B doubled
   const chain = 0.999 * (1 - 0.001 ** 2) * 0.999;
   assert.equal(Math.round(chain * 1000) / 10, 99.8);
@@ -142,7 +144,7 @@ ok("O4: PrepSim trace is valid and its numbers are right", () => {
   assert.equal(fr[4].tape.filter(Boolean).length, 1);
 });
 ok("O5: durability step has write, lose a copy, rebuild, unreachable and bad delete; eleven nines wording", () => {
-  const s = L.steps[5];
+  const s = L.steps[6];
   assert.deepEqual(
     s.focus.map((x) => x.id),
     ["write", "lose", "rebuild", "unreach", "delete"],
@@ -163,7 +165,7 @@ ok("O5: durability step has write, lose a copy, rebuild, unreachable and bad del
   assert.equal(Math.round(1 / (1e-11 * 1e7)), 10000);
 });
 ok("O6: sort has 8 cards in three columns, each with a reason and the contract's answers", () => {
-  const b = L.steps[6].board;
+  const b = L.steps[7].board;
   assert.deepEqual(
     b.columns.map((c) => c.id),
     ["a", "r", "d"],
@@ -179,7 +181,7 @@ ok("O6: sort has 8 cards in three columns, each with a reason and the contract's
   assert.equal(col.search, "a");
 });
 ok("O6: recall step has the four-sentence answer (target, downtime, a move per word) and four recall cards", () => {
-  const cards = L.steps[7].board.cards;
+  const cards = L.steps[8].board.cards;
   const say = cards.filter((c) => /^s\d$/.test(c.id));
   assert.equal(say.length, 4);
   assert.match(say[0].back, /99\.99%/);
@@ -197,5 +199,64 @@ ok("no AI topics; learned counters are monotonic and reach the learn list length
   }
   assert.equal(prev, L.learn.length);
   assert.doesNotMatch(JSON.stringify(L).toLowerCase(), /\b(llm|rag|gpt|embedding)\b/);
+});
+ok("opening page: compare, then one scene per promise, the two lists for each, and when to use them", () => {
+  const o = L.steps[0].overview;
+  assert.equal(o.tone, "light");
+  assert.deepEqual(
+    o.workflow.map((p) => p.name),
+    ["Compare", "Availability", "Reliability", "Durability"],
+  );
+  assert.deepEqual(
+    o.workflow.map((p) => p.scene.kind),
+    ["race-wait", "promise-wait", "promise-wait", "promise-wait"],
+  );
+  assert.equal(o.infographic, G);
+  assert.deepEqual(
+    G.panels.map((p) => p.kind),
+    ["split", "split", "split", "when"],
+  );
+  for (const p of G.panels.slice(0, 3)) for (const side of p.sides) assert.ok(side.svg.startsWith("<svg") && side.chips.every((c) => c.tip));
+  // Compare: three lanes, the same four moments in every lane, the break marked, plain words in every box.
+  const c = o.workflow[0].scene;
+  assert.equal(c.lanes.length, 3);
+  assert.equal(c.steps.length, 4);
+  assert.ok(c.steps.some((s) => s.differs));
+  for (const s of c.steps) {
+    assert.equal(s.lanes.length, 3);
+    for (const l of s.lanes) assert.ok(l.say && l.facts?.length && l.facts.every((f) => f.head && f.text));
+  }
+  assert.deepEqual(c.sections.map((s) => s.title), ["Availability", "Reliability", "Durability", "How they differ"]);
+});
+ok("promise scenes: every stage and result has words; the numbers are right", () => {
+  const [, a, r, d] = L.steps[0].overview.workflow.map((p) => p.scene);
+  const combos = (spec) => spec.choices.reduce((all, ch) => all.flatMap((p) => ch.options.map(([v]) => ({ ...p, [ch.id]: v }))), [{}]);
+  for (const spec of [a, r, d])
+    for (const pick of combos(spec)) {
+      const run = runPromise(spec, pick);
+      assert.ok(run.stages.length >= 3 && run.stages.every((id) => spec.say[id]?.title && spec.say[id]?.text), JSON.stringify(pick));
+      const out = spec.out[run.outcome];
+      assert.ok(out && out.title && out.cost && out.why.length, run.outcome);
+      assert.ok(run.facts.every((f) => f.name && f.value));
+    }
+  for (const spec of [a, r, d])
+    for (const ch of spec.choices) assert.ok(ch.options.some(([v]) => v === ch.start), ch.id);
+  // Nines as minutes a year, the same as the Try It step says.
+  assert.equal(span(allowed(99)), "3.65 days");
+  assert.equal(span(allowed(99.9)), "8.76 hours");
+  assert.equal(span(allowed(99.99)), "52.6 minutes");
+  assert.equal(span(allowed(99.999)), "5.26 minutes");
+  // One server is down far longer than a standby, and that can break the target.
+  const one = runPromise(a, { servers: "one", nines: "99.999" });
+  assert.ok(one.facts[3].bad && OUTAGE.one > allowed(99.999));
+  assert.ok(!runPromise(a, { servers: "standby", nines: "99.99" }).facts[3].bad);
+  // Reliability: only a lost reply without a key charges twice.
+  assert.equal(runPromise(r, { net: "lost", key: "none" }).outcome, "twice");
+  assert.equal(runPromise(r, { net: "lost", key: "key" }).outcome, "once");
+  assert.equal(runPromise(r, { net: "normal", key: "none" }).outcome, "normal");
+  // Durability: a delete reaches every copy; a disk or a zone leaves two of three.
+  assert.equal(runPromise(d, { copies: "3", fail: "delete" }).facts[1].value, "Gone");
+  assert.equal(runPromise(d, { copies: "3", fail: "zone" }).facts[0].value, "2");
+  assert.equal(runPromise(d, { copies: "1", fail: "disk" }).facts[1].value, "Gone");
 });
 console.log(`${n} checks passed`);

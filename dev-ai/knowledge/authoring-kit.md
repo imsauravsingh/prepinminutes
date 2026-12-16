@@ -61,7 +61,7 @@ base({
 
 Diagram fields: `flows: [{ from, to, kind, label?, count?, speed? }]` (kind: request response lookup slow heavy health
 fail), `badges: { nodeId: { text, tone? } }`, `captions: { nodeId: "…" }`, `state: { nodeId: "busy"|"down"|"ok"|"ghost" }`,
-`metrics: { lat: ["12 ms", "good"] }`, `queues`, `meters`, `panels`.
+`metrics: { lat: ["12 ms", "good"] }` (drawn as one even row of labelled figures, regular weight, 3 columns on a phone; keep each value short, no flag needed), `queues`, `meters`, `panels`.
 
 Focus (tap targets over the diagram; the first one starts on):
 `focus: [{ id: "hit", label: "1 · Hit", text: "one line", view: { badges, flows, state, captions, metrics } }]`
