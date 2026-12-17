@@ -1,5 +1,5 @@
 import type { Lesson } from "@/components/lessons/types";
-import { balancerCompareScene, healthScene, spreadScene } from "./workflows/balancer";
+import { balancerCompareScene, healthScene, leastConnScene, roundRobinScene } from "./workflows/balancer";
 
 const ALL = ["users", "s1", "s2", "s3", "db", "lb", "store", "lb2"];
 
@@ -187,7 +187,8 @@ export const loadBalancersLesson: Lesson = {
         stages: [],
         workflow: [
           { name: "Compare", what: "Round robin and least connections, same six orders.", scene: balancerCompareScene },
-          { name: "Spread", what: "Pick the rule. See who gets the heavy orders.", scene: spreadScene },
+          { name: "Round robin", what: "Take turns. Make order 4 heavy or light.", scene: roundRobinScene },
+          { name: "Least connections", what: "Pick the freest. Make order 4 heavy or light.", scene: leastConnScene },
           { name: "Health checks", what: "Crash App 3, with checks off and on.", scene: healthScene },
         ],
       },

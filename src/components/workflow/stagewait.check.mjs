@@ -43,4 +43,22 @@ ok("every Compare scene has 2 or 3 lanes, 4 moments, one lane cell each, a diffe
     assert.ok(spec.sections.length >= 3);
   }
 });
+const { runBalance, balanceFacts } = await import("./balanceRules.ts");
+ok("every BalanceWait scene: each choice combination has stages with words, 3 facts and a result", () => {
+  const specs = all.filter((s) => s.kind === "balance-wait");
+  assert.ok(specs.length >= 4);
+  for (const spec of specs)
+    for (const pick of combos(spec)) {
+      const run = runBalance(spec, pick);
+      assert.ok(run.stages.length >= 3 && run.stages.length <= 4, spec.heading);
+      for (const st of run.stages) {
+        assert.ok(spec.say[st]?.title && spec.say[st].text, `${spec.heading}: ${st}`);
+        const f = balanceFacts(spec, pick, st);
+        assert.equal(f.length, 3, `${spec.heading}: ${st}`);
+        for (const x of f) assert.ok(x.name && x.value);
+      }
+      const out = spec.out[run.outcome];
+      assert.ok(out?.title && out.cost && out.why.length, `${spec.heading}: ${run.outcome}`);
+    }
+});
 console.log(`${n} checks passed`);
