@@ -1,10 +1,139 @@
+import type { InfographicSpec } from "@/components/infographic/types";
 import type { Lesson } from "@/components/lessons/types";
+import { scaleOutScene, scaleUpScene, scalingCompareScene } from "./workflows/scaling";
 
 /*
  * Horizontal vs Vertical Scaling (FND008).
  * Engines per step: 1 diagram (+ traffic slider) · 2 Try It · 3 Try It · 4 diagram · 5 columns · 6 pick · 7 Try It · 8 flip.
  * Rules module: scaling (src/components/lessons/rules/scaling.ts). All numbers are illustrative, in relative units.
  */
+
+
+/** A small drawing for one side of the infographic: a row of labelled boxes joined by arrows. */
+const pic = (label: string, fill: string, words: string[]) =>
+  `<svg viewBox="0 0 440 70" aria-label="${label}">${words
+    .map(
+      (w, i) =>
+        `<rect x="${i * 115 + 4}" y="14" width="86" height="40" rx="9" fill="${fill}" stroke="#2a2622" stroke-width="1.5"/>` +
+        `<text x="${i * 115 + 47}" y="39" text-anchor="middle" font-size="14" font-weight="700">${w}</text>` +
+        (i < words.length - 1 ? `<path d="M${i * 115 + 93} 34h20m-7-6l7 6l-7 6" fill="none" stroke="#2a2622" stroke-width="2"/>` : ""),
+    )
+    .join("")}</svg>`;
+type Chips = [label: string, tip: string][];
+const lists = (
+  tint: "blue" | "pink",
+  name: string,
+  title: string,
+  lead: string,
+  does: { words: string[]; chips: Chips },
+  well: { words: string[]; chips: Chips },
+): InfographicSpec["panels"][number] => ({
+  kind: "split",
+  tint,
+  kicker: `${name} IN TWO LISTS`,
+  title,
+  lead,
+  sides: [
+    {
+      label: "FUNCTIONAL",
+      title: `What ${name} does`,
+      sub: "The jobs it takes on.",
+      tint: "blue",
+      svg: pic(does.words.join(", "), "#cfe0f5", does.words),
+      chips: does.chips.map(([label, tip]) => ({ label, tip })),
+    },
+    {
+      label: "NON-FUNCTIONAL",
+      title: "How well it does it",
+      sub: "The quality you get, and what it costs.",
+      tint: "pink",
+      svg: pic(well.words.join(", "), "#f5d3e1", well.words),
+      chips: well.chips.map(([label, tip]) => ({ label, tip })),
+    },
+  ],
+});
+
+export const SCALING_INFOGRAPHIC: InfographicSpec = {
+  domain: "system-design",
+  slug: "horizontal-vs-vertical-scaling",
+  title: "Horizontal vs Vertical Scaling",
+  panels: [
+    lists(
+      "blue",
+      "SCALE UP",
+      "Scale up: a bigger machine",
+      "Swapping the shop's Small machine for a Large one. Tap any chip.",
+      {
+        words: ["more CPU", "more RAM", "same code"],
+        chips: [
+          ["Adds power to one machine", "More CPU and memory in the same box."],
+          ["Keeps the design", "No balancer and no code change."],
+          ["Needs a restart", "Resizing a machine usually means a short outage."],
+        ],
+      },
+      {
+        words: ["simple", "limited"],
+        chips: [
+          ["Easy first move", "Nothing else in the system changes."],
+          ["Hard ceiling", "The biggest machine is the end of the road."],
+          ["Price rises faster", "Large gives 4x the room for 6x the price."],
+          ["One failure", "One machine is a single point of failure."],
+        ],
+      },
+    ),
+    lists(
+      "pink",
+      "SCALE OUT",
+      "Scale out: more machines",
+      "Six Small machines share the load. Tap any chip.",
+      {
+        words: ["add", "balance", "share"],
+        chips: [
+          ["Adds machines", "Same size, as many as the traffic needs."],
+          ["Spreads the traffic", "A load balancer sends each request to a healthy machine."],
+          ["Keeps a spare", "N+1: one more than the peak needs."],
+        ],
+      },
+      {
+        words: ["grows", "survives"],
+        chips: [
+          ["No ceiling", "Add more machines until the database gives out."],
+          ["Survives a crash", "Lose one machine, keep serving."],
+          ["Needs a balancer", "One more part to run, and it needs a spare too."],
+          ["Needs stateless servers", "Keep user data out of one machine's memory."],
+        ],
+      },
+    ),
+    {
+      kind: "when",
+      tint: "pink",
+      kicker: "WHEN TO USE, WHEN NOT",
+      title: "Which one, where?",
+      columns: [
+        {
+          title: "Use it",
+          tint: "blue",
+          items: [
+            { place: "A small new product", pick: "Scale up", why: "Simplest. Nothing else changes yet." },
+            { place: "The main database", pick: "Scale up first", why: "Many machines holding one dataset is hard." },
+            { place: "Web and app servers", pick: "Scale out", why: "Add machines behind a balancer." },
+            { place: "A site that must stay up", pick: "Scale out", why: "One crash must not mean an outage." },
+          ],
+        },
+        {
+          title: "Do not, or not enough",
+          tint: "pink",
+          items: [
+            { place: "Traffic keeps growing", pick: "Not only scale up", why: "You will hit the biggest machine." },
+            { place: "Servers keep user data", pick: "Not out yet", why: "Make them stateless first." },
+            { place: "Two machines, one balancer", pick: "Not enough", why: "The balancer is still one box." },
+            { place: "A crash at peak", pick: "Plan a spare", why: "Without N+1 a crash leaves too little room." },
+          ],
+        },
+      ],
+    },
+  ],
+};
 
 export const scalingLesson: Lesson = {
   slug: "horizontal-vs-vertical-scaling",
@@ -128,6 +257,28 @@ export const scalingLesson: Lesson = {
     "Saying it in an interview",
   ],
   steps: [
+    {
+      short: "Watch both",
+      tag: "PROBLEM",
+      title: "Bigger machine or more machines?",
+      show: [],
+      metrics: {},
+      text: ["Orders grow. Watch both ways to cope, on the same food-order server, and see where each one runs out."],
+      overview: {
+        tone: "light",
+        title: "Scale up or scale out: where does each one run out?",
+        context:
+          "A food-order website runs on one server, and more orders arrive every day. Vertical scaling (scale up) makes the server bigger. Horizontal scaling (scale out) adds more servers behind a load balancer.",
+        stages: [],
+        workflow: [
+          { name: "Compare", what: "Both side by side, at once.", scene: scalingCompareScene },
+          { name: "Vertical (scale up)", what: "One bigger server: pick the peak, then break it.", scene: scaleUpScene },
+          { name: "Horizontal (scale out)", what: "More servers behind a balancer: pick the peak, then break one.", scene: scaleOutScene },
+        ],
+        infographic: SCALING_INFOGRAPHIC,
+      },
+      learned: 1,
+    },
     {
       short: "One server",
       tag: "PROBLEM",

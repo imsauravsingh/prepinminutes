@@ -1776,7 +1776,7 @@ button.bCard:hover {
   display: flex;
   flex-direction: column;
   gap: 12px;
-  max-width: 620px;
+  max-width: none;
 }
 .bOpts,
 .focus > div {
@@ -1802,8 +1802,8 @@ button.bCard:hover {
 .bRows {
   margin: 0;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
-  gap: 8px;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 10px;
   animation: boardIn 0.3s ease-out;
 }
 .bRows > div {
@@ -1825,7 +1825,7 @@ button.bCard:hover {
 .bRows dd.bLong {
   font-family: inherit;
   font-weight: 700;
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.35;
 }
 .bRows .good {
@@ -2283,11 +2283,29 @@ button.bCard:hover {
 .subPanel p {
   margin-bottom: 4px;
 }
+.subPanel .subFact {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr);
+  gap: 8px;
+  align-items: baseline;
+  padding: 6px 0;
+  border-top: 1px solid var(--line-2);
+  line-height: 1.4;
+}
 .subPanel .subFact span {
-  display: inline-block;
-  min-width: 56px;
-  margin-right: 6px;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
   color: var(--muted);
+}
+/* The takeaway line after the facts: set apart like the verdict in a board. */
+.subPanel .subFact + p:not(.subFact) {
+  margin: 8px 0 0;
+  padding: 8px 10px;
+  border-left: 3px solid var(--ink);
+  background: rgba(255, 255, 255, 0.7);
+  font-weight: 600;
 }
 .subDots {
   display: flex;

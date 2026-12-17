@@ -1,6 +1,7 @@
 import type { Lesson, LessonFlow } from "@/components/lessons/types";
 import type { DatabaseLesson, DatabaseTable } from "@/components/database/types";
 import type { LiveSim } from "@/components/sim/types";
+import { dbCompareScene, documentScene, relationalScene } from "./workflows/dbmodel";
 
 /*
  * Relational vs NoSQL & Access Patterns (FND006).
@@ -350,6 +351,26 @@ export const sqlNosqlLesson: Lesson = {
     "Copies, trade-offs and choosing a store",
   ],
   steps: [
+    {
+      short: "Watch both",
+      tag: "PROBLEM",
+      title: "Same orders, two ways to store them",
+      show: [],
+      metrics: {},
+      text: ["A food app stores orders. Watch tables and documents answer the same questions."],
+      overview: {
+        tone: "light",
+        title: "Do you store data once and join, or shape it for the question?",
+        context: "One food app, the same orders and questions. One lane keeps tables linked by id. The other keeps one document per order.",
+        stages: [],
+        workflow: [
+          { name: "Compare", what: "The same orders in tables and in documents.", scene: dbCompareScene },
+          { name: "Relational", what: "Tables and joins. Ask a planned and an unplanned question.", scene: relationalScene },
+          { name: "NoSQL", what: "One document per order. Same two questions.", scene: documentScene },
+        ],
+      },
+      learned: 1,
+    },
     {
       short: "Relational",
       tag: "PROBLEM",

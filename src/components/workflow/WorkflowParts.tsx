@@ -7,6 +7,9 @@ import { OrderCount } from "./OrderCount";
 import { OrderWatch } from "./OrderWatch";
 import { RaceWait } from "./RaceWait";
 import { PromiseWait } from "./PromiseWait";
+import { ScaleWait } from "./ScaleWait";
+import { SpofWait } from "./SpofWait";
+import { StageWait } from "./StageWait";
 import { TlsWait } from "./TlsWait";
 import { WebWait } from "./WebWait";
 import type { WorkflowPart } from "./mapTypes";
@@ -62,6 +65,12 @@ export function WorkflowParts({ parts, after }: { parts: WorkflowPart[]; after?:
         <OrderWatch key={part.name} spec={part.scene} before={before} after={then} />
       ) : part.scene?.kind === "promise-wait" ? (
         <PromiseWait key={part.name} spec={part.scene} before={before} after={then} />
+      ) : part.scene?.kind === "spof-wait" ? (
+        <SpofWait key={part.name} spec={part.scene} before={before} after={then} />
+      ) : part.scene?.kind === "stage-wait" ? (
+        <StageWait key={part.name} spec={part.scene} before={before} after={then} />
+      ) : part.scene?.kind === "scale-wait" ? (
+        <ScaleWait key={part.name} spec={part.scene} before={before} after={then} />
       ) : part.scene?.kind === "order-count" ? (
         <OrderCount key={part.name} spec={part.scene} before={before} after={then} />
       ) : part.scene ? (

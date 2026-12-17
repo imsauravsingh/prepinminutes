@@ -1,5 +1,6 @@
 import type { Lesson } from "@/components/lessons/types";
 import type { LiveSim, TraceSim } from "@/components/sim/types";
+import { statefulCompareScene, statefulScene, statelessScene } from "./workflows/stateful";
 
 /*
  * Stateful vs Stateless Architecture (FND012).
@@ -243,6 +244,26 @@ export const statefulStatelessLesson: Lesson = {
     "Saying it in an interview",
   ],
   steps: [
+    {
+      short: "Watch both",
+      tag: "PROBLEM",
+      title: "Logged in on one server, logged out on the next",
+      show: [],
+      metrics: {},
+      text: ["A user logs in, then the next request lands on another server. Watch what each design does."],
+      overview: {
+        tone: "light",
+        title: "Does the server remember you, or does the request carry it?",
+        context: "One food app, one user, two App servers. One lane keeps your session in the server. The other keeps nothing.",
+        stages: [],
+        workflow: [
+          { name: "Compare", what: "Both side by side, at once.", scene: statefulCompareScene },
+          { name: "Stateful", what: "The server remembers you. Try the other server.", scene: statefulScene },
+          { name: "Stateless", what: "Token or shared store. Crash it, add one.", scene: statelessScene },
+        ],
+      },
+      learned: 1,
+    },
     {
       short: "Lost login",
       tag: "PROBLEM",

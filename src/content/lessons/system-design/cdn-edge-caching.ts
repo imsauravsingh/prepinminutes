@@ -1,5 +1,6 @@
 import type { Lesson, LessonStep } from "@/components/lessons/types";
 import type { LiveSim, TraceSim } from "@/components/sim/types";
+import { cdnCompareScene, changeFileScene, edgePathScene } from "./workflows/cdn";
 
 /*
  * CDN & Edge Caching. The candidate leaves able to explain edge PoPs and the origin, the cache key, Cache-Control,
@@ -254,6 +255,26 @@ export const cdnEdgeCachingLesson: Lesson = {
     "Say what to put on a CDN and what not to",
   ],
   steps: [
+    {
+      short: "Watch both",
+      tag: "PROBLEM",
+      title: "The same photo, from Mumbai or from nearby",
+      show: [],
+      metrics: {},
+      text: ["Users around the world load one photo. Watch what a CDN changes, and what it costs."],
+      overview: {
+        tone: "light",
+        title: "What does a CDN put close to the user, and what can go stale?",
+        context: "One food app, one photo, an origin in Mumbai. One lane always asks the origin. The other has copies at edges near users.",
+        stages: [],
+        workflow: [
+          { name: "Compare", what: "Origin only and a CDN, same photo, same users.", scene: cdnCompareScene },
+          { name: "Edge hit or miss", what: "Follow one request from the edge to the origin.", scene: edgePathScene },
+          { name: "Change a file", what: "Wait, purge, or rename. Which one is never stale?", scene: changeFileScene },
+        ],
+      },
+      learned: 1,
+    },
     base({
       short: "Why an edge",
       tag: "PROBLEM",

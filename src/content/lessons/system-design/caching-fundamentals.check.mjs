@@ -21,6 +21,7 @@ const labels = (v) =>
 ok("9 steps with the planned engines; at most one of board/sim/focus per step", () => {
   assert.deepEqual(L.steps.map(engine), [
     "diagram",
+    "diagram",
     "board:columns",
     "tryit",
     "board:columns",
@@ -57,7 +58,7 @@ ok("at most 3 floating labels per diagram view; learned never goes down", () => 
   }
 });
 ok("step 1: hit is 1 ms and ends at the cache; miss goes to the database (20 ms) and fills the cache; same key hits", () => {
-  const [hit, miss, again] = L.steps[0].focus.map((f) => f.view);
+  const [hit, miss, again] = L.steps[1].focus.map((f) => f.view);
   assert.ok(!hit.flows.some((f) => f.to === "db" || f.from === "db"));
   assert.match(hit.flows.find((f) => f.label).label, /hit · 1 ms/);
   assert.ok(miss.flows.some((f) => f.from === "cache" && f.to === "db" && /20 ms/.test(f.label)));
@@ -67,19 +68,19 @@ ok("step 1: hit is 1 ms and ends at the cache; miss goes to the database (20 ms)
   // metrics: hit 1 ms; miss = 1 + 20 = 21 ms
   assert.equal(hit.metrics.avg[0], "1 ms");
   assert.equal(miss.metrics.avg[0], fmtMs(1 + DB_MS));
-  assert.deepEqual(L.steps[0].metrics, L.steps[0].focus[0].view.metrics);
-  assert.deepEqual(L.steps[0].flows, L.steps[0].focus[0].view.flows);
-  assert.match(text(L.steps[0]), /read far more often than it changes/);
-  assert.match(text(L.steps[0]), /illustrative/);
+  assert.deepEqual(L.steps[1].metrics, L.steps[1].focus[0].view.metrics);
+  assert.deepEqual(L.steps[1].flows, L.steps[1].focus[0].view.flows);
+  assert.match(text(L.steps[1]), /read far more often than it changes/);
+  assert.match(text(L.steps[1]), /illustrative/);
 });
 ok("tiles show — for concepts not yet taught (steps without hit-ratio maths)", () => {
-  for (const i of [1, 3, 4, 5, 6, 7, 8])
+  for (const i of [2, 4, 5, 6, 7, 8, 9])
     assert.deepEqual(L.steps[i].metrics, { hit: ["—"], avg: ["—"], db: ["—"] }, `step ${i + 1}`);
-  assert.deepEqual(L.steps[0].metrics.hit, ["—"]);
-  assert.deepEqual(L.steps[0].metrics.db, ["—"]);
+  assert.deepEqual(L.steps[1].metrics.hit, ["—"]);
+  assert.deepEqual(L.steps[1].metrics.db, ["—"]);
 });
 ok("step 2: five layers, four columns, five cells each under 8 words, 5 notes; CDN is a pointer", () => {
-  const b = L.steps[1].board;
+  const b = L.steps[2].board;
   assert.deepEqual(b.compare.rows, ["Browser", "CDN", "App in-process", "Shared cache", "Database buffer"]);
   assert.equal(b.columns.length, 4);
   for (const c of b.columns) {
@@ -93,7 +94,7 @@ ok("step 2: five layers, four columns, five cells each under 8 words, 5 notes; C
   assert.match(b.compare.notes[3], /1 ms of network/);
 });
 ok("step 3: the text numbers equal the rules model at 10,000 req/s; tiles equal the starting view", () => {
-  const t = text(L.steps[2]).replace(/<[^>]+>/g, "");
+  const t = text(L.steps[3]).replace(/<[^>]+>/g, "");
   const rows = [
     [0, "21 ms", "10,000"],
     [50, "11 ms", "5,000"],
@@ -111,25 +112,25 @@ ok("step 3: the text numbers equal the rules model at 10,000 req/s; tiles equal 
   assert.match(t, /database can answer 2,000 queries\/s/);
   assert.equal(DB_CAPACITY, 2000);
   assert.match(t, /Illustrative/);
-  const s = L.steps[2].config.set;
+  const s = L.steps[3].config.set;
   assert.deepEqual(s, { hitRatio: 90, traffic: 10000 });
-  const v = R.resolve(L.steps[2], s, R.initRuntime(s));
-  assert.deepEqual(v.view.metrics, L.steps[2].metrics);
-  assert.deepEqual(v.view.captions, L.steps[2].captions);
-  assert.equal(L.steps[2].meters.db, v.view.meters.db);
-  assert.deepEqual(v.view.flows, L.steps[2].flows);
+  const v = R.resolve(L.steps[3], s, R.initRuntime(s));
+  assert.deepEqual(v.view.metrics, L.steps[3].metrics);
+  assert.deepEqual(v.view.captions, L.steps[3].captions);
+  assert.equal(L.steps[3].meters.db, v.view.meters.db);
+  assert.deepEqual(v.view.flows, L.steps[3].flows);
   assert.ok(labels(v.view) <= 3);
   // controls offer every hit ratio and traffic the text uses
   const c = Object.fromEntries(L.config.controls.map((x) => [x.id, x.values]));
   for (const h of [0, 50, 80, 90, 99]) assert.ok(c.hitRatio.includes(h));
   assert.deepEqual(c.traffic, [1000, 5000, 10000]);
-  assert.match(L.steps[2].note.text, /21 ms, slower than having no cache \(20 ms\)/);
+  assert.match(L.steps[3].note.text, /21 ms, slower than having no cache \(20 ms\)/);
   assert.equal(model({ hitRatio: 0, traffic: 10000 }).avgMs, 21);
 });
 ok(
   "step 4: four patterns, four columns, cells under 8 words; cache-aside default, write-through slow writes, write-back loss",
   () => {
-    const b = L.steps[3].board;
+    const b = L.steps[4].board;
     assert.equal(b.compare.rows.length, 4);
     assert.match(b.compare.rows[0], /Cache-aside.*default/);
     for (const c of b.columns) {
@@ -148,7 +149,7 @@ ok("step 5: stale trace matches its story and the text states the frame count an
   assert.deepEqual(validateSim(STALE_SIM), []);
   const f = STALE_SIM.frames;
   assert.equal(f.length, 10);
-  assert.match(text(L.steps[4]), /10 frames: press the arrow/);
+  assert.match(text(L.steps[5]), /10 frames: press the arrow/);
   // after the update the cache keeps the old value while the TTL counts down
   assert.deepEqual([f[1].vars.db, f[1].vars.cache, f[1].vars.sees], ["$12", "$10", "$10, stale"]);
   const ttl = [f[0], f[1], f[2]].map((x) => parseInt(x.vars.ttl));
@@ -213,10 +214,10 @@ ok("step 6: LRU and LFU simulated on the access list equal the frames; they evic
   assert.match(fr[6].note, /LRU<\/b> evicts <b>A<\/b>/);
   assert.match(fr[6].note, /LFU<\/b> evicts <b>B<\/b>/);
   assert.equal(fr.at(-1).vars.score, "2 / 3");
-  assert.match(text(L.steps[5]), /9 frames: press the arrow/);
-  assert.match(text(L.steps[5]), /same 8 keys/);
-  assert.match(text(L.steps[5]), /frame 7/);
-  assert.match(text(L.steps[5]), /frame 8/);
+  assert.match(text(L.steps[6]), /9 frames: press the arrow/);
+  assert.match(text(L.steps[6]), /same 8 keys/);
+  assert.match(text(L.steps[6]), /frame 7/);
+  assert.match(text(L.steps[6]), /frame 8/);
 });
 ok("step 7: stampede sim is valid; counters move in the stated direction; derived latencies match the notes", () => {
   assert.deepEqual(validateSim(STAMPEDE_SIM), []);
@@ -264,7 +265,7 @@ ok("step 7: stampede sim is valid; counters move in the stated direction; derive
   assert.match(sw.single.note, /1 query/);
   assert.match(sw.spread.note, /1 in 10/);
   assert.match(sw.spread.note, /4 ms/);
-  assert.match(text(L.steps[6]), /5,000 req\/s against a database that answers 2,000 queries\/s. Illustrative/);
+  assert.match(text(L.steps[7]), /5,000 req\/s against a database that answers 2,000 queries\/s. Illustrative/);
   assert.equal(S.nodes.length, 4);
   // the base case needs no switch: counters, switches and path labels carry the lesson on a phone
   assert.equal(S.counters.length, 3);
@@ -272,7 +273,7 @@ ok("step 7: stampede sim is valid; counters move in the stated direction; derive
   assert.ok(S.switches[0].help);
 });
 ok("step 8: six items sorted with a reason each, a nuance on the cart, nothing pre-answered", () => {
-  const b = L.steps[7].board;
+  const b = L.steps[8].board;
   assert.equal(b.mode, "sort");
   assert.equal(b.cards.length, 6);
   assert.ok(b.cards.every((c) => c.why && c.why.length > 30));
@@ -282,7 +283,7 @@ ok("step 8: six items sorted with a reason each, a nuance on the cart, nothing p
   assert.ok(!("start" in b));
 });
 ok("step 9: four answer cards cover the key numbers; pointers to the two next topics", () => {
-  const c = L.steps[8].board.cards;
+  const c = L.steps[9].board.cards;
   const back = c.map((x) => x.back).join(" ");
   for (const re of [
     /1 ms/,

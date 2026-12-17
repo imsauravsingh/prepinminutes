@@ -14,8 +14,9 @@ const nodes = new Set(L.nodes.map((x) => x.id));
 const engine = (s) => (s.board ? `board:${s.board.mode}` : s.sim ? `prepsim:${s.sim.kind}` : "diagram");
 const text = (s) => [s.title, ...s.text, s.note?.text ?? ""].join(" ").toLowerCase();
 
-ok("8 steps with the planned engines", () => {
+ok("9 steps with the planned engines", () => {
   assert.deepEqual(L.steps.map(engine), [
+    "diagram",
     "diagram",
     "board:sort",
     "diagram",
@@ -54,19 +55,19 @@ ok("step base view equals its first focus view; tiles show — for concepts not 
     assert.deepEqual(s.captions, f.captions, s.short);
     assert.deepEqual(s.metrics, f.metrics, s.short);
   }
-  assert.deepEqual(L.steps[0].metrics.crash, ["—"]);
-  assert.deepEqual(L.steps[2].focus[0].view.metrics.scale, ["—"]);
-  assert.deepEqual(L.steps[2].focus[2].view.metrics.scale, ["Yes", "good"]);
+  assert.deepEqual(L.steps[1].metrics.crash, ["—"]);
+  assert.deepEqual(L.steps[3].focus[0].view.metrics.scale, ["—"]);
+  assert.deepEqual(L.steps[3].focus[2].view.metrics.scale, ["Yes", "good"]);
 });
 ok(
   "O1: step 1 shows login on App 1, next request on App 2 with no session, and defines state; sort has 6 cards with reasons",
   () => {
-    const s = L.steps[0];
+    const s = L.steps[1];
     assert.deepEqual(s.show.sort(), ["app1", "app2", "lb", "users"]);
     assert.equal(s.focus.length, 3);
     assert.ok(s.focus[1].view.badges.app2.text === "no session");
     assert.match(text(s), /anything the next request needs that the server remembers/);
-    const b = L.steps[1].board;
+    const b = L.steps[2].board;
     assert.equal(b.cards.length, 6);
     for (const c of b.cards) assert.ok(c.why && b.columns.some((x) => x.id === c.col), c.id);
     const col = (id) =>
@@ -79,7 +80,7 @@ ok(
   },
 );
 ok("O2/O3: step 3 has 5 blocks, crash and add moments with written server counts, and three wins in the text", () => {
-  const s = L.steps[2];
+  const s = L.steps[3];
   assert.equal(s.show.length, 5);
   assert.equal(s.focus[0].view.captions.app, "3 identical servers");
   assert.equal(s.focus[1].view.captions.app, "2 of 3 running");
@@ -91,7 +92,7 @@ ok("O2/O3: step 3 has 5 blocks, crash and add moments with written server counts
   assert.match(t, /auto-scaling are routine/);
 });
 ok("O3: session comparison has 5 rows, 3 columns of 5 cards, and 5 notes", () => {
-  const b = L.steps[3].board;
+  const b = L.steps[4].board;
   assert.equal(b.compare.rows.length, 5);
   assert.equal(b.compare.notes.length, 5);
   assert.equal(b.columns.length, 3);
@@ -171,7 +172,7 @@ ok("every path with weight in a crash switch avoids the crashed server", () => {
   }
 });
 ok("O5: step 6 router sends room 7 to Node A with a replica on Node B and 3 owners; labelled partitioned by key", () => {
-  const s = L.steps[5];
+  const s = L.steps[6];
   assert.equal(s.show.length, 5);
   assert.equal(s.focus[0].view.flows[0].label, "room 7");
   assert.equal(s.focus[0].view.captions.router, "room 7 → Node A");
@@ -185,12 +186,12 @@ ok("O5: step 6 router sends room 7 to Node A with a replica on Node B and 3 owne
   assert.match(s.focus[2].text, /consistent hashing/);
 });
 ok("refinement 1: replica badge kept in stage 3, sticky notes explain skew and scale-in, say-it paragraph present", () => {
-  assert.equal(L.steps[5].focus[2].view.badges.ownB.text, "replica");
+  assert.equal(L.steps[6].focus[2].view.badges.ownB.text, "replica");
   assert.match(sw.sticky.note, /far heavier/);
   assert.match(sw.sticky.note, /scale-in/);
   assert.match(sw.sticky.help, /press play/i);
-  assert.match(L.steps[7].text.join(" "), /Say it:/);
-  assert.match(L.steps[6].text.join(" "), /7 frames/);
+  assert.match(L.steps[8].text.join(" "), /Say it:/);
+  assert.match(L.steps[7].text.join(" "), /7 frames/);
 });
 ok("O5: drain trace keeps 2,000 connections, never stops A with open connections, and ends with A at 0 before stopped", () => {
   const num = (x) => Number(x.replace(/,/g, ""));
@@ -214,7 +215,7 @@ ok("O5: drain trace keeps 2,000 connections, never stops A with open connections
   assert.equal(prev, 0);
 });
 ok("O6: flip step has 4 'say it' cards and 3 next-topic cards; the 4 together name kinds, homes, trade-off and stateful", () => {
-  const cards = L.steps[7].board.cards;
+  const cards = L.steps[8].board.cards;
   assert.equal(cards.filter((c) => /^a\d$/.test(c.id)).length, 4);
   assert.equal(cards.filter((c) => /^n\d$/.test(c.id)).length, 3);
   const all = cards

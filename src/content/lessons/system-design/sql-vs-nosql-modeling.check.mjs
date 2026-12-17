@@ -14,8 +14,9 @@ const nodes = new Set(L.nodes.map((x) => x.id));
 const engine = (s) => (s.board ? `board:${s.board.mode}` : s.database ? "prepdb" : s.sim ? `prepsim:${s.sim.kind}` : "diagram");
 const views = (s) => [s, ...(s.focus ?? []).map((f) => f.view)];
 
-ok("8 steps with the planned engines", () => {
+ok("9 steps with the planned engines", () => {
   assert.deepEqual(L.steps.map(engine), [
+    "diagram",
     "prepdb",
     "prepdb",
     "board:columns",
@@ -59,14 +60,14 @@ ok("step base view equals its first focus view; every focus view sets all three 
 });
 ok("tiles show — for concepts not yet taught", () => {
   const m = (i, k) => L.steps[i].focus[k].view.metrics;
-  assert.deepEqual(L.steps[0].metrics.newq, ["Flexible", "good"]);
-  assert.deepEqual(L.steps[0].metrics.together, ["—"]);
-  assert.deepEqual(m(3, 0).newq, ["—"]);
-  assert.deepEqual(m(3, 0).copies, ["1", "good"]);
-  assert.deepEqual(m(3, 2).copies, ["2", "warn"]);
+  assert.deepEqual(L.steps[1].metrics.newq, ["Flexible", "good"]);
+  assert.deepEqual(L.steps[1].metrics.together, ["—"]);
+  assert.deepEqual(m(4, 0).newq, ["—"]);
+  assert.deepEqual(m(4, 0).copies, ["1", "good"]);
+  assert.deepEqual(m(4, 2).copies, ["2", "warn"]);
 });
 ok("O1 step 1: the answer on screen is the real join of the three tables, which never change", () => {
-  const s = L.steps[0];
+  const s = L.steps[1];
   const { frames } = JOIN_DB.scenarios[0];
   const [users, orders, items] = frames[0].tables.map((t) => t.rows.map((r) => r.cells));
   for (const f of frames)
@@ -115,11 +116,11 @@ ok("O1 transfer: the stored table totals 150 at every step; commit applies both 
   assert.equal(good[4].flights.length, 2);
   assert.ok(bad[2].tables[0].wrong.includes("a") && value(bad[2], 0, "b") === undefined);
   assert.deepEqual(bad.at(-1).tables[1].rows, bad[0].tables[1].rows);
-  assert.match(L.steps[1].text.join(" "), /150/);
-  assert.match(L.steps[1].note.text, /ACID/);
+  assert.match(L.steps[2].text.join(" "), /150/);
+  assert.match(L.steps[2].note.text, /ACID/);
 });
 ok("O2 step 3: 4 families x 4 rows, cells under 8 words, products named, notes for every row", () => {
-  const b = L.steps[2].board;
+  const b = L.steps[3].board;
   assert.equal(b.columns.length, 4);
   assert.equal(b.compare.rows.length, 4);
   assert.equal(b.compare.notes.length, 4);
@@ -137,7 +138,7 @@ ok("O2 step 3: 4 families x 4 rows, cells under 8 words, products named, notes f
   assert.match(b.compare.notes[2], /friends of friends/i);
 });
 ok("O3 step 4: 3 queries, key paths, a copy label, order of work and both costs in the text", () => {
-  const s = L.steps[3];
+  const s = L.steps[4];
   assert.equal(s.focus[0].view.flows.filter((f) => f.label).length, 3);
   assert.deepEqual(
     s.focus[0].view.flows.map((f) => f.label),
@@ -182,9 +183,9 @@ ok(
       // served on partition 1 never exceeds the limit; the rest of its share is throttled
       assert.equal(x.throttled, Math.max(0, x.p1 - LIMIT));
     }
-    assert.match(L.steps[4].text.join(" "), /40%/);
-    assert.match(L.steps[4].text.join(" "), /25%/);
-    assert.match(L.steps[4].text.join(" "), /illustrative/);
+    assert.match(L.steps[5].text.join(" "), /40%/);
+    assert.match(L.steps[5].text.join(" "), /25%/);
+    assert.match(L.steps[5].text.join(" "), /illustrative/);
   },
 );
 ok("O4 order_id baseline: even 25%, throttled 0, 40 ms; help names the 25%", () => {
@@ -225,7 +226,7 @@ ok("O4 flash sale + order_id: stays even at 25%, nothing throttles", () => {
   assert.ok(sw.flashorder.note.includes("25%"));
 });
 ok("O5 step 6: 3 blocks, four stages; relational undoes both, denormalised shows 'stale copy', fixes named", () => {
-  const s = L.steps[5];
+  const s = L.steps[6];
   assert.equal(s.show.length, 3);
   assert.equal(s.focus.length, 4);
   assert.equal(s.focus[0].view.badges.wapp.text, "one transaction");
@@ -245,7 +246,7 @@ ok("O5 step 6: 3 blocks, four stages; relational undoes both, denormalised shows
 ok(
   "O6 step 7: pick board, start null, 4 cases each with a pick and at least 2 reasoned wrong choices, no verdict before choosing",
   () => {
-    const b = L.steps[6].board;
+    const b = L.steps[7].board;
     assert.equal(b.start, null);
     assert.equal(b.options.length, 4);
     for (const o of b.options) {
@@ -259,11 +260,11 @@ ok(
       ["Relational", "Key-value", "Wide-column", "Graph"],
     );
     assert.ok(b.options[0].rows.some((r) => r[0] === "Not NoSQL for scale"));
-    assert.match(L.steps[6].text.join(" "), /illustrative/);
+    assert.match(L.steps[7].text.join(" "), /illustrative/);
   },
 );
 ok("O6 step 8: 6 tree cards, 3 mistakes, a 4-sentence Say it in the text, and mention-next cards", () => {
-  const cards = L.steps[7].board.cards;
+  const cards = L.steps[8].board.cards;
   assert.equal(cards.filter((c) => /^t\d$/.test(c.id)).length, 6);
   assert.equal(cards.filter((c) => /^m\d$/.test(c.id)).length, 3);
   assert.equal(cards.filter((c) => /^n\d$/.test(c.id)).length, 3);
@@ -271,7 +272,7 @@ ok("O6 step 8: 6 tree cards, 3 mistakes, a 4-sentence Say it in the text, and me
   assert.ok(
     mist[0].includes("nosql because scale") && mist[1].includes("sql cannot scale") && mist[2].includes("before listing queries"),
   );
-  const say = L.steps[7].text[0].replace(/^Say it:\s*/, "");
+  const say = L.steps[8].text[0].replace(/^Say it:\s*/, "");
   assert.equal(say.split(/(?<=\.)\s+/).length, 4);
   const card = cards.find((c) => c.id === "s1").back;
   assert.equal(card.split(/(?<=\.)\s+/).length, 4);

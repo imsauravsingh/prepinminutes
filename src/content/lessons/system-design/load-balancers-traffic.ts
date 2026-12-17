@@ -1,4 +1,5 @@
 import type { Lesson } from "@/components/lessons/types";
+import { balancerCompareScene, healthScene, spreadScene } from "./workflows/balancer";
 
 const ALL = ["users", "s1", "s2", "s3", "db", "lb", "store", "lb2"];
 
@@ -172,6 +173,26 @@ export const loadBalancersLesson: Lesson = {
     "Keeping the load balancer itself safe",
   ],
   steps: [
+    {
+      short: "Watch it",
+      tag: "PROBLEM",
+      title: "How does the balancer pick a server?",
+      show: [],
+      metrics: {},
+      text: ["Six orders, three servers. Watch two ways to choose, and what happens when a server dies."],
+      overview: {
+        tone: "light",
+        title: "How does one balancer share the work, and what if a server dies?",
+        context: "One food app, three Order servers, the same six orders. Two rules for choosing, then a crash with and without health checks.",
+        stages: [],
+        workflow: [
+          { name: "Compare", what: "Round robin and least connections, same six orders.", scene: balancerCompareScene },
+          { name: "Spread", what: "Pick the rule. See who gets the heavy orders.", scene: spreadScene },
+          { name: "Health checks", what: "Crash App 3, with checks off and on.", scene: healthScene },
+        ],
+      },
+      learned: 1,
+    },
     {
       short: "Rush hour",
       tag: "PROBLEM",

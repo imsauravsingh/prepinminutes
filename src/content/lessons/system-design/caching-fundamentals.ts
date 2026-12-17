@@ -1,5 +1,6 @@
 import type { Lesson, LessonStep } from "@/components/lessons/types";
 import type { LiveSim, TraceSim } from "@/components/sim/types";
+import { cachingCompareScene, readPathScene, staleScene } from "./workflows/caching";
 
 /*
  * Caching Fundamentals (CMP018).
@@ -280,6 +281,26 @@ export const cachingFundamentalsLesson: Lesson = {
     "Spot a stampede and know what not to cache",
   ],
   steps: [
+    {
+      short: "Watch both",
+      tag: "PROBLEM",
+      title: "The same menu, with and without a cache",
+      show: [],
+      metrics: {},
+      text: ["Many users open the same menu. Watch what a cache changes, and what it costs."],
+      overview: {
+        tone: "light",
+        title: "What does a cache save, and what does it cost?",
+        context: "One food app, one restaurant menu. One lane asks the database every time. The other keeps a fast copy in front.",
+        stages: [],
+        workflow: [
+          { name: "Compare", what: "No cache and a cache, same menu, same users.", scene: cachingCompareScene },
+          { name: "Hit or miss", what: "Follow one request through the cache.", scene: readPathScene },
+          { name: "Stale data", what: "Change the price. Pick how the copy expires.", scene: staleScene },
+        ],
+      },
+      learned: 1,
+    },
     base({
       short: "Why cache",
       tag: "PROBLEM",

@@ -35,3 +35,8 @@ Update this file when an engine gains or loses a capability (orchestrator, after
 
 
 Figures box (step `metrics`): one shared design for every lesson, in `LessonPlayer.module.css` (`.metrics`, `.metric`): a row of labelled figures, label above, value below, regular weight in the lesson font, three columns on a phone. No per-step flag.
+
+## 2026-12-16 text-fit rules (additive)
+- PrepSim trace tape: cells are `min-width: 46px` and grow to fit their label (no fixed width); the tape wraps on phones. Variable/counter values wrap (`overflow-wrap: anywhere`). `tapeWide` stays for the smaller, one-line look.
+- PrepWorkflow live-scene result strip (`.result` in `LiveScene.module.css`): values are 15px (14px on phones), regular-bold, and wrap instead of overflowing. Layout and colours unchanged.
+- PrepDB: unchanged; only checked that its text fits at 375px.

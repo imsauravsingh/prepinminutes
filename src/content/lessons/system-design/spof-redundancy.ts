@@ -1,5 +1,6 @@
 import type { Lesson } from "@/components/lessons/types";
 import type { LiveSim } from "@/components/sim/types";
+import { spofModesScene, spofPathScene } from "./workflows/spof";
 
 /*
  * Single Point of Failure & Redundancy (FND029).
@@ -187,6 +188,26 @@ export const spofRedundancyLesson: Lesson = {
     "What is worth it, and the interview answer",
   ],
   steps: [
+    {
+      short: "Watch it",
+      tag: "PROBLEM",
+      title: "One box fails, the whole path fails",
+      show: [],
+      metrics: {},
+      text: ["A request passes through several boxes. Watch what one box with a single copy does to all of them."],
+      overview: {
+        tone: "light",
+        title: "What is a single point of failure, and how does a spare remove it?",
+        context:
+          "One request path: users, a load balancer, an App and a Database. See one box fail, add a spare, and find the next weak spot.",
+        stages: [],
+        workflow: [
+          { name: "Watch", what: "One path. One box fails. A spare saves it.", scene: spofPathScene },
+          { name: "Redundancy", what: "Active-active or active-passive, tested or not.", scene: spofModesScene },
+        ],
+      },
+      learned: 1,
+    },
     {
       short: "One of each",
       tag: "PROBLEM",

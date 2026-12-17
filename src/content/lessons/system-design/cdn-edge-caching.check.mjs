@@ -20,6 +20,7 @@ const words = (t) => t.split(/\s+/).length;
 ok("8 steps with the planned engines", () => {
   assert.deepEqual(L.steps.map(engine), [
     "diagram",
+    "diagram",
     "prepsim:trace",
     "board:columns",
     "prepsim:trace",
@@ -38,10 +39,10 @@ ok("shown nodes exist, at most 3 labels per view, 2-4 short paragraphs under 900
     assert.ok(s.text.join("").length <= 900, `${s.short}: ${s.text.join("").length}`);
     assert.ok(s.learned >= 1 && s.learned <= L.learn.length);
   }
-  assert.equal(L.steps[0].focus.length, 2);
+  assert.equal(L.steps[1].focus.length, 2);
 });
 ok("step 1 hit ends at the edge, miss reaches the origin", () => {
-  const [hit, miss] = L.steps[0].focus.map((f) => f.view.flows);
+  const [hit, miss] = L.steps[1].focus.map((f) => f.view.flows);
   assert.ok(hit.every((f) => f.to !== "origin" && f.from !== "origin"));
   assert.ok(miss.some((f) => f.to === "origin") && miss.some((f) => f.from === "origin"));
 });
@@ -70,11 +71,11 @@ ok("key trace: hit ratio recomputed per request, utm misses then hits after the 
   assert.ok(before.every((v) => v.result.startsWith("Miss")));
   const after = KEY_SIM.frames.slice(-3);
   assert.ok(after.every((f) => f.vars.key === "/logo.png" && f.vars.result === "Hit"));
-  assert.match(L.steps[1].text.join(" "), new RegExp(`${KEY_SIM.frames.length} frames`));
+  assert.match(L.steps[2].text.join(" "), new RegExp(`${KEY_SIM.frames.length} frames`));
 });
 ok("deploy trace: stale window for same URL, instant fresh for new URL", () => {
   const f = DEPLOY_SIM.frames;
-  assert.match(L.steps[3].text.join(" "), new RegExp(`${f.length} frames`));
+  assert.match(L.steps[4].text.join(" "), new RegExp(`${f.length} frames`));
   assert.ok(f.slice(1, 4).every((x) => x.vars.sees.includes("stale")));
   assert.equal(f[4].vars.sees, "v2, fresh");
   const fresh = f.find((x) => x.vars.url === "/app.v2.js");
@@ -99,10 +100,10 @@ ok("shield sim: origin share drops with the shield, edge hit ratio unchanged, te
   assert.equal(Math.round(avg(on)), 61);
   assert.match(SHIELD_SIM.switches[0].note, /60%/);
   assert.match(SHIELD_SIM.switches[1].note, /6%/);
-  assert.match(L.steps[4].text.join(" "), /caching-fundamentals/);
+  assert.match(L.steps[5].text.join(" "), /caching-fundamentals/);
 });
 ok("Cache-Control board: 6 rows, 3 columns, cells under 10 words, s-maxage is shared-only", () => {
-  const b = L.steps[2].board;
+  const b = L.steps[3].board;
   assert.equal(b.compare.rows.length, 6);
   assert.equal(b.cards.length, 18);
   for (const c of b.cards) assert.ok(words(c.text) < 10, c.text);
@@ -112,7 +113,7 @@ ok("Cache-Control board: 6 rows, 3 columns, cells under 10 words, s-maxage is sh
   assert.match(col("effect")[4], /Nobody stores/);
 });
 ok("sort board: 7 items, right sides, a reason each, unplaced start", () => {
-  const b = L.steps[5].board;
+  const b = L.steps[6].board;
   assert.equal(b.cards.length, 7);
   const yes = b.cards.filter((c) => c.col === "yes").map((c) => c.id);
   assert.deepEqual(yes, ["bundle", "image", "video", "apilist"]);
@@ -120,13 +121,13 @@ ok("sort board: 7 items, right sides, a reason each, unplaced start", () => {
   assert.match(b.cards.find((c) => c.id === "apilist").why, /5 to 30 seconds/);
 });
 ok("pick board starts unanswered with 4 scenarios", () => {
-  const b = L.steps[6].board;
+  const b = L.steps[7].board;
   assert.equal(b.start, null);
   assert.equal(b.options.length, 4);
   assert.ok(b.options.every((o) => o.verdict && o.rows.length >= 3));
 });
 ok("flip board has the recap answers and the next-topic pointer", () => {
-  const b = L.steps[7].board;
+  const b = L.steps[8].board;
   assert.ok(b.cards.length >= 4);
   assert.ok(b.cards.some((c) => c.back.includes("distributed-caching-redis")));
 });
