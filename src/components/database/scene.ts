@@ -73,7 +73,7 @@ function measure(tables: DatabaseTable[], cuts: number, char = CHAR) {
 }
 
 /** Panel sizes come from every frame of the scenario, so no panel changes size while its rows are moving. */
-const isChain = (frames: DatabaseFrame[]) => frames.some((f) => f.tables.some((t) => t.linkFrom));
+const isChain = (frames: DatabaseFrame[]) => frames.some((f) => f.layout === "chain" || f.tables.some((t) => t.linkFrom));
 const zoneLabel = (t: DatabaseTable) =>
   t.zoneLabel ?? (t.role === "session" ? "Session" : t.role === "result" ? "Query result" : "Database");
 

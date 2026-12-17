@@ -250,7 +250,7 @@ export function LessonPlayer({ lesson, crumb, onFinish, finishLabel = "Start the
 
   const stageTools = (
       <>
-      {(s.simChapters || s.database) && (
+      {(s.simChapters || (s.database && s.database.plain?.query === undefined)) && (
         <div className={styles.walkthroughSpeed} role="group" aria-label="Walkthrough speed">
           {[0.5, 1, 2].map(rate => (
             <button type="button" key={rate} aria-pressed={walkthroughSpeed === rate}
@@ -380,7 +380,7 @@ export function LessonPlayer({ lesson, crumb, onFinish, finishLabel = "Start the
               {stageTools}
             </LessonBar>
           )}
-          <div className={`${styles.stage} ${s.database || s.simChapters?.some((c) => c.sim.kind === "database") ? styles.dbStage : ""}`} ref={stageRef}>
+          <div className={`${styles.stage} ${s.database || s.simChapters?.some((c) => c.sim.kind === "database") ? styles.dbStage : ""} ${s.database?.plain?.compact ? styles.dbCompact : ""}`} ref={stageRef}>
             <svg aria-hidden={(s.explain || s.overview || s.compare) && !s.sceneTab ? true : undefined} ref={svgRef} preserveAspectRatio="xMidYMid meet" aria-label="Animated diagram" />
             {/* Only the numbers this step has; no box when it has none. */}
             {lesson.metricsSpec.some((m) => hasValue(s.metrics[m.id])) && (
@@ -546,7 +546,13 @@ export function LessonPlayer({ lesson, crumb, onFinish, finishLabel = "Start the
                       </p>
                     ))}
                     {point.detail &&
-                      (point.html ? <p dangerouslySetInnerHTML={{ __html: point.detail }} /> : <p>{point.detail}</p>)}
+                      (point.html ? <div className={styles.subHtml} dangerouslySetInnerHTML={{ __html: point.detail }} /> : <p>{point.detail}</p>)}
+                    {point.code && (
+                      <div className={styles.subCode}>
+                        <small>{point.codeLabel}</small>
+                        <pre>{point.code}</pre>
+                      </div>
+                    )}
                   </>
                 ) : (
                   <p>Press Next to go through them one at a time.</p>

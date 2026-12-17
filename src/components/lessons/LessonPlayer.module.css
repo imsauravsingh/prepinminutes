@@ -1320,6 +1320,15 @@
     height: 1020px;
   }
 }
+/* A scene with one short table: less empty space above and below it. */
+.root .dbStage.dbCompact {
+  height: 520px;
+}
+@media (max-width: 700px) {
+  .root .dbStage.dbCompact {
+    height: 540px;
+  }
+}
 @media (min-width: 1101px) {
   .root:not(:fullscreen) .sceneCard {
     min-height: 0;
@@ -2306,6 +2315,49 @@ button.bCard:hover {
   border-left: 3px solid var(--ink);
   background: rgba(255, 255, 255, 0.7);
   font-weight: 600;
+}
+.subPanel .subHtml p {
+  margin: 6px 0 0;
+  line-height: 1.45;
+}
+.subPanel .subHtml b {
+  display: inline;
+  margin: 0;
+  font-size: inherit;
+}
+.subPanel .subHtml p:first-child {
+  margin: 8px 0 0;
+  padding: 8px 10px;
+  border-left: 3px solid var(--ink);
+  background: rgba(255, 255, 255, 0.7);
+  font-weight: 600;
+}
+/* A query or command that goes with the point on screen. */
+.subCode {
+  margin-top: 8px;
+  border: 1.5px solid var(--ink);
+  border-radius: 8px;
+  background: #fff;
+  overflow: hidden;
+}
+.subCode small {
+  display: block;
+  padding: 3px 8px;
+  border-bottom: 1.5px solid var(--ink);
+  background: rgba(246, 226, 181, 0.6);
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.subCode pre {
+  margin: 0;
+  padding: 8px;
+  font-family: var(--font-lesson-mono), ui-monospace, monospace;
+  font-size: 11.5px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }
 .subDots {
   display: flex;
