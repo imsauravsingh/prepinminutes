@@ -11,6 +11,7 @@ import { ScaleWait } from "./ScaleWait";
 import { SpofWait } from "./SpofWait";
 import { StageWait } from "./StageWait";
 import { StateWait } from "./StateWait";
+import { CacheWait } from "./CacheWait";
 import { BalanceWait } from "./BalanceWait";
 import { TlsWait } from "./TlsWait";
 import { WebWait } from "./WebWait";
@@ -25,9 +26,8 @@ export function WorkflowParts({ parts, after }: { parts: WorkflowPart[]; after?:
   const part = parts[now];
   const go = (to: number) => {
     setNow(to);
-    // The button that was pressed goes away with its part, so the reader continues from the new part's name.
+    // The pressed button goes away with its part, so focus moves to the new part's name. The page does not scroll: the part strip is already in view.
     heads.current[to]?.focus({ preventScroll: true });
-    heads.current[to]?.scrollIntoView({ block: "center" });
   };
   const before = now > 0 ? () => go(now - 1) : undefined;
   const then: After | undefined = now < parts.length - 1 ? { name: parts[now + 1].name, part: true, go: () => go(now + 1) } : after;
@@ -73,6 +73,8 @@ export function WorkflowParts({ parts, after }: { parts: WorkflowPart[]; after?:
         <StageWait key={part.name} spec={part.scene} before={before} after={then} />
       ) : part.scene?.kind === "state-wait" ? (
         <StateWait key={part.name} spec={part.scene} before={before} after={then} />
+      ) : part.scene?.kind === "cache-wait" ? (
+        <CacheWait key={part.name} spec={part.scene} before={before} after={then} />
       ) : part.scene?.kind === "balance-wait" ? (
         <BalanceWait key={part.name} spec={part.scene} before={before} after={then} />
       ) : part.scene?.kind === "scale-wait" ? (
