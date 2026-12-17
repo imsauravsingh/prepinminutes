@@ -1,5 +1,6 @@
 import type { InfographicSpec } from "@/components/infographic/types";
 import type { WorkflowMap, WorkflowPart } from "@/components/workflow/mapTypes";
+import type { StepScene } from "@/components/workflow/StepPicture";
 import type { DatabaseLesson } from "@/components/database/types";
 import type { SimSpec } from "@/components/sim/types";
 
@@ -376,6 +377,8 @@ export interface LessonStep {
   /** PrepSim: a simulation drawn in the stage instead of the diagram. */
   database?: DatabaseLesson;
   sim?: SimSpec;
+  /** A picture moved by Back and Next, one moment at a time (see StepPicture). */
+  scene?: StepScene;
   simChapters?: [SimulationChapter, ...SimulationChapter[]];
 }
 

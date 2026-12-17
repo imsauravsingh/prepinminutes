@@ -1,7 +1,7 @@
 // Checks for the Stateful vs Stateless lesson: engines per step, shown nodes, label limits, sim specs and the
 // expected direction of every PrepSim counter (computed from the weights, not simulated).
 import assert from "node:assert/strict";
-import { statefulStatelessLesson as L, SESSION_SIM, DRAIN_SIM } from "./stateful-vs-stateless.ts";
+import { statefulStatelessLesson as L, DRAIN_SIM } from "./stateful-vs-stateless.ts";
 import { validateSim } from "../../../components/sim/validate.ts";
 
 let n = 0;
@@ -11,19 +11,18 @@ const ok = (name, fn) => {
   console.log("ok -", name);
 };
 const nodes = new Set(L.nodes.map((x) => x.id));
-const engine = (s) => (s.board ? `board:${s.board.mode}` : s.sim ? `prepsim:${s.sim.kind}` : "diagram");
+const engine = (s) => (s.board ? `board:${s.board.mode}` : s.scene ? `scene:${s.scene.kind}` : s.sim ? `prepsim:${s.sim.kind}` : "diagram");
 const text = (s) => [s.title, ...s.text, s.note?.text ?? ""].join(" ").toLowerCase();
 
-ok("9 steps with the planned engines", () => {
+ok("8 steps with the planned engines", () => {
   assert.deepEqual(L.steps.map(engine), [
     "diagram",
     "diagram",
     "board:sort",
     "diagram",
     "board:columns",
-    "prepsim:live",
     "diagram",
-    "prepsim:trace",
+    "scene:drain",
     "board:flip",
   ]);
 });
@@ -102,77 +101,11 @@ ok("O3: session comparison has 5 rows, 3 columns of 5 cards, and 5 notes", () =>
     for (const x of cards) assert.ok(x.text.split(/\s+/).length <= 8, x.text);
   }
 });
-ok("sim specs are valid", () => {
-  assert.deepEqual(validateSim(SESSION_SIM), []);
+ok("drain sim is valid", () => {
   assert.deepEqual(validateSim(DRAIN_SIM), []);
 });
-
-// expected value of each counter for the default weights and for each switch (weights replace the defaults)
-const sim = SESSION_SIM;
-const stats = (sw) => {
-  const w = sim.paths.map((p) => ({ ...p, weight: sw?.weights?.[p.id] ?? p.weight, ms: sw?.ms?.[p.id] ?? p.ms }));
-  const sum = w.reduce((a, p) => a + p.weight, 0);
-  const pct = (ids) => (w.filter((p) => ids.includes(p.id)).reduce((a, p) => a + p.weight, 0) / sum) * 100;
-  return {
-    relogin: pct(["rl1", "rl2", "rl3"]),
-    busiest: Math.max(pct(["ok1", "rl1", "st1"]), pct(["ok2", "rl2", "st2"]), pct(["ok3", "rl3", "st3"])),
-    app3: pct(["ok3", "rl3", "st3"]),
-    avg: w.reduce((a, p) => a + p.weight * p.ms, 0) / sum,
-  };
-};
-const sw = Object.fromEntries(sim.switches.map((s) => [s.id, s]));
-ok("O4 baseline: round robin with memory sessions forces about 2 of 3 re-logins and an even split", () => {
-  const s = stats(null);
-  assert.equal(Math.round(s.relogin), 67);
-  assert.equal(Math.round(s.busiest), 33);
-  assert.equal(Math.round(s.avg), 100);
-  assert.match(sw.sticky.help, /2 in 3/);
-});
-ok("O4 sticky: re-logins about 0, busiest server 50% (above an even 33%), latency down", () => {
-  const s = stats(sw.sticky);
-  assert.equal(s.relogin, 0);
-  assert.equal(s.busiest, 50);
-  assert.ok(s.busiest > 100 / 3);
-  assert.equal(s.avg, 40);
-  assert.match(sw.sticky.note, /50%/);
-  assert.match(sw.sticky.note, /33%/);
-});
-ok("O4 sticky + crash App 3: its 25% of users re-login, App 3 is down and takes no traffic", () => {
-  const s = stats(sw.stickycrash);
-  assert.equal(Math.round(s.relogin), 25);
-  assert.equal(s.app3, 0);
-  assert.deepEqual(sw.stickycrash.down, ["a3"]);
-  assert.equal(Math.round(s.busiest), 63);
-  assert.match(sw.stickycrash.note, /25%/);
-  assert.match(sw.stickycrash.note, /63%/);
-});
-ok("O4 shared store: re-logins 0, even 33% split, +2 ms (42 vs 40)", () => {
-  const s = stats(sw.store);
-  assert.equal(s.relogin, 0);
-  assert.equal(Math.round(s.busiest), 33);
-  assert.equal(Math.round(s.avg), 42);
-  assert.equal(sim.paths.find((p) => p.id === "ok1").ms + 2, sim.paths.find((p) => p.id === "st1").ms);
-  for (const id of ["st1", "st2", "st3"]) assert.ok(sim.paths.find((p) => p.id === id).hops.includes("store"));
-  assert.match(sw.store.note, /\+2 ms/);
-});
-ok("O4 store + crash: re-logins stay 0, survivors split 50/50, store named as the dependency", () => {
-  const s = stats(sw.storecrash);
-  assert.equal(s.relogin, 0);
-  assert.equal(s.busiest, 50);
-  assert.equal(s.app3, 0);
-  assert.deepEqual(sw.storecrash.down, ["a3"]);
-  assert.match(sw.storecrash.note, /dependency/);
-});
-ok("every path with weight in a crash switch avoids the crashed server", () => {
-  for (const id of ["stickycrash", "storecrash"]) {
-    for (const p of sim.paths) {
-      const w = sw[id].weights[p.id] ?? p.weight;
-      if (w > 0) assert.ok(!p.hops.includes("a3"), `${id}: ${p.id}`);
-    }
-  }
-});
 ok("O5: step 6 router sends room 7 to Node A with a replica on Node B and 3 owners; labelled partitioned by key", () => {
-  const s = L.steps[6];
+  const s = L.steps[5];
   assert.equal(s.show.length, 5);
   assert.equal(s.focus[0].view.flows[0].label, "room 7");
   assert.equal(s.focus[0].view.captions.router, "room 7 → Node A");
@@ -185,13 +118,10 @@ ok("O5: step 6 router sends room 7 to Node A with a replica on Node B and 3 owne
   assert.equal(s.focus[2].view.captions.ownC, `rooms ${rooms(0)}`);
   assert.match(s.focus[2].text, /consistent hashing/);
 });
-ok("refinement 1: replica badge kept in stage 3, sticky notes explain skew and scale-in, say-it paragraph present", () => {
-  assert.equal(L.steps[6].focus[2].view.badges.ownB.text, "replica");
-  assert.match(sw.sticky.note, /far heavier/);
-  assert.match(sw.sticky.note, /scale-in/);
-  assert.match(sw.sticky.help, /press play/i);
-  assert.match(L.steps[8].text.join(" "), /Say it:/);
-  assert.match(L.steps[7].text.join(" "), /7 frames/);
+ok("refinement 1: replica badge kept in stage 3, say-it paragraph present", () => {
+  assert.equal(L.steps[5].focus[2].view.badges.ownB.text, "replica");
+  assert.match(L.steps[7].text.join(" "), /Say it:/);
+  assert.equal(L.steps[6].scene.moments.length, 7);
 });
 ok("O5: drain trace keeps 2,000 connections, never stops A with open connections, and ends with A at 0 before stopped", () => {
   const num = (x) => Number(x.replace(/,/g, ""));
@@ -215,7 +145,7 @@ ok("O5: drain trace keeps 2,000 connections, never stops A with open connections
   assert.equal(prev, 0);
 });
 ok("O6: flip step has 4 'say it' cards and 3 next-topic cards; the 4 together name kinds, homes, trade-off and stateful", () => {
-  const cards = L.steps[8].board.cards;
+  const cards = L.steps[7].board.cards;
   assert.equal(cards.filter((c) => /^a\d$/.test(c.id)).length, 4);
   assert.equal(cards.filter((c) => /^n\d$/.test(c.id)).length, 3);
   const all = cards
@@ -233,6 +163,6 @@ ok("no AI topics; learned counters are monotonic and end at the last learn item"
     prev = s.learned;
   }
   assert.equal(prev, L.learn.length);
-  assert.doesNotMatch(JSON.stringify([L, SESSION_SIM, DRAIN_SIM]).toLowerCase(), /\b(llm|rag|gpt|embedding)\b/);
+  assert.doesNotMatch(JSON.stringify([L, DRAIN_SIM]).toLowerCase(), /\b(llm|rag|gpt|embedding)\b/);
 });
 console.log(`${n} checks passed`);

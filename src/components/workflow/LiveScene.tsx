@@ -202,9 +202,13 @@ export function LiveScene({
       <div className={styles.main}>
         <div className={styles.card}>
           <LessonBar back={{ onClick: () => back?.(), disabled: !back }} next={{ label, onClick: forward }}>
-            <button type="button" title={playing ? "Pause" : "Play"} onClick={clock.toggle}>
-              {playing ? <Pause size={14} /> : <Play size={14} />}
-              <span>{playing ? "Pause" : "Play"}</span>
+            <button type="button" title="Play" disabled={playing} onClick={clock.toggle}>
+              <Play size={14} />
+              <span>Play</span>
+            </button>
+            <button type="button" title="Pause" disabled={!playing} onClick={clock.toggle}>
+              <Pause size={14} />
+              <span>Pause</span>
             </button>
             <button type="button" title="Replay from the start" onClick={clock.start}>
               <RotateCcw size={14} />

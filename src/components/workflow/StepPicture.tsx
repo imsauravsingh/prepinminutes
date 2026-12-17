@@ -1,0 +1,103 @@
+"use client";
+
+/*
+ * StepPicture: a picture inside a lesson step, moved by the lesson's own Back and Next (one moment at a time). One picture so far:
+ * "drain" shows a websocket node being emptied before a deploy. Plain SVG, same look as StateWait. The words of each moment are in the lesson, not here.
+ */
+import type { CSSProperties } from "react";
+import a from "./ScaleArt.module.css";
+import s from "./StateArt.module.css";
+import frame from "./LiveScene.module.css";
+import shared from "./PromiseWait.module.css";
+import styles from "./ScaleWait.module.css";
+
+export type StepScene = { kind: "drain"; moments: { label: string; text: string }[] };
+type Fact = { name: string; value: string; bad?: boolean };
+
+type Node = { n: number; st: "accepting" | "draining" | "stopped" };
+const DRAIN: { a: Node; b: Node; label: string }[] = [
+  { a: { n: 10, st: "accepting" }, b: { n: 10, st: "accepting" }, label: "accepting" },
+  { a: { n: 10, st: "draining" }, b: { n: 10, st: "accepting" }, label: "draining" },
+  { a: { n: 7, st: "draining" }, b: { n: 13, st: "accepting" }, label: "draining" },
+  { a: { n: 2, st: "draining" }, b: { n: 18, st: "accepting" }, label: "draining" },
+  { a: { n: 0, st: "draining" }, b: { n: 20, st: "accepting" }, label: "draining" },
+  { a: { n: 0, st: "stopped" }, b: { n: 20, st: "accepting" }, label: "stopped" },
+  { a: { n: 6, st: "accepting" }, b: { n: 14, st: "accepting" }, label: "accepting (new version)" },
+];
+const fmt = (n: number) => (n * 100).toLocaleString("en-US");
+
+function Node({ y, name, node, label }: { y: number; name: string; node: Node; label: string }) {
+  const st = node.st === "draining" ? "hot" : node.st === "stopped" ? "down" : "ok";
+  return (
+    <g data-s={st}>
+      <rect className={a.slot} x="196" y={y} width="204" height="94" rx="9" />
+      <text className={a.name} x="208" y={y + 22}>{name}</text>
+      <text className={s.note} x="392" y={y + 22} textAnchor="end">{label.replace(" (new version)", "")}</text>
+      {Array.from({ length: node.n }, (_, i) => (
+        <circle key={i} className={a.led} cx={210 + (i % 10) * 18} cy={y + 42 + Math.floor(i / 10) * 18} r="6" />
+      ))}
+      <text className={a.tiny} x="208" y={y + 86}>{fmt(node.n)} connections</text>
+    </g>
+  );
+}
+
+function DrainArt({ at }: { at: number }) {
+  const f = DRAIN[Math.min(at, DRAIN.length - 1)];
+  const aState = f.a.st;
+  return (
+    <figure className={a.fig}>
+      <svg viewBox="0 0 420 262" role="img" aria-label={`Node A is ${f.label} with ${fmt(f.a.n)} connections. Node B has ${fmt(f.b.n)}.`}>
+        <g className={a.crowd}>
+          <g transform="translate(14 112)">
+            <circle cx="10" cy="6" r="5.5" />
+            <path d="M1 26c0-8 4-12 9-12s9 4 9 12z" />
+          </g>
+        </g>
+        <text className={a.cap} x="4" y="18">Clients</text>
+        <path className={a.flow} data-s="go" d="M44 128H78" />
+        <g className={a.balancer}>
+          <path d="M82 102q0-10 10-10h30q10 0 10 10v44q0 10-10 10h-30q-10 0-10-10z" />
+          <path className={a.split} d="M92 124h12m0 0l12-12m-12 12h12m-12 0l12 12" />
+        </g>
+        <text className={a.tiny} x="78" y="174">Router</text>
+        <path className={a.flow} data-s={aState === "accepting" ? "go" : "stop"} d="M132 124C160 124 160 67 192 67" />
+        <path className={a.flow} data-s="go" d="M132 132C160 132 160 177 192 177" />
+        <Node y={20} name={f.label.includes("new version") ? "Node A (new)" : "Node A"} node={f.a} label={f.label} />
+        <Node y={130} name="Node B" node={f.b} label="accepting" />
+        <text className={a.tiny} x="4" y="252">1 dot = 100 connections</text>
+      </svg>
+      <figcaption className={a.legend}>
+        <span>{aState === "draining" ? "The router sends no new connections to A." : aState === "stopped" ? "A is empty, so it is safe to stop." : "Both nodes take new connections."}</span>
+      </figcaption>
+    </figure>
+  );
+}
+
+export function StepPicture({ scene, at }: { scene: StepScene; at: number }) {
+  const i = Math.min(Math.max(0, at), scene.moments.length - 1);
+  const f = DRAIN[Math.min(i, DRAIN.length - 1)];
+  const facts: Fact[] = [
+    { name: "Node A connections", value: fmt(f.a.n) },
+    { name: "Node B connections", value: fmt(f.b.n) },
+    { name: "Node A state", value: f.label, bad: f.a.st === "draining" },
+  ];
+  return (
+    <div className={frame.root}>
+      <div className={frame.main}>
+        <div className={frame.card}>
+          <div className={styles.art}>
+            <DrainArt at={i} />
+          </div>
+          <dl className={`${frame.result} ${shared.strip}`} style={{ "--n": facts.length } as CSSProperties} data-ready>
+            {facts.map((f) => (
+              <div key={f.name} data-tone={f.bad ? "bad" : undefined}>
+                <dt>{f.name}</dt>
+                <dd>{f.value}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+      </div>
+    </div>
+  );
+}

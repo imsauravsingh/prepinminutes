@@ -89,9 +89,13 @@ export function SpofWait({ spec, before, after }: { spec: SpofWaitSpec; before?:
       <div className={frame.main}>
         <div className={frame.card}>
           <LessonBar back={{ onClick: () => back?.(), disabled: !back }} next={{ label, onClick: forward }}>
-            <button type="button" title={playing ? "Pause" : "Play"} onClick={toggle}>
-              {playing ? <Pause size={14} /> : <Play size={14} />}
-              <span>{playing ? "Pause" : "Play"}</span>
+            <button type="button" title="Play" disabled={playing} onClick={toggle}>
+              <Play size={14} />
+              <span>Play</span>
+            </button>
+            <button type="button" title="Pause" disabled={!playing} onClick={toggle}>
+              <Pause size={14} />
+              <span>Pause</span>
             </button>
             <button type="button" title="Replay from the start" onClick={start}>
               <RotateCcw size={14} />

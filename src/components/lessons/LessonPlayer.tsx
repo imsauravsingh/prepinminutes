@@ -34,7 +34,7 @@ import { subStepsOf } from "./subSteps";
 import { LessonBar } from "./LessonBar";
 import { firstIds } from "./reveal";
 import { PrepSim } from "@/components/sim/PrepSim";
-import { useLessonConfig } from "./useLessonConfig";
+import { StepPicture } from "@/components/workflow/StepPicture";import { useLessonConfig } from "./useLessonConfig";
 import type { Lesson, LessonStep } from "./types";
 import styles from "./LessonPlayer.module.css";
 
@@ -422,6 +422,7 @@ export function LessonPlayer({ lesson, crumb, onFinish, finishLabel = "Start the
             )}
             {s.database && <PrepDB key={`${cur}-${simRun}`} spec={s.database} paused={paused} speed={walkthroughSpeed} standalone control={reveal} />}
             {s.simChapters && <SimulationWalkthrough key={cur} chapters={s.simChapters} paused={paused} replay={simRun} speed={walkthroughSpeed} control={reveal} />}
+            {s.scene && <StepPicture scene={s.scene} at={Math.max(0, opened.length - 1)} />}
             {s.sim && <PrepSim key={`${cur}-${simRun}`} sim={s.sim} paused={paused} control={reveal} />}
             {s.callout && (
               <div key={cur} className={`${styles.callout} ${styles[s.callout.pos || "br"]}`}>

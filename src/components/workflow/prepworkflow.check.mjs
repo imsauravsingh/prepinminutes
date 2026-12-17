@@ -86,7 +86,7 @@ console.log("prepworkflow ok");
 // ---- component maps: every file in the lessons' workflows folders ----
 const folder = new URL("../../content/lessons/system-design/workflows/", import.meta.url);
 const maps = [];
-for (const file of readdirSync(folder).filter((f) => f.endsWith(".ts") && (!process.env.ONLY || f.includes(process.env.ONLY)))) {
+for (const file of readdirSync(folder).filter((f) => f.endsWith(".ts") && f !== "stageKit.ts" && (!process.env.ONLY || f.includes(process.env.ONLY)))) {
   const exported = Object.values(await import(new URL(file, folder)));
   if (exported.some((x) => /-wait$|^order-/.test(x?.kind))) continue; // a live scene, checked with its lesson
   const found = exported.find((x) => x?.kind === "workflow-map");

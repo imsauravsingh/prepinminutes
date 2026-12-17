@@ -1,0 +1,82 @@
+/* StateArt: extras for the stateful/stateless pictures. Shared shapes come from ScaleArt.module.css. */
+.cart {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.cartWheel {
+  fill: var(--ink);
+}
+.cartFull {
+  fill: var(--amber);
+}
+.cartGhost .cart,
+.cartGhost .cartFull {
+  stroke: var(--muted);
+  stroke-dasharray: 3 3;
+  fill: none;
+  opacity: 0.8;
+}
+.cartGhost .cartWheel {
+  fill: var(--muted);
+}
+.cartLost .cart {
+  stroke: var(--red-ink);
+}
+.idleFlow {
+  fill: none;
+  stroke: var(--line-2);
+  stroke-width: 3;
+  stroke-dasharray: 3 7;
+  stroke-linecap: round;
+}
+rect.plain {
+  fill: #fff;
+  stroke: var(--line-2);
+  stroke-dasharray: 5 4;
+}
+.q {
+  font-size: 22px;
+  font-weight: 800;
+  fill: var(--red-ink);
+}
+.note {
+  font-size: 12px;
+  font-weight: 700;
+  fill: var(--muted);
+}
+.redis {
+  fill: var(--amber);
+  stroke: var(--ink);
+  stroke-width: 1.8;
+}
+.redisTop {
+  fill: #fff;
+  fill-opacity: 0.55;
+  stroke: var(--ink);
+  stroke-width: 1.8;
+}
+.bus {
+  fill: none;
+  stroke: var(--ink);
+  stroke-opacity: 0.4;
+  stroke-width: 2.5;
+}
+.bus[data-on] {
+  stroke: var(--green-ink);
+  stroke-opacity: 1;
+  stroke-dasharray: 6 6;
+  animation: busflow 0.9s linear infinite;
+}
+@keyframes busflow {
+  to {
+    stroke-dashoffset: -12;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bus[data-on] {
+    animation: none;
+  }
+}

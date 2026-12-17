@@ -215,9 +215,13 @@ export function PrepWorkflow({
             : { label: "Start again", onClick: () => go(0) }
       }
     >
-      <button type="button" title={playing ? "Pause" : "Play"} onClick={() => setPlaying((p) => !p)}>
-        {playing ? <Pause size={14} /> : <Play size={14} />}
-        <span>{playing ? "Pause" : "Play"}</span>
+      <button type="button" title="Play" disabled={playing} onClick={() => setPlaying((p) => !p)}>
+        <Play size={14} />
+        <span>Play</span>
+      </button>
+      <button type="button" title="Pause" disabled={!playing} onClick={() => setPlaying((p) => !p)}>
+        <Pause size={14} />
+        <span>Pause</span>
       </button>
       <button type="button" title="Replay from the start" onClick={replay}>
         <RotateCcw size={14} />

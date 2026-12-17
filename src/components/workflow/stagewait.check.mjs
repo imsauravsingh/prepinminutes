@@ -1,6 +1,6 @@
 // Checks every StageWait and RaceWait scene written as data: each choice combination has a case, every stage and result has words.
 import assert from "node:assert/strict";
-import * as stateful from "../../content/lessons/system-design/workflows/stateful.ts";
+
 import * as balancer from "../../content/lessons/system-design/workflows/balancer.ts";
 import * as dbmodel from "../../content/lessons/system-design/workflows/dbmodel.ts";
 import * as caching from "../../content/lessons/system-design/workflows/caching.ts";
@@ -13,12 +13,12 @@ const ok = (name, fn) => {
   n++;
   console.log("ok -", name);
 };
-const all = Object.values({ ...stateful, ...balancer, ...dbmodel, ...caching, ...cdn });
+const all = Object.values({ ...balancer, ...dbmodel, ...caching, ...cdn });
 const combos = (spec) => spec.choices.reduce((acc, ch) => acc.flatMap((p) => ch.options.map(([v]) => ({ ...p, [ch.id]: v }))), [{}]);
 
 ok("every StageWait case exists for every choice, with 2+ stages, words and a result", () => {
   const stage = all.filter((s) => s.kind === "stage-wait");
-  assert.ok(stage.length >= 10);
+  assert.ok(stage.length >= 5);
   for (const spec of stage) {
     for (const ch of spec.choices) assert.ok(ch.options.some(([v]) => v === ch.start), `${spec.heading}: start`);
     for (const pick of combos(spec)) {

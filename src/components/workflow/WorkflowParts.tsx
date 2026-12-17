@@ -10,6 +10,7 @@ import { PromiseWait } from "./PromiseWait";
 import { ScaleWait } from "./ScaleWait";
 import { SpofWait } from "./SpofWait";
 import { StageWait } from "./StageWait";
+import { StateWait } from "./StateWait";
 import { TlsWait } from "./TlsWait";
 import { WebWait } from "./WebWait";
 import type { WorkflowPart } from "./mapTypes";
@@ -69,6 +70,8 @@ export function WorkflowParts({ parts, after }: { parts: WorkflowPart[]; after?:
         <SpofWait key={part.name} spec={part.scene} before={before} after={then} />
       ) : part.scene?.kind === "stage-wait" ? (
         <StageWait key={part.name} spec={part.scene} before={before} after={then} />
+      ) : part.scene?.kind === "state-wait" ? (
+        <StateWait key={part.name} spec={part.scene} before={before} after={then} />
       ) : part.scene?.kind === "scale-wait" ? (
         <ScaleWait key={part.name} spec={part.scene} before={before} after={then} />
       ) : part.scene?.kind === "order-count" ? (
