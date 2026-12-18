@@ -1,0 +1,59 @@
+/* CacheWait: extras on top of ScaleWait's pair layout. */
+.key {
+  margin-left: 8px;
+  padding: 1px 8px;
+  border: 1.5px solid var(--red-ink);
+  border-radius: 999px;
+  background: var(--red);
+  color: var(--red-ink);
+  font-size: 11px;
+  font-style: normal;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.solo {
+  padding: 6px;
+  border: 1.5px solid var(--ink);
+  border-radius: 12px;
+  background: #fff;
+}
+/* The picture of a lesson step covers the stage floor with a plain background, so no tile pattern shows behind it. */
+.layer {
+  position: absolute;
+  inset: 0;
+  overflow: auto;
+  box-sizing: border-box;
+  padding: 12px;
+  background: #f7efe4;
+  display: flex;
+  align-items: center;
+}
+.layer > * {
+  width: 100%;
+}
+/* Fill mode: the panel covers the whole stage, the picture grows to fill it, the figures strip sits at the bottom. */
+.layerFill {
+  padding: 0;
+  background: none;
+  display: block;
+}
+.layerFill > div {
+  height: 100%;
+}
+.fill {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  border: 0;
+  border-radius: 0;
+}
+.fill > :first-child {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  padding: 12px;
+}
+.fill > :first-child > * {
+  flex: 1;
+  min-width: 0;
+}

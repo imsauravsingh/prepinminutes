@@ -1,0 +1,121 @@
+/* CdnArt: the CDN picture. Shared shapes (flow, name, tiny, legend) come from ScaleArt.module.css. */
+.hex {
+  fill: #fff;
+  stroke: var(--ink);
+  stroke-width: 1.8;
+  transition: fill 0.3s;
+}
+.hex[data-s="fresh"],
+.hex[data-s="new"] {
+  fill: var(--green);
+  stroke: var(--green-ink);
+}
+.hex[data-s="new"] {
+  stroke: var(--ink);
+  stroke-width: 2.6;
+}
+.hex[data-s="stale"] {
+  fill: var(--amber);
+  stroke: var(--amber-ink);
+}
+.hex[data-s="gone"] {
+  fill: var(--red);
+  stroke: var(--red-ink);
+  stroke-dasharray: 4 3;
+}
+.hex[data-s="empty"] {
+  stroke-dasharray: 5 4;
+}
+.hex[data-s="none"] {
+  fill: #fff;
+  stroke: var(--line-2);
+  stroke-dasharray: 5 4;
+}
+.tag {
+  font-size: 10.5px;
+  font-weight: 600;
+  fill: var(--ink);
+}
+.tag[data-bad] {
+  fill: var(--red-ink);
+}
+.cap {
+  font-size: 11px;
+  font-weight: 500;
+  fill: var(--muted);
+}
+.city {
+  font-size: 12px;
+  font-weight: 600;
+  fill: var(--ink);
+}
+.origin {
+  fill: var(--green);
+  stroke: var(--ink);
+  stroke-width: 1.8;
+  transition: fill 0.3s;
+}
+[data-s="hot"] > .origin {
+  fill: var(--amber);
+}
+[data-s="down"] > .origin {
+  fill: var(--red);
+  stroke: var(--red-ink);
+}
+.photoBox {
+  fill: #fff;
+  stroke: var(--ink);
+  stroke-width: 1.4;
+}
+.photoHill {
+  fill: var(--green-ink);
+  opacity: 0.7;
+}
+.photoSun {
+  fill: var(--amber-ink);
+}
+.asks {
+  font-size: 11px;
+  font-weight: 600;
+  fill: var(--ink);
+}
+.chip {
+  fill: #fff;
+  stroke: var(--green-ink);
+  stroke-width: 1.5;
+}
+.chip[data-bad] {
+  stroke: var(--red-ink);
+  fill: var(--red);
+}
+.chipText {
+  font-size: 11.5px;
+  font-weight: 600;
+  fill: var(--ink);
+}
+.idle {
+  fill: none;
+  stroke: var(--line-2);
+  stroke-width: 3;
+  stroke-dasharray: 3 7;
+  stroke-linecap: round;
+}
+.person circle,
+.person path {
+  fill: var(--green-ink);
+  opacity: 0.85;
+}
+.person[data-hot] circle,
+.person[data-hot] path {
+  fill: var(--red-ink);
+}
+.shield {
+  fill: #fff;
+  stroke: var(--ink);
+  stroke-width: 1.8;
+}
+.nameT {
+  font-size: 12px;
+  font-weight: 600;
+  fill: var(--ink);
+}

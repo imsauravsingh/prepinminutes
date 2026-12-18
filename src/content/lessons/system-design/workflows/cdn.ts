@@ -1,259 +1,233 @@
-import type { RaceWaitSpec } from "@/components/workflow/mapTypes";
-import type { StageWaitSpec } from "@/components/workflow/stageRules";
-import { down, fact, idle, ok, plain, wait } from "./stageKit";
+import type { CdnWaitSpec } from "@/components/workflow/cdnRules";
 
-/* CDN and edge caching. One job in every scene: users open a restaurant photo (logo.jpg). The origin server is in Mumbai. Times illustrative. */
-export const cdnCompareScene: RaceWaitSpec = {
-  kind: "race-wait",
-  title: "Users around the world load the same restaurant photo",
-  lanes: [
-    { name: "Origin only", what: "Every request goes to Mumbai" },
-    { name: "With a CDN", what: "A copy waits at a nearby edge" },
-  ],
-  steps: [
-    {
-      name: "First user in Delhi",
-      lanes: [
-        {
-          lines: [],
-          facts: [{ head: "To Mumbai", text: "The photo comes from the origin in Mumbai. About 40 ms." }],
-          say: "Fine: Delhi is close.",
-        },
-        {
-          lines: [],
-          facts: [{ head: "Edge miss, then keep a copy", text: "The Delhi edge has no copy. It asks Mumbai (about 50 ms) and keeps the photo." }],
-          say: "A little slower, once.",
-        },
-      ],
+/*
+ * CDN and edge caching on one food-app job: users open a dish photo. The origin is in Mumbai. Delhi is near (1,150 km),
+ * New York is far (12,500 km). Edge hit: 5 ms in Delhi, 10 ms in New York. Origin: 40 ms and 250 ms. Illustrative numbers.
+ */
+const single = (title: string, why: string[], cost: string) => ({ title, why, cost });
+
+export const cdnCompareScene: CdnWaitSpec = {
+  kind: "cdn-wait",
+  topic: "compare",
+  heading: "A CDN, on one dish photo",
+  choices: [],
+  key: ["again", "change"],
+  say: {
+    first: {
+      title: "First in Delhi",
+      text: "A user in Delhi opens the photo. With a CDN, the edge has no copy yet (a miss). It asks Mumbai, then keeps a copy.",
     },
-    {
-      name: "Next user in Delhi",
-      differs: "They split here",
-      lanes: [
-        {
-          lines: [],
-          facts: [{ head: "To Mumbai again", text: "Again the origin does the work. About 40 ms.", tone: "bad" }],
-          say: "Every user costs the origin a request.",
-        },
-        {
-          lines: [],
-          facts: [{ head: "Edge hit", text: "The Delhi edge answers. About 5 ms. The origin is not asked.", tone: "ok" }],
-          say: "Fast, and free for the origin.",
-        },
-      ],
+    again: {
+      title: "Next in Delhi",
+      text: "Another user in Delhi opens the same photo. The edge has the copy (a hit): 5 ms, and Mumbai is not asked.",
     },
-    {
-      name: "A user in New York",
-      lanes: [
-        {
-          lines: [],
-          facts: [{ head: "Across the world", text: "The photo travels from Mumbai to New York. About 250 ms.", tone: "bad" }],
-          say: "Distance cannot be beaten.",
-        },
-        {
-          lines: [],
-          facts: [{ head: "New York edge", text: "First time: asks Mumbai once (about 250 ms). After that, about 10 ms for everyone nearby.", tone: "ok" }],
-          say: "Only the first one pays for distance.",
-        },
-      ],
+    far: {
+      title: "New York",
+      text: "A user in New York. The photo must cross the world: 250 ms. With a CDN only the first user pays. Then a copy waits nearby.",
     },
-    {
-      name: "A million users",
-      lanes: [
-        {
-          lines: [],
-          facts: [{ head: "1,000,000 requests", text: "All reach the origin. It needs many servers and a big bill.", tone: "bad" }],
-          say: "The origin is the bottleneck.",
-        },
-        {
-          lines: [],
-          facts: [{ head: "A few thousand requests", text: "Edges answer almost everything. The origin sees only misses.", tone: "ok" }],
-          say: "Cost: stale photos until expiry or purge.",
-        },
-      ],
+    rush: {
+      title: "Rush hour",
+      text: "A million users open the photo. Without a CDN, all reach Mumbai. With a CDN, the edges answer almost all of them.",
     },
-  ],
-  sections: [
-    { title: "Origin only", lines: ["Every user reaches your own server.", "Food app: photos always come from Mumbai."] },
-    { title: "With a CDN", lines: ["Servers near users (edges) keep copies of files.", "Food app: the Delhi edge serves the photo after the first request."] },
-    { title: "How they differ", lines: ["A CDN is a cache placed close to users.", "It cuts distance and origin load, but copies can be out of date."] },
+    change: {
+      title: "The photo changes",
+      text: "The restaurant uploads a new photo. Without a CDN, the next user sees it at once. The edge still holds the old copy until it expires or you purge it.",
+    },
+  },
+  out: {
+    both: single(
+      "How they differ",
+      [
+        "Distance: a nearby edge is much faster than Mumbai, most of all for far users.",
+        "Load: the edges take the rush, so a small origin can serve millions.",
+        "Truth: the origin is always right. An edge copy can be old.",
+      ],
+      "A CDN buys speed and a calm origin. It costs freshness, and one more layer to run",
+    ),
+  },
+  tools: [
+    "A CDN is a cache placed close to users. Cloudflare, CloudFront, Akamai and Fastly are CDNs.",
+    "An edge (a PoP) is one CDN site near users. The origin is your own server.",
+    "Best for files that are the same for everyone: images, video, CSS, JavaScript.",
   ],
 };
 
-export const edgePathScene: StageWaitSpec = {
-  kind: "stage-wait",
-  heading: "One request, edge to origin",
+export const edgePathScene: CdnWaitSpec = {
+  kind: "cdn-wait",
+  topic: "path",
+  heading: "One request, from the user to the edge",
   choices: [
     {
-      id: "r",
-      label: "The photo is",
+      id: "place",
+      label: "The user is in",
       options: [
-        ["miss", "Not at the edge yet"],
-        ["hit", "Already at the edge"],
+        ["del", "Delhi (near)"],
+        ["ny", "New York (far)"],
+      ],
+      start: "ny",
+    },
+    {
+      id: "edge",
+      label: "The edge",
+      options: [
+        ["miss", "Has no copy"],
+        ["hit", "Has a copy"],
       ],
       start: "miss",
     },
   ],
-  key: ["r"],
-  cases: {
-    miss: {
-      stages: [
-        {
-          title: "User asks the edge",
-          text: "DNS sends the user in Delhi to the nearest CDN edge. The edge looks for logo.jpg.",
-          cols: [[plain("User, Delhi", "Wants logo.jpg")], [wait("Delhi edge", "Looking…")], [idle("Origin, Mumbai", "Not asked yet")]],
-          facts: [fact("Nearest edge", "Delhi, about 5 ms away"), fact("Copy at edge", "Checking"), fact("Origin asked", "Not yet")],
-        },
-        {
-          title: "Edge miss",
-          text: "The edge has no copy. It asks the origin in Mumbai for the photo.",
-          cols: [[plain("User, Delhi", "Waiting")], [down("Delhi edge", "No copy", { tag: "miss", tone: "bad" })], [wait("Origin, Mumbai", "Sending logo.jpg")]],
-          facts: [fact("Result", "Miss", true), fact("Origin asked", "Yes, once"), fact("Time", "about 50 ms more")],
-        },
-        {
-          title: "Keep a copy",
-          text: "The edge keeps a copy for the time the origin allowed (its Cache-Control), and sends the photo to the user.",
-          cols: [[plain("User, Delhi", "Gets logo.jpg")], [ok("Delhi edge", "Copy kept", { tag: "new", tone: "good" })], [ok("Origin, Mumbai", "Done")]],
-          facts: [fact("Time for user", "about 60 ms"), fact("Edge now holds", "logo.jpg"), fact("Next user", "Will be a hit")],
-        },
-      ],
-      out: {
-        title: "The first user pays, the rest do not",
-        why: ["One trip to the origin fills the edge for everyone nearby.", "The origin decides how long the copy may live (Cache-Control: max-age)."],
-        cost: "The first request at each edge is a little slower, and each edge holds its own copy",
-      },
-    },
-    hit: {
-      stages: [
-        {
-          title: "User asks the edge",
-          text: "The user in Delhi is sent to the nearest edge, which looks for logo.jpg.",
-          cols: [[plain("User, Delhi", "Wants logo.jpg")], [wait("Delhi edge", "Looking…")], [idle("Origin, Mumbai", "Not asked")]],
-          facts: [fact("Nearest edge", "Delhi"), fact("Copy at edge", "Checking"), fact("Origin asked", "No")],
-        },
-        {
-          title: "Edge hit",
-          text: "The edge has a fresh copy. It answers at once. The origin in Mumbai does not even know.",
-          cols: [[plain("User, Delhi", "Gets logo.jpg")], [ok("Delhi edge", "Has a copy", { tag: "hit", tone: "good" })], [idle("Origin, Mumbai", "Not asked")]],
-          facts: [fact("Time for user", "about 5 ms"), fact("Origin load", "None"), fact("Result", "Hit")],
-        },
-      ],
-      out: {
-        title: "A hit is close, fast and free for the origin",
-        why: ["The photo comes from a few kilometres away, not from across the country.", "A high hit ratio at the edge lets a small origin serve very many users."],
-        cost: "The copy may be old until it expires or you purge it",
-      },
-    },
+  say: {
+    ask: { title: "User asks", text: "The user opens the photo. The request goes to the nearest edge, not to Mumbai." },
+    edge: { title: "Edge looks", text: "The edge checks its own shelf for the photo. Found is a hit. Not found is a miss." },
+    origin: { title: "Edge asks Mumbai", text: "On a miss, the edge asks the origin. This trip is the slow part, and only one user pays for it." },
+    reply: { title: "User gets it", text: "The user gets the photo. On a miss, the edge also keeps a copy for the next user." },
+  },
+  out: {
+    "path-hit": single(
+      "A hit is close, fast and free for the origin",
+      ["The photo comes from the edge, not from across the world.", "The origin does not even know the user came."],
+      "The copy may be old until it expires",
+    ),
+    "path-miss": single(
+      "The first user pays, the rest do not",
+      ["One trip to the origin fills the edge for everyone nearby.", "The origin decides how long a copy may live (Cache-Control)."],
+      "The first request at each edge is slower, and each edge keeps its own copy",
+    ),
   },
   tools: [
-    "Cloudflare, CloudFront, Akamai and Fastly are CDNs.",
-    "Best for static files: images, video, CSS, JavaScript. Private pages need care.",
-    "The cache key decides what counts as the same file (URL, and sometimes headers).",
+    "DNS or anycast sends each user to a nearby edge.",
+    "The cache key decides what counts as the same file (the URL, and sometimes headers).",
   ],
 };
 
-export const changeFileScene: StageWaitSpec = {
-  kind: "stage-wait",
-  heading: "Change a file that edges have copied",
+export const changeFileScene: CdnWaitSpec = {
+  kind: "cdn-wait",
+  topic: "fresh",
+  heading: "The photo changes. How do users see the new one?",
   choices: [
     {
       id: "fix",
-      label: "To show the new file",
+      label: "To show the new photo",
       options: [
         ["wait", "Wait for it to expire"],
         ["purge", "Purge the old copy"],
-        ["ver", "New file name (version)"],
+        ["rename", "New file name"],
       ],
-      start: "ver",
+      start: "wait",
     },
   ],
-  key: ["fix"],
-  cases: {
-    wait: {
-      stages: [
-        {
-          title: "Edges hold the old logo",
-          text: "Edges hold logo.jpg with a 1 day life. The origin has the same file.",
-          cols: [[plain("Users")], [ok("Edges", "logo.jpg (old). 1 day life")], [ok("Origin", "logo.jpg (old)")]],
-          facts: [fact("Edges say", "old logo"), fact("Origin says", "old logo"), fact("Users see", "Old logo")],
-        },
-        {
-          title: "You upload a new logo",
-          text: "The origin now has the new logo. The edges do not know.",
-          cols: [[plain("Users", "Still see the old one")], [ok("Edges", "Still old", { tag: "old", tone: "bad" })], [ok("Origin", "logo.jpg (new)", { tag: "new", tone: "good" })]],
-          facts: [fact("Edges say", "old logo", true), fact("Origin says", "new logo"), fact("Users see", "Old logo", true)],
-        },
-        {
-          title: "Wait up to a day",
-          text: "Each edge keeps serving the old logo until its own copy expires. Edges expire at different times.",
-          cols: [[plain("Users", "Some old, some new")], [wait("Edges", "Expiring one by one")], [ok("Origin", "logo.jpg (new)")]],
-          facts: [fact("Stale for", "up to 1 day", true), fact("Work for you", "None"), fact("Users see", "Mixed", true)],
-        },
-      ],
-      out: {
-        title: "Waiting is free, but slow",
-        why: ["Nothing to do. The old copy dies by itself.", "A short life means less stale time, but more trips to the origin."],
-        cost: "Users may see the old file for as long as the life you set, and different edges disagree for a while",
-      },
-    },
-    purge: {
-      stages: [
-        {
-          title: "Edges hold the old logo",
-          text: "Edges hold logo.jpg with a 1 day life.",
-          cols: [[plain("Users")], [ok("Edges", "logo.jpg (old)")], [ok("Origin", "logo.jpg (old)")]],
-          facts: [fact("Edges say", "old logo"), fact("Origin says", "old logo"), fact("Users see", "Old logo")],
-        },
-        {
-          title: "Upload, then purge",
-          text: "You upload the new logo and tell the CDN to purge logo.jpg. Every edge deletes its copy.",
-          cols: [[plain("You", "Purge logo.jpg")], [idle("Edges", "Copies deleted")], [ok("Origin", "logo.jpg (new)", { tag: "new", tone: "good" })]],
-          facts: [fact("Edges say", "nothing"), fact("Origin says", "new logo"), fact("Takes", "seconds to minutes")],
-        },
-        {
-          title: "Edges refill",
-          text: "The next request at each edge misses, loads the new logo and keeps it.",
-          cols: [[plain("Users", "See the new logo")], [ok("Edges", "logo.jpg (new)", { tag: "fresh", tone: "good" })], [ok("Origin", "Asked once per edge")]],
-          facts: [fact("Edges say", "new logo"), fact("Users see", "New logo"), fact("Cost", "A burst of misses")],
-        },
-      ],
-      out: {
-        title: "Purge is fast, but is a manual step",
-        why: ["You choose the moment, and old copies go away.", "After a purge, every edge misses once, so the origin sees a short burst."],
-        cost: "Someone or something must call the purge, it is not instant everywhere, and a big purge hits the origin",
-      },
-    },
-    ver: {
-      stages: [
-        {
-          title: "Edges hold logo.v1.jpg",
-          text: "The page points to logo.v1.jpg. Edges can keep it for a year, because the file never changes.",
-          cols: [[plain("Users")], [ok("Edges", "logo.v1.jpg. Life: 1 year")], [ok("Origin", "logo.v1.jpg")]],
-          facts: [fact("Edges say", "logo.v1.jpg"), fact("Life", "1 year"), fact("Users see", "Old logo")],
-        },
-        {
-          title: "Upload logo.v2.jpg",
-          text: "You upload the new logo under a new name, and the page now points to logo.v2.jpg. No cache has this name, so no old copy can be served.",
-          cols: [[plain("Users", "Page asks v2")], [wait("Edges", "No v2 yet")], [ok("Origin", "logo.v2.jpg", { tag: "new", tone: "good" })]],
-          facts: [fact("Old copies in use", "None"), fact("Purge needed", "No"), fact("Users see", "Loading v2")],
-        },
-        {
-          title: "v2 fills the edges",
-          text: "Each edge loads v2 once and keeps it. The old v1 simply stops being asked for.",
-          cols: [[plain("Users", "See the new logo")], [ok("Edges", "logo.v2.jpg", { tag: "fresh", tone: "good" })], [ok("Origin", "Asked once per edge")]],
-          facts: [fact("Stale data", "None"), fact("Users see", "New logo"), fact("Cache life", "Still 1 year")],
-        },
-      ],
-      out: {
-        title: "A new name cannot be stale",
-        why: ["A cache can only serve a name it has seen, so a new name always loads fresh.", "You can keep a very long life, because a file never changes under its name."],
-        cost: "The build step must put a version or hash in the file name and update the page that points to it",
-      },
-    },
+  key: ["ask"],
+  say: {
+    cached: { title: "Edge has it", text: "The edge keeps the photo for a set time, here 1 day. The origin has the same photo." },
+    change: { title: "You change it", text: "The origin now has the new photo. The edge does not know yet." },
+    ask: { title: "A user asks", text: "A user opens the photo. What the edge does decides what the user sees." },
+    later: { title: "A little later", text: "The edge now serves the new photo to everyone nearby." },
+  },
+  out: {
+    "fresh-wait": single(
+      "Waiting is free, but slow",
+      ["Nothing to do. The old copy dies by itself.", "A short time means less stale time, but more trips to the origin."],
+      "Users may see the old photo for as long as the time you set",
+    ),
+    "fresh-purge": single(
+      "Purge is fast, but you must ask",
+      ["You tell the CDN to delete the copy, so the next user gets the new one.", "Purging every edge takes a few seconds, and it is easy to forget."],
+      "An extra step each time, and a rush of misses right after",
+    ),
+    "fresh-rename": single(
+      "A new name is never stale",
+      ["A new file name is a new object. No edge has it, so everyone fetches the new photo.", "The old copy is never asked for again and expires by itself."],
+      "Your page must point to the new name, so every change touches your build",
+    ),
   },
   tools: [
-    "Bundlers add a hash to names: app.3f9a1c.js. The page is the only thing that changes.",
-    "CloudFront invalidation and Cloudflare purge delete edge copies by URL or tag.",
-    "Cache-Control: max-age=31536000, immutable for versioned files.",
+    "Cache-Control: max-age sets how long an edge may keep a copy.",
+    "Purge or invalidate is an API call on the CDN. Fingerprinted names (dish.4f2a.jpg) are the usual default for static files.",
+  ],
+};
+
+export const whatToCacheScene: CdnWaitSpec = {
+  kind: "cdn-wait",
+  topic: "kind",
+  heading: "What is safe to keep at the edge?",
+  choices: [
+    {
+      id: "file",
+      label: "The user opens",
+      options: [
+        ["photo", "A dish photo"],
+        ["menu", "The menu page"],
+        ["cart", "Their own cart"],
+      ],
+      start: "cart",
+    },
+  ],
+  say: {
+    ask: { title: "User asks", text: "A user in Delhi opens something. Before the edge keeps it, ask: is it the same for everyone?" },
+    edge: { title: "Edge decides", text: "Same for everyone: keep it, for as long as it stays true. Private to one user: never keep it." },
+    reply: { title: "User gets it", text: "Kept items come from the edge next time. Private items always come from the origin." },
+  },
+  out: {
+    "kind-photo": single(
+      "Photos: keep for a long time",
+      ["The same for everyone, and it rarely changes.", "Give the file a new name when it changes."],
+      "Almost none",
+    ),
+    "kind-menu": single(
+      "Menu page: keep for a short time",
+      ["The same for everyone, but it changes, such as prices.", "A short time (for example 60 seconds) keeps it fresh enough."],
+      "Prices can be old for up to 60 seconds",
+    ),
+    "kind-cart": single(
+      "Cart: never keep it at the edge",
+      ["It belongs to one user. A shared copy could show it to someone else.", "Send it to the origin every time, and mark it private."],
+      "Slower: every request goes to Mumbai",
+    ),
+  },
+  tools: [
+    "Cache-Control: private tells shared caches such as a CDN not to keep a response.",
+    "Static files and public pages go on the CDN. Logged-in pages and APIs usually do not.",
+  ],
+};
+
+export const originShieldScene: CdnWaitSpec = {
+  kind: "cdn-wait",
+  topic: "shield",
+  heading: "A viral photo: many edges miss at once",
+  choices: [
+    {
+      id: "shield",
+      label: "Origin shield",
+      options: [
+        ["off", "Off"],
+        ["on", "On"],
+      ],
+      start: "off",
+    },
+  ],
+  key: ["miss"],
+  say: {
+    viral: { title: "It goes viral", text: "A new photo is shared everywhere. Every edge is empty, and users arrive at all of them." },
+    miss: {
+      title: "Every edge misses",
+      text: "Each edge asks for the photo at the same moment. Without a shield, each one asks Mumbai. A real CDN has hundreds of edges. With a shield, they ask one shared layer, and it asks Mumbai once.",
+    },
+    filled: { title: "Edges are filled", text: "Every edge now has a copy, and the origin is calm again." },
+  },
+  out: {
+    "shield-off": single(
+      "Without a shield, every edge asks Mumbai",
+      ["Two edges here is two asks. With 200 edges, it is 200 asks for one photo.", "A new popular file can still hurt the origin."],
+      "A burst of requests at the origin each time a file is new",
+    ),
+    "shield-on": single(
+      "With a shield, Mumbai is asked once",
+      ["The edges ask a shield layer first. It asks the origin once and shares the answer.", "This is also called request collapsing."],
+      "One extra hop for a miss, and one more layer to pay for",
+    ),
+  },
+  tools: [
+    "Cloudflare Tiered Cache, CloudFront Origin Shield and Fastly shielding do this.",
+    "Request collapsing: many users want the same missing file, and only one request goes to the origin.",
   ],
 };

@@ -12,6 +12,7 @@ import { SpofWait } from "./SpofWait";
 import { StageWait } from "./StageWait";
 import { StateWait } from "./StateWait";
 import { CacheWait } from "./CacheWait";
+import { CdnWait } from "./CdnWait";
 import { BalanceWait } from "./BalanceWait";
 import { TlsWait } from "./TlsWait";
 import { WebWait } from "./WebWait";
@@ -75,6 +76,8 @@ export function WorkflowParts({ parts, after }: { parts: WorkflowPart[]; after?:
         <StateWait key={part.name} spec={part.scene} before={before} after={then} />
       ) : part.scene?.kind === "cache-wait" ? (
         <CacheWait key={part.name} spec={part.scene} before={before} after={then} />
+      ) : part.scene?.kind === "cdn-wait" ? (
+        <CdnWait key={part.name} spec={part.scene} before={before} after={then} />
       ) : part.scene?.kind === "balance-wait" ? (
         <BalanceWait key={part.name} spec={part.scene} before={before} after={then} />
       ) : part.scene?.kind === "scale-wait" ? (

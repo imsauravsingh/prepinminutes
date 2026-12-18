@@ -8,6 +8,7 @@ import type { SpofWaitSpec } from "./spofRules";
 import type { StageWaitSpec } from "./stageRules";
 import type { StateWaitSpec } from "./stateRules";
 import type { CacheWaitSpec } from "./cacheRules";
+import type { CdnWaitSpec } from "./cdnRules";
 import type { BalanceWaitSpec } from "./balanceRules";
 import type { Box } from "./layout";
 
@@ -184,7 +185,7 @@ export type RaceWaitSpec = {
 export type WorkflowPart = { name: string; what: string } & (
   | { map: WorkflowMap; scene?: never }
   /** Opt-in: a live scene (CallWait, QueueWait, WebWait, TlsWait, RaceWait, OrderWatch or OrderCount.tsx, by `kind`) in place of a map. */
-  | { scene: CallWaitSpec | QueueWaitSpec | WebWaitSpec | TlsWaitSpec | RaceWaitSpec | PromiseWaitSpec | SpofWaitSpec | ScaleWaitSpec | StateWaitSpec | CacheWaitSpec | BalanceWaitSpec | StageWaitSpec | OrderWatchSpec | OrderCountSpec; map?: never }
+  | { scene: CallWaitSpec | QueueWaitSpec | WebWaitSpec | TlsWaitSpec | RaceWaitSpec | PromiseWaitSpec | SpofWaitSpec | ScaleWaitSpec | StateWaitSpec | CacheWaitSpec | CdnWaitSpec | BalanceWaitSpec | StageWaitSpec | OrderWatchSpec | OrderCountSpec; map?: never }
 );
 
 /** A system built from components, with its own story. The same four levels, camera and controls as every PrepWorkflow. */

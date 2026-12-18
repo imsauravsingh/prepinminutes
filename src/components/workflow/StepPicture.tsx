@@ -10,8 +10,17 @@ import s from "./StateArt.module.css";
 import frame from "./LiveScene.module.css";
 import shared from "./PromiseWait.module.css";
 import styles from "./ScaleWait.module.css";
+import { DecideScene, KeyScene, TtlScene, type DecideCase } from "./CdnExplain";
+import type { Header, TtlStage } from "./cdnExplainRules";
 
-export type StepScene = { kind: "drain"; moments: { label: string; text: string }[] };
+export type StepScene =
+  | { kind: "drain"; moments: { label: string; text: string }[] }
+  /** The cache key warehouse: each moment shows n boxes, with the ?utm tag in the key or not. */
+  | { kind: "cdn-key"; fill?: boolean; moments: { label: string; text: string; n: number; utm: boolean }[] }
+  /** Decide: four incidents, each shows Tempting, Better and Why. */
+  | { kind: "cdn-decide"; fill?: boolean; moments: { label: string; text: string }[]; cases: DecideCase[] }
+  /** The Cache-Control journey: each moment shows one stage under one header. */
+  | { kind: "cdn-ttl"; fill?: boolean; moments: { label: string; text: string; stage: TtlStage; header: Header }[] };
 type Fact = { name: string; value: string; bad?: boolean };
 
 type Node = { n: number; st: "accepting" | "draining" | "stopped" };
@@ -75,6 +84,15 @@ function DrainArt({ at }: { at: number }) {
 
 export function StepPicture({ scene, at }: { scene: StepScene; at: number }) {
   const i = Math.min(Math.max(0, at), scene.moments.length - 1);
+  if (scene.kind === "cdn-key") {
+    const m = scene.moments[i];
+    return <KeyScene n={m.n} utm={m.utm} fill={scene.fill} />;
+  }
+  if (scene.kind === "cdn-decide") return <DecideScene cases={scene.cases} at={i} fill={scene.fill} />;
+  if (scene.kind === "cdn-ttl") {
+    const m = scene.moments[i];
+    return <TtlScene stage={m.stage} header={m.header} fill={scene.fill} />;
+  }
   const f = DRAIN[Math.min(i, DRAIN.length - 1)];
   const facts: Fact[] = [
     { name: "Node A connections", value: fmt(f.a.n) },

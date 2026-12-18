@@ -18,7 +18,7 @@ const combos = (spec) => spec.choices.reduce((acc, ch) => acc.flatMap((p) => ch.
 
 ok("every StageWait case exists for every choice, with 2+ stages, words and a result", () => {
   const stage = all.filter((s) => s.kind === "stage-wait");
-  assert.ok(stage.length >= 3);
+  assert.ok(stage.length >= 1);
   for (const spec of stage) {
     for (const ch of spec.choices) assert.ok(ch.options.some(([v]) => v === ch.start), `${spec.heading}: start`);
     for (const pick of combos(spec)) {
