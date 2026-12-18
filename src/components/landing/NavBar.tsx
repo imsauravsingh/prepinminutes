@@ -8,10 +8,12 @@ import { BrandMark } from "@/components/BrandMark";
 import { AccountMenu } from "@/components/dashboard/room/StudyRoom";
 import dock from "@/components/dashboard/room/StudyRoom.module.css";
 
+import { PRICING_ENABLED } from "@/lib/features";
+
 const navLinks = [
   { label: "How It Works", href: "/#how-it-works" },
   { label: "Features", href: "/#coach" },
-  { label: "Pricing", href: "/#pricing" },
+  ...(PRICING_ENABLED ? [{ label: "Pricing", href: "/#pricing" }] : []),
 ];
 
 type NavBarProps = {

@@ -39,6 +39,9 @@ export const AREA_BUCKETS_ENABLED = SHOW_ALL || process.env.NEXT_PUBLIC_ENABLE_A
  * ("Update setup", /dashboard?setup=true). Set NEXT_PUBLIC_ENABLE_SETUP="true" to make setup the first step again.
  */
 export const SETUP_REQUIRED = SHOW_ALL || process.env.NEXT_PUBLIC_ENABLE_SETUP === "true";
+/** PRICING_ENABLED: the Pricing menu item and the Pricing section on the landing page. Off for now; set NEXT_PUBLIC_ENABLE_PRICING="true" to bring them back. */
+export const PRICING_ENABLED = SHOW_ALL || process.env.NEXT_PUBLIC_ENABLE_PRICING === "true";
+
 /** Where sign-in and sign-up send a candidate. */
 export const AFTER_AUTH_URL = SETUP_REQUIRED ? "/dashboard?setup=true" : "/dashboard";
 
