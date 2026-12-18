@@ -1,5 +1,6 @@
 "use client";
 
+import { AFTER_AUTH_URL } from "@/lib/features";
 import React, {
   createContext,
   useCallback,
@@ -323,7 +324,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         password: string;
         confirmPassword: string;
       },
-      redirectUrl = "/dashboard?setup=true"
+      redirectUrl = AFTER_AUTH_URL
     ) => {
       const res = await backendApi.registerWithCredentials(data);
       if (res.requiresVerification) {
@@ -340,7 +341,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         setUser(res.user);
         setClientAuthSession(res.token, res.user);
 
-        router.replace(redirectUrl || "/dashboard?setup=true");
+        router.replace(redirectUrl || AFTER_AUTH_URL);
         return {
           requiresVerification: false,
           email: data.email,
@@ -358,7 +359,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     async (
       email: string,
       code: string,
-      redirectUrl = "/dashboard?setup=true"
+      redirectUrl = AFTER_AUTH_URL
     ) => {
       const res = await backendApi.verifyEmail({ email, code });
       if (res.success && res.token && res.user) {
@@ -366,7 +367,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         setUser(res.user);
         setClientAuthSession(res.token, res.user);
 
-        router.replace(redirectUrl || "/dashboard?setup=true");
+        router.replace(redirectUrl || AFTER_AUTH_URL);
       } else {
         throw new Error(res.message || "Email verification failed.");
       }

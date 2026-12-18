@@ -145,6 +145,9 @@ export function AccountMenu({ phase, showDashboardLink = false }: { phase: RoomP
               <Home className="size-4" aria-hidden="true" /> Go to dashboard
             </Link>
           )}
+          <Link href="/dashboard?setup=true" role="menuitem" className={styles.menuItem} onClick={() => setOpen(false)}>
+            <CalendarRange className="size-4" aria-hidden="true" /> Update setup
+          </Link>
           <Link href="/profile" role="menuitem" className={styles.menuItem} onClick={() => setOpen(false)}>
             <UserCog className="size-4" aria-hidden="true" /> Edit profile
           </Link>

@@ -162,18 +162,26 @@ function TopicLink({ topic: t, current, onNavigate }: { topic: AreaTopic; curren
       ) : (
         <span
           className={`mt-0.5 size-3.5 shrink-0 rounded-full border-2 ${
-            t.bucket === "must" ? "border-brand/60" : "border-[#d9d3cb]"
+            "border-[#d9d3cb]"
           }`}
           aria-hidden="true"
         />
       )}
-      <span className={`min-w-0 flex-1 ${t.bucket === "skip" ? "opacity-70" : ""}`}>{t.title}</span>
-      {t.bucket === "must" && t.status !== "done" && (
-        <span className="mt-px shrink-0 rounded-full bg-[#fff1ea] px-1.5 py-px text-[9.5px] font-bold uppercase tracking-wide text-brand">
-          Must
-        </span>
-      )}
+      <span className="min-w-0 flex-1">{t.title}</span>
     </Link>
+  );
+}
+
+/** A topic without a lesson yet: shown in its place, not a link. */
+function SoonRow({ title }: { title: string }) {
+  return (
+    <li className="flex items-start gap-2 px-1.5 py-1.5 text-[12.5px] leading-snug text-ink-muted/70">
+      <span className="mt-0.5 size-3.5 shrink-0 rounded-full border-2 border-dashed border-[#d9d3cb]" aria-hidden="true" />
+      <span className="min-w-0 flex-1">{title}</span>
+      <span className="mt-px shrink-0 rounded-full bg-[#f4ede6] px-1.5 py-px text-[9.5px] font-bold uppercase tracking-wide text-ink-muted">
+        Soon
+      </span>
+    </li>
   );
 }
 
@@ -187,11 +195,36 @@ function SectionList({
   currentTopic?: string;
   onNavigate?: () => void;
 }) {
-  const groups = detail.sections
-    .map((s) => ({ ...s, categories: detail.categories.filter((c) => c.section?.slug === s.slug) }))
-    .filter((g) => g.categories.some((c) => c.topics.length > 0));
+  // Every topic of the section, lessons and coming soon ones (same list as the learning path page).
+  type Row = { slug: string; ready: boolean; topic?: AreaTopic; title: string };
+  type Cat = { slug: string; name: string; showLabel: boolean; rows: Row[] };
+  const readyBySlug = new Map(detail.categories.flatMap((c) => c.topics).map((t) => [t.slug, t]));
+  const groups: { slug: string; name: string; categories: Cat[] }[] = detail.navSections
+    ? detail.navSections.map((s) => ({
+        slug: s.slug,
+        name: s.name,
+        categories: s.categories.map((c) => ({
+          slug: c.slug,
+          name: c.name,
+          showLabel: c.showLabel,
+          rows: c.topics.map((t) => ({ slug: t.slug, ready: t.ready && readyBySlug.has(t.slug), topic: readyBySlug.get(t.slug), title: t.title })),
+        })),
+      }))
+    : detail.sections
+        .map((s) => ({ ...s, categories: detail.categories.filter((c) => c.section?.slug === s.slug) }))
+        .map((g) => ({
+          slug: g.slug,
+          name: g.name,
+          categories: g.categories.map((c) => ({
+            slug: c.slug,
+            name: c.name,
+            showLabel: Boolean(c.showLabel),
+            rows: c.topics.map((t) => ({ slug: t.slug, ready: true, topic: t, title: t.title })),
+          })),
+        }))
+        .filter((g) => g.categories.some((c) => c.rows.length > 0));
   const [openSlug, setOpenSlug] = useState<string | null>(() => {
-    const g = currentTopic ? groups.find((x) => x.categories.some((c) => c.topics.some((t) => t.slug === currentTopic))) : null;
+    const g = currentTopic ? groups.find((x) => x.categories.some((c) => c.rows.some((t) => t.slug === currentTopic))) : null;
     return g?.slug ?? null;
   });
   // Problem filter hidden for now; flip to true to bring back "All problems | Must solve".
@@ -228,8 +261,8 @@ function SectionList({
       )}
       <ul className="flex flex-col gap-1">
         {groups.map((g) => {
-          const topics = g.categories.flatMap((c) => c.topics);
-          const done = topics.filter((t) => t.status === "done").length;
+          const topics = g.categories.flatMap((c) => c.rows);
+          const done = topics.filter((t) => t.topic?.status === "done").length;
           const pct = topics.length ? Math.round((done / topics.length) * 100) : 0;
           const open = openSlug === g.slug;
           const id = `section-${g.slug}`;
@@ -271,8 +304,10 @@ function SectionList({
                         </p>
                       )}
                       <ul className="flex flex-col">
-                        {c.topics.map((t) =>
-                          t.problems.length > 0 ? (
+                        {c.rows.map((r) => {
+                          const t = r.topic;
+                          if (!r.ready || !t) return <SoonRow key={r.slug} title={r.title} />;
+                          return t.problems.length > 0 ? (
                             <TopicWithProblems
                               key={t.slug}
                               topic={t}
@@ -286,8 +321,8 @@ function SectionList({
                             <li key={t.slug}>
                               <TopicLink topic={t} current={t.slug === currentTopic} onNavigate={onNavigate} />
                             </li>
-                          ),
-                        )}
+                          );
+                        })}
                       </ul>
                     </li>
                   ))}

@@ -17,6 +17,7 @@
 import { evaluateCandidateProfileDomains } from "@/components/dashboard/InteractiveRoadmap";
 import { companyAreaShares, type CompanyFocus } from "@/hooks/useCompanyFocus";
 import { KEY_TO_SLUG, WEIGHT_TO_SLUG, daysSince, priorityAllowed } from "@/hooks/usePrepDashboard";
+import { ALL_AREAS_ENABLED } from "@/lib/features";
 import { launchHierarchy, openAreas } from "@/lib/launch";
 import { getPracticeSessionUrl } from "@/lib/practice-router";
 import { chosenStackCategory, deprioritisedCategory, withLanguageDomains } from "@/lib/techStack";
@@ -241,22 +242,23 @@ export function buildAreaPlan({
     }),
   );
 
-  const rankedRaw = raw.slice().sort(
-    (a, b) =>
+  // MVP 1 (no AI): every lesson is Must do, in curriculum order, so the plan can split them evenly over the weeks.
+  const rankedRaw = (ALL_AREAS_ENABLED ? raw.slice() : raw.slice().sort((a, b) => a.order - b.order)).sort(
+    ALL_AREAS_ENABLED ? (a, b) =>
       Number(!a.eligible) - Number(!b.eligible) ||
       b.boost - a.boost ||
       (PRIORITY_RANK[a.priority] ?? 3) - (PRIORITY_RANK[b.priority] ?? 3) ||
       // At equal priority, the candidate's own stack (e.g. Spring Boot → Java & JVM) comes first.
       Number(b.stack) - Number(a.stack) ||
       a.penalty - b.penalty ||
-      a.order - b.order,
+      a.order - b.order : () => 0,
   );
 
   // Finished topics always count as Must do (time already spent); the rest fill the budget in rank order.
   let left = minutesAvailable ?? Infinity;
   let maybeLeft = minutesAvailable !== null ? minutesAvailable * MAYBE_EXTRA : 0;
   for (const t of rankedRaw) {
-    if (t.status === "done") t.bucket = "must";
+    if (t.status === "done" || !ALL_AREAS_ENABLED) t.bucket = "must";
     else if (minutesAvailable === null) t.bucket = t.eligible ? "must" : "skip";
     else if (t.eligible && t.durationMin <= left) {
       t.bucket = "must";

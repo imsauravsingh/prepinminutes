@@ -18,7 +18,7 @@ import {
   type AreaPlan,
   type AreaTopic,
 } from "@/lib/prepPlan";
-import { INTERVIEWS_ENABLED } from "@/lib/features";
+import { ALL_AREAS_ENABLED, INTERVIEWS_ENABLED } from "@/lib/features";
 
 /**
  * My Plan: the whole time-budgeted plan as a week-by-week roadmap, from the same
@@ -306,6 +306,16 @@ export function usePlanOverview() {
       };
       let carry: WeekTopic | null = nextTopic();
 
+      // MVP 1: split the topics left evenly over the weeks that still have study days (no time budget).
+      const weekHasStudy = (i: number) => {
+        let n = 0;
+        for (let d = i * 7; d < Math.min(totalDays, i * 7 + 7); d++) if (d < reserveStart && d >= elapsed) n++;
+        return n;
+      };
+      let leftCount = queues.reduce((s, q) => s + q.left.length, 0) + (carry ? 1 : 0);
+      let studyWeeksLeft = 0;
+      for (let i = 0; i * 7 < totalDays; i++) if (weekHasStudy(i) > 0) studyWeeksLeft++;
+
       const weekCount = Math.ceil(totalDays / 7);
       for (let i = 0; i < weekCount; i++) {
         const startDay = i * 7;
@@ -321,9 +331,27 @@ export function usePlanOverview() {
 
         // Fill the remaining study days of this week, day by day.
         const dayTopics = new Map<number, WeekTopic[]>();
+        let weekQuota = 0;
+        if (!ALL_AREAS_ENABLED && studyDays.length) {
+          weekQuota = Math.ceil(leftCount / Math.max(1, studyWeeksLeft));
+          leftCount -= Math.min(weekQuota, leftCount);
+          studyWeeksLeft--;
+        }
+        let daysLeftInWeek = studyDays.length;
         for (const d of studyDays) {
           let used = 0;
           const list: WeekTopic[] = [];
+          if (!ALL_AREAS_ENABLED) {
+            const take = Math.ceil(weekQuota / Math.max(1, daysLeftInWeek));
+            for (let k = 0; k < take && carry; k++) {
+              list.push(carry);
+              carry = nextTopic();
+            }
+            weekQuota -= list.length;
+            daysLeftInWeek--;
+            dayTopics.set(d, list);
+            continue;
+          }
           while (carry && (used + carry.durationMin <= perDay || list.length === 0)) {
             list.push(carry);
             used += carry.durationMin;
@@ -415,7 +443,7 @@ export function usePlanOverview() {
       mustMinutesDone,
       mustMinutesLeft,
       skipped,
-      overByMinutes: timing.totalMinutes !== null ? Math.max(0, mustMinutesLeft - timing.totalMinutes) : 0,
+      overByMinutes: !ALL_AREAS_ENABLED ? 0 : timing.totalMinutes !== null ? Math.max(0, mustMinutesLeft - timing.totalMinutes) : 0,
       reserveMinutes: Math.round(perDay * timing.reserveDays),
       weeks,
       currentWeek,

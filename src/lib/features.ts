@@ -33,5 +33,14 @@ export const RESULTS_ENABLED = SHOW_ALL || process.env.NEXT_PUBLIC_ENABLE_RESULT
  */
 export const AREA_BUCKETS_ENABLED = SHOW_ALL || process.env.NEXT_PUBLIC_ENABLE_AREA_BUCKETS === "true";
 
+/**
+ * SETUP_REQUIRED: the first-time "Set up your interview preparation plan" form. Off for MVP 1: after login candidates go
+ * straight to My Focus with default values (language etc.), and can still open the setup from the account menu
+ * ("Update setup", /dashboard?setup=true). Set NEXT_PUBLIC_ENABLE_SETUP="true" to make setup the first step again.
+ */
+export const SETUP_REQUIRED = SHOW_ALL || process.env.NEXT_PUBLIC_ENABLE_SETUP === "true";
+/** Where sign-in and sign-up send a candidate. */
+export const AFTER_AUTH_URL = SETUP_REQUIRED ? "/dashboard?setup=true" : "/dashboard";
+
 /** Where "revise" links go: the Revision page, or the candidate's finished topics while that page is off. */
 export const REVISE_HREF = RESULTS_ENABLED ? "/revision" : "/preparation-plan/topics?status=done";

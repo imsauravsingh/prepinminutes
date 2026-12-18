@@ -1,5 +1,6 @@
 "use client";
 
+import { AFTER_AUTH_URL } from "@/lib/features";
 import React, { Suspense, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { SignUp } from "@clerk/react";
@@ -64,7 +65,7 @@ function SignUpContent() {
   const redirectUrl =
     searchParams.get("redirect_url") ||
     searchParams.get("redirect") ||
-    "/dashboard?setup=true";
+    AFTER_AUTH_URL;
   const authToken = searchParams.get("auth_token");
   const errorParam = searchParams.get("error");
   const initialEmail = searchParams.get("email") || "";

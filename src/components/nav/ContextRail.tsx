@@ -31,7 +31,7 @@ export type RailArea = {
  */
 export function ContextRail({ area }: { area: RailArea }) {
   const [hovered, setHovered] = useState(false);
-  const [pinned, setPinned] = useState(false);
+  const [pinned, setPinned] = useState(true); // pinned unless the person unpinned it
   const timer = useRef<number | undefined>(undefined);
   const ref = useRef<HTMLElement>(null);
   const open = hovered || pinned;
@@ -39,7 +39,7 @@ export function ContextRail({ area }: { area: RailArea }) {
   useEffect(() => {
     try {
       // eslint-disable-next-line react-hooks/set-state-in-effect -- read the saved choice once, after hydration
-      setPinned(localStorage.getItem(PIN_KEY) === "1");
+      setPinned(localStorage.getItem(PIN_KEY) !== "0");
     } catch {}
     return () => window.clearTimeout(timer.current);
   }, []);
@@ -120,12 +120,18 @@ export function ContextRail({ area }: { area: RailArea }) {
 /** Collapsed area menu: Overview, then one icon per section (or category) with a progress ring. */
 function CollapsedArea({ area, onOpen }: { area: RailArea; onOpen: () => void }) {
   const { detail, currentTopic } = area;
-  const groups =
-    detail.sections.length > 0
+  const groups = detail.navSections
+    ? detail.navSections.map((s) => ({
+        slug: s.slug,
+        name: s.name,
+        topics: s.categories.flatMap((c) => c.topics.map((t) => ({ slug: t.slug, status: detail.categories.flatMap((x) => x.topics).find((x) => x.slug === t.slug)?.status }))),
+      }))
+    : (detail.sections.length > 0
       ? detail.sections
           .map((s) => ({ slug: s.slug, name: s.name, cats: detail.categories.filter((c) => c.section?.slug === s.slug) }))
           .filter((g) => g.cats.some((c) => c.topics.length > 0))
-      : detail.categories.map((c) => ({ slug: c.slug, name: c.name, cats: [c] }));
+      : detail.categories.map((c) => ({ slug: c.slug, name: c.name, cats: [c] }))
+    ).map((g) => ({ slug: g.slug, name: g.name, topics: g.cats.flatMap((c) => c.topics) }));
   return (
     <ul className={styles.main}>
       <li>
@@ -134,7 +140,7 @@ function CollapsedArea({ area, onOpen }: { area: RailArea; onOpen: () => void })
         </Link>
       </li>
       {groups.map((g) => {
-        const topics = g.cats.flatMap((c) => c.topics);
+        const topics = g.topics;
         const done = topics.filter((t) => t.status === "done").length;
         const pct = topics.length ? done / topics.length : 0;
         const here = !!currentTopic && topics.some((t) => t.slug === currentTopic);
