@@ -1,0 +1,11 @@
+{
+  "now": [
+    "Intermediate 11/20 done; session stopped at 57/60 agent runs (too few left for a full topic)"
+  ],
+  "stuck": [
+    "Engine-wide: diagrams render ~0.55 scale on phone (fit minW 560) — owner approval needed, see backlog"
+  ],
+  "next": [
+    "Intermediate 12/20: distributed-caching-redis — next session"
+  ]
+}

@@ -1,3 +1,5 @@
+import { INTERVIEWS_ENABLED } from "@/lib/features";
+
 export function PracticeHeader() {
   return (
     <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
@@ -11,9 +13,12 @@ export function PracticeHeader() {
         </p>
       </div>
 
-      <div className="shrink-0 text-sm font-medium text-ink-muted">
-        0 / 4 completed · ~39 min
-      </div>
+      {/* Counts all four cards, including the two interview sessions. */}
+      {INTERVIEWS_ENABLED && (
+        <div className="shrink-0 text-sm font-medium text-ink-muted">
+          0 / 4 completed · ~39 min
+        </div>
+      )}
     </div>
   );
 }

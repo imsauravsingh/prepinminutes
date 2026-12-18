@@ -1,0 +1,215 @@
+{
+  "topic": "latency-vs-throughput",
+  "id": null,
+  "title": "Latency vs Throughput",
+  "domain": "system-design",
+  "section": "Fundamentals",
+  "category": "Performance Basics",
+  "priority": "P0",
+  "type": "B",
+  "audience": "Beginner to mid-level. Knows what a server and a request are, has seen client-server-request-lifecycle and back-of-envelope-estimation; probably seen horizontal-vs-vertical-scaling and sync-vs-async-communication. Likely uses 'fast' for both ideas, thinks a system at 90% CPU is efficient, and quotes averages.",
+  "objectives": [
+    {
+      "id": "O1",
+      "text": "Define latency (time for one request, in ms) and throughput (requests completed per second) and keep the units straight.",
+      "acceptance": "A diagram step shows one request crossing a server with a time label (ms) and a counter of completed requests per second; the step text defines each in one line with its unit. The candidate can say that low latency does not imply high throughput and the reverse.",
+      "interview": "What is the difference between latency and throughput?"
+    },
+    {
+      "id": "O2",
+      "text": "Use Little's Law (in-flight = arrival rate x time in system) to size concurrency and to link the two measures.",
+      "acceptance": "In a Try It the reader sets arrival rate and latency and the readout shows 'in flight' = rate x latency (e.g. 100 req/s x 40 ms = 4) and compares it with the number of workers; changing either input updates the readout and a one-line sentence says whether workers are enough.",
+      "interview": "Each request takes 50 ms and you get 2,000 req/s. How many requests are in flight / how many threads or connections do you need?"
+    },
+    {
+      "id": "O3",
+      "text": "Explain why latency climbs sharply as utilisation approaches 100% while throughput flattens at capacity.",
+      "acceptance": "In a Try It the reader raises traffic with workers and service time fixed: throughput rises then caps at capacity; latency stays near service time up to about 50%, is visibly larger by 80%, and shoots up past 90%; above capacity the summary shows overloaded and the queue grows. A step states the rule of thumb 'keep headroom, do not run hot'.",
+      "interview": "Why does the service get so slow when CPU is at 90%? What utilisation would you target?"
+    },
+    {
+      "id": "O4",
+      "text": "Read percentiles at an intro level: the average hides slow requests; p50 is the typical request, p95/p99 the slow tail.",
+      "acceptance": "A PrepSim trace shows ~20 request times with one or two slow ones; frames reveal mean, p50 and p95 and the reader sees the mean sit above p50 and far below p95. The Try It readout shows p50 and p95 next to the average. Tail latency, SLOs and error budgets are named as a later topic, not taught.",
+      "interview": "Why do we report p95 or p99 rather than the average?"
+    },
+    {
+      "id": "O5",
+      "text": "Quote the latency numbers every engineer should know (order of magnitude) and use them to judge a design.",
+      "acceptance": "A Board columns step lists 6-7 operations (memory read, SSD read, same-datacentre round trip, disk seek, cross-region round trip) with time and a 'so what' per row, revealed row by row. The candidate can say 'memory is ~1,000x faster than a network hop in the same datacentre... and a cross-region call costs ~100 ms'. A note says the figures are orders of magnitude.",
+      "interview": "Roughly how long does a cache read, a database query and a cross-continent call take?"
+    },
+    {
+      "id": "O6",
+      "text": "Show that you can trade one for the other (batching, buffering, parallelism) and choose which to optimise for a workload.",
+      "acceptance": "In a PrepSim live step with a batch-size switch (1 / 10 / 100) the throughput counter rises while per-item latency also rises; a Board pick step has 3-4 scenarios (checkout click, nightly log load, live video call, bulk email) where the reader chooses 'latency first' or 'throughput first' and gets the reason; a closing 'Say it' step gives a short interview answer.",
+      "interview": "How would you increase throughput without making users wait longer? When is it fine to trade latency for throughput?"
+    }
+  ],
+  "mandatoryConcepts": [
+    "Latency: time for one request, ms",
+    "Throughput: work completed per unit time, req/s",
+    "Bandwidth is not throughput (one line: capacity of the pipe vs achieved rate)",
+    "Little's Law: in-flight = arrival rate x time in system",
+    "Utilisation and queueing: latency rises non-linearly near capacity; throughput caps at capacity",
+    "Headroom: do not run near 100% (rule of thumb 60-70%)",
+    "Average vs percentiles (p50, p95, p99) intro",
+    "Latency numbers every engineer should know (orders of magnitude)",
+    "Batching trades latency for throughput; parallelism/caching improve both",
+    "Choose by workload: user-facing = latency, background/bulk = throughput"
+  ],
+  "supportingConcepts": [
+    "Response time = service time + queue wait (+ network)",
+    "Latency adds up across a chain of calls; throughput of a pipeline is its slowest stage (bottleneck)",
+    "Goodput vs raw throughput (one line)",
+    "Pipelining and concurrency raise throughput without cutting single-request latency",
+    "Units: ns, us, ms, s; req/s, MB/s"
+  ],
+  "prerequisites": [
+    "client-server-request-lifecycle",
+    "back-of-envelope-estimation"
+  ],
+  "misconceptions": [
+    "Low latency means high throughput (a fast single-request path can still cap at a low request rate, and vice versa)",
+    "Adding servers always cuts latency (it raises capacity and so reduces queueing, but does not shorten service time)",
+    "90% utilisation is efficient (queue wait explodes; it leaves no room for bursts)",
+    "Average latency is the number to report (it hides the slow tail)",
+    "Latency grows linearly with load",
+    "Bandwidth and throughput are the same thing"
+  ],
+  "interviewQuestions": [
+    "What is the difference between latency and throughput?",
+    "Requests take 50 ms and arrive at 2,000/s: how many are in flight / how many connections do you need?",
+    "Why does latency spike when CPU is at 90%?",
+    "Why report p99 instead of the average?",
+    "Give latency numbers for memory, SSD, same-datacentre and cross-region calls.",
+    "How would you raise throughput without hurting latency? When would you accept higher latency?"
+  ],
+  "steps": [
+    {
+      "n": 1,
+      "goal": "Hook and definitions: one request's time (ms) vs requests finished per second; units; a fast single request can still sit in a slow system (O1)",
+      "engine": "diagram",
+      "why": "Something flows: show one request with a ms label and a counter for req/s on the same two-block picture. Keep to 3-4 labels."
+    },
+    {
+      "n": 2,
+      "goal": "Little's Law calculator: set rate and latency, read requests in flight, compare with workers (O2)",
+      "engine": "tryit",
+      "why": "'What happens if' with real maths on a diagram; needs a rules module."
+    },
+    {
+      "n": 3,
+      "goal": "Utilisation knee: raise traffic; throughput caps, latency bends then shoots up; show avg, p50, p95 readouts; headroom rule (O3, part of O4)",
+      "engine": "tryit",
+      "why": "Same module, traffic slider unlocked, workers/service time shown. The curve is the lesson."
+    },
+    {
+      "n": 4,
+      "goal": "Why not the average: 20 request times, mean vs p50 vs p95 revealed frame by frame; name p99 and point to the later SLO topic (O4)",
+      "engine": "prepsim:trace",
+      "why": "Data revealed over time (sorted times, markers moving); a diagram cannot show a distribution."
+    },
+    {
+      "n": 5,
+      "goal": "Latency numbers every engineer should know: memory, SSD, datacentre hop, disk seek, cross-region, with a 'so what' per row (O5)",
+      "engine": "board:columns",
+      "why": "Reference list compared row by row; reveal builds the sense of scale."
+    },
+    {
+      "n": 6,
+      "goal": "Trade one for the other: batch size switch 1 / 10 / 100; throughput up, wait per item up; parallelism and caching named as ways to improve both (O6)",
+      "engine": "prepsim:live",
+      "why": "Weighted traffic with counters and switches shows both numbers moving together; same approach as sync-vs-async step 3."
+    },
+    {
+      "n": 7,
+      "goal": "Latency first or throughput first for: checkout click, nightly log load, live video call, bulk email (O6)",
+      "engine": "board:pick",
+      "why": "'Which would you choose' decision practice; tell the reader to decide first, then tap."
+    },
+    {
+      "n": 8,
+      "goal": "Say it: recall cards for the 4-sentence interview answer (definitions, Little's Law, headroom, percentiles, the trade) and what to mention next (SLOs, tail latency, auto-scaling) (O6)",
+      "engine": "board:flip",
+      "why": "Facts to recall; plain text is fine if flip fits poorly."
+    }
+  ],
+  "engines": [
+    "diagram",
+    "tryit",
+    "prepsim:trace",
+    "prepsim:live",
+    "board:columns",
+    "board:pick",
+    "board:flip"
+  ],
+  "scenarios": [
+    {
+      "id": "S1",
+      "change": "Step 2: rate 100 req/s, latency 40 ms, workers 4",
+      "expect": "in flight = 4.0, equals workers, note 'just enough, no spare'; rate 200 with 40 ms shows 8 in flight and 'need 8 workers'"
+    },
+    {
+      "id": "S2",
+      "change": "Step 3: workers 4, service time 20 ms (capacity 200 req/s), traffic 20 -> 100 -> 160 -> 180 -> 195",
+      "expect": "utilisation 10/50/80/90/97.5%; average latency about 22/40/100/200/800 ms (service time / (1 - utilisation)); throughput equals traffic until capacity; p95 about 3x the average"
+    },
+    {
+      "id": "S3",
+      "change": "Step 3: traffic 240 (above capacity 200)",
+      "expect": "throughput capped at 200, summary says overloaded, queue/drops badge, latency and p95 shown red"
+    },
+    {
+      "id": "S4",
+      "change": "Step 3: workers 4 -> 8 at traffic 160",
+      "expect": "utilisation falls to 40%, latency falls toward service time, capacity doubles; service time field unchanged so 'adding servers does not shorten one request' is visible"
+    },
+    {
+      "id": "S5",
+      "change": "Step 4: frames advance",
+      "expect": "mean marker sits between p50 and p95; one or two slow requests move the mean but not p50; text names p95 as 'slowest 1 in 20'"
+    },
+    {
+      "id": "S6",
+      "change": "Step 6: batch size 1 -> 10 -> 100",
+      "expect": "throughput counter rises (per-call overhead shared), average wait per item also rises (items wait for the batch to fill); batch 100 at low traffic shows a clear latency penalty"
+    },
+    {
+      "id": "S7",
+      "change": "Step 7: pick answers",
+      "expect": "each scenario shows the right side and the reason; at least one has a nuance (checkout needs low latency but its receipt email can batch)"
+    }
+  ],
+  "outOfScope": [
+    "SLOs, SLAs, error budgets and tail-latency amplification (latency-throughput-slos, Intermediate); p99 only named",
+    "Scaling up vs out and N+1 headroom (horizontal-vs-vertical-scaling)",
+    "Sync vs async, queues and backpressure (sync-vs-async-communication)",
+    "Full queueing theory (M/M/c, Kingman); the lesson uses one stated single-queue approximation",
+    "Network bandwidth and TCP internals",
+    "Caching strategies and CDNs beyond a one-line mention",
+    "AI/LLM topics"
+  ],
+  "files": [
+    "src/content/lessons/system-design/latency-vs-throughput.ts",
+    "src/content/lessons/system-design/latency-vs-throughput.check.mjs",
+    "src/components/lessons/rules/latency.ts",
+    "src/components/lessons/rules/latency.check.mjs"
+  ],
+  "assumptions": [
+    "No web research: Little's Law, the M/M/1 response-time relation and the 'latency numbers every engineer should know' figures are standard textbook/industry material. Figures are shown as orders of magnitude and labelled illustrative, not as current hardware measurements; none are attributed to a company.",
+    "Queueing model for the Try It: one aggregate queue, average time in system W = S / (1 - utilisation) with S the service time (M/M/1 approximation, stated in the lesson as simplified); p50 = 0.69 x W and p95 = 3.0 x W (response time exponentially distributed). Utilisation >= 99% or above capacity is shown as overloaded, throughput capped at capacity, latency drawn at a ceiling.",
+    "Proposed Try It rules module 'latency' (additive, registered in rules/index.ts, existing modules untouched): controls traffic (20-240 req/s), serviceMs (10|20|40), workers (1-8); capacity = workers x 1000 / serviceMs; metrics throughput, utilisation, in-flight (= throughput x W), avg, p50, p95. Step 2 and step 3 use the same module with different locked controls; if one rules module per lesson config is the limit, steps 2-3 share the id and differ by locked controls, as horizontal-vs-vertical-scaling does.",
+    "Step 6 is a PrepSim live spec (data only, no new engine): illustrative per-call overhead and fill time; batch 1 / 10 / 100; phone hides dots, so counters must carry the lesson.",
+    "Step 4 uses PrepSim trace with fixed illustrative data (20 times in ms, e.g. 18 near 20-60 ms plus two at 400 and 900 ms) so mean, p50 and p95 are exact and reproducible; check file computes them.",
+    "Phone readability: diagram step 1 limited to 3-4 labels (client, server, one ms pill, one req/s counter); Try It readouts are tiles not floating labels; no step needs more than one diagram stage; keep step 3 diagram to users -> server block with meter and queue badge.",
+    "Overlap guard: scaling lesson already shows capacity vs load and p95 rising; this lesson explains the why (queueing, Little's Law) and the units, and does not teach adding servers beyond S4's one-line contrast. Sync-vs-async already shows queues absorbing spikes; this lesson does not model queue depth over time beyond the utilisation curve.",
+    "Lesson length about 9-10 minutes, Beginner, consistent with neighbouring Fundamentals lessons.",
+    "Curriculum id and priority are not in the task; 'id' left null and priority P0 is a placeholder for the orchestrator to fill from the curriculum row."
+  ],
+  "engineChange": {
+    "approvedBy": "orchestrator",
+    "rule": "backward-compatible engine improvements need no owner approval (owner, 2026-12-11)",
+    "what": "new Try It rules module `latency` in rules/index.ts; existing modules untouched"
+  }
+}

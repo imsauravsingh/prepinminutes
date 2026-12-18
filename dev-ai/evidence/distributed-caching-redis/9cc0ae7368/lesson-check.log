@@ -1,0 +1,13 @@
+ok - 9 steps in the owner's engine pattern, RECAP last, no sceneTab
+ok - race trace: 13 frames, set leaves 12 vs 15, delete ends 15, reader edge stale, TTL 300 s
+ok - write strategies board: 4 rows x 4 columns, short cells
+ok - eviction cards: 4 cases, sessions never get an evicting policy
+ok - failure sim: 8 switches in pairs, shares match notes and each fix lowers its counter
+ok - cluster picture: 3 masters cover slots 0-16383 exactly; Sentinel does not shard
+ok - replication trace: acked then lost, WAIT narrows but residual remains
+ok - cache-down sim: 20,000 vs 2,000 is 10x; every fix lands under 10% DB share
+ok - compare: 4 distinct cases, sessions use noeviction on Cluster; recap order
+ok - overview: 4 options, 4 stages, one exercise
+ok - sim specs pass validateSim
+11 checks passed
+layout-lint: ok (9 steps)

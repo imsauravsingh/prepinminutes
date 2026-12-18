@@ -1,0 +1,98 @@
+{
+  "topic": "api-gateway-reverse-proxy",
+  "id": "CMP002",
+  "title": "API Gateway & Reverse Proxy Architecture",
+  "domain": "system-design",
+  "section": "Intermediate",
+  "category": "APIs & Communication",
+  "priority": "P0",
+  "type": "B",
+  "audience": "Beginner to mid-level. Knows what a load balancer, HTTP and a REST API are, and that a system may have several services. Often says 'put an API gateway in front' without saying what it does, how it differs from a load balancer or reverse proxy, or what it costs.",
+  "objectives": [
+    { "id": "O1", "text": "Explain why a single entry point exists: clients should not know about, call or secure every backend service one by one.", "acceptance": "A diagram step shows a client calling three services directly (three addresses, repeated cross-cutting work), then through one gateway (one address). Floating labels name the problem solved at each stage (max 3 per stage). The candidate can say 'one front door for routing and shared edge concerns'.", "interview": "Why would you put an API gateway in front of your services?" },
+    { "id": "O2", "text": "Tell reverse proxy, load balancer and API gateway apart and say how they overlap, and how a gateway differs from a BFF.", "acceptance": "A compare board has at least 4 rows (forward proxy, reverse proxy, load balancer, API gateway; BFF as a final row or note) and columns 'sits where', 'main job', 'knows about'. Row-by-row reveal, cells under 10 words, the overlap (one product can play several roles) is stated in text.", "interview": "What is the difference between a reverse proxy, a load balancer and an API gateway?" },
+    { "id": "O3", "text": "Follow a request through the gateway pipeline: terminate TLS, match route, run edge checks, forward to a healthy backend, transform the response, and return a clean error when a step fails.", "acceptance": "A trace has at least 6 frames with a stage label (TLS, route, edge checks, forward, response, error path). One frame shows a request rejected at the gateway (never reaches a service), one shows a backend timeout turned into a 504 or fallback, with the status code in the frame text. Auth, rate limiting and discovery appear only as named stages with a pointer to their own topic.", "interview": "Walk me through what happens to a request at the gateway." },
+    { "id": "O4", "text": "Decide what belongs in the gateway and what belongs in services: edge concerns yes, business logic no.", "acceptance": "A sort board classifies at least 8 responsibilities into 'gateway' / 'service' with a one-line reason each. Gateway: TLS termination, routing, request logging, protocol translation, coarse auth check, rate limit. Service: pricing rules, order validation, per-record permissions, DB joins. Includes the nuance that response aggregation is allowed but logic creep makes a 'god gateway'.", "interview": "What should not go into the gateway?" },
+    { "id": "O5", "text": "State the cost of the gateway: an extra hop of latency, a single point of failure unless replicated, a team bottleneck, and what mitigates each.", "acceptance": "A live sim has switches for gateway replicas (1 or 2+), a gateway failure event, and a 'gateway does heavy work' toggle (aggregation or transforms). Counters for request success rate, added latency and gateway load move in the expected direction, and the direction is proven by the check file. Text says every number is illustrative.", "interview": "Isn't the gateway a single point of failure? What does it cost you?" },
+    { "id": "O6", "text": "Choose and say the decision: when to use a reverse proxy only, a gateway, or a gateway plus BFF, and state choice, reason and cost.", "acceptance": "A pick board has at least 4 scenarios with plausible wrong options (for example single monolith with TLS and caching need, public API with many teams, mobile and web needing different payloads, internal service-to-service traffic). Explanations name the cost accepted. A flip board recalls definitions, pipeline order and the cost list.", "interview": "Would you use a gateway here? Why or why not?" }
+  ],
+  "mandatoryConcepts": [
+    "Reverse proxy: sits in front of servers, hides them, terminates TLS, can cache and compress",
+    "API gateway: reverse proxy plus API-aware routing, edge policies and aggregation for many services",
+    "Gateway vs load balancer vs reverse proxy: overlapping roles, different focus",
+    "Request pipeline: TLS termination, routing, edge checks, forwarding, response handling, error mapping",
+    "Cross-cutting concerns at the edge: auth check, rate limiting, logging/metrics, TLS, CORS, protocol translation (each named, depth elsewhere)",
+    "Costs: extra hop, SPOF unless replicated, bottleneck, logic creep",
+    "Do not put business logic in the gateway",
+    "Gateway placement: edge (north-south) vs between services (east-west is usually a service mesh or direct calls)"
+  ],
+  "supportingConcepts": [
+    "Forward proxy vs reverse proxy, one row only",
+    "Backend for Frontend (BFF) as one gateway per client type, one sentence",
+    "Request aggregation and fan-out, with the latency risk of the slowest backend",
+    "Timeouts, retries and circuit breaking at the gateway, named only",
+    "Managed gateway vs self-hosted, and examples (NGINX, Envoy, Kong, cloud API gateways) as names only, no feature comparison",
+    "Versioning and canary routing by path or header, one sentence",
+    "Multi-layer edge: CDN, then LB, then gateway, then services"
+  ],
+  "prerequisites": ["load-balancers-traffic", "http-https-tls", "api-communication-fundamentals", "spof-redundancy", "latency-vs-throughput"],
+  "misconceptions": [
+    "An API gateway is just a load balancer (it routes by API path, header and policy, and applies edge rules; an L4/L7 load balancer mainly spreads traffic across instances).",
+    "The gateway is the right place for business logic (it becomes a bottleneck that every team must change).",
+    "A gateway makes the system faster (it adds a hop; caching or aggregation may recover some time but it is a cost).",
+    "One gateway is fine in production (a single instance is a single point of failure; run several behind a load balancer).",
+    "Every service-to-service call should go through the gateway (it is for edge traffic; internal calls usually bypass it).",
+    "The gateway replaces authentication in services (it does coarse checks; services still enforce their own authorisation).",
+    "Reverse proxy and forward proxy are the same (one hides servers from clients, the other hides clients from servers)."
+  ],
+  "interviewQuestions": [
+    "Why put an API gateway in front of your microservices?",
+    "What is the difference between a reverse proxy, a load balancer and an API gateway?",
+    "What does the gateway do for each request?",
+    "What should and should not live in the gateway?",
+    "Is the gateway a single point of failure? How do you avoid that?",
+    "When would you use a BFF instead of one shared gateway?",
+    "Where does the gateway sit relative to the CDN and load balancer in your design?"
+  ],
+  "steps": [
+    { "n": 1, "goal": "Without a front door: clients call each service directly. With a gateway: one address, shared edge work (O1).", "engine": "diagram", "why": "Something is built up and traffic flows. Stage 1 shows web and mobile clients with three direct lines to three services and badges for repeated work. Stage 2 inserts one gateway, flows collapse to one. Max 3 labels per stage. Links to load-balancers-traffic for context, no re-teaching." },
+    { "n": 2, "goal": "Four roles side by side: forward proxy, reverse proxy, load balancer, API gateway (+ BFF) (O2).", "engine": "board:columns", "why": "Pure comparison with row reveal (pattern: comparisons go in columns). Columns: sits where, main job, knows about. Highlight the overlap sentence: one product (NGINX, Envoy) can be all three. This is the skeleton's columns step but placed second because the picture in step 1 gives it meaning." },
+    { "n": 3, "goal": "Follow one request through the gateway pipeline, including a rejection and a backend timeout (O3).", "engine": "prepsim:trace", "why": "State over time, one stage per frame with a stage label: TLS terminate, route match, edge checks (auth, rate limit named, pointer to later topics), forward to healthy instance, response transform, error path (401/429 rejected at edge, 504 on timeout). Shows why some requests never reach a service." },
+    { "n": 4, "goal": "Where the gateway ends: sort responsibilities into gateway vs service (O4).", "engine": "board:sort", "why": "Classification with a reason each. Teaches the boundary and 'god gateway' risk. Includes aggregation as the grey zone." },
+    { "n": 5, "goal": "What the gateway costs: toggle replicas, fail the gateway, add heavy aggregation and watch success rate, latency and load (O5).", "engine": "prepsim:live", "why": "Switches and counters show the SPOF and extra-hop trade-off better than prose (pattern: live sim with switches). Switches: replicas 1 or 2+, gateway fails, heavy work on/off. Counters: success rate, added latency, gateway load. All numbers illustrative." },
+    { "n": 6, "goal": "Decide four scenarios: proxy only, gateway, gateway plus BFF, or no gateway (O6).", "engine": "board:pick", "why": "Applied judgment with plausible wrong options. Explanations state choice, reason and cost accepted. No AI/LLM scenarios." },
+    { "n": 7, "goal": "Say it: definitions, pipeline order, cost list and a 30-second answer (O2, O5, O6).", "engine": "board:flip", "why": "Recall cards for the three-way distinction, the pipeline, the four costs and the 'edge concerns yes, business logic no' rule. Ends with pointers to rate limiting, auth and service discovery topics." }
+  ],
+  "engines": ["diagram", "board:columns", "prepsim:trace", "board:sort", "prepsim:live", "board:pick", "board:flip"],
+  "scenarios": [
+    { "id": "S1", "change": "Step 1: move from direct calls to the gateway stage", "expect": "three client-to-service lines collapse to one entry; labels name the repeated work removed; no stage has more than 3 labels" },
+    { "id": "S2", "change": "Step 2: reveal all rows", "expect": "each role has a distinct main job; the overlap statement is visible; no row claims a role is obsolete" },
+    { "id": "S3", "change": "Step 3: advance through all frames", "expect": "stage label advances; one frame ends with 401 or 429 at the gateway and no service touched; one frame shows a 504 after a backend timeout" },
+    { "id": "S4", "change": "Step 4: place all 8 statements", "expect": "edge concerns accepted into gateway, business rules into service, each with a reason; aggregation nuance explained" },
+    { "id": "S5", "change": "Step 5: set replicas to 1, fail the gateway, then set replicas to 2", "expect": "success rate falls to 0 with one replica and stays high with two; heavy-work toggle raises added latency and gateway load; switching back reverses it" },
+    { "id": "S6", "change": "Step 6: choose a wrong option", "expect": "feedback names the requirement the option misses and what the right option costs" }
+  ],
+  "outOfScope": [
+    "Rate limiting algorithms and quotas (rate-limiting topic)",
+    "Authentication and authorisation mechanisms: OAuth, JWT, sessions (auth topic)",
+    "Service discovery and registries (service-discovery topic)",
+    "Service mesh internals and sidecars",
+    "Vendor feature or pricing comparisons and configuration syntax",
+    "Load balancing algorithms (load-balancers-traffic)",
+    "CDN and edge caching mechanics (cdn-edge-caching)",
+    "AI/LLM gateways and any AI topics"
+  ],
+  "files": [
+    "src/content/lessons/system-design/api-gateway-reverse-proxy.ts",
+    "src/content/lessons/system-design/api-gateway-reverse-proxy.check.mjs"
+  ],
+  "assumptions": [
+    "No research: gateway, reverse proxy and BFF roles are standard, stable interview material; vendors named only. Sources empty.",
+    "All numbers illustrative and labelled; check file proves counter direction and step/engine structure, not real figures.",
+    "No Try It: existing rules modules do not model gateways; PrepSim live covers the what-if. No engine change.",
+    "Skeleton deliberately avoids columns+pick+flip only: diagram, trace, live sim and sort carry the teaching, columns/pick/flip each used once.",
+    "Rate limiting, auth and service discovery appear as named pipeline stages with a pointer; their mechanics are left to later Intermediate topics.",
+    "Prerequisites assumed present in curriculum (load-balancers-traffic, http-https-tls, api-communication-fundamentals, spof-redundancy, latency-vs-throughput all exist); P0 and id CMP002 taken from dev-ai/state/curriculum/system-design.json."
+  ],
+  "engineChange": null
+}

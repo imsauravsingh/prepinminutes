@@ -1,0 +1,26 @@
+ok - rules registered; 8 steps with the planned engines
+ok - every shown node, flow end, link end, badge and state target exists and is shown
+ok - phone: at most 3 floating labels in any diagram view (badges + captions + flow labels)
+ok - Try It steps: written numbers equal the rules' result at step entry
+ok - controls: target nines 99-99.999, part, count 1-4, serial/parallel, shared toggle
+ok - O1: three failure states on one tiny system; compare table has five rows and five cells per word
+ok - O2: step 3 states the nines table, 10x rule and maintenance note
+ok - O3: step 4 states series, parallel, independence and the shared cap
+ok - O4: PrepSim trace is valid and its numbers are right
+ok - O5: durability step has write, lose a copy, rebuild, unreachable and bad delete; eleven nines wording
+ok - O6: sort has 8 cards in three columns, each with a reason and the contract's answers
+ok - O6: recall step has the four-sentence answer (target, downtime, a move per word) and four recall cards
+ok - no AI topics; learned counters are monotonic and reach the learn list length
+13 checks passed
+ok - S1: nines to downtime per year, month and day
+ok - each extra nine is 10x less downtime
+ok - S2: three 99.9% in series = 99.7%, about 26 h a year, worse than one part
+ok - S3: two 99% in parallel = 99.99%, 52.6 min a year
+ok - two 99.9% in parallel = 99.9999%
+ok - S4: a shared 99.9% balancer caps the pool at about 99.9%
+ok - a pool of one part is the part; serial of one is the part
+ok - shared toggle has no effect in serial mode and is disabled there
+ok - view: shown parts follow the count; at most 3 floating labels; flows only between shown nodes
+ok - summary names the independence assumption and the shared cap
+ok - fmtPct shows just enough nines
+11 checks passed

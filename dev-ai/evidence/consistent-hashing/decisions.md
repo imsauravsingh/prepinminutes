@@ -1,0 +1,1 @@
+- Contract scenario S2 said 3->4 nodes (~25%); O1/O3 acceptance say 4->5 (~20% vs ~80%). Built 4->5; S2 treated as a contract typo, confirmed by technical review. Fix S2 in contract v2 if the contract is revised. (orchestrator, 2026-12-11)

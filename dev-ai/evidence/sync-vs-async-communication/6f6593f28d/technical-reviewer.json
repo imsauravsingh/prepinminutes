@@ -1,0 +1,9 @@
+{"status":"PASS","revision":"6f6593f28d","summary":"Facts, numbers and trade-offs correct; check script passes; wording and polish findings only.","objectives":{"O1":"MET","O2":"MET","O3":"MET","O4":"MET","O5":"MET","O6":"MET"},
+"findings":[
+{"severity":"MEDIUM","category":"accuracy","objective":"O3","step":4,"expected":"Queue numbers labelled illustrative","actual":"Step 4 never says the rates and depths are illustrative","evidence":"lesson.ts:263-265","fix":"Add 'Numbers are illustrative.'"},
+{"severity":"LOW","category":"accuracy","objective":"O5","step":8,"expected":"At-least-once hedged","actual":"States flatly 'Delivery is at-least-once'","evidence":"lesson.ts:491","fix":"'Assume at-least-once delivery'"},
+{"severity":"LOW","category":"accuracy","objective":"O2","step":2,"expected":"Hop latency unambiguous","actual":"'three network hops of 10 ms' vs six one-way trips","evidence":"lesson.ts:214","fix":"'three links at 10 ms round trip each'"},
+{"severity":"LOW","category":"accuracy","objective":"O2","step":3,"expected":"Down service mode stated","actual":"Down always hangs to timeout; fail-fast refusal not mentioned","evidence":"lesson.ts:40,62","fix":"'C hangs and does not answer' (optional)"},
+{"severity":"LOW","category":"accuracy","objective":"O5","step":5,"expected":"Sync failure row matches step 3","actual":"'Error returns at once' vs timeout in step 3","evidence":"lesson.ts:314","fix":"'Error comes straight back, after any timeout; it spreads upstream'"},
+{"severity":"LOW","category":"clarity","objective":"O6","step":6,"expected":"A reads job status visibly","actual":"No A to status link","evidence":"lesson.ts:134-141,372-385","fix":"Add a→status flow or caption"},
+{"severity":"LOW","category":"interaction","objective":"O4","step":7,"expected":"learned counter non-decreasing","actual":"learned 5,6,4,6 un-ticks items at step 7","evidence":"lesson.ts:327,393,476,532","fix":"Use non-decreasing values"}]}

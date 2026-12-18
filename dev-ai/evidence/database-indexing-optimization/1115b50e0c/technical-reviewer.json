@@ -1,0 +1,66 @@
+{
+  "status": "FAIL",
+  "revision": "1115b50e0c",
+  "summary": "Postgres facts (leftmost prefix, range-last, INCLUDE and visibility map, node names, ANALYZE executes, 18 skip scan, max_connections 100) check out, and step 2 as a trace still meets O2. The PgBouncer scenario contradicts the lesson's own sizing math (50 pods need about 500 connections, the pooler keeps 40), and the index-lab counts do not reconcile.",
+  "objectives": { "O1": "MET", "O2": "MET", "O3": "MET", "O4": "MET", "O5": "MET", "O6": "MET" },
+  "findings": [
+    {
+      "severity": "HIGH", "category": "accuracy", "objective": "O5", "step": 6,
+      "expected": "Numbers follow the step's own rule: concurrency = throughput x query time. 50 pods x 500 req/s x 20 ms = 500 busy connections; a pooler with 40 server connections caps at about 40/0.02 = 2,000 req/s, so busy pods still queue.",
+      "actual": "Switch 'pooler' shows weights ok 100, wait 0, err 0 at 22 ms, i.e. a 40-connection pooler serves 25,000 req/s with no waiting. A candidate learns PgBouncer adds capacity.",
+      "evidence": "database-indexing-optimization.ts:323-330 (pooler), :589-590 (pick verdict)",
+      "fix": "pooler switch: label \"50 pods through PgBouncer (busy)\"; help \"About 40 server connections: 40 / 0.02 s = 2,000 req/s.\"; weights { ok: 8, wait: 92, err: 0 }; ms { ok: 20, wait: 500, err: 5 }; note \"PgBouncer ends the refusals: pods hold cheap client connections, only about 40 reach Postgres. It does not add capacity, so busy pods queue.\" Pick verdict 'pool': append \"A pooler stops refusals; it does not add capacity.\""
+    },
+    {
+      "severity": "MEDIUM", "category": "accuracy", "objective": "O2", "step": 2,
+      "expected": "Counts agree across frames. a=5 -> 1,000 rows; b=7 -> 5,000 rows implies 200 distinct b; a=5 AND b=7 -> 5; b in 10..19 with a=5 -> 50; (b,a) range scan -> 50,000.",
+      "actual": "a=5 AND b=7 shows 10; range frame shows 200 (should be 10 values x that count = 100 at 10, or 50 at 5). 10 and 200 cannot both hold with 5,000 per b value. A candidate who recomputes sees contradictory numbers.",
+      "evidence": "database-indexing-optimization.ts:45-46, 77-79, 90-91, 103",
+      "fix": "Frame 3: exam \"5\", heap \"5\", note \"only <b>5</b> entries examined\". Frame 7: exam \"50\", heap \"50\", note \"only the 50 matching entries are walked\". Frame 8: heap \"50\". Frame 9: exam \"5\"."
+    },
+    {
+      "severity": "MEDIUM", "category": "accuracy", "objective": "O5", "step": 6,
+      "expected": "Say that errors from an oversized pool occur because pools hold (or open up to) their max connections; many pools open lazily, so 200 per pod only exceeds max if connections are actually opened.",
+      "actual": "'Pool 200 per pod' is presented as 600 connections wanted and 83% errors with no caveat; a candidate may claim any large max pool setting breaks the database.",
+      "evidence": "database-indexing-optimization.ts:307-314",
+      "fix": "huge note: \"Fixed-size pools (HikariCP default) hold all 200 per pod: 600 connections wanted, 100 allowed. Bigger is not faster: the database refuses most.\""
+    },
+    {
+      "severity": "MEDIUM", "category": "accuracy", "objective": "O2", "step": 3,
+      "expected": "Inserts and deletes touch every index; an update touches indexes only if indexed columns change (Postgres HOT updates skip them).",
+      "actual": "Says every insert, update and delete must change every index that covers the touched columns; the 13 writes per insert figure is right only for inserts. Also 'low-selectivity' advice omits that a rare value of a skewed column is worth indexing.",
+      "evidence": "database-indexing-optimization.ts:450-451, 483",
+      "fix": "Text para 1: \"Every insert and delete changes every index. An update does too unless it leaves the indexed columns alone.\" Para 2: \"Do not index a <b>low-selectivity</b> column (a boolean, a status with 3 values) when most rows match: the planner will scan anyway. A rare value can still earn a partial index.\""
+    },
+    {
+      "severity": "MEDIUM", "category": "accuracy", "objective": "O3", "step": 4,
+      "expected": "Distinguish the ANALYZE command (refreshes statistics) from EXPLAIN ANALYZE (runs the query); explain loops (actual rows are per loop; multiply by loops).",
+      "actual": "Frame 7 fix says 'Run ANALYZE to refresh stats' one frame before 'ANALYZE executes', which is confusable. Loops are named but never explained. 'Big gaps mean stale statistics' omits correlated columns. Heap Fetches line only appears under EXPLAIN ANALYZE.",
+      "evidence": "database-indexing-optimization.ts:150, 193-199",
+      "fix": "Frame 7 fix: \"ANALYZE orders (the stats command)\"; note: \"<b>EXPLAIN ANALYZE</b> adds actual rows and loops (actual rows are per loop; multiply by loops). Big gaps often mean stale statistics, so refresh them with ANALYZE.\" Frame 3 note: \"Only indexed columns were selected, so no table visit. EXPLAIN ANALYZE reports Heap Fetches; it rises if rows changed recently.\""
+    },
+    {
+      "severity": "LOW", "category": "accuracy", "objective": "O6", "step": 7,
+      "expected": "Board cells at most 8 words; page size stated for the offset figure.",
+      "actual": "'Add an index that leads with the filtered column' is 9 words; 'Batch: IN list or join, plus index on the foreign key' is 11. Offset page 50,000 reading 1,000,000 rows assumes 20 per page, unstated.",
+      "evidence": "database-indexing-optimization.ts:553, 564, 579",
+      "fix": "\"Index leading with the filtered column\"; \"Batch with IN or join; index the foreign key\"; verdict: \"OFFSET reads and discards about 1,000,000 rows (20 per page).\""
+    },
+    {
+      "severity": "LOW", "category": "accuracy", "objective": "O1", "step": 1,
+      "expected": "log100(1,000) = 1.5, so 1,000x more rows adds 1 to 2 page reads.",
+      "actual": "States 'about 2'.",
+      "evidence": "database-indexing-optimization.ts:387",
+      "fix": "\"1,000 times more rows adds only 1 or 2 more page reads to a lookup.\""
+    },
+    {
+      "severity": "LOW", "category": "coverage", "objective": "O5", "step": 6,
+      "expected": "Contract counters: active connections vs DB max, waiting, p95 wait, errors.",
+      "actual": "Counters are average latency, waiting %, errors %; active-vs-max appears only in notes. Presets are exclusive, not independent switches. Acceptable for the live engine but a deviation.",
+      "evidence": "database-indexing-optimization.ts:293-297",
+      "fix": "Accept, or rename switch labels to include 'x conn of 100' (for example \"Pool 5 x 3 pods = 15 of 100\")."
+    }
+  ],
+  "inspected": {},
+  "engine": "Engines reused (diagram, PrepSim trace x3, live, board columns/pick/flip); no engine change. Step 2 trace fall-back matches contract; O2 criteria met by frames 3-5, 7, 9 and step 3 board."
+}

@@ -1,0 +1,104 @@
+{
+  "status": "PASS",
+  "revision": "2f60ce874c",
+  "summary": "Desktop step 4 now renders the layers board (title, 'Next point (1/7)' and 'Show all', DNS row with failure and fix cells, explanation card), so the blank-capture finding is resolved. Steps 3 and 9 still show the earlier fixes (route inside the stage, no 'still at risk' callout), and report.json components pass on both viewports. Evidence shows initial states only; toggles and reset were not driven.",
+  "objectives": {
+    "O1": "MET",
+    "O2": "MET",
+    "O3": "MET",
+    "O4": "MET",
+    "O5": "MET",
+    "O6": "MET"
+  },
+  "previous_findings": [
+    {
+      "step": 4,
+      "severity": "HIGH",
+      "status": "FIXED",
+      "note": "desktop-step4.jpg now shows the board."
+    },
+    {
+      "step": 3,
+      "status": "STILL_FIXED"
+    },
+    {
+      "step": 9,
+      "status": "STILL_FIXED"
+    },
+    {
+      "step": 5,
+      "severity": "LOW",
+      "status": "STILL_OPEN",
+      "note": "Idle PrepSim dots off the lanes; known backlog."
+    }
+  ],
+  "findings": [
+    {
+      "severity": "LOW",
+      "category": "layout",
+      "objective": "O3",
+      "step": 4,
+      "expected": "Board uses the stage.",
+      "actual": "Board fills the top third; lower stage empty. Known backlog (half-empty wide stages).",
+      "evidence": "desktop-step4.jpg",
+      "fix": "Optional."
+    },
+    {
+      "severity": "SUGGESTION",
+      "category": "interaction",
+      "objective": "O3",
+      "step": 5,
+      "expected": "Toggled states verifiable.",
+      "actual": "Only initial states captured; relied on lesson-check.log (11 checks passed).",
+      "evidence": "lesson-check.log",
+      "fix": "Add toggled-state shots to the runner."
+    }
+  ],
+  "inspected": {
+    "header": {
+      "status": "PASS",
+      "evidence": "dev-ai/evidence/spof-redundancy/2f60ce874c/desktop-full.jpg, phone-full.jpg, desktop-step4.jpg",
+      "reference": "http-https-tls header per components.md"
+    },
+    "metric-tiles": {
+      "status": "PASS",
+      "evidence": "dev-ai/evidence/spof-redundancy/2f60ce874c/desktop-step3.jpg (1 / Not yet / 5), desktop-step9.jpg (4 / Only apps / 4), desktop-step4.jpg (dashes on board steps are known backlog)",
+      "reference": "http-https-tls metric tiles"
+    },
+    "stage-controls": {
+      "status": "PASS",
+      "evidence": "dev-ai/evidence/spof-redundancy/2f60ce874c/desktop-step3.jpg, desktop-step9.jpg (Replay/Pause/Full screen top-right, nothing beneath), desktop-step4.jpg (board's own Next point/Show all plus Full screen, no overlap)",
+      "reference": "load-balancers-traffic stage controls"
+    },
+    "step-panel": {
+      "status": "PASS",
+      "evidence": "dev-ai/evidence/spof-redundancy/2f60ce874c/desktop-step3.jpg, desktop-step4.jpg, desktop-step9.jpg",
+      "reference": "http-https-tls step panel"
+    },
+    "learn-list": {
+      "status": "PASS",
+      "evidence": "dev-ai/evidence/spof-redundancy/2f60ce874c/desktop-step3.jpg (2 ticked), desktop-step4.jpg (3), desktop-step9.jpg (6)",
+      "reference": "http-https-tls learn list"
+    },
+    "stepper": {
+      "status": "PASS",
+      "evidence": "dev-ai/evidence/spof-redundancy/2f60ce874c/desktop-stepper-step10.png, phone-stepper-step10.png, desktop-step4.jpg (10 steps, rail meets circles); report.json aligned",
+      "reference": "dev-ai/evidence/_reference/desktop-stepper.png and phone-stepper.png"
+    },
+    "board": {
+      "status": "PASS",
+      "evidence": "dev-ai/evidence/spof-redundancy/2f60ce874c/desktop-step4.jpg (now renders), desktop-step6.jpg, desktop-step8.jpg",
+      "reference": "requirements-engineering (columns) and url-shortener (brief)"
+    },
+    "prepsim": {
+      "status": "PASS",
+      "evidence": "dev-ai/evidence/spof-redundancy/2f60ce874c/desktop-step5.jpg, desktop-step7.jpg (idle dots and phone inner scroll known backlog)",
+      "reference": "url-shortener PrepSim"
+    },
+    "diagram": {
+      "status": "PASS",
+      "evidence": "dev-ai/evidence/spof-redundancy/2f60ce874c/desktop-step3.jpg (route inside stage, 'Still serving' clear; crash X over label known backlog), desktop-step9.jpg (all nodes visible, no callout)",
+      "reference": "load-balancers-traffic diagram"
+    }
+  }
+}

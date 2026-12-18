@@ -1,0 +1,56 @@
+{
+  "status": "PASS",
+  "revision": "be75d98b07",
+  "summary": "Learning order is sound and all six objectives are met. Tab names match the on-screen labels (Comparison table, Message diagram, Worked example). Gaps: one listed misconception (two zones at 80%) is never stated, and a few wording inconsistencies cost the candidate clarity.",
+  "objectives": {
+    "O1": "MET",
+    "O2": "MET",
+    "O3": "MET",
+    "O4": "MET",
+    "O5": "MET",
+    "O6": "MET"
+  },
+  "findings": [
+    {
+      "severity": "MEDIUM",
+      "category": "coverage",
+      "objective": "O4",
+      "step": 4,
+      "expected": "The contract misconception 'Two zones at 80% each is redundant (one loss means 160% on the survivor)' is shown, since it is the classic interview trap.",
+      "actual": "Step 4 gives the (N-1)/N ceiling but never shows what goes wrong when the zones sit above it, so the candidate never sees the failure case.",
+      "evidence": "fault-tolerance-failover.ts:560 (step 4 text[1])",
+      "fix": "Append to text[1]: \" Two zones at 80% each look redundant, but one loss puts 160% on the survivor, so it overloads and the second zone fails too.\""
+    },
+    {
+      "severity": "LOW",
+      "category": "clarity",
+      "objective": "O1",
+      "step": 1,
+      "expected": "Cold standby should show the same recovery time as in step 2.",
+      "actual": "Step 1 lumps 'Cold or warm standby' under 'Minutes to start', but step 2 says cold is 'Hours' and warm is 'Minutes'.",
+      "evidence": "fault-tolerance-failover.ts:343-350 vs :477-478",
+      "fix": "Set interaction to \"A spare is off (cold) or small (warm) and is started on demand.\", useWhen to \"Minutes (warm) to hours (cold) of downtime are fine and cost matters.\", and cost to \"Minutes to hours to start and catch up.\""
+    },
+    {
+      "severity": "LOW",
+      "category": "clarity",
+      "objective": "O6",
+      "step": 7,
+      "expected": "The 'what would change it' text should point to a different tier from the best fit already given.",
+      "actual": "The best fit is 'Backup-restore or pilot light', but the reconsider text says 'move up to pilot light', which is already in the best fit.",
+      "evidence": "fault-tolerance-failover.ts:699 and :702",
+      "fix": "Reconsider: \"If finance needs reports back within the hour, choose pilot light, not backup-restore; if it must be minutes, warm standby.\""
+    },
+    {
+      "severity": "LOW",
+      "category": "clarity",
+      "objective": "O3",
+      "step": 4,
+      "expected": "Frame 5 title and instruction say plainly what is shown.",
+      "actual": "'Replay with a slow replica' and 'Frame 5 replays a slow replica' suggest a replay button or log replay, but frame 5 is a new case.",
+      "evidence": "fault-tolerance-failover.ts:108 and :548",
+      "fix": "Line 108: start the note with \"<b>Slow replica</b>:\". Line 548: end with \"Frame 5 shows what happens when the replica goes silent.\""
+    }
+  ],
+  "inspected": {}
+}

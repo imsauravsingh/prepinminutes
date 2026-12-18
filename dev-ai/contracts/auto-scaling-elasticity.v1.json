@@ -1,0 +1,183 @@
+{
+  "topic": "auto-scaling-elasticity",
+  "title": "Auto Scaling & Elasticity",
+  "domain": "system-design",
+  "section": "Reliability & Operations",
+  "type": "B",
+  "audience": "Intermediate. Knows horizontal vs vertical scaling, stateless vs stateful, SLOs, load shedding and queue lag. Has not seen a control loop, scale-up lag or what autoscaling cannot fix.",
+  "objectives": [
+    {
+      "id": "O1",
+      "text": "Distinguish elasticity from scalability and show the cost of fixed peak capacity",
+      "acceptance": "Columns step compares fixed-peak vs elastic for the shop web tier: 4 instances normal, 20 during a 2 h flash sale; fixed = 20x24 = 480 instance-hours/day, elastic = 4x22 + 20x2 = 128 (73% less). Candidate can say scalable means can grow, elastic means grows and shrinks on its own.",
+      "interview": "What is the difference between scalability and elasticity? Why not just provision for peak?"
+    },
+    {
+      "id": "O2",
+      "text": "Compute desired capacity from metric, target and current count, and choose the right metric per tier",
+      "acceptance": "Explain cards show desired = ceil(current x metric / target): 10 pods at 90% CPU, target 60% -> ceil(15.0) = 15; 4 workers with backlog 300 each, target 100 -> 12; 10 pods at 63% -> ratio 1.05 inside the 0.1 tolerance, no change. Cards show CPU, requests per instance and backlog per worker as good fits, and memory and latency as poor (memory not released, latency rises only after saturation).",
+      "interview": "How does an autoscaler decide how many instances? What metric would you scale the order workers on?"
+    },
+    {
+      "id": "O3",
+      "text": "Explain scale-up lag and size headroom to cover it",
+      "acceptance": "Sim chapters with exact values: instance max 100 req/s, load steps 240 -> 480 req/s. Lag = 60 s metric delay + 15 s decision + 90 s boot + 45 s warm-up = 210 s. Chapter 1 (target 60%, 4 instances, capacity 400): 80 req/s (16.7%) unserved for 210 s. Chapter 2 (target 50%, 5 instances, capacity 500): 480 served at 96% load, then desired = ceil(5 x 96/50) = 10. Candidate says why headroom is paid for.. Also say: at saturation CPU reads 100%, not 120%, so the first decision (ceil(4 x 100/60) = 7) undershoots the 8 really needed and a second round is required",
+      "interview": "Traffic doubles in a minute. What happens while new instances boot? How do you survive it?"
+    },
+    {
+      "id": "O4",
+      "text": "Prevent flapping and set limits",
+      "acceptance": "Trace sim: total load alternates 700 and 500 CPU-%. Without stabilisation 12 -> 9 -> 12 -> 9 pods (each return pays a boot). With a 5 min scale-in window (use highest recent recommendation) it holds 12. Candidate states scale out fast, in slowly, plus min (availability) and max (cost and downstream guard).",
+      "interview": "Your autoscaler keeps adding and removing instances. Why and how do you fix it?"
+    },
+    {
+      "id": "O5",
+      "text": "Name what does not scale with the tier and how to scale in safely",
+      "acceptance": "Explain cards show: 20 web instances x pool 10 = 200 connections vs database limit 150 -> cap max at 14 (140, leaves room) or add a pooler; downstream rate limits; stateful tiers; scale-in drains (stop new work, finish in-flight, workers ack or leave job to redelivery); pod autoscaler adds pods, node autoscaler adds machines (pods pending if nodes full); scale to zero = cold start in one line.",
+      "interview": "What breaks when you autoscale the app tier to 20x? How do you remove an instance without dropping requests?"
+    },
+    {
+      "id": "O6",
+      "text": "Choose reactive, scheduled or predictive scaling for a scenario",
+      "acceptance": "Compare step has 4 scenarios (flash sale at a known 20:00, unpredictable viral spike, daily commute pattern, order worker backlog); each gives signal, best fit, rationale with accepted cost, what would change it.",
+      "interview": "How would you prepare for a planned sale vs an unplanned spike?"
+    }
+  ],
+  "mandatoryConcepts": [
+    "elasticity vs scalability",
+    "desired = ceil(current x metric / target)",
+    "metric choice per tier",
+    "scale-up lag and headroom",
+    "flapping: tolerance, stabilisation window, cooldown",
+    "min/max limits",
+    "graceful scale-in",
+    "database connections limit",
+    "pod vs node autoscaler"
+  ],
+  "supportingConcepts": [
+    "reactive vs scheduled vs predictive",
+    "scale to zero and cold starts",
+    "warm pools",
+    "cost guard (max, budgets)",
+    "downstream limits"
+  ],
+  "prerequisites": [
+    "horizontal-vs-vertical-scaling",
+    "stateful-vs-stateless",
+    "latency-throughput-slos",
+    "backpressure-load-shedding",
+    "message-queues-async-processing"
+  ],
+  "misconceptions": [
+    "Autoscaling reacts instantly",
+    "More instances always fix it (database and downstream become the limit)",
+    "Scale on memory or latency",
+    "Scaling in is free and safe (drops in-flight work)",
+    "Scalable and elastic are the same",
+    "CPU capped at 100% shows true overload"
+  ],
+  "interviewQuestions": [
+    "Elastic vs scalable?",
+    "What metric for workers?",
+    "Spike in one minute: what happens?",
+    "Autoscaler flaps: fix?",
+    "What does not scale with the web tier?",
+    "Scheduled vs reactive?"
+  ],
+  "steps": [
+    {
+      "n": 1,
+      "goal": "Start here: shop on a normal day vs flash sale; 3-4 options (fixed peak, manual, reactive, scheduled+reactive), stages, one scenario pair with exercise",
+      "engine": "overview",
+      "why": "Owner pattern PROBLEM step"
+    },
+    {
+      "n": 2,
+      "goal": "Fixed peak vs elastic, instance-hours and cost",
+      "engine": "exchanges + board:columns",
+      "why": "Comparison; 3 columns (Fixed, Manual, Elastic), row-by-row reveal"
+    },
+    {
+      "n": 3,
+      "goal": "Control loop and metric choice: 4 cards (web CPU, requests per instance, worker backlog, memory/latency poor) with worked formula",
+      "engine": "exchanges + explain",
+      "why": "Reason through cases with numbers"
+    },
+    {
+      "n": 4,
+      "goal": "Scale-up lag 210 s and headroom",
+      "engine": "simChapters (2 traces)",
+      "why": "State over time; simChapters with two traces (no headroom, with headroom), sims only"
+    },
+    {
+      "n": 5,
+      "goal": "Flapping and stabilisation, scale out fast, in slowly, min/max",
+      "engine": "prepsim:trace",
+      "why": "Pod count changing over time cannot be shown by live sim"
+    },
+    {
+      "n": 6,
+      "goal": "What does not scale: DB connections, downstream, stateful; graceful scale-in; pod vs node; scale to zero",
+      "engine": "exchanges + explain",
+      "why": "Four cases with worked numbers"
+    },
+    {
+      "n": 7,
+      "goal": "Choose reactive, scheduled, predictive",
+      "engine": "compare",
+      "why": "Owner pattern SOLUTION step, 4 scenarios"
+    },
+    {
+      "n": 8,
+      "goal": "Interview answer: wide final design (web + workers + DB cap) and 2 focused views; cards Evidence, Decision, Change the choice, Interview answer",
+      "engine": "exchanges + explain",
+      "why": "Owner pattern RECAP step"
+    }
+  ],
+  "engines": [
+    "overview",
+    "exchanges",
+    "board:columns",
+    "explain",
+    "prepsim:trace",
+    "compare"
+  ],
+  "scenarios": [
+    {
+      "id": "S1",
+      "change": "step 3 formula: current 10 -> metric 90%, target 60%",
+      "expect": "desired shows 15; at 63% shows no change (within 0.1 tolerance)"
+    },
+    {
+      "id": "S2",
+      "change": "step 4: target 60% -> 50% (chapter 2)",
+      "expect": "4 -> 5 instances, 0 unserved during the 210 s, desired 10 afterwards"
+    },
+    {
+      "id": "S3",
+      "change": "step 5: remove stabilisation window",
+      "expect": "pods flip 12 -> 9 -> 12 each cycle; with window stays 12"
+    },
+    {
+      "id": "S4",
+      "change": "step 6: web max 20, 15, 14 at pool 10",
+      "expect": "200 exceeds the 150 limit; 150 uses every connection with none left for admin or workers; 14 gives 140 and leaves room"
+    }
+  ],
+  "outOfScope": [
+    "Kubernetes YAML and vendor-specific settings",
+    "KEDA/custom metric adapters internals",
+    "FinOps and reserved/spot pricing",
+    "Database autoscaling and sharding",
+    "Load shedding mechanics (taught in backpressure-load-shedding)"
+  ],
+  "files": [
+    "src/content/lessons/system-design/auto-scaling-elasticity.ts",
+    "src/content/lessons/system-design/auto-scaling-elasticity.check.mjs"
+  ],
+  "assumptions": [
+    "Formula and 0.1 tolerance and 5 min scale-in stabilisation are Kubernetes HPA defaults from prior knowledge; no research round used, lesson says 'typical default'",
+    "Numbers are illustrative and must recompute in check.mjs",
+    "No new engine needed; simChapters holds only the two traces plus one flapping trace in step 5"
+  ]
+}

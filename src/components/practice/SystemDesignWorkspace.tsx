@@ -1,16 +1,13 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
   Settings,
   Cpu,
   User,
   Info,
-  Pause,
-  Play,
-  Square,
-  Mic,
   LayoutGrid,
   Network,
   FileCode,
@@ -18,24 +15,44 @@ import {
   Lightbulb,
   CheckCircle2,
   X,
-  Send,
+  BookOpen,
+  Target,
+  Loader2,
 } from "lucide-react";
 import { WhiteboardModal } from "./WhiteboardModal";
-
-// Heights for the 24 waveform bars matching Figma node 190:4
-const WAVEFORM_HEIGHTS = [
-  12, 18, 24, 16, 10, 8, 14, 20, 26, 15, 9, 13, 22, 17, 11, 25, 20, 14, 8, 12,
-  18, 24, 10, 6,
-];
+import { useCurriculumTopic } from "@/hooks/useCurriculumTopic";
+import { PracticeQuestionSelector } from "./PracticeQuestionSelector";
+import { backendApi } from "@/lib/api-client";
+import { useAiVoiceInterviewer } from "@/hooks/useAiVoiceInterviewer";
+import { AiVoiceInterviewerDock } from "@/components/voice/AiVoiceInterviewerDock";
 
 export function SystemDesignWorkspace() {
-  // Timer: starts at 02:34 (154 seconds) and counts up towards 30:00
-  const [secondsElapsed, setSecondsElapsed] = useState(154);
-  const [isPaused, setIsPaused] = useState(false);
+  // Curriculum Topic & Dynamic Question Loader
+  const {
+    topic,
+    domain,
+    category,
+    questions,
+    activeQuestion,
+    activeQuestionIndex,
+    totalQuestions,
+    selectQuestion,
+    nextQuestion,
+    previousQuestion,
+    isLoading,
+  } = useCurriculumTopic({ defaultTopicSlug: "distributed-caching" });
 
-  // Text input mode toggle
-  const [isTextInput, setIsTextInput] = useState(false);
-  const [textMessage, setTextMessage] = useState("");
+  // Reusable Autonomous AI Voice Interviewer hook
+  const voice = useAiVoiceInterviewer({
+    topicSlug: topic?.slug || "distributed-caching",
+    questionId: activeQuestion?.id,
+    initialPrompt: activeQuestion?.prompt,
+    initialHints: activeQuestion?.hints,
+    candidateRole: "Senior Software Engineer",
+  });
+
+  // Timer: starts at 00:00 and counts up towards 30:00
+  const [secondsElapsed, setSecondsElapsed] = useState(0);
 
   // Whiteboard full-screen canvas view state matching node 196:219
   const [isWhiteboardOpen, setIsWhiteboardOpen] = useState(false);
@@ -46,48 +63,29 @@ export function SystemDesignWorkspace() {
   >(null);
   const [notesContent, setNotesContent] = useState("");
   const [codeContent, setCodeContent] = useState(
-    "// Outline key services and endpoints\nPOST /api/v1/shorten\nGET /:shortUrl -> 301 Redirect\n",
+    "// Outline key services, caching layers and endpoints\nPOST /api/v1/resource\nGET /:id -> Cache lookup / Database query\n"
   );
 
   // Settings / End Session modal state
   const [showEndModal, setShowEndModal] = useState(false);
 
-  // Messages list to support sending a new user message
-  const [messages, setMessages] = useState<
-    { sender: "ai" | "user"; content: string; details?: string[] }[]
-  >([
-    {
-      sender: "ai",
-      content:
-        "Design a URL shortener system that can handle 100 million URLs and 200 million redirects per day. How would you design it?",
-      details: ["Before you start, feel free to ask any clarifying questions."],
-    },
-    {
-      sender: "user",
-      content:
-        "Sure. I have a few clarifying questions. What should be the expected URL length, do we need custom aliases, and are there any geo or analytics requirements?",
-    },
-    {
-      sender: "ai",
-      content: "Good questions. Let me clarify:",
-      details: [
-        "1. The short URL can be 6–8 characters long.",
-        "2. Support custom aliases such as /myblog.",
-        "3. Basic analytics like total clicks and unique clicks are required.",
-        "4. Assume a global user base with low latency requirements.",
-        "You can now walk me through your approach.",
-      ],
-    },
-  ]);
-
-  // Elapsed timer tick
+  // Update initial code template when topic changes
   useEffect(() => {
-    if (isPaused) return;
+    if (topic) {
+      setCodeContent(
+        `// Outline key services and architectural interfaces for ${topic.title}\n// Domain: ${domain?.name || "System Design"} | Category: ${category?.name || "Architecture"}\n\nPOST /api/v1/resource\nGET /api/v1/resource/:id\n`
+      );
+    }
+  }, [topic, domain, category]);
+
+  // Elapsed timer tick (pauses when voice is paused)
+  useEffect(() => {
+    if (voice.isPaused) return;
     const interval = setInterval(() => {
       setSecondsElapsed((prev) => prev + 1);
     }, 1000);
     return () => clearInterval(interval);
-  }, [isPaused]);
+  }, [voice.isPaused]);
 
   const formatTimer = (totalSeconds: number) => {
     const mins = Math.floor(totalSeconds / 60);
@@ -95,122 +93,196 @@ export function SystemDesignWorkspace() {
     return `${mins.toString().padStart(2, "0")}:${secs.toString().padStart(2, "0")}`;
   };
 
+  const [isEndingSession, setIsEndingSession] = useState(false);
+  const router = useRouter();
+
+  // Track all questions visited/covered during this practice session
+  const [coveredQuestionIds, setCoveredQuestionIds] = useState<Set<string>>(
+    () => new Set()
+  );
+
+  // Auto-register current question into covered set
+  useEffect(() => {
+    if (activeQuestion?.id) {
+      setCoveredQuestionIds((prev) => {
+        if (prev.has(activeQuestion.id)) return prev;
+        const next = new Set(prev);
+        next.add(activeQuestion.id);
+        return next;
+      });
+    }
+  }, [activeQuestion?.id]);
+
   const handleTogglePause = () => {
-    setIsPaused((prev) => !prev);
+    voice.togglePause();
   };
 
   const handleStopSession = () => {
     setShowEndModal(true);
   };
 
-  const handleSendText = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!textMessage.trim()) return;
-    setMessages((prev) => [
+  const handleEndSession = useCallback(async () => {
+    try {
+      setIsEndingSession(true);
+      voice.stopAndReleaseAudio();
+      const idempotencyKey = `sd_${topic?.slug || "design"}_${activeQuestion?.id || "q1"}_${Date.now()}`;
+
+      // Retrieve persisted whiteboard state if present
+      let whiteboardData: any = null;
+      if (typeof window !== "undefined") {
+        try {
+          const wbKey = `pim_wb_${topic?.slug || "default"}_${activeQuestion?.id || "q1"}`;
+          const raw = localStorage.getItem(wbKey);
+          if (raw) whiteboardData = JSON.parse(raw);
+        } catch {
+          // ignore parsing error
+        }
+      }
+
+      const result = await backendApi.submitPracticeSession(
+        {
+          domain: domain?.slug || "system-design",
+          topicSlug: topic?.slug || "distributed-caching-redis",
+          questionId: activeQuestion?.id || "q1",
+          title: activeQuestion?.title || topic?.title || "System Design Session",
+          codeSubmission: codeContent || undefined,
+          candidateNotes: notesContent || undefined,
+          whiteboardData,
+          transcriptHistory: voice.messages.map((m) => ({
+            sender: m.sender,
+            content: m.content,
+          })),
+          coveredRubricAtoms: voice.coveredRubricAtoms,
+          durationSeconds: secondsElapsed,
+        },
+        { idempotencyKey }
+      );
+
+      if (result && result.reportId) {
+        router.push(`/practice/session/system-design/evaluation?id=${result.reportId}`);
+      } else {
+        router.push("/practice/session/system-design/evaluation");
+      }
+    } catch (err) {
+      console.warn("Session submit fallback triggered:", err);
+      router.push("/practice/session/system-design/evaluation");
+    } finally {
+      setIsEndingSession(false);
+    }
+  }, [
+    topic,
+    activeQuestion,
+    domain,
+    codeContent,
+    notesContent,
+    voice,
+    secondsElapsed,
+    router,
+  ]);
+
+  const handleSkipQuestion = useCallback(() => {
+    if (!questions || questions.length === 0) return;
+
+    // 1. Mark current question as covered
+    const currentId = activeQuestion?.id;
+    const updated = new Set(coveredQuestionIds);
+    if (currentId) {
+      updated.add(currentId);
+      setCoveredQuestionIds(updated);
+    }
+
+    // 2. Identify any unvisited / uncovered questions in this topic
+    const remaining = questions.filter((q) => !updated.has(q.id));
+
+    // 3. If ALL questions are now covered, trigger the automatic interview wrap-up and evaluation!
+    if (remaining.length === 0) {
+      voice.handleSkipQuestionAudio();
+      voice.setMessages((prev) => [
+        ...prev,
+        {
+          sender: "ai",
+          content: `Excellent work! You have covered all architectural scenarios for "${topic?.title || "System Design"}". Compiling your final evaluation report now...`,
+          timestamp: new Date().toLocaleTimeString(),
+        },
+      ]);
+      handleEndSession();
+      return;
+    }
+
+    // 4. Otherwise, jump directly to the next uncovered question
+    const nextQ = remaining[0];
+    const nextIdx = questions.findIndex((q) => q.id === nextQ.id);
+
+    // Synchronously jump to the unvisited question in memory (<1ms)
+    selectQuestion(nextQ.id);
+
+    // Immediately halt previous audio without waiting for candidate voice
+    voice.handleSkipQuestionAudio(nextQ?.prompt);
+
+    // Post conversational transition into live chat
+    voice.setMessages((prev) => [
       ...prev,
-      { sender: "user", content: textMessage.trim() },
+      {
+        sender: "ai",
+        content: `Got it! Let's move to Question ${nextIdx + 1} of ${totalQuestions}: "${nextQ?.title || topic?.title}".\n\n${nextQ?.prompt || ""}`,
+        details: nextQ?.hints,
+        timestamp: new Date().toLocaleTimeString(),
+      },
     ]);
-    setTextMessage("");
-  };
+  }, [
+    activeQuestion?.id,
+    coveredQuestionIds,
+    questions,
+    totalQuestions,
+    topic?.title,
+    selectQuestion,
+    voice,
+    handleEndSession,
+  ]);
+
+  // Global capture keyboard shortcut listener (Esc key triggers Skip Question instantly)
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      // Don't skip if candidate is actively editing a note or typing text
+      const target = e.target as HTMLElement | null;
+      const tagName = (target?.tagName || "").toLowerCase();
+      if (tagName === "input" || tagName === "textarea" || target?.isContentEditable) {
+        return;
+      }
+
+      if (e.key === "Escape" || e.keyCode === 27) {
+        e.preventDefault();
+        e.stopPropagation();
+        handleSkipQuestion();
+      }
+    };
+
+    window.addEventListener("keydown", handleKeyDown, true);
+    return () => window.removeEventListener("keydown", handleKeyDown, true);
+  }, [handleSkipQuestion]);
 
   const renderAudioDock = () => (
-    <div className="flex flex-col items-center gap-3.5 rounded-2xl border border-[#7c3aed] bg-[#f5f3ff] p-5 shadow-sm text-center">
-      {/* Listening / Paused status label */}
-      <span className="text-xs font-bold uppercase tracking-wider text-[#7c3aed]">
-        {isPaused ? "Paused" : "Listening..."}
-      </span>
-
-      {/* Audio Waveform visualization (24 animated bars) */}
-      <div className="flex h-7 items-center justify-center gap-1">
-        {WAVEFORM_HEIGHTS.map((height, idx) => (
-          <div
-            key={idx}
-            className="w-[3px] rounded-full bg-[#7c3aed] transition-all duration-200"
-            style={{
-              height: isPaused ? "4px" : `${height}px`,
-              opacity: isPaused ? 0.4 : 1,
-            }}
-          />
-        ))}
-      </div>
-
-      {/* Controls row */}
-      <div className="flex items-center gap-4 pt-1">
-        {/* Pause / Resume button */}
-        <button
-          type="button"
-          onClick={handleTogglePause}
-          className="flex h-9 items-center gap-1.5 rounded-full border border-[#7c3aed] bg-white px-4 text-xs font-semibold text-[#7c3aed] shadow-sm transition-colors hover:bg-[#ede9fe]"
-        >
-          {isPaused ? (
-            <>
-              <Play className="size-3.5 fill-[#7c3aed]" />
-              <span>Resume</span>
-            </>
-          ) : (
-            <>
-              <Pause className="size-3.5 fill-[#7c3aed]" />
-              <span>Pause</span>
-            </>
-          )}
-        </button>
-
-        {/* Central Mic circle */}
-        <button
-          type="button"
-          onClick={handleTogglePause}
-          className="flex size-14 items-center justify-center rounded-full bg-[#7c3aed] text-white shadow-[0_4px_16px_rgba(124,58,237,0.35)] transition-transform active:scale-95 hover:bg-[#6d28d9]"
-          aria-label="Toggle microphone"
-        >
-          <Mic className="size-6" />
-        </button>
-
-        {/* Stop button -> finishes and evaluates */}
-        <button
-          type="button"
-          onClick={handleStopSession}
-          className="flex h-9 items-center gap-1.5 rounded-full border border-red-500 bg-white px-4 text-xs font-semibold text-red-500 shadow-sm transition-colors hover:bg-red-50"
-        >
-          <Square className="size-3 fill-red-500" />
-          <span>Stop</span>
-        </button>
-      </div>
-
-      {/* Text Mode Toggle */}
-      <div className="text-xs text-ink-muted">
-        Speak naturally. You can also{" "}
-        <button
-          type="button"
-          onClick={() => setIsTextInput(!isTextInput)}
-          className="font-semibold text-[#7c3aed] underline hover:text-[#6d28d9]"
-        >
-          {isTextInput ? "hide text input" : "switch to text input"}
-        </button>
-        .
-      </div>
-
-      {/* Inline Text Input Form */}
-      {isTextInput && (
-        <form
-          onSubmit={handleSendText}
-          className="mt-2 flex w-full items-center gap-2"
-        >
-          <input
-            type="text"
-            value={textMessage}
-            onChange={(e) => setTextMessage(e.target.value)}
-            placeholder="Type your system design response..."
-            className="flex-1 rounded-xl border border-[#ede6db] bg-white px-4 py-2.5 text-xs text-ink outline-none focus:border-[#7c3aed]"
-          />
-          <button
-            type="submit"
-            className="flex size-9 items-center justify-center rounded-xl bg-[#7c3aed] text-white transition-opacity hover:opacity-95"
-          >
-            <Send className="size-4" />
-          </button>
-        </form>
-      )}
-    </div>
+    <AiVoiceInterviewerDock
+      turnState={voice.turnState}
+      isCallActive={voice.isCallActive}
+      isPaused={voice.isPaused}
+      isMuted={voice.isMuted}
+      waveformBars={voice.waveformBars}
+      silenceCountdown={voice.silenceCountdown}
+      isTextInput={voice.isTextInput}
+      textMessage={voice.textMessage}
+      interviewerName="Sarah"
+      onStartSession={voice.startSession}
+      onTogglePause={voice.togglePause}
+      onToggleMute={voice.toggleMute}
+      onBargeIn={voice.handleBargeIn}
+      onFinalizeTurn={voice.finalizeCandidateSpokenTurn}
+      onStopSession={handleStopSession}
+      onSkipQuestion={handleSkipQuestion}
+      onToggleTextInput={() => voice.setIsTextInput(!voice.isTextInput)}
+      onTextMessageChange={voice.setTextMessage}
+      onSendTextMessage={voice.sendTextMessage}
+    />
   );
 
   return (
@@ -221,18 +293,30 @@ export function SystemDesignWorkspace() {
         <div className="flex flex-1 flex-col gap-3">
           <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex items-center gap-2 text-sm">
-              <span className="font-bold text-brand">2 / 4</span>
+              <span className="font-bold text-brand">
+                {Math.min(coveredQuestionIds.size, totalQuestions)} / {totalQuestions} Covered
+              </span>
               <span className="text-[#b0a898]">•</span>
-              <span className="font-semibold text-ink">System Design</span>
+              <span className="font-semibold text-ink">
+                {topic?.title || "System Design"}
+              </span>
             </div>
-            <span className="text-sm text-ink-muted">~29 min remaining</span>
+            <span className="text-sm text-ink-muted">
+              ~{topic?.durationMin || 25} min session
+            </span>
           </div>
 
-          {/* Progress bar track (Step 2 of 4 ~ 50% completed) */}
+          {/* Progress bar track */}
           <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#f4efe8]">
             <div
               className="h-full bg-brand transition-all duration-300"
-              style={{ width: "50%" }}
+              style={{
+                width: `${Math.round(
+                  (Math.min(coveredQuestionIds.size, Math.max(1, totalQuestions)) /
+                    Math.max(1, totalQuestions)) *
+                    100
+                )}%`,
+              }}
             />
           </div>
         </div>
@@ -258,10 +342,27 @@ export function SystemDesignWorkspace() {
         </div>
       </div>
 
+      {/* Interactive Question Selector Bar */}
+      <PracticeQuestionSelector
+        topic={topic}
+        questions={questions}
+        activeQuestion={activeQuestion}
+        activeQuestionIndex={activeQuestionIndex}
+        totalQuestions={totalQuestions}
+        onSelectQuestion={selectQuestion}
+        onNextQuestion={nextQuestion}
+        onPreviousQuestion={previousQuestion}
+        domainName={domain?.name}
+      />
+
       {/* 2. Main Workspace: Whiteboard View vs Live Conversation View */}
       {isWhiteboardOpen ? (
         <div className="flex flex-col gap-6 w-full">
-          <WhiteboardModal onClose={() => setIsWhiteboardOpen(false)} />
+          <WhiteboardModal
+            topicSlug={topic?.slug}
+            questionId={activeQuestion?.id}
+            onClose={() => setIsWhiteboardOpen(false)}
+          />
           {renderAudioDock()}
         </div>
       ) : (
@@ -304,71 +405,7 @@ export function SystemDesignWorkspace() {
 
               {/* Chat History Bubbles */}
               <div className="flex flex-col gap-4">
-                {/* Message 1: Initial AI prompt */}
-                <div className="flex items-start gap-3">
-                  <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-[#f5f0ff] text-[#7c3aed]">
-                    <Cpu className="size-4" />
-                  </div>
-                  <div className="flex flex-1 flex-col gap-2 rounded-2xl bg-[#faf6f0] p-4 text-sm leading-relaxed text-ink">
-                    <p className="font-medium">
-                      Design a URL shortener system that can handle 100 million
-                      URLs and 200 million redirects per day. How would you
-                      design it?
-                    </p>
-                    <p className="text-xs text-ink-muted">
-                      Before you start, feel free to ask any clarifying
-                      questions.
-                    </p>
-                    <div className="flex items-center gap-1.5 pt-1 text-xs font-medium text-[#7c3aed]">
-                      <Info className="size-3.5 shrink-0" />
-                      <span>
-                        Clarifying questions help you in real interviews
-                      </span>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Message 2: Candidate clarification */}
-                <div className="flex items-start gap-3">
-                  <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-[#fff0ec] text-brand">
-                    <User className="size-4" />
-                  </div>
-                  <div className="flex flex-1 rounded-2xl bg-[#f5f3ff] p-4 text-sm leading-relaxed text-ink">
-                    <p>
-                      Sure. I have a few clarifying questions. What should be
-                      the expected URL length, do we need custom aliases, and
-                      are there any geo or analytics requirements?
-                    </p>
-                  </div>
-                </div>
-
-                {/* Message 3: AI response & guidance */}
-                <div className="flex items-start gap-3">
-                  <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-[#f5f0ff] text-[#7c3aed]">
-                    <Cpu className="size-4" />
-                  </div>
-                  <div className="flex flex-1 flex-col gap-2 rounded-2xl bg-[#faf6f0] p-4 text-sm leading-relaxed text-ink">
-                    <p className="font-bold">Good questions. Let me clarify:</p>
-                    <ol className="flex flex-col gap-1 text-ink/90 text-xs sm:text-sm">
-                      <li>1. The short URL can be 6–8 characters long.</li>
-                      <li>2. Support custom aliases such as /myblog.</li>
-                      <li>
-                        3. Basic analytics like total clicks and unique clicks
-                        are required.
-                      </li>
-                      <li>
-                        4. Assume a global user base with low latency
-                        requirements.
-                      </li>
-                    </ol>
-                    <p className="pt-1 text-xs text-ink-muted">
-                      You can now walk me through your approach.
-                    </p>
-                  </div>
-                </div>
-
-                {/* Extra user sent messages if typed */}
-                {messages.slice(3).map((msg, i) => (
+                {voice.messages.map((msg, i) => (
                   <div key={i} className="flex items-start gap-3">
                     <div
                       className={`flex size-8 shrink-0 items-center justify-center rounded-lg ${
@@ -384,14 +421,43 @@ export function SystemDesignWorkspace() {
                       )}
                     </div>
                     <div
-                      className={`flex flex-1 rounded-2xl p-4 text-sm leading-relaxed text-ink ${
+                      className={`flex flex-1 flex-col gap-2 rounded-2xl p-4 text-sm leading-relaxed text-ink ${
                         msg.sender === "user" ? "bg-[#f5f3ff]" : "bg-[#faf6f0]"
                       }`}
                     >
-                      <p>{msg.content}</p>
+                      <p className="font-medium whitespace-pre-wrap">{msg.content}</p>
+                      {msg.details && msg.details.length > 0 && (
+                        <div className="flex flex-col gap-1.5 pt-1 text-xs text-ink-muted">
+                          {msg.details.map((detail, dIdx) => (
+                            <p key={dIdx} className="leading-relaxed">
+                              {detail}
+                            </p>
+                          ))}
+                        </div>
+                      )}
+                      {msg.sender === "ai" && i === 0 && (
+                        <div className="flex items-center gap-1.5 pt-1 text-xs font-medium text-[#7c3aed]">
+                          <Info className="size-3.5 shrink-0" />
+                          <span>
+                            Clarifying questions help you in real interviews
+                          </span>
+                        </div>
+                      )}
                     </div>
                   </div>
                 ))}
+
+                {(voice.isProcessing || voice.turnState === "PROCESSING") && (
+                  <div className="flex items-start gap-3">
+                    <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-[#f5f0ff] text-[#7c3aed]">
+                      <Cpu className="size-4" />
+                    </div>
+                    <div className="flex items-center gap-2 rounded-2xl bg-[#faf6f0] p-4 text-xs font-medium text-ink-muted">
+                      <Loader2 className="size-3.5 animate-spin text-[#7c3aed]" />
+                      <span>Sarah is formulating follow-up probes...</span>
+                    </div>
+                  </div>
+                )}
               </div>
             </div>
 
@@ -457,30 +523,56 @@ export function SystemDesignWorkspace() {
               </div>
             </div>
 
-            {/* Card 2: Tips */}
+            {/* Card 2: Rubric Guide & Key Criteria */}
             <div className="flex flex-col gap-3.5 rounded-2xl border border-[#ede6db] bg-white p-5 shadow-sm">
               <div className="flex items-center gap-2">
-                <Lightbulb className="size-4 text-amber-500" />
+                <Target className="size-4 text-brand" />
                 <h2 className="font-display font-bold text-sm text-ink">
-                  Tips
+                  Rubric Criteria
                 </h2>
               </div>
-              <div className="flex flex-col gap-2.5">
-                {[
-                  "Start with clarifying questions",
-                  "Discuss high-level architecture first",
-                  "Explain key components and trade-offs",
-                  "Consider scalability, reliability and cost",
-                  "Communicate your thinking clearly",
-                ].map((tip, idx) => (
-                  <div key={idx} className="flex items-center gap-2.5 text-xs">
-                    <CheckCircle2 className="size-4 shrink-0 text-[#10b981]" />
-                    <span className="text-ink font-medium leading-tight">
-                      {tip}
-                    </span>
-                  </div>
-                ))}
-              </div>
+
+              {activeQuestion.rubricAtoms && activeQuestion.rubricAtoms.length > 0 ? (
+                <div className="flex flex-col gap-2.5">
+                  {activeQuestion.rubricAtoms.map((atom, idx) => {
+                    const isCovered = voice.coveredRubricAtoms.some(
+                      (ca) =>
+                        ca.toLowerCase().includes(atom.toLowerCase()) ||
+                        atom.toLowerCase().includes(ca.toLowerCase())
+                    );
+
+                    return (
+                      <div
+                        key={idx}
+                        className={`flex items-start gap-2.5 text-xs p-1.5 rounded-lg transition-colors ${
+                          isCovered
+                            ? "bg-emerald-500/10 border border-emerald-500/20"
+                            : "hover:bg-cream/40"
+                        }`}
+                      >
+                        {isCovered ? (
+                          <CheckCircle2 className="size-4 shrink-0 text-[#10b981] mt-0.5" />
+                        ) : (
+                          <div className="size-2 rounded-full bg-line mt-1.5 shrink-0 ml-1" />
+                        )}
+                        <span
+                          className={`leading-tight ${
+                            isCovered
+                              ? "font-bold text-ink"
+                              : "text-ink-muted font-normal"
+                          }`}
+                        >
+                          {atom}
+                        </span>
+                      </div>
+                    );
+                  })}
+                </div>
+              ) : (
+                <div className="flex flex-col gap-2.5 text-xs text-ink-muted">
+                  <p>{activeQuestion.rubricGuide}</p>
+                </div>
+              )}
             </div>
 
             {/* Card 3: Today's Progress */}
@@ -489,7 +581,7 @@ export function SystemDesignWorkspace() {
                 Today&apos;s Progress
               </h2>
               <div className="flex items-center gap-4">
-                {/* Circular Progress Ring (2/4 completed ~ 50%) */}
+                {/* Circular Progress Ring */}
                 <div className="relative flex size-14 shrink-0 items-center justify-center">
                   <svg className="size-full -rotate-90" viewBox="0 0 56 56">
                     <circle
@@ -507,23 +599,26 @@ export function SystemDesignWorkspace() {
                       stroke="#7c3aed"
                       strokeWidth="4"
                       strokeDasharray={138}
-                      strokeDashoffset={69} // ~50% progress
+                      strokeDashoffset={
+                        138 -
+                        (138 * (activeQuestionIndex + 1)) / Math.max(1, totalQuestions)
+                      }
                       strokeLinecap="round"
                       fill="none"
                     />
                   </svg>
                   <span className="absolute text-xs font-bold text-ink">
-                    2/4
+                    {activeQuestionIndex + 1}/{totalQuestions}
                   </span>
                 </div>
 
                 {/* Progress Meta */}
                 <div className="flex flex-col gap-0.5">
-                  <span className="font-bold text-sm text-ink">
-                    System Design
+                  <span className="font-bold text-sm text-ink truncate max-w-[170px]">
+                    {topic?.title || "System Design"}
                   </span>
                   <span className="text-xs text-ink-muted">
-                    Question 2 of 4
+                    Question {activeQuestionIndex + 1} of {totalQuestions}
                   </span>
                 </div>
               </div>
@@ -599,7 +694,7 @@ export function SystemDesignWorkspace() {
       )}
 
       {/* End Session Confirmation Modal */}
-      {showEndModal && (
+      {showEndModal && !isEndingSession && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 backdrop-blur-xs">
           <div className="flex w-full max-w-sm flex-col gap-4 rounded-2xl bg-white p-6 shadow-xl text-center">
             <h3 className="font-display font-bold text-lg text-ink">
@@ -617,12 +712,37 @@ export function SystemDesignWorkspace() {
               >
                 Continue Session
               </button>
-              <Link
-                href="/practice/session/system-design/evaluation"
-                className="rounded-full bg-red-500 px-5 py-2 text-xs font-semibold text-white shadow-sm hover:bg-red-600"
+              <button
+                type="button"
+                disabled={isEndingSession}
+                onClick={handleEndSession}
+                className="flex items-center gap-1.5 rounded-full bg-red-500 px-5 py-2 text-xs font-semibold text-white shadow-sm hover:bg-red-600 disabled:opacity-50 cursor-pointer"
               >
-                End Now
-              </Link>
+                <span>End Now</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Auto-Evaluation Loading Overlay when all questions are completed or submitting */}
+      {isEndingSession && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-xs p-4">
+          <div className="flex w-full max-w-sm flex-col items-center gap-4 rounded-3xl bg-white p-6 sm:p-7 shadow-2xl text-center animate-in fade-in zoom-in-95">
+            <div className="flex size-14 items-center justify-center rounded-2xl bg-[#f5f0ff] border border-[#ede9fe] text-[#7c3aed]">
+              <Cpu className="size-7 animate-pulse" />
+            </div>
+            <div className="flex flex-col gap-1.5">
+              <h3 className="font-display font-bold text-base text-ink">
+                All Scenarios Completed!
+              </h3>
+              <p className="text-xs text-ink-muted leading-relaxed">
+                Sarah is compiling your diagnostic architecture evaluation report, rubric scores, and design strengths...
+              </p>
+            </div>
+            <div className="flex items-center gap-2 text-xs font-semibold text-[#7c3aed] pt-1">
+              <Loader2 className="size-4 animate-spin" />
+              <span>Redirecting to Evaluation Scorecard...</span>
             </div>
           </div>
         </div>

@@ -1,0 +1,38 @@
+{
+  "status": "PASS",
+  "revision": "6e01064bbe",
+  "summary": "All numbers recomputed and correct (nines table 3.65 d/8.76 h/52.6 min/5.26 min; 0.999^3=99.7%; 1-0.01^2=99.99%; 720/721=99.86%; 720/720.1=99.99%; 11 nines = 1 in 10M per 10,000 yr). The new availability rules module is additive and reused, simulated figures are labelled illustrative, and only LOW wording nits remain.",
+  "objectives": { "O1": "MET", "O2": "MET", "O3": "MET", "O4": "MET", "O5": "MET", "O6": "MET" },
+  "findings": [
+    {
+      "severity": "LOW", "category": "accuracy", "objective": "O3", "step": 4,
+      "expected": "Consistent explanation of series: availabilities multiply (unavailabilities only roughly add for small values)",
+      "actual": "The Try It log line for switching to series says 'failure chances add up', while the step text says availabilities multiply. Only approximately true for small failure rates (e.g. 3 x 1% = 3% vs exact 2.97%).",
+      "evidence": "src/components/lessons/rules/availability.ts onChange, id === 'mode' log text",
+      "fix": "Reword to 'In series: every part must work, so availabilities multiply'."
+    },
+    {
+      "severity": "LOW", "category": "clarity", "objective": "O5", "step": 6,
+      "expected": "Badge on the unreachable service shows the unreachable state clearly",
+      "actual": "Badge reads 'unreachable: 99.99% available' while the node is down, which can read as self-contradictory; the point (99.99% availability allows minutes of outage, data still 11 nines) is made only in the focus text.",
+      "evidence": "availability-reliability-durability.ts:463-467 (focus 'unreach' badges)",
+      "fix": "Use 'unreachable for 10 min' on svc and keep '11 nines durable' on the copy; leave the 99.99% figure in the metrics tile and text."
+    },
+    {
+      "severity": "LOW", "category": "accuracy", "objective": "O1", "step": 1,
+      "expected": "State for 'up but wrong' matches text 'answers quickly'",
+      "actual": "The 'wrong' focus uses app state 'busy' and a 'slow' flow kind while the text says it answers quickly, a small visual/text mismatch.",
+      "evidence": "availability-reliability-durability.ts:243-250",
+      "fix": "Use state 'ok' with the 'wrong total' badge and a normal-speed response flow."
+    },
+    {
+      "severity": "SUGGESTION", "category": "coverage", "objective": "O4", "step": 5,
+      "expected": "Optional: one clause that MTBF here is mean uptime between failures (some texts measure start to start)",
+      "actual": "Formula and numbers (MTBF/(MTBF+MTTR)) are correct and consistent with the contract; no definitional caveat given.",
+      "evidence": "availability-reliability-durability.ts:39-53",
+      "fix": "Optional only; not needed for interview readiness."
+    }
+  ],
+  "inspected": {},
+  "notes": "Verified: fmtDur/fmtPct outputs for S1-S5 (per month 7.3 h, 43.8 min, 4.38 min, 26.3 s); step 4 interview note (B doubled = 99.9999%, chain 0.999*0.999999*0.999 = 99.80%); shared LB caps pool at ~99.89%; 365-day year stated; 'design target, not a promise' wording and no provider named; PrepSim title says illustrative; steps 3, 4, 6 carry 'illustrative' in changed lists; independence assumption stated in step 4 text and rules summary. Engine: rules/index.ts adds only the availability registration (+4 lines); existing modules untouched; reuses diagram, Try It, PrepSim trace and board modes. availability.check.mjs: 11 checks pass when run; lesson check log shows 13 passed (the lesson .check.mjs fails when run bare under plain node with ERR_MODULE_NOT_FOUND for an extensionless import, so it needs the repo's loader; not a lesson defect)."
+}

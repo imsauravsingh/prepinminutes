@@ -1,0 +1,13 @@
+ok - 8 steps in the owner's engine pattern, RECAP last, no sceneTab
+ok - failover trace: 4 frames, stage times from the model, running totals for DNS and VIP, verdicts
+ok - orders trace: lost = rate x lag, semi-sync 0 and +ms, fallback reopens the window
+ok - capacity sim: every switch matches peak and capacity, busy % and totals
+ok - sim specs pass validateSim
+ok - HA vs FT columns: 6 rows x 4 columns, short cells, hot is not fault tolerant, shop uses named
+ok - split brain cards: quorum 2 of 3, fencing 41 vs 42, STONITH, VIP/DNS TTL/proxy, failback planned
+ok - DR tiers: 4 rows x 3 columns, game day and zone vs region in step 6
+ok - choose: 4 shop scenarios, reporting DB not active-active, no empty fields
+ok - overview: 4 options, 4 stages, one comparison with an exercise
+ok - pictures: boxes inside canvas and 4 recap cards, interview answer and pointers
+11 checks passed
+layout-lint: ok (8 steps)

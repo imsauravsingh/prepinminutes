@@ -1,0 +1,10 @@
+ok - 8 steps in the owner's engine pattern, RECAP last
+ok - threads = rate x latency: 20, 50, 200, 1,000, 1, 160
+ok - deadline budget: 2,000 ms, 800 per attempt, third skipped with 400 left
+ok - retry maths: 3^3 = 27, 5,400 req/s, 10% budget = 20 extra, 220 total, ceilings 100..800
+ok - breaker: 10 of 20 = 50%, 3 probes, 30 s, reopen branch
+ok - bulkhead: 200 x 3 = 600 needed, 20 / 3 = 6.7 served, 193.3 fallback, about 97% fast
+ok - fallbacks: payments never fakes success; composition order stated
+ok - choose: 4 scenarios; recap cards in order
+ok - every sim passes validateSim
+layout-lint: ok (8 steps)

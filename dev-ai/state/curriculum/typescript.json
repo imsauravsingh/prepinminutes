@@ -1,0 +1,2154 @@
+[
+  {
+    "slug": "what-typescript-is-and-why-it-exists",
+    "title": "What TypeScript Is & Why It Exists",
+    "id": "TSN001",
+    "priority": "P1",
+    "section": "TypeScript Fundamentals & Tooling",
+    "category": "Platform"
+  },
+  {
+    "slug": "how-typescript-compiles-tsc-type-erasure-and-emit",
+    "title": "How TypeScript Compiles: tsc, Type Erasure & Emit",
+    "id": "TSN002",
+    "priority": "P1",
+    "section": "TypeScript Fundamentals & Tooling",
+    "category": "Platform"
+  },
+  {
+    "slug": "typescript-versions-and-release-cadence",
+    "title": "TypeScript Versions & Release Cadence",
+    "id": "TSN003",
+    "priority": "P1",
+    "section": "TypeScript Fundamentals & Tooling",
+    "category": "Platform"
+  },
+  {
+    "slug": "typescript-native-compiler-tsgo-ts-7",
+    "title": "TypeScript Native Compiler (tsgo, TS 7)",
+    "id": "TSN004",
+    "priority": "P1",
+    "section": "TypeScript Fundamentals & Tooling",
+    "category": "Platform"
+  },
+  {
+    "slug": "typescript-use-cases-and-limitations",
+    "title": "TypeScript Use Cases & Limitations",
+    "id": "TSN005",
+    "priority": "P1",
+    "section": "TypeScript Fundamentals & Tooling",
+    "category": "Platform"
+  },
+  {
+    "slug": "tsconfig-json-essentials",
+    "title": "tsconfig.json Essentials",
+    "id": "TSN006",
+    "priority": "P1",
+    "section": "TypeScript Fundamentals & Tooling",
+    "category": "Setup & Configuration"
+  },
+  {
+    "slug": "strict-mode-and-strict-flags",
+    "title": "Strict Mode & strict Flags",
+    "id": "TSN007",
+    "priority": "P1",
+    "section": "TypeScript Fundamentals & Tooling",
+    "category": "Setup & Configuration"
+  },
+  {
+    "slug": "target-lib-and-module-settings",
+    "title": "target, lib & module Settings",
+    "id": "TSN008",
+    "priority": "P1",
+    "section": "TypeScript Fundamentals & Tooling",
+    "category": "Setup & Configuration"
+  },
+  {
+    "slug": "moduleresolution-node16-nodenext-and-bundler",
+    "title": "moduleResolution: node16, nodenext & bundler",
+    "id": "TSN009",
+    "priority": "P1",
+    "section": "TypeScript Fundamentals & Tooling",
+    "category": "Setup & Configuration"
+  },
+  {
+    "slug": "project-references-and-composite-builds",
+    "title": "Project References & Composite Builds",
+    "id": "TSN010",
+    "priority": "P1",
+    "section": "TypeScript Fundamentals & Tooling",
+    "category": "Setup & Configuration"
+  },
+  {
+    "slug": "running-typescript-ts-node-tsx-and-node-s-type-stripping",
+    "title": "Running TypeScript: ts-node, tsx & Node's Type Stripping",
+    "id": "TSN011",
+    "priority": "P1",
+    "section": "TypeScript Fundamentals & Tooling",
+    "category": "Setup & Configuration"
+  },
+  {
+    "slug": "type-checking-vs-transpiling-esbuild-swc-and-babel",
+    "title": "Type-Checking vs Transpiling: esbuild, SWC & Babel",
+    "id": "TSN012",
+    "priority": "P1",
+    "section": "TypeScript Fundamentals & Tooling",
+    "category": "Setup & Configuration"
+  },
+  {
+    "slug": "basic-types-string-number-boolean-bigint-and-symbol",
+    "title": "Basic Types: string, number, boolean, bigint & symbol",
+    "id": "TSN013",
+    "priority": "P1",
+    "section": "TypeScript Fundamentals & Tooling",
+    "category": "Basic Types"
+  },
+  {
+    "slug": "arrays-and-tuples",
+    "title": "Arrays & Tuples",
+    "id": "TSN014",
+    "priority": "P1",
+    "section": "TypeScript Fundamentals & Tooling",
+    "category": "Basic Types"
+  },
+  {
+    "slug": "any-unknown-never-and-void",
+    "title": "any, unknown, never & void",
+    "id": "TSN015",
+    "priority": "P1",
+    "section": "TypeScript Fundamentals & Tooling",
+    "category": "Basic Types"
+  },
+  {
+    "slug": "type-annotations-vs-type-inference",
+    "title": "Type Annotations vs Type Inference",
+    "id": "TSN016",
+    "priority": "P1",
+    "section": "TypeScript Fundamentals & Tooling",
+    "category": "Basic Types"
+  },
+  {
+    "slug": "type-aliases-vs-interfaces",
+    "title": "Type Aliases vs Interfaces",
+    "id": "TSN017",
+    "priority": "P1",
+    "section": "TypeScript Fundamentals & Tooling",
+    "category": "Basic Types"
+  },
+  {
+    "slug": "literal-types-and-literal-inference",
+    "title": "Literal Types & Literal Inference",
+    "id": "TSN018",
+    "priority": "P1",
+    "section": "TypeScript Fundamentals & Tooling",
+    "category": "Basic Types"
+  },
+  {
+    "slug": "object-types-and-optional-properties",
+    "title": "Object Types & Optional Properties",
+    "id": "TSN019",
+    "priority": "P1",
+    "section": "Core Type System",
+    "category": "Object Types"
+  },
+  {
+    "slug": "readonly-properties-and-readonly-arrays",
+    "title": "readonly Properties & Readonly Arrays",
+    "id": "TSN020",
+    "priority": "P1",
+    "section": "Core Type System",
+    "category": "Object Types"
+  },
+  {
+    "slug": "index-signatures-and-record",
+    "title": "Index Signatures & Record",
+    "id": "TSN021",
+    "priority": "P1",
+    "section": "Core Type System",
+    "category": "Object Types"
+  },
+  {
+    "slug": "excess-property-checks",
+    "title": "Excess Property Checks",
+    "id": "TSN022",
+    "priority": "P1",
+    "section": "Core Type System",
+    "category": "Object Types"
+  },
+  {
+    "slug": "structural-typing-and-type-compatibility",
+    "title": "Structural Typing & Type Compatibility",
+    "id": "TSN023",
+    "priority": "P1",
+    "section": "Core Type System",
+    "category": "Object Types"
+  },
+  {
+    "slug": "interface-extension-and-declaration-merging",
+    "title": "Interface Extension & Declaration Merging",
+    "id": "TSN024",
+    "priority": "P1",
+    "section": "Core Type System",
+    "category": "Object Types"
+  },
+  {
+    "slug": "intersection-types",
+    "title": "Intersection Types",
+    "id": "TSN025",
+    "priority": "P1",
+    "section": "Core Type System",
+    "category": "Object Types"
+  },
+  {
+    "slug": "enums-vs-union-of-literals",
+    "title": "Enums vs Union of Literals",
+    "id": "TSN026",
+    "priority": "P1",
+    "section": "Core Type System",
+    "category": "Object Types"
+  },
+  {
+    "slug": "union-types",
+    "title": "Union Types",
+    "id": "TSN027",
+    "priority": "P1",
+    "section": "Core Type System",
+    "category": "Unions & Narrowing"
+  },
+  {
+    "slug": "type-narrowing-typeof-instanceof-and-in",
+    "title": "Type Narrowing: typeof, instanceof & in",
+    "id": "TSN028",
+    "priority": "P1",
+    "section": "Core Type System",
+    "category": "Unions & Narrowing"
+  },
+  {
+    "slug": "truthiness-and-equality-narrowing",
+    "title": "Truthiness & Equality Narrowing",
+    "id": "TSN029",
+    "priority": "P1",
+    "section": "Core Type System",
+    "category": "Unions & Narrowing"
+  },
+  {
+    "slug": "discriminated-unions",
+    "title": "Discriminated Unions",
+    "id": "TSN030",
+    "priority": "P1",
+    "section": "Core Type System",
+    "category": "Unions & Narrowing"
+  },
+  {
+    "slug": "exhaustiveness-checking-with-never",
+    "title": "Exhaustiveness Checking with never",
+    "id": "TSN031",
+    "priority": "P1",
+    "section": "Core Type System",
+    "category": "Unions & Narrowing"
+  },
+  {
+    "slug": "user-defined-type-guards-is",
+    "title": "User-Defined Type Guards (is)",
+    "id": "TSN032",
+    "priority": "P1",
+    "section": "Core Type System",
+    "category": "Unions & Narrowing"
+  },
+  {
+    "slug": "assertion-functions-asserts",
+    "title": "Assertion Functions (asserts)",
+    "id": "TSN033",
+    "priority": "P1",
+    "section": "Core Type System",
+    "category": "Unions & Narrowing"
+  },
+  {
+    "slug": "control-flow-analysis",
+    "title": "Control Flow Analysis",
+    "id": "TSN034",
+    "priority": "P1",
+    "section": "Core Type System",
+    "category": "Unions & Narrowing"
+  },
+  {
+    "slug": "inferred-type-predicates-ts-5-5",
+    "title": "Inferred Type Predicates (TS 5.5)",
+    "id": "TSN035",
+    "priority": "P1",
+    "section": "Core Type System",
+    "category": "Unions & Narrowing"
+  },
+  {
+    "slug": "function-types-and-signatures",
+    "title": "Function Types & Signatures",
+    "id": "TSN036",
+    "priority": "P1",
+    "section": "Core Type System",
+    "category": "Functions"
+  },
+  {
+    "slug": "optional-default-and-rest-parameters-in-typescript",
+    "title": "Optional, Default & Rest Parameters in TypeScript",
+    "id": "TSN037",
+    "priority": "P1",
+    "section": "Core Type System",
+    "category": "Functions"
+  },
+  {
+    "slug": "function-overloads",
+    "title": "Function Overloads",
+    "id": "TSN038",
+    "priority": "P1",
+    "section": "Core Type System",
+    "category": "Functions"
+  },
+  {
+    "slug": "typing-this-in-functions",
+    "title": "Typing this in Functions",
+    "id": "TSN039",
+    "priority": "P1",
+    "section": "Core Type System",
+    "category": "Functions"
+  },
+  {
+    "slug": "callback-types-and-void-return-compatibility",
+    "title": "Callback Types & void Return Compatibility",
+    "id": "TSN040",
+    "priority": "P1",
+    "section": "Core Type System",
+    "category": "Functions"
+  },
+  {
+    "slug": "type-assertions-as-non-null-and-satisfies",
+    "title": "Type Assertions: as, Non-Null ! & satisfies",
+    "id": "TSN041",
+    "priority": "P1",
+    "section": "Core Type System",
+    "category": "Functions"
+  },
+  {
+    "slug": "const-assertions-as-const",
+    "title": "const Assertions (as const)",
+    "id": "TSN042",
+    "priority": "P1",
+    "section": "Core Type System",
+    "category": "Functions"
+  },
+  {
+    "slug": "generic-functions",
+    "title": "Generic Functions",
+    "id": "TSN043",
+    "priority": "P1",
+    "section": "Generics",
+    "category": "Generic Basics"
+  },
+  {
+    "slug": "generic-interfaces-and-type-aliases",
+    "title": "Generic Interfaces & Type Aliases",
+    "id": "TSN044",
+    "priority": "P1",
+    "section": "Generics",
+    "category": "Generic Basics"
+  },
+  {
+    "slug": "generic-classes",
+    "title": "Generic Classes",
+    "id": "TSN045",
+    "priority": "P1",
+    "section": "Generics",
+    "category": "Generic Basics"
+  },
+  {
+    "slug": "generic-constraints-with-extends",
+    "title": "Generic Constraints with extends",
+    "id": "TSN046",
+    "priority": "P1",
+    "section": "Generics",
+    "category": "Generic Basics"
+  },
+  {
+    "slug": "default-type-parameters",
+    "title": "Default Type Parameters",
+    "id": "TSN047",
+    "priority": "P1",
+    "section": "Generics",
+    "category": "Generic Basics"
+  },
+  {
+    "slug": "generic-type-inference",
+    "title": "Generic Type Inference",
+    "id": "TSN048",
+    "priority": "P1",
+    "section": "Generics",
+    "category": "Generic Basics"
+  },
+  {
+    "slug": "const-type-parameters",
+    "title": "const Type Parameters",
+    "id": "TSN049",
+    "priority": "P1",
+    "section": "Generics",
+    "category": "Advanced Generics"
+  },
+  {
+    "slug": "variance-and-in-out-annotations",
+    "title": "Variance & in/out Annotations",
+    "id": "TSN050",
+    "priority": "P1",
+    "section": "Generics",
+    "category": "Advanced Generics"
+  },
+  {
+    "slug": "covariance-contravariance-and-strictfunctiontypes",
+    "title": "Covariance, Contravariance & strictFunctionTypes",
+    "id": "TSN051",
+    "priority": "P1",
+    "section": "Generics",
+    "category": "Advanced Generics"
+  },
+  {
+    "slug": "higher-order-generic-functions",
+    "title": "Higher-Order Generic Functions",
+    "id": "TSN052",
+    "priority": "P1",
+    "section": "Generics",
+    "category": "Advanced Generics"
+  },
+  {
+    "slug": "noinfer-utility-ts-5-4",
+    "title": "NoInfer Utility (TS 5.4)",
+    "id": "TSN053",
+    "priority": "P1",
+    "section": "Generics",
+    "category": "Advanced Generics"
+  },
+  {
+    "slug": "generic-pitfalls-over-generalising-and-any-leaks",
+    "title": "Generic Pitfalls: Over-Generalising & any Leaks",
+    "id": "TSN054",
+    "priority": "P1",
+    "section": "Generics",
+    "category": "Advanced Generics"
+  },
+  {
+    "slug": "built-in-utility-types-partial-required-readonly-and-pick",
+    "title": "Built-in Utility Types: Partial, Required, Readonly & Pick",
+    "id": "TSN055",
+    "priority": "P1",
+    "section": "Generics",
+    "category": "Utility Types"
+  },
+  {
+    "slug": "omit-exclude-extract-and-nonnullable",
+    "title": "Omit, Exclude, Extract & NonNullable",
+    "id": "TSN056",
+    "priority": "P1",
+    "section": "Generics",
+    "category": "Utility Types"
+  },
+  {
+    "slug": "returntype-parameters-and-instancetype",
+    "title": "ReturnType, Parameters & InstanceType",
+    "id": "TSN057",
+    "priority": "P1",
+    "section": "Generics",
+    "category": "Utility Types"
+  },
+  {
+    "slug": "awaited-and-promise-types",
+    "title": "Awaited & Promise Types",
+    "id": "TSN058",
+    "priority": "P1",
+    "section": "Generics",
+    "category": "Utility Types"
+  },
+  {
+    "slug": "record-and-mapped-utility-patterns",
+    "title": "Record & Mapped Utility Patterns",
+    "id": "TSN059",
+    "priority": "P1",
+    "section": "Generics",
+    "category": "Utility Types"
+  },
+  {
+    "slug": "writing-your-own-utility-types",
+    "title": "Writing Your Own Utility Types",
+    "id": "TSN060",
+    "priority": "P1",
+    "section": "Generics",
+    "category": "Utility Types"
+  },
+  {
+    "slug": "keyof-operator",
+    "title": "keyof Operator",
+    "id": "TSN061",
+    "priority": "P1",
+    "section": "Advanced Types & Type-Level Programming",
+    "category": "Type Operators"
+  },
+  {
+    "slug": "typeof-type-queries",
+    "title": "typeof Type Queries",
+    "id": "TSN062",
+    "priority": "P1",
+    "section": "Advanced Types & Type-Level Programming",
+    "category": "Type Operators"
+  },
+  {
+    "slug": "indexed-access-types",
+    "title": "Indexed Access Types",
+    "id": "TSN063",
+    "priority": "P1",
+    "section": "Advanced Types & Type-Level Programming",
+    "category": "Type Operators"
+  },
+  {
+    "slug": "conditional-types",
+    "title": "Conditional Types",
+    "id": "TSN064",
+    "priority": "P1",
+    "section": "Advanced Types & Type-Level Programming",
+    "category": "Type Operators"
+  },
+  {
+    "slug": "infer-in-conditional-types",
+    "title": "infer in Conditional Types",
+    "id": "TSN065",
+    "priority": "P1",
+    "section": "Advanced Types & Type-Level Programming",
+    "category": "Type Operators"
+  },
+  {
+    "slug": "distributive-conditional-types",
+    "title": "Distributive Conditional Types",
+    "id": "TSN066",
+    "priority": "P1",
+    "section": "Advanced Types & Type-Level Programming",
+    "category": "Type Operators"
+  },
+  {
+    "slug": "mapped-types",
+    "title": "Mapped Types",
+    "id": "TSN067",
+    "priority": "P1",
+    "section": "Advanced Types & Type-Level Programming",
+    "category": "Mapped & Template Literal Types"
+  },
+  {
+    "slug": "key-remapping-with-as",
+    "title": "Key Remapping with as",
+    "id": "TSN068",
+    "priority": "P1",
+    "section": "Advanced Types & Type-Level Programming",
+    "category": "Mapped & Template Literal Types"
+  },
+  {
+    "slug": "mapping-modifiers-readonly-and",
+    "title": "Mapping Modifiers: +/- readonly & ?",
+    "id": "TSN069",
+    "priority": "P1",
+    "section": "Advanced Types & Type-Level Programming",
+    "category": "Mapped & Template Literal Types"
+  },
+  {
+    "slug": "template-literal-types",
+    "title": "Template Literal Types",
+    "id": "TSN070",
+    "priority": "P1",
+    "section": "Advanced Types & Type-Level Programming",
+    "category": "Mapped & Template Literal Types"
+  },
+  {
+    "slug": "intrinsic-string-types-uppercase-capitalize-and-more",
+    "title": "Intrinsic String Types: Uppercase, Capitalize & More",
+    "id": "TSN071",
+    "priority": "P1",
+    "section": "Advanced Types & Type-Level Programming",
+    "category": "Mapped & Template Literal Types"
+  },
+  {
+    "slug": "typing-event-names-and-paths-with-template-literals",
+    "title": "Typing Event Names & Paths with Template Literals",
+    "id": "TSN072",
+    "priority": "P1",
+    "section": "Advanced Types & Type-Level Programming",
+    "category": "Mapped & Template Literal Types"
+  },
+  {
+    "slug": "recursive-types",
+    "title": "Recursive Types",
+    "id": "TSN073",
+    "priority": "P1",
+    "section": "Advanced Types & Type-Level Programming",
+    "category": "Type-Level Programming"
+  },
+  {
+    "slug": "recursive-conditional-types-and-depth-limits",
+    "title": "Recursive Conditional Types & Depth Limits",
+    "id": "TSN074",
+    "priority": "P1",
+    "section": "Advanced Types & Type-Level Programming",
+    "category": "Type-Level Programming"
+  },
+  {
+    "slug": "variadic-tuple-types",
+    "title": "Variadic Tuple Types",
+    "id": "TSN075",
+    "priority": "P1",
+    "section": "Advanced Types & Type-Level Programming",
+    "category": "Type-Level Programming"
+  },
+  {
+    "slug": "branded-and-nominal-types",
+    "title": "Branded & Nominal Types",
+    "id": "TSN076",
+    "priority": "P1",
+    "section": "Advanced Types & Type-Level Programming",
+    "category": "Type-Level Programming"
+  },
+  {
+    "slug": "opaque-types-for-ids-and-units",
+    "title": "Opaque Types for IDs & Units",
+    "id": "TSN077",
+    "priority": "P1",
+    "section": "Advanced Types & Type-Level Programming",
+    "category": "Type-Level Programming"
+  },
+  {
+    "slug": "type-level-arithmetic-and-tricks",
+    "title": "Type-Level Arithmetic & Tricks",
+    "id": "TSN078",
+    "priority": "P1",
+    "section": "Advanced Types & Type-Level Programming",
+    "category": "Type-Level Programming"
+  },
+  {
+    "slug": "builder-pattern-types",
+    "title": "Builder Pattern Types",
+    "id": "TSN079",
+    "priority": "P1",
+    "section": "Advanced Types & Type-Level Programming",
+    "category": "Type-Level Programming"
+  },
+  {
+    "slug": "type-safe-deep-paths-get-and-set",
+    "title": "Type-Safe Deep Paths (Get & Set)",
+    "id": "TSN080",
+    "priority": "P1",
+    "section": "Advanced Types & Type-Level Programming",
+    "category": "Type-Level Programming"
+  },
+  {
+    "slug": "type-testing-expecttypeof-and-tsd",
+    "title": "Type Testing: expectTypeOf & tsd",
+    "id": "TSN081",
+    "priority": "P1",
+    "section": "Advanced Types & Type-Level Programming",
+    "category": "Type-Level Programming"
+  },
+  {
+    "slug": "when-type-level-code-goes-too-far",
+    "title": "When Type-Level Code Goes Too Far",
+    "id": "TSN082",
+    "priority": "P1",
+    "section": "Advanced Types & Type-Level Programming",
+    "category": "Type-Level Programming"
+  },
+  {
+    "slug": "classes-in-typescript",
+    "title": "Classes in TypeScript",
+    "id": "TSN083",
+    "priority": "P1",
+    "section": "Classes, OOP & Modules",
+    "category": "Classes"
+  },
+  {
+    "slug": "access-modifiers-public-private-and-protected-vs-private",
+    "title": "Access Modifiers: public, private & protected vs #private",
+    "id": "TSN084",
+    "priority": "P1",
+    "section": "Classes, OOP & Modules",
+    "category": "Classes"
+  },
+  {
+    "slug": "parameter-properties",
+    "title": "Parameter Properties",
+    "id": "TSN085",
+    "priority": "P1",
+    "section": "Classes, OOP & Modules",
+    "category": "Classes"
+  },
+  {
+    "slug": "abstract-classes",
+    "title": "Abstract Classes",
+    "id": "TSN086",
+    "priority": "P1",
+    "section": "Classes, OOP & Modules",
+    "category": "Classes"
+  },
+  {
+    "slug": "implementing-interfaces",
+    "title": "Implementing Interfaces",
+    "id": "TSN087",
+    "priority": "P1",
+    "section": "Classes, OOP & Modules",
+    "category": "Classes"
+  },
+  {
+    "slug": "static-members-and-static-blocks",
+    "title": "Static Members & Static Blocks",
+    "id": "TSN088",
+    "priority": "P1",
+    "section": "Classes, OOP & Modules",
+    "category": "Classes"
+  },
+  {
+    "slug": "override-and-noimplicitoverride",
+    "title": "override & noImplicitOverride",
+    "id": "TSN089",
+    "priority": "P1",
+    "section": "Classes, OOP & Modules",
+    "category": "Classes"
+  },
+  {
+    "slug": "mixins-in-typescript",
+    "title": "Mixins in TypeScript",
+    "id": "TSN090",
+    "priority": "P1",
+    "section": "Classes, OOP & Modules",
+    "category": "Classes"
+  },
+  {
+    "slug": "classes-vs-interfaces-vs-types",
+    "title": "Classes vs Interfaces vs Types",
+    "id": "TSN091",
+    "priority": "P1",
+    "section": "Classes, OOP & Modules",
+    "category": "Classes"
+  },
+  {
+    "slug": "decorators-stage-3-ts-5-0",
+    "title": "Decorators (Stage 3, TS 5.0)",
+    "id": "TSN092",
+    "priority": "P1",
+    "section": "Classes, OOP & Modules",
+    "category": "Decorators"
+  },
+  {
+    "slug": "legacy-experimentaldecorators-and-metadata",
+    "title": "Legacy experimentalDecorators & Metadata",
+    "id": "TSN093",
+    "priority": "P1",
+    "section": "Classes, OOP & Modules",
+    "category": "Decorators"
+  },
+  {
+    "slug": "decorators-in-frameworks-angular-and-nestjs",
+    "title": "Decorators in Frameworks: Angular & NestJS",
+    "id": "TSN094",
+    "priority": "P1",
+    "section": "Classes, OOP & Modules",
+    "category": "Decorators"
+  },
+  {
+    "slug": "es-modules-in-typescript",
+    "title": "ES Modules in TypeScript",
+    "id": "TSN095",
+    "priority": "P1",
+    "section": "Classes, OOP & Modules",
+    "category": "Modules"
+  },
+  {
+    "slug": "import-type-and-verbatimmodulesyntax",
+    "title": "import type & verbatimModuleSyntax",
+    "id": "TSN096",
+    "priority": "P1",
+    "section": "Classes, OOP & Modules",
+    "category": "Modules"
+  },
+  {
+    "slug": "namespaces-and-when-to-avoid-them",
+    "title": "Namespaces & When to Avoid Them",
+    "id": "TSN097",
+    "priority": "P1",
+    "section": "Classes, OOP & Modules",
+    "category": "Modules"
+  },
+  {
+    "slug": "module-augmentation",
+    "title": "Module Augmentation",
+    "id": "TSN098",
+    "priority": "P1",
+    "section": "Classes, OOP & Modules",
+    "category": "Modules"
+  },
+  {
+    "slug": "global-declarations-and-declare-global",
+    "title": "Global Declarations & declare global",
+    "id": "TSN099",
+    "priority": "P1",
+    "section": "Classes, OOP & Modules",
+    "category": "Modules"
+  },
+  {
+    "slug": "path-aliases-and-baseurl",
+    "title": "Path Aliases & baseUrl",
+    "id": "TSN100",
+    "priority": "P1",
+    "section": "Classes, OOP & Modules",
+    "category": "Modules"
+  },
+  {
+    "slug": "d-ts-declaration-files",
+    "title": ".d.ts Declaration Files",
+    "id": "TSN101",
+    "priority": "P1",
+    "section": "Declaration Files & Ecosystem",
+    "category": "Declaration Files"
+  },
+  {
+    "slug": "definitelytyped-and-types",
+    "title": "DefinitelyTyped & @types",
+    "id": "TSN102",
+    "priority": "P1",
+    "section": "Declaration Files & Ecosystem",
+    "category": "Declaration Files"
+  },
+  {
+    "slug": "writing-types-for-an-untyped-library",
+    "title": "Writing Types for an Untyped Library",
+    "id": "TSN103",
+    "priority": "P1",
+    "section": "Declaration Files & Ecosystem",
+    "category": "Declaration Files"
+  },
+  {
+    "slug": "declare-module-and-ambient-declarations",
+    "title": "declare module & Ambient Declarations",
+    "id": "TSN104",
+    "priority": "P1",
+    "section": "Declaration Files & Ecosystem",
+    "category": "Declaration Files"
+  },
+  {
+    "slug": "triple-slash-directives",
+    "title": "Triple-Slash Directives",
+    "id": "TSN105",
+    "priority": "P1",
+    "section": "Declaration Files & Ecosystem",
+    "category": "Declaration Files"
+  },
+  {
+    "slug": "generating-declarations-declaration-and-declarationmap",
+    "title": "Generating Declarations: declaration & declarationMap",
+    "id": "TSN106",
+    "priority": "P1",
+    "section": "Declaration Files & Ecosystem",
+    "category": "Declaration Files"
+  },
+  {
+    "slug": "isolateddeclarations-ts-5-5",
+    "title": "isolatedDeclarations (TS 5.5)",
+    "id": "TSN107",
+    "priority": "P1",
+    "section": "Declaration Files & Ecosystem",
+    "category": "Declaration Files"
+  },
+  {
+    "slug": "publishing-a-typescript-library",
+    "title": "Publishing a TypeScript Library",
+    "id": "TSN108",
+    "priority": "P1",
+    "section": "Declaration Files & Ecosystem",
+    "category": "Packages & Libraries"
+  },
+  {
+    "slug": "package-json-exports-and-types-conditions",
+    "title": "package.json exports & types Conditions",
+    "id": "TSN109",
+    "priority": "P1",
+    "section": "Declaration Files & Ecosystem",
+    "category": "Packages & Libraries"
+  },
+  {
+    "slug": "dual-esm-cjs-packages",
+    "title": "Dual ESM/CJS Packages",
+    "id": "TSN110",
+    "priority": "P1",
+    "section": "Declaration Files & Ecosystem",
+    "category": "Packages & Libraries"
+  },
+  {
+    "slug": "typesversions-and-supporting-older-typescript",
+    "title": "typesVersions & Supporting Older TypeScript",
+    "id": "TSN111",
+    "priority": "P1",
+    "section": "Declaration Files & Ecosystem",
+    "category": "Packages & Libraries"
+  },
+  {
+    "slug": "monorepos-with-typescript",
+    "title": "Monorepos with TypeScript",
+    "id": "TSN112",
+    "priority": "P1",
+    "section": "Declaration Files & Ecosystem",
+    "category": "Packages & Libraries"
+  },
+  {
+    "slug": "building-libraries-with-tsup-and-rollup",
+    "title": "Building Libraries with tsup & Rollup",
+    "id": "TSN113",
+    "priority": "P1",
+    "section": "Declaration Files & Ecosystem",
+    "category": "Packages & Libraries"
+  },
+  {
+    "slug": "api-extractor-and-public-api-review",
+    "title": "API Extractor & Public API Review",
+    "id": "TSN114",
+    "priority": "P1",
+    "section": "Declaration Files & Ecosystem",
+    "category": "Packages & Libraries"
+  },
+  {
+    "slug": "types-disappear-at-runtime",
+    "title": "Types Disappear at Runtime",
+    "id": "TSN115",
+    "priority": "P1",
+    "section": "Runtime Validation & End-to-End Type Safety",
+    "category": "Trust Boundaries"
+  },
+  {
+    "slug": "validating-input-with-zod",
+    "title": "Validating Input with Zod",
+    "id": "TSN116",
+    "priority": "P1",
+    "section": "Runtime Validation & End-to-End Type Safety",
+    "category": "Trust Boundaries"
+  },
+  {
+    "slug": "valibot-arktype-and-alternatives",
+    "title": "Valibot, ArkType & Alternatives",
+    "id": "TSN117",
+    "priority": "P1",
+    "section": "Runtime Validation & End-to-End Type Safety",
+    "category": "Trust Boundaries"
+  },
+  {
+    "slug": "inferring-types-from-schemas",
+    "title": "Inferring Types from Schemas",
+    "id": "TSN118",
+    "priority": "P1",
+    "section": "Runtime Validation & End-to-End Type Safety",
+    "category": "Trust Boundaries"
+  },
+  {
+    "slug": "type-safe-environment-variables",
+    "title": "Type-Safe Environment Variables",
+    "id": "TSN119",
+    "priority": "P1",
+    "section": "Runtime Validation & End-to-End Type Safety",
+    "category": "Trust Boundaries"
+  },
+  {
+    "slug": "parsing-json-safely",
+    "title": "Parsing JSON Safely",
+    "id": "TSN120",
+    "priority": "P1",
+    "section": "Runtime Validation & End-to-End Type Safety",
+    "category": "Trust Boundaries"
+  },
+  {
+    "slug": "type-safe-error-handling-result-types",
+    "title": "Type-Safe Error Handling: Result Types",
+    "id": "TSN121",
+    "priority": "P1",
+    "section": "Runtime Validation & End-to-End Type Safety",
+    "category": "Trust Boundaries"
+  },
+  {
+    "slug": "type-safe-apis-with-trpc",
+    "title": "Type-Safe APIs with tRPC",
+    "id": "TSN122",
+    "priority": "P1",
+    "section": "Runtime Validation & End-to-End Type Safety",
+    "category": "End-to-End Types"
+  },
+  {
+    "slug": "openapi-to-typescript-code-generation",
+    "title": "OpenAPI to TypeScript Code Generation",
+    "id": "TSN123",
+    "priority": "P1",
+    "section": "Runtime Validation & End-to-End Type Safety",
+    "category": "End-to-End Types"
+  },
+  {
+    "slug": "graphql-code-generation",
+    "title": "GraphQL Code Generation",
+    "id": "TSN124",
+    "priority": "P1",
+    "section": "Runtime Validation & End-to-End Type Safety",
+    "category": "End-to-End Types"
+  },
+  {
+    "slug": "sharing-types-between-frontend-and-backend",
+    "title": "Sharing Types Between Frontend & Backend",
+    "id": "TSN125",
+    "priority": "P1",
+    "section": "Runtime Validation & End-to-End Type Safety",
+    "category": "End-to-End Types"
+  },
+  {
+    "slug": "type-safe-database-access-prisma-drizzle-and-kysely",
+    "title": "Type-Safe Database Access: Prisma, Drizzle & Kysely",
+    "id": "TSN126",
+    "priority": "P1",
+    "section": "Runtime Validation & End-to-End Type Safety",
+    "category": "End-to-End Types"
+  },
+  {
+    "slug": "type-safe-routing",
+    "title": "Type-Safe Routing",
+    "id": "TSN127",
+    "priority": "P1",
+    "section": "Runtime Validation & End-to-End Type Safety",
+    "category": "End-to-End Types"
+  },
+  {
+    "slug": "type-safe-forms",
+    "title": "Type-Safe Forms",
+    "id": "TSN128",
+    "priority": "P1",
+    "section": "Runtime Validation & End-to-End Type Safety",
+    "category": "End-to-End Types"
+  },
+  {
+    "slug": "typing-react-components-and-props",
+    "title": "Typing React Components & Props",
+    "id": "TSN129",
+    "priority": "P1",
+    "section": "TypeScript with Frontend Frameworks",
+    "category": "React"
+  },
+  {
+    "slug": "typing-hooks-usestate-usereducer-and-useref",
+    "title": "Typing Hooks: useState, useReducer & useRef",
+    "id": "TSN130",
+    "priority": "P1",
+    "section": "TypeScript with Frontend Frameworks",
+    "category": "React"
+  },
+  {
+    "slug": "typing-events-and-forms-in-react",
+    "title": "Typing Events & Forms in React",
+    "id": "TSN131",
+    "priority": "P1",
+    "section": "TypeScript with Frontend Frameworks",
+    "category": "React"
+  },
+  {
+    "slug": "typing-context-and-custom-hooks",
+    "title": "Typing Context & Custom Hooks",
+    "id": "TSN132",
+    "priority": "P1",
+    "section": "TypeScript with Frontend Frameworks",
+    "category": "React"
+  },
+  {
+    "slug": "generic-components-in-react",
+    "title": "Generic Components in React",
+    "id": "TSN133",
+    "priority": "P1",
+    "section": "TypeScript with Frontend Frameworks",
+    "category": "React"
+  },
+  {
+    "slug": "polymorphic-components-and-the-as-prop",
+    "title": "Polymorphic Components & the as Prop",
+    "id": "TSN134",
+    "priority": "P1",
+    "section": "TypeScript with Frontend Frameworks",
+    "category": "React"
+  },
+  {
+    "slug": "children-reactnode-and-jsx-element",
+    "title": "children, ReactNode & JSX.Element",
+    "id": "TSN135",
+    "priority": "P1",
+    "section": "TypeScript with Frontend Frameworks",
+    "category": "React"
+  },
+  {
+    "slug": "typing-higher-order-components",
+    "title": "Typing Higher-Order Components",
+    "id": "TSN136",
+    "priority": "P1",
+    "section": "TypeScript with Frontend Frameworks",
+    "category": "React"
+  },
+  {
+    "slug": "typescript-in-angular",
+    "title": "TypeScript in Angular",
+    "id": "TSN137",
+    "priority": "P1",
+    "section": "TypeScript with Frontend Frameworks",
+    "category": "Other Frameworks & State"
+  },
+  {
+    "slug": "typescript-in-vue-with-defineprops",
+    "title": "TypeScript in Vue with defineProps",
+    "id": "TSN138",
+    "priority": "P1",
+    "section": "TypeScript with Frontend Frameworks",
+    "category": "Other Frameworks & State"
+  },
+  {
+    "slug": "typescript-in-next-js-server-components-and-routes",
+    "title": "TypeScript in Next.js: Server Components & Routes",
+    "id": "TSN139",
+    "priority": "P1",
+    "section": "TypeScript with Frontend Frameworks",
+    "category": "Other Frameworks & State"
+  },
+  {
+    "slug": "typing-state-management-redux-toolkit-and-zustand",
+    "title": "Typing State Management: Redux Toolkit & Zustand",
+    "id": "TSN140",
+    "priority": "P1",
+    "section": "TypeScript with Frontend Frameworks",
+    "category": "Other Frameworks & State"
+  },
+  {
+    "slug": "typing-data-fetching-tanstack-query",
+    "title": "Typing Data Fetching: TanStack Query",
+    "id": "TSN141",
+    "priority": "P1",
+    "section": "TypeScript with Frontend Frameworks",
+    "category": "Other Frameworks & State"
+  },
+  {
+    "slug": "typing-the-dom-lib-dom-and-event-types",
+    "title": "Typing the DOM: lib.dom & Event Types",
+    "id": "TSN142",
+    "priority": "P1",
+    "section": "TypeScript with Frontend Frameworks",
+    "category": "Other Frameworks & State"
+  },
+  {
+    "slug": "strongly-typed-design-system-components",
+    "title": "Strongly Typed Design System Components",
+    "id": "TSN143",
+    "priority": "P1",
+    "section": "TypeScript with Frontend Frameworks",
+    "category": "UI Systems"
+  },
+  {
+    "slug": "typing-css-in-js-and-theme-objects",
+    "title": "Typing CSS-in-JS & Theme Objects",
+    "id": "TSN144",
+    "priority": "P1",
+    "section": "TypeScript with Frontend Frameworks",
+    "category": "UI Systems"
+  },
+  {
+    "slug": "typing-web-components",
+    "title": "Typing Web Components",
+    "id": "TSN145",
+    "priority": "P1",
+    "section": "TypeScript with Frontend Frameworks",
+    "category": "UI Systems"
+  },
+  {
+    "slug": "type-safe-i18n-keys",
+    "title": "Type-Safe i18n Keys",
+    "id": "TSN146",
+    "priority": "P1",
+    "section": "TypeScript with Frontend Frameworks",
+    "category": "UI Systems"
+  },
+  {
+    "slug": "typescript-with-node-js",
+    "title": "TypeScript with Node.js",
+    "id": "TSN147",
+    "priority": "P1",
+    "section": "TypeScript on the Server",
+    "category": "Node.js & Frameworks"
+  },
+  {
+    "slug": "typing-express-handlers-and-middleware",
+    "title": "Typing Express Handlers & Middleware",
+    "id": "TSN148",
+    "priority": "P1",
+    "section": "TypeScript on the Server",
+    "category": "Node.js & Frameworks"
+  },
+  {
+    "slug": "nestjs-fundamentals",
+    "title": "NestJS Fundamentals",
+    "id": "TSN149",
+    "priority": "P1",
+    "section": "TypeScript on the Server",
+    "category": "Node.js & Frameworks"
+  },
+  {
+    "slug": "typing-async-code-and-promises",
+    "title": "Typing Async Code & Promises",
+    "id": "TSN150",
+    "priority": "P1",
+    "section": "TypeScript on the Server",
+    "category": "Node.js & Frameworks"
+  },
+  {
+    "slug": "typing-streams-and-eventemitters",
+    "title": "Typing Streams & EventEmitters",
+    "id": "TSN151",
+    "priority": "P1",
+    "section": "TypeScript on the Server",
+    "category": "Node.js & Frameworks"
+  },
+  {
+    "slug": "deno-and-bun-with-typescript",
+    "title": "Deno & Bun with TypeScript",
+    "id": "TSN152",
+    "priority": "P1",
+    "section": "TypeScript on the Server",
+    "category": "Node.js & Frameworks"
+  },
+  {
+    "slug": "typing-configuration-and-dependency-injection",
+    "title": "Typing Configuration & Dependency Injection",
+    "id": "TSN153",
+    "priority": "P1",
+    "section": "TypeScript on the Server",
+    "category": "Backend Typing Patterns"
+  },
+  {
+    "slug": "typing-database-models-and-repositories",
+    "title": "Typing Database Models & Repositories",
+    "id": "TSN154",
+    "priority": "P1",
+    "section": "TypeScript on the Server",
+    "category": "Backend Typing Patterns"
+  },
+  {
+    "slug": "typing-message-payloads-and-events",
+    "title": "Typing Message Payloads & Events",
+    "id": "TSN155",
+    "priority": "P1",
+    "section": "TypeScript on the Server",
+    "category": "Backend Typing Patterns"
+  },
+  {
+    "slug": "typing-errors-across-layers",
+    "title": "Typing Errors Across Layers",
+    "id": "TSN156",
+    "priority": "P1",
+    "section": "TypeScript on the Server",
+    "category": "Backend Typing Patterns"
+  },
+  {
+    "slug": "domain-modelling-with-types",
+    "title": "Domain Modelling with Types",
+    "id": "TSN157",
+    "priority": "P1",
+    "section": "TypeScript on the Server",
+    "category": "Backend Typing Patterns"
+  },
+  {
+    "slug": "make-illegal-states-unrepresentable",
+    "title": "Make Illegal States Unrepresentable",
+    "id": "TSN158",
+    "priority": "P1",
+    "section": "TypeScript on the Server",
+    "category": "Backend Typing Patterns"
+  },
+  {
+    "slug": "typescript-for-serverless-functions",
+    "title": "TypeScript for Serverless Functions",
+    "id": "TSN159",
+    "priority": "P1",
+    "section": "TypeScript on the Server",
+    "category": "Serverless, Edge & Tooling"
+  },
+  {
+    "slug": "typescript-at-the-edge-workers",
+    "title": "TypeScript at the Edge: Workers",
+    "id": "TSN160",
+    "priority": "P1",
+    "section": "TypeScript on the Server",
+    "category": "Serverless, Edge & Tooling"
+  },
+  {
+    "slug": "infrastructure-as-code-with-typescript-cdk-pulumi",
+    "title": "Infrastructure as Code with TypeScript (CDK, Pulumi)",
+    "id": "TSN161",
+    "priority": "P1",
+    "section": "TypeScript on the Server",
+    "category": "Serverless, Edge & Tooling"
+  },
+  {
+    "slug": "scripts-and-clis-in-typescript",
+    "title": "Scripts & CLIs in TypeScript",
+    "id": "TSN162",
+    "priority": "P1",
+    "section": "TypeScript on the Server",
+    "category": "Serverless, Edge & Tooling"
+  },
+  {
+    "slug": "design-patterns-in-typescript",
+    "title": "Design Patterns in TypeScript",
+    "id": "TSN163",
+    "priority": "P1",
+    "section": "Design Patterns & Architecture",
+    "category": "Typed Patterns"
+  },
+  {
+    "slug": "factory-and-builder-with-types",
+    "title": "Factory & Builder with Types",
+    "id": "TSN164",
+    "priority": "P1",
+    "section": "Design Patterns & Architecture",
+    "category": "Typed Patterns"
+  },
+  {
+    "slug": "strategy-and-state-machines-with-discriminated-unions",
+    "title": "Strategy & State Machines with Discriminated Unions",
+    "id": "TSN165",
+    "priority": "P1",
+    "section": "Design Patterns & Architecture",
+    "category": "Typed Patterns"
+  },
+  {
+    "slug": "observer-and-typed-event-emitters",
+    "title": "Observer & Typed Event Emitters",
+    "id": "TSN166",
+    "priority": "P1",
+    "section": "Design Patterns & Architecture",
+    "category": "Typed Patterns"
+  },
+  {
+    "slug": "dependency-injection-in-typescript",
+    "title": "Dependency Injection in TypeScript",
+    "id": "TSN167",
+    "priority": "P1",
+    "section": "Design Patterns & Architecture",
+    "category": "Typed Patterns"
+  },
+  {
+    "slug": "repository-and-service-layers-in-typescript",
+    "title": "Repository & Service Layers in TypeScript",
+    "id": "TSN168",
+    "priority": "P1",
+    "section": "Design Patterns & Architecture",
+    "category": "Typed Patterns"
+  },
+  {
+    "slug": "adapter-and-facade-patterns-in-typescript",
+    "title": "Adapter & Facade Patterns in TypeScript",
+    "id": "TSN169",
+    "priority": "P1",
+    "section": "Design Patterns & Architecture",
+    "category": "Typed Patterns"
+  },
+  {
+    "slug": "functional-patterns-option-either-and-pipe",
+    "title": "Functional Patterns: Option, Either & pipe",
+    "id": "TSN170",
+    "priority": "P1",
+    "section": "Design Patterns & Architecture",
+    "category": "Typed Patterns"
+  },
+  {
+    "slug": "structuring-large-typescript-codebases",
+    "title": "Structuring Large TypeScript Codebases",
+    "id": "TSN171",
+    "priority": "P1",
+    "section": "Design Patterns & Architecture",
+    "category": "Architecture"
+  },
+  {
+    "slug": "hexagonal-and-clean-architecture-in-typescript",
+    "title": "Hexagonal & Clean Architecture in TypeScript",
+    "id": "TSN172",
+    "priority": "P1",
+    "section": "Design Patterns & Architecture",
+    "category": "Architecture"
+  },
+  {
+    "slug": "domain-driven-design-in-typescript",
+    "title": "Domain-Driven Design in TypeScript",
+    "id": "TSN173",
+    "priority": "P1",
+    "section": "Design Patterns & Architecture",
+    "category": "Architecture"
+  },
+  {
+    "slug": "modular-monoliths-and-boundaries-in-typescript",
+    "title": "Modular Monoliths & Boundaries in TypeScript",
+    "id": "TSN174",
+    "priority": "P1",
+    "section": "Design Patterns & Architecture",
+    "category": "Architecture"
+  },
+  {
+    "slug": "shared-types-packages-in-monorepos",
+    "title": "Shared Types Packages in Monorepos",
+    "id": "TSN175",
+    "priority": "P1",
+    "section": "Design Patterns & Architecture",
+    "category": "Architecture"
+  },
+  {
+    "slug": "designing-public-types-for-libraries",
+    "title": "Designing Public Types for Libraries",
+    "id": "TSN176",
+    "priority": "P1",
+    "section": "Design Patterns & Architecture",
+    "category": "Architecture"
+  },
+  {
+    "slug": "api-contracts-and-versioning-with-types",
+    "title": "API Contracts & Versioning with Types",
+    "id": "TSN177",
+    "priority": "P1",
+    "section": "Design Patterns & Architecture",
+    "category": "Architecture"
+  },
+  {
+    "slug": "effect-ts-and-typed-effects",
+    "title": "Effect-TS & Typed Effects",
+    "id": "TSN178",
+    "priority": "P1",
+    "section": "Design Patterns & Architecture",
+    "category": "Architecture"
+  },
+  {
+    "slug": "type-driven-development",
+    "title": "Type-Driven Development",
+    "id": "TSN179",
+    "priority": "P1",
+    "section": "Design Patterns & Architecture",
+    "category": "Architecture"
+  },
+  {
+    "slug": "migrating-a-large-codebase-to-typescript",
+    "title": "Migrating a Large Codebase to TypeScript",
+    "id": "TSN180",
+    "priority": "P1",
+    "section": "Design Patterns & Architecture",
+    "category": "Architecture"
+  },
+  {
+    "slug": "unsound-spots-in-typescript",
+    "title": "Unsound Spots in TypeScript",
+    "id": "TSN181",
+    "priority": "P1",
+    "section": "Type Safety & Security",
+    "category": "Type Safety Gaps"
+  },
+  {
+    "slug": "any-leaks-and-how-to-contain-them",
+    "title": "any Leaks & How to Contain Them",
+    "id": "TSN182",
+    "priority": "P1",
+    "section": "Type Safety & Security",
+    "category": "Type Safety Gaps"
+  },
+  {
+    "slug": "unsafe-type-assertions",
+    "title": "Unsafe Type Assertions",
+    "id": "TSN183",
+    "priority": "P1",
+    "section": "Type Safety & Security",
+    "category": "Type Safety Gaps"
+  },
+  {
+    "slug": "index-access-and-nouncheckedindexedaccess",
+    "title": "Index Access & noUncheckedIndexedAccess",
+    "id": "TSN184",
+    "priority": "P1",
+    "section": "Type Safety & Security",
+    "category": "Type Safety Gaps"
+  },
+  {
+    "slug": "exactoptionalpropertytypes",
+    "title": "exactOptionalPropertyTypes",
+    "id": "TSN185",
+    "priority": "P1",
+    "section": "Type Safety & Security",
+    "category": "Type Safety Gaps"
+  },
+  {
+    "slug": "trusting-external-data",
+    "title": "Trusting External Data",
+    "id": "TSN186",
+    "priority": "P1",
+    "section": "Type Safety & Security",
+    "category": "Type Safety Gaps"
+  },
+  {
+    "slug": "input-validation-at-trust-boundaries",
+    "title": "Input Validation at Trust Boundaries",
+    "id": "TSN187",
+    "priority": "P1",
+    "section": "Type Safety & Security",
+    "category": "Security"
+  },
+  {
+    "slug": "preventing-prototype-pollution-with-types",
+    "title": "Preventing Prototype Pollution with Types",
+    "id": "TSN188",
+    "priority": "P1",
+    "section": "Type Safety & Security",
+    "category": "Security"
+  },
+  {
+    "slug": "typing-auth-and-permissions",
+    "title": "Typing Auth & Permissions",
+    "id": "TSN189",
+    "priority": "P1",
+    "section": "Type Safety & Security",
+    "category": "Security"
+  },
+  {
+    "slug": "typing-secrets-and-configuration",
+    "title": "Typing Secrets & Configuration",
+    "id": "TSN190",
+    "priority": "P1",
+    "section": "Type Safety & Security",
+    "category": "Security"
+  },
+  {
+    "slug": "dependency-and-supply-chain-risks-in-typescript-projects",
+    "title": "Dependency & Supply Chain Risks in TypeScript Projects",
+    "id": "TSN191",
+    "priority": "P1",
+    "section": "Type Safety & Security",
+    "category": "Security"
+  },
+  {
+    "slug": "security-linting-with-typescript-eslint",
+    "title": "Security Linting with typescript-eslint",
+    "id": "TSN192",
+    "priority": "P1",
+    "section": "Type Safety & Security",
+    "category": "Security"
+  },
+  {
+    "slug": "testing-typescript-with-vitest-and-jest",
+    "title": "Testing TypeScript with Vitest & Jest",
+    "id": "TSN193",
+    "priority": "P1",
+    "section": "Testing & Code Quality",
+    "category": "Testing"
+  },
+  {
+    "slug": "typing-mocks-and-test-doubles",
+    "title": "Typing Mocks & Test Doubles",
+    "id": "TSN194",
+    "priority": "P1",
+    "section": "Testing & Code Quality",
+    "category": "Testing"
+  },
+  {
+    "slug": "type-level-tests",
+    "title": "Type-Level Tests",
+    "id": "TSN195",
+    "priority": "P1",
+    "section": "Testing & Code Quality",
+    "category": "Testing"
+  },
+  {
+    "slug": "testing-type-guards-and-validators",
+    "title": "Testing Type Guards & Validators",
+    "id": "TSN196",
+    "priority": "P1",
+    "section": "Testing & Code Quality",
+    "category": "Testing"
+  },
+  {
+    "slug": "fixtures-and-factories-with-types",
+    "title": "Fixtures & Factories with Types",
+    "id": "TSN197",
+    "priority": "P1",
+    "section": "Testing & Code Quality",
+    "category": "Testing"
+  },
+  {
+    "slug": "contract-testing-with-shared-types",
+    "title": "Contract Testing with Shared Types",
+    "id": "TSN198",
+    "priority": "P1",
+    "section": "Testing & Code Quality",
+    "category": "Testing"
+  },
+  {
+    "slug": "end-to-end-tests-in-typescript-with-playwright",
+    "title": "End-to-End Tests in TypeScript with Playwright",
+    "id": "TSN199",
+    "priority": "P1",
+    "section": "Testing & Code Quality",
+    "category": "Testing"
+  },
+  {
+    "slug": "test-configuration-for-typescript-projects",
+    "title": "Test Configuration for TypeScript Projects",
+    "id": "TSN200",
+    "priority": "P1",
+    "section": "Testing & Code Quality",
+    "category": "Testing"
+  },
+  {
+    "slug": "typescript-eslint-and-type-aware-linting",
+    "title": "typescript-eslint & Type-Aware Linting",
+    "id": "TSN201",
+    "priority": "P1",
+    "section": "Testing & Code Quality",
+    "category": "Code Quality"
+  },
+  {
+    "slug": "strictness-levels-and-gradual-adoption",
+    "title": "Strictness Levels & Gradual Adoption",
+    "id": "TSN202",
+    "priority": "P1",
+    "section": "Testing & Code Quality",
+    "category": "Code Quality"
+  },
+  {
+    "slug": "naming-and-organising-types",
+    "title": "Naming & Organising Types",
+    "id": "TSN203",
+    "priority": "P1",
+    "section": "Testing & Code Quality",
+    "category": "Code Quality"
+  },
+  {
+    "slug": "avoiding-type-gymnastics-in-app-code",
+    "title": "Avoiding Type Gymnastics in App Code",
+    "id": "TSN204",
+    "priority": "P1",
+    "section": "Testing & Code Quality",
+    "category": "Code Quality"
+  },
+  {
+    "slug": "code-review-for-typescript",
+    "title": "Code Review for TypeScript",
+    "id": "TSN205",
+    "priority": "P1",
+    "section": "Testing & Code Quality",
+    "category": "Code Quality"
+  },
+  {
+    "slug": "documentation-with-tsdoc",
+    "title": "Documentation with TSDoc",
+    "id": "TSN206",
+    "priority": "P1",
+    "section": "Testing & Code Quality",
+    "category": "Code Quality"
+  },
+  {
+    "slug": "refactoring-with-the-compiler",
+    "title": "Refactoring with the Compiler",
+    "id": "TSN207",
+    "priority": "P1",
+    "section": "Testing & Code Quality",
+    "category": "Code Quality"
+  },
+  {
+    "slug": "typescript-best-practices",
+    "title": "TypeScript Best Practices",
+    "id": "TSN208",
+    "priority": "P1",
+    "section": "Testing & Code Quality",
+    "category": "Code Quality"
+  },
+  {
+    "slug": "how-the-type-checker-works",
+    "title": "How the Type Checker Works",
+    "id": "TSN209",
+    "priority": "P1",
+    "section": "Compiler, Performance & Debugging",
+    "category": "Compiler Internals"
+  },
+  {
+    "slug": "compiler-api-basics",
+    "title": "Compiler API Basics",
+    "id": "TSN210",
+    "priority": "P1",
+    "section": "Compiler, Performance & Debugging",
+    "category": "Compiler Internals"
+  },
+  {
+    "slug": "language-service-and-editor-tooling",
+    "title": "Language Service & Editor Tooling",
+    "id": "TSN211",
+    "priority": "P1",
+    "section": "Compiler, Performance & Debugging",
+    "category": "Compiler Internals"
+  },
+  {
+    "slug": "writing-a-typescript-transformer-or-plugin",
+    "title": "Writing a TypeScript Transformer or Plugin",
+    "id": "TSN212",
+    "priority": "P1",
+    "section": "Compiler, Performance & Debugging",
+    "category": "Compiler Internals"
+  },
+  {
+    "slug": "incremental-builds-and-tsbuildinfo",
+    "title": "Incremental Builds & tsbuildinfo",
+    "id": "TSN213",
+    "priority": "P1",
+    "section": "Compiler, Performance & Debugging",
+    "category": "Compiler Internals"
+  },
+  {
+    "slug": "the-native-typescript-compiler-go-port",
+    "title": "The Native TypeScript Compiler (Go Port)",
+    "id": "TSN214",
+    "priority": "P1",
+    "section": "Compiler, Performance & Debugging",
+    "category": "Compiler Internals"
+  },
+  {
+    "slug": "diagnosing-slow-type-checking",
+    "title": "Diagnosing Slow Type Checking",
+    "id": "TSN215",
+    "priority": "P1",
+    "section": "Compiler, Performance & Debugging",
+    "category": "Type-Check Performance"
+  },
+  {
+    "slug": "extendeddiagnostics-and-generatetrace",
+    "title": "extendedDiagnostics & generateTrace",
+    "id": "TSN216",
+    "priority": "P1",
+    "section": "Compiler, Performance & Debugging",
+    "category": "Type-Check Performance"
+  },
+  {
+    "slug": "expensive-types-unions-intersections-and-recursion",
+    "title": "Expensive Types: Unions, Intersections & Recursion",
+    "id": "TSN217",
+    "priority": "P1",
+    "section": "Compiler, Performance & Debugging",
+    "category": "Type-Check Performance"
+  },
+  {
+    "slug": "speeding-up-builds-in-large-repos",
+    "title": "Speeding Up Builds in Large Repos",
+    "id": "TSN218",
+    "priority": "P1",
+    "section": "Compiler, Performance & Debugging",
+    "category": "Type-Check Performance"
+  },
+  {
+    "slug": "editor-performance-in-big-projects",
+    "title": "Editor Performance in Big Projects",
+    "id": "TSN219",
+    "priority": "P1",
+    "section": "Compiler, Performance & Debugging",
+    "category": "Type-Check Performance"
+  },
+  {
+    "slug": "reading-typescript-error-messages",
+    "title": "Reading TypeScript Error Messages",
+    "id": "TSN220",
+    "priority": "P1",
+    "section": "Compiler, Performance & Debugging",
+    "category": "Debugging"
+  },
+  {
+    "slug": "debugging-inferred-types",
+    "title": "Debugging Inferred Types",
+    "id": "TSN221",
+    "priority": "P1",
+    "section": "Compiler, Performance & Debugging",
+    "category": "Debugging"
+  },
+  {
+    "slug": "source-maps-and-debugging-compiled-code",
+    "title": "Source Maps & Debugging Compiled Code",
+    "id": "TSN222",
+    "priority": "P1",
+    "section": "Compiler, Performance & Debugging",
+    "category": "Debugging"
+  },
+  {
+    "slug": "fixing-module-resolution-errors",
+    "title": "Fixing Module Resolution Errors",
+    "id": "TSN223",
+    "priority": "P1",
+    "section": "Compiler, Performance & Debugging",
+    "category": "Debugging"
+  },
+  {
+    "slug": "upgrading-typescript-versions-safely",
+    "title": "Upgrading TypeScript Versions Safely",
+    "id": "TSN224",
+    "priority": "P1",
+    "section": "Compiler, Performance & Debugging",
+    "category": "Debugging"
+  },
+  {
+    "slug": "practice-ts-implement-pick-and-omit",
+    "title": "Implement Pick & Omit",
+    "id": "TSN225",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Type Challenges"
+  },
+  {
+    "slug": "practice-ts-implement-readonly-and-deepreadonly",
+    "title": "Implement Readonly & DeepReadonly",
+    "id": "TSN226",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Type Challenges"
+  },
+  {
+    "slug": "practice-ts-implement-awaited",
+    "title": "Implement Awaited",
+    "id": "TSN227",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Type Challenges"
+  },
+  {
+    "slug": "practice-ts-tuple-to-union-and-union-to-intersection",
+    "title": "Tuple to Union & Union to Intersection",
+    "id": "TSN228",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Type Challenges"
+  },
+  {
+    "slug": "practice-ts-implement-exclude-and-extract",
+    "title": "Implement Exclude & Extract",
+    "id": "TSN229",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Type Challenges"
+  },
+  {
+    "slug": "practice-ts-typed-get-for-nested-paths",
+    "title": "Typed Get for Nested Paths",
+    "id": "TSN230",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Type Challenges"
+  },
+  {
+    "slug": "practice-ts-implement-a-type-safe-eventemitter",
+    "title": "Implement a Type-Safe EventEmitter",
+    "id": "TSN231",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Type Challenges"
+  },
+  {
+    "slug": "practice-ts-string-manipulation-with-template-literal-types",
+    "title": "String Manipulation with Template Literal Types",
+    "id": "TSN232",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Type Challenges"
+  },
+  {
+    "slug": "practice-ts-implement-isequal-and-type-tests",
+    "title": "Implement IsEqual & Type Tests",
+    "id": "TSN233",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Type Challenges"
+  },
+  {
+    "slug": "practice-ts-add-types-to-an-untyped-javascript-module",
+    "title": "Add Types to an Untyped JavaScript Module",
+    "id": "TSN234",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Typing Real Code"
+  },
+  {
+    "slug": "practice-ts-write-a-d-ts-for-a-library",
+    "title": "Write a .d.ts for a Library",
+    "id": "TSN235",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Typing Real Code"
+  },
+  {
+    "slug": "practice-ts-type-a-generic-api-client",
+    "title": "Type a Generic API Client",
+    "id": "TSN236",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Typing Real Code"
+  },
+  {
+    "slug": "practice-ts-type-a-redux-style-reducer-with-discriminated-unions",
+    "title": "Type a Redux-Style Reducer with Discriminated Unions",
+    "id": "TSN237",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Typing Real Code"
+  },
+  {
+    "slug": "practice-ts-type-a-form-library",
+    "title": "Type a Form Library",
+    "id": "TSN238",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Typing Real Code"
+  },
+  {
+    "slug": "practice-ts-type-a-polymorphic-react-component",
+    "title": "Type a Polymorphic React Component",
+    "id": "TSN239",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Typing Real Code"
+  },
+  {
+    "slug": "practice-ts-type-express-middleware-that-extends-request",
+    "title": "Type Express Middleware that Extends Request",
+    "id": "TSN240",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Typing Real Code"
+  },
+  {
+    "slug": "practice-ts-type-a-plugin-system",
+    "title": "Type a Plugin System",
+    "id": "TSN241",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Typing Real Code"
+  },
+  {
+    "slug": "practice-ts-type-a-builder-with-chained-methods",
+    "title": "Type a Builder with Chained Methods",
+    "id": "TSN242",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Typing Real Code"
+  },
+  {
+    "slug": "practice-ts-validate-an-api-response-with-zod",
+    "title": "Validate an API Response with Zod",
+    "id": "TSN243",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Runtime Safety Challenges"
+  },
+  {
+    "slug": "practice-ts-type-safe-environment-config",
+    "title": "Type-Safe Environment Config",
+    "id": "TSN244",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Runtime Safety Challenges"
+  },
+  {
+    "slug": "practice-ts-result-type-for-error-handling",
+    "title": "Result Type for Error Handling",
+    "id": "TSN245",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Runtime Safety Challenges"
+  },
+  {
+    "slug": "practice-ts-branded-ids-to-prevent-mix-ups",
+    "title": "Branded IDs to Prevent Mix-Ups",
+    "id": "TSN246",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Runtime Safety Challenges"
+  },
+  {
+    "slug": "practice-ts-exhaustive-state-machine",
+    "title": "Exhaustive State Machine",
+    "id": "TSN247",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Runtime Safety Challenges"
+  },
+  {
+    "slug": "practice-ts-parse-untrusted-json-safely",
+    "title": "Parse Untrusted JSON Safely",
+    "id": "TSN248",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Runtime Safety Challenges"
+  },
+  {
+    "slug": "practice-ts-share-types-between-client-and-server",
+    "title": "Share Types Between Client & Server",
+    "id": "TSN249",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Runtime Safety Challenges"
+  },
+  {
+    "slug": "practice-ts-type-safe-feature-flags",
+    "title": "Type-Safe Feature Flags",
+    "id": "TSN250",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Runtime Safety Challenges"
+  },
+  {
+    "slug": "practice-ts-type-safe-database-queries",
+    "title": "Type-Safe Database Queries",
+    "id": "TSN251",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Runtime Safety Challenges"
+  },
+  {
+    "slug": "practice-ts-migrate-a-javascript-project-to-typescript",
+    "title": "Migrate a JavaScript Project to TypeScript",
+    "id": "TSN252",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Architecture & Refactoring Challenges"
+  },
+  {
+    "slug": "practice-ts-turn-on-strict-in-a-legacy-codebase",
+    "title": "Turn On strict in a Legacy Codebase",
+    "id": "TSN253",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Architecture & Refactoring Challenges"
+  },
+  {
+    "slug": "practice-ts-split-a-monorepo-with-project-references",
+    "title": "Split a Monorepo with Project References",
+    "id": "TSN254",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Architecture & Refactoring Challenges"
+  },
+  {
+    "slug": "practice-ts-design-public-types-for-a-library",
+    "title": "Design Public Types for a Library",
+    "id": "TSN255",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Architecture & Refactoring Challenges"
+  },
+  {
+    "slug": "practice-ts-model-a-domain-with-types",
+    "title": "Model a Domain with Types",
+    "id": "TSN256",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Architecture & Refactoring Challenges"
+  },
+  {
+    "slug": "practice-ts-replace-any-with-proper-types",
+    "title": "Replace any with Proper Types",
+    "id": "TSN257",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Architecture & Refactoring Challenges"
+  },
+  {
+    "slug": "practice-ts-build-a-typed-dependency-injection-container",
+    "title": "Build a Typed Dependency Injection Container",
+    "id": "TSN258",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Architecture & Refactoring Challenges"
+  },
+  {
+    "slug": "practice-ts-design-a-type-safe-api-contract",
+    "title": "Design a Type-Safe API Contract",
+    "id": "TSN259",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Architecture & Refactoring Challenges"
+  },
+  {
+    "slug": "practice-ts-publish-a-dual-esm-cjs-package",
+    "title": "Publish a Dual ESM/CJS Package",
+    "id": "TSN260",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Architecture & Refactoring Challenges"
+  },
+  {
+    "slug": "practice-ts-fix-a-confusing-type-error",
+    "title": "Fix a Confusing Type Error",
+    "id": "TSN261",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Debugging & Performance Challenges"
+  },
+  {
+    "slug": "practice-ts-fix-module-resolution-errors",
+    "title": "Fix Module Resolution Errors",
+    "id": "TSN262",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Debugging & Performance Challenges"
+  },
+  {
+    "slug": "practice-ts-speed-up-a-slow-type-check",
+    "title": "Speed Up a Slow Type Check",
+    "id": "TSN263",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Debugging & Performance Challenges"
+  },
+  {
+    "slug": "practice-ts-fix-type-instantiation-is-excessively-deep",
+    "title": "Fix \"Type Instantiation Is Excessively Deep\"",
+    "id": "TSN264",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Debugging & Performance Challenges"
+  },
+  {
+    "slug": "practice-ts-debug-inference-gone-wrong",
+    "title": "Debug Inference Gone Wrong",
+    "id": "TSN265",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Debugging & Performance Challenges"
+  },
+  {
+    "slug": "practice-ts-fix-declaration-merging-conflicts",
+    "title": "Fix Declaration Merging Conflicts",
+    "id": "TSN266",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Debugging & Performance Challenges"
+  },
+  {
+    "slug": "practice-ts-upgrade-to-the-latest-typescript",
+    "title": "Upgrade to the Latest TypeScript",
+    "id": "TSN267",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Debugging & Performance Challenges"
+  },
+  {
+    "slug": "practice-ts-fix-types-lost-at-runtime-boundaries",
+    "title": "Fix Types Lost at Runtime Boundaries",
+    "id": "TSN268",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Debugging & Performance Challenges"
+  },
+  {
+    "slug": "practice-ts-reduce-typescript-build-time-in-ci",
+    "title": "Reduce TypeScript Build Time in CI",
+    "id": "TSN269",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Debugging & Performance Challenges"
+  }
+]

@@ -1,0 +1,14 @@
+ok - 8 steps, planned engines, RECAP last
+ok - text length and no AI content
+ok - diagram: <=5 nodes, nodes exist, <=3 labels per view, 4 stages
+ok - sim specs pass validateSim
+ok - trace A: 9 frames, dirty/non-repeatable/phantom each with a bad frame; phrase vars use text
+ok - trace B: lost update 100 + 10 + 20 -> 120 not 130; write skew 2 -> 0
+ok - race sim: weights sum to 100, direction as taught
+ok - race sim: notes carry the numbers; text names switches and counters
+ok - ACID board: 4 columns x 4 rows, pointer present, C is not CAP C
+ok - levels board: 3 columns x 8 rows, cells <= 8 words, defaults marked, facts
+ok - pick board: 4 scenarios, bad option, cost, cross-service pointer, start null
+ok - flip board: recap cards, interview answer
+all checks passed
+layout-lint: ok (8 steps)

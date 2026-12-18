@@ -1,0 +1,14 @@
+{
+  "status": "PASS",
+  "revision": "1bc7c5e991",
+  "summary": "The seven steps follow a sound order (problem, roles, pipeline, boundary, cost, decide, recap) and all six objectives meet their acceptance criteria. A beginner can follow it; gaps are mild: the pick step reveals rather than asks, and aggregation risk is missing.",
+  "objectives": {"O1":"MET","O2":"MET","O3":"MET","O4":"MET","O5":"MET","O6":"MET"},
+  "findings": [
+    {"severity":"MEDIUM","category":"interaction","objective":"O6","step":6,"expected":"Candidate decides before seeing the answer; wrong-option feedback names the missed requirement (S6).","actual":"Each scenario shows Tempting, Better and Cost together on selection, so the candidate never commits to a choice first.","evidence":"ts:412-461","fix":"Change step 6 text[1] to: 'Before you open a scenario, say your choice and the cost aloud. Then compare with the tempting answer, the better one and the price.' Add to each verdict a clause naming what the tempting option misses, e.g. monolith: 'A gateway misses nothing here but adds routing you do not need.'"},
+    {"severity":"MEDIUM","category":"coverage","objective":"O4","step":4,"expected":"Aggregation grey zone includes the slowest-backend latency risk.","actual":"Aggregation is only described as allowed or logic creep. Fan-out latency is not mentioned.","evidence":"ts:325,:372","fix":"Add 'A merged response waits for the slowest backend.' to the aggregation why and step text."},
+    {"severity":"LOW","category":"clarity","objective":"O5","step":5,"expected":"Switch list matches the text; no confusing default.","actual":"Text refers to 'no switch on (2 replicas)', yet the first switch is '1 replica, healthy'. Five presets mix replica count, failure and heavy work, so a beginner may not see which variable changed.","evidence":"ts:116-147,:398","fix":"Reword to: 'Flip the switches in order: 1 replica healthy, 1 replica fails, 2 replicas one fails, then the two heavy-work switches. Change one idea at a time.'"},
+    {"severity":"LOW","category":"clarity","objective":"O2","step":2,"expected":"Columns board is easy to read for a beginner.","actual":"15 short cards across 3 columns for 5 roles is dense on first view. The row-by-row reveal and notes keep it workable.","evidence":"ts:263-279","fix":"No change needed; keep guided reveal."},
+    {"severity":"SUGGESTION","category":"coverage","objective":"O6","step":7,"expected":"A one-line answer for 'when would you use a BFF instead of one shared gateway?'.","actual":"Covered in step 6 and flip card 3, but not in the 30-second answer or a flip card.","evidence":"ts:469","fix":"Add to the 30-second answer: 'If mobile and web need different payloads, I add one BFF per client type.'"}
+  ],
+  "inspected": {}
+}

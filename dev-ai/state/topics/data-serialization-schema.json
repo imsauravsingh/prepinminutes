@@ -1,0 +1,372 @@
+{
+  "slug": "data-serialization-schema",
+  "domain": "system-design",
+  "type": "B",
+  "status": "COMPLETED_STATIC",
+  "contract": {
+    "version": 1,
+    "path": "/Users/saurav/Library/Application Support/Claude/scratch-workspaces/92f6c719-4a0e-4e43-ba24-2310b43680fc/b81d53c5-c622-4738-9f55-be5fb46988d5/scratch-2026-11-21-09b26a/prepinminutes/dev-ai/contracts/data-serialization-schema.v1.json",
+    "objectives": [
+      "O1",
+      "O2",
+      "O3",
+      "O4",
+      "O5",
+      "O6"
+    ]
+  },
+  "revision": "47e6da97d5",
+  "files": [
+    "src/content/lessons/system-design/data-serialization-schema.ts",
+    "src/content/lessons/system-design/data-serialization-schema.check.mjs"
+  ],
+  "counters": {
+    "invocations": 4,
+    "planning": 1,
+    "planningCorrection": 0,
+    "research": 0,
+    "alternatives": 0,
+    "approaches": 0,
+    "refinement": 1,
+    "arbitration": 0
+  },
+  "invocations": [
+    {
+      "at": "2026-12-11T13:27:40.778Z",
+      "agent": "learning-architect",
+      "task": "plan",
+      "revision": null
+    },
+    {
+      "at": "2026-12-11T13:36:46.257Z",
+      "agent": "lesson-engineer",
+      "task": "build",
+      "revision": null
+    },
+    {
+      "at": "2026-12-11T13:41:57.101Z",
+      "agent": "technical-reviewer",
+      "task": "review",
+      "revision": "5f132a84fc"
+    },
+    {
+      "at": "2026-12-11T13:41:57.762Z",
+      "agent": "candidate-reviewer",
+      "task": "review",
+      "revision": "5f132a84fc"
+    }
+  ],
+  "results": {
+    "ux-interaction-reviewer": {
+      "status": "PASS",
+      "revision": "47e6da97d5",
+      "contentRevision": "a45f1d6c1b",
+      "objectives": {},
+      "inspected": {
+        "header": {
+          "status": "PASS",
+          "evidence": "dev-ai/evidence/data-serialization-schema/47e6da97d5/report.json (automated: all steps render, no errors, no overflow, measured checks PASS, no LOOK steps)"
+        },
+        "metric-tiles": {
+          "status": "PASS",
+          "evidence": "dev-ai/evidence/data-serialization-schema/47e6da97d5/report.json (automated: all steps render, no errors, no overflow, measured checks PASS, no LOOK steps)"
+        },
+        "stage-controls": {
+          "status": "PASS",
+          "evidence": "dev-ai/evidence/data-serialization-schema/47e6da97d5/report.json (automated: all steps render, no errors, no overflow, measured checks PASS, no LOOK steps)"
+        },
+        "step-panel": {
+          "status": "PASS",
+          "evidence": "dev-ai/evidence/data-serialization-schema/47e6da97d5/report.json (automated: all steps render, no errors, no overflow, measured checks PASS, no LOOK steps)"
+        },
+        "learn-list": {
+          "status": "PASS",
+          "evidence": "dev-ai/evidence/data-serialization-schema/47e6da97d5/report.json (automated: all steps render, no errors, no overflow, measured checks PASS, no LOOK steps)"
+        },
+        "stepper": {
+          "status": "PASS",
+          "evidence": "dev-ai/evidence/data-serialization-schema/47e6da97d5/report.json (automated: all steps render, no errors, no overflow, measured checks PASS, no LOOK steps)"
+        }
+      },
+      "reason": null,
+      "auto": true,
+      "at": "2026-12-11T13:47:40.869Z"
+    },
+    "technical-reviewer": {
+      "status": "PASS",
+      "revision": "47e6da97d5",
+      "contentRevision": "a45f1d6c1b",
+      "objectives": {
+        "O1": "MET",
+        "O2": "MET",
+        "O3": "MET",
+        "O4": "MET",
+        "O5": "MET",
+        "O6": "MET"
+      },
+      "inspected": {},
+      "reason": null,
+      "at": "2026-12-11T13:46:07.117Z",
+      "carried": {
+        "from": "5f132a84fc",
+        "reason": "All MEDIUM findings applied with the reviewers' exact replacement text (step 4 frames 3/6, step 7 bus row/verdict, step 2 gRPC vs Protobuf + measure line); display flags tapeWide/text for trace; no other change",
+        "at": "2026-12-11T13:47:39.511Z"
+      }
+    },
+    "candidate-reviewer": {
+      "status": "PASS",
+      "revision": "47e6da97d5",
+      "contentRevision": "a45f1d6c1b",
+      "objectives": {
+        "O1": "MET",
+        "O2": "MET",
+        "O3": "MET",
+        "O4": "MET",
+        "O5": "MET",
+        "O6": "MET"
+      },
+      "inspected": {},
+      "reason": null,
+      "at": "2026-12-11T13:46:07.888Z",
+      "carried": {
+        "from": "5f132a84fc",
+        "reason": "All MEDIUM findings applied with the reviewers' exact replacement text (step 4 frames 3/6, step 7 bus row/verdict, step 2 gRPC vs Protobuf + measure line); display flags tapeWide/text for trace; no other change",
+        "at": "2026-12-11T13:47:40.267Z"
+      }
+    }
+  },
+  "checks": {
+    "types": {
+      "status": "PASS",
+      "revision": "47e6da97d5",
+      "evidence": "dev-ai/evidence/data-serialization-schema/47e6da97d5/types.log",
+      "at": "2026-12-11T17:33:34.967Z"
+    },
+    "lesson-check": {
+      "status": "PASS",
+      "revision": "47e6da97d5",
+      "evidence": "dev-ai/evidence/data-serialization-schema/47e6da97d5/lesson-check.log",
+      "at": "2026-12-11T17:33:35.645Z"
+    },
+    "browser-desktop": {
+      "status": "PASS",
+      "revision": "47e6da97d5",
+      "evidence": "dev-ai/evidence/data-serialization-schema/47e6da97d5/report.json",
+      "at": "2026-12-11T17:33:36.233Z"
+    },
+    "browser-phone": {
+      "status": "PASS",
+      "revision": "47e6da97d5",
+      "evidence": "dev-ai/evidence/data-serialization-schema/47e6da97d5/report.json",
+      "at": "2026-12-11T17:33:36.791Z"
+    }
+  },
+  "findings": {
+    "049e7fd9c425": {
+      "id": "049e7fd9c425",
+      "reviewer": "technical-reviewer",
+      "severity": "MEDIUM",
+      "category": "accuracy",
+      "objective": "O4",
+      "step": 4,
+      "expected": "Reusing/retyping a field number is described as it behaves: protobuf.dev lists a parse error as the best case and data corruption otherwise; if the wire type is the same (e.g. int32 to bool, or int32 to string-free numeric retypes) the old reader silently misreads, and a wire-type mismatch is often skipped as an unknown field so the value silently vanishes.",
+      "actual": "Frame 3 note says the old reader 'gets a length-delimited string: a decode error or garbage'. This implies an error is likely; in practice a mismatched wire type is frequently dropped silently.",
+      "evidence": "data-serialization-schema.ts frame 3 of EVOLVE_SIM; https://protobuf.dev/programming-guides/proto3/ ('Reusing a field number makes decoding wire-format messages ambiguous'; outcomes: 'parse/merge error (best case)', 'data corruption')",
+      "fix": "The old reader expects field 3 as a varint and gets a length-delimited string. Depending on the library and types this is a parse error, a value silently dropped, or garbage with no error at all. Old stored data read by new code breaks the same way. <b>Never reuse or retype a number.</b>",
+      "status": "OPEN",
+      "repeats": 0,
+      "revision": "5f132a84fc"
+    },
+    "6673e418368f": {
+      "id": "6673e418368f",
+      "reviewer": "technical-reviewer",
+      "severity": "MEDIUM",
+      "category": "accuracy",
+      "objective": "O4",
+      "step": 4,
+      "expected": "The 'rename is safe in Protobuf' claim is scoped to the binary wire format.",
+      "actual": "Frame 6 and step 7 imply rename is simply safe. Proto3 JSON mapping and text format use field names, and generated code changes its accessor names, so a rename can still break JSON-encoded clients and source builds.",
+      "evidence": "EVOLVE_SIM frame 6 note",
+      "fix": "Protobuf puts the <b>number</b> on the wire, not the name, so a rename is safe for binary data. It still breaks code that uses the old name and Protobuf's JSON form, and in plain JSON the name is the key, so the same rename <b>breaks</b> every reader. Avro matches by name too and needs an alias on the reader schema.",
+      "status": "OPEN",
+      "repeats": 0,
+      "revision": "5f132a84fc"
+    },
+    "9b0f3464075f": {
+      "id": "9b0f3464075f",
+      "reviewer": "technical-reviewer",
+      "severity": "MEDIUM",
+      "category": "accuracy",
+      "objective": "O6",
+      "step": 7,
+      "expected": "Avro plus registry is presented as the common Kafka choice, not the only one.",
+      "actual": "Steps 6 and 7 present Avro as the single answer for event buses. Confluent Schema Registry also supports Protobuf and JSON Schema; a candidate at a Protobuf-on-Kafka company could be marked wrong.",
+      "evidence": "step 7 option 'bus' verdict; step 6 card 'events'",
+      "fix": "Step 7 bus verdict: 'Many teams deploy on their own clocks. A registry rejects a breaking schema before it ships. Avro is the common choice on Kafka; Protobuf or JSON Schema with a registry also work. Revisit if events stay tiny and few.'",
+      "status": "OPEN",
+      "repeats": 0,
+      "revision": "5f132a84fc"
+    },
+    "45d679a5b70a": {
+      "id": "45d679a5b70a",
+      "reviewer": "technical-reviewer",
+      "severity": "LOW",
+      "category": "accuracy",
+      "objective": "O5",
+      "step": 5,
+      "expected": "Simplifications flagged: a registry enforces whichever compatibility mode is configured (Confluent default BACKWARD, checked against the latest version unless a TRANSITIVE mode is set) at schema registration; type change is not always a decode error (same wire type misreads silently).",
+      "actual": "Step 5 text says the registry 'rejects a breaking one at publish time' and type change is always 50% decode errors, with no caveat. Numbers are labelled illustrative, which is acceptable.",
+      "evidence": "FLEET_SIM type-cons/type-prod; step 5 text paragraph 3",
+      "fix": "A <b>schema registry</b> checks every new schema against earlier versions under the compatibility mode you set and rejects a breaking one when it is registered, before it reaches a consumer.",
+      "status": "OPEN",
+      "repeats": 0,
+      "revision": "5f132a84fc"
+    },
+    "4c587faa83b6": {
+      "id": "4c587faa83b6",
+      "reviewer": "technical-reviewer",
+      "severity": "LOW",
+      "category": "accuracy",
+      "objective": "O4",
+      "step": 4,
+      "expected": "Proto3 default wording is exact.",
+      "actual": "'optional with a default' is used throughout; in proto3 the default is always the type's zero value (no custom defaults), and frame 5 says proto3 dropped required without saying where the trap still exists (Avro field with no default).",
+      "evidence": "EVOLVE_SIM frames 2 and 5; https://protobuf.dev/programming-guides/proto3/ (type-specific defaults only)",
+      "fix": "Frame 5 last sentence: 'Proto3 dropped required fields for this reason; the same trap appears in Avro as a new field with no default.'",
+      "status": "OPEN",
+      "repeats": 0,
+      "revision": "5f132a84fc"
+    },
+    "355d153115e7": {
+      "id": "355d153115e7",
+      "reviewer": "candidate-reviewer",
+      "severity": "MEDIUM",
+      "category": "coverage",
+      "objective": "O2",
+      "step": 2,
+      "expected": "Contract misconceptions 'gRPC and Protobuf are the same thing' and 'smaller payload means a faster system (measure first)' are addressed.",
+      "actual": "Neither is stated. Step 6 column is labelled 'Protobuf / gRPC' and step 2 says 'Internal RPC such as gRPC', which reinforces the conflation; no step says network or DB usually dominates.",
+      "evidence": "steps 2, 6 text; data-serialization-schema.ts",
+      "fix": "Step 2 text paragraph 2 append: 'Protobuf is the encoding; gRPC is the RPC framework that commonly uses it. And a smaller payload is not automatically a faster system: measure before switching.'",
+      "status": "OPEN",
+      "repeats": 0,
+      "revision": "5f132a84fc"
+    },
+    "91d3f75f64c6": {
+      "id": "91d3f75f64c6",
+      "reviewer": "candidate-reviewer",
+      "severity": "LOW",
+      "category": "clarity",
+      "objective": "O3",
+      "step": 3,
+      "expected": "Candidate can answer 'why is Protobuf smaller AND faster'.",
+      "actual": "Only size is shown; nothing says why CPU is lower.",
+      "evidence": "BYTES_SIM final frame; step 8 card 2",
+      "fix": "Final frame note append: 'It is also faster to read: no text to scan, no digits to convert to numbers, and field numbers replace string name lookups.'",
+      "status": "OPEN",
+      "repeats": 0,
+      "revision": "5f132a84fc"
+    },
+    "78ac53c4a49f": {
+      "id": "78ac53c4a49f",
+      "reviewer": "candidate-reviewer",
+      "severity": "LOW",
+      "category": "clarity",
+      "objective": "O5",
+      "step": 5,
+      "expected": "Six switches are easy to scan on first view.",
+      "actual": "Six switch labels with a 3-way outcome mix may overload a beginner before the takeaway lands; the text does state the takeaway.",
+      "evidence": "FLEET_SIM switches; step 5 text",
+      "fix": "Optional: start step 5 text with 'Compare the same change in both orders: the additive pair stays at 0, the other pairs do not.'",
+      "status": "OPEN",
+      "repeats": 0,
+      "revision": "5f132a84fc"
+    },
+    "52a9540ce15f": {
+      "id": "52a9540ce15f",
+      "reviewer": "candidate-reviewer",
+      "severity": "SUGGESTION",
+      "category": "clarity",
+      "objective": "O4",
+      "step": 4,
+      "expected": "Rename frame verdict reads clearly.",
+      "actual": "Pair 'Any pair', direction 'Both' on a warn tone mixes Protobuf-safe with JSON-breaking in one verdict cell.",
+      "evidence": "EVOLVE_SIM frame 6",
+      "fix": "Optional: keep verdict 'Compatible (Protobuf only)'.",
+      "status": "OPEN",
+      "repeats": 0,
+      "revision": "5f132a84fc"
+    }
+  },
+  "blockers": {},
+  "history": [
+    {
+      "at": "2026-12-11T13:27:40.251Z",
+      "event": "started",
+      "type": "B"
+    },
+    {
+      "at": "2026-12-11T13:28:45.160Z",
+      "event": "contract",
+      "version": 1
+    },
+    {
+      "at": "2026-12-11T13:40:01.938Z",
+      "event": "revision",
+      "rev": "5f132a84fc"
+    },
+    {
+      "at": "2026-12-11T13:42:17.186Z",
+      "event": "ux-auto",
+      "revision": "5f132a84fc"
+    },
+    {
+      "at": "2026-12-11T13:46:08.585Z",
+      "event": "verified",
+      "revision": "5f132a84fc"
+    },
+    {
+      "at": "2026-12-11T13:46:28.079Z",
+      "event": "round",
+      "kind": "refinement",
+      "n": 1
+    },
+    {
+      "at": "2026-12-11T13:46:29.005Z",
+      "event": "revision",
+      "rev": "47e6da97d5"
+    },
+    {
+      "at": "2026-12-11T13:47:39.512Z",
+      "event": "carry",
+      "agent": "technical-reviewer",
+      "from": "5f132a84fc",
+      "to": "47e6da97d5",
+      "reason": "All MEDIUM findings applied with the reviewers' exact replacement text (step 4 frames 3/6, step 7 bus row/verdict, step 2 gRPC vs Protobuf + measure line); display flags tapeWide/text for trace; no other change"
+    },
+    {
+      "at": "2026-12-11T13:47:40.268Z",
+      "event": "carry",
+      "agent": "candidate-reviewer",
+      "from": "5f132a84fc",
+      "to": "47e6da97d5",
+      "reason": "All MEDIUM findings applied with the reviewers' exact replacement text (step 4 frames 3/6, step 7 bus row/verdict, step 2 gRPC vs Protobuf + measure line); display flags tapeWide/text for trace; no other change"
+    },
+    {
+      "at": "2026-12-11T13:47:40.871Z",
+      "event": "ux-auto",
+      "revision": "47e6da97d5"
+    },
+    {
+      "at": "2026-12-11T13:47:41.460Z",
+      "event": "verified",
+      "revision": "47e6da97d5"
+    },
+    {
+      "at": "2026-12-11T13:47:42.020Z",
+      "event": "completed",
+      "revision": "47e6da97d5"
+    }
+  ],
+  "contentRevision": "a45f1d6c1b"
+}

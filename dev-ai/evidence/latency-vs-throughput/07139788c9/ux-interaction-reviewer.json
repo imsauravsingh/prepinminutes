@@ -1,0 +1,47 @@
+{
+  "status": "PASS",
+  "revision": "07139788c9",
+  "summary": "All nine required components match their references on desktop and phone: the stepper rail meets the first and last circle centres at 8 steps, nothing overlaps or clips, and report.json components all pass. No CRITICAL or HIGH issues; one MEDIUM (step 7 shows the answer before the reader decides) and a few LOW polish items. Only initial states are in the evidence, so switches and reset were not driven in a browser; they rest on the rules checks in lesson-check.log.",
+  "objectives": { "O1": "MET", "O2": "MET", "O3": "MET", "O4": "MET", "O5": "MET", "O6": "MET" },
+  "findings": [
+    {
+      "severity": "MEDIUM", "category": "interaction", "objective": "O6", "step": 7,
+      "expected": "Text says 'Decide in your head first, then read the answer'; the reader picks a side, then sees the reason.",
+      "actual": "The board opens with 'Checkout click' already selected, so Pick: Latency first, the reason, the nuance and the verdict are on screen before the reader has decided anything. The reader never commits to a side; the other three cases reveal the same way on tap.",
+      "evidence": "desktop-step7.jpg, phone-step7.jpg; latency-vs-throughput.ts:432 (start: \"checkout\")",
+      "fix": "Remove `start` so the board opens with only the four case buttons (or add a hidden-until-tapped Pick row), so each case is read, decided, then revealed."
+    },
+    {
+      "severity": "LOW", "category": "layout", "objective": "O4", "step": 4,
+      "expected": "PrepSim trace stage uses its height; counters sit close to the title.",
+      "actual": "About 150 px of empty stage between the title row and the four counter cards, and another large empty block under the frame stepper (1/6). The stage reads half-empty on desktop.",
+      "evidence": "desktop-step4.jpg",
+      "fix": "Optional: align trace content to the top of the stage or reduce the stage min-height for trace sims."
+    },
+    {
+      "severity": "LOW", "category": "layout", "objective": "O6", "step": 7,
+      "expected": "Pick content uses the stage width.",
+      "actual": "Answer cards and verdict fill only the left two thirds of the stage and the lower half is empty. Same wide-stage emptiness on board steps 5 and 8.",
+      "evidence": "desktop-step7.jpg, desktop-step5.jpg, desktop-step8.jpg",
+      "fix": "Optional: let pick cards stretch to equal thirds."
+    },
+    {
+      "severity": "LOW", "category": "layout", "objective": "O1", "step": 3,
+      "expected": "Step 3 opens on a state that shows the lesson (the knee).",
+      "actual": "The step opens at 20 req/s with an empty waiting line and a 22 ms average, so the first view shows no queue or bend; the lesson appears only after the reader moves the slider as the Try It hint says.",
+      "evidence": "desktop-step3.jpg, phone-step3.jpg",
+      "fix": "Optional: start the Try It at 160 req/s so the queue and 100 ms average are visible, with the hint still prompting 180/195/240."
+    }
+  ],
+  "inspected": {
+    "header": { "status": "PASS", "evidence": "dev-ai/evidence/latency-vs-throughput/07139788c9/desktop-full.jpg and phone-full.jpg (crumb, title, one-line subtitle; pills right-aligned on desktop, wrapped under the title on phone, no clipping)", "reference": "http-https-tls header as described in dev-ai/knowledge/components.md" },
+    "metric-tiles": { "status": "PASS", "evidence": "dev-ai/evidence/latency-vs-throughput/07139788c9/desktop-full.jpg, phone-full.jpg, desktop-step2.jpg, desktop-step4.jpg, desktop-step6.jpg (coloured left edge, '?' on step 1 before the value is set, 2 per row on phone; dashed tiles on PrepSim/board steps are known backlog)", "reference": "http-https-tls metric tiles as described in dev-ai/knowledge/components.md" },
+    "stage-controls": { "status": "PASS", "evidence": "dev-ai/evidence/latency-vs-throughput/07139788c9/desktop-step1.jpg, phone-step1.jpg, desktop-step4.jpg, desktop-step6.jpg, desktop-step7.jpg (Replay/Pause/Full screen top-right and clear of content; icons only on phone; speed radiogroup 0.5x/1x/2x on PrepSim steps; Full screen only on board steps)", "reference": "load-balancers-traffic stage controls as described in dev-ai/knowledge/components.md" },
+    "step-panel": { "status": "PASS", "evidence": "dev-ai/evidence/latency-vs-throughput/07139788c9/desktop-step1.jpg to desktop-step8.jpg and phone-step1.jpg to phone-step8.jpg (STEP n / 8, tag pill, title, 2-3 paragraphs, note, Back/Next with Next naming the next step, 'Start again' on step 8; below the stage on phone)", "reference": "http-https-tls step panel as described in dev-ai/knowledge/components.md" },
+    "learn-list": { "status": "PASS", "evidence": "dev-ai/evidence/latency-vs-throughput/07139788c9/desktop-step2.jpg, desktop-step4.jpg, desktop-step7.jpg, phone-step7.jpg (ticks 1,2,3,4,5,6,6,6; never un-ticks)", "reference": "http-https-tls learn list as described in dev-ai/knowledge/components.md" },
+    "stepper": { "status": "PASS", "evidence": "dev-ai/evidence/latency-vs-throughput/07139788c9/desktop-stepper-step1.png, desktop-stepper-step8.png, phone-stepper-step1.png, phone-stepper-step8.png (rail runs from first to last circle centre, circles on one line, labels centred; report.json stepper 'aligned (8 steps)' at steps 1 and 8, desktop and phone)", "reference": "dev-ai/evidence/_reference/desktop-stepper.png and dev-ai/evidence/_reference/phone-stepper.png" },
+    "board": { "status": "PASS", "evidence": "dev-ai/evidence/latency-vs-throughput/07139788c9/desktop-step5.jpg, desktop-step7.jpg, desktop-step8.jpg, phone-step5.jpg, phone-step7.jpg, phone-step8.jpg (3D cards, tokens only, 'Next point (1/7)' and 'Show all' visible on columns, pick buttons and flip cards stack on phone; columns table scrolls inside its stage on phone, known backlog)", "reference": "requirements-engineering (columns) and url-shortener (brief) per dev-ai/knowledge/components.md" },
+    "prepsim": { "status": "PASS", "evidence": "dev-ai/evidence/latency-vs-throughput/07139788c9/desktop-step4.jpg, desktop-step6.jpg, phone-step4.jpg, phone-step6.jpg (title and speed in head, counters as 3D cards, 'illustrative simulation' label, switches below; phone stage scrolls inside, known backlog)", "reference": "url-shortener PrepSim per dev-ai/knowledge/components.md" },
+    "diagram": { "status": "PASS", "evidence": "dev-ai/evidence/latency-vs-throughput/07139788c9/desktop-step1.jpg, desktop-step2.jpg, desktop-step3.jpg, phone-step1.jpg, phone-step2.jpg, phone-step3.jpg (isometric blocks, at most 3 floating labels, no overlap; phone labels small but Full screen is present, known backlog; report.json stage check 'labels 3, controls inside' on both)", "reference": "load-balancers-traffic diagram per dev-ai/knowledge/components.md" }
+  }
+}

@@ -1,0 +1,200 @@
+{
+  "topic": "authn-authz-identity",
+  "title": "Authentication, Authorization & Identity",
+  "domain": "system-design",
+  "section": "Security Basics",
+  "type": "C",
+  "audience": "Intermediate. Knows HTTP, cookies and REST; has used 'Login with Google' but cannot say what the app receives or how an API trusts a token. Not a security course: design decisions only.",
+  "objectives": [
+    {
+      "id": "O1",
+      "text": "Separate authentication from authorization and map failures to 401 vs 403",
+      "acceptance": "Step 6 shows three requests to the order API: no token -> 401, valid token for another customer's order -> 403 (or 404 by policy), own order -> 200; candidate can name which question each answers (who are you / may you).",
+      "interview": "What is the difference between 401 and 403? Who is allowed to see order 9001?"
+    },
+    {
+      "id": "O2",
+      "text": "Choose server sessions vs signed JWTs and explain the revocation trade-off with short access token + rotating refresh token",
+      "acceptance": "Step 2 columns compare session vs JWT on lookup cost, revocation, scaling; step 3 trace uses exact times: access 10 min, refresh rotates on each use, replay of used refresh R1 at 10:12 revokes the whole family. Candidate states worst-case stolen-access-token window = 10 min.",
+      "interview": "How do you log a user out everywhere if tokens are stateless JWTs?"
+    },
+    {
+      "id": "O3",
+      "text": "Say what a JWT holds and how a service verifies it",
+      "acceptance": "Step 4 explain cards show header (alg, kid), payload (sub, iss, aud, exp, scope) as readable, signature check via the key found by kid in the issuer's JWKS; four rejection cases: tampered payload, wrong aud, expired, unknown kid. Card states 'signed, not encrypted: no secrets inside'.",
+      "interview": "Is a JWT encrypted? What does the API check before trusting one?"
+    },
+    {
+      "id": "O4",
+      "text": "Walk OAuth 2.0 authorization code + PKCE and tell the OIDC ID token from the access token",
+      "acceptance": "Step 5 trace shows 8 ordered frames (authorize request with code_challenge, login+consent, redirect with code, token request with code_verifier, tokens returned) and labels id_token = who logged in (for the app), access_token = what the app may call (for the API).",
+      "interview": "Why PKCE? What does OIDC add to OAuth? Can the app send the ID token to the API?"
+    },
+    {
+      "id": "O5",
+      "text": "Place checks correctly: gateway verifies the token, the service checks object ownership (RBAC vs ABAC, IDOR)",
+      "acceptance": "Step 6 explain contrasts RBAC (role support-agent) with ABAC (order.customerId == token.sub); step 7 live sim has an exclusive switch 'service ownership check ON/OFF'; OFF lets GET /orders/9002 by customer 42 return 200 (IDOR) and the failure counter rises, ON returns 403.",
+      "interview": "A user changes /orders/9001 to /orders/9002 in the URL. What stops them?"
+    },
+    {
+      "id": "O6",
+      "text": "Pick the right identity mechanism per caller and secure its storage",
+      "acceptance": "Step 8 compare has 4 scenarios (web login, mobile app, partner app, service-to-service) each with signal, best fit, accepted cost and what would change it; web row says HttpOnly Secure SameSite cookie not localStorage (XSS can read localStorage); service row says mTLS or client credentials; passwords stored with salted Argon2id/bcrypt.",
+      "interview": "Where do you keep the token in a browser? How does the payment service prove it is the order service?"
+    }
+  ],
+  "mandatoryConcepts": [
+    "authentication vs authorization",
+    "401 vs 403",
+    "server session vs JWT",
+    "short access token + rotating refresh token with reuse detection",
+    "JWT claims iss aud exp sub, signature, kid and JWKS",
+    "signed not encrypted",
+    "OAuth 2.0 authorization code + PKCE",
+    "OIDC ID token vs access token",
+    "RBAC vs ABAC",
+    "object-level authorization / IDOR",
+    "gateway verifies, service authorizes",
+    "service identity: mTLS or client credentials",
+    "password hashing: slow salted Argon2id/bcrypt",
+    "browser token storage: HttpOnly Secure SameSite cookie vs localStorage"
+  ],
+  "supportingConcepts": [
+    "MFA and passkeys (one line: phishing-resistant second factor/replacement)",
+    "scopes",
+    "CSRF and SameSite in one line",
+    "short-lived JWT plus denylist for emergency revoke",
+    "token introspection for opaque tokens",
+    "clock skew leeway"
+  ],
+  "prerequisites": [
+    "client-server-request-lifecycle",
+    "api-communication-fundamentals"
+  ],
+  "misconceptions": [
+    "Logged in means allowed (authn is not authz)",
+    "JWT payload is encrypted/secret",
+    "OAuth is a login protocol (it delegates access; OIDC does login)",
+    "Gateway auth is enough (ownership still needs the service)",
+    "Hiding IDs or using UUIDs fixes IDOR",
+    "localStorage is safer because cookies can be stolen",
+    "Hashing passwords with SHA-256 is fine"
+  ],
+  "interviewQuestions": [
+    "401 vs 403?",
+    "Sessions or JWTs for the shop, and how do you revoke?",
+    "How does the order API verify a token without calling the auth server?",
+    "Walk me through OAuth code flow with PKCE for a mobile app.",
+    "ID token vs access token?",
+    "How do you stop customers reading each other's orders?",
+    "How does service A authenticate to service B?",
+    "How do you store passwords?"
+  ],
+  "steps": [
+    {
+      "n": 1,
+      "goal": "Start here: shop has web/mobile login, order API, partner app and service calls; three questions (who, what may they do, whose data); options session cookie, JWT, OAuth with partner; stages login -> token -> verify -> authorize; scenario pair: user pastes another order id vs expired token, with exercise to name 401/403",
+      "engine": "overview",
+      "why": "PROBLEM step of the owner's pattern"
+    },
+    {
+      "n": 2,
+      "goal": "Session vs JWT: columns rows state location, per-request cost, revocation, horizontal scaling, browser storage (HttpOnly cookie vs localStorage); exchanges show cookie lookup in session store vs bearer token verified locally",
+      "engine": "exchanges + board:columns",
+      "why": "Pure comparison with a reply direction difference"
+    },
+    {
+      "n": 3,
+      "goal": "Revocation window. Chapter 1 trace, exact: 10:00 login, access A1 (exp 10:10), refresh R1; 10:10 A1 expires, client sends R1 -> A2 (exp 10:20) + R2, R1 marked used; 10:12 attacker replays R1 -> reuse detected, family revoked, R2 stops working at once, but signed A2 still passes local checks until 10:20 unless a denylist is checked, user re-logs in. Chapter 2 trace: stolen A1 at 10:03 works until 10:10 (7 min) then 401; with denylist check it stops at once at extra lookup cost",
+      "engine": "simChapters (prepsim:trace x2)",
+      "why": "State over time with exact timestamps; sims only, no topology"
+    },
+    {
+      "n": 4,
+      "goal": "JWT anatomy and verification: cards for readable payload {sub:42, iss:auth.shop.com, aud:orders-api, exp:10:10, scope:orders:read}, signature + kid lookup in JWKS cache, then 4 rejections (tampered, aud=payments-api, expired, kid unknown -> refetch JWKS once)",
+      "engine": "exchanges + explain",
+      "why": "Reason through 4 cases; order Evidence, Decision, Change, Interview answer"
+    },
+    {
+      "n": 5,
+      "goal": "OAuth code + PKCE for the partner/mobile app, 8 frames: 1 app makes verifier V, challenge=S256(V); 2 browser to /authorize with client_id, redirect_uri, scope, state, code_challenge; 3 user logs in + consents; 4 redirect to app with code=abc, state matched; 5 app POST /token code + V; 6 auth server checks S256(V)==challenge; 7 returns access_token (10 min), refresh_token, id_token; 8 app calls API with access_token only. Stolen code without V fails. Last frame and text: id_token = who (OIDC), access_token = what (OAuth)",
+      "engine": "prepsim:trace",
+      "why": "Message sequence over time"
+    },
+    {
+      "n": 6,
+      "goal": "Authorization cases: no token -> 401; support-agent role reads any order via RBAC -> 200; customer 42 requests order 9002 owned by 77 -> 403 (ABAC owner == sub); customer 42 requests own order 9001 -> 200; add scope check for partner (orders:read only, POST -> 403)",
+      "engine": "exchanges + explain",
+      "why": "Four cases show authn vs authz and RBAC vs ABAC"
+    },
+    {
+      "n": 7,
+      "goal": "Where to check, live: path client -> gateway -> order API -> DB; weights 100 req/s: 8% no/expired token rejected at gateway 401, 12% valid token for other customer's order, 80% own order; exclusive switch ownership check ON (12 -> 403 at service) / OFF (12 -> 200 leak, counter 'cross-customer reads' = 12); second switch: service call authenticated by mTLS vs none. All settings are one exclusive switch group",
+      "engine": "prepsim:live",
+      "why": "Weighted paths with exclusive switches, no time dynamics"
+    },
+    {
+      "n": 8,
+      "goal": "Choose: web login (BFF/session or HttpOnly Secure SameSite cookie), mobile (code+PKCE, refresh in Keychain/Keystore), partner app (OAuth code, scopes, per-partner client), service-to-service (mTLS or client credentials, short token); each with signal, best fit, accepted cost, what would change it",
+      "engine": "compare",
+      "why": "SOLUTION step"
+    },
+    {
+      "n": 9,
+      "goal": "Interview answer: wide final topology (clients, gateway, auth server with JWKS, order API, payments, DB) + two focused exchanges (login/refresh, partner code flow); cards Evidence -> Decision -> Change the choice -> Interview answer; passwords Argon2id/bcrypt salted, MFA/passkeys one line",
+      "engine": "exchanges + explain",
+      "why": "RECAP step"
+    }
+  ],
+  "engines": [
+    "overview",
+    "exchanges",
+    "board:columns",
+    "explain",
+    "simChapters",
+    "prepsim:trace",
+    "prepsim:live",
+    "compare"
+  ],
+  "scenarios": [
+    {
+      "id": "S1",
+      "change": "ownership switch ON -> OFF in step 7",
+      "expect": "12 req/s change from 403 to 200 and the cross-customer reads counter shows 12"
+    },
+    {
+      "id": "S2",
+      "change": "replay refresh R1 at 10:12 in step 3",
+      "expect": "reuse flagged, token family revoked, user must log in again"
+    },
+    {
+      "id": "S3",
+      "change": "access token lifetime 10 min -> 60 min",
+      "expect": "stolen-token window grows to up to 60 min; fewer refreshes"
+    },
+    {
+      "id": "S4",
+      "change": "change aud to payments-api in step 4",
+      "expect": "orders-api rejects with 401 despite valid signature"
+    }
+  ],
+  "outOfScope": [
+    "SAML and LDAP details",
+    "writing crypto or JWT libraries",
+    "SSO vendor setup",
+    "WAF, DDoS, encryption at rest/TLS internals",
+    "full OWASP list",
+    "AI/LLM topics",
+    "OAuth device and implicit flows beyond a mention"
+  ],
+  "files": [
+    "src/content/lessons/system-design/authn-authz-identity.ts",
+    "src/content/lessons/system-design/authn-authz-identity.check.mjs"
+  ],
+  "assumptions": [
+    "Facts (RFC 6749, 7636 PKCE, 7519 JWT, OIDC Core, OAuth 2.0 Security BCP on rotation/reuse detection) come from standard knowledge; no research round used",
+    "Numbers are illustrative",
+    "Engine limits respected: simChapters hold sims only; live sim uses exclusive switches, time-based behaviour is in trace",
+    "Prerequisite slugs assumed to exist in the curriculum; verify before build"
+  ]
+}

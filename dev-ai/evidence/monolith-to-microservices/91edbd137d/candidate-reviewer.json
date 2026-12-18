@@ -1,0 +1,4 @@
+{"status":"PASS","revision":"91edbd137d","summary":"The mono badge and focus text, the tech-freedom and API-versioning note and the new transaction flip card close the earlier MEDIUM findings. All objectives are MET; only LOW polish remains. Proxy for learning quality, not a user test.","objectives":{"O1":"MET","O2":"MET","O3":"MET","O4":"MET","O5":"MET","O6":"MET"},"findings":[
+{"severity":"LOW","category":"clarity","objective":"O5","step":5,"expected":"Clear stage numbering","actual":"Labels read 1 of 6 but there are 7 frames; the final frame has no number.","evidence":"MIGRATION_SIM frame 7","fix":"Frame 7 stage: '6 of 6 done: keep watching'."},
+{"severity":"LOW","category":"clarity","objective":"O3","step":3,"expected":"Why no timeout gives 40% errors","actual":"'Waiting requests pile up' is brief for a beginner.","evidence":"switch netSlow note","fix":"Waiting requests hold threads, so new ones queue and time out. This is the cascade."}
+],"inspected":{}}

@@ -1,0 +1,6 @@
+{"status":"PASS","revision":"2eeeafd531","summary":"Engine change additive; numbers recomputed and correct; minor labelling gaps.","objectives":{"O1":"MET","O2":"MET","O3":"MET","O4":"MET","O5":"MET"},
+"findings":[
+{"severity":"LOW","category":"accuracy","objective":"O4","step":5,"expected":"Cost-curve note matches the model","actual":"'about the same per unit' vs 1.25x for Medium","evidence":"lesson.ts:319; scaling.ts:21-25","fix":"Reword to straight-line cost without the top-end jump"},
+{"severity":"LOW","category":"accuracy","objective":"O5","step":7,"expected":"Illustrative label on every Try It step","actual":"Steps 3 and 7 lack it","evidence":"lesson.ts:241,449","fix":"Add 'Illustrative numbers' to steps 3 and 7"},
+{"severity":"LOW","category":"engine","objective":"O5","expected":"New checks in the repo check script","actual":"check:lessons doesn't run scaling checks","evidence":"package.json:11","fix":"Add them with the ts-resolve import"},
+{"severity":"SUGGESTION","category":"coverage","objective":"O3","step":4,"expected":"Mention the balancer can be a SPOF","actual":"Not mentioned","evidence":"lesson.ts:281","fix":"One clause in step 4"}]}

@@ -1,0 +1,235 @@
+{
+  "topic": "spof-redundancy",
+  "id": "FND029",
+  "title": "Single Point of Failure & Redundancy",
+  "domain": "system-design",
+  "section": "Fundamentals",
+  "category": "Performance & Reliability",
+  "priority": "P1",
+  "type": "B",
+  "audience": "Beginner to mid-level. Knows the request path (DNS, load balancer, app, database), has seen horizontal-vs-vertical-scaling (one crash on one server, N+1 headroom in passing) and the nines and chain-availability maths from availability-reliability-durability. Likely thinks 'two servers' means 'no SPOF' and forgets the load balancer, the database, the shared zone or a shared config.",
+  "objectives": [
+    {
+      "id": "O1",
+      "text": "Define a single point of failure (a component with one copy whose loss stops the whole service) and show that adding a copy often just moves the SPOF to the next component.",
+      "acceptance": "Diagram step 1 shows one chain where crashing any one box turns the service red and the step names it as a SPOF; step 2 doubles the app tier and then shows the load balancer flagged as the new SPOF. The candidate can say 'one copy plus no automatic replacement equals SPOF' and 'redundancy is done when no single box failure stops the service'.",
+      "interview": "What is a single point of failure? Find the SPOFs in this design."
+    },
+    {
+      "id": "O2",
+      "text": "Hunt for SPOFs layer by layer: DNS, load balancer, app tier, cache, database, zone/region, and non-hardware ones (config, certificate, deploy, one person), with a standard fix for each.",
+      "acceptance": "A Board columns step reveals row by row at least 7 layers (DNS, LB, app, cache, DB, region, people/config/cert), each with 'what one failure does' and 'the usual fix'; the candidate can walk the list in order in an interview answer, including at least two non-hardware SPOFs.",
+      "interview": "Walk me through every layer and tell me what is a SPOF in it."
+    },
+    {
+      "id": "O3",
+      "text": "Distinguish active-active from active-passive redundancy, and size spare capacity with N+1 and N+2.",
+      "acceptance": "A PrepSim live step with three app copies at about 60% load shows: lose 1 and requests still succeed (about 90% load per survivor), lose 2 and a share of requests turn slow or failed, with the note that N+2 would survive that. A Board columns step compares active-active vs active-passive row by row (spare capacity used, failover speed and risk, cost, state handling, typical use). The candidate can say why N+1 is the default and when N+2 is justified.",
+      "interview": "Active-active or active-passive, and how much spare capacity do you keep?"
+    },
+    {
+      "id": "O4",
+      "text": "Spot hidden shared dependencies that make 'redundant' copies fail together: same rack or zone, shared config or deploy, one certificate, one DNS provider, one database behind many apps.",
+      "acceptance": "A PrepSim live step with switches shows (a) a zone outage taking down two of three copies, with the copy in the other zone surviving, and (b) a bad shared config push taking down all copies at once so redundancy does not help; the candidate can name at least three hidden shared dependencies and the rule 'spread copies across failure domains and stagger changes'.",
+      "interview": "You have three servers behind a load balancer and the whole site still went down. How could that happen?"
+    },
+    {
+      "id": "O5",
+      "text": "Weigh the cost of redundancy against the cost of downtime and decide where it is worth it.",
+      "acceptance": "A Board pick step has the candidate choose a redundancy level for at least 4 scenarios (internal admin tool, checkout database, marketing site DNS, nightly batch job, cross-region for a payments API) and gives a reason for each that mentions downtime cost vs extra cost and complexity; the candidate can state that each extra layer of redundancy costs money, adds failure modes of its own (failover bugs, split brain, replication lag) and needs testing.",
+      "interview": "Is multi-region worth it for this service? Where would you stop adding redundancy?"
+    },
+    {
+      "id": "O6",
+      "text": "Deliver the interview walkthrough: take a simple one-of-everything design and remove SPOFs in a sensible order, then say what is still left.",
+      "acceptance": "A diagram step builds the final design in 4-5 numbered moves (second app copy, paired load balancer, database replica with promotion, second zone, redundant DNS) in the order 'cheapest and biggest risk first', ending with a callout of the residual risks (shared config, region, people). A closing recall step gives a short structured answer the candidate can say aloud.",
+      "interview": "Here is a simple web app on one server and one database. How do you make it highly available?"
+    }
+  ],
+  "mandatoryConcepts": [
+    "Single point of failure: one copy of a component whose failure takes the service down",
+    "Redundancy: more than one copy so one failure is survivable; the SPOF moves up the stack as layers are fixed",
+    "Layer-by-layer SPOF hunt: DNS, load balancer, app tier, cache, database, availability zone/region, config/certificate/deploy/people",
+    "Active-active vs active-passive (spare capacity used vs idle, failover speed and risk, cost)",
+    "N+1 and N+2 spare capacity; survivors must carry the load after a loss",
+    "Failure domains and correlated failure: same rack, zone, power, network, config, certificate, deploy, provider",
+    "Redundancy needs automatic detection and replacement (health checks, promotion); a spare nobody switches to is not redundancy (name only, mechanics elsewhere)",
+    "Cost vs downtime: redundancy is bought where downtime is expensive; it also adds complexity and its own failure modes",
+    "Interview method: draw the design, mark every one-copy box, fix in order of risk and cost, state what remains"
+  ],
+  "supportingConcepts": [
+    "Stateless app tier is easy to duplicate; stateful stores (database, cache with data) need replication and a promotion path",
+    "Database primary plus replica as the standard stateful fix; replication lag means a failover can lose the last few writes (one line)",
+    "Load balancer pair using a floating IP or managed LB spread over zones",
+    "Multiple DNS providers or anycast DNS for DNS SPOF; certificates expiring as a classic outage",
+    "Bus factor and runbooks: a person or a manual step is a SPOF too",
+    "Redundancy that is never tested may not work (game days, chaos testing in one line)",
+    "Real-world pattern: managed cloud services already hide redundancy across zones; check what the provider does and does not cover",
+    "Dependencies you do not own (third-party API, payment provider) are SPOFs of your service; fallbacks and graceful degradation point to later topics"
+  ],
+  "prerequisites": [
+    "availability-reliability-durability",
+    "load-balancers-traffic",
+    "horizontal-vs-vertical-scaling"
+  ],
+  "misconceptions": [
+    "Two servers means no single point of failure. The load balancer, database, zone or shared config may still be one copy.",
+    "Redundancy equals backups. Backups restore data after loss; redundancy keeps serving during failure.",
+    "Active-active is always better. It needs shared or replicated state, careful capacity (each node must absorb the other's load) and costs more to reason about.",
+    "Redundant copies fail independently. Same rack, zone, config, deploy or certificate makes them fail together.",
+    "More redundancy is always better. Each layer adds cost, complexity and new ways to fail (failover bugs, split brain).",
+    "The standby will just work when needed. Untested failover often does not; spare capacity must also be big enough.",
+    "A SPOF is only hardware. Config, certificates, DNS, deploys and a single person count."
+  ],
+  "interviewQuestions": [
+    "What is a single point of failure? Name some in a typical web architecture.",
+    "Here is a design with one app server, one database. Make it highly available.",
+    "Active-active or active-passive, and what are the trade-offs?",
+    "What does N+1 mean and when would you use N+2?",
+    "Your servers are redundant but the site went down. What could be the cause?",
+    "Is the load balancer a SPOF? How do you fix that?",
+    "Is multi-region worth it here? What does it cost?",
+    "How do you know your failover actually works?"
+  ],
+  "steps": [
+    {
+      "n": 1,
+      "goal": "Hook: users, one app, one database. Crash any box and the whole service is red. Define a SPOF in one line (O1).",
+      "engine": "diagram",
+      "why": "Something flows and breaks; four boxes only, one red badge per crash, so labels stay few on a phone."
+    },
+    {
+      "n": 2,
+      "goal": "Chase the SPOF: add a second app copy, but traffic now needs a load balancer and the LB is the new single copy; pair it. Message: fixing one layer moves the SPOF (O1).",
+      "engine": "diagram",
+      "why": "Same diagram grown in two stages (use two stages or two consecutive steps), 'SPOF' badge hops from app to LB; no more than one badge visible per step."
+    },
+    {
+      "n": 3,
+      "goal": "Layer-by-layer checklist: DNS, LB, app, cache, database, region/zone, people/config/certificate; for each, what one failure does and the usual fix (O2).",
+      "engine": "board:columns",
+      "why": "A comparison table with row-by-row reveal is the clearest way to hold a 7-row checklist; phone columns layout already fixed. Keep each cell under about 8 words."
+    },
+    {
+      "n": 4,
+      "goal": "N+1 and N+2: three active-active app copies at about 60% load; switches 'lose 1' and 'lose 2'. Survivors carry 90% after one loss; two losses overload and requests slow or fail (O3).",
+      "engine": "prepsim:live",
+      "why": "Weighted traffic with counters (served ok, slow or failed) and exclusive switches; shows spare capacity as a number, not words. Numbers labelled illustrative. Failover detection mechanics stay out."
+    },
+    {
+      "n": 5,
+      "goal": "Active-active vs active-passive compared: capacity used, failover speed and risk, cost, state handling, typical use (O3).",
+      "engine": "board:columns",
+      "why": "Pure comparison; placed after the sim so the reader has seen active-active before the table names it."
+    },
+    {
+      "n": 6,
+      "goal": "Hidden shared dependencies: three copies, two in zone 1 and one in zone 2, one shared config. Switch 'Zone 1 outage' (two die, one survives) and switch 'Bad config push' (all die, redundancy useless). Rule: spread across failure domains, stagger changes (O4).",
+      "engine": "prepsim:live",
+      "why": "'What if' with node-down switches shows correlated failure better than any text; reuses the same live sim shape as step 4 with different nodes."
+    },
+    {
+      "n": 7,
+      "goal": "Is it worth it? Choose a redundancy level for five scenarios and give the reason, comparing cost of downtime with cost and complexity of redundancy (O5).",
+      "engine": "board:pick",
+      "why": "'Which would you choose' decision practice; owners of the verdict wording should keep it as reasons, not fixed numbers."
+    },
+    {
+      "n": 8,
+      "goal": "Interview walkthrough: build the final design in 4-5 numbered moves in priority order (app copy, paired LB, DB replica with promotion, second zone, redundant DNS), then call out what is still a risk (O6).",
+      "engine": "diagram",
+      "why": "A before/after build-up on the load-balancers node set (users, lb, app, db, plus a zone grouping); one move per stage, short labels only; staged callouts carry the numbers."
+    },
+    {
+      "n": 9,
+      "goal": "Say it: recall cards for the 4-sentence answer (find SPOFs layer by layer, add copies in risk order, spread across failure domains, size N+1 and weigh cost) (O3, O5, O6).",
+      "engine": "board:flip",
+      "why": "Facts to recall and rehearse the spoken answer; one card per sentence, cost and untested-failover caveat on the last card."
+    }
+  ],
+  "engines": [
+    "diagram",
+    "board:columns",
+    "prepsim:live",
+    "board:pick",
+    "board:flip"
+  ],
+  "scenarios": [
+    {
+      "id": "S1",
+      "change": "Step 1: crash app, crash database, or crash any single box",
+      "expect": "each crash makes the whole request path fail and turns the service state red; step text names it a single point of failure"
+    },
+    {
+      "id": "S2",
+      "change": "Step 2: advance from one app to two apps behind a load balancer",
+      "expect": "app tier no longer flagged; the load balancer gets the SPOF badge; next stage pairs the LB and clears the badge, leaving the database as the next flagged box"
+    },
+    {
+      "id": "S3",
+      "change": "Step 3: reveal all seven rows",
+      "expect": "layers DNS, load balancer, app tier, cache, database, region/zone and people/config/certificate each show the failure effect and a usual fix; at least two rows are non-hardware"
+    },
+    {
+      "id": "S4",
+      "change": "Step 4: switch 'lose 1 of 3'",
+      "expect": "dead copy drawn down, the other two carry the traffic at about 90% load, ok counter stays near 100%"
+    },
+    {
+      "id": "S5",
+      "change": "Step 4: switch 'lose 2 of 3'",
+      "expect": "one survivor cannot carry the load: a visible share of requests are slow or failed, counter warns, note says N+2 spares would have covered it"
+    },
+    {
+      "id": "S6",
+      "change": "Step 5: reveal rows",
+      "expect": "active-passive shows idle standby, slower and riskier failover, lower complexity; active-active uses all capacity, near-instant loss of one node, needs shared or replicated state and careful sizing"
+    },
+    {
+      "id": "S7",
+      "change": "Step 6: switch 'Zone 1 outage'",
+      "expect": "two of three copies drawn down, the zone 2 copy keeps serving (possibly slower); note says copies must sit in different failure domains"
+    },
+    {
+      "id": "S8",
+      "change": "Step 6: switch 'Bad config push'",
+      "expect": "all three copies fail together although there are three; ok counter falls to about 0; note says redundancy does not protect against a shared change and to stagger rollouts"
+    },
+    {
+      "id": "S9",
+      "change": "Step 7: pick a level for all five scenarios",
+      "expect": "internal admin tool: single copy plus backup is fine; checkout database: replica with automatic promotion; marketing site DNS: second provider is cheap and worth it; nightly batch: retry, no redundancy; cross-region for payments: justified only by a stated downtime cost; each has a reason"
+    },
+    {
+      "id": "S10",
+      "change": "Step 8: step through all moves",
+      "expect": "moves appear in the stated order, each one removes one flagged box, the final callout lists what is left (shared config, region, human error)"
+    }
+  ],
+  "outOfScope": [
+    "Nines, composed availability, MTBF/MTTR maths (availability-reliability-durability); at most one reused sentence, no new calculations beyond the survivors-load percentage",
+    "Failover mechanics in depth: health checks, heartbeats, leader election, fencing, split brain (Intermediate fault-tolerance-failover)",
+    "Database replication internals, quorum, consensus, sharding",
+    "Backups, disaster recovery plans, RPO/RTO in depth (disaster-recovery topic)",
+    "Circuit breakers, bulkheads, load shedding and graceful degradation (reliability topics)",
+    "Auto-scaling policies, Kubernetes and specific cloud product names beyond a one-line mention",
+    "Chaos engineering tools",
+    "AI/LLM topics"
+  ],
+  "files": [
+    "src/content/lessons/system-design/spof-redundancy.ts",
+    "src/content/lessons/system-design/spof-redundancy.check.mjs"
+  ],
+  "assumptions": [
+    "No web research needed: SPOF, active-active vs active-passive, N+1 and correlated failure are standard, widely documented material; no research notes file written and no research rounds used (2 left). Generic examples only, no company or incident claims.",
+    "Step numbers use illustrative maths: three copies each at 60% load lose one -> 2 x 90%; lose two -> one copy would need 180%, so about 45% of requests are slow or failed. Label them illustrative. In PrepSim, express this with path weights (for example normal 1/3 each; lose-2 weights 0.55 ok on survivor, 0.45 overloaded path with high ms and tone 'bad').",
+    "Steps 4 and 6 use PrepSim live with exclusive switches and no new engine: switches replace weights and mark nodes down. The step metric tiles show the healthy baseline only (known backlog item), so per-switch effects must be in the sim counters and notes, not tiles.",
+    "Step 2 needs two diagram stages (or two consecutive diagram steps) because one stage per step is the engine rule; the builder may split into steps 2a/2b if one step with stages is not supported, keeping total at 9-10 steps and noting it.",
+    "Step 8 diagram reuses the load-balancers node set (users, lb, app copies, db); a 'zone' grouping and a replica node may need only existing block kinds. If the diagram cannot show two zones without a new block kind, use panel/badge text instead and tell the orchestrator rather than inventing an engine.",
+    "Step 1 and 2 crash demonstrations can use badge/state changes within diagram stages; a Try It rules module is not required and is not planned (a new rules module would be an additive engine change and is avoided for this topic).",
+    "Phone readability: at most 4-5 nodes and 1-2 floating labels per diagram stage; Board cells short; sims have 5 nodes max. Known backlog: crowded diagram steps keep small labels on phone, so the builder should keep diagram labels to node names plus one badge.",
+    "9 steps instead of the usual 6-8 because the topic needs two sims, two Board comparisons and a separate interview walkthrough; step 5 may be merged into step 3 if the builder finds the lesson long. Target 10-11 minutes, level Beginner to Intermediate.",
+    "prerequisite availability-reliability-durability has curriculum state only and no lesson yet when this contract was written; the lesson must not depend on its steps being present and states the single reused fact (parts in series multiply availability) in one line.",
+    "No AI/LLM examples."
+  ]
+}

@@ -53,3 +53,14 @@ next-env.d.ts
 # local binaries
 /bin/
 
+# secrets and credentials
+credentials/
+*.key
+
+
+# credentials
+credentials/
+# dev-ai: screenshots stay local, records are committed
+dev-ai/evidence/**/*.jpg
+dev-ai/state/.lock
+dev-ai/state/session.json

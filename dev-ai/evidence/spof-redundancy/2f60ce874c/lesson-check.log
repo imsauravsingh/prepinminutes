@@ -1,0 +1,12 @@
+ok - 10 steps with the planned engines
+ok - every shown node, flow end, badge and focus target exists and is shown
+ok - diagram steps show at most 5 nodes
+ok - learned never goes down and ends at the last learn item
+ok - sim specs are valid
+ok - survivor load: 3 x 60% -> 90% each after one loss; one survivor needs 180%, about 45% fail
+ok - shared-fate sim: zone outage leaves one copy, bad config leaves none
+ok - layers board has 7 rows, 2 columns of equal length; active-active board has 5 rows
+ok - layers board covers the required layers and at least two non-hardware ones
+ok - pick board has the five scenarios, each with a reason
+ok - walkthrough has 5 moves in order and ends with residual risks
+11 checks passed

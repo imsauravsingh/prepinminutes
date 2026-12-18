@@ -1,0 +1,189 @@
+{
+  "topic": "rate-limiting-admission-control",
+  "title": "Rate Limiter, Throttling & Admission Control",
+  "domain": "system-design",
+  "section": "Traffic & Resilience",
+  "type": "B",
+  "audience": "Beginner to mid-level; knows API gateways and caching basics, has seen HTTP status codes, has not designed a limiter. Priority P0, Intermediate.",
+  "objectives": [
+    {
+      "id": "O1",
+      "text": "Explain why a system limits traffic and choose the limit key and enforcement point",
+      "acceptance": "Step 1 shows the shop under four pressures (scraper, brute-force login, one noisy partner, cost spike) and Step 5 maps each to a key (IP, account, API key, endpoint) and a place (gateway vs service); the candidate can say which key fits login (IP plus account) and why IP alone fails behind a shared NAT",
+      "interview": "Design a rate limiter for a public API. What do you limit by, and where does it run?"
+    },
+    {
+      "id": "O2",
+      "text": "Compare fixed window, sliding log, sliding window counter, token bucket and leaky bucket with numbers",
+      "acceptance": "Step 2 columns table has the five algorithms with memory per key, burst behaviour and accuracy; Step 3 sim shows fixed window letting 200 requests through in 1 s across a boundary at limit 100/min while sliding log allows 100; candidate states one-line trade-off for each",
+      "interview": "What is wrong with a fixed window counter? Token bucket vs leaky bucket?"
+    },
+    {
+      "id": "O3",
+      "text": "Compute allow/reject decisions for sliding window counter, token bucket and leaky bucket",
+      "acceptance": "Sim values match the maths in the steps list: sliding counter estimate 99; token bucket 14 requests gives 10 allowed, 4 rejected, then 6 allowed after 3 s; leaky bucket queue 10, drain 2/s, 4 dropped",
+      "interview": "Walk me through what happens when 14 requests arrive at once to a bucket of 10 refilling at 2 per second."
+    },
+    {
+      "id": "O4",
+      "text": "Design a distributed limiter on Redis and name its failure modes",
+      "acceptance": "Step 4 trace shows two gateways doing GET-then-SET both reading 99 and both allowing (101 total), then atomic INCR/Lua returning 100 and 101 so the second is rejected; a hot-key frame and a local plus global split (4 nodes x 25 local tokens of 100) cut Redis calls to 1 per 25 requests",
+      "interview": "Your limiter runs on many gateways. How do you keep counts correct and fast? What if Redis dies?"
+    },
+    {
+      "id": "O5",
+      "text": "Respond correctly to limited clients and decide fail-open vs fail-closed, throttle vs reject",
+      "acceptance": "Step 5 compare shows 429 with Retry-After (15 s at :45 of a fixed window; 1 s for an empty token bucket refilling 2/s) and assigns fail-open to browsing and fail-closed or local fallback to login; candidate can state throttle (delay/queue) vs reject (429)",
+      "interview": "What does the client get when limited? If the limiter store is down, do you allow or block?"
+    },
+    {
+      "id": "O6",
+      "text": "Distinguish admission control (concurrency, priority) from rate limiting",
+      "acceptance": "Step 6 trace shows a limit of 100 req/s still overloading when latency rises from 0.2 s to 1 s (in-flight 20 becomes 100) while a concurrency limit of 20 caps load, with 15 of 20 slots reserved for checkout and 5 for browse",
+      "interview": "Rate limiting vs admission control: when is a request-per-second limit not enough?"
+    }
+  ],
+  "mandatoryConcepts": [
+    "Why limit: abuse, fairness, cost, protection",
+    "Limit key: user, API key, IP, endpoint",
+    "Placement: gateway vs service",
+    "Fixed window and boundary burst",
+    "Sliding log",
+    "Sliding window counter",
+    "Token bucket",
+    "Leaky bucket",
+    "Distributed limiter on Redis: atomic INCR/Lua, race, hot key, local+global split",
+    "429 and Retry-After",
+    "Throttle vs reject",
+    "Fail-open vs fail-closed",
+    "Admission control: concurrency limit and priority vs rate limiting"
+  ],
+  "supportingConcepts": [
+    "X-RateLimit-* headers",
+    "Per-tier quotas (free vs paid)",
+    "Idempotent retries with jittered backoff on the client",
+    "Redis key TTL and clock source",
+    "Little's law (in-flight = rate x latency)"
+  ],
+  "prerequisites": [
+    "api-gateway-reverse-proxy",
+    "caching-fundamentals",
+    "latency-vs-throughput"
+  ],
+  "misconceptions": [
+    "Limiting by IP alone is enough (NAT shares IPs, botnets rotate them)",
+    "Fixed window allows at most the limit in any minute (it allows 2x across a boundary)",
+    "Token bucket and leaky bucket are the same (bucket allows bursts; leaky smooths output)",
+    "GET then SET in Redis is fine (race)",
+    "If the limiter fails, always block (it can take the whole shop down)",
+    "A request rate limit protects against slow dependencies (it does not; concurrency does)"
+  ],
+  "interviewQuestions": [
+    "Design a rate limiter",
+    "Fixed window vs sliding window vs token bucket",
+    "How do you rate limit across many servers?",
+    "What do you return to the client?",
+    "Fail open or closed?",
+    "Rate limiting vs load shedding vs concurrency limits"
+  ],
+  "steps": [
+    {
+      "n": 1,
+      "goal": "Start here: the shop API under abuse. Question: how do we let good traffic through and stop the rest? Options with trade-offs: no limit, static block list, per-key limit, limit plus admission control. Stages: identify, count, decide, respond. Scenario pair: a scraper at 500 req/s on public search vs 5 login tries per minute on one account; exercise: pick the key for each.",
+      "engine": "overview",
+      "why": "Owner pattern PROBLEM step; frames why (abuse, fairness, cost, protection)."
+    },
+    {
+      "n": 2,
+      "goal": "Compare the five algorithms at limit 100/min: fixed window (1 counter, 2x boundary burst), sliding log (100 timestamps per key, exact), sliding window counter (2 counters, approximate), token bucket (2 values, bursts to capacity), leaky bucket (queue, smooth output).",
+      "engine": "exchanges + board:columns",
+      "why": "Pure compare; row-by-row reveal with memory, burst, accuracy, best for."
+    },
+    {
+      "n": 3,
+      "goal": "Sim the maths. Chapter A trace: limit 100/min, 100 requests at 00:59.5 and 100 at 01:00.5; fixed window allows 200 in 1 s, sliding log allows 100 and rejects 100. Chapter B trace: sliding window counter at 15 s into window, previous 84, current 36: estimate = 84 x (60-15)/60 + 36 = 63 + 36 = 99, below 100 so allow; current becomes 37, estimate 100, next request rejected. Chapter C trace: checkout token bucket capacity 10, refill 2/s, starts full; 14 requests at t=0 give 10 allowed, 4 rejected (429); at t=3 s 6 tokens refilled (cap 10) so 6 of 6 allowed. Leaky bucket same input: queue 10, drain 2/s, 4 dropped, 10th queued request leaves at t=5 s.",
+      "engine": "simChapters (3 traces)",
+      "why": "State changes over time with counters; 3 sims explain one decision, so simChapters."
+    },
+    {
+      "n": 4,
+      "goal": "Distributed limiter on Redis with sim trace. Frame 1: gateways A and B each GET count=99 then SET 100, both allow, true count 101 (race). Frame 2: INCR key atomically returns 100 (allow) and 101 (reject); fixed window sets EXPIRE 60 on first INCR; token bucket as one Lua script (read, refill, take, write). Frame 3: hot key, one IP at 50,000 req/s hits a single Redis shard. Frame 4: local plus global split, 4 gateways each take 25 tokens of the 100/min budget, Redis calls drop to 1 per 25 requests (4%), cost is up to 25 per node of slack.",
+      "engine": "prepsim:trace",
+      "why": "Message sequence and counters over time; race only visible as frames."
+    },
+    {
+      "n": 5,
+      "goal": "Reason through 4 cases with explain cards. Evidence: login brute force (key IP+account, 5/min, fail-closed or local fallback), public search scraper (API key, 100/min, fail-open, 429 with Retry-After 15 at :45), checkout burst (user, token bucket 10 + 2/s, Retry-After 1 s since 0 tokens refill 2/s, throttle by queueing vs reject), partner API (key quota per tier, enforced at gateway). Decision, Change the choice, Interview answer per case. Include gateway vs service placement: gateway for coarse per-key limits, service for per-resource or cost-based limits.",
+      "engine": "exchanges + explain",
+      "why": "Reasoning through key, place, response and failure mode with the shop's endpoints."
+    },
+    {
+      "n": 6,
+      "goal": "Admission control sim live: checkout takes 0.2 s so 20 in-flight slots serve 100/s (20/0.2). Rate limit 100 req/s alone: when the payment dependency slows to 1 s, in-flight rises to 100 x 1 = 100, queues and timeouts follow. Concurrency limit 20 rejects the excess immediately. Priority: 15 slots reserved for checkout, 5 for browse; browse flood leaves checkout untouched. Pointers: backpressure-load-shedding, circuit-breaker-bulkhead.",
+      "engine": "prepsim:live",
+      "why": "Weighted traffic with counters and a switch (concurrency limit on/off, priority on/off)."
+    },
+    {
+      "n": 7,
+      "goal": "Choose: 4 scenarios with signal, best fit, rationale with accepted cost, what would change it. (1) Login attacks: sliding log or small fixed counter per account, accepts memory for exactness. (2) Public API fairness at scale: sliding window counter, accepts approximation. (3) Checkout with legit bursts: token bucket, accepts bursts to capacity. (4) Protect a fixed-rate downstream (payment): leaky bucket or concurrency limit, accepts added latency.",
+      "engine": "compare",
+      "why": "Owner pattern SOLUTION step."
+    },
+    {
+      "n": 8,
+      "goal": "Interview answer: wide final topology (client, gateway with local bucket, Redis, services with concurrency limit); two focused exchanges (429 with Retry-After; Redis fail-open fallback). Explain cards: Evidence, Decision, Change the choice, Interview answer.",
+      "engine": "exchanges + explain",
+      "why": "Owner pattern RECAP step."
+    }
+  ],
+  "engines": [
+    "overview",
+    "exchanges",
+    "board:columns",
+    "prepsim:trace",
+    "prepsim:live",
+    "simChapters",
+    "explain",
+    "compare"
+  ],
+  "scenarios": [
+    {
+      "id": "S1",
+      "change": "limit 100/min, 100 requests at 00:59.5 and 100 at 01:00.5, switch fixed window to sliding log",
+      "expect": "allowed in 1 s changes from 200 to 100"
+    },
+    {
+      "id": "S4",
+      "change": "switch Redis update from GET+SET to atomic INCR",
+      "expect": "true count never exceeds limit; second concurrent request rejected"
+    },
+    {
+      "id": "S5",
+      "change": "dependency latency 0.2 s to 1 s with concurrency limit on",
+      "expect": "in-flight capped at 20; accepted throughput falls from 100/s to 20/s; excess gets fast 503/429"
+    },
+    {
+      "id": "S6",
+      "change": "Redis down 30 s, limiter set fail-open vs fail-closed",
+      "expect": "fail-open allows all (login unprotected); fail-closed rejects all (shop down); local fallback bucket limits per node"
+    }
+  ],
+  "outOfScope": [
+    "backpressure-load-shedding (pointer only)",
+    "circuit-breaker-bulkhead (pointer only)",
+    "WAF/DDoS network-layer defence",
+    "CAPTCHA and bot scoring",
+    "Redis cluster internals"
+  ],
+  "files": [
+    "src/content/lessons/system-design/rate-limiting-admission-control.ts",
+    "src/content/lessons/system-design/rate-limiting-admission-control.check.mjs"
+  ],
+  "assumptions": [
+    "No web research needed; algorithms and Redis INCR/Lua semantics are standard and stable",
+    "All numbers are illustrative and seeded; sim values recomputed by the check must match the maths above",
+    "Retry-After uses delta-seconds form; X-RateLimit-* headers are de facto, not a standard",
+    "Needs only existing engines; no engine change",
+    "Sliding window counter allows when estimate is below the limit before counting the request"
+  ]
+}

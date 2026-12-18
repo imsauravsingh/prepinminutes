@@ -1,0 +1,218 @@
+{
+  "topic": "stateful-vs-stateless",
+  "title": "Stateful vs Stateless Architecture",
+  "domain": "system-design",
+  "section": "Fundamentals",
+  "category": "Scaling Basics",
+  "fundamentalsIndex": 12,
+  "type": "B",
+  "format": "Flow + Sim",
+  "audience": "Beginner to mid-level. Has seen load-balancers-traffic, horizontal-vs-vertical-scaling (which said 'servers must be stateless' in one step without teaching it) and availability-reliability-durability. Likely says 'just use Redis' or 'use JWT' without knowing the trade-off, and thinks stateful means bad.",
+  "objectives": [
+    {
+      "id": "O1",
+      "text": "Define state and spot where it hides on an app server: login session, in-memory cache, files on local disk, open websocket connections.",
+      "acceptance": "A diagram step shows a user logging in on App 1 (session kept in its memory), the next request routed to App 2, and the user asked to log in again. A Board sort step has the reader classify at least 6 items (login session in memory, product cache in memory, upload saved to local disk, open websocket, parsed request body, config read at start) as 'needs a plan' or 'safe to keep local' with a reason each. The candidate can define state as 'anything the next request needs that the server remembers from an earlier one'.",
+      "interview": "What is the difference between a stateful and a stateless service? Give examples of state."
+    },
+    {
+      "id": "O2",
+      "text": "Explain why stateless app tiers scale out and fail over easily, and that the state does not vanish, it moves out.",
+      "acceptance": "A diagram step shows 3 identical app servers over one shared store: any server serves any request, one server is crashed and the user's next request succeeds on another with no re-login, and a new server added takes traffic with nothing to copy. Text states the three wins in one line each: add or remove servers freely, a crash loses nothing, deploys and auto-scaling are routine.",
+      "interview": "Why do we want the web tier to be stateless? What happens when one instance dies?"
+    },
+    {
+      "id": "O3",
+      "text": "Externalise state to the right place and compare the session options: shared session store, signed token (JWT) and sticky sessions, with the trade-off of each.",
+      "acceptance": "The diagram step maps each kind of state to a home: session to a shared store, uploads to object storage, durable data to the database, cache to a shared cache. A Board columns step compares sticky sessions, shared session store and signed token row by row (where the state lives, survives a server crash, extra hop or size per request, revoking a session, main risk) so that a token is shown as fast to scale but hard to revoke and bloating every request, and the shared store as an extra hop and a new dependency to keep highly available.",
+      "interview": "Where do you keep session data when you have 10 app servers? JWT or server-side sessions?"
+    },
+    {
+      "id": "O4",
+      "text": "Show what sticky sessions cost: uneven load, lost sessions on crash or scale-in, and a slow path to rebalance.",
+      "acceptance": "A PrepSim live step has switches 'Sticky sessions' and 'Shared session store' and an event switch 'Crash a server'. Counters show requests served, forced re-logins (%), busiest server share and average latency. With plain round robin and in-memory sessions most requests force re-login; with sticky on re-logins fall to near zero and a hot server share rises above an even split; crashing a server with sticky on logs out that server's users; with the shared store on re-logins stay near zero through the crash while latency rises by one small hop (illustrative). Notes state numbers are illustrative.",
+      "interview": "What are sticky sessions and why would you avoid them?"
+    },
+    {
+      "id": "O5",
+      "text": "Explain when stateful is the right design (databases, websocket and game servers, stream processors) and how it is handled: partition state by key with a router, replicate it, and drain before removal.",
+      "acceptance": "A diagram step shows a router sending 'room 7' always to owner node A, with a replica on another node and 3 owners in total, labelled as state partitioned by key. A PrepSim trace step walks a rolling deploy of a websocket node: stop new connections, existing connections drain or are told to reconnect, clients reconnect to another node, node stops, with a connection counter reaching 0 before shutdown. The candidate can say stateful components are managed by ownership, replication and graceful drain rather than avoided.",
+      "interview": "Not everything can be stateless. How do you run a stateful service, for example a chat or game server, safely?"
+    },
+    {
+      "id": "O6",
+      "text": "Say it in an interview: keep the request tier stateless, push state to stores built to hold it, name the cost, and choose per component.",
+      "acceptance": "A closing Board flip step gives recall cards including a 4-sentence 'Say it' answer that names state kinds, where each goes, the sticky/JWT trade-off and where stateful is kept on purpose, plus cards pointing next to load balancing, caching and auth topics.",
+      "interview": "How would you make this service horizontally scalable? What would you do with the sessions?"
+    }
+  ],
+  "mandatoryConcepts": [
+    "State: data a server remembers between requests that a later request depends on",
+    "Stateless service: any instance can serve any request; each request carries or can look up everything it needs",
+    "Hidden state on app servers: in-memory sessions, in-process cache, files on local disk, open connections (websockets)",
+    "Why stateless: free horizontal scaling, crash loses nothing, simple deploys, auto-scaling",
+    "State moves, it is not removed: shared session store, database, object storage, shared cache",
+    "Token-based sessions (signed token such as JWT): no server lookup, but hard to revoke, size on every request, claims go stale",
+    "Sticky sessions (session affinity): same user to same server; costs are uneven load, lost sessions on crash or scale-in, harder deploys",
+    "Stateful is right and unavoidable for databases, websocket and game servers, stream processors",
+    "Handling stateful: partition by key (ownership via router or hashing), replicate, drain connections before shutdown",
+    "Interview phrasing: stateless request tier + stateful stores; say the trade-off of each choice"
+  ],
+  "supportingConcepts": [
+    "Idempotent retries are easier when servers are stateless (one line)",
+    "Shared session store becomes a dependency that must itself be replicated (points to spof-redundancy)",
+    "Cookies carry only a session id; the data stays on the server side (one line)",
+    "Websocket reconnect with backoff and resuming from a last-seen id (one line)",
+    "Read-only config and immutable data are 'safe state' since every instance has the same copy",
+    "Warm-up cost: stateless instances with local caches start cold (one line, details in caching-fundamentals)",
+    "Stream processors keep local state plus a checkpoint or changelog so a restarted node can rebuild it (one line)"
+  ],
+  "prerequisites": [
+    "load-balancers-traffic",
+    "horizontal-vs-vertical-scaling",
+    "availability-reliability-durability"
+  ],
+  "misconceptions": [
+    "Stateless means the system has no state. The state lives somewhere else, in stores designed for it.",
+    "Stateful is bad. Databases, game servers and stream processors are stateful by design; the skill is managing it.",
+    "Sticky sessions are a fine permanent fix. They skew load, lose sessions on crash and make scale-in and deploys painful.",
+    "JWT is just better than sessions. It removes the lookup but makes revocation and forced logout hard and grows every request.",
+    "A shared session store fixes everything. It adds a hop and a new dependency that needs its own redundancy.",
+    "A local in-memory cache is stateless. It is state that can be stale or missing on another instance.",
+    "Putting uploads on the app server's disk is fine behind a load balancer. The next request may hit a server without the file."
+  ],
+  "interviewQuestions": [
+    "What is the difference between stateful and stateless services?",
+    "Why should the web tier be stateless?",
+    "Where would you store user sessions with many app servers?",
+    "JWT versus server-side sessions: what are the trade-offs?",
+    "What are sticky sessions and what problems do they cause?",
+    "Where would you store user-uploaded files?",
+    "How do you run a websocket or game server at scale, and how do you deploy it without dropping everyone?",
+    "Which parts of your design are stateful, and why is that acceptable?"
+  ],
+  "steps": [
+    {
+      "n": 1,
+      "goal": "Hook: user logs in on App 1, session in its memory; next request goes to App 2 and the user is logged out. Define state (O1).",
+      "engine": "diagram",
+      "why": "Something flows and breaks. Nodes: user, load balancer, App 1, App 2 (4 blocks). Max 3 floating labels: 'session' pill on App 1, 'no session' pill on App 2, one flow label."
+    },
+    {
+      "n": 2,
+      "goal": "Where state hides: classify 6 items as needs a plan or safe to keep local (O1).",
+      "engine": "board:sort",
+      "why": "Classification of session, in-memory cache, local-disk upload, websocket, request body, read-only config."
+    },
+    {
+      "n": 3,
+      "goal": "Externalise: app servers stateless over a shared store, object storage and database; crash one server and the user carries on; add one and it works at once (O2, O3).",
+      "engine": "diagram",
+      "why": "Flow plus failure. Nodes: user and LB shown as one 'users' block, App (one block with three-server look via a state pill), session store, object storage, database = 5 blocks. Max 3 labels per stage: 'any server' pill, 'crashed' badge, 'session store' name. Builder may use two focus stages across two steps if crowded, keeping the 8-step total by merging step 2 if needed; no extra engine."
+    },
+    {
+      "n": 4,
+      "goal": "Compare session options row by row: sticky, shared store, signed token (JWT): where state lives, crash survival, per-request cost, revocation, main risk (O3).",
+      "engine": "board:columns",
+      "why": "Pure comparison; row-by-row reveal; cells under 8 words for phone. Auth detail (OAuth, refresh tokens, key rotation) stays out."
+    },
+    {
+      "n": 5,
+      "goal": "Sticky sessions cost: flip switches for sticky, shared store and 'crash a server' and watch re-login %, busiest server share and latency (O4).",
+      "engine": "prepsim:live",
+      "why": "Weighted traffic with counters and switches fits the what-if and uses an existing engine; no new Try It rules module needed. Paths: served normally via store or affinity, forced re-login (hits a server without the session), lost on crashed server. 4-5 nodes: users, load balancer, app servers, session store (and optionally a crashed-server marker via switch 'down')."
+    },
+    {
+      "n": 6,
+      "goal": "When stateful is right: router sends 'room 7' to its owner node, replica on another node, state partitioned by key (O5).",
+      "engine": "diagram",
+      "why": "Routing by ownership is a flow. Nodes: client, router, owner A, owner B, replica (5 blocks). Labels: 'room 7' flow, 'replica' pill, 'partitioned by key' name; max 3 per stage. Mentions consistent hashing by name only."
+    },
+    {
+      "n": 7,
+      "goal": "Drain before removal: rolling deploy of a websocket node; stop new connections, drain existing, clients reconnect elsewhere, node stops at 0 connections (O5).",
+      "engine": "prepsim:trace",
+      "why": "State changing over time (connection counts per node across frames). Vars: node A connections, node B connections, state of node A (accepting, draining, stopped). Illustrative numbers."
+    },
+    {
+      "n": 8,
+      "goal": "Say it: 4-sentence answer plus recall cards (state kinds and homes, sticky costs, JWT trade-off, when stateful is right, what to mention next) (O6).",
+      "engine": "board:flip",
+      "why": "Recall facts. Include pointers to load-balancers-traffic, caching-fundamentals and Intermediate authentication topics as 'mention next'."
+    }
+  ],
+  "engines": [
+    "diagram",
+    "board:sort",
+    "board:columns",
+    "prepsim:live",
+    "prepsim:trace",
+    "board:flip"
+  ],
+  "scenarios": [
+    {
+      "id": "S1",
+      "change": "Step 1: log in on App 1, then request lands on App 2",
+      "expect": "App 2 shows no session; user bounced to login; text defines state"
+    },
+    {
+      "id": "S2",
+      "change": "Step 2: classify the six items",
+      "expect": "session, in-memory cache, local upload, websocket -> needs a plan; request body and read-only config -> safe to keep local; each with a reason"
+    },
+    {
+      "id": "S3",
+      "change": "Step 3: crash one server, then add one",
+      "expect": "user's next request succeeds on another server with the session from the store; new server serves at once; shared store is flagged as a dependency to keep available"
+    },
+    {
+      "id": "S4",
+      "change": "Step 5: all switches off (round robin, in-memory sessions)",
+      "expect": "high forced re-login %, even load split"
+    },
+    {
+      "id": "S5",
+      "change": "Step 5: sticky on",
+      "expect": "re-logins near zero, busiest server share above an even split (hot server)"
+    },
+    {
+      "id": "S6",
+      "change": "Step 5: sticky on, then crash a server",
+      "expect": "that server's users are forced to re-login; counter rises; note says sticky does not survive loss of the server"
+    },
+    {
+      "id": "S7",
+      "change": "Step 5: shared store on, then crash a server",
+      "expect": "re-logins stay near zero, latency up by one small hop, load even; note says the store is now the dependency"
+    },
+    {
+      "id": "S8",
+      "change": "Step 7: play the drain trace",
+      "expect": "node A goes accepting -> draining -> stopped only after its connection count reaches 0; node B absorbs reconnects; no frame shows a stop with open connections"
+    }
+  ],
+  "outOfScope": [
+    "Load-balancer algorithms, health checks, consistent hashing for routing (load-balancers-traffic, consistent-hashing; mention by name)",
+    "Cache design, eviction, invalidation, Redis internals (caching-fundamentals; mention that a shared cache is state in a store)",
+    "Authentication and authorization depth: OAuth, refresh tokens, token rotation, signing algorithms, SSO (Intermediate authn; only the stateless-token versus server-session trade-off)",
+    "Replication protocols, quorum, consensus, sharding mechanics (Intermediate topics)",
+    "Stream processing frameworks and checkpoint internals (one line only)",
+    "Kubernetes StatefulSets, volume claims and orchestration details",
+    "Websocket protocol mechanics (real-time topics)",
+    "AI/LLM topics"
+  ],
+  "files": [
+    "src/content/lessons/system-design/stateful-vs-stateless.ts",
+    "src/content/lessons/system-design/stateful-vs-stateless.check.mjs"
+  ],
+  "assumptions": [
+    "Research skipped (0 of 2 rounds used): stateless/stateful, sticky sessions, shared session stores, JWT revocation and size trade-offs, and connection draining are standard, well-established material; the lesson names no company or product claims. Wording stays generic ('shared store', 'object storage', 'signed token'); Redis may appear once as an example only.",
+    "No engine change: PrepSim live (existing, switches with weights/ms/down) covers the sticky what-if, so no new Try It rules module is proposed. If the builder finds PrepSim live cannot show 'busiest server share' as a counter, fall back to the 'pct' counter on a dedicated hot-server path and report it; do not invent an engine. A Try It module would be needed only if the owner wants a diagram-based what-if; it would then be a new additive module `sessions`, registered in rules/index.ts, existing modules untouched.",
+    "Sim numbers are illustrative and labelled so: round robin with in-memory sessions across 3 servers forces re-login on about 2 of 3 requests after login (expected 67%); sticky ~0% with one hot server holding about 50% share; shared store ~0% re-login with about +2 ms per request (one extra hop). Builder fixes final weights and the check file proves the counters move in the stated directions.",
+    "Statelessness is introduced here for the first time in depth; horizontal-vs-vertical-scaling step 4 only named it ('keep nothing on the server that the next request will need'), so step 1 may echo that sentence but must not repeat that lesson's balancer + shared store diagram; this lesson starts from the failure (lost session) and goes deeper into what state is and where it goes.",
+    "Phone readability: at most 3 floating labels per diagram step, 4-5 nodes; known crowded-step limits in dev-ai/knowledge/backlog.md; steps 3 and 6 are the likely crowded ones, check them in phone review.",
+    "Step count 8, consistent with sibling Fundamentals lessons; length about 9-10 minutes, level Beginner to Intermediate.",
+    "Next-topic pointers (flip card only): load-balancers-traffic for affinity algorithms, caching-fundamentals for shared cache, Intermediate authentication for token depth.",
+    "No AI/LLM examples."
+  ]
+}

@@ -1,0 +1,97 @@
+{
+  "topic": "cdn-edge-caching",
+  "id": "CMP003",
+  "title": "CDN & Edge Caching Architecture",
+  "domain": "system-design",
+  "section": "Fundamentals",
+  "category": "Data & Caching Basics",
+  "priority": "P1",
+  "type": "B",
+  "audience": "Beginner to mid-level. Already knows hit/miss, hit ratio, TTL, invalidation, eviction and stampede from caching-fundamentals, and that latency has a distance floor from latency-vs-throughput. Has used a website but may never have set a Cache-Control header.",
+  "objectives": [
+    { "id": "O1", "text": "Explain what a CDN is and why it helps: edge PoPs near users serve cached copies, the origin only sees misses.", "acceptance": "A diagram step shows a far-away user, a nearby edge PoP, and the origin. A hit flow ends at the edge with a short ms pill; a miss flow continues to the origin and fills the edge. Step text names PoP, edge and origin and says the win is distance plus offload. Max 3 floating labels.", "interview": "How does a CDN make a site faster and cheaper to run?" },
+    { "id": "O2", "text": "Explain the cache key: what makes two requests the same cached object, and how query strings, cookies and Vary can fragment the cache.", "acceptance": "A trace step steps through at least 5 requests, showing the key built for each and hit or miss. At least one case shows a tracking query parameter (or cookie) creating a separate key and a miss, and the fix (ignore it in the key) restoring a hit. Hit ratio counter updates per frame.", "interview": "Your CDN hit ratio is only 30%. What do you check first?" },
+    { "id": "O3", "text": "Control freshness with Cache-Control: max-age vs s-maxage, public vs private, no-store, stale-while-revalidate.", "acceptance": "A compare board has one row per directive with who it applies to (browser, CDN, both) and a one-line effect. s-maxage row says it applies to shared caches only; private row says CDN must not store; no-store row says nobody stores. Cells under 10 words.", "interview": "What does Cache-Control: public, max-age=60, s-maxage=3600 do?" },
+    { "id": "O4", "text": "Choose how to update content: purge (invalidate) vs versioned or fingerprinted URLs, and say why versioned URLs are the default for static assets.", "acceptance": "A trace shows a deploy with the same URL: edge and browser keep serving the old file until purge or TTL, with a visible stale window. A second run with a new URL (app.v2.js style hash) shows an immediate fresh fetch with no purge and the old copy simply ageing out. Frame text states the trade-off (purge: fast but fiddly and eventually consistent across PoPs; versioning: needs HTML to change, which stays short-TTL).", "interview": "You deployed a bug fix to a JS file but users still see the old one. Why and how do you fix it?" },
+    { "id": "O5", "text": "Explain origin shield (tiered caching) and request collapsing: many PoPs missing the same object produce one origin request, not one per PoP.", "acceptance": "A live sim has a switch for origin shield on/off and a traffic control for a cold object. Origin requests/s counter is visibly higher with shield off than on, and the direction is proven by a check file. Text mentions that this is the CDN-level cousin of the stampede fix from caching-fundamentals.", "interview": "A new video goes viral and your origin falls over even though you use a CDN. What happened and what do you do?" },
+    { "id": "O6", "text": "Say what a CDN is and is not for: static and public content, video segments and cacheable API responses vs per-user, authenticated, POST and fast-changing data; mention that a CDN also terminates TLS, absorbs DDoS and can run edge logic.", "acceptance": "A sort board classifies at least 6 items into cache at edge / do not cache at edge, with a one-line reason each, including one nuance (public API list can be cached with a 5-30 s TTL; a page with a session cookie by default should not). A pick or flip step recalls the main decisions.", "interview": "Which parts of our system would you put behind a CDN, and which not?" }
+  ],
+  "mandatoryConcepts": [
+    "CDN, edge PoP, origin, and why distance matters (latency floor)",
+    "Hit vs miss at the edge, origin offload, cache hit ratio at the CDN",
+    "Cache key (URL, query string, headers, Vary) and cache fragmentation",
+    "Cache-Control: max-age, s-maxage, public/private, no-store, stale-while-revalidate",
+    "Purge/invalidation vs versioned (fingerprinted) URLs",
+    "Static vs dynamic content and what not to cache at the edge",
+    "Origin shield / tiered caching and request collapsing"
+  ],
+  "supportingConcepts": [
+    "Pull CDN (fetch on first miss) vs push CDN (upload ahead), pull being the default",
+    "Conditional requests: ETag / If-None-Match returning 304",
+    "Anycast or DNS-based routing to the nearest PoP, one sentence only",
+    "Other CDN jobs: TLS termination, DDoS absorption, compression, image resizing, edge compute",
+    "Video and large-file delivery as chunked cacheable segments",
+    "Real systems as examples only: CloudFront, Cloudflare, Akamai, Fastly"
+  ],
+  "prerequisites": ["caching-fundamentals", "latency-vs-throughput"],
+  "misconceptions": [
+    "A CDN only helps with images and static sites (it also offloads cacheable API responses, video, and absorbs traffic spikes and attacks).",
+    "Purging is the normal way to ship updates (versioned URLs are the default; purge is for emergencies and HTML).",
+    "max-age and s-maxage are the same (s-maxage is for shared caches like the CDN and overrides max-age there).",
+    "private means encrypted (it means only the user's browser may store it).",
+    "A CDN makes the origin unnecessary (cold PoPs, misses, uncacheable and dynamic requests still reach it).",
+    "A higher TTL is always better (it trades freshness and rollback speed for hit ratio).",
+    "Caching anything with a cookie is fine (a Set-Cookie or user-specific response cached publicly leaks one user's data to another)."
+  ],
+  "interviewQuestions": [
+    "How does a CDN work and what problem does it solve?",
+    "Walk me through a request that is a hit at the edge and one that is a miss.",
+    "Your hit ratio is low. How do you diagnose and raise it?",
+    "How do you make sure users get a new version of a JS bundle after deploy?",
+    "What is the difference between max-age and s-maxage?",
+    "What would you never cache on a CDN?",
+    "What is an origin shield and when do you need one?"
+  ],
+  "steps": [
+    { "n": 1, "goal": "Why an edge: a user far from the origin pays distance on every request; a nearby PoP answers hits fast and only misses travel to the origin and fill the edge (O1).", "engine": "diagram", "why": "Something flows between places and distance is the point. 3 nodes: user, edge PoP, origin. Max 3 labels: 'hit' ms pill, 'miss' ms pill, 'fills edge' flow label. ms values illustrative (edge about 20 ms, origin about 200 ms cross-region); do not redo the latency table, point back to latency-vs-throughput. Stage focus on hit then miss." },
+    { "n": 2, "goal": "Cache key: the edge decides same or different object from URL plus selected headers; a tracking query parameter makes every request a separate key and a miss; ignoring it in the key fixes the hit ratio (O2).", "engine": "prepsim:trace", "why": "State over time: the key built per request, hit or miss, running hit-ratio counter. Frames: 5-6 requests to the same image with ?utm=a, ?utm=b ... then the 'ignore utm in key' frame. A diagram cannot show the key changing per request." },
+    { "n": 3, "goal": "Freshness headers: what each Cache-Control directive tells the browser and the CDN (O3).", "engine": "board:columns", "why": "Pure comparison, row-by-row reveal, one row per directive (max-age, s-maxage, public, private, no-store, stale-while-revalidate) with columns 'applies to' and 'effect'. Highlight s-maxage and the usual static-asset recipe public, max-age=31536000, immutable. Cells under 10 words." },
+    { "n": 4, "goal": "Shipping a change: same URL stays stale until purge or TTL; a fingerprinted URL is fetched fresh at once and the old copy just ages out (O4).", "engine": "prepsim:trace", "why": "State over time: edge copy, browser copy, what the user sees, per frame across two scenarios (same URL then new URL). Shows the stale window that a diagram would hide. Closing frame: purge for emergencies and HTML, versioned URLs for assets. Illustrative values." },
+    { "n": 5, "goal": "Origin shield: a cold object requested through many PoPs hits the origin once per PoP; a shield tier collapses them into one (O5).", "engine": "prepsim:live", "why": "Weighted traffic with counters and switches is the clearest way to show origin requests/s with and without the shield (pattern: live sim for hit/miss what-ifs). Switches: shield on/off, object cold/warm. Counters: origin req/s, edge hit ratio. Paths: edge hit, miss via shield, miss direct. Counters must carry the lesson on phone (dots hidden)." },
+    { "n": 6, "goal": "What to put on the CDN: classify 7 items as edge-cache or not (O6).", "engine": "board:sort", "why": "Classification with a reason each. Items: fingerprinted JS bundle, product image, video segment, public API list (short TTL), logged-in dashboard JSON, checkout POST, page with session cookie. Includes the nuance that a public API list can be cached 5-30 s." },
+    { "n": 7, "goal": "Decide: stale file after deploy, origin overloaded by a viral new object, low hit ratio, private user data on the edge (O2-O6).", "engine": "board:pick", "why": "Scenario to decision with plausible wrong options (e.g. purge everything vs fingerprinted URLs; bigger origin vs origin shield; raise TTL vs fix the cache key). Tests applied judgment, not recall." },
+    { "n": 8, "goal": "Say it: recall the key terms and the 30-second answer (PoP, origin, cache key, s-maxage, versioned URL, origin shield, what not to cache) (O1-O6).", "engine": "board:flip", "why": "Facts to recall map to flip cards; ends the lesson with the interview-ready summary and a pointer to distributed-caching-redis for the app-side cache." }
+  ],
+  "engines": ["diagram", "prepsim:trace", "board:columns", "prepsim:live", "board:sort", "board:pick", "board:flip"],
+  "scenarios": [
+    { "id": "S1", "change": "Step 1: play hit then miss", "expect": "hit ends at the edge with the short ms pill; miss goes on to the origin with the longer ms pill and fills the edge" },
+    { "id": "S2", "change": "Step 2: advance frames through ?utm=a, ?utm=b, then apply 'ignore utm in key'", "expect": "each different utm shows a new key and a miss; hit-ratio counter stays low; after the fix the same requests become hits and the counter climbs" },
+    { "id": "S3", "change": "Step 4: run same-URL then new-URL scenario", "expect": "same URL shows a stale window for edge and browser after deploy; new fingerprinted URL shows the new file immediately" },
+    { "id": "S4", "change": "Step 5: origin shield off to on, object cold", "expect": "origin req/s drops from about one per PoP to about one in total; edge hit ratio unchanged for warm traffic" },
+    { "id": "S5", "change": "Step 6: place all 7 items", "expect": "fingerprinted bundle, image, video segment and public API list go to cache; dashboard JSON, checkout POST and cookie page do not; each placement shows its reason" }
+  ],
+  "outOfScope": [
+    "Redis and app-level shared caches (distributed-caching-redis)",
+    "Cache patterns, eviction, stampede in general (caching-fundamentals; only referenced)",
+    "DNS and anycast routing internals (one sentence)",
+    "TLS handshake details, HTTP/2 and HTTP/3 internals",
+    "Edge compute and serverless at the edge beyond a mention",
+    "Streaming protocols (HLS/DASH) in depth, CDN vendor pricing and feature comparisons",
+    "Load balancing at the origin (load-balancers-traffic)",
+    "AI/LLM topics"
+  ],
+  "files": [
+    "src/content/lessons/system-design/cdn-edge-caching.ts",
+    "src/content/lessons/system-design/cdn-edge-caching.check.mjs"
+  ],
+  "assumptions": [
+    "Research rounds 0 of 0 used: CDN basics, Cache-Control semantics (RFC 9111), cache keys, versioned URLs and tiered caching are standard, stable material. Sources list is empty; vendor names appear only as examples.",
+    "Illustrative numbers, labelled as such: edge hit about 20 ms, origin miss about 200 ms (user in another region). Traffic in step 5 is a made-up cold object requested through 6 PoPs; check file proves the direction of each counter, not real figures.",
+    "Pull CDN is taught as the default; push is one supporting sentence.",
+    "No Try It step: the existing `cache` rules module bakes in 1 ms cache / 20 ms database / 2,000 qps capacity, which does not fit CDN numbers, and a hit-ratio slider would repeat caching-fundamentals step 3. Origin offload is shown with PrepSim live instead.",
+    "Phone readability: step 1 diagram has 3 nodes and 3 labels; step 5 is the crowded step, so counters carry the lesson.",
+    "Length about 10 minutes, Beginner to Intermediate, P1, curriculum id CMP003 taken from dev-ai/state/curriculum/system-design.json.",
+    "The previous topic's out-of-scope list mentions HTTP cache headers here; step 3 covers them, so no separate topic is assumed."
+  ],
+  "engineChange": null
+}

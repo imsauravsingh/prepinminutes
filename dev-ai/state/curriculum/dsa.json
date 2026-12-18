@@ -1,0 +1,410 @@
+[
+  {
+    "slug": "big-o-and-complexity",
+    "title": "Big-O & Complexity",
+    "id": "DSA41",
+    "priority": "P1",
+    "section": "Fundamentals",
+    "category": "Getting Started"
+  },
+  {
+    "slug": "how-to-approach-a-coding-round",
+    "title": "How to Approach a Coding Round",
+    "id": "DSA42",
+    "priority": "P1",
+    "section": "Fundamentals",
+    "category": "Getting Started"
+  },
+  {
+    "slug": "arrays-and-hashing-basics",
+    "title": "Arrays & Hashing Basics",
+    "id": "DSA43",
+    "priority": "P1",
+    "section": "Fundamentals",
+    "category": "Arrays & Strings"
+  },
+  {
+    "slug": "arrays-two-pointers",
+    "title": "Two Pointers",
+    "id": "DSA01",
+    "priority": "P0",
+    "section": "Fundamentals",
+    "category": "Arrays & Strings"
+  },
+  {
+    "slug": "strings-palindromes-parsing",
+    "title": "String Parsing & Palindromes",
+    "id": "DSA06",
+    "priority": "P0",
+    "section": "Fundamentals",
+    "category": "Arrays & Strings"
+  },
+  {
+    "slug": "strings-anagrams-grouping",
+    "title": "Anagrams & Frequency Counting",
+    "id": "DSA07",
+    "priority": "P0",
+    "section": "Fundamentals",
+    "category": "Arrays & Strings"
+  },
+  {
+    "slug": "recursion-basics",
+    "title": "Recursion Basics",
+    "id": "DSA44",
+    "priority": "P1",
+    "section": "Fundamentals",
+    "category": "Core Tools"
+  },
+  {
+    "slug": "stack-queue-foundations",
+    "title": "Stack Foundations",
+    "id": "DSA17",
+    "priority": "P0",
+    "section": "Fundamentals",
+    "category": "Core Tools"
+  },
+  {
+    "slug": "binary-search-boundaries",
+    "title": "Classic Binary Search",
+    "id": "DSA09",
+    "priority": "P0",
+    "section": "Fundamentals",
+    "category": "Core Tools"
+  },
+  {
+    "slug": "sliding-window-fixed-dynamic",
+    "title": "Sliding Window",
+    "id": "DSA02",
+    "priority": "P0",
+    "section": "Intermediate",
+    "category": "Arrays & Intervals"
+  },
+  {
+    "slug": "prefix-sums-hash-tables",
+    "title": "Prefix Sums",
+    "id": "DSA03",
+    "priority": "P0",
+    "section": "Intermediate",
+    "category": "Arrays & Intervals"
+  },
+  {
+    "slug": "kadane-inversions-math",
+    "title": "Kadane's Algorithm",
+    "id": "DSA04",
+    "priority": "P0",
+    "section": "Intermediate",
+    "category": "Arrays & Intervals"
+  },
+  {
+    "slug": "matrix-traversal-manipulation",
+    "title": "2D Matrix",
+    "id": "DSA05",
+    "priority": "P1",
+    "section": "Intermediate",
+    "category": "Arrays & Intervals"
+  },
+  {
+    "slug": "intervals",
+    "title": "Intervals",
+    "id": "DSA45",
+    "priority": "P1",
+    "section": "Intermediate",
+    "category": "Arrays & Intervals"
+  },
+  {
+    "slug": "binary-search-rotated-arrays",
+    "title": "Rotated & Modified Arrays",
+    "id": "DSA10",
+    "priority": "P0",
+    "section": "Intermediate",
+    "category": "Binary Search"
+  },
+  {
+    "slug": "binary-search-answer-space",
+    "title": "Binary Search on Answer",
+    "id": "DSA11",
+    "priority": "P0",
+    "section": "Intermediate",
+    "category": "Binary Search"
+  },
+  {
+    "slug": "linked-list-reversals-cycles",
+    "title": "Reversal & Fast/Slow Pointers",
+    "id": "DSA13",
+    "priority": "P0",
+    "section": "Intermediate",
+    "category": "Linked List"
+  },
+  {
+    "slug": "linked-list-multi-merge-math",
+    "title": "Merging & Arithmetic",
+    "id": "DSA14",
+    "priority": "P0",
+    "section": "Intermediate",
+    "category": "Linked List"
+  },
+  {
+    "slug": "lru-cache-composite-structure",
+    "title": "LRU Cache",
+    "id": "DSA16",
+    "priority": "P0",
+    "section": "Intermediate",
+    "category": "Linked List"
+  },
+  {
+    "slug": "monotonic-stack-next-greater",
+    "title": "Next Greater Element",
+    "id": "DSA18",
+    "priority": "P0",
+    "section": "Intermediate",
+    "category": "Stack"
+  },
+  {
+    "slug": "binary-tree-dfs-traversals",
+    "title": "Tree DFS & Depth",
+    "id": "DSA21",
+    "priority": "P0",
+    "section": "Intermediate",
+    "category": "Trees"
+  },
+  {
+    "slug": "binary-tree-symmetry-views",
+    "title": "Tree BFS & Views",
+    "id": "DSA22",
+    "priority": "P0",
+    "section": "Intermediate",
+    "category": "Trees"
+  },
+  {
+    "slug": "bst-validation-ordering",
+    "title": "BST Validation",
+    "id": "DSA25",
+    "priority": "P0",
+    "section": "Intermediate",
+    "category": "Trees"
+  },
+  {
+    "slug": "heaps-top-k-elements",
+    "title": "Heaps & Top-K",
+    "id": "DSA28",
+    "priority": "P0",
+    "section": "Intermediate",
+    "category": "Heap & Greedy"
+  },
+  {
+    "slug": "greedy-intervals-scheduling",
+    "title": "Greedy Interval Scheduling",
+    "id": "DSA30",
+    "priority": "P0",
+    "section": "Intermediate",
+    "category": "Heap & Greedy"
+  },
+  {
+    "slug": "graph-traversals-islands",
+    "title": "Graph Traversals & Islands",
+    "id": "DSA34",
+    "priority": "P0",
+    "section": "Intermediate",
+    "category": "Graphs"
+  },
+  {
+    "slug": "graph-cycles-bipartite",
+    "title": "Cycle Detection & Bipartite Graphs",
+    "id": "DSA35",
+    "priority": "P0",
+    "section": "Intermediate",
+    "category": "Graphs"
+  },
+  {
+    "slug": "dp-1d-arrays-subsequences",
+    "title": "1D Dynamic Programming & LIS",
+    "id": "DSA38",
+    "priority": "P0",
+    "section": "Intermediate",
+    "category": "DP & Backtracking"
+  },
+  {
+    "slug": "backtracking-bits-combinatorics",
+    "title": "Backtracking",
+    "id": "DSA40",
+    "priority": "P0",
+    "section": "Intermediate",
+    "category": "DP & Backtracking"
+  },
+  {
+    "slug": "string-matching-kmp-rabin-karp",
+    "title": "Pattern Matching: KMP & Rabin-Karp",
+    "id": "DSA08",
+    "priority": "P1",
+    "section": "Advanced",
+    "category": "Strings & Pointers"
+  },
+  {
+    "slug": "linked-list-complex-pointers",
+    "title": "Complex Pointer Manipulation",
+    "id": "DSA15",
+    "priority": "P1",
+    "section": "Advanced",
+    "category": "Strings & Pointers"
+  },
+  {
+    "slug": "monotonic-stack-histograms",
+    "title": "Monotonic Stack: Histograms & Water",
+    "id": "DSA19",
+    "priority": "P0",
+    "section": "Advanced",
+    "category": "Strings & Pointers"
+  },
+  {
+    "slug": "binary-tree-construction",
+    "title": "Tree Construction & Flattening",
+    "id": "DSA24",
+    "priority": "P1",
+    "section": "Advanced",
+    "category": "Trees"
+  },
+  {
+    "slug": "binary-tree-lca-paths",
+    "title": "Lowest Common Ancestor & Path Sums",
+    "id": "DSA23",
+    "priority": "P0",
+    "section": "Advanced",
+    "category": "Trees"
+  },
+  {
+    "slug": "bst-conversions-iterators",
+    "title": "BST Conversions & Iterators",
+    "id": "DSA26",
+    "priority": "P1",
+    "section": "Advanced",
+    "category": "Trees"
+  },
+  {
+    "slug": "tree-dp",
+    "title": "Tree DP",
+    "id": "DSA46",
+    "priority": "P1",
+    "section": "Advanced",
+    "category": "Trees"
+  },
+  {
+    "slug": "heaps-two-heaps-streaming",
+    "title": "Two Heaps & Streaming Medians",
+    "id": "DSA29",
+    "priority": "P0",
+    "section": "Advanced",
+    "category": "Heap & Greedy"
+  },
+  {
+    "slug": "greedy-optimization-sequencing",
+    "title": "Greedy Optimization",
+    "id": "DSA31",
+    "priority": "P1",
+    "section": "Advanced",
+    "category": "Heap & Greedy"
+  },
+  {
+    "slug": "trie-prefix-tree-foundations",
+    "title": "Trie Foundations",
+    "id": "DSA32",
+    "priority": "P0",
+    "section": "Advanced",
+    "category": "Trie"
+  },
+  {
+    "slug": "trie-advanced-word-search",
+    "title": "Trie & Word Search",
+    "id": "DSA33",
+    "priority": "P1",
+    "section": "Advanced",
+    "category": "Trie"
+  },
+  {
+    "slug": "graph-topological-sort",
+    "title": "Topological Sort",
+    "id": "DSA36",
+    "priority": "P0",
+    "section": "Advanced",
+    "category": "Graphs"
+  },
+  {
+    "slug": "graph-shortest-paths-dsu",
+    "title": "Shortest Paths & Disjoint Set Union",
+    "id": "DSA37",
+    "priority": "P0",
+    "section": "Advanced",
+    "category": "Graphs"
+  },
+  {
+    "slug": "minimum-spanning-tree",
+    "title": "Minimum Spanning Tree",
+    "id": "DSA47",
+    "priority": "P1",
+    "section": "Advanced",
+    "category": "Graphs"
+  },
+  {
+    "slug": "dp-knapsack-grid-strings-mcm",
+    "title": "Knapsack, Grid & String DP",
+    "id": "DSA39",
+    "priority": "P0",
+    "section": "Advanced",
+    "category": "DP & Bits"
+  },
+  {
+    "slug": "dp-on-subsequences-and-stocks",
+    "title": "DP on Subsequences & Stocks",
+    "id": "DSA48",
+    "priority": "P1",
+    "section": "Advanced",
+    "category": "DP & Bits"
+  },
+  {
+    "slug": "bit-manipulation",
+    "title": "Bit Manipulation",
+    "id": "DSA49",
+    "priority": "P1",
+    "section": "Advanced",
+    "category": "DP & Bits"
+  },
+  {
+    "slug": "binary-search-median-two-arrays",
+    "title": "Median of Two Sorted Arrays",
+    "id": "DSA12",
+    "priority": "P1",
+    "section": "Expert",
+    "category": "Expert Extras"
+  },
+  {
+    "slug": "bst-advanced-serialization",
+    "title": "Serialize & Largest BST",
+    "id": "DSA27",
+    "priority": "P1",
+    "section": "Expert",
+    "category": "Expert Extras"
+  },
+  {
+    "slug": "monotonic-deque-sliding-window",
+    "title": "Monotonic Deque & Circular Queue",
+    "id": "DSA20",
+    "priority": "P1",
+    "section": "Expert",
+    "category": "Expert Extras"
+  },
+  {
+    "slug": "segment-tree-and-fenwick-tree",
+    "title": "Segment Tree & Fenwick Tree",
+    "id": "DSA50",
+    "priority": "P1",
+    "section": "Expert",
+    "category": "Expert Extras"
+  },
+  {
+    "slug": "math-and-number-theory",
+    "title": "Math & Number Theory",
+    "id": "DSA51",
+    "priority": "P1",
+    "section": "Expert",
+    "category": "Expert Extras"
+  }
+]

@@ -1,0 +1,2026 @@
+[
+  {
+    "slug": "what-next-js-is-and-why-it-exists",
+    "title": "What Next.js Is & Why It Exists",
+    "id": "NXN001",
+    "priority": "P1",
+    "section": "Next.js Fundamentals & Setup",
+    "category": "Platform"
+  },
+  {
+    "slug": "next-js-versions-13-14-15-16-and-what-changed",
+    "title": "Next.js Versions: 13, 14, 15, 16 & What Changed",
+    "id": "NXN002",
+    "priority": "P1",
+    "section": "Next.js Fundamentals & Setup",
+    "category": "Platform"
+  },
+  {
+    "slug": "app-router-vs-pages-router",
+    "title": "App Router vs Pages Router",
+    "id": "NXN003",
+    "priority": "P1",
+    "section": "Next.js Fundamentals & Setup",
+    "category": "Platform"
+  },
+  {
+    "slug": "how-next-js-builds-and-runs-turbopack-webpack-and-the-node-server",
+    "title": "How Next.js Builds & Runs: Turbopack, Webpack & the Node Server",
+    "id": "NXN004",
+    "priority": "P1",
+    "section": "Next.js Fundamentals & Setup",
+    "category": "Platform"
+  },
+  {
+    "slug": "next-js-use-cases-and-limitations",
+    "title": "Next.js Use Cases & Limitations",
+    "id": "NXN005",
+    "priority": "P1",
+    "section": "Next.js Fundamentals & Setup",
+    "category": "Platform"
+  },
+  {
+    "slug": "creating-a-next-js-app",
+    "title": "Creating a Next.js App",
+    "id": "NXN006",
+    "priority": "P1",
+    "section": "Next.js Fundamentals & Setup",
+    "category": "Setup"
+  },
+  {
+    "slug": "project-structure-and-special-files",
+    "title": "Project Structure & Special Files",
+    "id": "NXN007",
+    "priority": "P1",
+    "section": "Next.js Fundamentals & Setup",
+    "category": "Setup"
+  },
+  {
+    "slug": "next-config-essentials",
+    "title": "next.config Essentials",
+    "id": "NXN008",
+    "priority": "P1",
+    "section": "Next.js Fundamentals & Setup",
+    "category": "Setup"
+  },
+  {
+    "slug": "typescript-and-eslint-in-next-js",
+    "title": "TypeScript & ESLint in Next.js",
+    "id": "NXN009",
+    "priority": "P1",
+    "section": "Next.js Fundamentals & Setup",
+    "category": "Setup"
+  },
+  {
+    "slug": "environment-variables-in-next-js",
+    "title": "Environment Variables in Next.js",
+    "id": "NXN010",
+    "priority": "P1",
+    "section": "Next.js Fundamentals & Setup",
+    "category": "Setup"
+  },
+  {
+    "slug": "file-based-routing",
+    "title": "File-Based Routing",
+    "id": "NXN011",
+    "priority": "P1",
+    "section": "Next.js Fundamentals & Setup",
+    "category": "Basics"
+  },
+  {
+    "slug": "pages-and-layouts",
+    "title": "Pages & Layouts",
+    "id": "NXN012",
+    "priority": "P1",
+    "section": "Next.js Fundamentals & Setup",
+    "category": "Basics"
+  },
+  {
+    "slug": "linking-and-navigation-with-next-link",
+    "title": "Linking & Navigation with next/link",
+    "id": "NXN013",
+    "priority": "P1",
+    "section": "Next.js Fundamentals & Setup",
+    "category": "Basics"
+  },
+  {
+    "slug": "userouter-usepathname-and-usesearchparams",
+    "title": "useRouter, usePathname & useSearchParams",
+    "id": "NXN014",
+    "priority": "P1",
+    "section": "Next.js Fundamentals & Setup",
+    "category": "Basics"
+  },
+  {
+    "slug": "the-link-prefetching-model",
+    "title": "The Link Prefetching Model",
+    "id": "NXN015",
+    "priority": "P1",
+    "section": "Next.js Fundamentals & Setup",
+    "category": "Basics"
+  },
+  {
+    "slug": "static-assets-and-the-public-folder",
+    "title": "Static Assets & the public Folder",
+    "id": "NXN016",
+    "priority": "P1",
+    "section": "Next.js Fundamentals & Setup",
+    "category": "Basics"
+  },
+  {
+    "slug": "route-segments-and-folder-conventions",
+    "title": "Route Segments & Folder Conventions",
+    "id": "NXN017",
+    "priority": "P1",
+    "section": "App Router & Routing",
+    "category": "Routing"
+  },
+  {
+    "slug": "dynamic-routes-and-catch-all-segments",
+    "title": "Dynamic Routes & Catch-All Segments",
+    "id": "NXN018",
+    "priority": "P1",
+    "section": "App Router & Routing",
+    "category": "Routing"
+  },
+  {
+    "slug": "route-groups",
+    "title": "Route Groups",
+    "id": "NXN019",
+    "priority": "P1",
+    "section": "App Router & Routing",
+    "category": "Routing"
+  },
+  {
+    "slug": "parallel-routes",
+    "title": "Parallel Routes",
+    "id": "NXN020",
+    "priority": "P1",
+    "section": "App Router & Routing",
+    "category": "Routing"
+  },
+  {
+    "slug": "intercepting-routes",
+    "title": "Intercepting Routes",
+    "id": "NXN021",
+    "priority": "P1",
+    "section": "App Router & Routing",
+    "category": "Routing"
+  },
+  {
+    "slug": "nested-layouts-and-templates",
+    "title": "Nested Layouts & Templates",
+    "id": "NXN022",
+    "priority": "P1",
+    "section": "App Router & Routing",
+    "category": "Routing"
+  },
+  {
+    "slug": "loading-js-and-streaming-ui",
+    "title": "loading.js & Streaming UI",
+    "id": "NXN023",
+    "priority": "P1",
+    "section": "App Router & Routing",
+    "category": "Routing"
+  },
+  {
+    "slug": "error-js-global-error-and-not-found",
+    "title": "error.js, global-error & not-found",
+    "id": "NXN024",
+    "priority": "P1",
+    "section": "App Router & Routing",
+    "category": "Routing"
+  },
+  {
+    "slug": "route-handlers-route-ts",
+    "title": "Route Handlers (route.ts)",
+    "id": "NXN025",
+    "priority": "P1",
+    "section": "App Router & Routing",
+    "category": "Routing"
+  },
+  {
+    "slug": "redirects-rewrites-and-headers",
+    "title": "Redirects, Rewrites & Headers",
+    "id": "NXN026",
+    "priority": "P1",
+    "section": "App Router & Routing",
+    "category": "Routing"
+  },
+  {
+    "slug": "client-side-navigation-and-the-router-cache",
+    "title": "Client-Side Navigation & the Router Cache",
+    "id": "NXN027",
+    "priority": "P1",
+    "section": "App Router & Routing",
+    "category": "Navigation"
+  },
+  {
+    "slug": "soft-vs-hard-navigation",
+    "title": "Soft vs Hard Navigation",
+    "id": "NXN028",
+    "priority": "P1",
+    "section": "App Router & Routing",
+    "category": "Navigation"
+  },
+  {
+    "slug": "programmatic-navigation-and-redirect",
+    "title": "Programmatic Navigation & redirect()",
+    "id": "NXN029",
+    "priority": "P1",
+    "section": "App Router & Routing",
+    "category": "Navigation"
+  },
+  {
+    "slug": "search-params-as-state",
+    "title": "Search Params as State",
+    "id": "NXN030",
+    "priority": "P1",
+    "section": "App Router & Routing",
+    "category": "Navigation"
+  },
+  {
+    "slug": "scroll-and-focus-on-navigation",
+    "title": "Scroll & Focus on Navigation",
+    "id": "NXN031",
+    "priority": "P1",
+    "section": "App Router & Routing",
+    "category": "Navigation"
+  },
+  {
+    "slug": "internationalised-routing",
+    "title": "Internationalised Routing",
+    "id": "NXN032",
+    "priority": "P1",
+    "section": "App Router & Routing",
+    "category": "Navigation"
+  },
+  {
+    "slug": "middleware-fundamentals",
+    "title": "Middleware Fundamentals",
+    "id": "NXN033",
+    "priority": "P1",
+    "section": "App Router & Routing",
+    "category": "Middleware"
+  },
+  {
+    "slug": "matchers-and-middleware-execution",
+    "title": "Matchers & Middleware Execution",
+    "id": "NXN034",
+    "priority": "P1",
+    "section": "App Router & Routing",
+    "category": "Middleware"
+  },
+  {
+    "slug": "auth-checks-in-middleware",
+    "title": "Auth Checks in Middleware",
+    "id": "NXN035",
+    "priority": "P1",
+    "section": "App Router & Routing",
+    "category": "Middleware"
+  },
+  {
+    "slug": "geolocation-and-a-b-testing-in-middleware",
+    "title": "Geolocation & A/B Testing in Middleware",
+    "id": "NXN036",
+    "priority": "P1",
+    "section": "App Router & Routing",
+    "category": "Middleware"
+  },
+  {
+    "slug": "middleware-limits-and-the-edge-runtime",
+    "title": "Middleware Limits & the Edge Runtime",
+    "id": "NXN037",
+    "priority": "P1",
+    "section": "App Router & Routing",
+    "category": "Middleware"
+  },
+  {
+    "slug": "middleware-vs-route-handlers-vs-server-functions",
+    "title": "Middleware vs Route Handlers vs Server Functions",
+    "id": "NXN038",
+    "priority": "P1",
+    "section": "App Router & Routing",
+    "category": "Middleware"
+  },
+  {
+    "slug": "server-components-in-next-js",
+    "title": "Server Components in Next.js",
+    "id": "NXN039",
+    "priority": "P1",
+    "section": "Server & Client Components",
+    "category": "Components"
+  },
+  {
+    "slug": "client-components-and-use-client",
+    "title": "Client Components & 'use client'",
+    "id": "NXN040",
+    "priority": "P1",
+    "section": "Server & Client Components",
+    "category": "Components"
+  },
+  {
+    "slug": "nextjs-composing-server-and-client-components",
+    "title": "Composing Server & Client Components",
+    "id": "NXN041",
+    "priority": "P1",
+    "section": "Server & Client Components",
+    "category": "Components"
+  },
+  {
+    "slug": "passing-data-across-the-boundary",
+    "title": "Passing Data Across the Boundary",
+    "id": "NXN042",
+    "priority": "P1",
+    "section": "Server & Client Components",
+    "category": "Components"
+  },
+  {
+    "slug": "server-only-and-client-only-code",
+    "title": "Server-Only & Client-Only Code",
+    "id": "NXN043",
+    "priority": "P1",
+    "section": "Server & Client Components",
+    "category": "Components"
+  },
+  {
+    "slug": "context-providers-in-the-app-router",
+    "title": "Context Providers in the App Router",
+    "id": "NXN044",
+    "priority": "P1",
+    "section": "Server & Client Components",
+    "category": "Components"
+  },
+  {
+    "slug": "third-party-libraries-and-client-boundaries",
+    "title": "Third-Party Libraries & Client Boundaries",
+    "id": "NXN045",
+    "priority": "P1",
+    "section": "Server & Client Components",
+    "category": "Components"
+  },
+  {
+    "slug": "common-server-client-component-mistakes",
+    "title": "Common Server/Client Component Mistakes",
+    "id": "NXN046",
+    "priority": "P1",
+    "section": "Server & Client Components",
+    "category": "Components"
+  },
+  {
+    "slug": "rendering-strategies-in-next-js",
+    "title": "Rendering Strategies in Next.js",
+    "id": "NXN047",
+    "priority": "P1",
+    "section": "Server & Client Components",
+    "category": "Rendering"
+  },
+  {
+    "slug": "static-rendering",
+    "title": "Static Rendering",
+    "id": "NXN048",
+    "priority": "P1",
+    "section": "Server & Client Components",
+    "category": "Rendering"
+  },
+  {
+    "slug": "dynamic-rendering-and-dynamic-apis",
+    "title": "Dynamic Rendering & Dynamic APIs",
+    "id": "NXN049",
+    "priority": "P1",
+    "section": "Server & Client Components",
+    "category": "Rendering"
+  },
+  {
+    "slug": "streaming-with-suspense",
+    "title": "Streaming with Suspense",
+    "id": "NXN050",
+    "priority": "P1",
+    "section": "Server & Client Components",
+    "category": "Rendering"
+  },
+  {
+    "slug": "partial-prerendering",
+    "title": "Partial Prerendering",
+    "id": "NXN051",
+    "priority": "P1",
+    "section": "Server & Client Components",
+    "category": "Rendering"
+  },
+  {
+    "slug": "nextjs-incremental-static-regeneration-isr",
+    "title": "Incremental Static Regeneration (ISR)",
+    "id": "NXN052",
+    "priority": "P1",
+    "section": "Server & Client Components",
+    "category": "Rendering"
+  },
+  {
+    "slug": "generatestaticparams",
+    "title": "generateStaticParams",
+    "id": "NXN053",
+    "priority": "P1",
+    "section": "Server & Client Components",
+    "category": "Rendering"
+  },
+  {
+    "slug": "edge-vs-node-js-runtime",
+    "title": "Edge vs Node.js Runtime",
+    "id": "NXN054",
+    "priority": "P1",
+    "section": "Server & Client Components",
+    "category": "Rendering"
+  },
+  {
+    "slug": "hydration-in-next-js",
+    "title": "Hydration in Next.js",
+    "id": "NXN055",
+    "priority": "P1",
+    "section": "Server & Client Components",
+    "category": "Rendering"
+  },
+  {
+    "slug": "choosing-a-rendering-strategy-per-route",
+    "title": "Choosing a Rendering Strategy per Route",
+    "id": "NXN056",
+    "priority": "P1",
+    "section": "Server & Client Components",
+    "category": "Rendering"
+  },
+  {
+    "slug": "fetching-data-in-server-components",
+    "title": "Fetching Data in Server Components",
+    "id": "NXN057",
+    "priority": "P1",
+    "section": "Data Fetching & Caching",
+    "category": "Fetching"
+  },
+  {
+    "slug": "fetch-in-next-js-options-and-behaviour",
+    "title": "fetch in Next.js: Options & Behaviour",
+    "id": "NXN058",
+    "priority": "P1",
+    "section": "Data Fetching & Caching",
+    "category": "Fetching"
+  },
+  {
+    "slug": "parallel-and-sequential-data-fetching",
+    "title": "Parallel & Sequential Data Fetching",
+    "id": "NXN059",
+    "priority": "P1",
+    "section": "Data Fetching & Caching",
+    "category": "Fetching"
+  },
+  {
+    "slug": "preloading-data-and-avoiding-waterfalls",
+    "title": "Preloading Data & Avoiding Waterfalls",
+    "id": "NXN060",
+    "priority": "P1",
+    "section": "Data Fetching & Caching",
+    "category": "Fetching"
+  },
+  {
+    "slug": "fetching-data-in-client-components",
+    "title": "Fetching Data in Client Components",
+    "id": "NXN061",
+    "priority": "P1",
+    "section": "Data Fetching & Caching",
+    "category": "Fetching"
+  },
+  {
+    "slug": "data-fetching-with-orms-and-databases",
+    "title": "Data Fetching with ORMs & Databases",
+    "id": "NXN062",
+    "priority": "P1",
+    "section": "Data Fetching & Caching",
+    "category": "Fetching"
+  },
+  {
+    "slug": "request-memoization",
+    "title": "Request Memoization",
+    "id": "NXN063",
+    "priority": "P1",
+    "section": "Data Fetching & Caching",
+    "category": "Fetching"
+  },
+  {
+    "slug": "streaming-data-with-suspense-boundaries",
+    "title": "Streaming Data with Suspense Boundaries",
+    "id": "NXN064",
+    "priority": "P1",
+    "section": "Data Fetching & Caching",
+    "category": "Fetching"
+  },
+  {
+    "slug": "the-next-js-caching-model",
+    "title": "The Next.js Caching Model",
+    "id": "NXN065",
+    "priority": "P1",
+    "section": "Data Fetching & Caching",
+    "category": "Caching"
+  },
+  {
+    "slug": "data-cache",
+    "title": "Data Cache",
+    "id": "NXN066",
+    "priority": "P1",
+    "section": "Data Fetching & Caching",
+    "category": "Caching"
+  },
+  {
+    "slug": "full-route-cache",
+    "title": "Full Route Cache",
+    "id": "NXN067",
+    "priority": "P1",
+    "section": "Data Fetching & Caching",
+    "category": "Caching"
+  },
+  {
+    "slug": "router-cache",
+    "title": "Router Cache",
+    "id": "NXN068",
+    "priority": "P1",
+    "section": "Data Fetching & Caching",
+    "category": "Caching"
+  },
+  {
+    "slug": "cache-components-and-use-cache",
+    "title": "Cache Components & 'use cache'",
+    "id": "NXN069",
+    "priority": "P1",
+    "section": "Data Fetching & Caching",
+    "category": "Caching"
+  },
+  {
+    "slug": "time-based-revalidation",
+    "title": "Time-Based Revalidation",
+    "id": "NXN070",
+    "priority": "P1",
+    "section": "Data Fetching & Caching",
+    "category": "Caching"
+  },
+  {
+    "slug": "on-demand-revalidation-revalidatepath-and-revalidatetag",
+    "title": "On-Demand Revalidation: revalidatePath & revalidateTag",
+    "id": "NXN071",
+    "priority": "P1",
+    "section": "Data Fetching & Caching",
+    "category": "Caching"
+  },
+  {
+    "slug": "cachelife-and-cachetag",
+    "title": "cacheLife & cacheTag",
+    "id": "NXN072",
+    "priority": "P1",
+    "section": "Data Fetching & Caching",
+    "category": "Caching"
+  },
+  {
+    "slug": "opting-out-of-caching",
+    "title": "Opting Out of Caching",
+    "id": "NXN073",
+    "priority": "P1",
+    "section": "Data Fetching & Caching",
+    "category": "Caching"
+  },
+  {
+    "slug": "debugging-caching-issues",
+    "title": "Debugging Caching Issues",
+    "id": "NXN074",
+    "priority": "P1",
+    "section": "Data Fetching & Caching",
+    "category": "Caching"
+  },
+  {
+    "slug": "getstaticprops-and-getstaticpaths",
+    "title": "getStaticProps & getStaticPaths",
+    "id": "NXN075",
+    "priority": "P1",
+    "section": "Data Fetching & Caching",
+    "category": "Pages Router"
+  },
+  {
+    "slug": "getserversideprops",
+    "title": "getServerSideProps",
+    "id": "NXN076",
+    "priority": "P1",
+    "section": "Data Fetching & Caching",
+    "category": "Pages Router"
+  },
+  {
+    "slug": "api-routes-in-the-pages-router",
+    "title": "API Routes in the Pages Router",
+    "id": "NXN077",
+    "priority": "P1",
+    "section": "Data Fetching & Caching",
+    "category": "Pages Router"
+  },
+  {
+    "slug": "migrating-from-pages-router-to-app-router",
+    "title": "Migrating from Pages Router to App Router",
+    "id": "NXN078",
+    "priority": "P1",
+    "section": "Data Fetching & Caching",
+    "category": "Pages Router"
+  },
+  {
+    "slug": "server-actions-fundamentals",
+    "title": "Server Actions Fundamentals",
+    "id": "NXN079",
+    "priority": "P1",
+    "section": "Server Actions & Mutations",
+    "category": "Server Actions"
+  },
+  {
+    "slug": "forms-with-server-actions",
+    "title": "Forms with Server Actions",
+    "id": "NXN080",
+    "priority": "P1",
+    "section": "Server Actions & Mutations",
+    "category": "Server Actions"
+  },
+  {
+    "slug": "validation-in-server-actions",
+    "title": "Validation in Server Actions",
+    "id": "NXN081",
+    "priority": "P1",
+    "section": "Server Actions & Mutations",
+    "category": "Server Actions"
+  },
+  {
+    "slug": "pending-states-with-useformstatus-and-useactionstate",
+    "title": "Pending States with useFormStatus & useActionState",
+    "id": "NXN082",
+    "priority": "P1",
+    "section": "Server Actions & Mutations",
+    "category": "Server Actions"
+  },
+  {
+    "slug": "optimistic-updates-with-useoptimistic",
+    "title": "Optimistic Updates with useOptimistic",
+    "id": "NXN083",
+    "priority": "P1",
+    "section": "Server Actions & Mutations",
+    "category": "Server Actions"
+  },
+  {
+    "slug": "revalidating-after-mutations",
+    "title": "Revalidating After Mutations",
+    "id": "NXN084",
+    "priority": "P1",
+    "section": "Server Actions & Mutations",
+    "category": "Server Actions"
+  },
+  {
+    "slug": "error-handling-in-server-actions",
+    "title": "Error Handling in Server Actions",
+    "id": "NXN085",
+    "priority": "P1",
+    "section": "Server Actions & Mutations",
+    "category": "Server Actions"
+  },
+  {
+    "slug": "server-actions-vs-route-handlers",
+    "title": "Server Actions vs Route Handlers",
+    "id": "NXN086",
+    "priority": "P1",
+    "section": "Server Actions & Mutations",
+    "category": "Server Actions"
+  },
+  {
+    "slug": "security-of-server-actions",
+    "title": "Security of Server Actions",
+    "id": "NXN087",
+    "priority": "P1",
+    "section": "Server Actions & Mutations",
+    "category": "Action Security"
+  },
+  {
+    "slug": "authorising-server-actions",
+    "title": "Authorising Server Actions",
+    "id": "NXN088",
+    "priority": "P1",
+    "section": "Server Actions & Mutations",
+    "category": "Action Security"
+  },
+  {
+    "slug": "csrf-protection-and-allowed-origins",
+    "title": "CSRF Protection & Allowed Origins",
+    "id": "NXN089",
+    "priority": "P1",
+    "section": "Server Actions & Mutations",
+    "category": "Action Security"
+  },
+  {
+    "slug": "closures-and-encrypted-action-arguments",
+    "title": "Closures & Encrypted Action Arguments",
+    "id": "NXN090",
+    "priority": "P1",
+    "section": "Server Actions & Mutations",
+    "category": "Action Security"
+  },
+  {
+    "slug": "rate-limiting-server-actions",
+    "title": "Rate Limiting Server Actions",
+    "id": "NXN091",
+    "priority": "P1",
+    "section": "Server Actions & Mutations",
+    "category": "Action Security"
+  },
+  {
+    "slug": "file-uploads-with-server-actions",
+    "title": "File Uploads with Server Actions",
+    "id": "NXN092",
+    "priority": "P1",
+    "section": "Server Actions & Mutations",
+    "category": "Action Security"
+  },
+  {
+    "slug": "building-apis-with-route-handlers",
+    "title": "Building APIs with Route Handlers",
+    "id": "NXN093",
+    "priority": "P1",
+    "section": "APIs & Backend",
+    "category": "APIs"
+  },
+  {
+    "slug": "request-and-response-helpers",
+    "title": "Request & Response Helpers",
+    "id": "NXN094",
+    "priority": "P1",
+    "section": "APIs & Backend",
+    "category": "APIs"
+  },
+  {
+    "slug": "streaming-responses-and-sse",
+    "title": "Streaming Responses & SSE",
+    "id": "NXN095",
+    "priority": "P1",
+    "section": "APIs & Backend",
+    "category": "APIs"
+  },
+  {
+    "slug": "webhooks-in-next-js",
+    "title": "Webhooks in Next.js",
+    "id": "NXN096",
+    "priority": "P1",
+    "section": "APIs & Backend",
+    "category": "APIs"
+  },
+  {
+    "slug": "cors-in-route-handlers",
+    "title": "CORS in Route Handlers",
+    "id": "NXN097",
+    "priority": "P1",
+    "section": "APIs & Backend",
+    "category": "APIs"
+  },
+  {
+    "slug": "backend-for-frontend-with-next-js",
+    "title": "Backend for Frontend with Next.js",
+    "id": "NXN098",
+    "priority": "P1",
+    "section": "APIs & Backend",
+    "category": "APIs"
+  },
+  {
+    "slug": "trpc-and-graphql-in-next-js",
+    "title": "tRPC & GraphQL in Next.js",
+    "id": "NXN099",
+    "priority": "P1",
+    "section": "APIs & Backend",
+    "category": "APIs"
+  },
+  {
+    "slug": "databases-in-next-js-prisma-and-drizzle",
+    "title": "Databases in Next.js: Prisma & Drizzle",
+    "id": "NXN100",
+    "priority": "P1",
+    "section": "APIs & Backend",
+    "category": "Data & Background Work"
+  },
+  {
+    "slug": "connection-pooling-in-serverless",
+    "title": "Connection Pooling in Serverless",
+    "id": "NXN101",
+    "priority": "P1",
+    "section": "APIs & Backend",
+    "category": "Data & Background Work"
+  },
+  {
+    "slug": "background-jobs-and-queues-with-next-js",
+    "title": "Background Jobs & Queues with Next.js",
+    "id": "NXN102",
+    "priority": "P1",
+    "section": "APIs & Backend",
+    "category": "Data & Background Work"
+  },
+  {
+    "slug": "after-for-post-response-work",
+    "title": "after() for Post-Response Work",
+    "id": "NXN103",
+    "priority": "P1",
+    "section": "APIs & Backend",
+    "category": "Data & Background Work"
+  },
+  {
+    "slug": "calling-external-apis-from-server-components",
+    "title": "Calling External APIs from Server Components",
+    "id": "NXN104",
+    "priority": "P1",
+    "section": "APIs & Backend",
+    "category": "Data & Background Work"
+  },
+  {
+    "slug": "caching-database-queries",
+    "title": "Caching Database Queries",
+    "id": "NXN105",
+    "priority": "P1",
+    "section": "APIs & Backend",
+    "category": "Data & Background Work"
+  },
+  {
+    "slug": "sharing-code-between-server-and-client",
+    "title": "Sharing Code Between Server & Client",
+    "id": "NXN106",
+    "priority": "P1",
+    "section": "APIs & Backend",
+    "category": "Data & Background Work"
+  },
+  {
+    "slug": "authentication-patterns-in-next-js",
+    "title": "Authentication Patterns in Next.js",
+    "id": "NXN107",
+    "priority": "P1",
+    "section": "Authentication & Security",
+    "category": "Authentication"
+  },
+  {
+    "slug": "auth-js-nextauth",
+    "title": "Auth.js (NextAuth)",
+    "id": "NXN108",
+    "priority": "P1",
+    "section": "Authentication & Security",
+    "category": "Authentication"
+  },
+  {
+    "slug": "clerk-auth0-and-hosted-auth",
+    "title": "Clerk, Auth0 & Hosted Auth",
+    "id": "NXN109",
+    "priority": "P1",
+    "section": "Authentication & Security",
+    "category": "Authentication"
+  },
+  {
+    "slug": "session-management-with-cookies",
+    "title": "Session Management with Cookies",
+    "id": "NXN110",
+    "priority": "P1",
+    "section": "Authentication & Security",
+    "category": "Authentication"
+  },
+  {
+    "slug": "protecting-routes-and-layouts",
+    "title": "Protecting Routes & Layouts",
+    "id": "NXN111",
+    "priority": "P1",
+    "section": "Authentication & Security",
+    "category": "Authentication"
+  },
+  {
+    "slug": "role-based-access-in-next-js",
+    "title": "Role-Based Access in Next.js",
+    "id": "NXN112",
+    "priority": "P1",
+    "section": "Authentication & Security",
+    "category": "Authentication"
+  },
+  {
+    "slug": "data-access-layer-for-authorisation",
+    "title": "Data Access Layer for Authorisation",
+    "id": "NXN113",
+    "priority": "P1",
+    "section": "Authentication & Security",
+    "category": "Authentication"
+  },
+  {
+    "slug": "security-headers-and-csp-in-next-js",
+    "title": "Security Headers & CSP in Next.js",
+    "id": "NXN114",
+    "priority": "P1",
+    "section": "Authentication & Security",
+    "category": "Security"
+  },
+  {
+    "slug": "xss-and-data-exposure-in-server-components",
+    "title": "XSS & Data Exposure in Server Components",
+    "id": "NXN115",
+    "priority": "P1",
+    "section": "Authentication & Security",
+    "category": "Security"
+  },
+  {
+    "slug": "taint-apis-and-preventing-data-leaks",
+    "title": "Taint APIs & Preventing Data Leaks",
+    "id": "NXN116",
+    "priority": "P1",
+    "section": "Authentication & Security",
+    "category": "Security"
+  },
+  {
+    "slug": "environment-variables-and-secret-exposure",
+    "title": "Environment Variables & Secret Exposure",
+    "id": "NXN117",
+    "priority": "P1",
+    "section": "Authentication & Security",
+    "category": "Security"
+  },
+  {
+    "slug": "securing-route-handlers",
+    "title": "Securing Route Handlers",
+    "id": "NXN118",
+    "priority": "P1",
+    "section": "Authentication & Security",
+    "category": "Security"
+  },
+  {
+    "slug": "next-js-security-advisories-and-patching",
+    "title": "Next.js Security Advisories & Patching",
+    "id": "NXN119",
+    "priority": "P1",
+    "section": "Authentication & Security",
+    "category": "Security"
+  },
+  {
+    "slug": "dependency-security-for-next-js-apps",
+    "title": "Dependency Security for Next.js Apps",
+    "id": "NXN120",
+    "priority": "P1",
+    "section": "Authentication & Security",
+    "category": "Security"
+  },
+  {
+    "slug": "css-modules-and-global-css",
+    "title": "CSS Modules & Global CSS",
+    "id": "NXN121",
+    "priority": "P1",
+    "section": "Styling, Assets & Metadata",
+    "category": "Styling"
+  },
+  {
+    "slug": "tailwind-css-in-next-js",
+    "title": "Tailwind CSS in Next.js",
+    "id": "NXN122",
+    "priority": "P1",
+    "section": "Styling, Assets & Metadata",
+    "category": "Styling"
+  },
+  {
+    "slug": "css-in-js-with-the-app-router",
+    "title": "CSS-in-JS with the App Router",
+    "id": "NXN123",
+    "priority": "P1",
+    "section": "Styling, Assets & Metadata",
+    "category": "Styling"
+  },
+  {
+    "slug": "fonts-with-next-font",
+    "title": "Fonts with next/font",
+    "id": "NXN124",
+    "priority": "P1",
+    "section": "Styling, Assets & Metadata",
+    "category": "Styling"
+  },
+  {
+    "slug": "theming-and-dark-mode-in-next-js",
+    "title": "Theming & Dark Mode in Next.js",
+    "id": "NXN125",
+    "priority": "P1",
+    "section": "Styling, Assets & Metadata",
+    "category": "Styling"
+  },
+  {
+    "slug": "image-optimisation-with-next-image",
+    "title": "Image Optimisation with next/image",
+    "id": "NXN126",
+    "priority": "P1",
+    "section": "Styling, Assets & Metadata",
+    "category": "Assets"
+  },
+  {
+    "slug": "scripts-with-next-script",
+    "title": "Scripts with next/script",
+    "id": "NXN127",
+    "priority": "P1",
+    "section": "Styling, Assets & Metadata",
+    "category": "Assets"
+  },
+  {
+    "slug": "static-exports",
+    "title": "Static Exports",
+    "id": "NXN128",
+    "priority": "P1",
+    "section": "Styling, Assets & Metadata",
+    "category": "Assets"
+  },
+  {
+    "slug": "serving-files-and-downloads",
+    "title": "Serving Files & Downloads",
+    "id": "NXN129",
+    "priority": "P1",
+    "section": "Styling, Assets & Metadata",
+    "category": "Assets"
+  },
+  {
+    "slug": "metadata-api",
+    "title": "Metadata API",
+    "id": "NXN130",
+    "priority": "P1",
+    "section": "Styling, Assets & Metadata",
+    "category": "SEO & Metadata"
+  },
+  {
+    "slug": "dynamic-metadata-and-generatemetadata",
+    "title": "Dynamic Metadata & generateMetadata",
+    "id": "NXN131",
+    "priority": "P1",
+    "section": "Styling, Assets & Metadata",
+    "category": "SEO & Metadata"
+  },
+  {
+    "slug": "open-graph-images",
+    "title": "Open Graph Images",
+    "id": "NXN132",
+    "priority": "P1",
+    "section": "Styling, Assets & Metadata",
+    "category": "SEO & Metadata"
+  },
+  {
+    "slug": "sitemaps-and-robots",
+    "title": "Sitemaps & robots",
+    "id": "NXN133",
+    "priority": "P1",
+    "section": "Styling, Assets & Metadata",
+    "category": "SEO & Metadata"
+  },
+  {
+    "slug": "structured-data-and-seo-best-practices",
+    "title": "Structured Data & SEO Best Practices",
+    "id": "NXN134",
+    "priority": "P1",
+    "section": "Styling, Assets & Metadata",
+    "category": "SEO & Metadata"
+  },
+  {
+    "slug": "core-web-vitals-in-next-js",
+    "title": "Core Web Vitals in Next.js",
+    "id": "NXN135",
+    "priority": "P1",
+    "section": "Performance",
+    "category": "Optimisation"
+  },
+  {
+    "slug": "bundle-analysis-in-next-js",
+    "title": "Bundle Analysis in Next.js",
+    "id": "NXN136",
+    "priority": "P1",
+    "section": "Performance",
+    "category": "Optimisation"
+  },
+  {
+    "slug": "reducing-client-javascript",
+    "title": "Reducing Client JavaScript",
+    "id": "NXN137",
+    "priority": "P1",
+    "section": "Performance",
+    "category": "Optimisation"
+  },
+  {
+    "slug": "code-splitting-and-dynamic-imports",
+    "title": "Code Splitting & Dynamic Imports",
+    "id": "NXN138",
+    "priority": "P1",
+    "section": "Performance",
+    "category": "Optimisation"
+  },
+  {
+    "slug": "optimising-images-and-fonts",
+    "title": "Optimising Images & Fonts",
+    "id": "NXN139",
+    "priority": "P1",
+    "section": "Performance",
+    "category": "Optimisation"
+  },
+  {
+    "slug": "prefetching-strategy",
+    "title": "Prefetching Strategy",
+    "id": "NXN140",
+    "priority": "P1",
+    "section": "Performance",
+    "category": "Optimisation"
+  },
+  {
+    "slug": "streaming-and-time-to-first-byte",
+    "title": "Streaming & Time to First Byte",
+    "id": "NXN141",
+    "priority": "P1",
+    "section": "Performance",
+    "category": "Optimisation"
+  },
+  {
+    "slug": "partial-prerendering-for-performance",
+    "title": "Partial Prerendering for Performance",
+    "id": "NXN142",
+    "priority": "P1",
+    "section": "Performance",
+    "category": "Optimisation"
+  },
+  {
+    "slug": "edge-rendering-trade-offs",
+    "title": "Edge Rendering Trade-offs",
+    "id": "NXN143",
+    "priority": "P1",
+    "section": "Performance",
+    "category": "Optimisation"
+  },
+  {
+    "slug": "turbopack-and-build-performance",
+    "title": "Turbopack & Build Performance",
+    "id": "NXN144",
+    "priority": "P1",
+    "section": "Performance",
+    "category": "Optimisation"
+  },
+  {
+    "slug": "measuring-with-usereportwebvitals",
+    "title": "Measuring with useReportWebVitals",
+    "id": "NXN145",
+    "priority": "P1",
+    "section": "Performance",
+    "category": "Measurement"
+  },
+  {
+    "slug": "lighthouse-and-real-user-monitoring",
+    "title": "Lighthouse & Real User Monitoring",
+    "id": "NXN146",
+    "priority": "P1",
+    "section": "Performance",
+    "category": "Measurement"
+  },
+  {
+    "slug": "profiling-server-rendering",
+    "title": "Profiling Server Rendering",
+    "id": "NXN147",
+    "priority": "P1",
+    "section": "Performance",
+    "category": "Measurement"
+  },
+  {
+    "slug": "performance-budgets-for-next-js",
+    "title": "Performance Budgets for Next.js",
+    "id": "NXN148",
+    "priority": "P1",
+    "section": "Performance",
+    "category": "Measurement"
+  },
+  {
+    "slug": "caching-at-the-cdn-layer",
+    "title": "Caching at the CDN Layer",
+    "id": "NXN149",
+    "priority": "P1",
+    "section": "Performance",
+    "category": "Scale"
+  },
+  {
+    "slug": "reducing-server-costs",
+    "title": "Reducing Server Costs",
+    "id": "NXN150",
+    "priority": "P1",
+    "section": "Performance",
+    "category": "Scale"
+  },
+  {
+    "slug": "cold-starts-in-serverless-next-js",
+    "title": "Cold Starts in Serverless Next.js",
+    "id": "NXN151",
+    "priority": "P1",
+    "section": "Performance",
+    "category": "Scale"
+  },
+  {
+    "slug": "scaling-next-js-for-high-traffic",
+    "title": "Scaling Next.js for High Traffic",
+    "id": "NXN152",
+    "priority": "P1",
+    "section": "Performance",
+    "category": "Scale"
+  },
+  {
+    "slug": "testing-strategy-for-next-js-apps",
+    "title": "Testing Strategy for Next.js Apps",
+    "id": "NXN153",
+    "priority": "P1",
+    "section": "Testing & Code Quality",
+    "category": "Testing"
+  },
+  {
+    "slug": "unit-testing-with-vitest-and-jest-in-next-js",
+    "title": "Unit Testing with Vitest & Jest in Next.js",
+    "id": "NXN154",
+    "priority": "P1",
+    "section": "Testing & Code Quality",
+    "category": "Testing"
+  },
+  {
+    "slug": "testing-server-components",
+    "title": "Testing Server Components",
+    "id": "NXN155",
+    "priority": "P1",
+    "section": "Testing & Code Quality",
+    "category": "Testing"
+  },
+  {
+    "slug": "testing-server-actions-and-route-handlers",
+    "title": "Testing Server Actions & Route Handlers",
+    "id": "NXN156",
+    "priority": "P1",
+    "section": "Testing & Code Quality",
+    "category": "Testing"
+  },
+  {
+    "slug": "mocking-next-navigation-and-headers",
+    "title": "Mocking next/navigation & Headers",
+    "id": "NXN157",
+    "priority": "P1",
+    "section": "Testing & Code Quality",
+    "category": "Testing"
+  },
+  {
+    "slug": "end-to-end-testing-with-playwright-in-next-js",
+    "title": "End-to-End Testing with Playwright in Next.js",
+    "id": "NXN158",
+    "priority": "P1",
+    "section": "Testing & Code Quality",
+    "category": "Testing"
+  },
+  {
+    "slug": "testing-middleware",
+    "title": "Testing Middleware",
+    "id": "NXN159",
+    "priority": "P1",
+    "section": "Testing & Code Quality",
+    "category": "Testing"
+  },
+  {
+    "slug": "visual-and-accessibility-testing",
+    "title": "Visual & Accessibility Testing",
+    "id": "NXN160",
+    "priority": "P1",
+    "section": "Testing & Code Quality",
+    "category": "Testing"
+  },
+  {
+    "slug": "linting-and-type-checking-next-js-projects",
+    "title": "Linting & Type Checking Next.js Projects",
+    "id": "NXN161",
+    "priority": "P1",
+    "section": "Testing & Code Quality",
+    "category": "Code Quality"
+  },
+  {
+    "slug": "code-review-for-next-js",
+    "title": "Code Review for Next.js",
+    "id": "NXN162",
+    "priority": "P1",
+    "section": "Testing & Code Quality",
+    "category": "Code Quality"
+  },
+  {
+    "slug": "next-js-best-practices",
+    "title": "Next.js Best Practices",
+    "id": "NXN163",
+    "priority": "P1",
+    "section": "Testing & Code Quality",
+    "category": "Code Quality"
+  },
+  {
+    "slug": "upgrading-next-js-versions",
+    "title": "Upgrading Next.js Versions",
+    "id": "NXN164",
+    "priority": "P1",
+    "section": "Testing & Code Quality",
+    "category": "Code Quality"
+  },
+  {
+    "slug": "deploying-to-vercel",
+    "title": "Deploying to Vercel",
+    "id": "NXN165",
+    "priority": "P1",
+    "section": "Deployment & Infrastructure",
+    "category": "Deployment"
+  },
+  {
+    "slug": "self-hosting-next-js-with-node-js",
+    "title": "Self-Hosting Next.js with Node.js",
+    "id": "NXN166",
+    "priority": "P1",
+    "section": "Deployment & Infrastructure",
+    "category": "Deployment"
+  },
+  {
+    "slug": "docker-images-for-next-js",
+    "title": "Docker Images for Next.js",
+    "id": "NXN167",
+    "priority": "P1",
+    "section": "Deployment & Infrastructure",
+    "category": "Deployment"
+  },
+  {
+    "slug": "standalone-output-mode",
+    "title": "Standalone Output Mode",
+    "id": "NXN168",
+    "priority": "P1",
+    "section": "Deployment & Infrastructure",
+    "category": "Deployment"
+  },
+  {
+    "slug": "next-js-on-aws-netlify-and-cloudflare",
+    "title": "Next.js on AWS, Netlify & Cloudflare",
+    "id": "NXN169",
+    "priority": "P1",
+    "section": "Deployment & Infrastructure",
+    "category": "Deployment"
+  },
+  {
+    "slug": "edge-functions-and-regions",
+    "title": "Edge Functions & Regions",
+    "id": "NXN170",
+    "priority": "P1",
+    "section": "Deployment & Infrastructure",
+    "category": "Deployment"
+  },
+  {
+    "slug": "cdn-caching-headers-and-isr-in-production",
+    "title": "CDN, Caching Headers & ISR in Production",
+    "id": "NXN171",
+    "priority": "P1",
+    "section": "Deployment & Infrastructure",
+    "category": "Deployment"
+  },
+  {
+    "slug": "custom-cache-handlers-for-self-hosting",
+    "title": "Custom Cache Handlers for Self-Hosting",
+    "id": "NXN172",
+    "priority": "P1",
+    "section": "Deployment & Infrastructure",
+    "category": "Deployment"
+  },
+  {
+    "slug": "preview-deployments-and-draft-mode",
+    "title": "Preview Deployments & Draft Mode",
+    "id": "NXN173",
+    "priority": "P1",
+    "section": "Deployment & Infrastructure",
+    "category": "Deployment"
+  },
+  {
+    "slug": "environment-variables-per-environment",
+    "title": "Environment Variables per Environment",
+    "id": "NXN174",
+    "priority": "P1",
+    "section": "Deployment & Infrastructure",
+    "category": "Operations"
+  },
+  {
+    "slug": "ci-cd-pipelines-for-next-js",
+    "title": "CI/CD Pipelines for Next.js",
+    "id": "NXN175",
+    "priority": "P1",
+    "section": "Deployment & Infrastructure",
+    "category": "Operations"
+  },
+  {
+    "slug": "monorepos-with-next-js-and-turborepo",
+    "title": "Monorepos with Next.js & Turborepo",
+    "id": "NXN176",
+    "priority": "P1",
+    "section": "Deployment & Infrastructure",
+    "category": "Operations"
+  },
+  {
+    "slug": "multi-zones-and-micro-frontends-in-next-js",
+    "title": "Multi-Zones & Micro-Frontends in Next.js",
+    "id": "NXN177",
+    "priority": "P1",
+    "section": "Deployment & Infrastructure",
+    "category": "Operations"
+  },
+  {
+    "slug": "skew-protection-and-version-rollouts",
+    "title": "Skew Protection & Version Rollouts",
+    "id": "NXN178",
+    "priority": "P1",
+    "section": "Deployment & Infrastructure",
+    "category": "Operations"
+  },
+  {
+    "slug": "feature-flags-in-next-js",
+    "title": "Feature Flags in Next.js",
+    "id": "NXN179",
+    "priority": "P1",
+    "section": "Deployment & Infrastructure",
+    "category": "Operations"
+  },
+  {
+    "slug": "instrumentation-and-opentelemetry-in-next-js",
+    "title": "Instrumentation & OpenTelemetry in Next.js",
+    "id": "NXN180",
+    "priority": "P1",
+    "section": "Deployment & Infrastructure",
+    "category": "Operations"
+  },
+  {
+    "slug": "architecting-large-next-js-applications",
+    "title": "Architecting Large Next.js Applications",
+    "id": "NXN181",
+    "priority": "P1",
+    "section": "Architecture & Patterns",
+    "category": "Architecture"
+  },
+  {
+    "slug": "folder-structure-at-scale",
+    "title": "Folder Structure at Scale",
+    "id": "NXN182",
+    "priority": "P1",
+    "section": "Architecture & Patterns",
+    "category": "Architecture"
+  },
+  {
+    "slug": "data-access-layer-pattern",
+    "title": "Data Access Layer Pattern",
+    "id": "NXN183",
+    "priority": "P1",
+    "section": "Architecture & Patterns",
+    "category": "Architecture"
+  },
+  {
+    "slug": "server-first-architecture",
+    "title": "Server-First Architecture",
+    "id": "NXN184",
+    "priority": "P1",
+    "section": "Architecture & Patterns",
+    "category": "Architecture"
+  },
+  {
+    "slug": "state-management-in-the-app-router",
+    "title": "State Management in the App Router",
+    "id": "NXN185",
+    "priority": "P1",
+    "section": "Architecture & Patterns",
+    "category": "Architecture"
+  },
+  {
+    "slug": "multi-tenant-next-js-apps",
+    "title": "Multi-Tenant Next.js Apps",
+    "id": "NXN186",
+    "priority": "P1",
+    "section": "Architecture & Patterns",
+    "category": "Architecture"
+  },
+  {
+    "slug": "internationalisation-architecture",
+    "title": "Internationalisation Architecture",
+    "id": "NXN187",
+    "priority": "P1",
+    "section": "Architecture & Patterns",
+    "category": "Architecture"
+  },
+  {
+    "slug": "e-commerce-architecture-with-next-js",
+    "title": "E-commerce Architecture with Next.js",
+    "id": "NXN188",
+    "priority": "P1",
+    "section": "Architecture & Patterns",
+    "category": "Architecture"
+  },
+  {
+    "slug": "content-sites-with-a-headless-cms",
+    "title": "Content Sites with a Headless CMS",
+    "id": "NXN189",
+    "priority": "P1",
+    "section": "Architecture & Patterns",
+    "category": "Architecture"
+  },
+  {
+    "slug": "next-js-vs-remix-vs-astro-vs-spa",
+    "title": "Next.js vs Remix vs Astro vs SPA",
+    "id": "NXN190",
+    "priority": "P1",
+    "section": "Architecture & Patterns",
+    "category": "Architecture"
+  },
+  {
+    "slug": "layout-patterns-and-shared-ui",
+    "title": "Layout Patterns & Shared UI",
+    "id": "NXN191",
+    "priority": "P1",
+    "section": "Architecture & Patterns",
+    "category": "UI Patterns"
+  },
+  {
+    "slug": "modal-patterns-with-intercepting-routes",
+    "title": "Modal Patterns with Intercepting Routes",
+    "id": "NXN192",
+    "priority": "P1",
+    "section": "Architecture & Patterns",
+    "category": "UI Patterns"
+  },
+  {
+    "slug": "dashboard-patterns-with-parallel-routes",
+    "title": "Dashboard Patterns with Parallel Routes",
+    "id": "NXN193",
+    "priority": "P1",
+    "section": "Architecture & Patterns",
+    "category": "UI Patterns"
+  },
+  {
+    "slug": "pagination-filtering-and-search-with-url-state",
+    "title": "Pagination, Filtering & Search with URL State",
+    "id": "NXN194",
+    "priority": "P1",
+    "section": "Architecture & Patterns",
+    "category": "UI Patterns"
+  },
+  {
+    "slug": "error-handling-strategy-in-next-js",
+    "title": "Error Handling Strategy in Next.js",
+    "id": "NXN195",
+    "priority": "P1",
+    "section": "Architecture & Patterns",
+    "category": "UI Patterns"
+  },
+  {
+    "slug": "loading-ux-patterns",
+    "title": "Loading UX Patterns",
+    "id": "NXN196",
+    "priority": "P1",
+    "section": "Architecture & Patterns",
+    "category": "UI Patterns"
+  },
+  {
+    "slug": "debugging-next-js-server-and-client-code",
+    "title": "Debugging Next.js Server & Client Code",
+    "id": "NXN197",
+    "priority": "P1",
+    "section": "Debugging & Production",
+    "category": "Debugging"
+  },
+  {
+    "slug": "debugging-hydration-errors-in-next-js",
+    "title": "Debugging Hydration Errors in Next.js",
+    "id": "NXN198",
+    "priority": "P1",
+    "section": "Debugging & Production",
+    "category": "Debugging"
+  },
+  {
+    "slug": "debugging-caching-and-stale-data",
+    "title": "Debugging Caching & Stale Data",
+    "id": "NXN199",
+    "priority": "P1",
+    "section": "Debugging & Production",
+    "category": "Debugging"
+  },
+  {
+    "slug": "debugging-dynamic-server-usage-errors",
+    "title": "Debugging \"Dynamic Server Usage\" Errors",
+    "id": "NXN200",
+    "priority": "P1",
+    "section": "Debugging & Production",
+    "category": "Debugging"
+  },
+  {
+    "slug": "debugging-build-failures",
+    "title": "Debugging Build Failures",
+    "id": "NXN201",
+    "priority": "P1",
+    "section": "Debugging & Production",
+    "category": "Debugging"
+  },
+  {
+    "slug": "debugging-middleware",
+    "title": "Debugging Middleware",
+    "id": "NXN202",
+    "priority": "P1",
+    "section": "Debugging & Production",
+    "category": "Debugging"
+  },
+  {
+    "slug": "reading-next-js-server-logs",
+    "title": "Reading Next.js Server Logs",
+    "id": "NXN203",
+    "priority": "P1",
+    "section": "Debugging & Production",
+    "category": "Debugging"
+  },
+  {
+    "slug": "debugging-slow-pages",
+    "title": "Debugging Slow Pages",
+    "id": "NXN204",
+    "priority": "P1",
+    "section": "Debugging & Production",
+    "category": "Debugging"
+  },
+  {
+    "slug": "error-monitoring-in-next-js",
+    "title": "Error Monitoring in Next.js",
+    "id": "NXN205",
+    "priority": "P1",
+    "section": "Debugging & Production",
+    "category": "Monitoring"
+  },
+  {
+    "slug": "logging-in-next-js",
+    "title": "Logging in Next.js",
+    "id": "NXN206",
+    "priority": "P1",
+    "section": "Debugging & Production",
+    "category": "Monitoring"
+  },
+  {
+    "slug": "analytics-in-next-js",
+    "title": "Analytics in Next.js",
+    "id": "NXN207",
+    "priority": "P1",
+    "section": "Debugging & Production",
+    "category": "Monitoring"
+  },
+  {
+    "slug": "incident-debugging-for-next-js-apps",
+    "title": "Incident Debugging for Next.js Apps",
+    "id": "NXN208",
+    "priority": "P1",
+    "section": "Debugging & Production",
+    "category": "Monitoring"
+  },
+  {
+    "slug": "practice-nextjs-build-a-blog-with-static-generation",
+    "title": "Build a Blog with Static Generation",
+    "id": "NXN209",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Routing & Rendering Challenges"
+  },
+  {
+    "slug": "practice-nextjs-dynamic-product-pages-with-generatestaticparams",
+    "title": "Dynamic Product Pages with generateStaticParams",
+    "id": "NXN210",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Routing & Rendering Challenges"
+  },
+  {
+    "slug": "practice-nextjs-nested-dashboard-layouts",
+    "title": "Nested Dashboard Layouts",
+    "id": "NXN211",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Routing & Rendering Challenges"
+  },
+  {
+    "slug": "practice-nextjs-modal-with-intercepting-routes",
+    "title": "Modal with Intercepting Routes",
+    "id": "NXN212",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Routing & Rendering Challenges"
+  },
+  {
+    "slug": "practice-nextjs-parallel-routes-dashboard",
+    "title": "Parallel Routes Dashboard",
+    "id": "NXN213",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Routing & Rendering Challenges"
+  },
+  {
+    "slug": "practice-nextjs-streaming-page-with-loading-ui",
+    "title": "Streaming Page with Loading UI",
+    "id": "NXN214",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Routing & Rendering Challenges"
+  },
+  {
+    "slug": "practice-nextjs-custom-404-and-error-pages",
+    "title": "Custom 404 & Error Pages",
+    "id": "NXN215",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Routing & Rendering Challenges"
+  },
+  {
+    "slug": "practice-nextjs-internationalised-routes",
+    "title": "Internationalised Routes",
+    "id": "NXN216",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Routing & Rendering Challenges"
+  },
+  {
+    "slug": "practice-nextjs-convert-a-csr-page-to-server-components",
+    "title": "Convert a CSR Page to Server Components",
+    "id": "NXN217",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Routing & Rendering Challenges"
+  },
+  {
+    "slug": "practice-nextjs-fetch-and-cache-data-with-revalidation",
+    "title": "Fetch & Cache Data with Revalidation",
+    "id": "NXN218",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Data & Caching Challenges"
+  },
+  {
+    "slug": "practice-nextjs-on-demand-revalidation-from-a-cms-webhook",
+    "title": "On-Demand Revalidation from a CMS Webhook",
+    "id": "NXN219",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Data & Caching Challenges"
+  },
+  {
+    "slug": "practice-nextjs-search-page-with-url-params",
+    "title": "Search Page with URL Params",
+    "id": "NXN220",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Data & Caching Challenges"
+  },
+  {
+    "slug": "practice-nextjs-paginated-list-with-server-components",
+    "title": "Paginated List with Server Components",
+    "id": "NXN221",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Data & Caching Challenges"
+  },
+  {
+    "slug": "practice-nextjs-infinite-scroll-with-server-actions",
+    "title": "Infinite Scroll with Server Actions",
+    "id": "NXN222",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Data & Caching Challenges"
+  },
+  {
+    "slug": "practice-nextjs-cache-a-slow-database-query",
+    "title": "Cache a Slow Database Query",
+    "id": "NXN223",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Data & Caching Challenges"
+  },
+  {
+    "slug": "practice-nextjs-fix-stale-data-after-a-mutation",
+    "title": "Fix Stale Data After a Mutation",
+    "id": "NXN224",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Data & Caching Challenges"
+  },
+  {
+    "slug": "practice-nextjs-partial-prerendering-for-a-product-page",
+    "title": "Partial Prerendering for a Product Page",
+    "id": "NXN225",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Data & Caching Challenges"
+  },
+  {
+    "slug": "practice-nextjs-combine-static-and-dynamic-content",
+    "title": "Combine Static & Dynamic Content",
+    "id": "NXN226",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Data & Caching Challenges"
+  },
+  {
+    "slug": "practice-nextjs-todo-app-with-server-actions",
+    "title": "Todo App with Server Actions",
+    "id": "NXN227",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Mutations & API Challenges"
+  },
+  {
+    "slug": "practice-nextjs-form-with-validation-and-error-messages",
+    "title": "Form with Validation & Error Messages",
+    "id": "NXN228",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Mutations & API Challenges"
+  },
+  {
+    "slug": "practice-nextjs-optimistic-comments",
+    "title": "Optimistic Comments",
+    "id": "NXN229",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Mutations & API Challenges"
+  },
+  {
+    "slug": "practice-nextjs-file-upload-with-server-actions",
+    "title": "File Upload with Server Actions",
+    "id": "NXN230",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Mutations & API Challenges"
+  },
+  {
+    "slug": "practice-nextjs-rest-api-with-route-handlers",
+    "title": "REST API with Route Handlers",
+    "id": "NXN231",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Mutations & API Challenges"
+  },
+  {
+    "slug": "practice-nextjs-webhook-endpoint-with-signature-check",
+    "title": "Webhook Endpoint with Signature Check",
+    "id": "NXN232",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Mutations & API Challenges"
+  },
+  {
+    "slug": "practice-nextjs-streaming-responses-with-route-handlers",
+    "title": "Streaming Responses with Route Handlers",
+    "id": "NXN233",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Mutations & API Challenges"
+  },
+  {
+    "slug": "practice-nextjs-rate-limited-api-route",
+    "title": "Rate-Limited API Route",
+    "id": "NXN234",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Mutations & API Challenges"
+  },
+  {
+    "slug": "practice-nextjs-background-work-with-after",
+    "title": "Background Work with after()",
+    "id": "NXN235",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Mutations & API Challenges"
+  },
+  {
+    "slug": "practice-nextjs-login-with-auth-js",
+    "title": "Login with Auth.js",
+    "id": "NXN236",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Auth & Security Challenges"
+  },
+  {
+    "slug": "practice-nextjs-protect-routes-with-middleware",
+    "title": "Protect Routes with Middleware",
+    "id": "NXN237",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Auth & Security Challenges"
+  },
+  {
+    "slug": "practice-nextjs-role-based-dashboard",
+    "title": "Role-Based Dashboard",
+    "id": "NXN238",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Auth & Security Challenges"
+  },
+  {
+    "slug": "practice-nextjs-secure-a-server-action",
+    "title": "Secure a Server Action",
+    "id": "NXN239",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Auth & Security Challenges"
+  },
+  {
+    "slug": "practice-nextjs-prevent-leaking-secrets-to-the-client",
+    "title": "Prevent Leaking Secrets to the Client",
+    "id": "NXN240",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Auth & Security Challenges"
+  },
+  {
+    "slug": "practice-nextjs-add-csp-and-security-headers",
+    "title": "Add CSP & Security Headers",
+    "id": "NXN241",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Auth & Security Challenges"
+  },
+  {
+    "slug": "practice-nextjs-session-handling-with-cookies",
+    "title": "Session Handling with Cookies",
+    "id": "NXN242",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Auth & Security Challenges"
+  },
+  {
+    "slug": "practice-nextjs-multi-tenant-subdomains-with-middleware",
+    "title": "Multi-Tenant Subdomains with Middleware",
+    "id": "NXN243",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Auth & Security Challenges"
+  },
+  {
+    "slug": "practice-nextjs-rate-limit-login-attempts",
+    "title": "Rate Limit Login Attempts",
+    "id": "NXN244",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Auth & Security Challenges"
+  },
+  {
+    "slug": "practice-nextjs-fix-a-hydration-error",
+    "title": "Fix a Hydration Error",
+    "id": "NXN245",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Performance & Debugging Challenges"
+  },
+  {
+    "slug": "practice-nextjs-reduce-client-javascript-on-a-page",
+    "title": "Reduce Client JavaScript on a Page",
+    "id": "NXN246",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Performance & Debugging Challenges"
+  },
+  {
+    "slug": "practice-nextjs-optimise-images-and-fonts-for-lcp",
+    "title": "Optimise Images & Fonts for LCP",
+    "id": "NXN247",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Performance & Debugging Challenges"
+  },
+  {
+    "slug": "practice-nextjs-fix-a-slow-page-with-streaming",
+    "title": "Fix a Slow Page with Streaming",
+    "id": "NXN248",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Performance & Debugging Challenges"
+  },
+  {
+    "slug": "practice-nextjs-debug-a-caching-bug",
+    "title": "Debug a Caching Bug",
+    "id": "NXN249",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Performance & Debugging Challenges"
+  },
+  {
+    "slug": "practice-nextjs-fix-a-dynamic-rendering-bailout",
+    "title": "Fix a Dynamic Rendering Bailout",
+    "id": "NXN250",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Performance & Debugging Challenges"
+  },
+  {
+    "slug": "practice-nextjs-self-host-next-js-with-docker",
+    "title": "Self-Host Next.js with Docker",
+    "id": "NXN251",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Performance & Debugging Challenges"
+  },
+  {
+    "slug": "practice-nextjs-migrate-a-pages-router-page-to-app-router",
+    "title": "Migrate a Pages Router Page to App Router",
+    "id": "NXN252",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Performance & Debugging Challenges"
+  },
+  {
+    "slug": "practice-nextjs-improve-core-web-vitals-on-a-landing-page",
+    "title": "Improve Core Web Vitals on a Landing Page",
+    "id": "NXN253",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Performance & Debugging Challenges"
+  }
+]

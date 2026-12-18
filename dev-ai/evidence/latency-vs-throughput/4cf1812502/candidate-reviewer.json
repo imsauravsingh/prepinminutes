@@ -1,0 +1,30 @@
+{
+  "status": "PASS",
+  "revision": "4cf1812502",
+  "summary": "The 8-step order still works for a beginner and a mid-level engineer, and the earlier confusing statements (50% claim, 'ten times slower each row', untaught tiles on step 1, adding servers) are fixed. All six objectives are MET with no CRITICAL, HIGH or MEDIUM findings; this is a proxy review of the text and screenshots, not a measurement with real users.",
+  "objectives": { "O1": "MET", "O2": "MET", "O3": "MET", "O4": "MET", "O5": "MET", "O6": "MET" },
+  "findings": [
+    {
+      "severity": "LOW", "category": "coverage", "objective": "O6", "step": 6,
+      "expected": "Throughput visibly rises with batch size (contract acceptance).",
+      "actual": "Live counters are 'Items done' and 'Avg time per item'; the per-batch throughput (667, 952 items/s) appears in the switch note and the 'max 167 to 952' tile. The trade is understandable and the objective is met.",
+      "evidence": "desktop-step6.jpg; latency-vs-throughput.ts:92-93, :130-150",
+      "fix": "Optional: a 'Max items/s' counter that follows the switch."
+    },
+    {
+      "severity": "LOW", "category": "clarity", "objective": "O3", "step": 3,
+      "expected": "Step text is easy to scan on a phone.",
+      "actual": "The second paragraph packs five latency figures and the throughput cap into one block; correct, but dense for a beginner. The Try It numbers repeat it, so it is not essential.",
+      "evidence": "latency-vs-throughput.ts:270-273; desktop-step3.jpg",
+      "fix": "Optional: keep three figures (10%, 50%, 90%) in the text and leave the rest to the slider."
+    },
+    {
+      "severity": "SUGGESTION", "category": "clarity", "objective": "O3", "step": 3,
+      "expected": "The 'adding servers does not shorten one request' misconception is easy to find.",
+      "actual": "It is now a bullet in 'What changed' ('More workers cut waiting, not the time one request takes') and in the Try It prompt, which fixes the earlier gap; it is still in a side list rather than the main text.",
+      "evidence": "latency-vs-throughput.ts:283; desktop-step3.jpg",
+      "fix": "Optional: promote to the main text."
+    }
+  ],
+  "inspected": {}
+}

@@ -1,0 +1,196 @@
+{
+  "topic": "fault-tolerance-failover",
+  "title": "Fault Tolerance, High Availability & Failover",
+  "domain": "system-design",
+  "section": "Reliability & Operations",
+  "type": "B",
+  "audience": "Intermediate. Knows SPOFs, N+1, nines, health checks and Redis Sentinel from earlier lessons; has not worked through a failover timeline, split brain or DR tiers. Worked case: the shop's orders database and checkout across zones/regions.",
+  "objectives": [
+    {
+      "id": "O1",
+      "text": "Distinguish high availability (short interruption, then recovery) from fault tolerance (no visible interruption) and place cold/warm/hot standby and active-active on that scale.",
+      "acceptance": "Step 2 columns rows show interruption, cost, standby state and use case for HA vs FT and for cold, warm, hot, active-active; candidate can say why the orders DB is hot standby and stateless checkout is active-active.",
+      "interview": "Is a hot standby fault tolerant? What does it cost you?"
+    },
+    {
+      "id": "O2",
+      "text": "Break a failover into detect, decide, promote, redirect and add the stage times to get RTO.",
+      "acceptance": "Step 3 trace shows 4 frames and a running total: detect 6 s (2 s probe x 3 misses), decide 2 s, promote 5 s, redirect 30 s with DNS TTL = 43 s, or 3 s with a virtual IP = 16 s; the RTO target of 60 s is met by both, a 20 s target only by the VIP.",
+      "interview": "Your primary dies. Walk me through what happens and how long until orders work again."
+    },
+    {
+      "id": "O3",
+      "text": "Relate replication mode to data at risk (RPO) and to commit latency.",
+      "acceptance": "Step 4 chapter 1 trace: 40 orders/s, async lag 200 ms, primary dies, 8 orders lost (RPO 200 ms); semi-sync, 0 lost, +2 ms per commit; the frame counter recomputes if lag changes.. Say that semi-sync can fall back to async on a replica timeout (as MySQL does), which reopens the window, so alert on it",
+      "interview": "Can you lose an order on failover? How do you avoid it and what does it cost?"
+    },
+    {
+      "id": "O4",
+      "text": "Size capacity headroom so surviving zones carry the load: N zones need each zone at most (N-1)/N busy.",
+      "acceptance": "Step 4 chapter 2 live sim, peak 1,200 req/s: 2 zones of capacity 1,200 run 600 each (50%), zone off gives 1,200 (100%); 3 zones of capacity 600 run 400 each (67%), zone off gives 600 each (100%). Total capacity 2,400 vs 1,800, so 3 zones cost less to survive one loss.. State that (N-1)/N is the ceiling, real targets sit below it to leave margin",
+      "interview": "How much spare capacity do you need if you run in 3 zones and one fails?"
+    },
+    {
+      "id": "O5",
+      "text": "Explain split brain and prevent it with a majority quorum and fencing (token or STONITH); redirect clients and fail back safely.",
+      "acceptance": "Step 5 explain cards, in order: partition leaves 2 nodes of 3 on one side (majority 2 may promote, the lone node must step down); an old primary with fencing token 41 is rejected after the new primary got 42; redirect by VIP, DNS TTL or proxy; failback is a planned, re-synced, off-peak switch, not automatic.",
+      "interview": "What stops two nodes both acting as primary after a network partition?"
+    },
+    {
+      "id": "O6",
+      "text": "Pick a zone-level or region-level strategy and a DR tier (backup-restore, pilot light, warm standby, active-active) by RTO, RPO and cost, and prove it by testing.",
+      "acceptance": "Step 6 columns rows give tier, cost, typical RTO/RPO; Step 7 compare maps 4 shop scenarios to a tier; the answer names a game day that kills a primary on purpose and checks the measured RTO against target.",
+      "interview": "Our CTO wants RPO near zero and RTO under a minute. What would you propose and what would you not pay for?"
+    }
+  ],
+  "mandatoryConcepts": [
+    "HA vs fault tolerance",
+    "cold/warm/hot standby",
+    "active-passive vs active-active",
+    "capacity headroom (50% for 2 zones, 67% for 3)",
+    "failover stages: detect, decide, promote, redirect",
+    "RTO and RPO",
+    "async vs semi-sync/sync replication",
+    "split brain",
+    "majority quorum",
+    "fencing tokens / STONITH",
+    "virtual IP, DNS TTL, proxy redirect",
+    "failback",
+    "zone vs region failover",
+    "DR tiers: backup-restore, pilot light, warm standby, active-active",
+    "game days / failover testing"
+  ],
+  "supportingConcepts": [
+    "replication lag",
+    "health check thresholds",
+    "automatic vs manual failover",
+    "data residency and cross-region latency",
+    "runbooks and drills"
+  ],
+  "prerequisites": [
+    "spof-redundancy",
+    "availability-reliability-durability",
+    "service-discovery-health",
+    "distributed-caching-redis"
+  ],
+  "misconceptions": [
+    "Replication is the same as backup (it copies deletes and corruption too).",
+    "Hot standby means no downtime; promotion and redirect still take seconds.",
+    "Two zones at 80% each is redundant (one loss means 160% on the survivor).",
+    "A short DNS TTL guarantees instant redirect (clients and resolvers can ignore it).",
+    "The old primary stays dead; it can return and accept writes without fencing."
+  ],
+  "interviewQuestions": [
+    "Define HA vs fault tolerance with an example.",
+    "Explain the stages of a database failover and where the seconds go.",
+    "What are RTO and RPO, and how does replication mode set RPO?",
+    "How do you avoid split brain?",
+    "How much headroom with 3 zones? With 2?",
+    "How do you redirect traffic after failover?",
+    "Which DR tier for a payments system vs an internal tool?",
+    "How do you know failover works before the outage?"
+  ],
+  "steps": [
+    {
+      "n": 1,
+      "goal": "Problem: the orders primary dies at peak. Options (restore backup, cold standby, hot standby with promotion, active-active) with trade-offs; 4 stages (detect, decide, promote, redirect); one scenario pair (promote at once vs wait for confirmation) with an exercise.",
+      "engine": "overview",
+      "why": "Owner pattern step 1 (PROBLEM)."
+    },
+    {
+      "n": 2,
+      "goal": "Compare HA vs FT, and cold/warm/hot standby and active-active, by interruption, cost, state, and where the shop uses each.",
+      "engine": "exchanges + board:columns",
+      "why": "Compare, row-by-row reveal; exchange shows traffic to primary and standby."
+    },
+    {
+      "n": 3,
+      "goal": "Failover timeline for the orders DB: detect 6 s, decide 2 s, promote 5 s, redirect 30 s (DNS) or 3 s (VIP); totals 43 s and 16 s against RTO targets.",
+      "engine": "prepsim:trace",
+      "why": "State over time; frames with a running clock. Single sim, so not a chapter set."
+    },
+    {
+      "n": 4,
+      "goal": "Two sims: (1) trace of async vs semi-sync loss, 8 orders vs 0, +2 ms commit; (2) live checkout 1,200 req/s with a switch for zone loss, 2 zones vs 3 zones, showing 50%/100% and 67%/100%.",
+      "engine": "simChapters (prepsim:trace + prepsim:live)",
+      "why": "Two sims explain one decision, data and capacity cost of surviving failure. Live chapter uses an exclusive switch between 2-zone and 3-zone layouts and a zone-off switch that moves weights, not changing state over time."
+    },
+    {
+      "n": 5,
+      "goal": "Split brain and client redirect via explain cards: partition and majority quorum (2 of 3), fencing token 42 beats 41 / STONITH, redirect with VIP vs DNS TTL vs proxy, failback.",
+      "engine": "exchanges + explain",
+      "why": "Reasoning through 4 cases; exchange shows the rejected stale write. Consensus internals are only pointed to."
+    },
+    {
+      "n": 6,
+      "goal": "Zone vs region failover and DR tiers by cost, RTO, RPO; add testing: game days and drills.",
+      "engine": "exchanges + board:columns",
+      "why": "Compare 4 tiers row by row; exchange shows region A to region B replication."
+    },
+    {
+      "n": 7,
+      "goal": "Choose: 4 shop scenarios (checkout web tier, orders DB, product-image store, reporting DB) mapped to signal, best fit, accepted cost, what would change it.",
+      "engine": "compare",
+      "why": "Owner pattern step 3 (SOLUTION)."
+    },
+    {
+      "n": 8,
+      "goal": "Interview answer: wide final topology (3 zones, primary + semi-sync replica, VIP, standby region) plus 2 focused topologies (failover path, split brain fence); cards Evidence, Decision, Change the choice, Interview answer.",
+      "engine": "exchanges + explain",
+      "why": "Owner pattern step 4 (RECAP)."
+    }
+  ],
+  "engines": [
+    "overview",
+    "board:columns",
+    "exchanges",
+    "prepsim:trace",
+    "prepsim:live",
+    "simChapters",
+    "compare",
+    "explain"
+  ],
+  "scenarios": [
+    {
+      "id": "S1",
+      "change": "Step 3 redirect method DNS (TTL 30 s) to VIP",
+      "expect": "redirect 30 s to 3 s, total 43 s to 16 s, RTO verdict updates against 60 s and 20 s targets"
+    },
+    {
+      "id": "S2",
+      "change": "Step 4 replication async to semi-sync",
+      "expect": "orders lost 8 to 0, commit latency +2 ms"
+    },
+    {
+      "id": "S3",
+      "change": "Step 4 live: zone off in 2-zone then 3-zone layout",
+      "expect": "survivor load 1,200 (100%) vs 600 each (100%); before failure 50% vs 67%"
+    },
+    {
+      "id": "S4",
+      "change": "Step 5 old primary returns holding token 41",
+      "expect": "storage rejects it because 42 is current"
+    },
+    {
+      "id": "S5",
+      "change": "Step 7 reporting DB scenario",
+      "expect": "best fit backup-restore or pilot light, not active-active, with cost rationale"
+    }
+  ],
+  "outOfScope": [
+    "circuit breakers (pointer to resilience lesson)",
+    "consensus internals Raft/Paxos (Advanced)",
+    "vendor failover products and exact cloud SLAs",
+    "chaos engineering tooling detail"
+  ],
+  "files": [
+    "src/content/lessons/system-design/fault-tolerance-failover.ts",
+    "src/content/lessons/system-design/fault-tolerance-failover.check.mjs"
+  ],
+  "assumptions": [
+    "All numbers are illustrative and say so on screen.",
+    "No research round used; facts are standard (AWS DR strategies: backup and restore, pilot light, warm standby, multi-site active-active).",
+    "simChapters hold sims only; topologies live in exchanges steps.",
+    "No AI/LLM content."
+  ]
+}

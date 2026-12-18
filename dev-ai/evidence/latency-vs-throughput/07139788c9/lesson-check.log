@@ -1,0 +1,27 @@
+ok - 8 steps; engines in the order the contract asks; one engine per step
+ok - every shown node and flow endpoint exists; learned never goes down
+ok - phone: at most 3 floating labels in any diagram view
+ok - every PrepSim spec is valid
+ok - step 1 text: latency in ms and throughput in req/s; bandwidth is not throughput
+ok - trace: 20 times; mean 101, p50 40, p95 400 (nearest rank); mean above p50 and far below p95
+ok - trace frames match the data; dropping the 900 ms request moves the mean, not p50
+ok - try it steps: configs use the latency rules; starting views match the rules
+ok - table: 7 rows, 2 columns, times ascend, memory ~5,000x faster than a datacentre hop, cross-region ~100 ms
+ok - batching: per-item time and capacity follow the stated model and rise together
+ok - pick: 4 scenarios with the right side first; checkout and email carry a nuance
+ok - flip: 4 answer cards cover definitions, Little's Law, headroom, percentiles and the trade; next-topic cards
+ok - every objective is on screen
+13 checks passed
+ok - S1: 100 req/s x 40 ms = 4 in flight = 4 workers, just enough
+ok - S1: 200 req/s x 40 ms = 8 in flight, 4 workers: need 8; 8 workers: just enough; 240 needs 10
+ok - interview example: 2,000 req/s x 50 ms = 100 in flight
+ok - S2: capacity 200; utilisation 10/50/80/90/97.5; avg ~22/40/100/200/800; p95 about 3x avg
+ok - S2: latency near service time to 50%, clearly bigger at 80%, shoots up past 90%
+ok - S3: 240 req/s is above capacity 200: throughput capped, overloaded, red, queue full
+ok - S4: 8 workers at 160 req/s: utilisation 40%, latency falls toward service time, service time field unchanged
+ok - little's law holds in the queue model: in flight = throughput x avg
+ok - nothing overloaded below 99%; exactly 99% is overloaded
+ok - every shown node exists in the scene it draws
+ok - choice control values arrive as text and still count
+ok - module is pure: same values, same view; format and disabled behave
+12 checks passed

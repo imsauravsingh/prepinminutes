@@ -1,0 +1,9 @@
+{
+  "slug": "spof-redundancy",
+  "rev": "26e72ff781",
+  "at": "2026-12-11T06:51:42.210Z",
+  "desktop": "NEEDS_EVIDENCE",
+  "phone": "NEEDS_EVIDENCE",
+  "detail": null,
+  "raw": "url        http://localhost:3000/login-dev/lesson/spof-redundancy\nhttp       200\nload       129366ms\ntitle      \"PrepInMinutes — Get interview-ready in minutes.\"\nbodyChars  1425\npatchright /Users/saurav/.vscode/extensions/danielsanmedium.dscodegpt-3.24.84/standalone/\nbrowser    pinned Chromium  /Users/saurav/Library/Caches/ms-playwright/chromium-1248/chrome-mac-arm64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing\ntext       Dev preview Single Point of Failure & Redundancy Single Point of Failure & Redundancy Find every box with one copy, fix them in the right order, and learn why three servers can still go down together.\nscript     \"SCRIPT ERROR: page.goto: Timeout 30000ms exceeded. | Call log: |   - navigating to \\\"http://localhost:3000/login-dev/lesson/spof-redundancy\\\", waiting until \\\"networkidle\\\" | \"\n\nconsole errors/warnings (0):\n\nrequests failed (0):\n"
+}

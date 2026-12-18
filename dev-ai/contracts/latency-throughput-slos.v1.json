@@ -1,0 +1,186 @@
+{
+  "topic": "latency-throughput-slos",
+  "title": "SLA, SLO, SLI, Tail Latency & Error Budgets",
+  "domain": "system-design",
+  "section": "Reliability & Operations",
+  "type": "B",
+  "audience": "Intermediate. Knows p50/p95 and Little's law (latency-vs-throughput) and nines/downtime (availability-reliability-durability). Has not set a target or alerted on one.",
+  "objectives": [
+    {
+      "id": "O1",
+      "text": "Separate SLI, SLO and SLA and pick SLIs users feel",
+      "acceptance": "Columns step reveals SLI = good/valid events, SLO = target + window, SLA = contract + penalty and looser than the SLO. Explain step gives checkout SLIs (availability, latency under 300 ms, order freshness) and where each is measured (client, load balancer, server).",
+      "interview": "What SLOs would you set for checkout, and who measures them?"
+    },
+    {
+      "id": "O2",
+      "text": "Show why averages hide the tail and why percentiles cannot be averaged across hosts",
+      "acceptance": "Trace of 100 checkout requests (98 at 100 ms, 2 at 3,000 ms) shows mean 158 ms, p50 100, p95 100, p99 3,000. A later frame shows two hosts' p99 values cannot be averaged; merge histograms or raw counts.",
+      "interview": "Average latency is 158 ms, so why are users complaining?"
+    },
+    {
+      "id": "O3",
+      "text": "Compute tail amplification under fan-out and name the fixes with their cost",
+      "acceptance": "Chapters show 1-0.99^N for N=1, 10, 100 = 1%, 9.6%, 63.4%. A live switch turns hedging on and the counter shows about 5% extra load; timeouts and fewer calls are named as other fixes.",
+      "interview": "One page calls 100 services, each 99% fast. What share of pages are slow, and what do you do?"
+    },
+    {
+      "id": "O4",
+      "text": "Do error budget maths in time and in requests",
+      "acceptance": "99.9% over 30 days = 43.2 min = 10,000 failed of 10,000,000 requests. Shows 99.99% = 4.32 min and 99.999% = about 26 s, and that each extra nine costs about 10x less allowed failure.",
+      "interview": "Your SLO is 99.9%. How much can you fail this month, and is 99.99% worth it?"
+    },
+    {
+      "id": "O5",
+      "text": "Use burn rate and multi-window alerts, and state the policy when budget is spent",
+      "acceptance": "Trace shows 14.4x over 1 h = 2% of budget (page) and 6x over 6 h = 5% (page), each also needing a short window (5 min, 30 min) over the same burn rate, so the alert fires only while the problem is still happening and clears soon after it ends. Frame at 0% budget left applies the policy: freeze risky releases, fix reliability first.",
+      "interview": "How do you alert on an SLO without paging on every blip, and what happens at zero budget?"
+    }
+  ],
+  "mandatoryConcepts": [
+    "SLI as good events / valid events",
+    "SLO = target + window",
+    "SLA = contract + penalty, looser than SLO",
+    "user-felt SLIs: availability, latency threshold, freshness",
+    "percentiles vs mean; cannot average percentiles",
+    "fan-out tail amplification 1-0.99^N",
+    "hedged requests (extra load), timeouts, fewer calls",
+    "error budget = 1 - SLO",
+    "burn rate and multi-window alerts",
+    "budget-exhausted policy",
+    "cost of each extra nine",
+    "measurement point: client vs load balancer vs server"
+  ],
+  "supportingConcepts": [
+    "Throughput as a separate SLI (capacity) via Little's law, referenced only",
+    "Histogram buckets for mergeable percentiles",
+    "Rolling vs calendar window",
+    "Internal SLO stricter than the external SLA"
+  ],
+  "prerequisites": [
+    "latency-vs-throughput",
+    "availability-reliability-durability"
+  ],
+  "misconceptions": [
+    "SLA and SLO are the same thing",
+    "Average latency shows user pain",
+    "Averaging per-host p99 gives the fleet p99",
+    "100% reliability is the right target",
+    "Hedging is free",
+    "Alert whenever the error rate exceeds the SLO"
+  ],
+  "interviewQuestions": [
+    "Define SLI, SLO, SLA with a checkout example",
+    "Why p99 and not average?",
+    "Fan-out of 100: what fraction hits a slow call?",
+    "Compute the 30-day budget for 99.9%",
+    "Explain burn-rate alerting",
+    "What do you do when the budget is gone?",
+    "Where do you measure latency?"
+  ],
+  "steps": [
+    {
+      "n": 1,
+      "goal": "Start here: checkout feels slow for some users while dashboards look healthy. Options: average latency, max latency, p99, error rate. Stages: SLI, SLO, alert, policy. Scenario pair: 158 ms mean vs 3,000 ms p99, with exercise.",
+      "engine": "overview",
+      "why": "Poses the problem and shows the average-versus-tail gap."
+    },
+    {
+      "n": 2,
+      "goal": "SLI vs SLO vs SLA for checkout: 99.9% of valid POST /checkout return non-5xx in under 300 ms over 30 days; SLA 99.5% with credits.",
+      "engine": "exchanges + board:columns",
+      "why": "Direct comparison; row-by-row reveal of definition, owner, consequence, looseness."
+    },
+    {
+      "n": 3,
+      "goal": "Choose SLIs users feel and the measurement point. Cards: availability, latency threshold, freshness (order visible in history within 5 s); client vs load balancer vs server, and what each misses (client sees network and retries; server misses queueing and drops).",
+      "engine": "exchanges + explain",
+      "why": "Reasoning through cases, evidence then decision."
+    },
+    {
+      "n": 4,
+      "goal": "Averages hide the tail. Frames: 100 requests; mean 158, p50 100, p95 100, p99 3,000; then host A p99 400 ms with 900 requests and host B p99 2,000 ms with 100 requests. Naive average 1,200 is wrong; merge counts.",
+      "engine": "prepsim:trace",
+      "why": "Values change frame by frame; stepping the sorted list beats prose."
+    },
+    {
+      "n": 5,
+      "goal": "Tail amplification and fixes. Chapter 1 trace: N=1, 10, 100 give 1%, 9.6%, 63.4% slow pages. Chapter 2 live: checkout fans out to 100 calls, each 1% slow (3,000 ms); switch 'hedge after p95' sends a duplicate to about 5% of calls (about 5% extra load) and cuts slow chance per call from 1% to about 0.01%. Timeouts and fewer calls named in the instruction text. By definition a p95 hedge fires for at most the slowest 5% of calls; slow only if both copies are slow (0.01 x 0.01), so the page goes from 63.4% to about 1%. Hedge only idempotent reads.",
+      "engine": "prepsim:live (simChapters: trace then live)",
+      "why": "Weighted paths with an exclusive hedge switch show the load-versus-latency trade; the trace shows the maths."
+    },
+    {
+      "n": 6,
+      "goal": "Error budget over 30 days, 10,000,000 requests. Frames: budget 10,000 failures (43.2 min); 99.99% = 1,000 (4.32 min); 99.999% = 100 (about 26 s). Incident at 14.4x for 1 h burns 2% (200 failures), pages; 6x for 6 h burns 5%; long and short windows both required; at 0 left, policy: slow releases, fix reliability.",
+      "engine": "prepsim:trace",
+      "why": "Budget is state that depletes over time; frames carry the remaining budget."
+    },
+    {
+      "n": 7,
+      "goal": "Choose: 4 scenarios (new feature launch with 80% budget left; budget exhausted at day 20; slow burn of 1x over 3 days; a partner demands 99.99% SLA). Each gives signal, best fit, accepted cost, what would change it.",
+      "engine": "compare",
+      "why": "Replaces sort or pick boards for decisions."
+    },
+    {
+      "n": 8,
+      "goal": "Interview answer: wide final topology (client, load balancer, checkout, 100 backends, SLI pipeline) plus 2 focused (hedged fan-out; burn-rate alerting). Cards: Evidence, Decision, Change the choice, Interview answer.",
+      "engine": "exchanges + explain",
+      "why": "Recap in the owner's required order."
+    }
+  ],
+  "engines": [
+    "overview",
+    "board:columns",
+    "explain",
+    "prepsim:trace",
+    "prepsim:live",
+    "simChapters",
+    "compare",
+    "exchanges"
+  ],
+  "scenarios": [
+    {
+      "id": "S1",
+      "change": "Hedging switch off to on",
+      "expect": "extra load counter rises to about 5%; slow-page share falls from 63.4% toward about 1%"
+    },
+    {
+      "id": "S2",
+      "change": "Fan-out N 1 to 10 to 100 (trace)",
+      "expect": "slow share 1%, 9.6%, 63.4%"
+    },
+    {
+      "id": "S3",
+      "change": "SLO 99.9% to 99.99%",
+      "expect": "budget 43.2 min to 4.32 min; 10,000 to 1,000 failures"
+    },
+    {
+      "id": "S4",
+      "change": "Burn rate 14.4x for 1 h, then 6x for 6 h",
+      "expect": "2% then 5% of budget consumed; both alerts fire"
+    },
+    {
+      "id": "S5",
+      "change": "Replace mean with p99 on the percentile set",
+      "expect": "158 ms becomes 3,000 ms"
+    }
+  ],
+  "outOfScope": [
+    "Capacity planning and Little's law (latency-vs-throughput)",
+    "Nines and downtime tables beyond the cost-of-a-nine frames (availability-reliability-durability)",
+    "Prometheus or vendor alert syntax",
+    "Legal drafting of SLAs",
+    "Tracing tools and load-test tooling"
+  ],
+  "files": [
+    "src/content/lessons/system-design/latency-throughput-slos.ts",
+    "src/content/lessons/system-design/latency-throughput-slos.check.mjs"
+  ],
+  "assumptions": [
+    "No research round used: burn-rate figures (14.4x/1 h = 2%, 6x/6 h = 5%) and the budget maths follow the Google SRE Workbook alerting chapter and recompute from 30 days = 720 h",
+    "Sim numbers are illustrative and seeded",
+    "Hedging at p95 adds about 5% load and removes most of a 1% per-call tail; check.mjs must recompute 158, 3,000, 63.4%, 43.2, 2%, 5%",
+    "Percentile uses nearest rank",
+    "Live sim does not model state over time, so budget depletion uses trace"
+  ]
+}

@@ -1,0 +1,2418 @@
+[
+  {
+    "slug": "what-javascript-is-ecmascript-engines-and-hosts",
+    "title": "What JavaScript Is: ECMAScript, Engines & Hosts",
+    "id": "JSN001",
+    "priority": "P1",
+    "section": "JavaScript Fundamentals & Ecosystem",
+    "category": "Platform"
+  },
+  {
+    "slug": "ecmascript-versions-and-the-tc39-process",
+    "title": "ECMAScript Versions & the TC39 Process",
+    "id": "JSN002",
+    "priority": "P1",
+    "section": "JavaScript Fundamentals & Ecosystem",
+    "category": "Platform"
+  },
+  {
+    "slug": "javascript-runtimes-browsers-node-js-deno-and-bun",
+    "title": "JavaScript Runtimes: Browsers, Node.js, Deno & Bun",
+    "id": "JSN003",
+    "priority": "P1",
+    "section": "JavaScript Fundamentals & Ecosystem",
+    "category": "Platform"
+  },
+  {
+    "slug": "how-javascript-runs-parsing-compilation-and-execution",
+    "title": "How JavaScript Runs: Parsing, Compilation & Execution",
+    "id": "JSN004",
+    "priority": "P1",
+    "section": "JavaScript Fundamentals & Ecosystem",
+    "category": "Platform"
+  },
+  {
+    "slug": "npm-pnpm-and-yarn",
+    "title": "npm, pnpm & Yarn",
+    "id": "JSN005",
+    "priority": "P1",
+    "section": "JavaScript Fundamentals & Ecosystem",
+    "category": "Tooling & Packages"
+  },
+  {
+    "slug": "package-json-lockfiles-and-semantic-versioning",
+    "title": "package.json, Lockfiles & Semantic Versioning",
+    "id": "JSN006",
+    "priority": "P1",
+    "section": "JavaScript Fundamentals & Ecosystem",
+    "category": "Tooling & Packages"
+  },
+  {
+    "slug": "linting-and-formatting-eslint-and-prettier",
+    "title": "Linting & Formatting: ESLint & Prettier",
+    "id": "JSN007",
+    "priority": "P1",
+    "section": "JavaScript Fundamentals & Ecosystem",
+    "category": "Tooling & Packages"
+  },
+  {
+    "slug": "transpilation-and-polyfills-babel-and-core-js",
+    "title": "Transpilation & Polyfills: Babel & core-js",
+    "id": "JSN008",
+    "priority": "P1",
+    "section": "JavaScript Fundamentals & Ecosystem",
+    "category": "Tooling & Packages"
+  },
+  {
+    "slug": "browser-support-and-baseline",
+    "title": "Browser Support & Baseline",
+    "id": "JSN009",
+    "priority": "P1",
+    "section": "JavaScript Fundamentals & Ecosystem",
+    "category": "Tooling & Packages"
+  },
+  {
+    "slug": "var-let-and-const",
+    "title": "var, let & const",
+    "id": "JSN010",
+    "priority": "P1",
+    "section": "JavaScript Fundamentals & Ecosystem",
+    "category": "Language Basics"
+  },
+  {
+    "slug": "primitive-types-vs-objects",
+    "title": "Primitive Types vs Objects",
+    "id": "JSN011",
+    "priority": "P1",
+    "section": "JavaScript Fundamentals & Ecosystem",
+    "category": "Language Basics"
+  },
+  {
+    "slug": "type-coercion-and-equality-vs",
+    "title": "Type Coercion & Equality (== vs ===)",
+    "id": "JSN012",
+    "priority": "P1",
+    "section": "JavaScript Fundamentals & Ecosystem",
+    "category": "Language Basics"
+  },
+  {
+    "slug": "truthy-falsy-and-nullish-values",
+    "title": "Truthy, Falsy & Nullish Values",
+    "id": "JSN013",
+    "priority": "P1",
+    "section": "JavaScript Fundamentals & Ecosystem",
+    "category": "Language Basics"
+  },
+  {
+    "slug": "operators-optional-chaining-nullish-coalescing-and-logical-assignment",
+    "title": "Operators: Optional Chaining, Nullish Coalescing & Logical Assignment",
+    "id": "JSN014",
+    "priority": "P1",
+    "section": "JavaScript Fundamentals & Ecosystem",
+    "category": "Language Basics"
+  },
+  {
+    "slug": "strings-template-literals-and-unicode",
+    "title": "Strings, Template Literals & Unicode",
+    "id": "JSN015",
+    "priority": "P1",
+    "section": "JavaScript Fundamentals & Ecosystem",
+    "category": "Language Basics"
+  },
+  {
+    "slug": "numbers-bigint-and-floating-point-pitfalls",
+    "title": "Numbers, BigInt & Floating-Point Pitfalls",
+    "id": "JSN016",
+    "priority": "P1",
+    "section": "JavaScript Fundamentals & Ecosystem",
+    "category": "Language Basics"
+  },
+  {
+    "slug": "function-declarations-expressions-and-arrow-functions",
+    "title": "Function Declarations, Expressions & Arrow Functions",
+    "id": "JSN017",
+    "priority": "P1",
+    "section": "Core JavaScript Language",
+    "category": "Functions & Scope"
+  },
+  {
+    "slug": "scope-hoisting-and-the-temporal-dead-zone",
+    "title": "Scope, Hoisting & the Temporal Dead Zone",
+    "id": "JSN018",
+    "priority": "P1",
+    "section": "Core JavaScript Language",
+    "category": "Functions & Scope"
+  },
+  {
+    "slug": "closures",
+    "title": "Closures",
+    "id": "JSN019",
+    "priority": "P1",
+    "section": "Core JavaScript Language",
+    "category": "Functions & Scope"
+  },
+  {
+    "slug": "the-this-keyword",
+    "title": "The this Keyword",
+    "id": "JSN020",
+    "priority": "P1",
+    "section": "Core JavaScript Language",
+    "category": "Functions & Scope"
+  },
+  {
+    "slug": "call-apply-and-bind",
+    "title": "call, apply & bind",
+    "id": "JSN021",
+    "priority": "P1",
+    "section": "Core JavaScript Language",
+    "category": "Functions & Scope"
+  },
+  {
+    "slug": "higher-order-functions-and-callbacks",
+    "title": "Higher-Order Functions & Callbacks",
+    "id": "JSN022",
+    "priority": "P1",
+    "section": "Core JavaScript Language",
+    "category": "Functions & Scope"
+  },
+  {
+    "slug": "default-rest-and-spread-parameters",
+    "title": "Default, Rest & Spread Parameters",
+    "id": "JSN023",
+    "priority": "P1",
+    "section": "Core JavaScript Language",
+    "category": "Functions & Scope"
+  },
+  {
+    "slug": "pure-functions-and-side-effects",
+    "title": "Pure Functions & Side Effects",
+    "id": "JSN024",
+    "priority": "P1",
+    "section": "Core JavaScript Language",
+    "category": "Functions & Scope"
+  },
+  {
+    "slug": "currying-and-function-composition",
+    "title": "Currying & Function Composition",
+    "id": "JSN025",
+    "priority": "P1",
+    "section": "Core JavaScript Language",
+    "category": "Functions & Scope"
+  },
+  {
+    "slug": "objects-properties-and-descriptors",
+    "title": "Objects, Properties & Descriptors",
+    "id": "JSN026",
+    "priority": "P1",
+    "section": "Core JavaScript Language",
+    "category": "Objects & Prototypes"
+  },
+  {
+    "slug": "prototypes-and-the-prototype-chain",
+    "title": "Prototypes & the Prototype Chain",
+    "id": "JSN027",
+    "priority": "P1",
+    "section": "Core JavaScript Language",
+    "category": "Objects & Prototypes"
+  },
+  {
+    "slug": "classes-inheritance-and-super",
+    "title": "Classes, Inheritance & super",
+    "id": "JSN028",
+    "priority": "P1",
+    "section": "Core JavaScript Language",
+    "category": "Objects & Prototypes"
+  },
+  {
+    "slug": "private-fields-static-blocks-and-accessors",
+    "title": "Private Fields, Static Blocks & Accessors",
+    "id": "JSN029",
+    "priority": "P1",
+    "section": "Core JavaScript Language",
+    "category": "Objects & Prototypes"
+  },
+  {
+    "slug": "object-freeze-seal-and-immutability",
+    "title": "Object.freeze, seal & Immutability",
+    "id": "JSN030",
+    "priority": "P1",
+    "section": "Core JavaScript Language",
+    "category": "Objects & Prototypes"
+  },
+  {
+    "slug": "getters-setters-and-proxy",
+    "title": "Getters, Setters & Proxy",
+    "id": "JSN031",
+    "priority": "P1",
+    "section": "Core JavaScript Language",
+    "category": "Objects & Prototypes"
+  },
+  {
+    "slug": "reflect-and-metaprogramming",
+    "title": "Reflect & Metaprogramming",
+    "id": "JSN032",
+    "priority": "P1",
+    "section": "Core JavaScript Language",
+    "category": "Objects & Prototypes"
+  },
+  {
+    "slug": "symbols-and-well-known-symbols",
+    "title": "Symbols & Well-Known Symbols",
+    "id": "JSN033",
+    "priority": "P1",
+    "section": "Core JavaScript Language",
+    "category": "Objects & Prototypes"
+  },
+  {
+    "slug": "shallow-vs-deep-copy-and-structuredclone",
+    "title": "Shallow vs Deep Copy & structuredClone",
+    "id": "JSN034",
+    "priority": "P1",
+    "section": "Core JavaScript Language",
+    "category": "Objects & Prototypes"
+  },
+  {
+    "slug": "errors-try-catch-and-custom-errors",
+    "title": "Errors, try/catch & Custom Errors",
+    "id": "JSN035",
+    "priority": "P1",
+    "section": "Core JavaScript Language",
+    "category": "Errors & Modules"
+  },
+  {
+    "slug": "error-cause-and-aggregateerror",
+    "title": "Error.cause & AggregateError",
+    "id": "JSN036",
+    "priority": "P1",
+    "section": "Core JavaScript Language",
+    "category": "Errors & Modules"
+  },
+  {
+    "slug": "es-modules-import-export-and-live-bindings",
+    "title": "ES Modules: import, export & Live Bindings",
+    "id": "JSN037",
+    "priority": "P1",
+    "section": "Core JavaScript Language",
+    "category": "Errors & Modules"
+  },
+  {
+    "slug": "commonjs-vs-es-modules",
+    "title": "CommonJS vs ES Modules",
+    "id": "JSN038",
+    "priority": "P1",
+    "section": "Core JavaScript Language",
+    "category": "Errors & Modules"
+  },
+  {
+    "slug": "dynamic-import-and-top-level-await",
+    "title": "Dynamic import() & Top-Level await",
+    "id": "JSN039",
+    "priority": "P1",
+    "section": "Core JavaScript Language",
+    "category": "Errors & Modules"
+  },
+  {
+    "slug": "strict-mode",
+    "title": "Strict Mode",
+    "id": "JSN040",
+    "priority": "P1",
+    "section": "Core JavaScript Language",
+    "category": "Errors & Modules"
+  },
+  {
+    "slug": "arrays-and-array-methods",
+    "title": "Arrays & Array Methods",
+    "id": "JSN041",
+    "priority": "P1",
+    "section": "Data Structures & Built-ins",
+    "category": "Collections"
+  },
+  {
+    "slug": "immutable-array-methods-tosorted-tospliced-and-with",
+    "title": "Immutable Array Methods: toSorted, toSpliced & with",
+    "id": "JSN042",
+    "priority": "P1",
+    "section": "Data Structures & Built-ins",
+    "category": "Collections"
+  },
+  {
+    "slug": "iterating-for-of-for-in-and-foreach",
+    "title": "Iterating: for…of, for…in & forEach",
+    "id": "JSN043",
+    "priority": "P1",
+    "section": "Data Structures & Built-ins",
+    "category": "Collections"
+  },
+  {
+    "slug": "map-and-set-vs-objects",
+    "title": "Map & Set vs Objects",
+    "id": "JSN044",
+    "priority": "P1",
+    "section": "Data Structures & Built-ins",
+    "category": "Collections"
+  },
+  {
+    "slug": "weakmap-weakset-and-weakref",
+    "title": "WeakMap, WeakSet & WeakRef",
+    "id": "JSN045",
+    "priority": "P1",
+    "section": "Data Structures & Built-ins",
+    "category": "Collections"
+  },
+  {
+    "slug": "typed-arrays-and-arraybuffer",
+    "title": "Typed Arrays & ArrayBuffer",
+    "id": "JSN046",
+    "priority": "P1",
+    "section": "Data Structures & Built-ins",
+    "category": "Collections"
+  },
+  {
+    "slug": "destructuring-arrays-and-objects",
+    "title": "Destructuring Arrays & Objects",
+    "id": "JSN047",
+    "priority": "P1",
+    "section": "Data Structures & Built-ins",
+    "category": "Collections"
+  },
+  {
+    "slug": "grouping-with-object-groupby-and-map-groupby",
+    "title": "Grouping with Object.groupBy & Map.groupBy",
+    "id": "JSN048",
+    "priority": "P1",
+    "section": "Data Structures & Built-ins",
+    "category": "Collections"
+  },
+  {
+    "slug": "iterators-and-the-iteration-protocol",
+    "title": "Iterators & the Iteration Protocol",
+    "id": "JSN049",
+    "priority": "P1",
+    "section": "Data Structures & Built-ins",
+    "category": "Built-ins"
+  },
+  {
+    "slug": "generators",
+    "title": "Generators",
+    "id": "JSN050",
+    "priority": "P1",
+    "section": "Data Structures & Built-ins",
+    "category": "Built-ins"
+  },
+  {
+    "slug": "json-parse-stringify-and-edge-cases",
+    "title": "JSON: parse, stringify & Edge Cases",
+    "id": "JSN051",
+    "priority": "P1",
+    "section": "Data Structures & Built-ins",
+    "category": "Built-ins"
+  },
+  {
+    "slug": "dates-and-the-temporal-api",
+    "title": "Dates & the Temporal API",
+    "id": "JSN052",
+    "priority": "P1",
+    "section": "Data Structures & Built-ins",
+    "category": "Built-ins"
+  },
+  {
+    "slug": "regular-expressions-in-javascript",
+    "title": "Regular Expressions in JavaScript",
+    "id": "JSN053",
+    "priority": "P1",
+    "section": "Data Structures & Built-ins",
+    "category": "Built-ins"
+  },
+  {
+    "slug": "intl-formatting-numbers-dates-and-plurals",
+    "title": "Intl: Formatting Numbers, Dates & Plurals",
+    "id": "JSN054",
+    "priority": "P1",
+    "section": "Data Structures & Built-ins",
+    "category": "Built-ins"
+  },
+  {
+    "slug": "set-methods-union-intersection-and-difference",
+    "title": "Set Methods: union, intersection & difference",
+    "id": "JSN055",
+    "priority": "P1",
+    "section": "Data Structures & Built-ins",
+    "category": "Built-ins"
+  },
+  {
+    "slug": "math-random-and-crypto-getrandomvalues",
+    "title": "Math, Random & Crypto.getRandomValues",
+    "id": "JSN056",
+    "priority": "P1",
+    "section": "Data Structures & Built-ins",
+    "category": "Built-ins"
+  },
+  {
+    "slug": "v8-pipeline-ignition-sparkplug-maglev-and-turbofan",
+    "title": "V8 Pipeline: Ignition, Sparkplug, Maglev & TurboFan",
+    "id": "JSN057",
+    "priority": "P1",
+    "section": "Engine Internals & Memory",
+    "category": "Engine"
+  },
+  {
+    "slug": "js-hidden-classes-and-inline-caches",
+    "title": "Hidden Classes & Inline Caches",
+    "id": "JSN058",
+    "priority": "P1",
+    "section": "Engine Internals & Memory",
+    "category": "Engine"
+  },
+  {
+    "slug": "jit-optimisation-and-deoptimisation",
+    "title": "JIT Optimisation & Deoptimisation",
+    "id": "JSN059",
+    "priority": "P1",
+    "section": "Engine Internals & Memory",
+    "category": "Engine"
+  },
+  {
+    "slug": "execution-context-and-the-call-stack",
+    "title": "Execution Context & the Call Stack",
+    "id": "JSN060",
+    "priority": "P1",
+    "section": "Engine Internals & Memory",
+    "category": "Engine"
+  },
+  {
+    "slug": "lexical-environments-in-the-engine",
+    "title": "Lexical Environments in the Engine",
+    "id": "JSN061",
+    "priority": "P1",
+    "section": "Engine Internals & Memory",
+    "category": "Engine"
+  },
+  {
+    "slug": "how-closures-are-stored",
+    "title": "How Closures Are Stored",
+    "id": "JSN062",
+    "priority": "P1",
+    "section": "Engine Internals & Memory",
+    "category": "Engine"
+  },
+  {
+    "slug": "other-engines-spidermonkey-and-javascriptcore",
+    "title": "Other Engines: SpiderMonkey & JavaScriptCore",
+    "id": "JSN063",
+    "priority": "P1",
+    "section": "Engine Internals & Memory",
+    "category": "Engine"
+  },
+  {
+    "slug": "memory-management-in-javascript",
+    "title": "Memory Management in JavaScript",
+    "id": "JSN064",
+    "priority": "P1",
+    "section": "Engine Internals & Memory",
+    "category": "Memory"
+  },
+  {
+    "slug": "garbage-collection-mark-and-sweep-and-generational-gc",
+    "title": "Garbage Collection: Mark-and-Sweep & Generational GC",
+    "id": "JSN065",
+    "priority": "P1",
+    "section": "Engine Internals & Memory",
+    "category": "Memory"
+  },
+  {
+    "slug": "memory-leaks-in-javascript",
+    "title": "Memory Leaks in JavaScript",
+    "id": "JSN066",
+    "priority": "P1",
+    "section": "Engine Internals & Memory",
+    "category": "Memory"
+  },
+  {
+    "slug": "detached-dom-nodes-and-listener-leaks",
+    "title": "Detached DOM Nodes & Listener Leaks",
+    "id": "JSN067",
+    "priority": "P1",
+    "section": "Engine Internals & Memory",
+    "category": "Memory"
+  },
+  {
+    "slug": "finalizationregistry-and-weak-references",
+    "title": "FinalizationRegistry & Weak References",
+    "id": "JSN068",
+    "priority": "P1",
+    "section": "Engine Internals & Memory",
+    "category": "Memory"
+  },
+  {
+    "slug": "heap-snapshots-and-memory-profiling",
+    "title": "Heap Snapshots & Memory Profiling",
+    "id": "JSN069",
+    "priority": "P1",
+    "section": "Engine Internals & Memory",
+    "category": "Memory"
+  },
+  {
+    "slug": "single-threaded-execution-model",
+    "title": "Single-Threaded Execution Model",
+    "id": "JSN070",
+    "priority": "P1",
+    "section": "Engine Internals & Memory",
+    "category": "Execution Model"
+  },
+  {
+    "slug": "realms-and-global-objects",
+    "title": "Realms & Global Objects",
+    "id": "JSN071",
+    "priority": "P1",
+    "section": "Engine Internals & Memory",
+    "category": "Execution Model"
+  },
+  {
+    "slug": "engine-performance-tips-for-hot-code",
+    "title": "Engine Performance Tips for Hot Code",
+    "id": "JSN072",
+    "priority": "P1",
+    "section": "Engine Internals & Memory",
+    "category": "Execution Model"
+  },
+  {
+    "slug": "the-event-loop-explained",
+    "title": "The Event Loop Explained",
+    "id": "JSN073",
+    "priority": "P1",
+    "section": "Asynchronous JavaScript",
+    "category": "Event Loop"
+  },
+  {
+    "slug": "call-stack-task-queue-and-microtask-queue",
+    "title": "Call Stack, Task Queue & Microtask Queue",
+    "id": "JSN074",
+    "priority": "P1",
+    "section": "Asynchronous JavaScript",
+    "category": "Event Loop"
+  },
+  {
+    "slug": "macrotasks-vs-microtasks-ordering-rules",
+    "title": "Macrotasks vs Microtasks: Ordering Rules",
+    "id": "JSN075",
+    "priority": "P1",
+    "section": "Asynchronous JavaScript",
+    "category": "Event Loop"
+  },
+  {
+    "slug": "settimeout-setinterval-and-timer-accuracy",
+    "title": "setTimeout, setInterval & Timer Accuracy",
+    "id": "JSN076",
+    "priority": "P1",
+    "section": "Asynchronous JavaScript",
+    "category": "Event Loop"
+  },
+  {
+    "slug": "js-requestanimationframe-and-requestidlecallback",
+    "title": "requestAnimationFrame & requestIdleCallback",
+    "id": "JSN077",
+    "priority": "P1",
+    "section": "Asynchronous JavaScript",
+    "category": "Event Loop"
+  },
+  {
+    "slug": "queuemicrotask-and-scheduling-apis",
+    "title": "queueMicrotask & Scheduling APIs",
+    "id": "JSN078",
+    "priority": "P1",
+    "section": "Asynchronous JavaScript",
+    "category": "Event Loop"
+  },
+  {
+    "slug": "callbacks-and-callback-hell",
+    "title": "Callbacks & Callback Hell",
+    "id": "JSN079",
+    "priority": "P1",
+    "section": "Asynchronous JavaScript",
+    "category": "Promises & async/await"
+  },
+  {
+    "slug": "promises-states-and-chaining",
+    "title": "Promises: States & Chaining",
+    "id": "JSN080",
+    "priority": "P1",
+    "section": "Asynchronous JavaScript",
+    "category": "Promises & async/await"
+  },
+  {
+    "slug": "promise-all-allsettled-race-and-any",
+    "title": "Promise.all, allSettled, race & any",
+    "id": "JSN081",
+    "priority": "P1",
+    "section": "Asynchronous JavaScript",
+    "category": "Promises & async/await"
+  },
+  {
+    "slug": "async-await",
+    "title": "async/await",
+    "id": "JSN082",
+    "priority": "P1",
+    "section": "Asynchronous JavaScript",
+    "category": "Promises & async/await"
+  },
+  {
+    "slug": "error-handling-in-async-code",
+    "title": "Error Handling in Async Code",
+    "id": "JSN083",
+    "priority": "P1",
+    "section": "Asynchronous JavaScript",
+    "category": "Promises & async/await"
+  },
+  {
+    "slug": "promise-withresolvers-and-custom-promise-utilities",
+    "title": "Promise.withResolvers & Custom Promise Utilities",
+    "id": "JSN084",
+    "priority": "P1",
+    "section": "Asynchronous JavaScript",
+    "category": "Promises & async/await"
+  },
+  {
+    "slug": "cancellation-with-abortcontroller",
+    "title": "Cancellation with AbortController",
+    "id": "JSN085",
+    "priority": "P1",
+    "section": "Asynchronous JavaScript",
+    "category": "Promises & async/await"
+  },
+  {
+    "slug": "js-async-iterators-and-for-await-of",
+    "title": "Async Iterators & for await…of",
+    "id": "JSN086",
+    "priority": "P1",
+    "section": "Asynchronous JavaScript",
+    "category": "Promises & async/await"
+  },
+  {
+    "slug": "web-workers",
+    "title": "Web Workers",
+    "id": "JSN087",
+    "priority": "P1",
+    "section": "Asynchronous JavaScript",
+    "category": "Concurrency"
+  },
+  {
+    "slug": "js-sharedarraybuffer-and-atomics",
+    "title": "SharedArrayBuffer & Atomics",
+    "id": "JSN088",
+    "priority": "P1",
+    "section": "Asynchronous JavaScript",
+    "category": "Concurrency"
+  },
+  {
+    "slug": "service-workers-basics",
+    "title": "Service Workers Basics",
+    "id": "JSN089",
+    "priority": "P1",
+    "section": "Asynchronous JavaScript",
+    "category": "Concurrency"
+  },
+  {
+    "slug": "concurrency-limits-and-task-queues-in-javascript",
+    "title": "Concurrency Limits & Task Queues in JavaScript",
+    "id": "JSN090",
+    "priority": "P1",
+    "section": "Asynchronous JavaScript",
+    "category": "Concurrency"
+  },
+  {
+    "slug": "js-debounce-and-throttle",
+    "title": "Debounce & Throttle",
+    "id": "JSN091",
+    "priority": "P1",
+    "section": "Asynchronous JavaScript",
+    "category": "Concurrency"
+  },
+  {
+    "slug": "race-conditions-in-async-ui-code",
+    "title": "Race Conditions in Async UI Code",
+    "id": "JSN092",
+    "priority": "P1",
+    "section": "Asynchronous JavaScript",
+    "category": "Concurrency"
+  },
+  {
+    "slug": "the-dom-tree-and-node-types",
+    "title": "The DOM Tree & Node Types",
+    "id": "JSN093",
+    "priority": "P1",
+    "section": "Browser & DOM APIs",
+    "category": "DOM"
+  },
+  {
+    "slug": "selecting-and-traversing-the-dom",
+    "title": "Selecting & Traversing the DOM",
+    "id": "JSN094",
+    "priority": "P1",
+    "section": "Browser & DOM APIs",
+    "category": "DOM"
+  },
+  {
+    "slug": "creating-updating-and-removing-elements",
+    "title": "Creating, Updating & Removing Elements",
+    "id": "JSN095",
+    "priority": "P1",
+    "section": "Browser & DOM APIs",
+    "category": "DOM"
+  },
+  {
+    "slug": "events-bubbling-capturing-and-delegation",
+    "title": "Events: Bubbling, Capturing & Delegation",
+    "id": "JSN096",
+    "priority": "P1",
+    "section": "Browser & DOM APIs",
+    "category": "DOM"
+  },
+  {
+    "slug": "custom-events-and-eventtarget",
+    "title": "Custom Events & EventTarget",
+    "id": "JSN097",
+    "priority": "P1",
+    "section": "Browser & DOM APIs",
+    "category": "DOM"
+  },
+  {
+    "slug": "forms-and-input-events",
+    "title": "Forms & Input Events",
+    "id": "JSN098",
+    "priority": "P1",
+    "section": "Browser & DOM APIs",
+    "category": "DOM"
+  },
+  {
+    "slug": "mutationobserver",
+    "title": "MutationObserver",
+    "id": "JSN099",
+    "priority": "P1",
+    "section": "Browser & DOM APIs",
+    "category": "DOM"
+  },
+  {
+    "slug": "intersectionobserver-and-resizeobserver",
+    "title": "IntersectionObserver & ResizeObserver",
+    "id": "JSN100",
+    "priority": "P1",
+    "section": "Browser & DOM APIs",
+    "category": "DOM"
+  },
+  {
+    "slug": "fetch-api-and-request-response",
+    "title": "fetch API & Request/Response",
+    "id": "JSN101",
+    "priority": "P1",
+    "section": "Browser & DOM APIs",
+    "category": "Browser APIs"
+  },
+  {
+    "slug": "streams-api-in-the-browser",
+    "title": "Streams API in the Browser",
+    "id": "JSN102",
+    "priority": "P1",
+    "section": "Browser & DOM APIs",
+    "category": "Browser APIs"
+  },
+  {
+    "slug": "web-storage-localstorage-and-sessionstorage",
+    "title": "Web Storage: localStorage & sessionStorage",
+    "id": "JSN103",
+    "priority": "P1",
+    "section": "Browser & DOM APIs",
+    "category": "Browser APIs"
+  },
+  {
+    "slug": "indexeddb",
+    "title": "IndexedDB",
+    "id": "JSN104",
+    "priority": "P1",
+    "section": "Browser & DOM APIs",
+    "category": "Browser APIs"
+  },
+  {
+    "slug": "cookies-from-javascript",
+    "title": "Cookies from JavaScript",
+    "id": "JSN105",
+    "priority": "P1",
+    "section": "Browser & DOM APIs",
+    "category": "Browser APIs"
+  },
+  {
+    "slug": "history-api-and-client-side-routing",
+    "title": "History API & Client-Side Routing",
+    "id": "JSN106",
+    "priority": "P1",
+    "section": "Browser & DOM APIs",
+    "category": "Browser APIs"
+  },
+  {
+    "slug": "clipboard-file-and-blob-apis",
+    "title": "Clipboard, File & Blob APIs",
+    "id": "JSN107",
+    "priority": "P1",
+    "section": "Browser & DOM APIs",
+    "category": "Browser APIs"
+  },
+  {
+    "slug": "geolocation-notifications-and-permissions-apis",
+    "title": "Geolocation, Notifications & Permissions APIs",
+    "id": "JSN108",
+    "priority": "P1",
+    "section": "Browser & DOM APIs",
+    "category": "Browser APIs"
+  },
+  {
+    "slug": "js-websockets",
+    "title": "WebSockets",
+    "id": "JSN109",
+    "priority": "P1",
+    "section": "Browser & DOM APIs",
+    "category": "Networking & Real-Time"
+  },
+  {
+    "slug": "server-sent-events",
+    "title": "Server-Sent Events",
+    "id": "JSN110",
+    "priority": "P1",
+    "section": "Browser & DOM APIs",
+    "category": "Networking & Real-Time"
+  },
+  {
+    "slug": "long-polling-vs-websockets-vs-sse",
+    "title": "Long Polling vs WebSockets vs SSE",
+    "id": "JSN111",
+    "priority": "P1",
+    "section": "Browser & DOM APIs",
+    "category": "Networking & Real-Time"
+  },
+  {
+    "slug": "cors-from-the-browser-side",
+    "title": "CORS from the Browser Side",
+    "id": "JSN112",
+    "priority": "P1",
+    "section": "Browser & DOM APIs",
+    "category": "Networking & Real-Time"
+  },
+  {
+    "slug": "beacon-api-and-sending-analytics",
+    "title": "Beacon API & Sending Analytics",
+    "id": "JSN113",
+    "priority": "P1",
+    "section": "Browser & DOM APIs",
+    "category": "Networking & Real-Time"
+  },
+  {
+    "slug": "offline-support-and-background-sync",
+    "title": "Offline Support & Background Sync",
+    "id": "JSN114",
+    "priority": "P1",
+    "section": "Browser & DOM APIs",
+    "category": "Networking & Real-Time"
+  },
+  {
+    "slug": "how-the-browser-renders-parse-style-layout-paint-and-composite",
+    "title": "How the Browser Renders: Parse, Style, Layout, Paint & Composite",
+    "id": "JSN115",
+    "priority": "P1",
+    "section": "Rendering & Web Platform",
+    "category": "Rendering"
+  },
+  {
+    "slug": "reflow-and-repaint-triggered-by-javascript",
+    "title": "Reflow & Repaint Triggered by JavaScript",
+    "id": "JSN116",
+    "priority": "P1",
+    "section": "Rendering & Web Platform",
+    "category": "Rendering"
+  },
+  {
+    "slug": "layout-thrashing",
+    "title": "Layout Thrashing",
+    "id": "JSN117",
+    "priority": "P1",
+    "section": "Rendering & Web Platform",
+    "category": "Rendering"
+  },
+  {
+    "slug": "script-loading-async-defer-and-type-module",
+    "title": "Script Loading: async, defer & type=module",
+    "id": "JSN118",
+    "priority": "P1",
+    "section": "Rendering & Web Platform",
+    "category": "Rendering"
+  },
+  {
+    "slug": "critical-rendering-path-and-javascript",
+    "title": "Critical Rendering Path & JavaScript",
+    "id": "JSN119",
+    "priority": "P1",
+    "section": "Rendering & Web Platform",
+    "category": "Rendering"
+  },
+  {
+    "slug": "animations-css-vs-javascript-vs-web-animations-api",
+    "title": "Animations: CSS vs JavaScript vs Web Animations API",
+    "id": "JSN120",
+    "priority": "P1",
+    "section": "Rendering & Web Platform",
+    "category": "Rendering"
+  },
+  {
+    "slug": "canvas-and-offscreencanvas-basics",
+    "title": "Canvas & OffscreenCanvas Basics",
+    "id": "JSN121",
+    "priority": "P1",
+    "section": "Rendering & Web Platform",
+    "category": "Rendering"
+  },
+  {
+    "slug": "web-components-custom-elements",
+    "title": "Web Components: Custom Elements",
+    "id": "JSN122",
+    "priority": "P1",
+    "section": "Rendering & Web Platform",
+    "category": "Components & Platform"
+  },
+  {
+    "slug": "shadow-dom-and-slots",
+    "title": "Shadow DOM & Slots",
+    "id": "JSN123",
+    "priority": "P1",
+    "section": "Rendering & Web Platform",
+    "category": "Components & Platform"
+  },
+  {
+    "slug": "html-templates",
+    "title": "HTML Templates",
+    "id": "JSN124",
+    "priority": "P1",
+    "section": "Rendering & Web Platform",
+    "category": "Components & Platform"
+  },
+  {
+    "slug": "progressive-web-apps",
+    "title": "Progressive Web Apps",
+    "id": "JSN125",
+    "priority": "P1",
+    "section": "Rendering & Web Platform",
+    "category": "Components & Platform"
+  },
+  {
+    "slug": "accessibility-in-javascript-driven-uis",
+    "title": "Accessibility in JavaScript-Driven UIs",
+    "id": "JSN126",
+    "priority": "P1",
+    "section": "Rendering & Web Platform",
+    "category": "Components & Platform"
+  },
+  {
+    "slug": "focus-management-and-keyboard-interaction",
+    "title": "Focus Management & Keyboard Interaction",
+    "id": "JSN127",
+    "priority": "P1",
+    "section": "Rendering & Web Platform",
+    "category": "Components & Platform"
+  },
+  {
+    "slug": "browser-compatibility-and-feature-detection",
+    "title": "Browser Compatibility & Feature Detection",
+    "id": "JSN128",
+    "priority": "P1",
+    "section": "Rendering & Web Platform",
+    "category": "Components & Platform"
+  },
+  {
+    "slug": "why-ui-frameworks-exist",
+    "title": "Why UI Frameworks Exist",
+    "id": "JSN129",
+    "priority": "P1",
+    "section": "Frameworks & UI Concepts",
+    "category": "Framework Concepts"
+  },
+  {
+    "slug": "virtual-dom-vs-fine-grained-reactivity",
+    "title": "Virtual DOM vs Fine-Grained Reactivity",
+    "id": "JSN130",
+    "priority": "P1",
+    "section": "Frameworks & UI Concepts",
+    "category": "Framework Concepts"
+  },
+  {
+    "slug": "signals-and-reactivity-models",
+    "title": "Signals & Reactivity Models",
+    "id": "JSN131",
+    "priority": "P1",
+    "section": "Frameworks & UI Concepts",
+    "category": "Framework Concepts"
+  },
+  {
+    "slug": "component-model-and-props",
+    "title": "Component Model & Props",
+    "id": "JSN132",
+    "priority": "P1",
+    "section": "Frameworks & UI Concepts",
+    "category": "Framework Concepts"
+  },
+  {
+    "slug": "one-way-data-flow-and-lifting-state",
+    "title": "One-Way Data Flow & Lifting State",
+    "id": "JSN133",
+    "priority": "P1",
+    "section": "Frameworks & UI Concepts",
+    "category": "Framework Concepts"
+  },
+  {
+    "slug": "client-side-state-management-patterns",
+    "title": "Client-Side State Management Patterns",
+    "id": "JSN134",
+    "priority": "P1",
+    "section": "Frameworks & UI Concepts",
+    "category": "Framework Concepts"
+  },
+  {
+    "slug": "routing-in-single-page-apps",
+    "title": "Routing in Single-Page Apps",
+    "id": "JSN135",
+    "priority": "P1",
+    "section": "Frameworks & UI Concepts",
+    "category": "Framework Concepts"
+  },
+  {
+    "slug": "forms-and-validation-patterns",
+    "title": "Forms & Validation Patterns",
+    "id": "JSN136",
+    "priority": "P1",
+    "section": "Frameworks & UI Concepts",
+    "category": "Framework Concepts"
+  },
+  {
+    "slug": "csr-vs-ssr-vs-ssg-vs-isr",
+    "title": "CSR vs SSR vs SSG vs ISR",
+    "id": "JSN137",
+    "priority": "P1",
+    "section": "Frameworks & UI Concepts",
+    "category": "Rendering Strategies & Ecosystem"
+  },
+  {
+    "slug": "js-hydration-and-partial-hydration",
+    "title": "Hydration & Partial Hydration",
+    "id": "JSN138",
+    "priority": "P1",
+    "section": "Frameworks & UI Concepts",
+    "category": "Rendering Strategies & Ecosystem"
+  },
+  {
+    "slug": "js-islands-architecture",
+    "title": "Islands Architecture",
+    "id": "JSN139",
+    "priority": "P1",
+    "section": "Frameworks & UI Concepts",
+    "category": "Rendering Strategies & Ecosystem"
+  },
+  {
+    "slug": "streaming-ssr",
+    "title": "Streaming SSR",
+    "id": "JSN140",
+    "priority": "P1",
+    "section": "Frameworks & UI Concepts",
+    "category": "Rendering Strategies & Ecosystem"
+  },
+  {
+    "slug": "react-angular-vue-and-svelte-compared",
+    "title": "React, Angular, Vue & Svelte Compared",
+    "id": "JSN141",
+    "priority": "P1",
+    "section": "Frameworks & UI Concepts",
+    "category": "Rendering Strategies & Ecosystem"
+  },
+  {
+    "slug": "meta-frameworks-next-js-nuxt-and-remix",
+    "title": "Meta-Frameworks: Next.js, Nuxt & Remix",
+    "id": "JSN142",
+    "priority": "P1",
+    "section": "Frameworks & UI Concepts",
+    "category": "Rendering Strategies & Ecosystem"
+  },
+  {
+    "slug": "choosing-a-framework",
+    "title": "Choosing a Framework",
+    "id": "JSN143",
+    "priority": "P1",
+    "section": "Frameworks & UI Concepts",
+    "category": "Rendering Strategies & Ecosystem"
+  },
+  {
+    "slug": "data-fetching-and-caching-patterns-swr-tanstack-query",
+    "title": "Data Fetching & Caching Patterns (SWR, TanStack Query)",
+    "id": "JSN144",
+    "priority": "P1",
+    "section": "Frameworks & UI Concepts",
+    "category": "Rendering Strategies & Ecosystem"
+  },
+  {
+    "slug": "node-js-architecture-v8-and-libuv",
+    "title": "Node.js Architecture: V8 & libuv",
+    "id": "JSN145",
+    "priority": "P1",
+    "section": "Server-Side JavaScript (Node.js)",
+    "category": "Node.js Runtime"
+  },
+  {
+    "slug": "node-js-event-loop-phases",
+    "title": "Node.js Event Loop Phases",
+    "id": "JSN146",
+    "priority": "P1",
+    "section": "Server-Side JavaScript (Node.js)",
+    "category": "Node.js Runtime"
+  },
+  {
+    "slug": "process-nexttick-setimmediate-and-microtasks",
+    "title": "process.nextTick, setImmediate & Microtasks",
+    "id": "JSN147",
+    "priority": "P1",
+    "section": "Server-Side JavaScript (Node.js)",
+    "category": "Node.js Runtime"
+  },
+  {
+    "slug": "node-js-modules-and-package-resolution",
+    "title": "Node.js Modules & Package Resolution",
+    "id": "JSN148",
+    "priority": "P1",
+    "section": "Server-Side JavaScript (Node.js)",
+    "category": "Node.js Runtime"
+  },
+  {
+    "slug": "buffers-and-binary-data",
+    "title": "Buffers & Binary Data",
+    "id": "JSN149",
+    "priority": "P1",
+    "section": "Server-Side JavaScript (Node.js)",
+    "category": "Node.js Runtime"
+  },
+  {
+    "slug": "streams-and-backpressure",
+    "title": "Streams & Backpressure",
+    "id": "JSN150",
+    "priority": "P1",
+    "section": "Server-Side JavaScript (Node.js)",
+    "category": "Node.js Runtime"
+  },
+  {
+    "slug": "building-an-http-server",
+    "title": "Building an HTTP Server",
+    "id": "JSN151",
+    "priority": "P1",
+    "section": "Server-Side JavaScript (Node.js)",
+    "category": "Servers & APIs"
+  },
+  {
+    "slug": "express-fundamentals",
+    "title": "Express Fundamentals",
+    "id": "JSN152",
+    "priority": "P1",
+    "section": "Server-Side JavaScript (Node.js)",
+    "category": "Servers & APIs"
+  },
+  {
+    "slug": "the-middleware-pattern",
+    "title": "The Middleware Pattern",
+    "id": "JSN153",
+    "priority": "P1",
+    "section": "Server-Side JavaScript (Node.js)",
+    "category": "Servers & APIs"
+  },
+  {
+    "slug": "rest-api-design-in-javascript",
+    "title": "REST API Design in JavaScript",
+    "id": "JSN154",
+    "priority": "P1",
+    "section": "Server-Side JavaScript (Node.js)",
+    "category": "Servers & APIs"
+  },
+  {
+    "slug": "authentication-with-jwt-and-sessions-in-node-js",
+    "title": "Authentication with JWT & Sessions in Node.js",
+    "id": "JSN155",
+    "priority": "P1",
+    "section": "Server-Side JavaScript (Node.js)",
+    "category": "Servers & APIs"
+  },
+  {
+    "slug": "working-with-databases-from-javascript",
+    "title": "Working with Databases from JavaScript",
+    "id": "JSN156",
+    "priority": "P1",
+    "section": "Server-Side JavaScript (Node.js)",
+    "category": "Servers & APIs"
+  },
+  {
+    "slug": "worker-threads-and-child-processes",
+    "title": "Worker Threads & Child Processes",
+    "id": "JSN157",
+    "priority": "P1",
+    "section": "Server-Side JavaScript (Node.js)",
+    "category": "Scaling Node.js"
+  },
+  {
+    "slug": "cluster-mode-and-scaling-node-js",
+    "title": "Cluster Mode & Scaling Node.js",
+    "id": "JSN158",
+    "priority": "P1",
+    "section": "Server-Side JavaScript (Node.js)",
+    "category": "Scaling Node.js"
+  },
+  {
+    "slug": "error-handling-and-graceful-shutdown-in-node-js",
+    "title": "Error Handling & Graceful Shutdown in Node.js",
+    "id": "JSN159",
+    "priority": "P1",
+    "section": "Server-Side JavaScript (Node.js)",
+    "category": "Scaling Node.js"
+  },
+  {
+    "slug": "deno-and-bun-compared-with-node-js",
+    "title": "Deno & Bun Compared with Node.js",
+    "id": "JSN160",
+    "priority": "P1",
+    "section": "Server-Side JavaScript (Node.js)",
+    "category": "Scaling Node.js"
+  },
+  {
+    "slug": "why-bundlers-exist",
+    "title": "Why Bundlers Exist",
+    "id": "JSN161",
+    "priority": "P1",
+    "section": "Tooling, Builds & Modules",
+    "category": "Bundlers"
+  },
+  {
+    "slug": "vite-and-esbuild",
+    "title": "Vite & esbuild",
+    "id": "JSN162",
+    "priority": "P1",
+    "section": "Tooling, Builds & Modules",
+    "category": "Bundlers"
+  },
+  {
+    "slug": "webpack-fundamentals",
+    "title": "Webpack Fundamentals",
+    "id": "JSN163",
+    "priority": "P1",
+    "section": "Tooling, Builds & Modules",
+    "category": "Bundlers"
+  },
+  {
+    "slug": "rollup-and-library-builds",
+    "title": "Rollup & Library Builds",
+    "id": "JSN164",
+    "priority": "P1",
+    "section": "Tooling, Builds & Modules",
+    "category": "Bundlers"
+  },
+  {
+    "slug": "tree-shaking-and-side-effects",
+    "title": "Tree Shaking & Side Effects",
+    "id": "JSN165",
+    "priority": "P1",
+    "section": "Tooling, Builds & Modules",
+    "category": "Bundlers"
+  },
+  {
+    "slug": "code-splitting-and-lazy-loading",
+    "title": "Code Splitting & Lazy Loading",
+    "id": "JSN166",
+    "priority": "P1",
+    "section": "Tooling, Builds & Modules",
+    "category": "Bundlers"
+  },
+  {
+    "slug": "source-maps",
+    "title": "Source Maps",
+    "id": "JSN167",
+    "priority": "P1",
+    "section": "Tooling, Builds & Modules",
+    "category": "Bundlers"
+  },
+  {
+    "slug": "module-resolution-and-import-maps",
+    "title": "Module Resolution & Import Maps",
+    "id": "JSN168",
+    "priority": "P1",
+    "section": "Tooling, Builds & Modules",
+    "category": "Ecosystem"
+  },
+  {
+    "slug": "publishing-an-npm-package-esm-cjs-and-exports",
+    "title": "Publishing an npm Package: ESM, CJS & Exports",
+    "id": "JSN169",
+    "priority": "P1",
+    "section": "Tooling, Builds & Modules",
+    "category": "Ecosystem"
+  },
+  {
+    "slug": "monorepos-with-workspaces-and-turborepo",
+    "title": "Monorepos with Workspaces & Turborepo",
+    "id": "JSN170",
+    "priority": "P1",
+    "section": "Tooling, Builds & Modules",
+    "category": "Ecosystem"
+  },
+  {
+    "slug": "environment-variables-in-frontend-builds",
+    "title": "Environment Variables in Frontend Builds",
+    "id": "JSN171",
+    "priority": "P1",
+    "section": "Tooling, Builds & Modules",
+    "category": "Ecosystem"
+  },
+  {
+    "slug": "jsdoc-types-and-type-checking-javascript",
+    "title": "JSDoc Types & Type Checking JavaScript",
+    "id": "JSN172",
+    "priority": "P1",
+    "section": "Tooling, Builds & Modules",
+    "category": "Ecosystem"
+  },
+  {
+    "slug": "dependency-management-and-bundle-size-budgets",
+    "title": "Dependency Management & Bundle Size Budgets",
+    "id": "JSN173",
+    "priority": "P1",
+    "section": "Tooling, Builds & Modules",
+    "category": "Ecosystem"
+  },
+  {
+    "slug": "migrating-javascript-to-typescript",
+    "title": "Migrating JavaScript to TypeScript",
+    "id": "JSN174",
+    "priority": "P1",
+    "section": "Tooling, Builds & Modules",
+    "category": "Ecosystem"
+  },
+  {
+    "slug": "module-pattern-and-iife",
+    "title": "Module Pattern & IIFE",
+    "id": "JSN175",
+    "priority": "P1",
+    "section": "Design Patterns & Architecture",
+    "category": "JavaScript Patterns"
+  },
+  {
+    "slug": "factory-and-constructor-patterns-in-javascript",
+    "title": "Factory & Constructor Patterns in JavaScript",
+    "id": "JSN176",
+    "priority": "P1",
+    "section": "Design Patterns & Architecture",
+    "category": "JavaScript Patterns"
+  },
+  {
+    "slug": "singleton-in-javascript",
+    "title": "Singleton in JavaScript",
+    "id": "JSN177",
+    "priority": "P1",
+    "section": "Design Patterns & Architecture",
+    "category": "JavaScript Patterns"
+  },
+  {
+    "slug": "observer-and-pub-sub",
+    "title": "Observer & Pub/Sub",
+    "id": "JSN178",
+    "priority": "P1",
+    "section": "Design Patterns & Architecture",
+    "category": "JavaScript Patterns"
+  },
+  {
+    "slug": "mediator-and-event-bus",
+    "title": "Mediator & Event Bus",
+    "id": "JSN179",
+    "priority": "P1",
+    "section": "Design Patterns & Architecture",
+    "category": "JavaScript Patterns"
+  },
+  {
+    "slug": "decorator-and-proxy-patterns-in-javascript",
+    "title": "Decorator & Proxy Patterns in JavaScript",
+    "id": "JSN180",
+    "priority": "P1",
+    "section": "Design Patterns & Architecture",
+    "category": "JavaScript Patterns"
+  },
+  {
+    "slug": "strategy-and-command-patterns-in-javascript",
+    "title": "Strategy & Command Patterns in JavaScript",
+    "id": "JSN181",
+    "priority": "P1",
+    "section": "Design Patterns & Architecture",
+    "category": "JavaScript Patterns"
+  },
+  {
+    "slug": "mixins-and-composition-over-inheritance",
+    "title": "Mixins & Composition over Inheritance",
+    "id": "JSN182",
+    "priority": "P1",
+    "section": "Design Patterns & Architecture",
+    "category": "JavaScript Patterns"
+  },
+  {
+    "slug": "functional-programming-in-javascript",
+    "title": "Functional Programming in JavaScript",
+    "id": "JSN183",
+    "priority": "P1",
+    "section": "Design Patterns & Architecture",
+    "category": "Functional Programming"
+  },
+  {
+    "slug": "immutability-patterns",
+    "title": "Immutability Patterns",
+    "id": "JSN184",
+    "priority": "P1",
+    "section": "Design Patterns & Architecture",
+    "category": "Functional Programming"
+  },
+  {
+    "slug": "memoization",
+    "title": "Memoization",
+    "id": "JSN185",
+    "priority": "P1",
+    "section": "Design Patterns & Architecture",
+    "category": "Functional Programming"
+  },
+  {
+    "slug": "reactive-programming-and-observables",
+    "title": "Reactive Programming & Observables",
+    "id": "JSN186",
+    "priority": "P1",
+    "section": "Design Patterns & Architecture",
+    "category": "Functional Programming"
+  },
+  {
+    "slug": "structuring-large-javascript-codebases",
+    "title": "Structuring Large JavaScript Codebases",
+    "id": "JSN187",
+    "priority": "P1",
+    "section": "Design Patterns & Architecture",
+    "category": "Architecture"
+  },
+  {
+    "slug": "state-management-without-a-framework",
+    "title": "State Management Without a Framework",
+    "id": "JSN188",
+    "priority": "P1",
+    "section": "Design Patterns & Architecture",
+    "category": "Architecture"
+  },
+  {
+    "slug": "dependency-injection-in-javascript",
+    "title": "Dependency Injection in JavaScript",
+    "id": "JSN189",
+    "priority": "P1",
+    "section": "Design Patterns & Architecture",
+    "category": "Architecture"
+  },
+  {
+    "slug": "micro-frontends",
+    "title": "Micro-Frontends",
+    "id": "JSN190",
+    "priority": "P1",
+    "section": "Design Patterns & Architecture",
+    "category": "Architecture"
+  },
+  {
+    "slug": "plugin-architectures-in-javascript",
+    "title": "Plugin Architectures in JavaScript",
+    "id": "JSN191",
+    "priority": "P1",
+    "section": "Design Patterns & Architecture",
+    "category": "Architecture"
+  },
+  {
+    "slug": "writing-framework-agnostic-libraries",
+    "title": "Writing Framework-Agnostic Libraries",
+    "id": "JSN192",
+    "priority": "P1",
+    "section": "Design Patterns & Architecture",
+    "category": "Architecture"
+  },
+  {
+    "slug": "js-same-origin-policy",
+    "title": "Same-Origin Policy",
+    "id": "JSN193",
+    "priority": "P1",
+    "section": "Security",
+    "category": "Browser Security"
+  },
+  {
+    "slug": "xss-types-and-prevention",
+    "title": "XSS: Types & Prevention",
+    "id": "JSN194",
+    "priority": "P1",
+    "section": "Security",
+    "category": "Browser Security"
+  },
+  {
+    "slug": "dom-based-xss-and-dangerous-sinks",
+    "title": "DOM-Based XSS & Dangerous Sinks",
+    "id": "JSN195",
+    "priority": "P1",
+    "section": "Security",
+    "category": "Browser Security"
+  },
+  {
+    "slug": "content-security-policy",
+    "title": "Content Security Policy",
+    "id": "JSN196",
+    "priority": "P1",
+    "section": "Security",
+    "category": "Browser Security"
+  },
+  {
+    "slug": "trusted-types",
+    "title": "Trusted Types",
+    "id": "JSN197",
+    "priority": "P1",
+    "section": "Security",
+    "category": "Browser Security"
+  },
+  {
+    "slug": "csrf-and-samesite-cookies",
+    "title": "CSRF & SameSite Cookies",
+    "id": "JSN198",
+    "priority": "P1",
+    "section": "Security",
+    "category": "Browser Security"
+  },
+  {
+    "slug": "clickjacking-and-frame-protection",
+    "title": "Clickjacking & Frame Protection",
+    "id": "JSN199",
+    "priority": "P1",
+    "section": "Security",
+    "category": "Browser Security"
+  },
+  {
+    "slug": "js-prototype-pollution",
+    "title": "Prototype Pollution",
+    "id": "JSN200",
+    "priority": "P1",
+    "section": "Security",
+    "category": "JavaScript Vulnerabilities"
+  },
+  {
+    "slug": "eval-function-and-code-injection",
+    "title": "eval, Function & Code Injection",
+    "id": "JSN201",
+    "priority": "P1",
+    "section": "Security",
+    "category": "JavaScript Vulnerabilities"
+  },
+  {
+    "slug": "redos-regex-denial-of-service",
+    "title": "ReDoS: Regex Denial of Service",
+    "id": "JSN202",
+    "priority": "P1",
+    "section": "Security",
+    "category": "JavaScript Vulnerabilities"
+  },
+  {
+    "slug": "postmessage-security",
+    "title": "postMessage Security",
+    "id": "JSN203",
+    "priority": "P1",
+    "section": "Security",
+    "category": "JavaScript Vulnerabilities"
+  },
+  {
+    "slug": "storing-tokens-in-the-browser",
+    "title": "Storing Tokens in the Browser",
+    "id": "JSN204",
+    "priority": "P1",
+    "section": "Security",
+    "category": "JavaScript Vulnerabilities"
+  },
+  {
+    "slug": "npm-supply-chain-attacks",
+    "title": "npm Supply Chain Attacks",
+    "id": "JSN205",
+    "priority": "P1",
+    "section": "Security",
+    "category": "Supply Chain"
+  },
+  {
+    "slug": "subresource-integrity",
+    "title": "Subresource Integrity",
+    "id": "JSN206",
+    "priority": "P1",
+    "section": "Security",
+    "category": "Supply Chain"
+  },
+  {
+    "slug": "third-party-script-risks",
+    "title": "Third-Party Script Risks",
+    "id": "JSN207",
+    "priority": "P1",
+    "section": "Security",
+    "category": "Supply Chain"
+  },
+  {
+    "slug": "secrets-in-frontend-bundles",
+    "title": "Secrets in Frontend Bundles",
+    "id": "JSN208",
+    "priority": "P1",
+    "section": "Security",
+    "category": "Supply Chain"
+  },
+  {
+    "slug": "cors-misconfiguration-on-javascript-servers",
+    "title": "CORS Misconfiguration on JavaScript Servers",
+    "id": "JSN209",
+    "priority": "P1",
+    "section": "Security",
+    "category": "Server-Side JavaScript"
+  },
+  {
+    "slug": "input-validation-in-javascript-apps",
+    "title": "Input Validation in JavaScript Apps",
+    "id": "JSN210",
+    "priority": "P1",
+    "section": "Security",
+    "category": "Server-Side JavaScript"
+  },
+  {
+    "slug": "unit-testing-with-vitest-and-jest",
+    "title": "Unit Testing with Vitest & Jest",
+    "id": "JSN211",
+    "priority": "P1",
+    "section": "Testing & Code Quality",
+    "category": "Testing"
+  },
+  {
+    "slug": "test-structure-assertions-and-matchers",
+    "title": "Test Structure, Assertions & Matchers",
+    "id": "JSN212",
+    "priority": "P1",
+    "section": "Testing & Code Quality",
+    "category": "Testing"
+  },
+  {
+    "slug": "mocking-spies-and-fake-timers",
+    "title": "Mocking, Spies & Fake Timers",
+    "id": "JSN213",
+    "priority": "P1",
+    "section": "Testing & Code Quality",
+    "category": "Testing"
+  },
+  {
+    "slug": "testing-async-code",
+    "title": "Testing Async Code",
+    "id": "JSN214",
+    "priority": "P1",
+    "section": "Testing & Code Quality",
+    "category": "Testing"
+  },
+  {
+    "slug": "dom-testing-with-testing-library",
+    "title": "DOM Testing with Testing Library",
+    "id": "JSN215",
+    "priority": "P1",
+    "section": "Testing & Code Quality",
+    "category": "Testing"
+  },
+  {
+    "slug": "mocking-network-requests-with-msw",
+    "title": "Mocking Network Requests with MSW",
+    "id": "JSN216",
+    "priority": "P1",
+    "section": "Testing & Code Quality",
+    "category": "Testing"
+  },
+  {
+    "slug": "api-testing-with-supertest",
+    "title": "API Testing with Supertest",
+    "id": "JSN217",
+    "priority": "P1",
+    "section": "Testing & Code Quality",
+    "category": "Testing"
+  },
+  {
+    "slug": "end-to-end-testing-with-playwright",
+    "title": "End-to-End Testing with Playwright",
+    "id": "JSN218",
+    "priority": "P1",
+    "section": "Testing & Code Quality",
+    "category": "Testing"
+  },
+  {
+    "slug": "visual-regression-testing",
+    "title": "Visual Regression Testing",
+    "id": "JSN219",
+    "priority": "P1",
+    "section": "Testing & Code Quality",
+    "category": "Testing"
+  },
+  {
+    "slug": "test-coverage-and-what-to-measure",
+    "title": "Test Coverage & What to Measure",
+    "id": "JSN220",
+    "priority": "P1",
+    "section": "Testing & Code Quality",
+    "category": "Testing"
+  },
+  {
+    "slug": "eslint-rules-and-custom-configs",
+    "title": "ESLint Rules & Custom Configs",
+    "id": "JSN221",
+    "priority": "P1",
+    "section": "Testing & Code Quality",
+    "category": "Code Quality"
+  },
+  {
+    "slug": "code-review-for-javascript",
+    "title": "Code Review for JavaScript",
+    "id": "JSN222",
+    "priority": "P1",
+    "section": "Testing & Code Quality",
+    "category": "Code Quality"
+  },
+  {
+    "slug": "clean-javascript-naming-functions-and-modules",
+    "title": "Clean JavaScript: Naming, Functions & Modules",
+    "id": "JSN223",
+    "priority": "P1",
+    "section": "Testing & Code Quality",
+    "category": "Code Quality"
+  },
+  {
+    "slug": "refactoring-legacy-javascript",
+    "title": "Refactoring Legacy JavaScript",
+    "id": "JSN224",
+    "priority": "P1",
+    "section": "Testing & Code Quality",
+    "category": "Code Quality"
+  },
+  {
+    "slug": "error-monitoring-with-sentry",
+    "title": "Error Monitoring with Sentry",
+    "id": "JSN225",
+    "priority": "P1",
+    "section": "Testing & Code Quality",
+    "category": "Code Quality"
+  },
+  {
+    "slug": "core-web-vitals-and-javascript-lcp-inp-cls",
+    "title": "Core Web Vitals & JavaScript (LCP, INP, CLS)",
+    "id": "JSN226",
+    "priority": "P1",
+    "section": "Performance & Debugging",
+    "category": "Performance"
+  },
+  {
+    "slug": "reducing-javascript-bundle-cost",
+    "title": "Reducing JavaScript Bundle Cost",
+    "id": "JSN227",
+    "priority": "P1",
+    "section": "Performance & Debugging",
+    "category": "Performance"
+  },
+  {
+    "slug": "long-tasks-and-main-thread-blocking",
+    "title": "Long Tasks & Main-Thread Blocking",
+    "id": "JSN228",
+    "priority": "P1",
+    "section": "Performance & Debugging",
+    "category": "Performance"
+  },
+  {
+    "slug": "improving-inp-yielding-and-scheduler-yield",
+    "title": "Improving INP: Yielding & scheduler.yield",
+    "id": "JSN229",
+    "priority": "P1",
+    "section": "Performance & Debugging",
+    "category": "Performance"
+  },
+  {
+    "slug": "efficient-dom-updates-and-batching",
+    "title": "Efficient DOM Updates & Batching",
+    "id": "JSN230",
+    "priority": "P1",
+    "section": "Performance & Debugging",
+    "category": "Performance"
+  },
+  {
+    "slug": "virtualising-long-lists",
+    "title": "Virtualising Long Lists",
+    "id": "JSN231",
+    "priority": "P1",
+    "section": "Performance & Debugging",
+    "category": "Performance"
+  },
+  {
+    "slug": "image-and-resource-loading-from-javascript",
+    "title": "Image & Resource Loading from JavaScript",
+    "id": "JSN232",
+    "priority": "P1",
+    "section": "Performance & Debugging",
+    "category": "Performance"
+  },
+  {
+    "slug": "caching-strategies-in-the-browser",
+    "title": "Caching Strategies in the Browser",
+    "id": "JSN233",
+    "priority": "P1",
+    "section": "Performance & Debugging",
+    "category": "Performance"
+  },
+  {
+    "slug": "measuring-with-the-performance-api",
+    "title": "Measuring with the Performance API",
+    "id": "JSN234",
+    "priority": "P1",
+    "section": "Performance & Debugging",
+    "category": "Performance"
+  },
+  {
+    "slug": "web-workers-for-heavy-computation",
+    "title": "Web Workers for Heavy Computation",
+    "id": "JSN235",
+    "priority": "P1",
+    "section": "Performance & Debugging",
+    "category": "Performance"
+  },
+  {
+    "slug": "chrome-devtools-sources-and-breakpoints",
+    "title": "Chrome DevTools Sources & Breakpoints",
+    "id": "JSN236",
+    "priority": "P1",
+    "section": "Performance & Debugging",
+    "category": "Debugging"
+  },
+  {
+    "slug": "performance-panel-and-flame-charts",
+    "title": "Performance Panel & Flame Charts",
+    "id": "JSN237",
+    "priority": "P1",
+    "section": "Performance & Debugging",
+    "category": "Debugging"
+  },
+  {
+    "slug": "memory-panel-and-heap-snapshots",
+    "title": "Memory Panel & Heap Snapshots",
+    "id": "JSN238",
+    "priority": "P1",
+    "section": "Performance & Debugging",
+    "category": "Debugging"
+  },
+  {
+    "slug": "js-diagnosing-memory-leaks-in-production",
+    "title": "Diagnosing Memory Leaks in Production",
+    "id": "JSN239",
+    "priority": "P1",
+    "section": "Performance & Debugging",
+    "category": "Debugging"
+  },
+  {
+    "slug": "network-panel-debugging",
+    "title": "Network Panel Debugging",
+    "id": "JSN240",
+    "priority": "P1",
+    "section": "Performance & Debugging",
+    "category": "Debugging"
+  },
+  {
+    "slug": "debugging-async-stack-traces",
+    "title": "Debugging Async Stack Traces",
+    "id": "JSN241",
+    "priority": "P1",
+    "section": "Performance & Debugging",
+    "category": "Debugging"
+  },
+  {
+    "slug": "debugging-event-listener-issues",
+    "title": "Debugging Event Listener Issues",
+    "id": "JSN242",
+    "priority": "P1",
+    "section": "Performance & Debugging",
+    "category": "Debugging"
+  },
+  {
+    "slug": "debugging-production-errors-with-source-maps",
+    "title": "Debugging Production Errors with Source Maps",
+    "id": "JSN243",
+    "priority": "P1",
+    "section": "Performance & Debugging",
+    "category": "Debugging"
+  },
+  {
+    "slug": "client-side-error-tracking",
+    "title": "Client-Side Error Tracking",
+    "id": "JSN244",
+    "priority": "P1",
+    "section": "Production Engineering",
+    "category": "Observability"
+  },
+  {
+    "slug": "real-user-monitoring-rum",
+    "title": "Real User Monitoring (RUM)",
+    "id": "JSN245",
+    "priority": "P1",
+    "section": "Production Engineering",
+    "category": "Observability"
+  },
+  {
+    "slug": "frontend-logging-and-analytics",
+    "title": "Frontend Logging & Analytics",
+    "id": "JSN246",
+    "priority": "P1",
+    "section": "Production Engineering",
+    "category": "Observability"
+  },
+  {
+    "slug": "opentelemetry-in-the-browser",
+    "title": "OpenTelemetry in the Browser",
+    "id": "JSN247",
+    "priority": "P1",
+    "section": "Production Engineering",
+    "category": "Observability"
+  },
+  {
+    "slug": "performance-budgets-and-alerts",
+    "title": "Performance Budgets & Alerts",
+    "id": "JSN248",
+    "priority": "P1",
+    "section": "Production Engineering",
+    "category": "Observability"
+  },
+  {
+    "slug": "building-and-deploying-static-assets",
+    "title": "Building & Deploying Static Assets",
+    "id": "JSN249",
+    "priority": "P1",
+    "section": "Production Engineering",
+    "category": "Delivery"
+  },
+  {
+    "slug": "cdn-caching-and-cache-busting",
+    "title": "CDN Caching & Cache Busting",
+    "id": "JSN250",
+    "priority": "P1",
+    "section": "Production Engineering",
+    "category": "Delivery"
+  },
+  {
+    "slug": "feature-flags-in-frontend-code",
+    "title": "Feature Flags in Frontend Code",
+    "id": "JSN251",
+    "priority": "P1",
+    "section": "Production Engineering",
+    "category": "Delivery"
+  },
+  {
+    "slug": "progressive-rollouts-and-canary-releases-for-frontends",
+    "title": "Progressive Rollouts & Canary Releases for Frontends",
+    "id": "JSN252",
+    "priority": "P1",
+    "section": "Production Engineering",
+    "category": "Delivery"
+  },
+  {
+    "slug": "ci-pipelines-for-javascript-projects",
+    "title": "CI Pipelines for JavaScript Projects",
+    "id": "JSN253",
+    "priority": "P1",
+    "section": "Production Engineering",
+    "category": "Delivery"
+  },
+  {
+    "slug": "graceful-degradation-and-progressive-enhancement",
+    "title": "Graceful Degradation & Progressive Enhancement",
+    "id": "JSN254",
+    "priority": "P1",
+    "section": "Production Engineering",
+    "category": "Reliability"
+  },
+  {
+    "slug": "handling-network-failures-and-retries-in-the-browser",
+    "title": "Handling Network Failures & Retries in the Browser",
+    "id": "JSN255",
+    "priority": "P1",
+    "section": "Production Engineering",
+    "category": "Reliability"
+  },
+  {
+    "slug": "browser-compatibility-testing",
+    "title": "Browser Compatibility Testing",
+    "id": "JSN256",
+    "priority": "P1",
+    "section": "Production Engineering",
+    "category": "Reliability"
+  },
+  {
+    "slug": "incident-debugging-for-frontend-apps",
+    "title": "Incident Debugging for Frontend Apps",
+    "id": "JSN257",
+    "priority": "P1",
+    "section": "Production Engineering",
+    "category": "Reliability"
+  },
+  {
+    "slug": "practice-js-implement-debounce-and-throttle",
+    "title": "Implement Debounce & Throttle",
+    "id": "JSN258",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Core JS Implementations"
+  },
+  {
+    "slug": "practice-js-implement-promise-all-and-promise-allsettled",
+    "title": "Implement Promise.all & Promise.allSettled",
+    "id": "JSN259",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Core JS Implementations"
+  },
+  {
+    "slug": "practice-js-implement-function-prototype-bind",
+    "title": "Implement Function.prototype.bind",
+    "id": "JSN260",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Core JS Implementations"
+  },
+  {
+    "slug": "practice-js-deep-clone-an-object",
+    "title": "Deep Clone an Object",
+    "id": "JSN261",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Core JS Implementations"
+  },
+  {
+    "slug": "practice-js-deep-equality-check",
+    "title": "Deep Equality Check",
+    "id": "JSN262",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Core JS Implementations"
+  },
+  {
+    "slug": "practice-js-implement-a-memoize-function",
+    "title": "Implement a Memoize Function",
+    "id": "JSN263",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Core JS Implementations"
+  },
+  {
+    "slug": "practice-js-implement-curry",
+    "title": "Implement Curry",
+    "id": "JSN264",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Core JS Implementations"
+  },
+  {
+    "slug": "practice-js-flatten-a-nested-array",
+    "title": "Flatten a Nested Array",
+    "id": "JSN265",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Core JS Implementations"
+  },
+  {
+    "slug": "practice-js-implement-an-event-emitter",
+    "title": "Implement an Event Emitter",
+    "id": "JSN266",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Core JS Implementations"
+  },
+  {
+    "slug": "practice-js-predict-the-output-event-loop-ordering",
+    "title": "Predict the Output: Event Loop Ordering",
+    "id": "JSN267",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Output & Concept Challenges"
+  },
+  {
+    "slug": "practice-js-predict-the-output-this-binding",
+    "title": "Predict the Output: this Binding",
+    "id": "JSN268",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Output & Concept Challenges"
+  },
+  {
+    "slug": "practice-js-predict-the-output-closures-in-loops",
+    "title": "Predict the Output: Closures in Loops",
+    "id": "JSN269",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Output & Concept Challenges"
+  },
+  {
+    "slug": "practice-js-predict-the-output-hoisting-and-tdz",
+    "title": "Predict the Output: Hoisting & TDZ",
+    "id": "JSN270",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Output & Concept Challenges"
+  },
+  {
+    "slug": "practice-js-predict-the-output-type-coercion",
+    "title": "Predict the Output: Type Coercion",
+    "id": "JSN271",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Output & Concept Challenges"
+  },
+  {
+    "slug": "practice-js-predict-the-output-prototypes-and-classes",
+    "title": "Predict the Output: Prototypes & Classes",
+    "id": "JSN272",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Output & Concept Challenges"
+  },
+  {
+    "slug": "practice-js-fix-a-broken-async-await-flow",
+    "title": "Fix a Broken async/await Flow",
+    "id": "JSN273",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Output & Concept Challenges"
+  },
+  {
+    "slug": "practice-js-explain-a-promise-chain",
+    "title": "Explain a Promise Chain",
+    "id": "JSN274",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Output & Concept Challenges"
+  },
+  {
+    "slug": "practice-js-spot-the-memory-leak",
+    "title": "Spot the Memory Leak",
+    "id": "JSN275",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Output & Concept Challenges"
+  },
+  {
+    "slug": "practice-js-build-an-autocomplete-with-debounced-search",
+    "title": "Build an Autocomplete with Debounced Search",
+    "id": "JSN276",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "DOM & Browser Challenges"
+  },
+  {
+    "slug": "practice-js-infinite-scroll-with-intersectionobserver",
+    "title": "Infinite Scroll with IntersectionObserver",
+    "id": "JSN277",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "DOM & Browser Challenges"
+  },
+  {
+    "slug": "practice-js-event-delegation-for-a-dynamic-list",
+    "title": "Event Delegation for a Dynamic List",
+    "id": "JSN278",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "DOM & Browser Challenges"
+  },
+  {
+    "slug": "practice-js-build-a-modal-with-focus-trap",
+    "title": "Build a Modal with Focus Trap",
+    "id": "JSN279",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "DOM & Browser Challenges"
+  },
+  {
+    "slug": "practice-js-drag-and-drop-sortable-list",
+    "title": "Drag & Drop Sortable List",
+    "id": "JSN280",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "DOM & Browser Challenges"
+  },
+  {
+    "slug": "practice-js-client-side-router-with-history-api",
+    "title": "Client-Side Router with History API",
+    "id": "JSN281",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "DOM & Browser Challenges"
+  },
+  {
+    "slug": "practice-js-offline-ready-notes-with-indexeddb",
+    "title": "Offline-Ready Notes with IndexedDB",
+    "id": "JSN282",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "DOM & Browser Challenges"
+  },
+  {
+    "slug": "practice-js-real-time-chat-with-websockets",
+    "title": "Real-Time Chat with WebSockets",
+    "id": "JSN283",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "DOM & Browser Challenges"
+  },
+  {
+    "slug": "practice-js-form-validation-without-a-framework",
+    "title": "Form Validation without a Framework",
+    "id": "JSN284",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "DOM & Browser Challenges"
+  },
+  {
+    "slug": "practice-js-promise-pool-with-concurrency-limit",
+    "title": "Promise Pool with Concurrency Limit",
+    "id": "JSN285",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Async, Node & Data Challenges"
+  },
+  {
+    "slug": "practice-js-retry-with-exponential-backoff",
+    "title": "Retry with Exponential Backoff",
+    "id": "JSN286",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Async, Node & Data Challenges"
+  },
+  {
+    "slug": "practice-js-cancel-stale-requests-with-abortcontroller",
+    "title": "Cancel Stale Requests with AbortController",
+    "id": "JSN287",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Async, Node & Data Challenges"
+  },
+  {
+    "slug": "practice-js-implement-a-task-scheduler",
+    "title": "Implement a Task Scheduler",
+    "id": "JSN288",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Async, Node & Data Challenges"
+  },
+  {
+    "slug": "practice-js-build-a-rest-api-with-express",
+    "title": "Build a REST API with Express",
+    "id": "JSN289",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Async, Node & Data Challenges"
+  },
+  {
+    "slug": "practice-js-rate-limiter-in-javascript",
+    "title": "Rate Limiter in JavaScript",
+    "id": "JSN290",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Async, Node & Data Challenges"
+  },
+  {
+    "slug": "practice-js-paginated-fetch-with-async-iterators",
+    "title": "Paginated Fetch with Async Iterators",
+    "id": "JSN291",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Async, Node & Data Challenges"
+  },
+  {
+    "slug": "practice-js-lru-cache-in-javascript",
+    "title": "LRU Cache in JavaScript",
+    "id": "JSN292",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Async, Node & Data Challenges"
+  },
+  {
+    "slug": "practice-js-stream-a-large-file-with-node-js-streams",
+    "title": "Stream a Large File with Node.js Streams",
+    "id": "JSN293",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Async, Node & Data Challenges"
+  },
+  {
+    "slug": "practice-js-virtualised-list-for-100k-rows",
+    "title": "Virtualised List for 100k Rows",
+    "id": "JSN294",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "UI Architecture & Performance Challenges"
+  },
+  {
+    "slug": "practice-js-fix-layout-thrashing",
+    "title": "Fix Layout Thrashing",
+    "id": "JSN295",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "UI Architecture & Performance Challenges"
+  },
+  {
+    "slug": "practice-js-move-heavy-work-to-a-web-worker",
+    "title": "Move Heavy Work to a Web Worker",
+    "id": "JSN296",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "UI Architecture & Performance Challenges"
+  },
+  {
+    "slug": "practice-js-build-a-tiny-reactive-state-store",
+    "title": "Build a Tiny Reactive State Store",
+    "id": "JSN297",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "UI Architecture & Performance Challenges"
+  },
+  {
+    "slug": "practice-js-implement-signals-based-reactivity",
+    "title": "Implement Signals-Based Reactivity",
+    "id": "JSN298",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "UI Architecture & Performance Challenges"
+  },
+  {
+    "slug": "practice-js-reduce-a-bundle-with-code-splitting",
+    "title": "Reduce a Bundle with Code Splitting",
+    "id": "JSN299",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "UI Architecture & Performance Challenges"
+  },
+  {
+    "slug": "practice-js-improve-inp-on-a-slow-interaction",
+    "title": "Improve INP on a Slow Interaction",
+    "id": "JSN300",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "UI Architecture & Performance Challenges"
+  },
+  {
+    "slug": "practice-js-sanitise-user-html-to-prevent-xss",
+    "title": "Sanitise User HTML to Prevent XSS",
+    "id": "JSN301",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "UI Architecture & Performance Challenges"
+  },
+  {
+    "slug": "practice-js-build-a-mini-virtual-dom-renderer",
+    "title": "Build a Mini Virtual DOM Renderer",
+    "id": "JSN302",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "UI Architecture & Performance Challenges"
+  }
+]

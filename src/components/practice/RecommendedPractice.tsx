@@ -1,5 +1,6 @@
 import { Clock, Sparkles } from "lucide-react";
 import Link from "next/link";
+import { INTERVIEWS_ENABLED } from "@/lib/features";
 
 type PracticeCardData = {
   title: string;
@@ -13,7 +14,7 @@ type PracticeCardData = {
   href: string;
 };
 
-const cards: PracticeCardData[] = [
+const allCards: PracticeCardData[] = [
   {
     title: "Sliding Window Pattern",
     category: "Data Structures",
@@ -68,6 +69,11 @@ const cards: PracticeCardData[] = [
   },
 ];
 
+/** These two open an AI interview session. */
+const INTERVIEW_HREFS = ["/practice/session/system-design", "/practice/session/cloud"];
+const cards = allCards.filter((c) => INTERVIEWS_ENABLED || !INTERVIEW_HREFS.includes(c.href));
+const totalMinutes = cards.reduce((sum, c) => sum + parseInt(c.duration, 10), 0);
+
 export function RecommendedPractice() {
   return (
     <div className="flex w-full flex-col gap-4">
@@ -77,7 +83,7 @@ export function RecommendedPractice() {
           Today&apos;s Recommended Practice
         </h2>
         <p className="text-xs text-ink-muted sm:text-sm">
-          4 areas · ~39 min total · Generated from your Preparation Plan
+          {cards.length} areas · ~{totalMinutes} min total · Generated from your Preparation Plan
         </p>
       </div>
 

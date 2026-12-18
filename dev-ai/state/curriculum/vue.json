@@ -1,0 +1,2010 @@
+[
+  {
+    "slug": "what-vue-is-and-why-it-exists",
+    "title": "What Vue Is & Why It Exists",
+    "id": "VUN001",
+    "priority": "P1",
+    "section": "Vue Fundamentals & Setup",
+    "category": "Platform"
+  },
+  {
+    "slug": "vue-2-vs-vue-3-and-what-changed",
+    "title": "Vue 2 vs Vue 3 & What Changed",
+    "id": "VUN002",
+    "priority": "P1",
+    "section": "Vue Fundamentals & Setup",
+    "category": "Platform"
+  },
+  {
+    "slug": "creating-a-vue-app-with-vite-and-create-vue",
+    "title": "Creating a Vue App with Vite & create-vue",
+    "id": "VUN003",
+    "priority": "P1",
+    "section": "Vue Fundamentals & Setup",
+    "category": "Platform"
+  },
+  {
+    "slug": "vue-ecosystem-overview-router-pinia-nuxt-and-tooling",
+    "title": "Vue Ecosystem Overview: Router, Pinia, Nuxt & Tooling",
+    "id": "VUN004",
+    "priority": "P1",
+    "section": "Vue Fundamentals & Setup",
+    "category": "Platform"
+  },
+  {
+    "slug": "vue-use-cases-and-limitations",
+    "title": "Vue Use Cases & Limitations",
+    "id": "VUN005",
+    "priority": "P1",
+    "section": "Vue Fundamentals & Setup",
+    "category": "Platform"
+  },
+  {
+    "slug": "template-syntax-and-interpolation",
+    "title": "Template Syntax & Interpolation",
+    "id": "VUN006",
+    "priority": "P1",
+    "section": "Vue Fundamentals & Setup",
+    "category": "Template Basics"
+  },
+  {
+    "slug": "directives-v-bind-v-on-and-v-model",
+    "title": "Directives: v-bind, v-on & v-model",
+    "id": "VUN007",
+    "priority": "P1",
+    "section": "Vue Fundamentals & Setup",
+    "category": "Template Basics"
+  },
+  {
+    "slug": "conditional-rendering-v-if-vs-v-show",
+    "title": "Conditional Rendering: v-if vs v-show",
+    "id": "VUN008",
+    "priority": "P1",
+    "section": "Vue Fundamentals & Setup",
+    "category": "Template Basics"
+  },
+  {
+    "slug": "list-rendering-with-v-for-and-keys",
+    "title": "List Rendering with v-for & Keys",
+    "id": "VUN009",
+    "priority": "P1",
+    "section": "Vue Fundamentals & Setup",
+    "category": "Template Basics"
+  },
+  {
+    "slug": "class-and-style-bindings",
+    "title": "Class & Style Bindings",
+    "id": "VUN010",
+    "priority": "P1",
+    "section": "Vue Fundamentals & Setup",
+    "category": "Template Basics"
+  },
+  {
+    "slug": "event-handling-and-modifiers",
+    "title": "Event Handling & Modifiers",
+    "id": "VUN011",
+    "priority": "P1",
+    "section": "Vue Fundamentals & Setup",
+    "category": "Template Basics"
+  },
+  {
+    "slug": "form-input-bindings",
+    "title": "Form Input Bindings",
+    "id": "VUN012",
+    "priority": "P1",
+    "section": "Vue Fundamentals & Setup",
+    "category": "Template Basics"
+  },
+  {
+    "slug": "single-file-components-vue",
+    "title": "Single-File Components (.vue)",
+    "id": "VUN013",
+    "priority": "P1",
+    "section": "Vue Fundamentals & Setup",
+    "category": "Components"
+  },
+  {
+    "slug": "options-api-vs-composition-api",
+    "title": "Options API vs Composition API",
+    "id": "VUN014",
+    "priority": "P1",
+    "section": "Vue Fundamentals & Setup",
+    "category": "Components"
+  },
+  {
+    "slug": "script-setup-syntax",
+    "title": "script setup Syntax",
+    "id": "VUN015",
+    "priority": "P1",
+    "section": "Vue Fundamentals & Setup",
+    "category": "Components"
+  },
+  {
+    "slug": "component-registration-global-vs-local",
+    "title": "Component Registration: Global vs Local",
+    "id": "VUN016",
+    "priority": "P1",
+    "section": "Vue Fundamentals & Setup",
+    "category": "Components"
+  },
+  {
+    "slug": "ref-vs-reactive",
+    "title": "ref vs reactive",
+    "id": "VUN017",
+    "priority": "P1",
+    "section": "Reactivity",
+    "category": "Reactivity Core"
+  },
+  {
+    "slug": "computed-properties",
+    "title": "computed Properties",
+    "id": "VUN018",
+    "priority": "P1",
+    "section": "Reactivity",
+    "category": "Reactivity Core"
+  },
+  {
+    "slug": "watchers-watch-and-watcheffect",
+    "title": "Watchers: watch & watchEffect",
+    "id": "VUN019",
+    "priority": "P1",
+    "section": "Reactivity",
+    "category": "Reactivity Core"
+  },
+  {
+    "slug": "reactivity-caveats-and-destructuring",
+    "title": "Reactivity Caveats & Destructuring",
+    "id": "VUN020",
+    "priority": "P1",
+    "section": "Reactivity",
+    "category": "Reactivity Core"
+  },
+  {
+    "slug": "shallowref-and-shallowreactive",
+    "title": "shallowRef & shallowReactive",
+    "id": "VUN021",
+    "priority": "P1",
+    "section": "Reactivity",
+    "category": "Reactivity Core"
+  },
+  {
+    "slug": "readonly-and-toraw",
+    "title": "readonly & toRaw",
+    "id": "VUN022",
+    "priority": "P1",
+    "section": "Reactivity",
+    "category": "Reactivity Core"
+  },
+  {
+    "slug": "toref-and-torefs",
+    "title": "toRef & toRefs",
+    "id": "VUN023",
+    "priority": "P1",
+    "section": "Reactivity",
+    "category": "Reactivity Core"
+  },
+  {
+    "slug": "deep-vs-shallow-watching",
+    "title": "Deep vs Shallow Watching",
+    "id": "VUN024",
+    "priority": "P1",
+    "section": "Reactivity",
+    "category": "Reactivity Core"
+  },
+  {
+    "slug": "watcher-cleanup-and-flush-timing",
+    "title": "Watcher Cleanup & Flush Timing",
+    "id": "VUN025",
+    "priority": "P1",
+    "section": "Reactivity",
+    "category": "Reactivity Core"
+  },
+  {
+    "slug": "how-vue-reactivity-works-proxies-and-effects",
+    "title": "How Vue Reactivity Works: Proxies & Effects",
+    "id": "VUN026",
+    "priority": "P1",
+    "section": "Reactivity",
+    "category": "Reactivity Internals"
+  },
+  {
+    "slug": "dependency-tracking-and-triggering",
+    "title": "Dependency Tracking & Triggering",
+    "id": "VUN027",
+    "priority": "P1",
+    "section": "Reactivity",
+    "category": "Reactivity Internals"
+  },
+  {
+    "slug": "the-scheduler-and-nexttick",
+    "title": "The Scheduler & nextTick",
+    "id": "VUN028",
+    "priority": "P1",
+    "section": "Reactivity",
+    "category": "Reactivity Internals"
+  },
+  {
+    "slug": "batching-updates",
+    "title": "Batching Updates",
+    "id": "VUN029",
+    "priority": "P1",
+    "section": "Reactivity",
+    "category": "Reactivity Internals"
+  },
+  {
+    "slug": "vue-2-reactivity-with-object-defineproperty",
+    "title": "Vue 2 Reactivity with Object.defineProperty",
+    "id": "VUN030",
+    "priority": "P1",
+    "section": "Reactivity",
+    "category": "Reactivity Internals"
+  },
+  {
+    "slug": "effect-scopes",
+    "title": "Effect Scopes",
+    "id": "VUN031",
+    "priority": "P1",
+    "section": "Reactivity",
+    "category": "Reactivity Internals"
+  },
+  {
+    "slug": "custom-refs-with-customref",
+    "title": "Custom Refs with customRef",
+    "id": "VUN032",
+    "priority": "P1",
+    "section": "Reactivity",
+    "category": "Reactivity Internals"
+  },
+  {
+    "slug": "reactivity-debugging-hooks",
+    "title": "Reactivity Debugging Hooks",
+    "id": "VUN033",
+    "priority": "P1",
+    "section": "Reactivity",
+    "category": "Reactivity Internals"
+  },
+  {
+    "slug": "vapor-mode-vue-3-6",
+    "title": "Vapor Mode (Vue 3.6)",
+    "id": "VUN034",
+    "priority": "P1",
+    "section": "Reactivity",
+    "category": "Reactivity Internals"
+  },
+  {
+    "slug": "props-and-prop-validation",
+    "title": "Props & Prop Validation",
+    "id": "VUN035",
+    "priority": "P1",
+    "section": "Components In Depth",
+    "category": "Communication"
+  },
+  {
+    "slug": "emits-and-custom-events",
+    "title": "Emits & Custom Events",
+    "id": "VUN036",
+    "priority": "P1",
+    "section": "Components In Depth",
+    "category": "Communication"
+  },
+  {
+    "slug": "defineprops-defineemits-and-definemodel",
+    "title": "defineProps, defineEmits & defineModel",
+    "id": "VUN037",
+    "priority": "P1",
+    "section": "Components In Depth",
+    "category": "Communication"
+  },
+  {
+    "slug": "v-model-on-components",
+    "title": "v-model on Components",
+    "id": "VUN038",
+    "priority": "P1",
+    "section": "Components In Depth",
+    "category": "Communication"
+  },
+  {
+    "slug": "fallthrough-attributes",
+    "title": "Fallthrough Attributes",
+    "id": "VUN039",
+    "priority": "P1",
+    "section": "Components In Depth",
+    "category": "Communication"
+  },
+  {
+    "slug": "provide-and-inject",
+    "title": "Provide & Inject",
+    "id": "VUN040",
+    "priority": "P1",
+    "section": "Components In Depth",
+    "category": "Communication"
+  },
+  {
+    "slug": "component-communication-patterns-in-vue",
+    "title": "Component Communication Patterns in Vue",
+    "id": "VUN041",
+    "priority": "P1",
+    "section": "Components In Depth",
+    "category": "Communication"
+  },
+  {
+    "slug": "template-refs-and-defineexpose",
+    "title": "Template Refs & defineExpose",
+    "id": "VUN042",
+    "priority": "P1",
+    "section": "Components In Depth",
+    "category": "Communication"
+  },
+  {
+    "slug": "slots-default-and-named",
+    "title": "Slots: Default & Named",
+    "id": "VUN043",
+    "priority": "P1",
+    "section": "Components In Depth",
+    "category": "Slots & Composition"
+  },
+  {
+    "slug": "scoped-slots",
+    "title": "Scoped Slots",
+    "id": "VUN044",
+    "priority": "P1",
+    "section": "Components In Depth",
+    "category": "Slots & Composition"
+  },
+  {
+    "slug": "dynamic-components-with-component-is",
+    "title": "Dynamic Components with component :is",
+    "id": "VUN045",
+    "priority": "P1",
+    "section": "Components In Depth",
+    "category": "Slots & Composition"
+  },
+  {
+    "slug": "async-components-and-defineasynccomponent",
+    "title": "Async Components & defineAsyncComponent",
+    "id": "VUN046",
+    "priority": "P1",
+    "section": "Components In Depth",
+    "category": "Slots & Composition"
+  },
+  {
+    "slug": "keepalive",
+    "title": "KeepAlive",
+    "id": "VUN047",
+    "priority": "P1",
+    "section": "Components In Depth",
+    "category": "Slots & Composition"
+  },
+  {
+    "slug": "teleport",
+    "title": "Teleport",
+    "id": "VUN048",
+    "priority": "P1",
+    "section": "Components In Depth",
+    "category": "Slots & Composition"
+  },
+  {
+    "slug": "suspense-in-vue",
+    "title": "Suspense in Vue",
+    "id": "VUN049",
+    "priority": "P1",
+    "section": "Components In Depth",
+    "category": "Slots & Composition"
+  },
+  {
+    "slug": "lifecycle-hooks",
+    "title": "Lifecycle Hooks",
+    "id": "VUN050",
+    "priority": "P1",
+    "section": "Components In Depth",
+    "category": "Lifecycle & Extensions"
+  },
+  {
+    "slug": "custom-directives",
+    "title": "Custom Directives",
+    "id": "VUN051",
+    "priority": "P1",
+    "section": "Components In Depth",
+    "category": "Lifecycle & Extensions"
+  },
+  {
+    "slug": "plugins",
+    "title": "Plugins",
+    "id": "VUN052",
+    "priority": "P1",
+    "section": "Components In Depth",
+    "category": "Lifecycle & Extensions"
+  },
+  {
+    "slug": "render-functions-and-jsx-in-vue",
+    "title": "Render Functions & JSX in Vue",
+    "id": "VUN053",
+    "priority": "P1",
+    "section": "Components In Depth",
+    "category": "Lifecycle & Extensions"
+  },
+  {
+    "slug": "functional-components",
+    "title": "Functional Components",
+    "id": "VUN054",
+    "priority": "P1",
+    "section": "Components In Depth",
+    "category": "Lifecycle & Extensions"
+  },
+  {
+    "slug": "transitions-and-transitiongroup",
+    "title": "Transitions & TransitionGroup",
+    "id": "VUN055",
+    "priority": "P1",
+    "section": "Components In Depth",
+    "category": "Lifecycle & Extensions"
+  },
+  {
+    "slug": "building-reusable-component-libraries",
+    "title": "Building Reusable Component Libraries",
+    "id": "VUN056",
+    "priority": "P1",
+    "section": "Components In Depth",
+    "category": "Lifecycle & Extensions"
+  },
+  {
+    "slug": "composition-api-fundamentals",
+    "title": "Composition API Fundamentals",
+    "id": "VUN057",
+    "priority": "P1",
+    "section": "Composition API & Composables",
+    "category": "Composition API"
+  },
+  {
+    "slug": "writing-composables",
+    "title": "Writing Composables",
+    "id": "VUN058",
+    "priority": "P1",
+    "section": "Composition API & Composables",
+    "category": "Composition API"
+  },
+  {
+    "slug": "composables-vs-mixins",
+    "title": "Composables vs Mixins",
+    "id": "VUN059",
+    "priority": "P1",
+    "section": "Composition API & Composables",
+    "category": "Composition API"
+  },
+  {
+    "slug": "composable-patterns-arguments-refs-and-cleanup",
+    "title": "Composable Patterns: Arguments, Refs & Cleanup",
+    "id": "VUN060",
+    "priority": "P1",
+    "section": "Composition API & Composables",
+    "category": "Composition API"
+  },
+  {
+    "slug": "vueuse-library",
+    "title": "VueUse Library",
+    "id": "VUN061",
+    "priority": "P1",
+    "section": "Composition API & Composables",
+    "category": "Composition API"
+  },
+  {
+    "slug": "sharing-state-with-composables",
+    "title": "Sharing State with Composables",
+    "id": "VUN062",
+    "priority": "P1",
+    "section": "Composition API & Composables",
+    "category": "Composition API"
+  },
+  {
+    "slug": "async-composables-and-data-loading",
+    "title": "Async Composables & Data Loading",
+    "id": "VUN063",
+    "priority": "P1",
+    "section": "Composition API & Composables",
+    "category": "Composition API"
+  },
+  {
+    "slug": "organising-logic-by-feature",
+    "title": "Organising Logic by Feature",
+    "id": "VUN064",
+    "priority": "P1",
+    "section": "Composition API & Composables",
+    "category": "Composition API"
+  },
+  {
+    "slug": "options-api-deep-dive-data-methods-and-computed",
+    "title": "Options API Deep Dive: data, methods & computed",
+    "id": "VUN065",
+    "priority": "P1",
+    "section": "Composition API & Composables",
+    "category": "Options API & Migration"
+  },
+  {
+    "slug": "mixins-and-their-problems",
+    "title": "Mixins & Their Problems",
+    "id": "VUN066",
+    "priority": "P1",
+    "section": "Composition API & Composables",
+    "category": "Options API & Migration"
+  },
+  {
+    "slug": "migrating-options-api-to-composition-api",
+    "title": "Migrating Options API to Composition API",
+    "id": "VUN067",
+    "priority": "P1",
+    "section": "Composition API & Composables",
+    "category": "Options API & Migration"
+  },
+  {
+    "slug": "migrating-vue-2-to-vue-3",
+    "title": "Migrating Vue 2 to Vue 3",
+    "id": "VUN068",
+    "priority": "P1",
+    "section": "Composition API & Composables",
+    "category": "Options API & Migration"
+  },
+  {
+    "slug": "the-vue-3-compatibility-build",
+    "title": "The Vue 3 Compatibility Build",
+    "id": "VUN069",
+    "priority": "P1",
+    "section": "Composition API & Composables",
+    "category": "Options API & Migration"
+  },
+  {
+    "slug": "vue-2-end-of-life-and-upgrade-strategy",
+    "title": "Vue 2 End of Life & Upgrade Strategy",
+    "id": "VUN070",
+    "priority": "P1",
+    "section": "Composition API & Composables",
+    "category": "Options API & Migration"
+  },
+  {
+    "slug": "virtual-dom-in-vue",
+    "title": "Virtual DOM in Vue",
+    "id": "VUN071",
+    "priority": "P1",
+    "section": "Rendering Internals & Compiler",
+    "category": "Rendering"
+  },
+  {
+    "slug": "template-compilation-to-render-functions",
+    "title": "Template Compilation to Render Functions",
+    "id": "VUN072",
+    "priority": "P1",
+    "section": "Rendering Internals & Compiler",
+    "category": "Rendering"
+  },
+  {
+    "slug": "compiler-informed-virtual-dom-patch-flags-and-hoisting",
+    "title": "Compiler-Informed Virtual DOM: Patch Flags & Hoisting",
+    "id": "VUN073",
+    "priority": "P1",
+    "section": "Rendering Internals & Compiler",
+    "category": "Rendering"
+  },
+  {
+    "slug": "block-tree-and-static-hoisting",
+    "title": "Block Tree & Static Hoisting",
+    "id": "VUN074",
+    "priority": "P1",
+    "section": "Rendering Internals & Compiler",
+    "category": "Rendering"
+  },
+  {
+    "slug": "reconciliation-and-keyed-diffing-in-vue",
+    "title": "Reconciliation & Keyed Diffing in Vue",
+    "id": "VUN075",
+    "priority": "P1",
+    "section": "Rendering Internals & Compiler",
+    "category": "Rendering"
+  },
+  {
+    "slug": "update-scheduling-and-rendering-order",
+    "title": "Update Scheduling & Rendering Order",
+    "id": "VUN076",
+    "priority": "P1",
+    "section": "Rendering Internals & Compiler",
+    "category": "Rendering"
+  },
+  {
+    "slug": "hydration-in-vue",
+    "title": "Hydration in Vue",
+    "id": "VUN077",
+    "priority": "P1",
+    "section": "Rendering Internals & Compiler",
+    "category": "Rendering"
+  },
+  {
+    "slug": "sfc-compilation-script-setup-and-style-scoping",
+    "title": "SFC Compilation: script setup & Style Scoping",
+    "id": "VUN078",
+    "priority": "P1",
+    "section": "Rendering Internals & Compiler",
+    "category": "Build & Compiler"
+  },
+  {
+    "slug": "scoped-css-and-css-modules-in-vue",
+    "title": "Scoped CSS & CSS Modules in Vue",
+    "id": "VUN079",
+    "priority": "P1",
+    "section": "Rendering Internals & Compiler",
+    "category": "Build & Compiler"
+  },
+  {
+    "slug": "vite-and-vue-plugin-internals",
+    "title": "Vite & Vue Plugin Internals",
+    "id": "VUN080",
+    "priority": "P1",
+    "section": "Rendering Internals & Compiler",
+    "category": "Build & Compiler"
+  },
+  {
+    "slug": "runtime-only-vs-full-build",
+    "title": "Runtime-Only vs Full Build",
+    "id": "VUN081",
+    "priority": "P1",
+    "section": "Rendering Internals & Compiler",
+    "category": "Build & Compiler"
+  },
+  {
+    "slug": "custom-renderers",
+    "title": "Custom Renderers",
+    "id": "VUN082",
+    "priority": "P1",
+    "section": "Rendering Internals & Compiler",
+    "category": "Build & Compiler"
+  },
+  {
+    "slug": "vue-router-fundamentals",
+    "title": "Vue Router Fundamentals",
+    "id": "VUN083",
+    "priority": "P1",
+    "section": "Routing",
+    "category": "Vue Router"
+  },
+  {
+    "slug": "dynamic-routes-and-params",
+    "title": "Dynamic Routes & Params",
+    "id": "VUN084",
+    "priority": "P1",
+    "section": "Routing",
+    "category": "Vue Router"
+  },
+  {
+    "slug": "nested-routes",
+    "title": "Nested Routes",
+    "id": "VUN085",
+    "priority": "P1",
+    "section": "Routing",
+    "category": "Vue Router"
+  },
+  {
+    "slug": "programmatic-navigation",
+    "title": "Programmatic Navigation",
+    "id": "VUN086",
+    "priority": "P1",
+    "section": "Routing",
+    "category": "Vue Router"
+  },
+  {
+    "slug": "navigation-guards",
+    "title": "Navigation Guards",
+    "id": "VUN087",
+    "priority": "P1",
+    "section": "Routing",
+    "category": "Vue Router"
+  },
+  {
+    "slug": "route-meta-and-auth",
+    "title": "Route Meta & Auth",
+    "id": "VUN088",
+    "priority": "P1",
+    "section": "Routing",
+    "category": "Vue Router"
+  },
+  {
+    "slug": "lazy-loading-routes",
+    "title": "Lazy Loading Routes",
+    "id": "VUN089",
+    "priority": "P1",
+    "section": "Routing",
+    "category": "Vue Router"
+  },
+  {
+    "slug": "scroll-behaviour",
+    "title": "Scroll Behaviour",
+    "id": "VUN090",
+    "priority": "P1",
+    "section": "Routing",
+    "category": "Vue Router"
+  },
+  {
+    "slug": "typed-routes",
+    "title": "Typed Routes",
+    "id": "VUN091",
+    "priority": "P1",
+    "section": "Routing",
+    "category": "Vue Router"
+  },
+  {
+    "slug": "named-views",
+    "title": "Named Views",
+    "id": "VUN092",
+    "priority": "P1",
+    "section": "Routing",
+    "category": "Advanced Routing"
+  },
+  {
+    "slug": "route-transitions",
+    "title": "Route Transitions",
+    "id": "VUN093",
+    "priority": "P1",
+    "section": "Routing",
+    "category": "Advanced Routing"
+  },
+  {
+    "slug": "data-fetching-around-navigation",
+    "title": "Data Fetching Around Navigation",
+    "id": "VUN094",
+    "priority": "P1",
+    "section": "Routing",
+    "category": "Advanced Routing"
+  },
+  {
+    "slug": "state-management-options-in-vue",
+    "title": "State Management Options in Vue",
+    "id": "VUN095",
+    "priority": "P1",
+    "section": "State Management",
+    "category": "Pinia & Stores"
+  },
+  {
+    "slug": "pinia-fundamentals",
+    "title": "Pinia Fundamentals",
+    "id": "VUN096",
+    "priority": "P1",
+    "section": "State Management",
+    "category": "Pinia & Stores"
+  },
+  {
+    "slug": "setup-stores-vs-option-stores",
+    "title": "Setup Stores vs Option Stores",
+    "id": "VUN097",
+    "priority": "P1",
+    "section": "State Management",
+    "category": "Pinia & Stores"
+  },
+  {
+    "slug": "getters-and-actions-in-pinia",
+    "title": "Getters & Actions in Pinia",
+    "id": "VUN098",
+    "priority": "P1",
+    "section": "State Management",
+    "category": "Pinia & Stores"
+  },
+  {
+    "slug": "pinia-plugins-and-persistence",
+    "title": "Pinia Plugins & Persistence",
+    "id": "VUN099",
+    "priority": "P1",
+    "section": "State Management",
+    "category": "Pinia & Stores"
+  },
+  {
+    "slug": "pinia-with-typescript",
+    "title": "Pinia with TypeScript",
+    "id": "VUN100",
+    "priority": "P1",
+    "section": "State Management",
+    "category": "Pinia & Stores"
+  },
+  {
+    "slug": "testing-pinia-stores",
+    "title": "Testing Pinia Stores",
+    "id": "VUN101",
+    "priority": "P1",
+    "section": "State Management",
+    "category": "Pinia & Stores"
+  },
+  {
+    "slug": "vuex-legacy-and-migrating-to-pinia",
+    "title": "Vuex (Legacy) & Migrating to Pinia",
+    "id": "VUN102",
+    "priority": "P1",
+    "section": "State Management",
+    "category": "Pinia & Stores"
+  },
+  {
+    "slug": "server-state-vs-client-state-in-vue",
+    "title": "Server State vs Client State in Vue",
+    "id": "VUN103",
+    "priority": "P1",
+    "section": "State Management",
+    "category": "Server State"
+  },
+  {
+    "slug": "tanstack-query-for-vue",
+    "title": "TanStack Query for Vue",
+    "id": "VUN104",
+    "priority": "P1",
+    "section": "State Management",
+    "category": "Server State"
+  },
+  {
+    "slug": "caching-and-invalidation-in-vue-apps",
+    "title": "Caching & Invalidation in Vue Apps",
+    "id": "VUN105",
+    "priority": "P1",
+    "section": "State Management",
+    "category": "Server State"
+  },
+  {
+    "slug": "optimistic-updates-in-vue",
+    "title": "Optimistic Updates in Vue",
+    "id": "VUN106",
+    "priority": "P1",
+    "section": "State Management",
+    "category": "Server State"
+  },
+  {
+    "slug": "pinia-colada",
+    "title": "Pinia Colada",
+    "id": "VUN107",
+    "priority": "P1",
+    "section": "State Management",
+    "category": "Server State"
+  },
+  {
+    "slug": "choosing-a-state-approach-in-vue",
+    "title": "Choosing a State Approach in Vue",
+    "id": "VUN108",
+    "priority": "P1",
+    "section": "State Management",
+    "category": "Server State"
+  },
+  {
+    "slug": "forms-with-v-model",
+    "title": "Forms with v-model",
+    "id": "VUN109",
+    "priority": "P1",
+    "section": "Forms, Data & APIs",
+    "category": "Forms"
+  },
+  {
+    "slug": "form-validation-with-veevalidate",
+    "title": "Form Validation with VeeValidate",
+    "id": "VUN110",
+    "priority": "P1",
+    "section": "Forms, Data & APIs",
+    "category": "Forms"
+  },
+  {
+    "slug": "schema-validation-with-zod-and-yup",
+    "title": "Schema Validation with Zod & Yup",
+    "id": "VUN111",
+    "priority": "P1",
+    "section": "Forms, Data & APIs",
+    "category": "Forms"
+  },
+  {
+    "slug": "custom-input-components-with-definemodel",
+    "title": "Custom Input Components with defineModel",
+    "id": "VUN112",
+    "priority": "P1",
+    "section": "Forms, Data & APIs",
+    "category": "Forms"
+  },
+  {
+    "slug": "multi-step-forms-in-vue",
+    "title": "Multi-Step Forms in Vue",
+    "id": "VUN113",
+    "priority": "P1",
+    "section": "Forms, Data & APIs",
+    "category": "Forms"
+  },
+  {
+    "slug": "file-uploads-in-vue",
+    "title": "File Uploads in Vue",
+    "id": "VUN114",
+    "priority": "P1",
+    "section": "Forms, Data & APIs",
+    "category": "Forms"
+  },
+  {
+    "slug": "accessible-forms-in-vue",
+    "title": "Accessible Forms in Vue",
+    "id": "VUN115",
+    "priority": "P1",
+    "section": "Forms, Data & APIs",
+    "category": "Forms"
+  },
+  {
+    "slug": "fetching-data-in-vue",
+    "title": "Fetching Data in Vue",
+    "id": "VUN116",
+    "priority": "P1",
+    "section": "Forms, Data & APIs",
+    "category": "Data Fetching"
+  },
+  {
+    "slug": "axios-and-fetch-wrappers",
+    "title": "Axios & Fetch Wrappers",
+    "id": "VUN117",
+    "priority": "P1",
+    "section": "Forms, Data & APIs",
+    "category": "Data Fetching"
+  },
+  {
+    "slug": "loading-and-error-states-in-vue",
+    "title": "Loading & Error States in Vue",
+    "id": "VUN118",
+    "priority": "P1",
+    "section": "Forms, Data & APIs",
+    "category": "Data Fetching"
+  },
+  {
+    "slug": "race-conditions-and-cancellation-in-vue",
+    "title": "Race Conditions & Cancellation in Vue",
+    "id": "VUN119",
+    "priority": "P1",
+    "section": "Forms, Data & APIs",
+    "category": "Data Fetching"
+  },
+  {
+    "slug": "graphql-with-vue-apollo",
+    "title": "GraphQL with Vue Apollo",
+    "id": "VUN120",
+    "priority": "P1",
+    "section": "Forms, Data & APIs",
+    "category": "Data Fetching"
+  },
+  {
+    "slug": "websockets-in-vue",
+    "title": "WebSockets in Vue",
+    "id": "VUN121",
+    "priority": "P1",
+    "section": "Forms, Data & APIs",
+    "category": "Data Fetching"
+  },
+  {
+    "slug": "api-layer-architecture-in-vue",
+    "title": "API Layer Architecture in Vue",
+    "id": "VUN122",
+    "priority": "P1",
+    "section": "Forms, Data & APIs",
+    "category": "Data Fetching"
+  },
+  {
+    "slug": "what-nuxt-is-and-why-use-it",
+    "title": "What Nuxt Is & Why Use It",
+    "id": "VUN123",
+    "priority": "P1",
+    "section": "Nuxt",
+    "category": "Nuxt Basics"
+  },
+  {
+    "slug": "nuxt-directory-structure-and-conventions",
+    "title": "Nuxt Directory Structure & Conventions",
+    "id": "VUN124",
+    "priority": "P1",
+    "section": "Nuxt",
+    "category": "Nuxt Basics"
+  },
+  {
+    "slug": "file-based-routing-in-nuxt",
+    "title": "File-Based Routing in Nuxt",
+    "id": "VUN125",
+    "priority": "P1",
+    "section": "Nuxt",
+    "category": "Nuxt Basics"
+  },
+  {
+    "slug": "layouts-and-pages-in-nuxt",
+    "title": "Layouts & Pages in Nuxt",
+    "id": "VUN126",
+    "priority": "P1",
+    "section": "Nuxt",
+    "category": "Nuxt Basics"
+  },
+  {
+    "slug": "auto-imports",
+    "title": "Auto-Imports",
+    "id": "VUN127",
+    "priority": "P1",
+    "section": "Nuxt",
+    "category": "Nuxt Basics"
+  },
+  {
+    "slug": "nuxt-configuration-and-runtime-config",
+    "title": "Nuxt Configuration & Runtime Config",
+    "id": "VUN128",
+    "priority": "P1",
+    "section": "Nuxt",
+    "category": "Nuxt Basics"
+  },
+  {
+    "slug": "nuxt-modules",
+    "title": "Nuxt Modules",
+    "id": "VUN129",
+    "priority": "P1",
+    "section": "Nuxt",
+    "category": "Nuxt Basics"
+  },
+  {
+    "slug": "nuxt-versions-3-and-4",
+    "title": "Nuxt Versions: 3 & 4",
+    "id": "VUN130",
+    "priority": "P1",
+    "section": "Nuxt",
+    "category": "Nuxt Basics"
+  },
+  {
+    "slug": "usefetch-and-useasyncdata",
+    "title": "useFetch & useAsyncData",
+    "id": "VUN131",
+    "priority": "P1",
+    "section": "Nuxt",
+    "category": "Data & Rendering"
+  },
+  {
+    "slug": "rendering-modes-ssr-ssg-spa-and-hybrid",
+    "title": "Rendering Modes: SSR, SSG, SPA & Hybrid",
+    "id": "VUN132",
+    "priority": "P1",
+    "section": "Nuxt",
+    "category": "Data & Rendering"
+  },
+  {
+    "slug": "route-rules",
+    "title": "Route Rules",
+    "id": "VUN133",
+    "priority": "P1",
+    "section": "Nuxt",
+    "category": "Data & Rendering"
+  },
+  {
+    "slug": "hydration-in-nuxt",
+    "title": "Hydration in Nuxt",
+    "id": "VUN134",
+    "priority": "P1",
+    "section": "Nuxt",
+    "category": "Data & Rendering"
+  },
+  {
+    "slug": "payload-and-state-transfer",
+    "title": "Payload & State Transfer",
+    "id": "VUN135",
+    "priority": "P1",
+    "section": "Nuxt",
+    "category": "Data & Rendering"
+  },
+  {
+    "slug": "usestate-in-nuxt",
+    "title": "useState in Nuxt",
+    "id": "VUN136",
+    "priority": "P1",
+    "section": "Nuxt",
+    "category": "Data & Rendering"
+  },
+  {
+    "slug": "caching-and-isr-in-nuxt",
+    "title": "Caching & ISR in Nuxt",
+    "id": "VUN137",
+    "priority": "P1",
+    "section": "Nuxt",
+    "category": "Data & Rendering"
+  },
+  {
+    "slug": "nuxt-islands-and-server-components",
+    "title": "Nuxt Islands & Server Components",
+    "id": "VUN138",
+    "priority": "P1",
+    "section": "Nuxt",
+    "category": "Data & Rendering"
+  },
+  {
+    "slug": "nitro-server-engine",
+    "title": "Nitro Server Engine",
+    "id": "VUN139",
+    "priority": "P1",
+    "section": "Nuxt",
+    "category": "Nuxt Server"
+  },
+  {
+    "slug": "server-routes-and-api-endpoints",
+    "title": "Server Routes & API Endpoints",
+    "id": "VUN140",
+    "priority": "P1",
+    "section": "Nuxt",
+    "category": "Nuxt Server"
+  },
+  {
+    "slug": "server-middleware",
+    "title": "Server Middleware",
+    "id": "VUN141",
+    "priority": "P1",
+    "section": "Nuxt",
+    "category": "Nuxt Server"
+  },
+  {
+    "slug": "route-middleware-in-nuxt",
+    "title": "Route Middleware in Nuxt",
+    "id": "VUN142",
+    "priority": "P1",
+    "section": "Nuxt",
+    "category": "Nuxt Server"
+  },
+  {
+    "slug": "authentication-in-nuxt",
+    "title": "Authentication in Nuxt",
+    "id": "VUN143",
+    "priority": "P1",
+    "section": "Nuxt",
+    "category": "Nuxt Server"
+  },
+  {
+    "slug": "deploying-nuxt-node-serverless-and-edge",
+    "title": "Deploying Nuxt: Node, Serverless & Edge",
+    "id": "VUN144",
+    "priority": "P1",
+    "section": "Nuxt",
+    "category": "Nuxt Server"
+  },
+  {
+    "slug": "scoped-styles-and-deep",
+    "title": "Scoped Styles & :deep",
+    "id": "VUN145",
+    "priority": "P1",
+    "section": "Styling, UI & SEO",
+    "category": "Styling & UI"
+  },
+  {
+    "slug": "css-modules-and-v-bind-in-css",
+    "title": "CSS Modules & v-bind in CSS",
+    "id": "VUN146",
+    "priority": "P1",
+    "section": "Styling, UI & SEO",
+    "category": "Styling & UI"
+  },
+  {
+    "slug": "tailwind-css-with-vue",
+    "title": "Tailwind CSS with Vue",
+    "id": "VUN147",
+    "priority": "P1",
+    "section": "Styling, UI & SEO",
+    "category": "Styling & UI"
+  },
+  {
+    "slug": "ui-libraries-vuetify-primevue-element-plus-and-nuxt-ui",
+    "title": "UI Libraries: Vuetify, PrimeVue, Element Plus & Nuxt UI",
+    "id": "VUN148",
+    "priority": "P1",
+    "section": "Styling, UI & SEO",
+    "category": "Styling & UI"
+  },
+  {
+    "slug": "theming-and-dark-mode-in-vue",
+    "title": "Theming & Dark Mode in Vue",
+    "id": "VUN149",
+    "priority": "P1",
+    "section": "Styling, UI & SEO",
+    "category": "Styling & UI"
+  },
+  {
+    "slug": "animations-in-vue",
+    "title": "Animations in Vue",
+    "id": "VUN150",
+    "priority": "P1",
+    "section": "Styling, UI & SEO",
+    "category": "Styling & UI"
+  },
+  {
+    "slug": "internationalisation-with-vue-i18n",
+    "title": "Internationalisation with vue-i18n",
+    "id": "VUN151",
+    "priority": "P1",
+    "section": "Styling, UI & SEO",
+    "category": "Styling & UI"
+  },
+  {
+    "slug": "seo-in-vue-apps",
+    "title": "SEO in Vue Apps",
+    "id": "VUN152",
+    "priority": "P1",
+    "section": "Styling, UI & SEO",
+    "category": "SEO & Accessibility"
+  },
+  {
+    "slug": "usehead-and-meta-management",
+    "title": "useHead & Meta Management",
+    "id": "VUN153",
+    "priority": "P1",
+    "section": "Styling, UI & SEO",
+    "category": "SEO & Accessibility"
+  },
+  {
+    "slug": "seo-in-nuxt",
+    "title": "SEO in Nuxt",
+    "id": "VUN154",
+    "priority": "P1",
+    "section": "Styling, UI & SEO",
+    "category": "SEO & Accessibility"
+  },
+  {
+    "slug": "accessibility-in-vue",
+    "title": "Accessibility in Vue",
+    "id": "VUN155",
+    "priority": "P1",
+    "section": "Styling, UI & SEO",
+    "category": "SEO & Accessibility"
+  },
+  {
+    "slug": "images-and-assets-in-vue-and-nuxt",
+    "title": "Images & Assets in Vue & Nuxt",
+    "id": "VUN156",
+    "priority": "P1",
+    "section": "Styling, UI & SEO",
+    "category": "SEO & Accessibility"
+  },
+  {
+    "slug": "profiling-with-vue-devtools",
+    "title": "Profiling with Vue DevTools",
+    "id": "VUN157",
+    "priority": "P1",
+    "section": "Performance",
+    "category": "Runtime Performance"
+  },
+  {
+    "slug": "avoiding-unnecessary-re-renders-in-vue",
+    "title": "Avoiding Unnecessary Re-renders in Vue",
+    "id": "VUN158",
+    "priority": "P1",
+    "section": "Performance",
+    "category": "Runtime Performance"
+  },
+  {
+    "slug": "v-once-and-v-memo",
+    "title": "v-once & v-memo",
+    "id": "VUN159",
+    "priority": "P1",
+    "section": "Performance",
+    "category": "Runtime Performance"
+  },
+  {
+    "slug": "computed-caching-vs-methods",
+    "title": "Computed Caching vs Methods",
+    "id": "VUN160",
+    "priority": "P1",
+    "section": "Performance",
+    "category": "Runtime Performance"
+  },
+  {
+    "slug": "shallowref-for-large-data",
+    "title": "shallowRef for Large Data",
+    "id": "VUN161",
+    "priority": "P1",
+    "section": "Performance",
+    "category": "Runtime Performance"
+  },
+  {
+    "slug": "virtual-scrolling-in-vue",
+    "title": "Virtual Scrolling in Vue",
+    "id": "VUN162",
+    "priority": "P1",
+    "section": "Performance",
+    "category": "Runtime Performance"
+  },
+  {
+    "slug": "keys-and-list-performance-in-vue",
+    "title": "Keys & List Performance in Vue",
+    "id": "VUN163",
+    "priority": "P1",
+    "section": "Performance",
+    "category": "Runtime Performance"
+  },
+  {
+    "slug": "memory-leaks-in-vue-apps",
+    "title": "Memory Leaks in Vue Apps",
+    "id": "VUN164",
+    "priority": "P1",
+    "section": "Performance",
+    "category": "Runtime Performance"
+  },
+  {
+    "slug": "web-workers-with-vue",
+    "title": "Web Workers with Vue",
+    "id": "VUN165",
+    "priority": "P1",
+    "section": "Performance",
+    "category": "Runtime Performance"
+  },
+  {
+    "slug": "code-splitting-and-lazy-loading-in-vue",
+    "title": "Code Splitting & Lazy Loading in Vue",
+    "id": "VUN166",
+    "priority": "P1",
+    "section": "Performance",
+    "category": "Load Performance"
+  },
+  {
+    "slug": "bundle-size-optimisation",
+    "title": "Bundle Size Optimisation",
+    "id": "VUN167",
+    "priority": "P1",
+    "section": "Performance",
+    "category": "Load Performance"
+  },
+  {
+    "slug": "tree-shaking-in-vue-3",
+    "title": "Tree Shaking in Vue 3",
+    "id": "VUN168",
+    "priority": "P1",
+    "section": "Performance",
+    "category": "Load Performance"
+  },
+  {
+    "slug": "core-web-vitals-in-vue-and-nuxt",
+    "title": "Core Web Vitals in Vue & Nuxt",
+    "id": "VUN169",
+    "priority": "P1",
+    "section": "Performance",
+    "category": "Load Performance"
+  },
+  {
+    "slug": "lazy-hydration",
+    "title": "Lazy Hydration",
+    "id": "VUN170",
+    "priority": "P1",
+    "section": "Performance",
+    "category": "Load Performance"
+  },
+  {
+    "slug": "image-optimisation-with-nuxt-image",
+    "title": "Image Optimisation with Nuxt Image",
+    "id": "VUN171",
+    "priority": "P1",
+    "section": "Performance",
+    "category": "Load Performance"
+  },
+  {
+    "slug": "performance-budgets-for-vue",
+    "title": "Performance Budgets for Vue",
+    "id": "VUN172",
+    "priority": "P1",
+    "section": "Performance",
+    "category": "Load Performance"
+  },
+  {
+    "slug": "testing-strategy-for-vue-apps",
+    "title": "Testing Strategy for Vue Apps",
+    "id": "VUN173",
+    "priority": "P1",
+    "section": "Testing, Quality & Security",
+    "category": "Testing"
+  },
+  {
+    "slug": "vitest-for-vue",
+    "title": "Vitest for Vue",
+    "id": "VUN174",
+    "priority": "P1",
+    "section": "Testing, Quality & Security",
+    "category": "Testing"
+  },
+  {
+    "slug": "vue-test-utils",
+    "title": "Vue Test Utils",
+    "id": "VUN175",
+    "priority": "P1",
+    "section": "Testing, Quality & Security",
+    "category": "Testing"
+  },
+  {
+    "slug": "vue-testing-library",
+    "title": "Vue Testing Library",
+    "id": "VUN176",
+    "priority": "P1",
+    "section": "Testing, Quality & Security",
+    "category": "Testing"
+  },
+  {
+    "slug": "testing-composables",
+    "title": "Testing Composables",
+    "id": "VUN177",
+    "priority": "P1",
+    "section": "Testing, Quality & Security",
+    "category": "Testing"
+  },
+  {
+    "slug": "testing-router-and-pinia",
+    "title": "Testing Router & Pinia",
+    "id": "VUN178",
+    "priority": "P1",
+    "section": "Testing, Quality & Security",
+    "category": "Testing"
+  },
+  {
+    "slug": "mocking-apis-with-msw-in-vue",
+    "title": "Mocking APIs with MSW in Vue",
+    "id": "VUN179",
+    "priority": "P1",
+    "section": "Testing, Quality & Security",
+    "category": "Testing"
+  },
+  {
+    "slug": "testing-nuxt-apps",
+    "title": "Testing Nuxt Apps",
+    "id": "VUN180",
+    "priority": "P1",
+    "section": "Testing, Quality & Security",
+    "category": "Testing"
+  },
+  {
+    "slug": "end-to-end-testing-with-playwright-and-cypress-for-vue",
+    "title": "End-to-End Testing with Playwright & Cypress for Vue",
+    "id": "VUN181",
+    "priority": "P1",
+    "section": "Testing, Quality & Security",
+    "category": "Testing"
+  },
+  {
+    "slug": "eslint-and-the-vue-style-guide",
+    "title": "ESLint & the Vue Style Guide",
+    "id": "VUN182",
+    "priority": "P1",
+    "section": "Testing, Quality & Security",
+    "category": "Quality & Security"
+  },
+  {
+    "slug": "typescript-with-vue-and-vue-tsc",
+    "title": "TypeScript with Vue & vue-tsc",
+    "id": "VUN183",
+    "priority": "P1",
+    "section": "Testing, Quality & Security",
+    "category": "Quality & Security"
+  },
+  {
+    "slug": "code-review-for-vue",
+    "title": "Code Review for Vue",
+    "id": "VUN184",
+    "priority": "P1",
+    "section": "Testing, Quality & Security",
+    "category": "Quality & Security"
+  },
+  {
+    "slug": "xss-in-vue-and-v-html",
+    "title": "XSS in Vue & v-html",
+    "id": "VUN185",
+    "priority": "P1",
+    "section": "Testing, Quality & Security",
+    "category": "Quality & Security"
+  },
+  {
+    "slug": "sanitising-user-content-in-vue",
+    "title": "Sanitising User Content in Vue",
+    "id": "VUN186",
+    "priority": "P1",
+    "section": "Testing, Quality & Security",
+    "category": "Quality & Security"
+  },
+  {
+    "slug": "authentication-and-token-storage-in-vue",
+    "title": "Authentication & Token Storage in Vue",
+    "id": "VUN187",
+    "priority": "P1",
+    "section": "Testing, Quality & Security",
+    "category": "Quality & Security"
+  },
+  {
+    "slug": "content-security-policy-for-vue",
+    "title": "Content Security Policy for Vue",
+    "id": "VUN188",
+    "priority": "P1",
+    "section": "Testing, Quality & Security",
+    "category": "Quality & Security"
+  },
+  {
+    "slug": "architecting-large-vue-applications",
+    "title": "Architecting Large Vue Applications",
+    "id": "VUN189",
+    "priority": "P1",
+    "section": "Architecture & Production",
+    "category": "Architecture"
+  },
+  {
+    "slug": "feature-based-structure-in-vue",
+    "title": "Feature-Based Structure in Vue",
+    "id": "VUN190",
+    "priority": "P1",
+    "section": "Architecture & Production",
+    "category": "Architecture"
+  },
+  {
+    "slug": "monorepos-with-vue-and-nuxt",
+    "title": "Monorepos with Vue & Nuxt",
+    "id": "VUN191",
+    "priority": "P1",
+    "section": "Architecture & Production",
+    "category": "Architecture"
+  },
+  {
+    "slug": "micro-frontends-with-vue",
+    "title": "Micro-Frontends with Vue",
+    "id": "VUN192",
+    "priority": "P1",
+    "section": "Architecture & Production",
+    "category": "Architecture"
+  },
+  {
+    "slug": "design-systems-in-vue",
+    "title": "Design Systems in Vue",
+    "id": "VUN193",
+    "priority": "P1",
+    "section": "Architecture & Production",
+    "category": "Architecture"
+  },
+  {
+    "slug": "nuxt-layers-for-shared-code",
+    "title": "Nuxt Layers for Shared Code",
+    "id": "VUN194",
+    "priority": "P1",
+    "section": "Architecture & Production",
+    "category": "Architecture"
+  },
+  {
+    "slug": "error-handling-strategy-in-vue",
+    "title": "Error Handling Strategy in Vue",
+    "id": "VUN195",
+    "priority": "P1",
+    "section": "Architecture & Production",
+    "category": "Architecture"
+  },
+  {
+    "slug": "plugin-and-module-architecture",
+    "title": "Plugin & Module Architecture",
+    "id": "VUN196",
+    "priority": "P1",
+    "section": "Architecture & Production",
+    "category": "Architecture"
+  },
+  {
+    "slug": "vue-vs-react-vs-angular",
+    "title": "Vue vs React vs Angular",
+    "id": "VUN197",
+    "priority": "P1",
+    "section": "Architecture & Production",
+    "category": "Architecture"
+  },
+  {
+    "slug": "building-and-deploying-vue-apps",
+    "title": "Building & Deploying Vue Apps",
+    "id": "VUN198",
+    "priority": "P1",
+    "section": "Architecture & Production",
+    "category": "Production & Debugging"
+  },
+  {
+    "slug": "environment-variables-in-vue-and-nuxt",
+    "title": "Environment Variables in Vue & Nuxt",
+    "id": "VUN199",
+    "priority": "P1",
+    "section": "Architecture & Production",
+    "category": "Production & Debugging"
+  },
+  {
+    "slug": "docker-and-nginx-for-vue",
+    "title": "Docker & Nginx for Vue",
+    "id": "VUN200",
+    "priority": "P1",
+    "section": "Architecture & Production",
+    "category": "Production & Debugging"
+  },
+  {
+    "slug": "ci-cd-for-vue-projects",
+    "title": "CI/CD for Vue Projects",
+    "id": "VUN201",
+    "priority": "P1",
+    "section": "Architecture & Production",
+    "category": "Production & Debugging"
+  },
+  {
+    "slug": "error-monitoring-with-sentry-in-vue",
+    "title": "Error Monitoring with Sentry in Vue",
+    "id": "VUN202",
+    "priority": "P1",
+    "section": "Architecture & Production",
+    "category": "Production & Debugging"
+  },
+  {
+    "slug": "debugging-with-vue-devtools",
+    "title": "Debugging with Vue DevTools",
+    "id": "VUN203",
+    "priority": "P1",
+    "section": "Architecture & Production",
+    "category": "Production & Debugging"
+  },
+  {
+    "slug": "debugging-reactivity-issues",
+    "title": "Debugging Reactivity Issues",
+    "id": "VUN204",
+    "priority": "P1",
+    "section": "Architecture & Production",
+    "category": "Production & Debugging"
+  },
+  {
+    "slug": "debugging-hydration-mismatches-in-nuxt",
+    "title": "Debugging Hydration Mismatches in Nuxt",
+    "id": "VUN205",
+    "priority": "P1",
+    "section": "Architecture & Production",
+    "category": "Production & Debugging"
+  },
+  {
+    "slug": "pwas-with-vue",
+    "title": "PWAs with Vue",
+    "id": "VUN206",
+    "priority": "P1",
+    "section": "Architecture & Production",
+    "category": "Production & Debugging"
+  },
+  {
+    "slug": "practice-vue-build-a-todo-app-with-the-composition-api",
+    "title": "Build a Todo App with the Composition API",
+    "id": "VUN207",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Component Building"
+  },
+  {
+    "slug": "practice-vue-build-a-tabs-component-with-slots",
+    "title": "Build a Tabs Component with Slots",
+    "id": "VUN208",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Component Building"
+  },
+  {
+    "slug": "practice-vue-build-a-modal-with-teleport",
+    "title": "Build a Modal with Teleport",
+    "id": "VUN209",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Component Building"
+  },
+  {
+    "slug": "practice-vue-build-a-data-table-with-sorting-and-pagination",
+    "title": "Build a Data Table with Sorting & Pagination",
+    "id": "VUN210",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Component Building"
+  },
+  {
+    "slug": "practice-vue-build-an-autocomplete-component",
+    "title": "Build an Autocomplete Component",
+    "id": "VUN211",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Component Building"
+  },
+  {
+    "slug": "practice-vue-build-a-custom-input-with-definemodel",
+    "title": "Build a Custom Input with defineModel",
+    "id": "VUN212",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Component Building"
+  },
+  {
+    "slug": "practice-vue-build-a-dynamic-form-from-a-schema",
+    "title": "Build a Dynamic Form from a Schema",
+    "id": "VUN213",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Component Building"
+  },
+  {
+    "slug": "practice-vue-build-an-infinite-scroll-list",
+    "title": "Build an Infinite Scroll List",
+    "id": "VUN214",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Component Building"
+  },
+  {
+    "slug": "practice-vue-build-a-toast-notification-plugin",
+    "title": "Build a Toast Notification Plugin",
+    "id": "VUN215",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Component Building"
+  },
+  {
+    "slug": "practice-vue-write-usedebounce",
+    "title": "Write useDebounce",
+    "id": "VUN216",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Reactivity & Composables Challenges"
+  },
+  {
+    "slug": "practice-vue-write-usefetch-with-cancellation",
+    "title": "Write useFetch with Cancellation",
+    "id": "VUN217",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Reactivity & Composables Challenges"
+  },
+  {
+    "slug": "practice-vue-write-uselocalstorage",
+    "title": "Write useLocalStorage",
+    "id": "VUN218",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Reactivity & Composables Challenges"
+  },
+  {
+    "slug": "practice-vue-shopping-cart-with-pinia",
+    "title": "Shopping Cart with Pinia",
+    "id": "VUN219",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Reactivity & Composables Challenges"
+  },
+  {
+    "slug": "practice-vue-undo-redo-with-reactive-state",
+    "title": "Undo/Redo with Reactive State",
+    "id": "VUN220",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Reactivity & Composables Challenges"
+  },
+  {
+    "slug": "practice-vue-predict-the-output-ref-vs-reactive",
+    "title": "Predict the Output: ref vs reactive",
+    "id": "VUN221",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Reactivity & Composables Challenges"
+  },
+  {
+    "slug": "practice-vue-fix-a-lost-reactivity-bug",
+    "title": "Fix a Lost Reactivity Bug",
+    "id": "VUN222",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Reactivity & Composables Challenges"
+  },
+  {
+    "slug": "practice-vue-watcher-with-cleanup",
+    "title": "Watcher with Cleanup",
+    "id": "VUN223",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Reactivity & Composables Challenges"
+  },
+  {
+    "slug": "practice-vue-replace-an-event-bus-with-provide-inject",
+    "title": "Replace an Event Bus with provide/inject",
+    "id": "VUN224",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Reactivity & Composables Challenges"
+  },
+  {
+    "slug": "practice-vue-protected-routes-with-navigation-guards",
+    "title": "Protected Routes with Navigation Guards",
+    "id": "VUN225",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Routing, Forms & Data Challenges"
+  },
+  {
+    "slug": "practice-vue-lazy-loaded-feature-routes",
+    "title": "Lazy-Loaded Feature Routes",
+    "id": "VUN226",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Routing, Forms & Data Challenges"
+  },
+  {
+    "slug": "practice-vue-multi-step-form-with-veevalidate",
+    "title": "Multi-Step Form with VeeValidate",
+    "id": "VUN227",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Routing, Forms & Data Challenges"
+  },
+  {
+    "slug": "practice-vue-search-with-debounce-and-cancellation",
+    "title": "Search with Debounce & Cancellation",
+    "id": "VUN228",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Routing, Forms & Data Challenges"
+  },
+  {
+    "slug": "practice-vue-paginated-list-with-tanstack-query",
+    "title": "Paginated List with TanStack Query",
+    "id": "VUN229",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Routing, Forms & Data Challenges"
+  },
+  {
+    "slug": "practice-vue-optimistic-like-button",
+    "title": "Optimistic Like Button",
+    "id": "VUN230",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Routing, Forms & Data Challenges"
+  },
+  {
+    "slug": "practice-vue-file-upload-with-progress",
+    "title": "File Upload with Progress",
+    "id": "VUN231",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Routing, Forms & Data Challenges"
+  },
+  {
+    "slug": "practice-vue-real-time-chat-with-websockets",
+    "title": "Real-Time Chat with WebSockets",
+    "id": "VUN232",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Routing, Forms & Data Challenges"
+  },
+  {
+    "slug": "practice-vue-breadcrumbs-from-route-meta",
+    "title": "Breadcrumbs from Route Meta",
+    "id": "VUN233",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Routing, Forms & Data Challenges"
+  },
+  {
+    "slug": "practice-vue-blog-with-nuxt-content-and-ssg",
+    "title": "Blog with Nuxt Content & SSG",
+    "id": "VUN234",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Nuxt Challenges"
+  },
+  {
+    "slug": "practice-vue-product-pages-with-usefetch-and-ssr",
+    "title": "Product Pages with useFetch & SSR",
+    "id": "VUN235",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Nuxt Challenges"
+  },
+  {
+    "slug": "practice-vue-api-endpoint-with-nitro-server-routes",
+    "title": "API Endpoint with Nitro Server Routes",
+    "id": "VUN236",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Nuxt Challenges"
+  },
+  {
+    "slug": "practice-vue-auth-with-nuxt-route-middleware",
+    "title": "Auth with Nuxt Route Middleware",
+    "id": "VUN237",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Nuxt Challenges"
+  },
+  {
+    "slug": "practice-vue-hybrid-rendering-with-route-rules",
+    "title": "Hybrid Rendering with Route Rules",
+    "id": "VUN238",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Nuxt Challenges"
+  },
+  {
+    "slug": "practice-vue-seo-meta-for-dynamic-pages",
+    "title": "SEO Meta for Dynamic Pages",
+    "id": "VUN239",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Nuxt Challenges"
+  },
+  {
+    "slug": "practice-vue-deploy-nuxt-to-the-edge",
+    "title": "Deploy Nuxt to the Edge",
+    "id": "VUN240",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Nuxt Challenges"
+  },
+  {
+    "slug": "practice-vue-fix-a-nuxt-hydration-mismatch",
+    "title": "Fix a Nuxt Hydration Mismatch",
+    "id": "VUN241",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Nuxt Challenges"
+  },
+  {
+    "slug": "practice-vue-share-code-with-nuxt-layers",
+    "title": "Share Code with Nuxt Layers",
+    "id": "VUN242",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Nuxt Challenges"
+  },
+  {
+    "slug": "practice-vue-fix-unnecessary-re-renders",
+    "title": "Fix Unnecessary Re-renders",
+    "id": "VUN243",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Performance & Architecture Challenges"
+  },
+  {
+    "slug": "practice-vue-virtualise-a-10-000-row-list",
+    "title": "Virtualise a 10,000-Row List",
+    "id": "VUN244",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Performance & Architecture Challenges"
+  },
+  {
+    "slug": "practice-vue-reduce-bundle-size-with-lazy-components",
+    "title": "Reduce Bundle Size with Lazy Components",
+    "id": "VUN245",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Performance & Architecture Challenges"
+  },
+  {
+    "slug": "practice-vue-fix-a-memory-leak-in-a-component",
+    "title": "Fix a Memory Leak in a Component",
+    "id": "VUN246",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Performance & Architecture Challenges"
+  },
+  {
+    "slug": "practice-vue-optimise-a-large-reactive-object",
+    "title": "Optimise a Large Reactive Object",
+    "id": "VUN247",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Performance & Architecture Challenges"
+  },
+  {
+    "slug": "practice-vue-migrate-a-vue-2-component-to-vue-3",
+    "title": "Migrate a Vue 2 Component to Vue 3",
+    "id": "VUN248",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Performance & Architecture Challenges"
+  },
+  {
+    "slug": "practice-vue-migrate-vuex-to-pinia",
+    "title": "Migrate Vuex to Pinia",
+    "id": "VUN249",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Performance & Architecture Challenges"
+  },
+  {
+    "slug": "practice-vue-refactor-mixins-into-composables",
+    "title": "Refactor Mixins into Composables",
+    "id": "VUN250",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Performance & Architecture Challenges"
+  },
+  {
+    "slug": "practice-vue-design-a-reusable-component-library",
+    "title": "Design a Reusable Component Library",
+    "id": "VUN251",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Performance & Architecture Challenges"
+  }
+]

@@ -1,0 +1,228 @@
+/* Left rail (desktop). Collapsed 64px of icons; opens to 288px over the page. */
+
+.slot {
+  --rail-closed: 64px;
+  --rail-open: 288px;
+  --rail-gap: 16px;
+  display: none;
+  flex-shrink: 0;
+  /* Space the page keeps for the rail: only the collapsed width, so opening never moves the page. */
+  width: calc(var(--rail-closed) + 2 * var(--rail-gap));
+  transition: width 200ms ease-out;
+}
+
+.slot[data-pinned] {
+  width: calc(var(--rail-open) + 2 * var(--rail-gap));
+}
+
+@media (min-width: 1024px) {
+  .slot {
+    display: block;
+  }
+}
+
+.rail {
+  position: fixed;
+  /* Below the top bar (76px) */
+  top: 92px;
+  bottom: var(--rail-gap);
+  left: var(--rail-gap);
+  z-index: 45;
+  display: flex;
+  width: var(--rail-closed);
+  flex-direction: column;
+  gap: 4px;
+  padding: 8px;
+  border-radius: 26px;
+  border: 1px solid rgba(255, 255, 255, 0.75);
+  border-color: #efe5da;
+  background: #fffdfb;
+  box-shadow: 0 12px 30px rgba(64, 38, 25, 0.12);
+  transition:
+    width 200ms ease-out,
+    box-shadow 200ms ease-out;
+}
+
+.rail[data-open] {
+  width: var(--rail-open);
+  box-shadow: 0 22px 50px rgba(64, 38, 25, 0.2);
+}
+
+.head {
+  position: relative;
+  display: flex;
+  height: 34px;
+  align-items: center;
+  padding-left: 8px;
+}
+
+.head > .item {
+  flex: 1;
+}
+
+.pin {
+  position: absolute;
+  right: 4px;
+  display: flex;
+  height: 30px;
+  width: 30px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  color: var(--color-ink-muted);
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    opacity 200ms ease-out,
+    background-color 150ms ease;
+}
+
+.rail[data-open] .pin {
+  opacity: 1;
+  pointer-events: auto;
+  transition-delay: 100ms;
+}
+
+.pin:hover {
+  background: rgba(255, 255, 255, 0.9);
+  color: var(--color-ink);
+}
+
+.main {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+/* One row: a fixed 46px icon cell, then the label. The icon never moves; only the label fades. */
+.item {
+  display: flex;
+  height: 44px;
+  width: 100%;
+  min-width: 0;
+  align-items: center;
+  gap: 10px;
+  overflow: hidden;
+  border-radius: 14px;
+  padding: 0 11px;
+  color: var(--color-ink-muted);
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+  transition:
+    color 150ms cubic-bezier(0.4, 0, 0.2, 1),
+    background-color 150ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.item:hover {
+  background: rgba(255, 255, 255, 0.95);
+  color: var(--color-ink);
+}
+
+.item:focus-visible,
+.pin:focus-visible {
+  outline: 2px solid var(--color-brand);
+  outline-offset: 1px;
+}
+
+.active,
+.active:hover {
+  background: var(--color-brand);
+  color: #fff;
+  box-shadow: 0 6px 14px rgba(255, 108, 71, 0.32);
+}
+
+.here {
+  background: #fff1ea;
+}
+
+.icon {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+}
+
+.label {
+  opacity: 0;
+  transition: opacity 200ms ease-out;
+}
+
+.rail[data-open] .label {
+  opacity: 1;
+  transition-delay: 60ms;
+}
+
+.brand {
+  color: var(--color-ink);
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.sep {
+  height: 1px;
+  margin: 6px 8px;
+  background: #efe5da;
+}
+
+/* The area menu takes the space left; it scrolls on its own, the top and the profile stay put. */
+.area {
+  display: flex;
+  min-height: 0;
+  flex: 1;
+  flex-direction: column;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.tree {
+  width: calc(var(--rail-open) - 18px);
+  animation: tree-in 200ms ease-out 60ms both;
+}
+
+.areaName {
+  white-space: nowrap;
+  color: var(--color-ink-muted);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+@keyframes tree-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Progress ring around a section icon: --p is 0…1. */
+.ring {
+  display: grid;
+  height: 26px;
+  width: 26px;
+  flex-shrink: 0;
+  place-items: center;
+  border-radius: 999px;
+  margin-left: -3px;
+  color: var(--color-brand);
+  background:
+    radial-gradient(closest-side, #fff 78%, transparent 80%), conic-gradient(#10b981 calc(var(--p) * 360deg), #f1e6dc 0);
+}
+
+.foot {
+  margin-top: auto;
+  padding-left: 5px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .slot,
+  .rail,
+  .label,
+  .pin,
+  .item {
+    transition: none;
+  }
+  .tree {
+    animation: none;
+  }
+}

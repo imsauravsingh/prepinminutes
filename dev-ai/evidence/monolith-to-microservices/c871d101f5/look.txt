@@ -1,0 +1,3 @@
+LOOK - step 1 (Two shapes): 6 nodes in one stage
+LOOK - step 1 (Two shapes) step: 4 labels
+LOOK - step 1 (Two shapes) focus "1 · Monolith": 4 labels

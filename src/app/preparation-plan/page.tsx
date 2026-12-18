@@ -1,14 +1,14 @@
 import { AuthGate } from "@/components/dashboard/AuthGate";
-import { Sidebar } from "@/components/dashboard/Sidebar";
-import { PreparationPlanWorkspace } from "@/components/preparation-plan/PreparationPlanWorkspace";
+import { StudyRoom } from "@/components/dashboard/room/StudyRoom";
+import { PlanOverviewWorkspace } from "@/components/preparation-plan/PlanOverviewWorkspace";
 
+/** My Plan uses the same header as My Focus: the sticky glass dock with the main menu. */
 export default function PreparationPlanPage() {
   return (
     <AuthGate>
-      <div className="flex flex-1 flex-col bg-[#faf8f5] lg:flex-row lg:items-start min-h-screen">
-        <Sidebar />
-        <PreparationPlanWorkspace />
-      </div>
+      <StudyRoom phase="prepare">
+        <PlanOverviewWorkspace />
+      </StudyRoom>
     </AuthGate>
   );
 }

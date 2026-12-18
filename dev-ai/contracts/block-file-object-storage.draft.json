@@ -1,0 +1,119 @@
+{
+  "topic": "block-file-object-storage",
+  "title": "Storage Systems: Block, File & Object Storage Architecture",
+  "domain": "system-design",
+  "section": "Intermediate",
+  "type": "B",
+  "audience": "Beginner to mid-level. Knows what a database and a CDN are, has used S3 or Google Drive, but cannot say why a database does not live on S3, why object storage has no real folders, or how a 5 GB video gets from a phone to the bucket without passing through the app server.",
+  "objectives": [
+    {
+      "id": "O1",
+      "text": "Compare block, file and object storage on access unit, interface, mutability, latency, scale and cost.",
+      "acceptance": "A Board columns step (3 columns: Block, File, Object; 6 rows: access unit, interface, mutability, latency, scale, cost; cells at most 8 words) reveals row by row. Text marks latency and cost as relative orders of magnitude, not prices. The candidate can say 'block = raw fixed-size chunks a server formats, file = shared hierarchy with POSIX semantics, object = whole blobs by key over HTTP'.",
+      "interview": "What is the difference between block, file and object storage?"
+    },
+    {
+      "id": "O2",
+      "text": "Match a workload to the right storage type: database volumes to block, shared POSIX/home directories to file, blobs, media, backups and logs to object.",
+      "acceptance": "A Board pick step with at least 4 scenarios (database data volume, shared config directory for many servers, user photo uploads, nightly backups), each with a reason that names the deciding property (random small writes, POSIX locking, scale and cost, immutability). One scenario shows a trap: object storage for a database. Cells at most 8 words.",
+      "interview": "Where would you store the database files, user videos and nightly backups, and why?"
+    },
+    {
+      "id": "O3",
+      "text": "Explain object storage design: flat key namespace (folders are only prefixes), metadata, immutable objects (overwrite replaces the whole object, versioning keeps old ones), strong read-after-write consistency, last-writer-wins on same key, no cross-key atomicity.",
+      "acceptance": "A diagram (max 5 nodes, max 3 labels per stage) shows bucket + key mapping to data and metadata, then an overwrite creating a new object instead of editing bytes, then versioning keeping the old one. Text states S3 gives strong read-after-write consistency and last-writer-wins for concurrent writes (AWS docs), and that 'rename' or 'append' means copy or rewrite. The candidate can say 'objects are replaced, not edited, which is why you cannot run a database on them'.",
+      "interview": "Why can't you edit a byte in the middle of an S3 object? How do keys and folders work?"
+    },
+    {
+      "id": "O4",
+      "text": "Explain multipart upload: split a large object into parts, upload parts in parallel, retry only failed parts, then complete; abort or lifecycle-clean unfinished uploads because parts are billed.",
+      "acceptance": "A PrepSim trace with at least 6 frames: initiate (upload id), parts 1-4 in parallel, part 3 fails then is retried alone, complete assembles the object, and an abandoned upload still holding paid parts until aborted. Text states S3 limits from docs: parts 5 MiB to 5 GiB, up to 10,000 parts, max object 48.8 TiB, recommended from about 100 MB, last part may be smaller. Counters show bytes uploaded vs bytes retried (compare with restarting a single PUT).",
+      "interview": "How do you upload a 20 GB file reliably over a flaky connection?"
+    },
+    {
+      "id": "O5",
+      "text": "Walk the upload flow: client asks app for a presigned URL, app authorises and signs, client uploads straight to the object store, store event updates metadata, reads go through a CDN. Know presigned URL limits (bearer token, bound to key and method, short expiry).",
+      "acceptance": "A diagram with max 5 nodes (Client, App, Object store, CDN, optionally Metadata DB; max 3 labels per stage) in 4 stages: request URL, signed URL returned, direct PUT (app never carries bytes), then GET via CDN with cache hit. Text states a presigned URL is a time-limited bearer token tied to bucket, key and HTTP method; expiry up to 7 days with IAM user credentials and no longer than temporary credentials (AWS docs); keep it minutes for uploads. Links to cdn-edge-caching, not repeated.",
+      "interview": "Design image upload for a social app. Should the file go through your API servers?"
+    },
+    {
+      "id": "O6",
+      "text": "Explain durability: replication vs erasure coding with one line of maths, lifecycle tiers for cost, and link 11 nines to availability-reliability-durability.",
+      "acceptance": "A live PrepSim with switches for scheme (3x replication, 6+3 erasure coding, 10+4 erasure coding) and failed drives; counters: storage overhead, failures tolerated, data readable yes/no, rebuild read cost. Check proves: 3x replication costs 3x and survives 2 losses, 6+3 costs 1.5x and survives 3 losses, 10+4 costs 1.4x and survives 4; erasure coding saves space but rebuilds read more data and burns CPU. Lifecycle tiers (hot, infrequent, archive; cheaper storage, slower or paid retrieval, expiry rules) are covered in a flip board or text. Numbers illustrative; 11 nines is a design target, not a promise.",
+      "interview": "How does an object store survive disk failures without tripling cost?"
+    }
+  ],
+  "mandatoryConcepts": [
+    "block vs file vs object: access unit, interface, mutability, latency, scale, cost",
+    "typical uses: DB volumes, shared POSIX, blobs/media/backups",
+    "keys, flat namespace and prefixes, metadata",
+    "immutable objects and versioning",
+    "multipart upload",
+    "presigned URLs",
+    "lifecycle tiers",
+    "replication vs erasure coding (k data + m parity, overhead (k+m)/k)",
+    "upload flow app -> presigned URL -> object store -> CDN"
+  ],
+  "supportingConcepts": [
+    "S3 strong read-after-write consistency, last-writer-wins, no cross-key atomicity",
+    "multipart limits (5 MiB to 5 GiB parts, 10,000 parts, 48.8 TiB)",
+    "AbortIncompleteMultipartUpload lifecycle rule",
+    "egress and request costs, small-object overhead",
+    "NFS/EFS and EBS as examples, object lock/WORM for backups",
+    "checksums for integrity"
+  ],
+  "prerequisites": ["availability-reliability-durability", "cdn-edge-caching"],
+  "misconceptions": [
+    "Object storage has real folders (they are key prefixes)",
+    "You can append or edit part of an object (you replace the whole object)",
+    "S3 is eventually consistent (it has been strongly read-after-write consistent; bucket configs are eventual)",
+    "Upload through the API server is fine for big files (it burns app bandwidth and ties up workers)",
+    "A presigned URL is revocable like a session (it is a bearer token until expiry)",
+    "Erasure coding is free durability (it trades space for rebuild reads and CPU)",
+    "11 nines of durability means 11 nines of availability"
+  ],
+  "interviewQuestions": [
+    "Block vs file vs object storage?",
+    "Where do database files, user uploads and backups go?",
+    "Design a file upload flow for large videos.",
+    "Why presigned URLs instead of proxying through the server?",
+    "Replication or erasure coding, and why?",
+    "How do you cut storage cost for data nobody reads?"
+  ],
+  "steps": [
+    { "n": 1, "goal": "Compare block, file and object on six dimensions", "engine": "board:columns", "why": "Pure comparison; row-by-row reveal is the pattern for differences." },
+    { "n": 2, "goal": "Pick storage for DB volume, shared directory, photos, backups", "engine": "board:pick", "why": "'Which would you choose' decisions with deciding property per option." },
+    { "n": 3, "goal": "Object anatomy: bucket, key, metadata, overwrite, versioning, prefixes", "engine": "diagram", "why": "Shows structure and an overwrite flow; 3 short stages." },
+    { "n": 4, "goal": "Multipart upload with a failed part and an abandoned upload", "engine": "prepsim:trace", "why": "State changes over time with ordered frames; counters show retry savings." },
+    { "n": 5, "goal": "Upload flow: app signs, client PUTs direct, CDN serves reads", "engine": "diagram", "why": "Flow between components; main interview diagram." },
+    { "n": 6, "goal": "Replication vs erasure coding under drive failures", "engine": "prepsim:live", "why": "Switches and counters make overhead vs tolerance vs rebuild cost visible; avoids columns+pick+flip skeleton." },
+    { "n": 7, "goal": "Recall facts: lifecycle tiers, consistency, multipart and presign limits", "engine": "board:flip", "why": "Facts to recall; each card one fact." },
+    { "n": 8, "goal": "Say it: design storage for a video platform", "engine": "board:pick", "why": "Final decision step tying type, upload path, durability and tiering; short cells." }
+  ],
+  "engines": ["board:columns", "board:pick", "board:flip", "diagram", "prepsim:trace", "prepsim:live"],
+  "scenarios": [
+    { "id": "S1", "change": "step 6: scheme 3x replication to 6+3 EC", "expect": "overhead 3.0x to 1.5x, tolerated failures 2 to 3, rebuild read cost rises" },
+    { "id": "S2", "change": "step 6: failed drives set above tolerance (e.g. 4 on 6+3)", "expect": "readable flips to no, counter marks data loss" },
+    { "id": "S3", "change": "step 4: advance to the failed part frame", "expect": "only part 3 is re-sent; retried bytes far smaller than a full restart" },
+    { "id": "S4", "change": "step 5: advance stages", "expect": "bytes go client to store directly; app handles only the small sign request; CDN hit on read" }
+  ],
+  "outOfScope": [
+    "specific vendor pricing numbers",
+    "SAN/iSCSI/NVMe-oF internals and RAID levels",
+    "distributed file system internals (HDFS, Ceph, GFS)",
+    "Reed-Solomon maths beyond overhead and tolerance",
+    "S3 Express One Zone, S3 Tables, vector buckets",
+    "any AI/LLM content"
+  ],
+  "files": [
+    "src/content/lessons/system-design/block-file-object-storage.ts",
+    "src/content/lessons/system-design/block-file-object-storage.check.mjs"
+  ],
+  "assumptions": [
+    "S3 is the reference object store; GCS and Azure Blob behave similarly for these concepts.",
+    "Latency and cost comparisons are relative orders of magnitude, labelled illustrative.",
+    "The live sim reuses an existing PrepSim spec with illustrative numbers, no engine change.",
+    "No Try It step: it would need a new rules module, which is an engine change.",
+    "Sources recorded in dev-ai/knowledge/research/block-file-object-storage.md (AWS S3 docs read 2026-12-11)."
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "status": "PASS",
+  "revision": "38278a8176",
+  "summary": "report.json is clean (no console errors, no overflow, all measured component checks PASS) and the page, stepper, Try It and live PrepSim all render without overlap or clipping of content. Scripted run confirms step 3 sliders drive the tiles with correct numbers and step 7 switches change the counters; only a LOW phone discoverability note on the live sim.",
+  "objectives": {},
+  "findings": [
+    {
+      "severity": "LOW", "category": "layout", "objective": "", "step": 7,
+      "expected": "Live-sim switches visible or clearly reachable on phone",
+      "actual": "On 390 px the PrepSim box is a 378 px tall inner scroller (scrollHeight 940): the three switches sit at ~y+760 inside it and the diagram is cut at the box edge, so first view shows only title, speed and counters; the switches need a nested scroll.",
+      "evidence": "phone-step7.jpg; DOM measurement at 390x844 (PrepSim_sim overflow auto, 940 vs 378)",
+      "fix": "Optional: if url-shortener's phone live sim behaves the same, accept as the approved PrepSim pattern. Otherwise add a scroll hint or let the sim grow on phone."
+    },
+    {
+      "severity": "SUGGESTION", "category": "interaction", "objective": "", "step": 3,
+      "expected": "Slider values readable",
+      "actual": "Hit ratio is a 6-notch stepped slider (aria-valuetext 0/50/80/90/95?/99%) and Traffic 3 notches (1,000/5,000/10,000). Works and announces values correctly.",
+      "evidence": "scripted run",
+      "fix": "None needed."
+    }
+  ],
+  "inspected": {
+    "header": { "status": "PASS", "evidence": "desktop-full.jpg, phone-full.jpg", "reference": "_reference (http-https-tls header)" },
+    "metric-tiles": { "status": "PASS", "evidence": "desktop-full.jpg, phone-full.jpg (baseline dashes before step 3 sets them; scripted run: 90%/3 ms/1,000 -> 0%/21 ms/10,000 -> 99%/1.2 ms/100; traffic 5,000 -> 500, 1,000 -> 100)", "reference": "http-https-tls tiles" },
+    "stage-controls": { "status": "PASS", "evidence": "desktop-full.jpg, phone-full.jpg, phone-step3.jpg, phone-step7.jpg (icons only on phone, top-right, nothing hidden; report.json stage check PASS)", "reference": "load-balancers-traffic stage controls" },
+    "step-panel": { "status": "PASS", "evidence": "desktop-full.jpg, phone-full.jpg", "reference": "http-https-tls step panel" },
+    "learn-list": { "status": "PASS", "evidence": "desktop-full.jpg, phone-full.jpg (1 of 6 ticked at step 1)", "reference": "http-https-tls learn list" },
+    "stepper": { "status": "PASS", "evidence": "desktop-stepper-step1.png, desktop-stepper-step9.png, phone-stepper-step1.png, phone-stepper-step9.png; report.json checkStepper aligned (9 steps)", "reference": "_reference/desktop-stepper.png" },
+    "board": { "status": "PASS", "evidence": "report.json (all steps render, no overflow, no errors); Board columns/sort/flip are existing modes, not opened per task scope", "reference": "requirements-engineering board" },
+    "prepsim": { "status": "PASS", "evidence": "phone-step7.jpg + scripted run: base 0%/0%/1.0 ms; Hot key expires now 100%/0%/145 ms; One request rebuilds 14%/86%/21 ms; Spread expiry times 14%/0%/5.6 ms; R replay resets counters to dashes", "reference": "url-shortener PrepSim" },
+    "diagram": { "status": "PASS", "evidence": "desktop-full.jpg, phone-full.jpg, phone-step3.jpg (labels readable, isometric blocks, caption not overlapped)", "reference": "load-balancers-traffic diagram" }
+  }
+}

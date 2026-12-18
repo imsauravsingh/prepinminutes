@@ -1,0 +1,33 @@
+{
+  "status": "PASS",
+  "revision": "e04e861328",
+  "summary": "The HIGH is fixed: phone step 7 no longer overlaps; the board now scrolls inside the stage and cards are cleanly clipped at the stage edge with no text on top of text. Desktop is clean and the automated stage and stepper checks pass on both viewports; what remains is known backlog plus small phone diagram labels.",
+  "objectives": { "O1": "MET", "O2": "MET", "O3": "MET", "O4": "MET", "O5": "MET", "O6": "MET" },
+  "findings": [
+    {
+      "severity": "LOW", "category": "a11y", "objective": "O1", "step": 1,
+      "expected": "Phone diagram labels of about 8 px or more, or a Full screen hint.",
+      "actual": "After tightening, phone step 1 fills the stage better and 'no response' is now legible, but 'Users', 'App' and 'Data store' are still about 6-7 px. Phone step 6 reports 5 small labels with the boost capped by crowding. The Full screen button is visible in the stage controls, so this is the known capped-label backlog item.",
+      "evidence": "phone-step1.jpg, phone-step6.jpg, report.json phone step 6 stage detail",
+      "fix": "None required now; optional 'Tap Full screen to read' hint."
+    },
+    {
+      "severity": "LOW", "category": "interaction", "objective": "O6", "step": 7,
+      "expected": "Phone board: columns reachable by scrolling the stage.",
+      "actual": "phone-step7.jpg is framed on the step panel, so it shows only the pool cards ending in a clipped card at the stage bottom (a usable scroll cue) and not the prompt or columns. No overlap is visible; reachability of the columns rests on the flex:none change in LessonPlayer.module.css, not on a shot.",
+      "evidence": "phone-step7.jpg, desktop-step7.jpg (full board correct on desktop)",
+      "fix": "Optional: capture a phone shot with the stage scrolled to the columns next round."
+    }
+  ],
+  "inspected": {
+    "header": { "status": "PASS", "evidence": "desktop-full.jpg, phone-full.jpg (title wraps, pills in one row, no clipping)", "reference": "http-https-tls header" },
+    "metric-tiles": { "status": "PASS", "evidence": "phone-full.jpg (2 per row), desktop-step7.jpg (dashes on board steps are known backlog)", "reference": "http-https-tls metric tiles" },
+    "stage-controls": { "status": "PASS", "evidence": "phone-full.jpg, phone-step1.jpg (reset, pause, full screen icons top right, nothing under them), desktop-step7.jpg (Full screen button)", "reference": "load-balancers-traffic stage controls" },
+    "step-panel": { "status": "PASS", "evidence": "phone-step7.jpg, phone-full.jpg, desktop-step7.jpg (Back / Next names next step, shortcut hints)", "reference": "http-https-tls step panel" },
+    "learn-list": { "status": "PASS", "evidence": "phone-full.jpg, desktop-step7.jpg (ticks only advance)", "reference": "http-https-tls learn list" },
+    "stepper": { "status": "PASS", "evidence": "desktop-stepper-step8.png, phone-stepper-step8.png, phone-step7.jpg; report.json checkStepper aligned (8 steps) on both", "reference": "_reference/desktop-stepper.png, _reference/phone-stepper.png" },
+    "board": { "status": "PASS", "evidence": "phone-step7.jpg (no overlap, scrolls, clipped card as cue), desktop-step7.jpg (pool, prompt, three columns intact)", "reference": "requirements-engineering columns board, url-shortener brief board" },
+    "prepsim": { "status": "PASS", "evidence": "desktop-step5.jpg (full); phone inner-scroll cut-off is the known backlog item, not re-raised", "reference": "url-shortener PrepSim" },
+    "diagram": { "status": "PASS", "evidence": "phone-step1.jpg, phone-step6.jpg, phone-full.jpg, desktop-step1.jpg (scene fills stage, no overlap; small labels logged LOW/backlog)", "reference": "load-balancers-traffic diagram" }
+  }
+}

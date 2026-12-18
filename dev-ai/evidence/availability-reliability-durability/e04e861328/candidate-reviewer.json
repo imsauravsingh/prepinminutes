@@ -1,0 +1,31 @@
+{
+  "status": "PASS",
+  "revision": "e04e861328",
+  "summary": "The round 1 findings are fixed: phone step 7 no longer shows cards over text, the 'wrong total' flow uses an ok app, the durable-not-available badge now reads 'unreachable for 10 min' beside 'data safe: 11 nines', and step 4 now shows a toggle plus a worked interview line for the shared balancer. All six objectives remain MET with no regressions in order, coverage or load; only optional LOW polish remains.",
+  "objectives": { "O1": "MET", "O2": "MET", "O3": "MET", "O4": "MET", "O5": "MET", "O6": "MET" },
+  "findings": [
+    {
+      "severity": "LOW", "category": "layout", "objective": "O6", "step": 7,
+      "expected": "Phone capture of step 7 shows the board prompt line as well as the cards",
+      "actual": "phone-step7.jpg is scrolled below the board, so only the lower cards are visible: 'Returns a wrong total' and 'Lost the user's upload' sit cleanly inside the dashed pool with no overlap, but the prompt line and columns are not in frame. The previous overlap is gone; the crop just does not prove the full phone board.",
+      "evidence": "dev-ai/evidence/availability-reliability-durability/e04e861328/phone-step7.jpg",
+      "fix": "Optional: scroll the phone capture to the top of the board so the prompt and the three columns appear."
+    },
+    {
+      "severity": "LOW", "category": "clarity", "objective": "O1", "step": 1,
+      "expected": "The 'Not reliable' focus reads as up, answering and wrong",
+      "actual": "App state is now ok with a 'wrong total' label and an 'up, but wrong' badge (fixed). The flow speed is still 0.4, which I could not confirm reads as fast; the text says 'quickly'. No phone or desktop capture shows this focus, since step 1 screenshots default to 'Not available'.",
+      "evidence": "availability-reliability-durability.ts:238-250; desktop-step1.jpg",
+      "fix": "Optional: capture the 'Not reliable' focus once to confirm it looks fast."
+    },
+    {
+      "severity": "LOW", "category": "coverage", "objective": "O4", "step": 5,
+      "expected": "First frame of the MTBF step gives a visible sense of a year",
+      "actual": "Frame 1 now shows 12 empty month slots under 'Jan to Dec', which helps, but the area above the tiles is blank and the first view still shows only '720 h' with the other tiles empty until the candidate taps or autoplay advances.",
+      "evidence": "dev-ai/evidence/availability-reliability-durability/e04e861328/desktop-step5.jpg",
+      "fix": "Optional only; acceptance is met."
+    }
+  ],
+  "inspected": {},
+  "notes": "Previous findings: (1) phone step 7 overlap: fixed, no overlap in phone-step7.jpg, desktop-step7.jpg clean with 8 cards (6 required plus 503 page and crashes) and three columns with counts 0/3, 0/2, 0/3. (2) step 1 wrong-total: fixed in source (state ok, label 'wrong total'). (3) step 6 badge: fixed, 'unreachable for 10 min' on the service and 'data safe: 11 nines' on the copy; desktop-step6.jpg shows 99.99% available, 11 nines durable, the 'replication is not a backup' callout and five cases. (4) step 4 cap: fixed, the 'Count the one load balancer (99.9%)' toggle plus the interview note (A calls B and C: 99.7%, a second copy of B gives about 99.8%; arithmetic 0.999 x 0.999999 x 0.999 = 0.998 checks). (5) step 5 empty stage: partly improved with empty month slots, kept as LOW. No regressions: steps 1-8 are in the same order, lesson-check.log shows 11 checks passed, the learn list advances 1 to 6, phone-step8 shows the four-sentence Say it flip cards and checklist. Interview readiness at beginner and mid level: what/why/how/when/limits/trade-offs/real system all covered as before (object store 99.99% available, 11 nines durable; replication is not backup; independence and shared cap; MTTR before MTBF). Step 4 is still the densest step but acceptable. Not run here: interaction beyond the captured frames. This is a proxy for learning quality, not a measurement with real users."
+}

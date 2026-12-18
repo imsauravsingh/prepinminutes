@@ -1,0 +1,540 @@
+{
+  "slug": "availability-reliability-durability",
+  "domain": "system-design",
+  "type": "B",
+  "status": "COMPLETED_STATIC",
+  "contract": {
+    "version": 1,
+    "path": "/Users/saurav/Library/Application Support/Claude/scratch-workspaces/92f6c719-4a0e-4e43-ba24-2310b43680fc/b81d53c5-c622-4738-9f55-be5fb46988d5/scratch-2026-11-21-09b26a/prepinminutes/dev-ai/contracts/availability-reliability-durability.v1.json",
+    "objectives": [
+      "O1",
+      "O2",
+      "O3",
+      "O4",
+      "O5",
+      "O6"
+    ]
+  },
+  "revision": "e04e861328",
+  "files": [
+    "src/content/lessons/system-design/availability-reliability-durability.ts",
+    "src/content/lessons/system-design/availability-reliability-durability.check.mjs",
+    "src/components/lessons/rules/availability.ts",
+    "src/components/lessons/rules/availability.check.mjs"
+  ],
+  "counters": {
+    "invocations": 9,
+    "planning": 1,
+    "planningCorrection": 0,
+    "research": 0,
+    "alternatives": 0,
+    "approaches": 0,
+    "refinement": 1,
+    "arbitration": 0
+  },
+  "invocations": [
+    {
+      "at": "2026-12-11T06:21:13.821Z",
+      "agent": "learning-architect",
+      "task": "plan",
+      "revision": null
+    },
+    {
+      "at": "2026-12-11T06:22:45.342Z",
+      "agent": "lesson-engineer",
+      "task": "build",
+      "revision": null
+    },
+    {
+      "at": "2026-12-11T06:44:47.404Z",
+      "agent": "technical-reviewer",
+      "task": "review",
+      "revision": "6e01064bbe"
+    },
+    {
+      "at": "2026-12-11T06:44:47.532Z",
+      "agent": "candidate-reviewer",
+      "task": "review",
+      "revision": "6e01064bbe"
+    },
+    {
+      "at": "2026-12-11T06:44:47.663Z",
+      "agent": "ux-interaction-reviewer",
+      "task": "review",
+      "revision": "6e01064bbe"
+    },
+    {
+      "at": "2026-12-11T06:49:40.145Z",
+      "agent": "lesson-engineer",
+      "task": "refine",
+      "revision": "6e01064bbe"
+    },
+    {
+      "at": "2026-12-11T07:13:10.970Z",
+      "agent": "technical-reviewer",
+      "task": "review",
+      "revision": "e04e861328"
+    },
+    {
+      "at": "2026-12-11T07:13:11.118Z",
+      "agent": "candidate-reviewer",
+      "task": "review",
+      "revision": "e04e861328"
+    },
+    {
+      "at": "2026-12-11T07:13:11.283Z",
+      "agent": "ux-interaction-reviewer",
+      "task": "review",
+      "revision": "e04e861328"
+    }
+  ],
+  "results": {
+    "technical-reviewer": {
+      "status": "PASS",
+      "revision": "e04e861328",
+      "contentRevision": "33de3e0fa0",
+      "objectives": {
+        "O1": "MET",
+        "O2": "MET",
+        "O3": "MET",
+        "O4": "MET",
+        "O5": "MET",
+        "O6": "MET"
+      },
+      "inspected": {},
+      "reason": null,
+      "at": "2026-12-11T07:13:57.771Z"
+    },
+    "candidate-reviewer": {
+      "status": "PASS",
+      "revision": "e04e861328",
+      "contentRevision": "33de3e0fa0",
+      "objectives": {
+        "O1": "MET",
+        "O2": "MET",
+        "O3": "MET",
+        "O4": "MET",
+        "O5": "MET",
+        "O6": "MET"
+      },
+      "inspected": {},
+      "reason": null,
+      "at": "2026-12-11T07:14:30.847Z"
+    },
+    "ux-interaction-reviewer": {
+      "status": "PASS",
+      "revision": "e04e861328",
+      "contentRevision": "33de3e0fa0",
+      "objectives": {
+        "O1": "MET",
+        "O2": "MET",
+        "O3": "MET",
+        "O4": "MET",
+        "O5": "MET",
+        "O6": "MET"
+      },
+      "inspected": {
+        "header": {
+          "status": "PASS",
+          "evidence": "desktop-full.jpg, phone-full.jpg (title wraps, pills in one row, no clipping)",
+          "reference": "http-https-tls header"
+        },
+        "metric-tiles": {
+          "status": "PASS",
+          "evidence": "phone-full.jpg (2 per row), desktop-step7.jpg (dashes on board steps are known backlog)",
+          "reference": "http-https-tls metric tiles"
+        },
+        "stage-controls": {
+          "status": "PASS",
+          "evidence": "phone-full.jpg, phone-step1.jpg (reset, pause, full screen icons top right, nothing under them), desktop-step7.jpg (Full screen button)",
+          "reference": "load-balancers-traffic stage controls"
+        },
+        "step-panel": {
+          "status": "PASS",
+          "evidence": "phone-step7.jpg, phone-full.jpg, desktop-step7.jpg (Back / Next names next step, shortcut hints)",
+          "reference": "http-https-tls step panel"
+        },
+        "learn-list": {
+          "status": "PASS",
+          "evidence": "phone-full.jpg, desktop-step7.jpg (ticks only advance)",
+          "reference": "http-https-tls learn list"
+        },
+        "stepper": {
+          "status": "PASS",
+          "evidence": "desktop-stepper-step8.png, phone-stepper-step8.png, phone-step7.jpg; report.json checkStepper aligned (8 steps) on both",
+          "reference": "_reference/desktop-stepper.png, _reference/phone-stepper.png"
+        },
+        "board": {
+          "status": "PASS",
+          "evidence": "phone-step7.jpg (no overlap, scrolls, clipped card as cue), desktop-step7.jpg (pool, prompt, three columns intact)",
+          "reference": "requirements-engineering columns board, url-shortener brief board"
+        },
+        "prepsim": {
+          "status": "PASS",
+          "evidence": "desktop-step5.jpg (full); phone inner-scroll cut-off is the known backlog item, not re-raised",
+          "reference": "url-shortener PrepSim"
+        },
+        "diagram": {
+          "status": "PASS",
+          "evidence": "phone-step1.jpg, phone-step6.jpg, phone-full.jpg, desktop-step1.jpg (scene fills stage, no overlap; small labels logged LOW/backlog)",
+          "reference": "load-balancers-traffic diagram"
+        }
+      },
+      "reason": null,
+      "at": "2026-12-11T07:14:10.909Z"
+    }
+  },
+  "checks": {
+    "types": {
+      "status": "PASS",
+      "revision": "e04e861328",
+      "evidence": "dev-ai/evidence/availability-reliability-durability/e04e861328/types.log",
+      "at": "2026-12-11T07:10:35.942Z"
+    },
+    "lesson-check": {
+      "status": "PASS",
+      "revision": "e04e861328",
+      "evidence": "dev-ai/evidence/availability-reliability-durability/e04e861328/lesson-check.log",
+      "at": "2026-12-11T07:10:35.994Z"
+    },
+    "browser-desktop": {
+      "status": "PASS",
+      "revision": "e04e861328",
+      "evidence": "dev-ai/evidence/availability-reliability-durability/e04e861328/report.json",
+      "at": "2026-12-11T07:10:36.047Z"
+    },
+    "browser-phone": {
+      "status": "PASS",
+      "revision": "e04e861328",
+      "evidence": "dev-ai/evidence/availability-reliability-durability/e04e861328/report.json",
+      "at": "2026-12-11T07:10:36.103Z"
+    }
+  },
+  "findings": {
+    "dda83737ab6d": {
+      "id": "dda83737ab6d",
+      "reviewer": "technical-reviewer",
+      "severity": "LOW",
+      "category": "accuracy",
+      "objective": "O3",
+      "step": 4,
+      "expected": "Consistent explanation of series: availabilities multiply (unavailabilities only roughly add for small values)",
+      "actual": "The Try It log line for switching to series says 'failure chances add up', while the step text says availabilities multiply. Only approximately true for small failure rates (e.g. 3 x 1% = 3% vs exact 2.97%).",
+      "evidence": "src/components/lessons/rules/availability.ts onChange, id === 'mode' log text",
+      "fix": "Reword to 'In series: every part must work, so availabilities multiply'.",
+      "status": "RESOLVED",
+      "repeats": 0,
+      "revision": "6e01064bbe"
+    },
+    "40698f9978aa": {
+      "id": "40698f9978aa",
+      "reviewer": "technical-reviewer",
+      "severity": "LOW",
+      "category": "clarity",
+      "objective": "O5",
+      "step": 6,
+      "expected": "Badge on the unreachable service shows the unreachable state clearly",
+      "actual": "Badge reads 'unreachable: 99.99% available' while the node is down, which can read as self-contradictory; the point (99.99% availability allows minutes of outage, data still 11 nines) is made only in the focus text.",
+      "evidence": "availability-reliability-durability.ts:463-467 (focus 'unreach' badges)",
+      "fix": "Use 'unreachable for 10 min' on svc and keep '11 nines durable' on the copy; leave the 99.99% figure in the metrics tile and text.",
+      "status": "RESOLVED",
+      "repeats": 0,
+      "revision": "6e01064bbe"
+    },
+    "a71502ea4ba1": {
+      "id": "a71502ea4ba1",
+      "reviewer": "technical-reviewer",
+      "severity": "LOW",
+      "category": "accuracy",
+      "objective": "O1",
+      "step": 1,
+      "expected": "State for 'up but wrong' matches text 'answers quickly'",
+      "actual": "The 'wrong' focus uses app state 'busy' and a 'slow' flow kind while the text says it answers quickly, a small visual/text mismatch.",
+      "evidence": "availability-reliability-durability.ts:243-250",
+      "fix": "Use state 'ok' with the 'wrong total' badge and a normal-speed response flow.",
+      "status": "RESOLVED",
+      "repeats": 0,
+      "revision": "6e01064bbe"
+    },
+    "0ad088d78bb3": {
+      "id": "0ad088d78bb3",
+      "reviewer": "technical-reviewer",
+      "severity": "SUGGESTION",
+      "category": "coverage",
+      "objective": "O4",
+      "step": 5,
+      "expected": "Optional: one clause that MTBF here is mean uptime between failures (some texts measure start to start)",
+      "actual": "Unchanged from round 1: formula and numbers are correct and consistent with the contract; no definitional caveat.",
+      "evidence": "availability-reliability-durability.ts:39-53",
+      "fix": "Optional only; not needed for interview readiness.",
+      "status": "OPEN",
+      "repeats": 0,
+      "revision": "e04e861328"
+    },
+    "ba6282aac957": {
+      "id": "ba6282aac957",
+      "reviewer": "candidate-reviewer",
+      "severity": "MEDIUM",
+      "category": "layout",
+      "objective": "O6",
+      "step": 7,
+      "expected": "On phone the sort board cards and the prompt line sit apart so the candidate can read and tap them",
+      "actual": "phone-step7.jpg shows cards ('Returns a wrong total', 'Lost the user's upload') drawn over the prompt text 'Where does ... go? Tap a column.', so the text is unreadable in that capture. It may be a mid-transition frame, but it is the only phone capture of this step.",
+      "evidence": "dev-ai/evidence/availability-reliability-durability/6e01064bbe/phone-step7.jpg (desktop-step7.jpg is clean)",
+      "fix": "Re-capture phone step 7 after layout settles; if the overlap persists, fix the board spacing on phone.",
+      "status": "RESOLVED",
+      "repeats": 0,
+      "revision": "6e01064bbe"
+    },
+    "785f09c78e1a": {
+      "id": "785f09c78e1a",
+      "reviewer": "candidate-reviewer",
+      "severity": "LOW",
+      "category": "clarity",
+      "objective": "O1",
+      "step": 1,
+      "expected": "'Not reliable' state looks like the text says: up, answering, wrong",
+      "actual": "The 'wrong' focus uses a busy app and a slow flow while the text says it answers quickly. A beginner may read it as slowness, which is a different problem.",
+      "evidence": "availability-reliability-durability.ts:243-250",
+      "fix": "Use state ok and a normal-speed response labelled 'wrong total'.",
+      "status": "RESOLVED",
+      "repeats": 0,
+      "revision": "6e01064bbe"
+    },
+    "a70285395467": {
+      "id": "a70285395467",
+      "reviewer": "candidate-reviewer",
+      "severity": "LOW",
+      "category": "clarity",
+      "objective": "O5",
+      "step": 6,
+      "expected": "'Durable, not available' shows one clear contrast",
+      "actual": "The badge 'unreachable: 99.99% available' reads as contradictory to a beginner; the point appears only in the focus text.",
+      "evidence": "availability-reliability-durability.ts:463-467",
+      "fix": "Badge 'unreachable for 10 min' on the service and keep '11 nines durable' on the copy.",
+      "status": "RESOLVED",
+      "repeats": 0,
+      "revision": "6e01064bbe"
+    },
+    "dfb477eed328": {
+      "id": "dfb477eed328",
+      "reviewer": "candidate-reviewer",
+      "severity": "LOW",
+      "category": "coverage",
+      "objective": "O3",
+      "step": 4,
+      "expected": "The shared-dependency cap (scenario S4) is discoverable without being told the number",
+      "actual": "The cap is stated in text and available via the load balancer toggle, but the default view (series, 3 parts) never shows it; a candidate who does not follow the 'Try it' hint sees it only as text. The interview note (A calls B and C, 99.8%) is dense for a beginner.",
+      "evidence": "desktop-step4.jpg; lesson .ts step 4 text and note",
+      "fix": "Optional: one worked line for the pool plus balancer (about 99.89%) next to the toggle.",
+      "status": "RESOLVED",
+      "repeats": 0,
+      "revision": "6e01064bbe"
+    },
+    "0a1e113523f5": {
+      "id": "0a1e113523f5",
+      "reviewer": "candidate-reviewer",
+      "severity": "LOW",
+      "category": "coverage",
+      "objective": "O4",
+      "step": 5,
+      "expected": "Candidate sees a year of failures building up",
+      "actual": "Step opens with an empty stage area above the variable tiles and a 6-frame stepper that must be tapped; first frame shows nothing but '720 h'. It works, but the first view is sparse and the downtime-per-year is hidden until frame 3.",
+      "evidence": "desktop-step5.jpg",
+      "fix": "Optional: autoplay is on, so only consider showing the empty tape slots with labels earlier. Not required.",
+      "status": "RESOLVED",
+      "repeats": 0,
+      "revision": "6e01064bbe"
+    },
+    "f93ea8a66c36": {
+      "id": "f93ea8a66c36",
+      "reviewer": "ux-interaction-reviewer",
+      "severity": "HIGH",
+      "category": "layout",
+      "objective": "O6",
+      "step": 7,
+      "expected": "On phone the Board sort step shows the pool cards, the prompt line and the three columns without overlap.",
+      "actual": "In the phone step 7 shot the prompt 'Where does \"Checkout API at peak sale\" go? Tap a column.' is drawn on top of the 'Lost the user's upload' card and is unreadable. The column heads below it are cut off ('Availabili...'). The board column looks like it shrinks its children (flex column, overflow-y auto) instead of scrolling.",
+      "evidence": "phone-step7.jpg; src/components/lessons/LessonPlayer.module.css .board (~line 1297)",
+      "fix": "Set flex: none (or flex-shrink: 0) on the board's direct children so the container scrolls instead of squashing them. Re-shoot phone step 7.",
+      "status": "RESOLVED",
+      "repeats": 0,
+      "revision": "6e01064bbe"
+    },
+    "f236ad657a7b": {
+      "id": "f236ad657a7b",
+      "reviewer": "ux-interaction-reviewer",
+      "severity": "MEDIUM",
+      "category": "interaction",
+      "objective": "O4",
+      "step": 5,
+      "expected": "The PrepSim stage on phone lets the reader reach the year timeline, the explanation note and the prev/next arrows.",
+      "actual": "Phone step 5 shows the stage cut off at the label 'JAN TO DEC: X = A FAILURE...'. The timeline, the note and the 1/6 stepper are not visible and nothing signals that the stage scrolls.",
+      "evidence": "phone-step5.jpg vs desktop-step5.jpg (desktop shows the full note and 1/6 arrows)",
+      "fix": "Let the sim stage grow to content on phone, or add a scroll cue or sticky prev/next so the trace arrows are reachable.",
+      "status": "RESOLVED",
+      "repeats": 0,
+      "revision": "6e01064bbe"
+    },
+    "a9c4dd58404b": {
+      "id": "a9c4dd58404b",
+      "reviewer": "ux-interaction-reviewer",
+      "severity": "MEDIUM",
+      "category": "interaction",
+      "objective": "O6",
+      "step": 8,
+      "expected": "On phone the recall cards and the 'Turn all' control are discoverable.",
+      "actual": "Phone step 8 shows only the first two and a half cards; the other cards and 'Turn all' are below the stage edge with no scroll cue.",
+      "evidence": "phone-step8.jpg",
+      "fix": "Use a 2-column card grid on phone, or add a visible scroll affordance.",
+      "status": "RESOLVED",
+      "repeats": 0,
+      "revision": "6e01064bbe"
+    },
+    "26f6250dbe5d": {
+      "id": "26f6250dbe5d",
+      "reviewer": "ux-interaction-reviewer",
+      "severity": "MEDIUM",
+      "category": "a11y",
+      "objective": "O1",
+      "step": 1,
+      "expected": "Diagram labels of about 8 px or more on phone, or a visible Full screen hint.",
+      "actual": "Phone step 1 diagram is small and mostly empty: 'Users', 'App', 'no response' and 'Data store' are about 5-6 px. Phone step 6 'Backup' and 'Copy' labels are the same. The step is not crowded, so the stage is poorly scaled, and no Full screen hint is shown.",
+      "evidence": "phone-step1.jpg, phone-step6.jpg",
+      "fix": "Tighten the scene layout on phone so it fills the stage width and labels scale up, or add a Tap Full screen to read hint.",
+      "status": "RESOLVED",
+      "repeats": 0,
+      "revision": "6e01064bbe"
+    },
+    "f0c360dc8d1a": {
+      "id": "f0c360dc8d1a",
+      "reviewer": "ux-interaction-reviewer",
+      "severity": "LOW",
+      "category": "layout",
+      "objective": "O1",
+      "step": 2,
+      "expected": "Board stage uses its height.",
+      "actual": "Desktop step 2 (compare table) leaves about 380 px of empty stage below the first row. Desktop step 5 has about 120 px blank above the PrepSim counters.",
+      "evidence": "desktop-step2.jpg, desktop-step5.jpg",
+      "fix": "Optional: vertically centre or shrink the stage on these steps.",
+      "status": "RESOLVED",
+      "repeats": 0,
+      "revision": "6e01064bbe"
+    },
+    "7271b8893efb": {
+      "id": "7271b8893efb",
+      "reviewer": "ux-interaction-reviewer",
+      "severity": "LOW",
+      "category": "a11y",
+      "objective": "O1",
+      "step": 1,
+      "expected": "Phone diagram labels of about 8 px or more, or a Full screen hint.",
+      "actual": "After tightening, phone step 1 fills the stage better and 'no response' is now legible, but 'Users', 'App' and 'Data store' are still about 6-7 px. Phone step 6 reports 5 small labels with the boost capped by crowding. The Full screen button is visible in the stage controls, so this is the known capped-label backlog item.",
+      "evidence": "phone-step1.jpg, phone-step6.jpg, report.json phone step 6 stage detail",
+      "fix": "None required now; optional 'Tap Full screen to read' hint.",
+      "status": "OPEN",
+      "repeats": 0,
+      "revision": "e04e861328"
+    },
+    "6881c3601d3b": {
+      "id": "6881c3601d3b",
+      "reviewer": "ux-interaction-reviewer",
+      "severity": "LOW",
+      "category": "interaction",
+      "objective": "O6",
+      "step": 7,
+      "expected": "Phone board: columns reachable by scrolling the stage.",
+      "actual": "phone-step7.jpg is framed on the step panel, so it shows only the pool cards ending in a clipped card at the stage bottom (a usable scroll cue) and not the prompt or columns. No overlap is visible; reachability of the columns rests on the flex:none change in LessonPlayer.module.css, not on a shot.",
+      "evidence": "phone-step7.jpg, desktop-step7.jpg (full board correct on desktop)",
+      "fix": "Optional: capture a phone shot with the stage scrolled to the columns next round.",
+      "status": "OPEN",
+      "repeats": 0,
+      "revision": "e04e861328"
+    },
+    "7fcf0ce60547": {
+      "id": "7fcf0ce60547",
+      "reviewer": "candidate-reviewer",
+      "severity": "LOW",
+      "category": "layout",
+      "objective": "O6",
+      "step": 7,
+      "expected": "Phone capture of step 7 shows the board prompt line as well as the cards",
+      "actual": "phone-step7.jpg is scrolled below the board, so only the lower cards are visible: 'Returns a wrong total' and 'Lost the user's upload' sit cleanly inside the dashed pool with no overlap, but the prompt line and columns are not in frame. The previous overlap is gone; the crop just does not prove the full phone board.",
+      "evidence": "dev-ai/evidence/availability-reliability-durability/e04e861328/phone-step7.jpg",
+      "fix": "Optional: scroll the phone capture to the top of the board so the prompt and the three columns appear.",
+      "status": "OPEN",
+      "repeats": 0,
+      "revision": "e04e861328"
+    },
+    "40978b2822ad": {
+      "id": "40978b2822ad",
+      "reviewer": "candidate-reviewer",
+      "severity": "LOW",
+      "category": "clarity",
+      "objective": "O1",
+      "step": 1,
+      "expected": "The 'Not reliable' focus reads as up, answering and wrong",
+      "actual": "App state is now ok with a 'wrong total' label and an 'up, but wrong' badge (fixed). The flow speed is still 0.4, which I could not confirm reads as fast; the text says 'quickly'. No phone or desktop capture shows this focus, since step 1 screenshots default to 'Not available'.",
+      "evidence": "availability-reliability-durability.ts:238-250; desktop-step1.jpg",
+      "fix": "Optional: capture the 'Not reliable' focus once to confirm it looks fast.",
+      "status": "OPEN",
+      "repeats": 0,
+      "revision": "e04e861328"
+    },
+    "e7b0c852d4d2": {
+      "id": "e7b0c852d4d2",
+      "reviewer": "candidate-reviewer",
+      "severity": "LOW",
+      "category": "coverage",
+      "objective": "O4",
+      "step": 5,
+      "expected": "First frame of the MTBF step gives a visible sense of a year",
+      "actual": "Frame 1 now shows 12 empty month slots under 'Jan to Dec', which helps, but the area above the tiles is blank and the first view still shows only '720 h' with the other tiles empty until the candidate taps or autoplay advances.",
+      "evidence": "dev-ai/evidence/availability-reliability-durability/e04e861328/desktop-step5.jpg",
+      "fix": "Optional only; acceptance is met.",
+      "status": "OPEN",
+      "repeats": 0,
+      "revision": "e04e861328"
+    }
+  },
+  "blockers": {},
+  "history": [
+    {
+      "at": "2026-12-11T06:21:13.775Z",
+      "event": "started",
+      "type": "B"
+    },
+    {
+      "at": "2026-12-11T06:22:45.289Z",
+      "event": "contract",
+      "version": 1
+    },
+    {
+      "at": "2026-12-11T06:37:36.389Z",
+      "event": "revision",
+      "rev": "6e01064bbe"
+    },
+    {
+      "at": "2026-12-11T06:49:40.044Z",
+      "event": "round",
+      "kind": "refinement",
+      "n": 1
+    },
+    {
+      "at": "2026-12-11T07:01:25.276Z",
+      "event": "revision",
+      "rev": "e04e861328"
+    },
+    {
+      "at": "2026-12-11T07:14:30.885Z",
+      "event": "verified",
+      "revision": "e04e861328"
+    },
+    {
+      "at": "2026-12-11T07:14:30.932Z",
+      "event": "completed",
+      "revision": "e04e861328"
+    }
+  ],
+  "contentRevision": "33de3e0fa0"
+}

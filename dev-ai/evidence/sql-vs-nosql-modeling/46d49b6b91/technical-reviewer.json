@@ -1,0 +1,36 @@
+{
+  "status": "PASS",
+  "revision": "46d49b6b91",
+  "summary": "Facts, numbers and trade-offs are correct and consistent with the contract: the trace sums to 150 in every frame, and the partition sim weights recompute to the stated 60%/20%/92 ms and 75%/35%/131 ms. A few simplifications could mislead slightly in an interview (cross-database rollback wording, graph weakness, per-partition cap as a share of total traffic), none breaking an objective.",
+  "findings": [
+    {
+      "severity": "MEDIUM", "category": "accuracy", "objective": "O1", "step": 2,
+      "expected": "A failed credit inside one database transaction rolls back; the failure cause should not imply atomicity across two separate databases (that needs distributed transactions).",
+      "actual": "Frame 8 says 'the database for B is unreachable' and then ROLLBACK restores A, which implies a single transaction spans two databases.",
+      "evidence": "src/content/lessons/system-design/sql-vs-nosql-modeling.ts:69",
+      "fix": "Reword the failure to a single-database cause, e.g. 'the credit write fails (constraint violation or error)'."
+    },
+    {
+      "severity": "LOW", "category": "accuracy", "objective": "O2", "step": 3,
+      "expected": "Graph weakness stated accurately.",
+      "actual": "'Weak at plain lookups and bulk scans': graph stores handle lookups by node id fine; the usual weaknesses are bulk analytics/aggregations and hard horizontal partitioning.",
+      "evidence": "sql-vs-nosql-modeling.ts:382",
+      "fix": "Use e.g. 'Weak at bulk scans and aggregates'."
+    },
+    {
+      "severity": "LOW", "category": "accuracy", "objective": "O6", "step": 7,
+      "expected": "Consistent with 'relational is the safe default'.",
+      "actual": "Sessions case marks relational as 'bad' (tone) although the row itself says 'It works'; a candidate may over-learn that relational is wrong for sessions.",
+      "evidence": "sql-vs-nosql-modeling.ts:589",
+      "fix": "Change tone to 'warn' as already done for the chat and friends cases."
+    },
+    {
+      "severity": "LOW", "category": "accuracy", "objective": "O4", "step": 5,
+      "expected": "Illustrative model clearly a simplification.",
+      "actual": "The throttle limit is modelled as 40% of total traffic, but real partition limits are absolute throughput; and for one hot product the stated fix 'higher-cardinality key' is not enough on its own (a product_id key already has many values), the real fix is a different key or a suffix, which the note does add.",
+      "evidence": "sql-vs-nosql-modeling.ts:81, 114, 128",
+      "fix": "Optional: add 'a hot item needs a different key or a suffix' wording and 'limit is illustrative' in the help line."
+    }
+  ],
+  "reason": ""
+}

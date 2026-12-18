@@ -1,0 +1,55 @@
+{
+  "status": "PASS",
+  "revision": "9060731477",
+  "summary": "I recomputed the numbers, and the sim values match the contract maths: 84x45/60+36=99, then 100; 10 allowed and 4 rejected, then 6 of 6 after 3 s; Retry-After 15 and 1; in-flight 20 and 100; and 4x25=100 with 4% Redis calls. Numbers are labelled illustrative and no engine is changed. Four wording or value errors could mislead an interview answer.",
+  "objectives": {
+    "O1": "MET",
+    "O2": "MET",
+    "O3": "MET",
+    "O4": "MET",
+    "O5": "MET",
+    "O6": "MET"
+  },
+  "findings": [
+    {
+      "severity": "MEDIUM",
+      "category": "accuracy",
+      "objective": "O1",
+      "step": 1,
+      "expected": "A composite IP+account key limits each IP per account, so it does not stop guessing from many IPs unless a global per-account cap is added.",
+      "actual": "The comparison case says IP plus account 'Stops guessing on one account, even from many IPs'. A composite key gives every IP its own 5 per minute, so a botnet gets through. This contradicts the exercise text, which mentions the lower global cap.",
+      "evidence": "src/content/lessons/system-design/rate-limiting-admission-control.ts:491 (benefit of the IP plus account case)",
+      "fix": "benefit: \"Stops one IP guessing on one account. Add a lower global cap per account to stop many IPs.\","
+    },
+    {
+      "severity": "MEDIUM",
+      "category": "accuracy",
+      "objective": "O3",
+      "step": 3,
+      "expected": "The token bucket at t = 5 s holds 4 tokens: it was empty at t=3 after the 6 allowed, then refilled 2 x 2 s.",
+      "actual": "The Chapter C last frame shows token: \"0 tokens\" at t = 5 s, which is wrong, and a candidate recomputing it would doubt the trace.",
+      "evidence": "src/content/lessons/system-design/rate-limiting-admission-control.ts:127 (BUCKET_SIM frame 4)",
+      "fix": "vars: { time: \"t = 5 s\", token: \"4 tokens (0 at 3 s + 2 x 2 s)\", leaky: \"10th request of batch 1 leaves\" },"
+    },
+    {
+      "severity": "MEDIUM",
+      "category": "accuracy",
+      "objective": "O4",
+      "step": 4,
+      "expected": "The text should say the allowed count never passes the limit. Redis shows 101 in the same frame, and INCR still bumps the counter on a rejected request.",
+      "actual": "Frame 5 shows Redis count = 101 and the note says 'The count never passes the limit'. These contradict each other.",
+      "evidence": "src/content/lessons/system-design/rate-limiting-admission-control.ts:178 (REDIS_SIM frame 5 note)",
+      "fix": "note: \"B gets <b>101</b>: reject. Redis counts the attempt, but only <b>100 were allowed</b>, so the limit holds. A fixed window sets <b>EXPIRE 60</b> on the first INCR; a token bucket runs read, refill, take and write as <b>one Lua script</b>.\","
+    },
+    {
+      "severity": "LOW",
+      "category": "accuracy",
+      "objective": "O2",
+      "step": 7,
+      "expected": "A fixed counter has the 2x boundary burst that step 2 teaches, which matters most for a 5-per-minute login limit.",
+      "actual": "The login case offers 'Sliding log or small fixed counter' as best fit, which hides the boundary burst (10 tries in 1 s).",
+      "evidence": "src/content/lessons/system-design/rate-limiting-admission-control.ts:725 (bestFit of the Login attacks case)",
+      "fix": "bestFit: \"Sliding log\",  and rationale: \"Small limits need exact counts. A fixed counter would allow 10 tries across a boundary. Memory for 5 timestamps per key is cheap.\","
+    }
+  ]
+}

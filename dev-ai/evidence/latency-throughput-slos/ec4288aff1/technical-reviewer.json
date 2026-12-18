@@ -1,0 +1,35 @@
+{
+  "status": "PASS",
+  "revision": "ec4288aff1",
+  "summary": "I recomputed every number and all match the contract. That covers the mean 158 and p99 3,000, the merged p99 600 and the weighted 560, 1-0.99^N, the hedge weights, the budget figures, the 2%/5%/0.17%/1.2x burn maths and the slow-burn 10%. Two MEDIUM simplifications could mislead in an interview. There are no CRITICAL or HIGH issues, and the lesson labels its numbers as illustrative.",
+  "objectives": {
+    "O1": "MET",
+    "O2": "MET",
+    "O3": "MET",
+    "O4": "MET",
+    "O5": "MET"
+  },
+  "findings": [
+    {
+      "severity": "MEDIUM",
+      "category": "accuracy",
+      "objective": "O3",
+      "step": 5,
+      "expected": "Fixes are named with their cost. The 1-0.99^N and hedging maths state their independence assumption.",
+      "actual": "Timeouts and fewer calls are named with no cost. The 63.4% and the hedged ~1% silently assume independent calls and an independent duplicate. In practice slowness is often correlated (shared backend, same overloaded host), so hedging helps less than the lesson shows.",
+      "evidence": "latency-throughput-slos.ts:614-618 (step 5 text); TAIL_TRACE frame 4 at :124",
+      "fix": "Replace text[2] (line 617) with: \"Other fixes: set <b>timeouts</b> so one slow call cannot hold the page (the cost is a failed or partial page when the timeout fires), and make <b>fewer calls</b> per page (the cost is redesigning the page or caching). These figures assume each call is slow independently; if slow calls share a cause such as one overloaded backend, the real numbers are worse and a duplicate may be slow too.\""
+    },
+    {
+      "severity": "MEDIUM",
+      "category": "clarity",
+      "objective": "O1",
+      "step": 3,
+      "expected": "One consistent SLI definition across steps 2 and 3.",
+      "actual": "Step 2 and the 'Measure one SLI' exchange define the checkout SLI as non-5xx AND under 300 ms (9,990,000 good gives 99.9%). The step 3 Availability card gets the same 9,990,000 and 99.9% from non-5xx alone, then Latency is a separate SLI. A candidate cannot tell whether checkout has one combined SLI or three.",
+      "evidence": "latency-throughput-slos.ts:248 and :548-549 (reasoning of the Availability card in step 3)",
+      "fix": "Replace the Availability reasoning with: \"Good = a non-5xx reply. Count 4xx from bad user input as valid but not failures, otherwise a typo burns your budget. 9,990,000 non-5xx of 10,000,000 gives 99.9% availability. Step 2 combined this with the 300 ms rule into one SLI; here they are scored as separate SLIs.\""
+    }
+  ],
+  "inspected": {}
+}

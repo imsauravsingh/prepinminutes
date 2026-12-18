@@ -1,0 +1,38 @@
+{
+  "status": "PASS",
+  "revision": "64ead878bc",
+  "summary": "Re-walked all 8 steps as a beginner and a mid-level engineer: every round-1 clarity and coverage finding is addressed (scale-in and rebalance cost, baseline framing, claims defined, replica kept in stage 3, '7 frames' hint, say-it paragraph) and every objective is MET. Only LOW polish remains; this is a proxy for learning quality, not a measurement with real users.",
+  "objectives": { "O1": "MET", "O2": "MET", "O3": "MET", "O4": "MET", "O5": "MET", "O6": "MET" },
+  "findings": [
+    {
+      "severity": "LOW", "category": "clarity", "objective": "O4", "step": 5,
+      "expected": "The step text prepares the reader for why 'about 2 in 3' is a worst case, as the help text does.",
+      "actual": "Step text says 'requests are spread evenly but each session sits in one server's memory: about 2 in 3 requests force a login' with no 'right after login'. The qualifier lives only in the switch help under the sim, so a mid-level reader may still think it is a steady state.",
+      "evidence": "stateful-vs-stateless.ts:538 vs :51; desktop-step5.jpg",
+      "fix": "Add 'right after login' to the step text."
+    },
+    {
+      "severity": "LOW", "category": "clarity", "objective": "O6", "step": 8,
+      "expected": "A speakable answer that is quick to scan.",
+      "actual": "The 4-sentence 'Say it' paragraph is now present but is one dense 11-line block on desktop and about 12 lines on phone, and the four flip cards repeat it, so the step reads long for a last-minute reader.",
+      "evidence": "desktop-step8.jpg, phone-step8.jpg",
+      "fix": "Optional: split into four short lines, one per sentence."
+    },
+    {
+      "severity": "SUGGESTION", "category": "coverage", "objective": "O4", "step": 5,
+      "expected": "Scale-in and rebalance cost visible without toggling.",
+      "actual": "Scale-in and rebalance appear in the 'Sticky sessions' switch note (line 53) and the step 4 summary, so they are met, but a reader must switch sticky on and read to the end of a long note to meet them.",
+      "evidence": "stateful-vs-stateless.ts:53, :495",
+      "fix": "Optional: one short clause in THE TRADE note (line 545)."
+    }
+  ],
+  "confirmed_fixes": [
+    "O4 scale-in and rebalance: added to sticky note (line 53)",
+    "O4 baseline framing and 'press play or a switch': in switch help (line 51)",
+    "O3 claims defined: line 486 and cell wording line 521",
+    "O5 replica badge kept in stage 3: line 607",
+    "O5 trace hint '7 frames: press the arrow': line 635",
+    "O6 say-it paragraph in step text: line 652"
+  ],
+  "inspected": {}
+}

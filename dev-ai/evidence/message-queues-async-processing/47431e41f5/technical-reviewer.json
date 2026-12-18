@@ -1,0 +1,35 @@
+{
+ "status": "PASS",
+ "revision": "47431e41f5",
+ "summary": "HIGH and MEDIUM fixes verified (lines 162, 227); step 3 replay cue and step 1 badge move are accurate and within the 3-label cap. Only two LOW notes remain.",
+ "objectives": {
+  "O1": "MET",
+  "O2": "MET",
+  "O3": "MET",
+  "O4": "MET",
+  "O5": "MET",
+  "O6": "MET"
+ },
+ "findings": [
+  {
+   "severity": "LOW",
+   "category": "accuracy",
+   "objective": "O5",
+   "step": 6,
+   "expected": "Oldest message age is the health signal",
+   "actual": "Counter 'Message age (avg ms)' is the average path latency, not oldest age; candidate may quote the wrong metric",
+   "evidence": "message-queues-async-processing.ts:207",
+   "fix": "Add one sentence in step 6 text: 'In production watch the age of the oldest message, not the average; the sim shows an average for simplicity.'"
+  },
+  {
+   "severity": "LOW",
+   "category": "accuracy",
+   "objective": "O6",
+   "step": 7,
+   "expected": "Fan-out can also be built as a queue per subscriber fed by pub/sub",
+   "actual": "Fan-out verdict implies one shared queue is the only queue option",
+   "evidence": "message-queues-async-processing.ts:509",
+   "fix": "Append 'Often each subscriber gets its own queue behind the topic.'"
+  }
+ ]
+}

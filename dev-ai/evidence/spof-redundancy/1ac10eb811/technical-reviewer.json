@@ -1,0 +1,51 @@
+{
+  "status": "PASS",
+  "revision": "1ac10eb811",
+  "summary": "Facts, survivor-load maths (3x60%=180 units, 90% each after one loss, 1-100/180=44% failed after two) and engine use are correct, all sim numbers are labelled illustrative, and no engine or shared file was changed for this lesson. Three MEDIUM and three LOW consistency issues remain (balancer active-active vs floating-IP takeover, unstated 30% load in the zone sim, machine counts in the walkthrough tile); none breaks an objective. Note: 1ac10eb811 is not a git object in this repo, so review was against the working-tree lesson file matching the evidence run.",
+  "objectives": { "O1": "MET", "O2": "MET", "O3": "MET", "O4": "MET", "O5": "MET", "O6": "MET" },
+  "findings": [
+    {
+      "severity": "MEDIUM", "category": "accuracy", "objective": "O3", "step": 6,
+      "expected": "Active-active vs active-passive guidance consistent with how the lesson pairs the load balancer.",
+      "actual": "Step 6 says balancers are usually active-active (row 'Typical use', card a5 'App tier, balancers'), but steps 3 and 9 describe the second balancer as one that 'takes over' with a 'floating address', which is active-passive. A candidate gets two opposite labels for the same component.",
+      "evidence": "spof-redundancy.ts:473 vs :301, :320, :609",
+      "fix": "Change card a5 and the row-5 note to 'App tier, stateless services' and mention in the note that balancer pairs can be either (floating-IP pair is active-passive, managed or DNS-spread balancers are active-active)."
+    },
+    {
+      "severity": "MEDIUM", "category": "accuracy", "objective": "O4", "step": 7,
+      "expected": "The zone-1 outage note must be backed by a load figure the learner can see.",
+      "actual": "Note says the zone-2 copy keeps serving 'because it had room to spare'. The 30% busy assumption only lives in a code comment; the sim nodes show no load, and step 5 had just taught 60% busy, where one survivor would need 180% and fail. A learner carrying 60% over sees a contradiction.",
+      "evidence": "spof-redundancy.ts:58 (comment only), :70, :92; desktop-step7.jpg",
+      "fix": "Add sub '30% busy' to a1-a3 and put 'each copy about 30% busy, so one can carry all the traffic (3 x 30% = 90%)' in the note or step text."
+    },
+    {
+      "severity": "MEDIUM", "category": "accuracy", "objective": "O6", "step": 9,
+      "expected": "Machines tile and single-copy layers count follow one consistent definition across the five moves.",
+      "actual": "Start state shows Machines = 2 although the diagram shows DNS, balancer, app, database (4; or 3 if DNS is excluded). Moves 1-5 then count 4,5,6,6,6+ which excludes DNS, so the start value is off by one against the moves. The tile 'Single-copy layers' counts DNS and zone as layers (5 at start) while Machines ignores DNS.",
+      "evidence": "spof-redundancy.ts:645 (boxes [\"2\"]) vs :596-640; desktop-step9.jpg (Machines 4 after move 1 with DNS drawn)",
+      "fix": "Set the start tile to boxes 3 (balancer, app, database) and rename the tile to 'Machines (excl. DNS)', or count DNS consistently (start 4, then 5,6,7,7,8)."
+    },
+    {
+      "severity": "LOW", "category": "accuracy", "objective": "O6", "step": 9,
+      "expected": "Final state consistent with the message 'never say no single point of failure'.",
+      "actual": "After move 5 the tile reads 'Single-copy layers 0', 'Yes, mostly', while the note tells the candidate never to claim no SPOF.",
+      "evidence": "spof-redundancy.ts:640 and :652-653",
+      "fix": "Make the label read 'Single-copy layers (of 5 listed)' or show the final value as '0 listed' in the caption; keep the callout as the headline."
+    },
+    {
+      "severity": "LOW", "category": "accuracy", "objective": "O2", "step": 4,
+      "expected": "DNS fix precise.",
+      "actual": "Row note says 'second provider or anycast DNS'. Anycast on a single provider spreads across sites but is still one provider; and resolver caching (TTL) is not mentioned, so 'nobody finds you' overstates a short outage.",
+      "evidence": "spof-redundancy.ts:371",
+      "fix": "Say 'a second DNS provider (anycast helps within one provider, not across providers)' and optionally 'cached answers hide short outages'."
+    },
+    {
+      "severity": "LOW", "category": "clarity", "objective": "O3", "step": 5,
+      "expected": "N in N+1 defined for the three-copy sim.",
+      "actual": "Three copies at 60% is N=2 plus 1 spare (180 units needs 2 full copies), but N is never stated. The note says N+2 'would have covered this' without showing a fourth copy (4 copies, lose 2, 2 survivors at 90%).",
+      "evidence": "spof-redundancy.ts:44, :53, :430",
+      "fix": "Add to the lose-1 note: 'The load needs 2 copies (N=2); the third is the spare (N+1)' and to the lose-2 note: 'With 4 copies (N+2), two survivors would sit at 90%'."
+    }
+  ],
+  "inspected": {}
+}

@@ -1,0 +1,57 @@
+{
+  "status": "PASS",
+  "revision": "0e61fb5148",
+  "summary": "Re-review after the step 7 change: the pick board now opens with nothing selected (Board.tsx:368-369 and :384, types.ts:204), an additive change that leaves existing boards with a string or omitted start unchanged. I recomputed every figure again (mean 2,014/20 = 100.7, 1,114/19 = 58.6, batching 6/60/600 ms and 167/667/952 items/s, 5,000x, S1-S4) and nothing else changed in meaning; all six objectives remain MET.",
+  "objectives": {
+    "O1": "MET",
+    "O2": "MET",
+    "O3": "MET",
+    "O4": "MET",
+    "O5": "MET",
+    "O6": "MET"
+  },
+  "findings": [
+    {
+      "severity": "LOW",
+      "category": "accuracy",
+      "objective": "O6",
+      "step": 6,
+      "expected": "A throughput figure that follows the batch switch.",
+      "actual": "Unchanged from the previous PASS: per-batch maximum (667, 952 items/s) is in the switch note and the 'max 167 to 952' tile, not a live counter. The trade is still correct and clear.",
+      "evidence": "latency-vs-throughput.ts:92-93, :130-150, :411",
+      "fix": "Optional: a 'Max items/s' counter that follows the switch."
+    },
+    {
+      "severity": "LOW",
+      "category": "accuracy",
+      "objective": "O2",
+      "step": 2,
+      "expected": "Average latency matches the 'requests will queue' summary when workers are too few.",
+      "actual": "Unchanged: 200 req/s, 40 ms, 4 workers still shows 40 ms average (tone warn). Acceptable for a sizing tool.",
+      "evidence": "src/components/lessons/rules/latency.ts:179 and :108",
+      "fix": "Optional: show '40 ms + queue'."
+    },
+    {
+      "severity": "LOW",
+      "category": "accuracy",
+      "objective": "O5",
+      "step": 5,
+      "expected": "Cache read and datacentre hop rows read consistently.",
+      "actual": "Unchanged: cache read over the network is 1 ms vs 0.5 ms for the hop; both labelled orders of magnitude.",
+      "evidence": "latency-vs-throughput.ts:301-303",
+      "fix": "Optional: use 'about 0.5-1 ms' for both."
+    },
+    {
+      "severity": "LOW",
+      "category": "engine",
+      "objective": "O6",
+      "step": 7,
+      "expected": "Engine change backward-compatible and its states shown.",
+      "actual": "Compatible: other lessons use start: 'admin'/'poll'/'lb' and still resolve as before; the default (omitted) still picks the first option. Evidence shows only the initial empty state (desktop-step7.jpg, phone-step7.jpg); the tapped state is unchanged code.",
+      "evidence": "Board.tsx:368-369; spof-redundancy.ts:519; types.ts:204",
+      "fix": "None required."
+    }
+  ],
+  "inspected": {},
+  "reason": null
+}

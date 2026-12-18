@@ -1,0 +1,59 @@
+{
+  "slug": "tradeoffs-technology-selection",
+  "domain": "system-design",
+  "type": "A",
+  "status": "IMPLEMENTING",
+  "contract": {
+    "version": 2,
+    "path": "/Users/saurav/Desktop/development/codex/prepinminutes/dev-ai/contracts/tradeoffs-technology-selection.v2.json",
+    "objectives": [
+      "O1",
+      "O2",
+      "O3",
+      "O4"
+    ]
+  },
+  "revision": "876206c040",
+  "files": [
+    "src/content/lessons/system-design/tradeoffs-technology-selection.ts",
+    "src/content/lessons/index.ts"
+  ],
+  "counters": {
+    "invocations": 0,
+    "planning": 1,
+    "planningCorrection": 1,
+    "research": 0,
+    "alternatives": 0,
+    "approaches": 0,
+    "refinement": 0,
+    "arbitration": 0
+  },
+  "invocations": [],
+  "results": {},
+  "checks": {},
+  "findings": {},
+  "blockers": {},
+  "history": [
+    {
+      "at": "2026-12-11T14:55:06.236Z",
+      "event": "started",
+      "type": "A"
+    },
+    {
+      "at": "2026-12-11T14:56:52.110Z",
+      "event": "contract",
+      "version": 1
+    },
+    {
+      "at": "2026-12-11T14:59:57.960Z",
+      "event": "contract",
+      "version": 2
+    },
+    {
+      "at": "2026-12-11T15:02:43.511Z",
+      "event": "revision",
+      "rev": "876206c040"
+    }
+  ],
+  "contentRevision": "415eca5da1"
+}

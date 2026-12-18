@@ -1,0 +1,44 @@
+{
+  "status": "PASS",
+  "revision": "1ac10eb811",
+  "summary": "A beginner and a mid-level candidate can follow the 10 steps in a sensible order (define, chase the SPOF, layer checklist, N+1/N+2, active-active vs passive, shared fate, cost, walkthrough, recall) and every objective is met against its acceptance criterion. Remaining issues are polish: the walkthrough callout covers the database on desktop, and the 30% load in the shared-fate sim is never stated.",
+  "objectives": { "O1": "MET", "O2": "MET", "O3": "MET", "O4": "MET", "O5": "MET", "O6": "MET" },
+  "findings": [
+    {
+      "severity": "MEDIUM", "category": "layout", "objective": "O6", "step": 9,
+      "expected": "All nodes of the final design stay visible so the candidate sees the database move (move 3) on the diagram.",
+      "actual": "On desktop the 'Still at risk' callout is placed over the Database node, hiding most of it. On phone the callout sits above the diagram and shrinks the drawing.",
+      "evidence": "desktop-step9.jpg (callout over Database at bottom right); phone-step9.jpg",
+      "fix": "Move the callout to a free corner (for example top left under Users) or shrink it so it does not cover the database node."
+    },
+    {
+      "severity": "LOW", "category": "clarity", "objective": "O4", "step": 7,
+      "expected": "A candidate sees why the single zone-2 copy survives: it had spare room.",
+      "actual": "Step 5 shows copies at 60% busy, but step 7 silently uses about 30% busy (only in a code comment); the zone 1 note says 'it had room to spare' with no number, so a careful reader may ask why one copy copes here and not in step 5.",
+      "evidence": "spof-redundancy.ts SHARED_SIM comment and zone1 note; step 7 text",
+      "fix": "Add 'about 30% busy each' to the step 7 text or node sub-labels."
+    },
+    {
+      "severity": "LOW", "category": "clarity", "objective": "O6", "step": 9,
+      "expected": "The residual-risk callout is the payoff after move 5.",
+      "actual": "The 'Still at risk' callout is on screen from the first move, so the ending is visible before the build-up starts; the step text also says 'Each one removes one single-copy layer' while move 4 (second zone) is a failure-domain fix rather than a layer.",
+      "evidence": "desktop-step9.jpg; spof-redundancy.ts step 9 text and m4",
+      "fix": "Optional: reveal the callout only on move 5, and say 'removes one single-copy risk'."
+    },
+    {
+      "severity": "LOW", "category": "clarity", "objective": "O3", "step": 5,
+      "expected": "Sim steps show the effect before the learner interacts.",
+      "actual": "Counters read '-' and 0 until a switch is turned on, so the 60% baseline is only in node labels; the help line 'Turn on a problem' does not say which of the two to try first.",
+      "evidence": "desktop-step5.jpg",
+      "fix": "Optional: make the help line say 'Start with Lose 1 of 3'."
+    },
+    {
+      "severity": "SUGGESTION", "category": "coverage", "objective": "O5", "step": 8,
+      "expected": "Candidate can state the failure modes redundancy adds.",
+      "actual": "Failover bugs, split brain and lag are named in step 8 text in one line and only 'untested standby' is explained; this is enough for the objective and split brain is out of scope.",
+      "evidence": "spof-redundancy.ts step 8 text; step 10 card s4",
+      "fix": "No change needed."
+    }
+  ],
+  "inspected": {}
+}

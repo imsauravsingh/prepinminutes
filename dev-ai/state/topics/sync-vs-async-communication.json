@@ -1,0 +1,566 @@
+{
+  "slug": "sync-vs-async-communication",
+  "domain": "system-design",
+  "type": "A",
+  "status": "COMPLETED_STATIC",
+  "contract": {
+    "version": 1,
+    "path": "/Users/saurav/Library/Application Support/Claude/scratch-workspaces/92f6c719-4a0e-4e43-ba24-2310b43680fc/b81d53c5-c622-4738-9f55-be5fb46988d5/scratch-2026-11-21-09b26a/prepinminutes/dev-ai/contracts/sync-vs-async-communication.v1.json",
+    "objectives": [
+      "O1",
+      "O2",
+      "O3",
+      "O4",
+      "O5",
+      "O6"
+    ]
+  },
+  "revision": "3e376f00bd",
+  "files": [
+    "src/content/lessons/system-design/sync-vs-async-communication.ts",
+    "src/content/lessons/system-design/sync-vs-async-communication.check.mjs"
+  ],
+  "counters": {
+    "invocations": 8,
+    "planning": 1,
+    "planningCorrection": 0,
+    "research": 0,
+    "alternatives": 0,
+    "approaches": 0,
+    "refinement": 2,
+    "arbitration": 0
+  },
+  "invocations": [
+    {
+      "at": "2026-12-10T20:14:47.538Z",
+      "agent": "learning-architect",
+      "task": "plan",
+      "revision": null
+    },
+    {
+      "at": "2026-12-10T20:16:07.805Z",
+      "agent": "lesson-engineer",
+      "task": "build",
+      "revision": null
+    },
+    {
+      "at": "2026-12-10T20:22:36.260Z",
+      "agent": "technical-reviewer",
+      "task": "review",
+      "revision": "6f6593f28d"
+    },
+    {
+      "at": "2026-12-10T20:22:36.449Z",
+      "agent": "candidate-reviewer",
+      "task": "review",
+      "revision": "6f6593f28d"
+    },
+    {
+      "at": "2026-12-10T20:22:36.504Z",
+      "agent": "ux-interaction-reviewer",
+      "task": "review",
+      "revision": "6f6593f28d"
+    },
+    {
+      "at": "2026-12-10T20:47:07.016Z",
+      "agent": "ux-interaction-reviewer",
+      "task": "re-review",
+      "revision": "add8c65c1d"
+    },
+    {
+      "at": "2026-12-10T22:45:16.168Z",
+      "agent": "ux-interaction-reviewer",
+      "task": "re-review-phonefix",
+      "revision": "65f77d4fc4"
+    },
+    {
+      "at": "2026-12-11T00:59:51.669Z",
+      "agent": "ux-interaction-reviewer",
+      "task": "re-review-boostcap",
+      "revision": "3e376f00bd"
+    }
+  ],
+  "results": {
+    "candidate-reviewer": {
+      "status": "PASS",
+      "revision": "6f6593f28d",
+      "objectives": {
+        "O1": "MET",
+        "O2": "MET",
+        "O3": "MET",
+        "O4": "MET",
+        "O5": "MET",
+        "O6": "MET"
+      },
+      "reason": null,
+      "at": "2026-12-10T20:23:41.229Z",
+      "contentRevision": "6f6593f28d"
+    },
+    "technical-reviewer": {
+      "status": "PASS",
+      "revision": "6f6593f28d",
+      "objectives": {
+        "O1": "MET",
+        "O2": "MET",
+        "O3": "MET",
+        "O4": "MET",
+        "O5": "MET",
+        "O6": "MET"
+      },
+      "reason": null,
+      "at": "2026-12-10T20:23:50.426Z",
+      "contentRevision": "6f6593f28d"
+    },
+    "ux-interaction-reviewer": {
+      "status": "PASS",
+      "revision": "3e376f00bd",
+      "contentRevision": "6f6593f28d",
+      "objectives": {},
+      "inspected": {
+        "header": {
+          "status": "PASS",
+          "evidence": "phone-full.jpg, desktop-full.jpg, phone step screenshots"
+        },
+        "metric-tiles": {
+          "status": "PASS",
+          "evidence": "phone-full.jpg, desktop-full.jpg, phone step screenshots"
+        },
+        "stage-controls": {
+          "status": "PASS",
+          "evidence": "phone-full.jpg, desktop-full.jpg, phone step screenshots"
+        },
+        "step-panel": {
+          "status": "PASS",
+          "evidence": "phone-full.jpg, desktop-full.jpg, phone step screenshots"
+        },
+        "learn-list": {
+          "status": "PASS",
+          "evidence": "phone-full.jpg, desktop-full.jpg, phone step screenshots"
+        },
+        "stepper": {
+          "status": "PASS",
+          "evidence": "report.json aligned; phone/desktop stepper crops"
+        },
+        "board": {
+          "status": "PASS",
+          "evidence": "phone-full.jpg, desktop-full.jpg, phone step screenshots"
+        },
+        "prepsim": {
+          "status": "PASS",
+          "evidence": "phone-full.jpg, desktop-full.jpg, phone step screenshots"
+        },
+        "diagram": {
+          "status": "PASS",
+          "evidence": "phone-full.jpg, desktop-full.jpg, phone step screenshots"
+        }
+      },
+      "reason": null,
+      "at": "2026-12-11T01:04:13.442Z"
+    }
+  },
+  "checks": {
+    "types": {
+      "status": "PASS",
+      "revision": "3e376f00bd",
+      "evidence": "dev-ai/evidence/sync-vs-async-communication/3e376f00bd/types.log",
+      "at": "2026-12-11T00:45:43.829Z"
+    },
+    "lesson-check": {
+      "status": "PASS",
+      "revision": "3e376f00bd",
+      "evidence": "dev-ai/evidence/sync-vs-async-communication/3e376f00bd/lesson-check.log",
+      "at": "2026-12-11T00:45:43.970Z"
+    },
+    "browser-desktop": {
+      "status": "PASS",
+      "revision": "3e376f00bd",
+      "evidence": "dev-ai/evidence/sync-vs-async-communication/3e376f00bd/report.json",
+      "at": "2026-12-11T00:46:43.163Z"
+    },
+    "browser-phone": {
+      "status": "PASS",
+      "revision": "3e376f00bd",
+      "evidence": "dev-ai/evidence/sync-vs-async-communication/3e376f00bd/report.json",
+      "at": "2026-12-11T00:46:43.200Z"
+    }
+  },
+  "findings": {
+    "029e38ee3305": {
+      "id": "029e38ee3305",
+      "reviewer": "candidate-reviewer",
+      "severity": "MEDIUM",
+      "category": "interaction",
+      "objective": "O4",
+      "step": 7,
+      "expected": "Candidate commits to sync/async before seeing the verdict",
+      "actual": "Login preselected; tapping shows the answer at once",
+      "evidence": "desktop-step7.jpg; lesson.ts:403-468",
+      "fix": "Add 'Decide first, then tap to check'; don't preselect if pick allows",
+      "status": "OPEN",
+      "repeats": 0,
+      "revision": "6f6593f28d"
+    },
+    "a6077470e508": {
+      "id": "a6077470e508",
+      "reviewer": "candidate-reviewer",
+      "severity": "LOW",
+      "category": "clarity",
+      "objective": "O2",
+      "step": 3,
+      "expected": "Slow C tied to the timeout",
+      "actual": "C slow (+2 s) never reaches the 3 s timeout",
+      "evidence": "desktop-step3.jpg; lesson.ts:39-54",
+      "fix": "Note: over 3 s this would also time out",
+      "status": "OPEN",
+      "repeats": 0,
+      "revision": "6f6593f28d"
+    },
+    "62a532bc8596": {
+      "id": "62a532bc8596",
+      "reviewer": "candidate-reviewer",
+      "severity": "LOW",
+      "category": "clarity",
+      "objective": "O2",
+      "step": 2,
+      "expected": "Availability explained before its number",
+      "actual": "99.7% shown on step 2, explained on step 3",
+      "evidence": "lesson.ts:232",
+      "fix": "Neutral value or half-sentence on step 2",
+      "status": "OPEN",
+      "repeats": 0,
+      "revision": "6f6593f28d"
+    },
+    "1a17c715856b": {
+      "id": "1a17c715856b",
+      "reviewer": "candidate-reviewer",
+      "severity": "LOW",
+      "category": "coverage",
+      "objective": "O5",
+      "step": 8,
+      "expected": "Say a queue does not give exactly-once",
+      "actual": "Implied by at-least-once + idempotency",
+      "evidence": "lesson.ts:488-492",
+      "fix": "Add the phrase to the duplicates card",
+      "status": "OPEN",
+      "repeats": 0,
+      "revision": "6f6593f28d"
+    },
+    "c9f70975fb19": {
+      "id": "c9f70975fb19",
+      "reviewer": "candidate-reviewer",
+      "severity": "LOW",
+      "category": "layout",
+      "objective": "O3",
+      "step": 4,
+      "expected": "Buffer visible in the picture",
+      "actual": "Empty band above counters; queue is a small tape",
+      "evidence": "desktop-step4.jpg",
+      "fix": "Polish only",
+      "status": "OPEN",
+      "repeats": 0,
+      "revision": "6f6593f28d"
+    },
+    "a1b849f253de": {
+      "id": "a1b849f253de",
+      "reviewer": "candidate-reviewer",
+      "severity": "SUGGESTION",
+      "category": "clarity",
+      "objective": "O1",
+      "step": 1,
+      "expected": "Difference clear on first view",
+      "actual": "Async is a second tap",
+      "evidence": "desktop-step1.jpg",
+      "fix": "None required",
+      "status": "OPEN",
+      "repeats": 0,
+      "revision": "6f6593f28d"
+    },
+    "ceb5ed474dff": {
+      "id": "ceb5ed474dff",
+      "reviewer": "technical-reviewer",
+      "severity": "MEDIUM",
+      "category": "accuracy",
+      "objective": "O3",
+      "step": 4,
+      "expected": "Queue numbers labelled illustrative",
+      "actual": "Step 4 never says the rates and depths are illustrative",
+      "evidence": "lesson.ts:263-265",
+      "fix": "Add 'Numbers are illustrative.'",
+      "status": "OPEN",
+      "repeats": 0,
+      "revision": "6f6593f28d"
+    },
+    "57d149308951": {
+      "id": "57d149308951",
+      "reviewer": "technical-reviewer",
+      "severity": "LOW",
+      "category": "accuracy",
+      "objective": "O5",
+      "step": 8,
+      "expected": "At-least-once hedged",
+      "actual": "States flatly 'Delivery is at-least-once'",
+      "evidence": "lesson.ts:491",
+      "fix": "'Assume at-least-once delivery'",
+      "status": "OPEN",
+      "repeats": 0,
+      "revision": "6f6593f28d"
+    },
+    "3978affaf796": {
+      "id": "3978affaf796",
+      "reviewer": "technical-reviewer",
+      "severity": "LOW",
+      "category": "accuracy",
+      "objective": "O2",
+      "step": 2,
+      "expected": "Hop latency unambiguous",
+      "actual": "'three network hops of 10 ms' vs six one-way trips",
+      "evidence": "lesson.ts:214",
+      "fix": "'three links at 10 ms round trip each'",
+      "status": "OPEN",
+      "repeats": 0,
+      "revision": "6f6593f28d"
+    },
+    "c0cba3bebc07": {
+      "id": "c0cba3bebc07",
+      "reviewer": "technical-reviewer",
+      "severity": "LOW",
+      "category": "accuracy",
+      "objective": "O2",
+      "step": 3,
+      "expected": "Down service mode stated",
+      "actual": "Down always hangs to timeout; fail-fast refusal not mentioned",
+      "evidence": "lesson.ts:40,62",
+      "fix": "'C hangs and does not answer' (optional)",
+      "status": "OPEN",
+      "repeats": 0,
+      "revision": "6f6593f28d"
+    },
+    "cad7210d3025": {
+      "id": "cad7210d3025",
+      "reviewer": "technical-reviewer",
+      "severity": "LOW",
+      "category": "accuracy",
+      "objective": "O5",
+      "step": 5,
+      "expected": "Sync failure row matches step 3",
+      "actual": "'Error returns at once' vs timeout in step 3",
+      "evidence": "lesson.ts:314",
+      "fix": "'Error comes straight back, after any timeout; it spreads upstream'",
+      "status": "OPEN",
+      "repeats": 0,
+      "revision": "6f6593f28d"
+    },
+    "8bf65de154fb": {
+      "id": "8bf65de154fb",
+      "reviewer": "technical-reviewer",
+      "severity": "LOW",
+      "category": "clarity",
+      "objective": "O6",
+      "step": 6,
+      "expected": "A reads job status visibly",
+      "actual": "No A to status link",
+      "evidence": "lesson.ts:134-141,372-385",
+      "fix": "Add a→status flow or caption",
+      "status": "OPEN",
+      "repeats": 0,
+      "revision": "6f6593f28d"
+    },
+    "1c98cc3249f8": {
+      "id": "1c98cc3249f8",
+      "reviewer": "technical-reviewer",
+      "severity": "LOW",
+      "category": "interaction",
+      "objective": "O4",
+      "step": 7,
+      "expected": "learned counter non-decreasing",
+      "actual": "learned 5,6,4,6 un-ticks items at step 7",
+      "evidence": "lesson.ts:327,393,476,532",
+      "fix": "Use non-decreasing values",
+      "status": "OPEN",
+      "repeats": 0,
+      "revision": "6f6593f28d"
+    },
+    "7e3ef5c5cb08": {
+      "id": "7e3ef5c5cb08",
+      "reviewer": "ux-interaction-reviewer",
+      "severity": "MEDIUM",
+      "category": "engine",
+      "objective": "O2",
+      "step": 3,
+      "expected": "No dev React warnings on PrepSim steps",
+      "actual": "Next dev badge '2 Issues' grows to 17 with interaction; likely duplicate dot keys (seq resets per effect run)",
+      "evidence": "PrepSim.tsx:188,201,281",
+      "fix": "Keep the id counter in a ref",
+      "status": "RESOLVED",
+      "repeats": 0,
+      "revision": "6f6593f28d"
+    },
+    "ca1361135705": {
+      "id": "ca1361135705",
+      "reviewer": "ux-interaction-reviewer",
+      "severity": "MEDIUM",
+      "category": "layout",
+      "objective": "O4",
+      "step": 5,
+      "expected": "Columns board header readable on phone",
+      "actual": "'Next point' button clipped; prompt cut",
+      "evidence": "phone-step5.jpg",
+      "fix": "Wrap prompt and button row on narrow widths (Board engine)",
+      "status": "RESOLVED",
+      "repeats": 0,
+      "revision": "6f6593f28d"
+    },
+    "9565ede95df4": {
+      "id": "9565ede95df4",
+      "reviewer": "ux-interaction-reviewer",
+      "severity": "MEDIUM",
+      "category": "layout",
+      "objective": "O1",
+      "step": 6,
+      "expected": "Diagram labels readable on phone",
+      "actual": "Wide diagram scales labels to ~4-5 px",
+      "evidence": "phone-step6.jpg",
+      "fix": "Shrink u spread or hint Full screen",
+      "status": "RESOLVED",
+      "repeats": 0,
+      "revision": "6f6593f28d"
+    },
+    "6a0acf193184": {
+      "id": "6a0acf193184",
+      "reviewer": "ux-interaction-reviewer",
+      "severity": "MEDIUM",
+      "category": "interaction",
+      "objective": "O2",
+      "step": 3,
+      "expected": "Numbers agree when a switch is on",
+      "actual": "Header tiles stay at healthy 180 ms while live counter shows 2180 ms",
+      "evidence": "desktop-step3.jpg",
+      "fix": "Label tiles as healthy baseline",
+      "status": "RESOLVED",
+      "repeats": 0,
+      "revision": "6f6593f28d"
+    },
+    "99c09c7dadc4": {
+      "id": "99c09c7dadc4",
+      "reviewer": "ux-interaction-reviewer",
+      "severity": "LOW",
+      "category": "interaction",
+      "objective": "O2",
+      "step": 3,
+      "expected": "Switch exclusivity clear",
+      "actual": "Switches are exclusive but look independent",
+      "evidence": "lesson.ts:55-73",
+      "fix": "Help text: pick one problem at a time",
+      "status": "RESOLVED",
+      "repeats": 0,
+      "revision": "6f6593f28d"
+    },
+    "eb023eaabb18": {
+      "id": "eb023eaabb18",
+      "reviewer": "ux-interaction-reviewer",
+      "severity": "LOW",
+      "category": "clarity",
+      "objective": "O6",
+      "step": 6,
+      "expected": "Stages read as a list",
+      "actual": "Four stages run together; 3 buttons vs 4 stages",
+      "evidence": "desktop-step6.jpg",
+      "fix": "Split lines; say stage 4 is Tell",
+      "status": "RESOLVED",
+      "repeats": 0,
+      "revision": "6f6593f28d"
+    },
+    "601380f5c994": {
+      "id": "601380f5c994",
+      "reviewer": "ux-interaction-reviewer",
+      "severity": "LOW",
+      "category": "layout",
+      "expected": "Readable labels on crowded phone steps",
+      "actual": "Crowded steps keep original small labels (boost capped)",
+      "evidence": "report.json stage checks",
+      "fix": "Backlog: phone layout",
+      "status": "OPEN",
+      "repeats": 0,
+      "revision": "3e376f00bd"
+    }
+  },
+  "blockers": {},
+  "history": [
+    {
+      "at": "2026-12-10T20:14:47.382Z",
+      "event": "started",
+      "type": "A"
+    },
+    {
+      "at": "2026-12-10T20:16:05.349Z",
+      "event": "contract",
+      "version": 1
+    },
+    {
+      "at": "2026-12-10T20:21:44.918Z",
+      "event": "revision",
+      "rev": "6f6593f28d"
+    },
+    {
+      "at": "2026-12-10T20:27:10.366Z",
+      "event": "verified",
+      "revision": "6f6593f28d"
+    },
+    {
+      "at": "2026-12-10T20:27:18.939Z",
+      "event": "completed",
+      "revision": "6f6593f28d"
+    },
+    {
+      "at": "2026-12-10T20:45:20.425Z",
+      "event": "reopened",
+      "reason": "Stepper track overshot first/last circle on 8-step lessons; missed by UX review (rail below the fold in viewport screenshots). Engine fixed in LessonPlayer."
+    },
+    {
+      "at": "2026-12-10T20:45:20.478Z",
+      "event": "revision",
+      "rev": "add8c65c1d"
+    },
+    {
+      "at": "2026-12-10T20:45:20.526Z",
+      "event": "migration",
+      "note": "tagged content reviews of 6f6593f28d with contentRevision 6f6593f28d; lesson files unchanged since review"
+    },
+    {
+      "at": "2026-12-10T20:48:02.646Z",
+      "event": "verified",
+      "revision": "add8c65c1d"
+    },
+    {
+      "at": "2026-12-10T20:48:02.693Z",
+      "event": "completed",
+      "revision": "add8c65c1d"
+    },
+    {
+      "at": "2026-12-10T22:44:31.877Z",
+      "event": "reopened",
+      "reason": "Shared phone fixes (board compare, label boost, Try It log); visual evidence stale"
+    },
+    {
+      "at": "2026-12-10T22:44:31.918Z",
+      "event": "revision",
+      "rev": "65f77d4fc4"
+    },
+    {
+      "at": "2026-12-11T00:45:43.781Z",
+      "event": "revision",
+      "rev": "3e376f00bd"
+    },
+    {
+      "at": "2026-12-11T01:04:13.494Z",
+      "event": "verified",
+      "revision": "3e376f00bd"
+    },
+    {
+      "at": "2026-12-11T01:04:13.725Z",
+      "event": "completed",
+      "revision": "3e376f00bd"
+    }
+  ],
+  "contentRevision": "6f6593f28d"
+}

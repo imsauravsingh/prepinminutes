@@ -1,0 +1,35 @@
+{
+  "status": "PASS",
+  "revision": "7487d5e1a0",
+  "summary": "The learning order is sound (problem, write strategies, race, eviction, failure patterns, topology, outage, choose, recap) and all six objectives meet their acceptance criteria. Two small gaps are worth fixing: the Redis default eviction behaviour, which is the core of the interview question, and one wrong verb on the eviction step.",
+  "objectives": {
+    "O1": "MET",
+    "O2": "MET",
+    "O3": "MET",
+    "O4": "MET",
+    "O5": "MET",
+    "O6": "MET"
+  },
+  "findings": [
+    {
+      "severity": "MEDIUM",
+      "category": "coverage",
+      "objective": "O3",
+      "step": 4,
+      "expected": "The interview question 'Memory is full; what does Redis do?' is answered with the default: no maxmemory limit and the noeviction policy.",
+      "actual": "The lesson explains noeviction and OOM but never says it is the Redis default or that maxmemory must be set. A candidate may answer 'it evicts LRU keys' when nothing is configured.",
+      "evidence": "EVICTION step text[0], distributed-caching-redis.ts about line 678",
+      "fix": "text[0]: 'When memory reaches <b>maxmemory</b>, the policy decides what goes. Redis defaults to no maxmemory limit and <b>noeviction</b>, so a cache needs both set. <b>allkeys-*</b> may evict any key; <b>volatile-*</b> only keys with a TTL; <b>noeviction</b> refuses writes with an OOM error.'"
+    },
+    {
+      "severity": "LOW",
+      "category": "clarity",
+      "objective": "O3",
+      "step": 4,
+      "expected": "The text names what the candidate does in the Worked example tab.",
+      "actual": "It says 'place four cases', but the explain cards are read and revealed. Nothing is placed.",
+      "evidence": "EVICTION step text[1], about line 679",
+      "fix": "text[1]: 'Open <b>Worked example</b> and read the four cases, naming the policy for each before you open it. Expiry removes a key by time; eviction removes keys by memory pressure.'"
+    }
+  ]
+}

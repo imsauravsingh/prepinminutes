@@ -1,0 +1,87 @@
+import type { Lesson } from "@/components/lessons/types";
+import { introSystemDesignLesson } from "./system-design/intro-system-design";
+import { loadBalancersLesson } from "./system-design/load-balancers-traffic";
+import { requirementsLesson } from "./system-design/requirements-engineering";
+import { estimationLesson } from "./system-design/back-of-envelope-estimation";
+import { clientServerLesson } from "./system-design/client-server-request-lifecycle";
+import { dnsLesson } from "./system-design/dns-domain-resolution";
+import { tcpUdpLesson } from "./system-design/networking-protocols";
+import { httpLesson } from "./system-design/http-https-tls";
+import { urlShortenerLesson } from "./system-design/url-shortener";
+import { syncAsyncLesson } from "./system-design/sync-vs-async-communication";
+import { scalingLesson } from "./system-design/horizontal-vs-vertical-scaling";
+import { consistentHashingLesson } from "./system-design/consistent-hashing";
+import { spofRedundancyLesson } from "./system-design/spof-redundancy";
+import { latencyThroughputLesson } from "./system-design/latency-vs-throughput";
+import { availabilityLesson } from "./system-design/availability-reliability-durability";
+import { statefulStatelessLesson } from "./system-design/stateful-vs-stateless";
+import { sqlNosqlLesson } from "./system-design/sql-vs-nosql-modeling";
+import { cachingFundamentalsLesson } from "./system-design/caching-fundamentals";
+import { cdnEdgeCachingLesson } from "./system-design/cdn-edge-caching";
+import { apiCommunicationLesson } from "./system-design/api-communication-fundamentals";
+import { apiGatewayLesson } from "./system-design/api-gateway-reverse-proxy";
+import { monolithToMicroservicesLesson } from "./system-design/monolith-to-microservices";
+import { dataSerializationLesson } from "./system-design/data-serialization-schema";
+import { eventDrivenLesson } from "./system-design/event-driven-pub-sub";
+import { messageQueuesLesson } from "./system-design/message-queues-async-processing";
+import { acidLesson } from "./system-design/acid-transactions-consistency";
+import { databaseIndexingLesson } from "./system-design/database-indexing-optimization";
+import { backpressureLoadSheddingLesson } from "./system-design/backpressure-load-shedding";
+import { serviceDiscoveryLesson } from "./system-design/service-discovery-health";
+import { autoScalingLesson } from "./system-design/auto-scaling-elasticity";
+import { observabilityLesson } from "./system-design/observability-logs-metrics-tracing";
+import { faultToleranceLesson } from "./system-design/fault-tolerance-failover";
+import { latencyThroughputSlosLesson } from "./system-design/latency-throughput-slos";
+import { distributedCachingLesson } from "./system-design/distributed-caching-redis";
+import { circuitBreakerLesson } from "./system-design/circuit-breaker-bulkhead";
+import { rateLimitingLesson } from "./system-design/rate-limiting-admission-control";
+import { blockFileObjectLesson } from "./system-design/block-file-object-storage";
+import { authnAuthzIdentityLesson } from "./system-design/authn-authz-identity";
+import { tradeoffsTechnologySelectionLesson } from "./system-design/tradeoffs-technology-selection";
+
+/** Lessons keyed by curriculum topic slug. */
+const LESSONS: Record<string, Lesson> = {
+  [introSystemDesignLesson.slug]: introSystemDesignLesson,
+  [loadBalancersLesson.slug]: loadBalancersLesson,
+  [requirementsLesson.slug]: requirementsLesson,
+  [estimationLesson.slug]: estimationLesson,
+  [clientServerLesson.slug]: clientServerLesson,
+  [dnsLesson.slug]: dnsLesson,
+  [tcpUdpLesson.slug]: tcpUdpLesson,
+  [httpLesson.slug]: httpLesson,
+  [urlShortenerLesson.slug]: urlShortenerLesson,
+  [syncAsyncLesson.slug]: syncAsyncLesson,
+  [scalingLesson.slug]: scalingLesson,
+  [consistentHashingLesson.slug]: consistentHashingLesson,
+  [spofRedundancyLesson.slug]: spofRedundancyLesson,
+  [latencyThroughputLesson.slug]: latencyThroughputLesson,
+  [availabilityLesson.slug]: availabilityLesson,
+  [statefulStatelessLesson.slug]: statefulStatelessLesson,
+  [sqlNosqlLesson.slug]: sqlNosqlLesson,
+  [cachingFundamentalsLesson.slug]: cachingFundamentalsLesson,
+  [cdnEdgeCachingLesson.slug]: cdnEdgeCachingLesson,
+  [tradeoffsTechnologySelectionLesson.slug]: tradeoffsTechnologySelectionLesson,
+  [apiCommunicationLesson.slug]: apiCommunicationLesson,
+  [apiGatewayLesson.slug]: apiGatewayLesson,
+  [eventDrivenLesson.slug]: eventDrivenLesson,
+  [messageQueuesLesson.slug]: messageQueuesLesson,
+  [acidLesson.slug]: acidLesson,
+  [databaseIndexingLesson.slug]: databaseIndexingLesson,
+  [serviceDiscoveryLesson.slug]: serviceDiscoveryLesson,
+  [autoScalingLesson.slug]: autoScalingLesson,
+  [observabilityLesson.slug]: observabilityLesson,
+  [backpressureLoadSheddingLesson.slug]: backpressureLoadSheddingLesson,
+  [faultToleranceLesson.slug]: faultToleranceLesson,
+  [latencyThroughputSlosLesson.slug]: latencyThroughputSlosLesson,
+  [distributedCachingLesson.slug]: distributedCachingLesson,
+  [circuitBreakerLesson.slug]: circuitBreakerLesson,
+  [rateLimitingLesson.slug]: rateLimitingLesson,
+  [monolithToMicroservicesLesson.slug]: monolithToMicroservicesLesson,
+  [dataSerializationLesson.slug]: dataSerializationLesson,
+  [blockFileObjectLesson.slug]: blockFileObjectLesson,
+  [authnAuthzIdentityLesson.slug]: authnAuthzIdentityLesson,
+};
+
+export function getLesson(topicSlug: string | null | undefined): Lesson | null {
+  return (topicSlug && LESSONS[topicSlug]) || null;
+}

@@ -1,0 +1,2402 @@
+[
+  {
+    "slug": "how-java-runs-jdk-jre-and-jvm",
+    "title": "How Java Runs: JDK, JRE & JVM",
+    "id": "JVN001",
+    "priority": "P1",
+    "section": "Java Fundamentals & Ecosystem",
+    "category": "Platform & Ecosystem"
+  },
+  {
+    "slug": "bytecode-and-the-class-file-format",
+    "title": "Bytecode & the Class File Format",
+    "id": "JVN002",
+    "priority": "P1",
+    "section": "Java Fundamentals & Ecosystem",
+    "category": "Platform & Ecosystem"
+  },
+  {
+    "slug": "java-versions-lts-releases-8-25-and-openjdk-distributions",
+    "title": "Java Versions, LTS Releases (8–25) & OpenJDK Distributions",
+    "id": "JVN003",
+    "priority": "P1",
+    "section": "Java Fundamentals & Ecosystem",
+    "category": "Platform & Ecosystem"
+  },
+  {
+    "slug": "java-use-cases-limitations-and-other-jvm-languages",
+    "title": "Java Use Cases, Limitations & Other JVM Languages",
+    "id": "JVN004",
+    "priority": "P1",
+    "section": "Java Fundamentals & Ecosystem",
+    "category": "Platform & Ecosystem"
+  },
+  {
+    "slug": "maven-lifecycle-dependencies-and-scopes",
+    "title": "Maven: Lifecycle, Dependencies & Scopes",
+    "id": "JVN005",
+    "priority": "P1",
+    "section": "Java Fundamentals & Ecosystem",
+    "category": "Build & Packaging"
+  },
+  {
+    "slug": "gradle-tasks-builds-and-dependency-management",
+    "title": "Gradle: Tasks, Builds & Dependency Management",
+    "id": "JVN006",
+    "priority": "P1",
+    "section": "Java Fundamentals & Ecosystem",
+    "category": "Build & Packaging"
+  },
+  {
+    "slug": "dependency-conflicts-and-version-resolution",
+    "title": "Dependency Conflicts & Version Resolution",
+    "id": "JVN007",
+    "priority": "P1",
+    "section": "Java Fundamentals & Ecosystem",
+    "category": "Build & Packaging"
+  },
+  {
+    "slug": "jar-fat-jar-and-packaging",
+    "title": "JAR, Fat JAR & Packaging",
+    "id": "JVN008",
+    "priority": "P1",
+    "section": "Java Fundamentals & Ecosystem",
+    "category": "Build & Packaging"
+  },
+  {
+    "slug": "java-platform-module-system-jpms",
+    "title": "Java Platform Module System (JPMS)",
+    "id": "JVN009",
+    "priority": "P1",
+    "section": "Java Fundamentals & Ecosystem",
+    "category": "Build & Packaging"
+  },
+  {
+    "slug": "classpath-vs-module-path",
+    "title": "Classpath vs Module Path",
+    "id": "JVN010",
+    "priority": "P1",
+    "section": "Java Fundamentals & Ecosystem",
+    "category": "Build & Packaging"
+  },
+  {
+    "slug": "primitive-types-wrappers-and-autoboxing",
+    "title": "Primitive Types, Wrappers & Autoboxing",
+    "id": "JVN011",
+    "priority": "P1",
+    "section": "Java Fundamentals & Ecosystem",
+    "category": "Language Basics"
+  },
+  {
+    "slug": "string-stringbuilder-and-the-string-pool",
+    "title": "String, StringBuilder & the String Pool",
+    "id": "JVN012",
+    "priority": "P1",
+    "section": "Java Fundamentals & Ecosystem",
+    "category": "Language Basics"
+  },
+  {
+    "slug": "pass-by-value-in-java",
+    "title": "Pass-by-Value in Java",
+    "id": "JVN013",
+    "priority": "P1",
+    "section": "Java Fundamentals & Ecosystem",
+    "category": "Language Basics"
+  },
+  {
+    "slug": "operators-casting-and-numeric-overflow",
+    "title": "Operators, Casting & Numeric Overflow",
+    "id": "JVN014",
+    "priority": "P1",
+    "section": "Java Fundamentals & Ecosystem",
+    "category": "Language Basics"
+  },
+  {
+    "slug": "arrays-and-varargs",
+    "title": "Arrays & Varargs",
+    "id": "JVN015",
+    "priority": "P1",
+    "section": "Java Fundamentals & Ecosystem",
+    "category": "Language Basics"
+  },
+  {
+    "slug": "static-vs-instance-members-and-initialisation-order",
+    "title": "Static vs Instance Members & Initialisation Order",
+    "id": "JVN016",
+    "priority": "P1",
+    "section": "Java Fundamentals & Ecosystem",
+    "category": "Language Basics"
+  },
+  {
+    "slug": "access-modifiers-and-visibility-rules",
+    "title": "Access Modifiers & Visibility Rules",
+    "id": "JVN017",
+    "priority": "P1",
+    "section": "Java Fundamentals & Ecosystem",
+    "category": "Language Basics"
+  },
+  {
+    "slug": "classes-objects-and-constructors",
+    "title": "Classes, Objects & Constructors",
+    "id": "JVN018",
+    "priority": "P1",
+    "section": "Core Java & OOP",
+    "category": "Object-Oriented Java"
+  },
+  {
+    "slug": "inheritance-abstract-classes-and-interfaces",
+    "title": "Inheritance, Abstract Classes & Interfaces",
+    "id": "JVN019",
+    "priority": "P1",
+    "section": "Core Java & OOP",
+    "category": "Object-Oriented Java"
+  },
+  {
+    "slug": "default-static-and-private-interface-methods",
+    "title": "Default, Static & Private Interface Methods",
+    "id": "JVN020",
+    "priority": "P1",
+    "section": "Core Java & OOP",
+    "category": "Object-Oriented Java"
+  },
+  {
+    "slug": "polymorphism-overloading-and-overriding-rules",
+    "title": "Polymorphism: Overloading & Overriding Rules",
+    "id": "JVN021",
+    "priority": "P1",
+    "section": "Core Java & OOP",
+    "category": "Object-Oriented Java"
+  },
+  {
+    "slug": "the-object-class-and-its-methods",
+    "title": "The Object Class & Its Methods",
+    "id": "JVN022",
+    "priority": "P1",
+    "section": "Core Java & OOP",
+    "category": "Object-Oriented Java"
+  },
+  {
+    "slug": "equals-hashcode-and-the-contract",
+    "title": "equals(), hashCode() & the Contract",
+    "id": "JVN023",
+    "priority": "P1",
+    "section": "Core Java & OOP",
+    "category": "Object-Oriented Java"
+  },
+  {
+    "slug": "immutability-and-defensive-copying",
+    "title": "Immutability & Defensive Copying",
+    "id": "JVN024",
+    "priority": "P1",
+    "section": "Core Java & OOP",
+    "category": "Object-Oriented Java"
+  },
+  {
+    "slug": "inner-nested-local-and-anonymous-classes",
+    "title": "Inner, Nested, Local & Anonymous Classes",
+    "id": "JVN025",
+    "priority": "P1",
+    "section": "Core Java & OOP",
+    "category": "Object-Oriented Java"
+  },
+  {
+    "slug": "final-finally-and-deprecated-finalization",
+    "title": "final, finally & Deprecated Finalization",
+    "id": "JVN026",
+    "priority": "P1",
+    "section": "Core Java & OOP",
+    "category": "Object-Oriented Java"
+  },
+  {
+    "slug": "records-and-record-patterns",
+    "title": "Records & Record Patterns",
+    "id": "JVN027",
+    "priority": "P1",
+    "section": "Core Java & OOP",
+    "category": "Modern Java Features"
+  },
+  {
+    "slug": "sealed-classes-and-interfaces",
+    "title": "Sealed Classes & Interfaces",
+    "id": "JVN028",
+    "priority": "P1",
+    "section": "Core Java & OOP",
+    "category": "Modern Java Features"
+  },
+  {
+    "slug": "pattern-matching-for-instanceof-and-switch",
+    "title": "Pattern Matching for instanceof & switch",
+    "id": "JVN029",
+    "priority": "P1",
+    "section": "Core Java & OOP",
+    "category": "Modern Java Features"
+  },
+  {
+    "slug": "switch-expressions-text-blocks-and-var",
+    "title": "Switch Expressions, Text Blocks & var",
+    "id": "JVN030",
+    "priority": "P1",
+    "section": "Core Java & OOP",
+    "category": "Modern Java Features"
+  },
+  {
+    "slug": "enums-enummap-and-enumset",
+    "title": "Enums, EnumMap & EnumSet",
+    "id": "JVN031",
+    "priority": "P1",
+    "section": "Core Java & OOP",
+    "category": "Modern Java Features"
+  },
+  {
+    "slug": "optional-correct-use-and-misuse",
+    "title": "Optional: Correct Use & Misuse",
+    "id": "JVN032",
+    "priority": "P1",
+    "section": "Core Java & OOP",
+    "category": "Modern Java Features"
+  },
+  {
+    "slug": "java-25-lts-compact-source-files-module-imports-and-flexible-constructors",
+    "title": "Java 25 LTS: Compact Source Files, Module Imports & Flexible Constructors",
+    "id": "JVN033",
+    "priority": "P1",
+    "section": "Core Java & OOP",
+    "category": "Modern Java Features"
+  },
+  {
+    "slug": "stable-preview-and-deprecated-features-across-java-8-25",
+    "title": "Stable, Preview & Deprecated Features Across Java 8–25",
+    "id": "JVN034",
+    "priority": "P1",
+    "section": "Core Java & OOP",
+    "category": "Modern Java Features"
+  },
+  {
+    "slug": "checked-vs-unchecked-exceptions",
+    "title": "Checked vs Unchecked Exceptions",
+    "id": "JVN035",
+    "priority": "P1",
+    "section": "Core Java & OOP",
+    "category": "Exceptions"
+  },
+  {
+    "slug": "exception-hierarchy-and-custom-exceptions",
+    "title": "Exception Hierarchy & Custom Exceptions",
+    "id": "JVN036",
+    "priority": "P1",
+    "section": "Core Java & OOP",
+    "category": "Exceptions"
+  },
+  {
+    "slug": "try-with-resources-and-autocloseable",
+    "title": "try-with-resources & AutoCloseable",
+    "id": "JVN037",
+    "priority": "P1",
+    "section": "Core Java & OOP",
+    "category": "Exceptions"
+  },
+  {
+    "slug": "exception-handling-best-practices",
+    "title": "Exception Handling Best Practices",
+    "id": "JVN038",
+    "priority": "P1",
+    "section": "Core Java & OOP",
+    "category": "Exceptions"
+  },
+  {
+    "slug": "stack-traces-suppressed-and-chained-exceptions",
+    "title": "Stack Traces, Suppressed & Chained Exceptions",
+    "id": "JVN039",
+    "priority": "P1",
+    "section": "Core Java & OOP",
+    "category": "Exceptions"
+  },
+  {
+    "slug": "collections-framework-overview",
+    "title": "Collections Framework Overview",
+    "id": "JVN040",
+    "priority": "P1",
+    "section": "Collections, Generics & Functional Java",
+    "category": "Collections"
+  },
+  {
+    "slug": "arraylist-vs-linkedlist",
+    "title": "ArrayList vs LinkedList",
+    "id": "JVN041",
+    "priority": "P1",
+    "section": "Collections, Generics & Functional Java",
+    "category": "Collections"
+  },
+  {
+    "slug": "hashmap-internals-hashing-buckets-and-treeification",
+    "title": "HashMap Internals: Hashing, Buckets & Treeification",
+    "id": "JVN042",
+    "priority": "P1",
+    "section": "Collections, Generics & Functional Java",
+    "category": "Collections"
+  },
+  {
+    "slug": "linkedhashmap-treemap-and-ordering",
+    "title": "LinkedHashMap, TreeMap & Ordering",
+    "id": "JVN043",
+    "priority": "P1",
+    "section": "Collections, Generics & Functional Java",
+    "category": "Collections"
+  },
+  {
+    "slug": "hashset-treeset-and-set-semantics",
+    "title": "HashSet, TreeSet & Set Semantics",
+    "id": "JVN044",
+    "priority": "P1",
+    "section": "Collections, Generics & Functional Java",
+    "category": "Collections"
+  },
+  {
+    "slug": "queues-deques-and-priorityqueue",
+    "title": "Queues, Deques & PriorityQueue",
+    "id": "JVN045",
+    "priority": "P1",
+    "section": "Collections, Generics & Functional Java",
+    "category": "Collections"
+  },
+  {
+    "slug": "sequenced-collections-java-21",
+    "title": "Sequenced Collections (Java 21)",
+    "id": "JVN046",
+    "priority": "P1",
+    "section": "Collections, Generics & Functional Java",
+    "category": "Collections"
+  },
+  {
+    "slug": "comparable-vs-comparator",
+    "title": "Comparable vs Comparator",
+    "id": "JVN047",
+    "priority": "P1",
+    "section": "Collections, Generics & Functional Java",
+    "category": "Collections"
+  },
+  {
+    "slug": "fail-fast-weakly-consistent-and-snapshot-iterators",
+    "title": "Fail-Fast, Weakly Consistent & Snapshot Iterators",
+    "id": "JVN048",
+    "priority": "P1",
+    "section": "Collections, Generics & Functional Java",
+    "category": "Collections"
+  },
+  {
+    "slug": "immutable-and-unmodifiable-collections",
+    "title": "Immutable & Unmodifiable Collections",
+    "id": "JVN049",
+    "priority": "P1",
+    "section": "Collections, Generics & Functional Java",
+    "category": "Collections"
+  },
+  {
+    "slug": "concurrent-collections-copyonwritearraylist-and-concurrentskiplistmap",
+    "title": "Concurrent Collections: CopyOnWriteArrayList & ConcurrentSkipListMap",
+    "id": "JVN050",
+    "priority": "P1",
+    "section": "Collections, Generics & Functional Java",
+    "category": "Collections"
+  },
+  {
+    "slug": "generics-basics-and-type-safety",
+    "title": "Generics Basics & Type Safety",
+    "id": "JVN051",
+    "priority": "P1",
+    "section": "Collections, Generics & Functional Java",
+    "category": "Generics"
+  },
+  {
+    "slug": "type-erasure-and-its-consequences",
+    "title": "Type Erasure & Its Consequences",
+    "id": "JVN052",
+    "priority": "P1",
+    "section": "Collections, Generics & Functional Java",
+    "category": "Generics"
+  },
+  {
+    "slug": "bounded-types-and-wildcards-pecs",
+    "title": "Bounded Types & Wildcards (PECS)",
+    "id": "JVN053",
+    "priority": "P1",
+    "section": "Collections, Generics & Functional Java",
+    "category": "Generics"
+  },
+  {
+    "slug": "generic-methods-and-type-inference",
+    "title": "Generic Methods & Type Inference",
+    "id": "JVN054",
+    "priority": "P1",
+    "section": "Collections, Generics & Functional Java",
+    "category": "Generics"
+  },
+  {
+    "slug": "generics-pitfalls-raw-types-and-heap-pollution",
+    "title": "Generics Pitfalls: Raw Types & Heap Pollution",
+    "id": "JVN055",
+    "priority": "P1",
+    "section": "Collections, Generics & Functional Java",
+    "category": "Generics"
+  },
+  {
+    "slug": "lambdas-and-functional-interfaces",
+    "title": "Lambdas & Functional Interfaces",
+    "id": "JVN056",
+    "priority": "P1",
+    "section": "Collections, Generics & Functional Java",
+    "category": "Functional Java"
+  },
+  {
+    "slug": "method-references",
+    "title": "Method References",
+    "id": "JVN057",
+    "priority": "P1",
+    "section": "Collections, Generics & Functional Java",
+    "category": "Functional Java"
+  },
+  {
+    "slug": "streams-api-intermediate-and-terminal-operations",
+    "title": "Streams API: Intermediate & Terminal Operations",
+    "id": "JVN058",
+    "priority": "P1",
+    "section": "Collections, Generics & Functional Java",
+    "category": "Functional Java"
+  },
+  {
+    "slug": "collectors-grouping-and-partitioning",
+    "title": "Collectors: Grouping & Partitioning",
+    "id": "JVN059",
+    "priority": "P1",
+    "section": "Collections, Generics & Functional Java",
+    "category": "Functional Java"
+  },
+  {
+    "slug": "parallel-streams-and-their-pitfalls",
+    "title": "Parallel Streams & Their Pitfalls",
+    "id": "JVN060",
+    "priority": "P1",
+    "section": "Collections, Generics & Functional Java",
+    "category": "Functional Java"
+  },
+  {
+    "slug": "stream-laziness-and-performance",
+    "title": "Stream Laziness & Performance",
+    "id": "JVN061",
+    "priority": "P1",
+    "section": "Collections, Generics & Functional Java",
+    "category": "Functional Java"
+  },
+  {
+    "slug": "spliterator-and-custom-stream-sources",
+    "title": "Spliterator & Custom Stream Sources",
+    "id": "JVN062",
+    "priority": "P1",
+    "section": "Collections, Generics & Functional Java",
+    "category": "Functional Java"
+  },
+  {
+    "slug": "class-loader-hierarchy-and-delegation-model",
+    "title": "Class Loader Hierarchy & Delegation Model",
+    "id": "JVN063",
+    "priority": "P1",
+    "section": "JVM Internals",
+    "category": "Class Loading & Execution"
+  },
+  {
+    "slug": "class-loading-phases-load-link-and-initialise",
+    "title": "Class Loading Phases: Load, Link & Initialise",
+    "id": "JVN064",
+    "priority": "P1",
+    "section": "JVM Internals",
+    "category": "Class Loading & Execution"
+  },
+  {
+    "slug": "bytecode-execution-and-the-interpreter",
+    "title": "Bytecode Execution & the Interpreter",
+    "id": "JVN065",
+    "priority": "P1",
+    "section": "JVM Internals",
+    "category": "Class Loading & Execution"
+  },
+  {
+    "slug": "jit-compilation-c1-c2-and-tiered-compilation",
+    "title": "JIT Compilation: C1, C2 & Tiered Compilation",
+    "id": "JVN066",
+    "priority": "P1",
+    "section": "JVM Internals",
+    "category": "Class Loading & Execution"
+  },
+  {
+    "slug": "escape-analysis-and-jit-optimisations",
+    "title": "Escape Analysis & JIT Optimisations",
+    "id": "JVN067",
+    "priority": "P1",
+    "section": "JVM Internals",
+    "category": "Class Loading & Execution"
+  },
+  {
+    "slug": "graalvm-and-native-image-architecture",
+    "title": "GraalVM & Native Image Architecture",
+    "id": "JVN068",
+    "priority": "P1",
+    "section": "JVM Internals",
+    "category": "Class Loading & Execution"
+  },
+  {
+    "slug": "jvm-memory-areas-heap-stack-and-metaspace",
+    "title": "JVM Memory Areas: Heap, Stack & Metaspace",
+    "id": "JVN069",
+    "priority": "P1",
+    "section": "JVM Internals",
+    "category": "Memory"
+  },
+  {
+    "slug": "object-layout-headers-and-compressed-oops",
+    "title": "Object Layout, Headers & Compressed Oops",
+    "id": "JVN070",
+    "priority": "P1",
+    "section": "JVM Internals",
+    "category": "Memory"
+  },
+  {
+    "slug": "young-and-old-generations",
+    "title": "Young & Old Generations",
+    "id": "JVN071",
+    "priority": "P1",
+    "section": "JVM Internals",
+    "category": "Memory"
+  },
+  {
+    "slug": "references-strong-soft-weak-and-phantom",
+    "title": "References: Strong, Soft, Weak & Phantom",
+    "id": "JVN072",
+    "priority": "P1",
+    "section": "JVM Internals",
+    "category": "Memory"
+  },
+  {
+    "slug": "outofmemoryerror-types-and-causes",
+    "title": "OutOfMemoryError Types & Causes",
+    "id": "JVN073",
+    "priority": "P1",
+    "section": "JVM Internals",
+    "category": "Memory"
+  },
+  {
+    "slug": "off-heap-memory-and-direct-buffers",
+    "title": "Off-Heap Memory & Direct Buffers",
+    "id": "JVN074",
+    "priority": "P1",
+    "section": "JVM Internals",
+    "category": "Memory"
+  },
+  {
+    "slug": "gc-fundamentals-roots-marking-and-reachability",
+    "title": "GC Fundamentals: Roots, Marking & Reachability",
+    "id": "JVN075",
+    "priority": "P1",
+    "section": "JVM Internals",
+    "category": "Garbage Collection"
+  },
+  {
+    "slug": "serial-and-parallel-collectors",
+    "title": "Serial & Parallel Collectors",
+    "id": "JVN076",
+    "priority": "P1",
+    "section": "JVM Internals",
+    "category": "Garbage Collection"
+  },
+  {
+    "slug": "g1-garbage-collector",
+    "title": "G1 Garbage Collector",
+    "id": "JVN077",
+    "priority": "P1",
+    "section": "JVM Internals",
+    "category": "Garbage Collection"
+  },
+  {
+    "slug": "zgc-and-shenandoah",
+    "title": "ZGC & Shenandoah",
+    "id": "JVN078",
+    "priority": "P1",
+    "section": "JVM Internals",
+    "category": "Garbage Collection"
+  },
+  {
+    "slug": "choosing-a-garbage-collector",
+    "title": "Choosing a Garbage Collector",
+    "id": "JVN079",
+    "priority": "P1",
+    "section": "JVM Internals",
+    "category": "Garbage Collection"
+  },
+  {
+    "slug": "gc-logs-and-pause-analysis",
+    "title": "GC Logs & Pause Analysis",
+    "id": "JVN080",
+    "priority": "P1",
+    "section": "JVM Internals",
+    "category": "Garbage Collection"
+  },
+  {
+    "slug": "gc-tuning-flags-and-heap-sizing",
+    "title": "GC Tuning Flags & Heap Sizing",
+    "id": "JVN081",
+    "priority": "P1",
+    "section": "JVM Internals",
+    "category": "Garbage Collection"
+  },
+  {
+    "slug": "memory-leak-causes-in-java",
+    "title": "Memory Leak Causes in Java",
+    "id": "JVN082",
+    "priority": "P1",
+    "section": "JVM Internals",
+    "category": "Garbage Collection"
+  },
+  {
+    "slug": "threads-runnable-and-callable",
+    "title": "Threads, Runnable & Callable",
+    "id": "JVN083",
+    "priority": "P1",
+    "section": "Concurrency & Multithreading",
+    "category": "Thread Basics"
+  },
+  {
+    "slug": "thread-lifecycle-and-states",
+    "title": "Thread Lifecycle & States",
+    "id": "JVN084",
+    "priority": "P1",
+    "section": "Concurrency & Multithreading",
+    "category": "Thread Basics"
+  },
+  {
+    "slug": "synchronized-monitors-and-intrinsic-locks",
+    "title": "synchronized, Monitors & Intrinsic Locks",
+    "id": "JVN085",
+    "priority": "P1",
+    "section": "Concurrency & Multithreading",
+    "category": "Thread Basics"
+  },
+  {
+    "slug": "wait-notify-and-notifyall",
+    "title": "wait, notify & notifyAll",
+    "id": "JVN086",
+    "priority": "P1",
+    "section": "Concurrency & Multithreading",
+    "category": "Thread Basics"
+  },
+  {
+    "slug": "volatile-and-visibility",
+    "title": "volatile & Visibility",
+    "id": "JVN087",
+    "priority": "P1",
+    "section": "Concurrency & Multithreading",
+    "category": "Thread Basics"
+  },
+  {
+    "slug": "thread-interruption-and-cancellation",
+    "title": "Thread Interruption & Cancellation",
+    "id": "JVN088",
+    "priority": "P1",
+    "section": "Concurrency & Multithreading",
+    "category": "Thread Basics"
+  },
+  {
+    "slug": "java-memory-model-and-happens-before",
+    "title": "Java Memory Model & Happens-Before",
+    "id": "JVN089",
+    "priority": "P1",
+    "section": "Concurrency & Multithreading",
+    "category": "Java Memory Model"
+  },
+  {
+    "slug": "reordering-safe-publication-and-double-checked-locking",
+    "title": "Reordering, Safe Publication & Double-Checked Locking",
+    "id": "JVN090",
+    "priority": "P1",
+    "section": "Concurrency & Multithreading",
+    "category": "Java Memory Model"
+  },
+  {
+    "slug": "atomic-classes-cas-longadder-and-contention",
+    "title": "Atomic Classes, CAS, LongAdder & Contention",
+    "id": "JVN091",
+    "priority": "P1",
+    "section": "Concurrency & Multithreading",
+    "category": "Java Memory Model"
+  },
+  {
+    "slug": "executorservice-and-thread-pools",
+    "title": "ExecutorService & Thread Pools",
+    "id": "JVN092",
+    "priority": "P1",
+    "section": "Concurrency & Multithreading",
+    "category": "java.util.concurrent"
+  },
+  {
+    "slug": "threadpoolexecutor-tuning-and-rejection-policies",
+    "title": "ThreadPoolExecutor Tuning & Rejection Policies",
+    "id": "JVN093",
+    "priority": "P1",
+    "section": "Concurrency & Multithreading",
+    "category": "java.util.concurrent"
+  },
+  {
+    "slug": "scheduledexecutorservice-and-periodic-tasks",
+    "title": "ScheduledExecutorService & Periodic Tasks",
+    "id": "JVN094",
+    "priority": "P1",
+    "section": "Concurrency & Multithreading",
+    "category": "java.util.concurrent"
+  },
+  {
+    "slug": "future-and-completablefuture-basics",
+    "title": "Future & CompletableFuture Basics",
+    "id": "JVN095",
+    "priority": "P1",
+    "section": "Concurrency & Multithreading",
+    "category": "java.util.concurrent"
+  },
+  {
+    "slug": "completablefuture-composition-and-exception-handling",
+    "title": "CompletableFuture Composition & Exception Handling",
+    "id": "JVN096",
+    "priority": "P1",
+    "section": "Concurrency & Multithreading",
+    "category": "java.util.concurrent"
+  },
+  {
+    "slug": "reentrantlock-readwritelock-and-stampedlock",
+    "title": "ReentrantLock, ReadWriteLock & StampedLock",
+    "id": "JVN097",
+    "priority": "P1",
+    "section": "Concurrency & Multithreading",
+    "category": "java.util.concurrent"
+  },
+  {
+    "slug": "countdownlatch-cyclicbarrier-semaphore-and-phaser",
+    "title": "CountDownLatch, CyclicBarrier, Semaphore & Phaser",
+    "id": "JVN098",
+    "priority": "P1",
+    "section": "Concurrency & Multithreading",
+    "category": "java.util.concurrent"
+  },
+  {
+    "slug": "concurrenthashmap-internals",
+    "title": "ConcurrentHashMap Internals",
+    "id": "JVN099",
+    "priority": "P1",
+    "section": "Concurrency & Multithreading",
+    "category": "java.util.concurrent"
+  },
+  {
+    "slug": "blockingqueue-and-producer-consumer",
+    "title": "BlockingQueue & Producer-Consumer",
+    "id": "JVN100",
+    "priority": "P1",
+    "section": "Concurrency & Multithreading",
+    "category": "java.util.concurrent"
+  },
+  {
+    "slug": "forkjoinpool-and-work-stealing",
+    "title": "ForkJoinPool & Work Stealing",
+    "id": "JVN101",
+    "priority": "P1",
+    "section": "Concurrency & Multithreading",
+    "category": "java.util.concurrent"
+  },
+  {
+    "slug": "virtual-threads-java-21",
+    "title": "Virtual Threads (Java 21)",
+    "id": "JVN102",
+    "priority": "P1",
+    "section": "Concurrency & Multithreading",
+    "category": "Modern Concurrency"
+  },
+  {
+    "slug": "pinning-and-virtual-thread-pitfalls-java-21-vs-24",
+    "title": "Pinning & Virtual Thread Pitfalls (Java 21 vs 24+)",
+    "id": "JVN103",
+    "priority": "P1",
+    "section": "Concurrency & Multithreading",
+    "category": "Modern Concurrency"
+  },
+  {
+    "slug": "structured-concurrency-preview",
+    "title": "Structured Concurrency (Preview)",
+    "id": "JVN104",
+    "priority": "P1",
+    "section": "Concurrency & Multithreading",
+    "category": "Modern Concurrency"
+  },
+  {
+    "slug": "scoped-values-final-in-java-25-vs-threadlocal",
+    "title": "Scoped Values (Final in Java 25) vs ThreadLocal",
+    "id": "JVN105",
+    "priority": "P1",
+    "section": "Concurrency & Multithreading",
+    "category": "Modern Concurrency"
+  },
+  {
+    "slug": "threadlocal-and-memory-leaks",
+    "title": "ThreadLocal & Memory Leaks",
+    "id": "JVN106",
+    "priority": "P1",
+    "section": "Concurrency & Multithreading",
+    "category": "Modern Concurrency"
+  },
+  {
+    "slug": "deadlock-livelock-and-starvation-in-java",
+    "title": "Deadlock, Livelock & Starvation in Java",
+    "id": "JVN107",
+    "priority": "P1",
+    "section": "Concurrency & Multithreading",
+    "category": "Concurrency Problems"
+  },
+  {
+    "slug": "race-conditions-and-thread-safety-strategies",
+    "title": "Race Conditions & Thread-Safety Strategies",
+    "id": "JVN108",
+    "priority": "P1",
+    "section": "Concurrency & Multithreading",
+    "category": "Concurrency Problems"
+  },
+  {
+    "slug": "java-io-streams-readers-and-writers",
+    "title": "java.io Streams, Readers & Writers",
+    "id": "JVN109",
+    "priority": "P1",
+    "section": "I/O, Networking & Core APIs",
+    "category": "I/O"
+  },
+  {
+    "slug": "nio-buffers-channels-selectors-and-memory-mapped-files",
+    "title": "NIO: Buffers, Channels, Selectors & Memory-Mapped Files",
+    "id": "JVN110",
+    "priority": "P1",
+    "section": "I/O, Networking & Core APIs",
+    "category": "I/O"
+  },
+  {
+    "slug": "nio-2-files-and-paths",
+    "title": "NIO.2: Files & Paths",
+    "id": "JVN111",
+    "priority": "P1",
+    "section": "I/O, Networking & Core APIs",
+    "category": "I/O"
+  },
+  {
+    "slug": "java-serialization-and-its-risks",
+    "title": "Java Serialization & Its Risks",
+    "id": "JVN112",
+    "priority": "P1",
+    "section": "I/O, Networking & Core APIs",
+    "category": "I/O"
+  },
+  {
+    "slug": "character-encoding-and-charsets",
+    "title": "Character Encoding & Charsets",
+    "id": "JVN113",
+    "priority": "P1",
+    "section": "I/O, Networking & Core APIs",
+    "category": "I/O"
+  },
+  {
+    "slug": "sockets-and-serversockets",
+    "title": "Sockets & ServerSockets",
+    "id": "JVN114",
+    "priority": "P1",
+    "section": "I/O, Networking & Core APIs",
+    "category": "Networking & Core APIs"
+  },
+  {
+    "slug": "java-net-http-httpclient",
+    "title": "java.net.http HttpClient",
+    "id": "JVN115",
+    "priority": "P1",
+    "section": "I/O, Networking & Core APIs",
+    "category": "Networking & Core APIs"
+  },
+  {
+    "slug": "blocking-vs-non-blocking-servers-in-java",
+    "title": "Blocking vs Non-Blocking Servers in Java",
+    "id": "JVN116",
+    "priority": "P1",
+    "section": "I/O, Networking & Core APIs",
+    "category": "Networking & Core APIs"
+  },
+  {
+    "slug": "date-and-time-api-java-time",
+    "title": "Date & Time API (java.time)",
+    "id": "JVN117",
+    "priority": "P1",
+    "section": "I/O, Networking & Core APIs",
+    "category": "Networking & Core APIs"
+  },
+  {
+    "slug": "bigdecimal-and-money",
+    "title": "BigDecimal & Money",
+    "id": "JVN118",
+    "priority": "P1",
+    "section": "I/O, Networking & Core APIs",
+    "category": "Networking & Core APIs"
+  },
+  {
+    "slug": "regular-expressions-pattern-and-matcher",
+    "title": "Regular Expressions: Pattern & Matcher",
+    "id": "JVN119",
+    "priority": "P1",
+    "section": "I/O, Networking & Core APIs",
+    "category": "Networking & Core APIs"
+  },
+  {
+    "slug": "reflection-api-and-dynamic-proxies",
+    "title": "Reflection API & Dynamic Proxies",
+    "id": "JVN120",
+    "priority": "P1",
+    "section": "I/O, Networking & Core APIs",
+    "category": "Networking & Core APIs"
+  },
+  {
+    "slug": "annotations-and-annotation-processing",
+    "title": "Annotations & Annotation Processing",
+    "id": "JVN121",
+    "priority": "P1",
+    "section": "I/O, Networking & Core APIs",
+    "category": "Networking & Core APIs"
+  },
+  {
+    "slug": "ioc-container-and-applicationcontext",
+    "title": "IoC Container & ApplicationContext",
+    "id": "JVN122",
+    "priority": "P1",
+    "section": "Spring Framework & Spring Boot",
+    "category": "Spring Core"
+  },
+  {
+    "slug": "dependency-injection-constructor-setter-and-field",
+    "title": "Dependency Injection: Constructor, Setter & Field",
+    "id": "JVN123",
+    "priority": "P1",
+    "section": "Spring Framework & Spring Boot",
+    "category": "Spring Core"
+  },
+  {
+    "slug": "bean-resolution-primary-qualifier-and-conditional-beans",
+    "title": "Bean Resolution: @Primary, @Qualifier & Conditional Beans",
+    "id": "JVN124",
+    "priority": "P1",
+    "section": "Spring Framework & Spring Boot",
+    "category": "Spring Core"
+  },
+  {
+    "slug": "bean-scopes-and-lifecycle",
+    "title": "Bean Scopes & Lifecycle",
+    "id": "JVN125",
+    "priority": "P1",
+    "section": "Spring Framework & Spring Boot",
+    "category": "Spring Core"
+  },
+  {
+    "slug": "beanpostprocessors-and-lifecycle-hooks",
+    "title": "BeanPostProcessors & Lifecycle Hooks",
+    "id": "JVN126",
+    "priority": "P1",
+    "section": "Spring Framework & Spring Boot",
+    "category": "Spring Core"
+  },
+  {
+    "slug": "spring-aop-and-proxies",
+    "title": "Spring AOP & Proxies",
+    "id": "JVN127",
+    "priority": "P1",
+    "section": "Spring Framework & Spring Boot",
+    "category": "Spring Core"
+  },
+  {
+    "slug": "self-invocation-and-proxy-pitfalls",
+    "title": "Self-Invocation & Proxy Pitfalls",
+    "id": "JVN128",
+    "priority": "P1",
+    "section": "Spring Framework & Spring Boot",
+    "category": "Spring Core"
+  },
+  {
+    "slug": "profiles-properties-and-configuration",
+    "title": "Profiles, Properties & Configuration",
+    "id": "JVN129",
+    "priority": "P1",
+    "section": "Spring Framework & Spring Boot",
+    "category": "Spring Core"
+  },
+  {
+    "slug": "how-spring-boot-auto-configuration-works",
+    "title": "How Spring Boot Auto-Configuration Works",
+    "id": "JVN130",
+    "priority": "P1",
+    "section": "Spring Framework & Spring Boot",
+    "category": "Spring Boot"
+  },
+  {
+    "slug": "starters-and-dependency-management",
+    "title": "Starters & Dependency Management",
+    "id": "JVN131",
+    "priority": "P1",
+    "section": "Spring Framework & Spring Boot",
+    "category": "Spring Boot"
+  },
+  {
+    "slug": "externalised-configuration-and-configurationproperties",
+    "title": "Externalised Configuration & @ConfigurationProperties",
+    "id": "JVN132",
+    "priority": "P1",
+    "section": "Spring Framework & Spring Boot",
+    "category": "Spring Boot"
+  },
+  {
+    "slug": "spring-boot-startup-and-application-events",
+    "title": "Spring Boot Startup & Application Events",
+    "id": "JVN133",
+    "priority": "P1",
+    "section": "Spring Framework & Spring Boot",
+    "category": "Spring Boot"
+  },
+  {
+    "slug": "building-custom-starters",
+    "title": "Building Custom Starters",
+    "id": "JVN134",
+    "priority": "P1",
+    "section": "Spring Framework & Spring Boot",
+    "category": "Spring Boot"
+  },
+  {
+    "slug": "spring-boot-2-vs-3-vs-4-and-migration-javax-jakarta",
+    "title": "Spring Boot 2 vs 3 vs 4 & Migration (javax → jakarta)",
+    "id": "JVN135",
+    "priority": "P1",
+    "section": "Spring Framework & Spring Boot",
+    "category": "Spring Boot"
+  },
+  {
+    "slug": "jakarta-ee-and-the-servlet-api",
+    "title": "Jakarta EE & the Servlet API",
+    "id": "JVN136",
+    "priority": "P1",
+    "section": "Spring Framework & Spring Boot",
+    "category": "Web & APIs"
+  },
+  {
+    "slug": "servlet-containers-tomcat-jetty-and-undertow",
+    "title": "Servlet Containers: Tomcat, Jetty & Undertow",
+    "id": "JVN137",
+    "priority": "P1",
+    "section": "Spring Framework & Spring Boot",
+    "category": "Web & APIs"
+  },
+  {
+    "slug": "spring-mvc-request-lifecycle-and-dispatcherservlet",
+    "title": "Spring MVC Request Lifecycle & DispatcherServlet",
+    "id": "JVN138",
+    "priority": "P1",
+    "section": "Spring Framework & Spring Boot",
+    "category": "Web & APIs"
+  },
+  {
+    "slug": "controllers-validation-and-exception-handling",
+    "title": "Controllers, Validation & Exception Handling",
+    "id": "JVN139",
+    "priority": "P1",
+    "section": "Spring Framework & Spring Boot",
+    "category": "Web & APIs"
+  },
+  {
+    "slug": "filters-vs-interceptors",
+    "title": "Filters vs Interceptors",
+    "id": "JVN140",
+    "priority": "P1",
+    "section": "Spring Framework & Spring Boot",
+    "category": "Web & APIs"
+  },
+  {
+    "slug": "spring-webflux-and-reactive-programming",
+    "title": "Spring WebFlux & Reactive Programming",
+    "id": "JVN141",
+    "priority": "P1",
+    "section": "Spring Framework & Spring Boot",
+    "category": "Web & APIs"
+  },
+  {
+    "slug": "project-reactor-mono-flux-and-backpressure",
+    "title": "Project Reactor: Mono, Flux & Backpressure",
+    "id": "JVN142",
+    "priority": "P1",
+    "section": "Spring Framework & Spring Boot",
+    "category": "Web & APIs"
+  },
+  {
+    "slug": "webclient-and-restclient",
+    "title": "WebClient & RestClient",
+    "id": "JVN143",
+    "priority": "P1",
+    "section": "Spring Framework & Spring Boot",
+    "category": "Web & APIs"
+  },
+  {
+    "slug": "graphql-and-grpc-with-spring",
+    "title": "GraphQL & gRPC with Spring",
+    "id": "JVN144",
+    "priority": "P1",
+    "section": "Spring Framework & Spring Boot",
+    "category": "Web & APIs"
+  },
+  {
+    "slug": "spring-cache-abstraction",
+    "title": "Spring Cache Abstraction",
+    "id": "JVN145",
+    "priority": "P1",
+    "section": "Spring Framework & Spring Boot",
+    "category": "Spring Ecosystem"
+  },
+  {
+    "slug": "spring-cloud-config-discovery-and-gateway",
+    "title": "Spring Cloud: Config, Discovery & Gateway",
+    "id": "JVN146",
+    "priority": "P1",
+    "section": "Spring Framework & Spring Boot",
+    "category": "Spring Ecosystem"
+  },
+  {
+    "slug": "spring-batch",
+    "title": "Spring Batch",
+    "id": "JVN147",
+    "priority": "P1",
+    "section": "Spring Framework & Spring Boot",
+    "category": "Spring Ecosystem"
+  },
+  {
+    "slug": "local-scheduling-and-async",
+    "title": "Local Scheduling & @Async",
+    "id": "JVN148",
+    "priority": "P1",
+    "section": "Spring Framework & Spring Boot",
+    "category": "Spring Ecosystem"
+  },
+  {
+    "slug": "application-events-and-transactionaleventlistener",
+    "title": "Application Events & @TransactionalEventListener",
+    "id": "JVN149",
+    "priority": "P1",
+    "section": "Spring Framework & Spring Boot",
+    "category": "Spring Ecosystem"
+  },
+  {
+    "slug": "jdbc-datasource-and-hikaricp",
+    "title": "JDBC, DataSource & HikariCP",
+    "id": "JVN150",
+    "priority": "P1",
+    "section": "Data Access & Integrations",
+    "category": "Persistence Foundations"
+  },
+  {
+    "slug": "jdbc-batching-and-hibernate-batch-operations",
+    "title": "JDBC Batching & Hibernate Batch Operations",
+    "id": "JVN151",
+    "priority": "P1",
+    "section": "Data Access & Integrations",
+    "category": "Persistence Foundations"
+  },
+  {
+    "slug": "jpa-and-hibernate-architecture",
+    "title": "JPA & Hibernate Architecture",
+    "id": "JVN152",
+    "priority": "P1",
+    "section": "Data Access & Integrations",
+    "category": "Persistence Foundations"
+  },
+  {
+    "slug": "entity-lifecycle-and-persistence-context",
+    "title": "Entity Lifecycle & Persistence Context",
+    "id": "JVN153",
+    "priority": "P1",
+    "section": "Data Access & Integrations",
+    "category": "Persistence Foundations"
+  },
+  {
+    "slug": "dirty-checking-and-flushing",
+    "title": "Dirty Checking & Flushing",
+    "id": "JVN154",
+    "priority": "P1",
+    "section": "Data Access & Integrations",
+    "category": "Persistence Foundations"
+  },
+  {
+    "slug": "entity-relationships-mappings-and-cascading",
+    "title": "Entity Relationships, Mappings & Cascading",
+    "id": "JVN155",
+    "priority": "P1",
+    "section": "Data Access & Integrations",
+    "category": "Persistence Foundations"
+  },
+  {
+    "slug": "lazy-vs-eager-loading-and-lazyinitializationexception",
+    "title": "Lazy vs Eager Loading & LazyInitializationException",
+    "id": "JVN156",
+    "priority": "P1",
+    "section": "Data Access & Integrations",
+    "category": "Hibernate & Spring Data in Practice"
+  },
+  {
+    "slug": "n-1-queries-in-hibernate-and-fixes",
+    "title": "N+1 Queries in Hibernate & Fixes",
+    "id": "JVN157",
+    "priority": "P1",
+    "section": "Data Access & Integrations",
+    "category": "Hibernate & Spring Data in Practice"
+  },
+  {
+    "slug": "spring-data-jpa-repositories-and-queries",
+    "title": "Spring Data JPA Repositories & Queries",
+    "id": "JVN158",
+    "priority": "P1",
+    "section": "Data Access & Integrations",
+    "category": "Hibernate & Spring Data in Practice"
+  },
+  {
+    "slug": "transactional-propagation-isolation-and-rollback",
+    "title": "@Transactional: Propagation, Isolation & Rollback",
+    "id": "JVN159",
+    "priority": "P1",
+    "section": "Data Access & Integrations",
+    "category": "Hibernate & Spring Data in Practice"
+  },
+  {
+    "slug": "optimistic-and-pessimistic-locking-with-jpa",
+    "title": "Optimistic & Pessimistic Locking with JPA",
+    "id": "JVN160",
+    "priority": "P1",
+    "section": "Data Access & Integrations",
+    "category": "Hibernate & Spring Data in Practice"
+  },
+  {
+    "slug": "hibernate-first-and-second-level-cache",
+    "title": "Hibernate First- & Second-Level Cache",
+    "id": "JVN161",
+    "priority": "P1",
+    "section": "Data Access & Integrations",
+    "category": "Hibernate & Spring Data in Practice"
+  },
+  {
+    "slug": "spring-data-r2dbc-and-reactive-persistence",
+    "title": "Spring Data R2DBC & Reactive Persistence",
+    "id": "JVN162",
+    "priority": "P1",
+    "section": "Data Access & Integrations",
+    "category": "Hibernate & Spring Data in Practice"
+  },
+  {
+    "slug": "jooq-mybatis-and-alternatives-to-jpa",
+    "title": "jOOQ, MyBatis & Alternatives to JPA",
+    "id": "JVN163",
+    "priority": "P1",
+    "section": "Data Access & Integrations",
+    "category": "Hibernate & Spring Data in Practice"
+  },
+  {
+    "slug": "kafka-with-spring-kafka",
+    "title": "Kafka with Spring Kafka",
+    "id": "JVN164",
+    "priority": "P1",
+    "section": "Data Access & Integrations",
+    "category": "Integrations"
+  },
+  {
+    "slug": "rabbitmq-with-spring-amqp",
+    "title": "RabbitMQ with Spring AMQP",
+    "id": "JVN165",
+    "priority": "P1",
+    "section": "Data Access & Integrations",
+    "category": "Integrations"
+  },
+  {
+    "slug": "redis-with-spring-data-redis",
+    "title": "Redis with Spring Data Redis",
+    "id": "JVN166",
+    "priority": "P1",
+    "section": "Data Access & Integrations",
+    "category": "Integrations"
+  },
+  {
+    "slug": "mongodb-with-spring-data",
+    "title": "MongoDB with Spring Data",
+    "id": "JVN167",
+    "priority": "P1",
+    "section": "Data Access & Integrations",
+    "category": "Integrations"
+  },
+  {
+    "slug": "java-calling-external-apis-timeouts-retries-and-pooling",
+    "title": "Calling External APIs: Timeouts, Retries & Pooling",
+    "id": "JVN168",
+    "priority": "P1",
+    "section": "Data Access & Integrations",
+    "category": "Integrations"
+  },
+  {
+    "slug": "schema-migrations-with-flyway-and-liquibase",
+    "title": "Schema Migrations with Flyway & Liquibase",
+    "id": "JVN169",
+    "priority": "P1",
+    "section": "Data Access & Integrations",
+    "category": "Integrations"
+  },
+  {
+    "slug": "distributed-scheduled-jobs-and-locks-with-shedlock",
+    "title": "Distributed Scheduled Jobs & Locks with ShedLock",
+    "id": "JVN170",
+    "priority": "P1",
+    "section": "Data Access & Integrations",
+    "category": "Integrations"
+  },
+  {
+    "slug": "json-with-jackson-mapping-and-pitfalls",
+    "title": "JSON with Jackson: Mapping & Pitfalls",
+    "id": "JVN171",
+    "priority": "P1",
+    "section": "Data Access & Integrations",
+    "category": "Integrations"
+  },
+  {
+    "slug": "layered-architecture-in-spring-applications",
+    "title": "Layered Architecture in Spring Applications",
+    "id": "JVN172",
+    "priority": "P1",
+    "section": "Architecture & Design Patterns",
+    "category": "Application Architecture"
+  },
+  {
+    "slug": "hexagonal-and-clean-architecture-in-java",
+    "title": "Hexagonal & Clean Architecture in Java",
+    "id": "JVN173",
+    "priority": "P1",
+    "section": "Architecture & Design Patterns",
+    "category": "Application Architecture"
+  },
+  {
+    "slug": "modular-monolith-with-spring-modulith",
+    "title": "Modular Monolith with Spring Modulith",
+    "id": "JVN174",
+    "priority": "P1",
+    "section": "Architecture & Design Patterns",
+    "category": "Application Architecture"
+  },
+  {
+    "slug": "domain-driven-design-in-java",
+    "title": "Domain-Driven Design in Java",
+    "id": "JVN175",
+    "priority": "P1",
+    "section": "Architecture & Design Patterns",
+    "category": "Application Architecture"
+  },
+  {
+    "slug": "dtos-mappers-and-mapstruct",
+    "title": "DTOs, Mappers & MapStruct",
+    "id": "JVN176",
+    "priority": "P1",
+    "section": "Architecture & Design Patterns",
+    "category": "Application Architecture"
+  },
+  {
+    "slug": "error-architecture-and-problem-details-rfc-9457",
+    "title": "Error Architecture & Problem Details (RFC 9457)",
+    "id": "JVN177",
+    "priority": "P1",
+    "section": "Architecture & Design Patterns",
+    "category": "Application Architecture"
+  },
+  {
+    "slug": "configuration-and-feature-flags-in-java-services",
+    "title": "Configuration & Feature Flags in Java Services",
+    "id": "JVN178",
+    "priority": "P1",
+    "section": "Architecture & Design Patterns",
+    "category": "Application Architecture"
+  },
+  {
+    "slug": "singleton-implementations-and-enum-singletons",
+    "title": "Singleton Implementations & Enum Singletons",
+    "id": "JVN179",
+    "priority": "P1",
+    "section": "Architecture & Design Patterns",
+    "category": "Java Design Patterns"
+  },
+  {
+    "slug": "builder-and-factory-patterns-in-java",
+    "title": "Builder & Factory Patterns in Java",
+    "id": "JVN180",
+    "priority": "P1",
+    "section": "Architecture & Design Patterns",
+    "category": "Java Design Patterns"
+  },
+  {
+    "slug": "strategy-and-template-method-in-spring",
+    "title": "Strategy & Template Method in Spring",
+    "id": "JVN181",
+    "priority": "P1",
+    "section": "Architecture & Design Patterns",
+    "category": "Java Design Patterns"
+  },
+  {
+    "slug": "proxy-and-decorator-via-spring-aop",
+    "title": "Proxy & Decorator via Spring AOP",
+    "id": "JVN182",
+    "priority": "P1",
+    "section": "Architecture & Design Patterns",
+    "category": "Java Design Patterns"
+  },
+  {
+    "slug": "observer-and-event-driven-design-in-java",
+    "title": "Observer & Event-Driven Design in Java",
+    "id": "JVN183",
+    "priority": "P1",
+    "section": "Architecture & Design Patterns",
+    "category": "Java Design Patterns"
+  },
+  {
+    "slug": "immutable-value-objects-and-fluent-apis",
+    "title": "Immutable Value Objects & Fluent APIs",
+    "id": "JVN184",
+    "priority": "P1",
+    "section": "Architecture & Design Patterns",
+    "category": "Java Design Patterns"
+  },
+  {
+    "slug": "microservices-with-spring-boot",
+    "title": "Microservices with Spring Boot",
+    "id": "JVN185",
+    "priority": "P1",
+    "section": "Architecture & Design Patterns",
+    "category": "Service Architecture & Messaging"
+  },
+  {
+    "slug": "inter-service-communication-in-java",
+    "title": "Inter-Service Communication in Java",
+    "id": "JVN186",
+    "priority": "P1",
+    "section": "Architecture & Design Patterns",
+    "category": "Service Architecture & Messaging"
+  },
+  {
+    "slug": "reactive-vs-thread-per-request-architecture",
+    "title": "Reactive vs Thread-per-Request Architecture",
+    "id": "JVN187",
+    "priority": "P1",
+    "section": "Architecture & Design Patterns",
+    "category": "Service Architecture & Messaging"
+  },
+  {
+    "slug": "multi-module-builds-and-java-monorepos",
+    "title": "Multi-Module Builds & Java Monorepos",
+    "id": "JVN188",
+    "priority": "P1",
+    "section": "Architecture & Design Patterns",
+    "category": "Service Architecture & Messaging"
+  },
+  {
+    "slug": "event-driven-services-with-kafka-and-spring",
+    "title": "Event-Driven Services with Kafka & Spring",
+    "id": "JVN189",
+    "priority": "P1",
+    "section": "Architecture & Design Patterns",
+    "category": "Service Architecture & Messaging"
+  },
+  {
+    "slug": "transactional-outbox-implementation-in-java",
+    "title": "Transactional Outbox Implementation in Java",
+    "id": "JVN190",
+    "priority": "P1",
+    "section": "Architecture & Design Patterns",
+    "category": "Service Architecture & Messaging"
+  },
+  {
+    "slug": "saga-implementation-with-spring",
+    "title": "Saga Implementation with Spring",
+    "id": "JVN191",
+    "priority": "P1",
+    "section": "Architecture & Design Patterns",
+    "category": "Service Architecture & Messaging"
+  },
+  {
+    "slug": "idempotent-message-consumers-in-java",
+    "title": "Idempotent Message Consumers in Java",
+    "id": "JVN192",
+    "priority": "P1",
+    "section": "Architecture & Design Patterns",
+    "category": "Service Architecture & Messaging"
+  },
+  {
+    "slug": "spring-security-architecture-and-filter-chain",
+    "title": "Spring Security Architecture & Filter Chain",
+    "id": "JVN193",
+    "priority": "P1",
+    "section": "Security",
+    "category": "Authentication & Authorisation"
+  },
+  {
+    "slug": "spring-security-authentication-flow-and-providers",
+    "title": "Spring Security Authentication Flow & Providers",
+    "id": "JVN194",
+    "priority": "P1",
+    "section": "Security",
+    "category": "Authentication & Authorisation"
+  },
+  {
+    "slug": "jwt-and-oauth2-resource-servers-in-spring",
+    "title": "JWT & OAuth2 Resource Servers in Spring",
+    "id": "JVN195",
+    "priority": "P1",
+    "section": "Security",
+    "category": "Authentication & Authorisation"
+  },
+  {
+    "slug": "oauth2-login-and-oidc-with-spring",
+    "title": "OAuth2 Login & OIDC with Spring",
+    "id": "JVN196",
+    "priority": "P1",
+    "section": "Security",
+    "category": "Authentication & Authorisation"
+  },
+  {
+    "slug": "method-level-security-and-authorisation",
+    "title": "Method-Level Security & Authorisation",
+    "id": "JVN197",
+    "priority": "P1",
+    "section": "Security",
+    "category": "Authentication & Authorisation"
+  },
+  {
+    "slug": "service-to-service-authentication-and-mtls",
+    "title": "Service-to-Service Authentication & mTLS",
+    "id": "JVN198",
+    "priority": "P1",
+    "section": "Security",
+    "category": "Authentication & Authorisation"
+  },
+  {
+    "slug": "insecure-deserialization-in-java",
+    "title": "Insecure Deserialization in Java",
+    "id": "JVN199",
+    "priority": "P1",
+    "section": "Security",
+    "category": "Java Vulnerabilities"
+  },
+  {
+    "slug": "sql-and-jpql-injection",
+    "title": "SQL & JPQL Injection",
+    "id": "JVN200",
+    "priority": "P1",
+    "section": "Security",
+    "category": "Java Vulnerabilities"
+  },
+  {
+    "slug": "xxe-and-xml-parser-hardening",
+    "title": "XXE & XML Parser Hardening",
+    "id": "JVN201",
+    "priority": "P1",
+    "section": "Security",
+    "category": "Java Vulnerabilities"
+  },
+  {
+    "slug": "log-injection-and-log4shell-lessons",
+    "title": "Log Injection & Log4Shell Lessons",
+    "id": "JVN202",
+    "priority": "P1",
+    "section": "Security",
+    "category": "Java Vulnerabilities"
+  },
+  {
+    "slug": "ssrf-and-path-traversal-in-java-services",
+    "title": "SSRF & Path Traversal in Java Services",
+    "id": "JVN203",
+    "priority": "P1",
+    "section": "Security",
+    "category": "Java Vulnerabilities"
+  },
+  {
+    "slug": "java-cryptography-architecture-jca-and-jce",
+    "title": "Java Cryptography Architecture: JCA & JCE",
+    "id": "JVN204",
+    "priority": "P1",
+    "section": "Security",
+    "category": "Cryptography & Hardening"
+  },
+  {
+    "slug": "password-encoding-and-secrets-in-java-apps",
+    "title": "Password Encoding & Secrets in Java Apps",
+    "id": "JVN205",
+    "priority": "P1",
+    "section": "Security",
+    "category": "Cryptography & Hardening"
+  },
+  {
+    "slug": "tls-keystores-and-truststores",
+    "title": "TLS, Keystores & Truststores",
+    "id": "JVN206",
+    "priority": "P1",
+    "section": "Security",
+    "category": "Cryptography & Hardening"
+  },
+  {
+    "slug": "csrf-cors-and-security-headers-in-spring",
+    "title": "CSRF, CORS & Security Headers in Spring",
+    "id": "JVN207",
+    "priority": "P1",
+    "section": "Security",
+    "category": "Cryptography & Hardening"
+  },
+  {
+    "slug": "dependency-vulnerability-scanning",
+    "title": "Dependency Vulnerability Scanning",
+    "id": "JVN208",
+    "priority": "P1",
+    "section": "Security",
+    "category": "Cryptography & Hardening"
+  },
+  {
+    "slug": "running-java-with-least-privilege",
+    "title": "Running Java with Least Privilege",
+    "id": "JVN209",
+    "priority": "P1",
+    "section": "Security",
+    "category": "Cryptography & Hardening"
+  },
+  {
+    "slug": "junit-5-fundamentals-and-test-lifecycle",
+    "title": "JUnit 5 Fundamentals & Test Lifecycle",
+    "id": "JVN210",
+    "priority": "P1",
+    "section": "Testing & Code Quality",
+    "category": "Testing"
+  },
+  {
+    "slug": "parameterized-and-dynamic-tests",
+    "title": "Parameterized & Dynamic Tests",
+    "id": "JVN211",
+    "priority": "P1",
+    "section": "Testing & Code Quality",
+    "category": "Testing"
+  },
+  {
+    "slug": "mockito-mocks-spies-and-argument-captors",
+    "title": "Mockito: Mocks, Spies & Argument Captors",
+    "id": "JVN212",
+    "priority": "P1",
+    "section": "Testing & Code Quality",
+    "category": "Testing"
+  },
+  {
+    "slug": "spring-boot-test-slices",
+    "title": "Spring Boot Test Slices",
+    "id": "JVN213",
+    "priority": "P1",
+    "section": "Testing & Code Quality",
+    "category": "Testing"
+  },
+  {
+    "slug": "integration-tests-with-testcontainers",
+    "title": "Integration Tests with Testcontainers",
+    "id": "JVN214",
+    "priority": "P1",
+    "section": "Testing & Code Quality",
+    "category": "Testing"
+  },
+  {
+    "slug": "testing-apis-with-mockmvc-and-webtestclient",
+    "title": "Testing APIs with MockMvc & WebTestClient",
+    "id": "JVN215",
+    "priority": "P1",
+    "section": "Testing & Code Quality",
+    "category": "Testing"
+  },
+  {
+    "slug": "testing-spring-security-applications",
+    "title": "Testing Spring Security Applications",
+    "id": "JVN216",
+    "priority": "P1",
+    "section": "Testing & Code Quality",
+    "category": "Testing"
+  },
+  {
+    "slug": "testing-concurrent-code",
+    "title": "Testing Concurrent Code",
+    "id": "JVN217",
+    "priority": "P1",
+    "section": "Testing & Code Quality",
+    "category": "Testing"
+  },
+  {
+    "slug": "contract-testing-with-spring-cloud-contract",
+    "title": "Contract Testing with Spring Cloud Contract",
+    "id": "JVN218",
+    "priority": "P1",
+    "section": "Testing & Code Quality",
+    "category": "Testing"
+  },
+  {
+    "slug": "coverage-and-mutation-testing-jacoco-and-pit",
+    "title": "Coverage & Mutation Testing: JaCoCo & PIT",
+    "id": "JVN219",
+    "priority": "P1",
+    "section": "Testing & Code Quality",
+    "category": "Testing"
+  },
+  {
+    "slug": "architecture-rules-with-archunit",
+    "title": "Architecture Rules with ArchUnit",
+    "id": "JVN220",
+    "priority": "P1",
+    "section": "Testing & Code Quality",
+    "category": "Testing"
+  },
+  {
+    "slug": "static-analysis-style-and-formatting-sonarqube-spotbugs-and-checkstyle",
+    "title": "Static Analysis, Style & Formatting: SonarQube, SpotBugs & Checkstyle",
+    "id": "JVN221",
+    "priority": "P1",
+    "section": "Testing & Code Quality",
+    "category": "Code Quality"
+  },
+  {
+    "slug": "lombok-benefits-and-pitfalls",
+    "title": "Lombok: Benefits & Pitfalls",
+    "id": "JVN222",
+    "priority": "P1",
+    "section": "Testing & Code Quality",
+    "category": "Code Quality"
+  },
+  {
+    "slug": "java-engineering-best-practices-and-code-review",
+    "title": "Java Engineering Best Practices & Code Review",
+    "id": "JVN223",
+    "priority": "P1",
+    "section": "Testing & Code Quality",
+    "category": "Code Quality"
+  },
+  {
+    "slug": "jvm-warm-up-and-jit-effects-on-benchmarks",
+    "title": "JVM Warm-Up & JIT Effects on Benchmarks",
+    "id": "JVN224",
+    "priority": "P1",
+    "section": "Performance & Debugging",
+    "category": "Performance"
+  },
+  {
+    "slug": "benchmarking-with-jmh",
+    "title": "Benchmarking with JMH",
+    "id": "JVN225",
+    "priority": "P1",
+    "section": "Performance & Debugging",
+    "category": "Performance"
+  },
+  {
+    "slug": "cpu-profiling-async-profiler-and-flame-graphs",
+    "title": "CPU Profiling: async-profiler & Flame Graphs",
+    "id": "JVN226",
+    "priority": "P1",
+    "section": "Performance & Debugging",
+    "category": "Performance"
+  },
+  {
+    "slug": "java-flight-recorder-and-mission-control",
+    "title": "Java Flight Recorder & Mission Control",
+    "id": "JVN227",
+    "priority": "P1",
+    "section": "Performance & Debugging",
+    "category": "Performance"
+  },
+  {
+    "slug": "object-allocation-and-gc-pressure",
+    "title": "Object Allocation & GC Pressure",
+    "id": "JVN228",
+    "priority": "P1",
+    "section": "Performance & Debugging",
+    "category": "Performance"
+  },
+  {
+    "slug": "string-and-collection-performance",
+    "title": "String & Collection Performance",
+    "id": "JVN229",
+    "priority": "P1",
+    "section": "Performance & Debugging",
+    "category": "Performance"
+  },
+  {
+    "slug": "connection-pool-and-thread-pool-sizing",
+    "title": "Connection Pool & Thread Pool Sizing",
+    "id": "JVN230",
+    "priority": "P1",
+    "section": "Performance & Debugging",
+    "category": "Performance"
+  },
+  {
+    "slug": "startup-optimisation-cds-aot-cache-and-native-images",
+    "title": "Startup Optimisation: CDS, AOT Cache & Native Images",
+    "id": "JVN231",
+    "priority": "P1",
+    "section": "Performance & Debugging",
+    "category": "Performance"
+  },
+  {
+    "slug": "throughput-and-latency-tuning-for-spring-apps",
+    "title": "Throughput & Latency Tuning for Spring Apps",
+    "id": "JVN232",
+    "priority": "P1",
+    "section": "Performance & Debugging",
+    "category": "Performance"
+  },
+  {
+    "slug": "heap-dumps-and-eclipse-mat",
+    "title": "Heap Dumps & Eclipse MAT",
+    "id": "JVN233",
+    "priority": "P1",
+    "section": "Performance & Debugging",
+    "category": "Debugging"
+  },
+  {
+    "slug": "thread-dumps-and-diagnosing-concurrency-bugs",
+    "title": "Thread Dumps & Diagnosing Concurrency Bugs",
+    "id": "JVN234",
+    "priority": "P1",
+    "section": "Performance & Debugging",
+    "category": "Debugging"
+  },
+  {
+    "slug": "diagnosing-high-cpu-in-java",
+    "title": "Diagnosing High CPU in Java",
+    "id": "JVN235",
+    "priority": "P1",
+    "section": "Performance & Debugging",
+    "category": "Debugging"
+  },
+  {
+    "slug": "diagnosing-memory-leaks-in-production",
+    "title": "Diagnosing Memory Leaks in Production",
+    "id": "JVN236",
+    "priority": "P1",
+    "section": "Performance & Debugging",
+    "category": "Debugging"
+  },
+  {
+    "slug": "jvm-tools-jcmd-jstat-and-jmap",
+    "title": "JVM Tools: jcmd, jstat & jmap",
+    "id": "JVN237",
+    "priority": "P1",
+    "section": "Performance & Debugging",
+    "category": "Debugging"
+  },
+  {
+    "slug": "remote-debugging-and-breakpoints",
+    "title": "Remote Debugging & Breakpoints",
+    "id": "JVN238",
+    "priority": "P1",
+    "section": "Performance & Debugging",
+    "category": "Debugging"
+  },
+  {
+    "slug": "metaspace-and-class-loader-leaks",
+    "title": "Metaspace & Class Loader Leaks",
+    "id": "JVN239",
+    "priority": "P1",
+    "section": "Performance & Debugging",
+    "category": "Debugging"
+  },
+  {
+    "slug": "debugging-spring-boot-startup-failures",
+    "title": "Debugging Spring Boot Startup Failures",
+    "id": "JVN240",
+    "priority": "P1",
+    "section": "Performance & Debugging",
+    "category": "Debugging"
+  },
+  {
+    "slug": "logging-with-slf4j-logback-and-structured-logs",
+    "title": "Logging with SLF4J, Logback & Structured Logs",
+    "id": "JVN241",
+    "priority": "P1",
+    "section": "Production Engineering",
+    "category": "Observability"
+  },
+  {
+    "slug": "metrics-with-micrometer",
+    "title": "Metrics with Micrometer",
+    "id": "JVN242",
+    "priority": "P1",
+    "section": "Production Engineering",
+    "category": "Observability"
+  },
+  {
+    "slug": "opentelemetry-and-distributed-tracing-in-java",
+    "title": "OpenTelemetry & Distributed Tracing in Java",
+    "id": "JVN243",
+    "priority": "P1",
+    "section": "Production Engineering",
+    "category": "Observability"
+  },
+  {
+    "slug": "spring-boot-actuator-and-health-checks",
+    "title": "Spring Boot Actuator & Health Checks",
+    "id": "JVN244",
+    "priority": "P1",
+    "section": "Production Engineering",
+    "category": "Observability"
+  },
+  {
+    "slug": "ci-pipelines-for-java-projects",
+    "title": "CI Pipelines for Java Projects",
+    "id": "JVN245",
+    "priority": "P1",
+    "section": "Production Engineering",
+    "category": "Deployment & Delivery"
+  },
+  {
+    "slug": "docker-images-for-java",
+    "title": "Docker Images for Java",
+    "id": "JVN246",
+    "priority": "P1",
+    "section": "Production Engineering",
+    "category": "Deployment & Delivery"
+  },
+  {
+    "slug": "jvm-container-resource-limits-and-oomkilled-troubleshooting",
+    "title": "JVM Container Resource Limits & OOMKilled Troubleshooting",
+    "id": "JVN247",
+    "priority": "P1",
+    "section": "Production Engineering",
+    "category": "Deployment & Delivery"
+  },
+  {
+    "slug": "java-on-kubernetes",
+    "title": "Java on Kubernetes",
+    "id": "JVN248",
+    "priority": "P1",
+    "section": "Production Engineering",
+    "category": "Deployment & Delivery"
+  },
+  {
+    "slug": "serverless-java-and-cold-starts",
+    "title": "Serverless Java & Cold Starts",
+    "id": "JVN249",
+    "priority": "P1",
+    "section": "Production Engineering",
+    "category": "Deployment & Delivery"
+  },
+  {
+    "slug": "zero-downtime-deploys-for-spring-services",
+    "title": "Zero-Downtime Deploys for Spring Services",
+    "id": "JVN250",
+    "priority": "P1",
+    "section": "Production Engineering",
+    "category": "Deployment & Delivery"
+  },
+  {
+    "slug": "java-and-spring-upgrades-java-8-11-17-21-25",
+    "title": "Java & Spring Upgrades: Java 8 → 11 → 17 → 21 → 25",
+    "id": "JVN251",
+    "priority": "P1",
+    "section": "Production Engineering",
+    "category": "Deployment & Delivery"
+  },
+  {
+    "slug": "timeouts-retries-and-circuit-breakers-with-resilience4j",
+    "title": "Timeouts, Retries & Circuit Breakers with Resilience4j",
+    "id": "JVN252",
+    "priority": "P1",
+    "section": "Production Engineering",
+    "category": "Reliability"
+  },
+  {
+    "slug": "graceful-shutdown-in-spring-boot",
+    "title": "Graceful Shutdown in Spring Boot",
+    "id": "JVN253",
+    "priority": "P1",
+    "section": "Production Engineering",
+    "category": "Reliability"
+  },
+  {
+    "slug": "load-testing-java-services",
+    "title": "Load Testing Java Services",
+    "id": "JVN254",
+    "priority": "P1",
+    "section": "Production Engineering",
+    "category": "Reliability"
+  },
+  {
+    "slug": "incident-debugging-for-jvm-services",
+    "title": "Incident Debugging for JVM Services",
+    "id": "JVN255",
+    "priority": "P1",
+    "section": "Production Engineering",
+    "category": "Reliability"
+  },
+  {
+    "slug": "practice-java-implement-equals-and-hashcode-correctly",
+    "title": "Implement equals & hashCode Correctly",
+    "id": "JVN256",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Core Java & Collections Challenges"
+  },
+  {
+    "slug": "practice-java-build-an-immutable-class",
+    "title": "Build an Immutable Class",
+    "id": "JVN257",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Core Java & Collections Challenges"
+  },
+  {
+    "slug": "practice-java-implement-a-hashmap-from-scratch",
+    "title": "Implement a HashMap from Scratch",
+    "id": "JVN258",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Core Java & Collections Challenges"
+  },
+  {
+    "slug": "practice-java-lru-cache-with-linkedhashmap",
+    "title": "LRU Cache with LinkedHashMap",
+    "id": "JVN259",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Core Java & Collections Challenges"
+  },
+  {
+    "slug": "practice-java-custom-comparator-sorting",
+    "title": "Custom Comparator Sorting",
+    "id": "JVN260",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Core Java & Collections Challenges"
+  },
+  {
+    "slug": "practice-java-stream-api-data-transformations",
+    "title": "Stream API Data Transformations",
+    "id": "JVN261",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Core Java & Collections Challenges"
+  },
+  {
+    "slug": "practice-java-generic-type-safe-container",
+    "title": "Generic Type-Safe Container",
+    "id": "JVN262",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Core Java & Collections Challenges"
+  },
+  {
+    "slug": "practice-java-predict-the-output-string-pool-and-autoboxing",
+    "title": "Predict the Output: String Pool & Autoboxing",
+    "id": "JVN263",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Core Java & Collections Challenges"
+  },
+  {
+    "slug": "practice-java-implement-a-custom-iterator",
+    "title": "Implement a Custom Iterator",
+    "id": "JVN264",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Core Java & Collections Challenges"
+  },
+  {
+    "slug": "practice-java-thread-safe-singleton",
+    "title": "Thread-Safe Singleton",
+    "id": "JVN265",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Concurrency Challenges"
+  },
+  {
+    "slug": "practice-java-producer-consumer-with-blockingqueue",
+    "title": "Producer-Consumer with BlockingQueue",
+    "id": "JVN266",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Concurrency Challenges"
+  },
+  {
+    "slug": "practice-java-print-odd-and-even-with-two-threads",
+    "title": "Print Odd & Even with Two Threads",
+    "id": "JVN267",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Concurrency Challenges"
+  },
+  {
+    "slug": "practice-java-implement-a-thread-pool",
+    "title": "Implement a Thread Pool",
+    "id": "JVN268",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Concurrency Challenges"
+  },
+  {
+    "slug": "practice-java-rate-limiter-with-semaphores",
+    "title": "Rate Limiter with Semaphores",
+    "id": "JVN269",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Concurrency Challenges"
+  },
+  {
+    "slug": "practice-java-parallel-aggregation-with-completablefuture",
+    "title": "Parallel Aggregation with CompletableFuture",
+    "id": "JVN270",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Concurrency Challenges"
+  },
+  {
+    "slug": "practice-java-find-and-fix-a-deadlock",
+    "title": "Find & Fix a Deadlock",
+    "id": "JVN271",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Concurrency Challenges"
+  },
+  {
+    "slug": "practice-java-thread-safe-counter-synchronized-vs-atomic-vs-longadder",
+    "title": "Thread-Safe Counter: synchronized vs Atomic vs LongAdder",
+    "id": "JVN272",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Concurrency Challenges"
+  },
+  {
+    "slug": "practice-java-migrate-a-thread-pool-to-virtual-threads",
+    "title": "Migrate a Thread Pool to Virtual Threads",
+    "id": "JVN273",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Concurrency Challenges"
+  },
+  {
+    "slug": "practice-java-crud-rest-api-with-spring-boot",
+    "title": "CRUD REST API with Spring Boot",
+    "id": "JVN274",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Spring & API Challenges"
+  },
+  {
+    "slug": "practice-java-global-exception-handling-with-controlleradvice",
+    "title": "Global Exception Handling with @ControllerAdvice",
+    "id": "JVN275",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Spring & API Challenges"
+  },
+  {
+    "slug": "practice-java-jwt-auth-with-spring-security",
+    "title": "JWT Auth with Spring Security",
+    "id": "JVN276",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Spring & API Challenges"
+  },
+  {
+    "slug": "practice-java-pagination-and-filtering-with-spring-data",
+    "title": "Pagination & Filtering with Spring Data",
+    "id": "JVN277",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Spring & API Challenges"
+  },
+  {
+    "slug": "practice-java-fix-n-1-in-a-jpa-endpoint",
+    "title": "Fix N+1 in a JPA Endpoint",
+    "id": "JVN278",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Spring & API Challenges"
+  },
+  {
+    "slug": "practice-java-idempotent-payment-endpoint",
+    "title": "Idempotent Payment Endpoint",
+    "id": "JVN279",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Spring & API Challenges"
+  },
+  {
+    "slug": "practice-java-file-upload-and-download-service",
+    "title": "File Upload & Download Service",
+    "id": "JVN280",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Spring & API Challenges"
+  },
+  {
+    "slug": "practice-java-kafka-producer-and-consumer-with-retries",
+    "title": "Kafka Producer & Consumer with Retries",
+    "id": "JVN281",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Spring & API Challenges"
+  },
+  {
+    "slug": "practice-java-build-a-custom-spring-boot-starter",
+    "title": "Build a Custom Spring Boot Starter",
+    "id": "JVN282",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Spring & API Challenges"
+  },
+  {
+    "slug": "practice-java-refactor-a-spring-app-into-hexagonal-architecture",
+    "title": "Refactor a Spring App into Hexagonal Architecture",
+    "id": "JVN283",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Architecture & Scaling Challenges"
+  },
+  {
+    "slug": "practice-java-split-a-monolith-module-into-a-service",
+    "title": "Split a Monolith Module into a Service",
+    "id": "JVN284",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Architecture & Scaling Challenges"
+  },
+  {
+    "slug": "practice-java-circuit-breaker-with-resilience4j",
+    "title": "Circuit Breaker with Resilience4j",
+    "id": "JVN285",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Architecture & Scaling Challenges"
+  },
+  {
+    "slug": "practice-java-distributed-scheduler-with-shedlock",
+    "title": "Distributed Scheduler with ShedLock",
+    "id": "JVN286",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Architecture & Scaling Challenges"
+  },
+  {
+    "slug": "practice-java-multi-tenant-spring-boot-service",
+    "title": "Multi-Tenant Spring Boot Service",
+    "id": "JVN287",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Architecture & Scaling Challenges"
+  },
+  {
+    "slug": "practice-java-event-driven-order-service",
+    "title": "Event-Driven Order Service",
+    "id": "JVN288",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Architecture & Scaling Challenges"
+  },
+  {
+    "slug": "practice-java-reactive-endpoint-with-webflux",
+    "title": "Reactive Endpoint with WebFlux",
+    "id": "JVN289",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Architecture & Scaling Challenges"
+  },
+  {
+    "slug": "practice-java-caching-layer-with-spring-cache-and-redis",
+    "title": "Caching Layer with Spring Cache & Redis",
+    "id": "JVN290",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Architecture & Scaling Challenges"
+  },
+  {
+    "slug": "practice-java-reliable-event-publishing-from-a-spring-service",
+    "title": "Reliable Event Publishing from a Spring Service",
+    "id": "JVN291",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Architecture & Scaling Challenges"
+  },
+  {
+    "slug": "practice-java-find-a-memory-leak-from-a-heap-dump",
+    "title": "Find a Memory Leak from a Heap Dump",
+    "id": "JVN292",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Debugging & Production Challenges"
+  },
+  {
+    "slug": "practice-java-diagnose-high-cpu-from-thread-dumps",
+    "title": "Diagnose High CPU from Thread Dumps",
+    "id": "JVN293",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Debugging & Production Challenges"
+  },
+  {
+    "slug": "practice-java-fix-long-gc-pauses",
+    "title": "Fix Long GC Pauses",
+    "id": "JVN294",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Debugging & Production Challenges"
+  },
+  {
+    "slug": "practice-java-fix-lazyinitializationexception-in-production",
+    "title": "Fix LazyInitializationException in Production",
+    "id": "JVN295",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Debugging & Production Challenges"
+  },
+  {
+    "slug": "practice-java-tune-a-thread-pool-under-load",
+    "title": "Tune a Thread Pool Under Load",
+    "id": "JVN296",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Debugging & Production Challenges"
+  },
+  {
+    "slug": "practice-java-fix-connection-pool-exhaustion",
+    "title": "Fix Connection Pool Exhaustion",
+    "id": "JVN297",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Debugging & Production Challenges"
+  },
+  {
+    "slug": "practice-java-reduce-spring-boot-startup-time",
+    "title": "Reduce Spring Boot Startup Time",
+    "id": "JVN298",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Debugging & Production Challenges"
+  },
+  {
+    "slug": "practice-java-fix-an-oomkilled-jvm-in-kubernetes",
+    "title": "Fix an OOMKilled JVM in Kubernetes",
+    "id": "JVN299",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Debugging & Production Challenges"
+  },
+  {
+    "slug": "practice-java-upgrade-a-service-from-java-8-to-25",
+    "title": "Upgrade a Service from Java 8 to 25",
+    "id": "JVN300",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Debugging & Production Challenges"
+  }
+]

@@ -1,0 +1,16 @@
+ok - 8 steps with the planned engines, RECAP last
+ok - shown nodes exist, at most 3 labels per view, text sizes
+ok - step 1: direct 3 lines and 3 addresses, event view 1 address, fourth subscriber with producer unchanged
+ok - columns board: 4 rows x 3 columns, short cells, pointers in text
+ok - sort board: 8+ messages, commands vs events vs query, reasons, grey item
+ok - fan-out trace: 8 frames, B down while A and C acked, B receives after recovery
+ok - risk trace: duplicate dropped by id, same key ordered, additive accepted and breaking flagged
+ok - sim specs pass validateSim
+ok - event mode: producer latency flat across subscriber count, slow and down; backlog grows then drains
+ok - sync mode: latency rises with consumers and a slow one, and fails with one down; switching back reverses
+ok - notes and text carry the model's numbers, name every switch and counter, say illustrative
+ok - pick board: 4+ scenarios, unanswered, each names a cost accepted, no AI
+ok - flip board covers definitions, delivery risks, trade-off list and pointers
+13 checks passed
+LOOK - step 1 (Announce): 6 nodes in one stage
+layout-lint: ok (8 steps)

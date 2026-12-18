@@ -1,0 +1,17 @@
+/* StageWait: a row of named boxes. Box, wire, tag and bar looks come from SpofWait.module.css. */
+.art {
+  display: grid;
+  padding: 14px 12px;
+}
+.row {
+  display: grid;
+  grid-template-columns: var(--cols);
+  align-items: center;
+  gap: 4px;
+}
+@container (max-width: 560px) {
+  .row {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: stretch;
+  }
+}

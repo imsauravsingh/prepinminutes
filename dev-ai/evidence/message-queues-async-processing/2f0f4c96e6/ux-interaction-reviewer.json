@@ -1,0 +1,13 @@
+{"status":"PASS","revision":"2f0f4c96e6","summary":"Report.json desktop/phone PASS, no overflow; full-page and step 1 layouts are clean with no clipping. Step 1 has a mild label/edge crowding and the known phone scale issue.",
+"findings":[
+{"severity":"MEDIUM","category":"layout","step":1,"expected":"'3 s inline' pill sits clear of the Web app to Slow job edge and the ghosted Queue lane","actual":"The pill overlaps the ghosted queue lane and the edge line passes behind/next to it; the Queue label sits right above the edge, so the centre of the scene is crowded","fix":"Move the '3 s inline' label below the lane (e.g. under Slow job or further down-left) or shorten it"},
+{"severity":"LOW","category":"layout","step":1,"expected":"Readable diagram text on phone","actual":"Diagram renders ~0.55 scale on phone (node sublabels tiny); known engine-wide scene.ts fit() limitation","fix":"Engine backlog, not lesson-fixable"}
+],
+"inspected":{
+"header":{"status":"PASS","evidence":"phone-full.jpg, desktop-full.jpg","reference":"_reference/desktop-header.png"},
+"metric-tiles":{"status":"PASS","evidence":"desktop-full.jpg","reference":"_reference/metric-tiles.png"},
+"stage-controls":{"status":"PASS","evidence":"desktop-step1.jpg","reference":"_reference/stage-controls.png"},
+"step-panel":{"status":"PASS","evidence":"desktop-full.jpg","reference":"_reference/step-panel.png"},
+"learn-list":{"status":"PASS","evidence":"phone-full.jpg","reference":"_reference/learn-list.png"},
+"stepper":{"status":"PASS","evidence":"phone-full.jpg, desktop-full.jpg","reference":"_reference/stepper.png"},
+"diagram":{"status":"PASS","evidence":"desktop-step1.jpg, phone-step1.jpg","reference":"_reference/diagram.png"}}}

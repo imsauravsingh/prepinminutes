@@ -1,0 +1,14 @@
+{
+  "status": "PASS",
+  "revision": "ec4288aff1",
+  "summary": "The learning order runs from problem to definitions, SLI choice, tail, fan-out, budget, decisions and recap, and each contract objective is met against its acceptance criterion. The stage-tab references (Comparison table, Worked example, Message diagram) match the stated tab names. I found nothing worth a fix.",
+  "objectives": {
+    "O1": "MET",
+    "O2": "MET",
+    "O3": "MET",
+    "O4": "MET",
+    "O5": "MET"
+  },
+  "findings": [],
+  "inspected": {}
+}

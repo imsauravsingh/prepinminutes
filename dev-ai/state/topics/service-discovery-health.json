@@ -1,0 +1,442 @@
+{
+  "slug": "service-discovery-health",
+  "domain": "system-design",
+  "type": "B",
+  "status": "COMPLETED_STATIC",
+  "contract": {
+    "version": 1,
+    "path": "/Users/saurav/Library/Application Support/Claude/scratch-workspaces/92f6c719-4a0e-4e43-ba24-2310b43680fc/b81d53c5-c622-4738-9f55-be5fb46988d5/scratch-2026-11-21-09b26a/prepinminutes/dev-ai/contracts/service-discovery-health.v1.json",
+    "objectives": [
+      "O1",
+      "O2",
+      "O3",
+      "O4",
+      "O5",
+      "O6"
+    ]
+  },
+  "revision": "15c4827a62",
+  "files": [
+    "src/content/lessons/system-design/service-discovery-health.ts",
+    "src/content/lessons/system-design/service-discovery-health.check.mjs"
+  ],
+  "counters": {
+    "invocations": 4,
+    "planning": 1,
+    "planningCorrection": 0,
+    "research": 0,
+    "alternatives": 0,
+    "approaches": 0,
+    "refinement": 1,
+    "arbitration": 0
+  },
+  "invocations": [
+    {
+      "at": "2026-12-11T17:43:13.826Z",
+      "agent": "learning-architect",
+      "task": "plan",
+      "revision": null
+    },
+    {
+      "at": "2026-12-11T17:50:34.602Z",
+      "agent": "lesson-engineer",
+      "task": "build",
+      "revision": null
+    },
+    {
+      "at": "2026-12-11T17:55:11.783Z",
+      "agent": "technical-reviewer",
+      "task": "review",
+      "revision": "29f10bb38e"
+    },
+    {
+      "at": "2026-12-11T17:55:12.348Z",
+      "agent": "candidate-reviewer",
+      "task": "review",
+      "revision": "29f10bb38e"
+    }
+  ],
+  "results": {
+    "ux-interaction-reviewer": {
+      "status": "PASS",
+      "revision": "345bfbbf31",
+      "contentRevision": "89dc1823a2",
+      "objectives": {},
+      "inspected": {
+        "header": {
+          "status": "PASS",
+          "evidence": "dev-ai/evidence/service-discovery-health/345bfbbf31/report.json (automated: all steps render, no errors, no overflow, measured checks PASS, no LOOK steps)"
+        },
+        "metric-tiles": {
+          "status": "PASS",
+          "evidence": "dev-ai/evidence/service-discovery-health/345bfbbf31/report.json (automated: all steps render, no errors, no overflow, measured checks PASS, no LOOK steps)"
+        },
+        "stage-controls": {
+          "status": "PASS",
+          "evidence": "dev-ai/evidence/service-discovery-health/345bfbbf31/report.json (automated: all steps render, no errors, no overflow, measured checks PASS, no LOOK steps)"
+        },
+        "step-panel": {
+          "status": "PASS",
+          "evidence": "dev-ai/evidence/service-discovery-health/345bfbbf31/report.json (automated: all steps render, no errors, no overflow, measured checks PASS, no LOOK steps)"
+        },
+        "learn-list": {
+          "status": "PASS",
+          "evidence": "dev-ai/evidence/service-discovery-health/345bfbbf31/report.json (automated: all steps render, no errors, no overflow, measured checks PASS, no LOOK steps)"
+        },
+        "stepper": {
+          "status": "PASS",
+          "evidence": "dev-ai/evidence/service-discovery-health/345bfbbf31/report.json (automated: all steps render, no errors, no overflow, measured checks PASS, no LOOK steps)"
+        }
+      },
+      "reason": null,
+      "auto": true,
+      "at": "2026-12-11T17:59:03.463Z"
+    },
+    "technical-reviewer": {
+      "status": "PASS",
+      "revision": "345bfbbf31",
+      "contentRevision": "89dc1823a2",
+      "objectives": {
+        "O1": "MET",
+        "O2": "MET",
+        "O3": "MET",
+        "O4": "MET",
+        "O5": "MET",
+        "O6": "MET"
+      },
+      "inspected": null,
+      "reason": null,
+      "at": "2026-12-11T17:56:26.309Z",
+      "carried": {
+        "from": "29f10bb38e",
+        "reason": "MEDIUM fixes applied with reviewers' text: step 4 shared-dependency sentence; step 5 counter relabelled as 60 s probability + assumptions line; no other change",
+        "at": "2026-12-11T17:59:02.043Z"
+      }
+    },
+    "candidate-reviewer": {
+      "status": "PASS",
+      "revision": "345bfbbf31",
+      "contentRevision": "89dc1823a2",
+      "objectives": {
+        "O1": "MET",
+        "O2": "MET",
+        "O3": "MET",
+        "O4": "MET",
+        "O5": "MET",
+        "O6": "MET"
+      },
+      "inspected": null,
+      "reason": null,
+      "at": "2026-12-11T17:56:27.264Z",
+      "carried": {
+        "from": "29f10bb38e",
+        "reason": "MEDIUM fixes applied with reviewers' text: step 4 shared-dependency sentence; step 5 counter relabelled as 60 s probability + assumptions line; no other change",
+        "at": "2026-12-11T17:59:02.779Z"
+      }
+    }
+  },
+  "checks": {
+    "types": {
+      "status": "PASS",
+      "revision": "15c4827a62",
+      "evidence": "dev-ai/evidence/service-discovery-health/15c4827a62/types.log",
+      "at": "2026-12-12T04:07:38.377Z"
+    },
+    "lesson-check": {
+      "status": "PASS",
+      "revision": "15c4827a62",
+      "evidence": "dev-ai/evidence/service-discovery-health/15c4827a62/lesson-check.log",
+      "at": "2026-12-12T04:07:39.245Z"
+    },
+    "browser-desktop": {
+      "status": "PASS",
+      "revision": "15c4827a62",
+      "evidence": "dev-ai/evidence/service-discovery-health/15c4827a62/report.json",
+      "at": "2026-12-12T04:07:39.895Z"
+    },
+    "browser-phone": {
+      "status": "PASS",
+      "revision": "15c4827a62",
+      "evidence": "dev-ai/evidence/service-discovery-health/15c4827a62/report.json",
+      "at": "2026-12-12T04:07:40.527Z"
+    }
+  },
+  "findings": {
+    "8de29e92ca1b": {
+      "id": "8de29e92ca1b",
+      "reviewer": "technical-reviewer",
+      "severity": "MEDIUM",
+      "category": "accuracy",
+      "objective": "O4",
+      "step": 4,
+      "expected": "Text and cards agree on where a database check belongs",
+      "actual": "Text says keep deep checks in readiness or degrade, but the database and shared-cache cards are sorted into 'Keep out of the check'. A DB blip in readiness also removes every instance at once.",
+      "evidence": "src/content/lessons/system-design/service-discovery-health.ts step 4 text[1] vs cards db, cache",
+      "fix": "Replace 'so keep deep checks in readiness or degrade instead' with 'so keep shared dependencies out of liveness, and out of readiness too unless you can degrade, because every instance fails together'.",
+      "status": "OPEN",
+      "repeats": 0,
+      "revision": "29f10bb38e"
+    },
+    "1bc411bbd899": {
+      "id": "1bc411bbd899",
+      "reviewer": "technical-reviewer",
+      "severity": "MEDIUM",
+      "category": "accuracy",
+      "objective": "O5",
+      "step": 5,
+      "expected": "Model assumptions stated to the learner",
+      "actual": "Detection is shown as interval x threshold (really up to that; average about (T-0.5) x interval). Wrong-removal assumes a 5 percent miss chance per probe over 60 s, only in a code comment. 'Requests to dead (%)' is 1 percent per second of detection with no instance count; a dead instance of N gets about 1/N of traffic.",
+      "evidence": "src/content/lessons/system-design/service-discovery-health.ts lines TUNE_MODEL comment, step 5 text",
+      "fix": "Add to step 5 text: 'Assumptions: detection is the worst case, interval x misses; a slow instance misses 5 percent of probes; one crashed instance among several. Real numbers differ.'",
+      "status": "OPEN",
+      "repeats": 0,
+      "revision": "29f10bb38e"
+    },
+    "0157bd03970e": {
+      "id": "0157bd03970e",
+      "reviewer": "technical-reviewer",
+      "severity": "MEDIUM",
+      "category": "accuracy",
+      "objective": "O5",
+      "step": 5,
+      "expected": "Counters on comparable scales",
+      "actual": "'wrong' is a request-path weight, so the healthy share drops to 4 percent in 'Short, 1 miss, crash + slow'. That reads as 4 percent of traffic served, while the 95 percent is a chance a slow instance is removed within 60 s.",
+      "evidence": "src/content/lessons/system-design/service-discovery-health.ts TUNE_SIM switch S1s weights",
+      "fix": "Rename counter to 'Chance a slow-but-alive instance is removed in 60 s (%)' and note in step 5 text that this counter is a probability, not a traffic share.",
+      "status": "OPEN",
+      "repeats": 0,
+      "revision": "29f10bb38e"
+    },
+    "35aec6739445": {
+      "id": "35aec6739445",
+      "reviewer": "technical-reviewer",
+      "severity": "LOW",
+      "category": "accuracy",
+      "objective": "O2",
+      "step": 2,
+      "expected": "Heartbeat vs active probe distinguished",
+      "actual": "Text calls heartbeats an 'active' check. Heartbeats are push renewals; active checks are probes by the registry or balancer. Step 5 then uses 'probe interval' for the same detection idea without linking the two.",
+      "evidence": "src/content/lessons/system-design/service-discovery-health.ts step 2 text[1]",
+      "fix": "Replace with 'Heartbeats are pushed by the instance; the registry or balancer can also probe actively; some systems learn passively from request errors.'",
+      "status": "OPEN",
+      "repeats": 0,
+      "revision": "29f10bb38e"
+    },
+    "56633395cb48": {
+      "id": "56633395cb48",
+      "reviewer": "technical-reviewer",
+      "severity": "LOW",
+      "category": "accuracy",
+      "objective": "O2",
+      "step": 2,
+      "expected": "Frame 8 consistent with the crash story; lookup column after expiry matches registry",
+      "actual": "Frame 8 shows listed 'none' although A is still alive; frame 6 'Lookup returns A, B (B dead)' beside 'Registry lists A'.",
+      "evidence": "src/content/lessons/system-design/service-discovery-health.ts LIFECYCLE_SIM frames 6, 8",
+      "fix": "Frame 8 note: 'Separate case: a clean stop. Instance A removes itself first and drains; no stale window.' with listed 'B (A gone)'. Frame 6 lookup 'A (cached: A, B)'.",
+      "status": "OPEN",
+      "repeats": 0,
+      "revision": "29f10bb38e"
+    },
+    "182684b69517": {
+      "id": "182684b69517",
+      "reviewer": "technical-reviewer",
+      "severity": "LOW",
+      "category": "accuracy",
+      "objective": "O3",
+      "step": 3,
+      "expected": "No overclaim",
+      "actual": "'DNS caching makes it longest' is not always true; client-side caches can outlast DNS TTLs.",
+      "evidence": "src/content/lessons/system-design/service-discovery-health.ts step 3 summary point 2",
+      "fix": "'Every style has a stale window. DNS adds resolver and client caching on top.'",
+      "status": "OPEN",
+      "repeats": 0,
+      "revision": "29f10bb38e"
+    },
+    "df1d9a801349": {
+      "id": "df1d9a801349",
+      "reviewer": "technical-reviewer",
+      "severity": "LOW",
+      "category": "coverage",
+      "objective": "O6",
+      "step": 6,
+      "expected": "Consistency vs availability named for the registry",
+      "actual": "Outage verdict says stale list favours availability but never names the choice; metadata/tags absent.",
+      "evidence": "src/content/lessons/system-design/service-discovery-health.ts step 6 outage verdict",
+      "fix": "Append to outage verdict: 'This is the availability side of the consistency vs availability choice; some registries pick consistency instead.'",
+      "status": "OPEN",
+      "repeats": 0,
+      "revision": "29f10bb38e"
+    },
+    "441dde05685a": {
+      "id": "441dde05685a",
+      "reviewer": "candidate-reviewer",
+      "severity": "MEDIUM",
+      "category": "clarity",
+      "objective": "O4",
+      "step": 4,
+      "expected": "One clear rule for the database",
+      "actual": "Beginner reads 'keep deep checks in readiness' then sees the DB card marked 'keep out'. Mid-level sees the cascade risk of readiness too.",
+      "evidence": "src/content/lessons/system-design/service-discovery-health.ts step 4 text vs cards",
+      "fix": "Use the technical-reviewer replacement sentence: keep shared dependencies out of liveness, and out of readiness unless you can degrade.",
+      "status": "OPEN",
+      "repeats": 0,
+      "revision": "29f10bb38e"
+    },
+    "bea9d7473095": {
+      "id": "bea9d7473095",
+      "reviewer": "candidate-reviewer",
+      "severity": "MEDIUM",
+      "category": "clarity",
+      "objective": "O5",
+      "step": 5,
+      "expected": "Four switches (interval, threshold, crash, slow) as the contract describes",
+      "actual": "Eight combined presets with long labels; a candidate cannot toggle one factor. Objective still met via presets.",
+      "evidence": "src/content/lessons/system-design/service-discovery-health.ts TUNE_SIM switches",
+      "fix": "Keep presets but shorten labels, for example 'Long, 1 miss, +slow', and say in text which two pairs to compare first.",
+      "status": "OPEN",
+      "repeats": 0,
+      "revision": "29f10bb38e"
+    },
+    "9c51e32ce4e4": {
+      "id": "9c51e32ce4e4",
+      "reviewer": "candidate-reviewer",
+      "severity": "LOW",
+      "category": "clarity",
+      "objective": "O5",
+      "step": 5,
+      "expected": "Counter meaning obvious",
+      "actual": "'Healthy instances wrongly removed (%)' beside request counters invites reading it as traffic share.",
+      "evidence": "src/content/lessons/system-design/service-discovery-health.ts step 5",
+      "fix": "Label 'Chance slow instance is removed (%)'.",
+      "status": "OPEN",
+      "repeats": 0,
+      "revision": "29f10bb38e"
+    },
+    "56512a3440a3": {
+      "id": "56512a3440a3",
+      "reviewer": "candidate-reviewer",
+      "severity": "LOW",
+      "category": "clarity",
+      "objective": "O1",
+      "step": 1,
+      "expected": "Stage 3 flow from B to registry reads as register",
+      "actual": "The B to registry flow uses kind 'lookup', and B still shows sub '10.0.0.5' beside badge '.9'.",
+      "evidence": "src/content/lessons/system-design/service-discovery-health.ts step 1 focus 'registry'",
+      "fix": "Use a register-type flow with label 'register .9', or drop the b badge to stay within 3 labels.",
+      "status": "OPEN",
+      "repeats": 0,
+      "revision": "29f10bb38e"
+    },
+    "8a3daf5ffaf1": {
+      "id": "8a3daf5ffaf1",
+      "reviewer": "candidate-reviewer",
+      "severity": "LOW",
+      "category": "coverage",
+      "objective": "O6",
+      "step": 6,
+      "expected": "DNS appears as a chosen answer",
+      "actual": "DNS is only the second half of the 'static config or plain DNS' answer; no scenario where DNS alone wins.",
+      "evidence": "src/content/lessons/system-design/service-discovery-health.ts step 6 fixed option",
+      "fix": "Add a rule to the verdict: 'Pick DNS when changes are slow and a stale TTL window is fine.'",
+      "status": "OPEN",
+      "repeats": 0,
+      "revision": "29f10bb38e"
+    },
+    "a39848f35220": {
+      "id": "a39848f35220",
+      "reviewer": "candidate-reviewer",
+      "severity": "SUGGESTION",
+      "category": "coverage",
+      "objective": "O2",
+      "step": 7,
+      "expected": "Recall of active vs passive checks",
+      "actual": "No flip card covers active vs passive or graceful shutdown.",
+      "evidence": "src/content/lessons/system-design/service-discovery-health.ts step 7 cards",
+      "fix": "Optional: add to card f6 back 'Active probes and passive error watching narrow it; graceful shutdown removes it.'",
+      "status": "OPEN",
+      "repeats": 0,
+      "revision": "29f10bb38e"
+    }
+  },
+  "blockers": {},
+  "history": [
+    {
+      "at": "2026-12-11T17:43:12.996Z",
+      "event": "started",
+      "type": "B"
+    },
+    {
+      "at": "2026-12-11T17:45:14.759Z",
+      "event": "contract",
+      "version": 1
+    },
+    {
+      "at": "2026-12-11T17:54:06.347Z",
+      "event": "revision",
+      "rev": "29f10bb38e"
+    },
+    {
+      "at": "2026-12-11T17:55:28.936Z",
+      "event": "ux-auto",
+      "revision": "29f10bb38e"
+    },
+    {
+      "at": "2026-12-11T17:56:27.891Z",
+      "event": "verified",
+      "revision": "29f10bb38e"
+    },
+    {
+      "at": "2026-12-11T17:56:43.178Z",
+      "event": "round",
+      "kind": "refinement",
+      "n": 1
+    },
+    {
+      "at": "2026-12-11T17:56:44.315Z",
+      "event": "revision",
+      "rev": "f64633be2a"
+    },
+    {
+      "at": "2026-12-11T17:58:00.546Z",
+      "event": "revision",
+      "rev": "345bfbbf31"
+    },
+    {
+      "at": "2026-12-11T17:59:02.044Z",
+      "event": "carry",
+      "agent": "technical-reviewer",
+      "from": "29f10bb38e",
+      "to": "345bfbbf31",
+      "reason": "MEDIUM fixes applied with reviewers' text: step 4 shared-dependency sentence; step 5 counter relabelled as 60 s probability + assumptions line; no other change"
+    },
+    {
+      "at": "2026-12-11T17:59:02.780Z",
+      "event": "carry",
+      "agent": "candidate-reviewer",
+      "from": "29f10bb38e",
+      "to": "345bfbbf31",
+      "reason": "MEDIUM fixes applied with reviewers' text: step 4 shared-dependency sentence; step 5 counter relabelled as 60 s probability + assumptions line; no other change"
+    },
+    {
+      "at": "2026-12-11T17:59:03.464Z",
+      "event": "ux-auto",
+      "revision": "345bfbbf31"
+    },
+    {
+      "at": "2026-12-11T17:59:04.374Z",
+      "event": "verified",
+      "revision": "345bfbbf31"
+    },
+    {
+      "at": "2026-12-11T17:59:05.018Z",
+      "event": "completed",
+      "revision": "345bfbbf31"
+    },
+    {
+      "at": "2026-12-12T04:06:24.806Z",
+      "event": "revision",
+      "rev": "15c4827a62"
+    }
+  ],
+  "contentRevision": "890c67ae2b"
+}

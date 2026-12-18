@@ -1,0 +1,94 @@
+{
+  "topic": "monolith-to-microservices",
+  "id": "FND003",
+  "title": "Architecture Styles: Monolith to Microservices",
+  "domain": "system-design",
+  "section": "Intermediate",
+  "category": "Architecture Styles",
+  "priority": "P1",
+  "type": "C",
+  "audience": "Beginner to mid-level. Knows what a service, an API and a database are, and has met sync vs async calls and scaling. Tends to treat microservices as the modern default and a monolith as legacy. May not be able to say what splitting costs.",
+  "objectives": [
+    { "id": "O1", "text": "Describe a monolith (one deployable, one codebase, usually one database) and a microservice system (independently deployable services, each owning its data), and what each makes easy.", "acceptance": "A diagram step shows the same shop (orders, payments, catalog) first as one box with one DB, then as three services each with its own DB. Each form carries at most 3 labels, including 'one deploy' vs 'deploy each alone'. Step text names what each form makes easy (simple calls and transactions vs independent releases and scaling).", "interview": "What is the difference between a monolith and microservices?" },
+    { "id": "O2", "text": "Name what splitting buys (independent deploys, independent scaling, team autonomy, fault isolation) and what it costs (network calls, partial failure, no cross-service transactions, harder debugging, ops overhead).", "acceptance": "A compare board has one row per quality (at least 6, such as deploy, scaling, a failure, a data change, debugging, team coordination) and columns 'monolith', 'microservices', 'who wins'. Cells under 10 words, row-by-row reveal. At least 3 rows are won by the monolith.", "interview": "What are the downsides of microservices?" },
+    { "id": "O3", "text": "See what a split changes at run time: an in-process call becomes a network call that can be slow or fail, and a failure can cascade.", "acceptance": "A live sim has switches for 'call style' (in-process vs network between services), 'slow inventory service' and 'timeout and fallback on/off'. Counters for request latency, error rate and calls per checkout change with the switches. The slow service raises latency and errors only in network mode, and the fallback lowers errors. The check file proves direction only; text says every number is illustrative.", "interview": "What new failure modes appear when you split a monolith?" },
+    { "id": "O4", "text": "Decide where to cut: boundaries follow business capabilities (bounded contexts) and data ownership, not technical layers; avoid a shared database and chatty services.", "acceptance": "A sort board places at least 8 proposed splits or service designs into 'good boundary' / 'bad boundary' with a one-line reason each. Bad ones include layer split (UI service, DB service), shared DB between services, nano-services that need 5 calls per request. Good ones include a payments capability that owns its data.", "interview": "How would you decide the service boundaries?" },
+    { "id": "O5", "text": "Migrate incrementally: strangler approach, extract one capability at a time behind a routing layer, move its data last and carefully, and keep the monolith until each piece is proven. Also the modular monolith as a middle option.", "acceptance": "A trace has at least 6 frames: modular monolith, add routing layer, extract one low-coupling service, route a slice of traffic, move its data with a stated cost (dual write or sync period), retire the old code. A stage label shows progress. The final frame lists at least one revisit or rollback trigger.", "interview": "How would you migrate a monolith to microservices without a big-bang rewrite?" },
+    { "id": "O6", "text": "Judge when to stay monolith, go modular, or split, and say it with the cost accepted.", "acceptance": "A pick board has at least 4 scenarios (3-person startup MVP, one hot component with different scaling, 200 engineers blocking each other's releases, team without ops or monitoring maturity), each with plausible wrong options. Explanations name the signal and the cost accepted. A flip board recalls the split signals, costs and the migration steps.", "interview": "Would you start this new product as microservices?" }
+  ],
+  "mandatoryConcepts": [
+    "Monolith vs microservices definitions and what each makes easy",
+    "Benefits of splitting: independent deploy and scaling, team autonomy, fault isolation, tech freedom",
+    "Costs of splitting: network latency and partial failure, distributed data and no cross-service ACID transactions, operational and debugging overhead, versioning of APIs between services",
+    "Service boundaries by business capability and data ownership (database per service, no shared DB)",
+    "Strangler-style incremental migration; avoid big-bang rewrite",
+    "When not to split: small team, unclear domain, no ops maturity; modular monolith as default start",
+    "Distributed monolith as the failure mode of a bad split"
+  ],
+  "supportingConcepts": [
+    "Conway's law as one sentence: service boundaries tend to mirror team boundaries",
+    "Modular monolith: enforced module boundaries inside one deployable",
+    "Cascading failure, timeouts and fallbacks named only; mechanics pointed elsewhere",
+    "Observability need (tracing, logs per request) as a cost, one sentence",
+    "Real-world note: companies have both split (large orgs) and merged services back; say it as context, not as a verdict"
+  ],
+  "prerequisites": ["sync-vs-async-communication", "api-communication-fundamentals", "horizontal-vs-vertical-scaling", "tradeoffs-technology-selection"],
+  "misconceptions": [
+    "Microservices are always better or more modern (they trade simplicity for independence and only pay off at team or scale pressure).",
+    "Microservices means many small services (the unit is a business capability, not lines of code; too small gives chatty nano-services).",
+    "Splitting the code is enough (services that share a database or must deploy together are a distributed monolith).",
+    "A monolith cannot scale (it scales horizontally behind a load balancer; the limit is mostly coordination and the shared release).",
+    "Services can still do ACID transactions across each other (they cannot; this needs sagas or design change, pointed to saga-pattern-cqrs).",
+    "Migration is a rewrite (incremental extraction beats big-bang)."
+  ],
+  "interviewQuestions": [
+    "Monolith vs microservices: how do you choose?",
+    "What are the downsides of microservices?",
+    "How would you decide service boundaries?",
+    "How would you migrate a monolith to microservices?",
+    "What is a distributed monolith?",
+    "Would you start a new product with microservices?",
+    "How do you handle a transaction that spans two services?"
+  ],
+  "steps": [
+    { "n": 1, "goal": "Same shop, two shapes: one deployable with one DB vs independent services each owning data (O1).", "engine": "diagram", "why": "A structure with flow: show orders, payments, catalog first in one box, then split. Max 3 labels per form. Calls inside the box are in-process; between services they cross the network, shown as a visibly different line. Does not teach gateway or discovery mechanics." },
+    { "n": 2, "goal": "Gain and pay: compare the two on deploy, scaling, failure, data change, debugging and team coordination (O2).", "engine": "board:columns", "why": "Pure comparison, row-by-row reveal. Columns monolith, microservices, who wins. At least 3 rows won by the monolith so it does not read as a sales pitch. Cells under 10 words." },
+    { "n": 3, "goal": "Feel the cost: switch a call from in-process to network, slow one service, then add timeout and fallback (O3).", "engine": "prepsim:live", "why": "Switches and counters show what a split changes at run time (latency, error rate, calls per checkout). Failure and cascade are best seen by toggling. Only existing PrepSim live features; all values illustrative; check file proves direction. Retry, circuit breaker mechanics are pointed to resilience topics." },
+    { "n": 4, "goal": "Where to cut: sort 8 proposed boundaries into good and bad (O4).", "engine": "board:sort", "why": "Classification with a reason each. Good: by capability, owns its data. Bad: by layer, shared database, nano-service needing many calls, splitting before the domain is understood. Names distributed monolith." },
+    { "n": 5, "goal": "Strangler migration: modular monolith, routing layer, extract one service, shift traffic, move data, retire old code (O5).", "engine": "prepsim:trace", "why": "State over time with a stage label across at least 6 frames; data move and rollback are visible per frame. Routing layer is mentioned only as a box with a pointer to api-gateway-reverse-proxy. Cross-service data consistency and events point to saga-pattern-cqrs and event-driven-pub-sub; service lookup points to service-discovery-health." },
+    { "n": 6, "goal": "Decide four scenarios: stay, go modular, or split, and state the cost accepted (O6).", "engine": "board:pick", "why": "Applied judgment with plausible wrong options: MVP team of 3 (modular monolith), one hot component (extract only it), 200 engineers blocked by shared release (split by capability), no monitoring or on-call maturity (delay split). Explanations name signal and cost." },
+    { "n": 7, "goal": "Say it: split signals, costs, boundary rule, migration steps, 30-second answer (O2, O4, O5, O6).", "engine": "board:flip", "why": "Recall of facts and the interview answer template: choice, reason, cost accepted, revisit trigger. Ends with pointers to neighbouring topics." }
+  ],
+  "engines": ["diagram", "board:columns", "prepsim:live", "board:sort", "prepsim:trace", "board:pick", "board:flip"],
+  "scenarios": [
+    { "id": "S1", "change": "Step 1: move from monolith view to split view", "expect": "one box becomes three services with own DBs; in-process lines become network lines; at most 3 labels per view" },
+    { "id": "S2", "change": "Step 2: reveal all rows", "expect": "at least 6 rows, at least 3 won by monolith, no row says always or best" },
+    { "id": "S3", "change": "Step 3: set network call, slow inventory, fallback off, then fallback on", "expect": "latency and error rate rise with the slow service in network mode only; fallback lowers errors; in-process mode shows no network failure but a shared deploy note" },
+    { "id": "S4", "change": "Step 4: place all 8 designs", "expect": "layer split, shared DB and nano-services are flagged bad with a reason; capability plus owned data is accepted" },
+    { "id": "S5", "change": "Step 5: advance through all frames", "expect": "stage label advances, one capability moves at a time, data move states its cost, final frame has a rollback or revisit trigger" },
+    { "id": "S6", "change": "Step 6: choose a wrong option", "expect": "feedback names the signal missing or the cost ignored and what the right option costs" }
+  ],
+  "outOfScope": [
+    "API gateway mechanics (api-gateway-reverse-proxy)",
+    "Event-driven design, brokers and pub/sub (event-driven-pub-sub)",
+    "Service discovery and health checks (service-discovery-health)",
+    "Sagas and CQRS in detail (saga-pattern-cqrs)",
+    "Service mesh, Kubernetes and container tooling",
+    "Circuit breaker and retry mechanics beyond naming",
+    "Full domain-driven design theory",
+    "AI/LLM topics"
+  ],
+  "files": [
+    "src/content/lessons/system-design/monolith-to-microservices.ts",
+    "src/content/lessons/system-design/monolith-to-microservices.check.mjs"
+  ],
+  "assumptions": [
+    "No research: monolith vs microservices, strangler pattern, database per service and distributed monolith are standard interview material and well established. Sources empty.",
+    "All numbers illustrative and labelled; check file proves counter direction only.",
+    "No Try It: no existing rules module fits; PrepSim live covers the what-if.",
+    "Skeleton deliberately avoids columns+pick+flip only: diagram, two PrepSim, a sort, plus one each of columns, pick, flip.",
+    "Neighbour topics (api-gateway-reverse-proxy, event-driven-pub-sub, service-discovery-health, saga-pattern-cqrs) own their details; this lesson only points to them by name.",
+    "P1 and id FND003 taken from dev-ai/state/curriculum/system-design.json."
+  ],
+  "engineChange": null
+}

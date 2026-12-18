@@ -1,0 +1,352 @@
+{
+  "slug": "fault-tolerance-failover",
+  "domain": "system-design",
+  "type": "B",
+  "status": "COMPLETED_STATIC",
+  "contract": {
+    "version": 1,
+    "path": "/Users/saurav/Library/Application Support/Claude/scratch-workspaces/92f6c719-4a0e-4e43-ba24-2310b43680fc/b81d53c5-c622-4738-9f55-be5fb46988d5/scratch-2026-11-21-09b26a/prepinminutes/dev-ai/contracts/fault-tolerance-failover.v1.json",
+    "objectives": [
+      "O1",
+      "O2",
+      "O3",
+      "O4",
+      "O5",
+      "O6"
+    ]
+  },
+  "revision": "4e2aad1dc1",
+  "files": [
+    "src/content/lessons/system-design/fault-tolerance-failover.ts",
+    "src/content/lessons/system-design/fault-tolerance-failover.check.mjs"
+  ],
+  "counters": {
+    "invocations": 4,
+    "planning": 1,
+    "planningCorrection": 0,
+    "research": 0,
+    "alternatives": 0,
+    "approaches": 0,
+    "refinement": 1,
+    "arbitration": 0
+  },
+  "invocations": [
+    {
+      "at": "2026-12-12T03:30:26.828Z",
+      "agent": "learning-architect",
+      "task": "plan",
+      "revision": null
+    },
+    {
+      "at": "2026-12-12T03:32:04.792Z",
+      "agent": "lesson-engineer",
+      "task": "build",
+      "revision": null
+    },
+    {
+      "at": "2026-12-12T03:37:22.871Z",
+      "agent": "technical-reviewer",
+      "task": "review",
+      "revision": "be75d98b07"
+    },
+    {
+      "at": "2026-12-12T03:39:15.220Z",
+      "agent": "lesson-engineer",
+      "task": "fix",
+      "revision": "be75d98b07"
+    }
+  ],
+  "results": {
+    "technical-reviewer": {
+      "status": "PASS",
+      "revision": "4e2aad1dc1",
+      "contentRevision": "3c220f0230",
+      "objectives": {
+        "O1": "MET",
+        "O2": "MET",
+        "O3": "MET",
+        "O4": "MET",
+        "O5": "MET",
+        "O6": "MET"
+      },
+      "inspected": {},
+      "reason": null,
+      "at": "2026-12-12T03:39:11.468Z",
+      "carried": {
+        "from": "be75d98b07",
+        "reason": "PASS; only its own MEDIUM/LOW fixes and wording applied, all checks pass",
+        "at": "2026-12-12T04:09:13.727Z"
+      }
+    },
+    "candidate-reviewer": {
+      "status": "PASS",
+      "revision": "4e2aad1dc1",
+      "contentRevision": "3c220f0230",
+      "objectives": {
+        "O1": "MET",
+        "O2": "MET",
+        "O3": "MET",
+        "O4": "MET",
+        "O5": "MET",
+        "O6": "MET"
+      },
+      "inspected": {},
+      "reason": null,
+      "at": "2026-12-12T03:39:13.000Z",
+      "carried": {
+        "from": "be75d98b07",
+        "reason": "PASS; only its own MEDIUM/LOW fixes and wording applied, all checks pass",
+        "at": "2026-12-12T04:09:14.411Z"
+      }
+    },
+    "ux-interaction-reviewer": {
+      "status": "PASS",
+      "revision": "4e2aad1dc1",
+      "contentRevision": "3c220f0230",
+      "objectives": {},
+      "inspected": {
+        "header": {
+          "status": "PASS",
+          "evidence": "dev-ai/evidence/fault-tolerance-failover/4e2aad1dc1/report.json (automated: all steps render, no errors, no overflow, measured checks PASS, no LOOK steps)"
+        },
+        "metric-tiles": {
+          "status": "PASS",
+          "evidence": "dev-ai/evidence/fault-tolerance-failover/4e2aad1dc1/report.json (automated: all steps render, no errors, no overflow, measured checks PASS, no LOOK steps)"
+        },
+        "stage-controls": {
+          "status": "PASS",
+          "evidence": "dev-ai/evidence/fault-tolerance-failover/4e2aad1dc1/report.json (automated: all steps render, no errors, no overflow, measured checks PASS, no LOOK steps)"
+        },
+        "step-panel": {
+          "status": "PASS",
+          "evidence": "dev-ai/evidence/fault-tolerance-failover/4e2aad1dc1/report.json (automated: all steps render, no errors, no overflow, measured checks PASS, no LOOK steps)"
+        },
+        "learn-list": {
+          "status": "PASS",
+          "evidence": "dev-ai/evidence/fault-tolerance-failover/4e2aad1dc1/report.json (automated: all steps render, no errors, no overflow, measured checks PASS, no LOOK steps)"
+        },
+        "stepper": {
+          "status": "PASS",
+          "evidence": "dev-ai/evidence/fault-tolerance-failover/4e2aad1dc1/report.json (automated: all steps render, no errors, no overflow, measured checks PASS, no LOOK steps)"
+        }
+      },
+      "reason": null,
+      "auto": true,
+      "at": "2026-12-12T04:09:13.002Z"
+    }
+  },
+  "checks": {
+    "types": {
+      "status": "PASS",
+      "revision": "4e2aad1dc1",
+      "evidence": "dev-ai/evidence/fault-tolerance-failover/4e2aad1dc1/types.log",
+      "at": "2026-12-12T04:09:04.365Z"
+    },
+    "lesson-check": {
+      "status": "PASS",
+      "revision": "4e2aad1dc1",
+      "evidence": "dev-ai/evidence/fault-tolerance-failover/4e2aad1dc1/lesson-check.log",
+      "at": "2026-12-12T04:09:05.230Z"
+    },
+    "browser-desktop": {
+      "status": "PASS",
+      "revision": "4e2aad1dc1",
+      "evidence": "dev-ai/evidence/fault-tolerance-failover/4e2aad1dc1/report.json",
+      "at": "2026-12-12T04:09:05.855Z"
+    },
+    "browser-phone": {
+      "status": "PASS",
+      "revision": "4e2aad1dc1",
+      "evidence": "dev-ai/evidence/fault-tolerance-failover/4e2aad1dc1/report.json",
+      "at": "2026-12-12T04:09:06.458Z"
+    }
+  },
+  "findings": {
+    "f331976902fe": {
+      "id": "f331976902fe",
+      "reviewer": "technical-reviewer",
+      "severity": "MEDIUM",
+      "category": "accuracy",
+      "objective": "O6",
+      "step": 6,
+      "expected": "Every DR tier keeps point-in-time backups, because replication copies deletes and corruption. Backup-restore is not the only tier that protects against them.",
+      "actual": "The backup-and-restore row note says it is 'the only tier that protects against deletes'. A candidate repeating this in an interview would be wrong. It also conflicts with the lesson's own point that backups are kept separately.",
+      "evidence": "fault-tolerance-failover.ts:645 (compare notes[0])",
+      "fix": "Replace the note with: \"Back up to another region and rebuild when needed. Backups cost little and are what protect against deletes and corruption, so keep them in every tier, because replication copies the damage.\"",
+      "status": "OPEN",
+      "repeats": 0,
+      "revision": "be75d98b07"
+    },
+    "240a23ef1ab7": {
+      "id": "240a23ef1ab7",
+      "reviewer": "technical-reviewer",
+      "severity": "MEDIUM",
+      "category": "accuracy",
+      "objective": "O5",
+      "step": 5,
+      "expected": "A virtual IP normally needs the old and new node on one network. In cloud setups, zones are usually separate subnets, so cross-zone redirect uses a floating or managed endpoint, a load balancer or a proxy.",
+      "actual": "The Redirect card says the VIP is 'fast, same subnet'. The final design (step 8) then puts one VIP in front of a primary in zone A and a replica in zone B. A mid-level candidate may say 'VIP across AZs' and get challenged.",
+      "evidence": "fault-tolerance-failover.ts:590 and :281",
+      "fix": "Line 590: \"Three ways. A <b>virtual IP</b> (or floating address) moves to the new node: fast, but it usually needs both nodes on one network, so across zones use a managed endpoint or a proxy. <b>DNS</b> updates the name, but caches hold the old answer until the TTL, and some ignore it. A <b>proxy</b> forwards to whichever node is primary and switches at once.\" Line 281: change 'through a virtual IP' to 'through a virtual IP (in a cloud, a floating endpoint that can move between zones)'.",
+      "status": "OPEN",
+      "repeats": 0,
+      "revision": "be75d98b07"
+    },
+    "7a9c60d1469e": {
+      "id": "7a9c60d1469e",
+      "reviewer": "technical-reviewer",
+      "severity": "LOW",
+      "category": "accuracy",
+      "objective": "O3",
+      "step": 4,
+      "expected": "Semi-sync guarantees the replica has received the record, and it still loses data if the primary and that replica fail together.",
+      "actual": "The text says 'nothing confirmed is lost' with no condition. Frame 3 shows lag '0 ms', but semi-sync only means the log is received, not applied.",
+      "evidence": "fault-tolerance-failover.ts:559, :99-102",
+      "fix": "Line 559, replace 'so nothing confirmed is lost, at +2 ms per commit.' with 'so a confirmed order is on a second machine and survives losing the primary (not both machines at once), at +2 ms per commit.'",
+      "status": "OPEN",
+      "repeats": 0,
+      "revision": "be75d98b07"
+    },
+    "76b26cf373e9": {
+      "id": "76b26cf373e9",
+      "reviewer": "technical-reviewer",
+      "severity": "LOW",
+      "category": "accuracy",
+      "objective": "O1",
+      "step": 2,
+      "expected": "The cost claim should match the table. Cold standby is the lowest cost, and only hot standby is 'roughly double'. HA and FT are goals, not levels, so 'Six levels' is wrong.",
+      "actual": "The summary says each step toward no interruption 'roughly doubles what you run'. This contradicts the 'Lowest' and 'Low to moderate' cost cards. The prompt 'Six levels' counts HA and FT as levels.",
+      "evidence": "fault-tolerance-failover.ts:517 and :467",
+      "fix": "Line 517: \"Cost rises with each step: cold is lowest, hot roughly doubles what you run, active-active adds spare capacity on top.\" Line 467: prompt \"Six rows, four questions\".",
+      "status": "OPEN",
+      "repeats": 0,
+      "revision": "be75d98b07"
+    },
+    "3d88b8dcbef5": {
+      "id": "3d88b8dcbef5",
+      "reviewer": "candidate-reviewer",
+      "severity": "MEDIUM",
+      "category": "coverage",
+      "objective": "O4",
+      "step": 4,
+      "expected": "The contract misconception 'Two zones at 80% each is redundant (one loss means 160% on the survivor)' is shown, since it is the classic interview trap.",
+      "actual": "Step 4 gives the (N-1)/N ceiling but never shows what goes wrong when the zones sit above it, so the candidate never sees the failure case.",
+      "evidence": "fault-tolerance-failover.ts:560 (step 4 text[1])",
+      "fix": "Append to text[1]: \" Two zones at 80% each look redundant, but one loss puts 160% on the survivor, so it overloads and the second zone fails too.\"",
+      "status": "OPEN",
+      "repeats": 0,
+      "revision": "be75d98b07"
+    },
+    "adf06b3917a0": {
+      "id": "adf06b3917a0",
+      "reviewer": "candidate-reviewer",
+      "severity": "LOW",
+      "category": "clarity",
+      "objective": "O1",
+      "step": 1,
+      "expected": "Cold standby should show the same recovery time as in step 2.",
+      "actual": "Step 1 lumps 'Cold or warm standby' under 'Minutes to start', but step 2 says cold is 'Hours' and warm is 'Minutes'.",
+      "evidence": "fault-tolerance-failover.ts:343-350 vs :477-478",
+      "fix": "Set interaction to \"A spare is off (cold) or small (warm) and is started on demand.\", useWhen to \"Minutes (warm) to hours (cold) of downtime are fine and cost matters.\", and cost to \"Minutes to hours to start and catch up.\"",
+      "status": "OPEN",
+      "repeats": 0,
+      "revision": "be75d98b07"
+    },
+    "f67bc3aec344": {
+      "id": "f67bc3aec344",
+      "reviewer": "candidate-reviewer",
+      "severity": "LOW",
+      "category": "clarity",
+      "objective": "O6",
+      "step": 7,
+      "expected": "The 'what would change it' text should point to a different tier from the best fit already given.",
+      "actual": "The best fit is 'Backup-restore or pilot light', but the reconsider text says 'move up to pilot light', which is already in the best fit.",
+      "evidence": "fault-tolerance-failover.ts:699 and :702",
+      "fix": "Reconsider: \"If finance needs reports back within the hour, choose pilot light, not backup-restore; if it must be minutes, warm standby.\"",
+      "status": "OPEN",
+      "repeats": 0,
+      "revision": "be75d98b07"
+    },
+    "7fc17ae50e07": {
+      "id": "7fc17ae50e07",
+      "reviewer": "candidate-reviewer",
+      "severity": "LOW",
+      "category": "clarity",
+      "objective": "O3",
+      "step": 4,
+      "expected": "Frame 5 title and instruction say plainly what is shown.",
+      "actual": "'Replay with a slow replica' and 'Frame 5 replays a slow replica' suggest a replay button or log replay, but frame 5 is a new case.",
+      "evidence": "fault-tolerance-failover.ts:108 and :548",
+      "fix": "Line 108: start the note with \"<b>Slow replica</b>:\". Line 548: end with \"Frame 5 shows what happens when the replica goes silent.\"",
+      "status": "OPEN",
+      "repeats": 0,
+      "revision": "be75d98b07"
+    }
+  },
+  "blockers": {},
+  "history": [
+    {
+      "at": "2026-12-12T03:28:33.391Z",
+      "event": "started",
+      "type": "B"
+    },
+    {
+      "at": "2026-12-12T03:31:33.525Z",
+      "event": "contract",
+      "version": 1
+    },
+    {
+      "at": "2026-12-12T03:37:22.126Z",
+      "event": "revision",
+      "rev": "be75d98b07"
+    },
+    {
+      "at": "2026-12-12T03:39:14.184Z",
+      "event": "round",
+      "kind": "refinement",
+      "n": 1
+    },
+    {
+      "at": "2026-12-12T03:56:52.797Z",
+      "event": "revision",
+      "rev": "3433a41e3e"
+    },
+    {
+      "at": "2026-12-12T04:07:46.118Z",
+      "event": "revision",
+      "rev": "4e2aad1dc1"
+    },
+    {
+      "at": "2026-12-12T04:09:13.003Z",
+      "event": "ux-auto",
+      "revision": "4e2aad1dc1"
+    },
+    {
+      "at": "2026-12-12T04:09:13.728Z",
+      "event": "carry",
+      "agent": "technical-reviewer",
+      "from": "be75d98b07",
+      "to": "4e2aad1dc1",
+      "reason": "PASS; only its own MEDIUM/LOW fixes and wording applied, all checks pass"
+    },
+    {
+      "at": "2026-12-12T04:09:14.412Z",
+      "event": "carry",
+      "agent": "candidate-reviewer",
+      "from": "be75d98b07",
+      "to": "4e2aad1dc1",
+      "reason": "PASS; only its own MEDIUM/LOW fixes and wording applied, all checks pass"
+    },
+    {
+      "at": "2026-12-12T04:09:15.183Z",
+      "event": "verified",
+      "revision": "4e2aad1dc1"
+    },
+    {
+      "at": "2026-12-12T04:09:15.895Z",
+      "event": "completed",
+      "revision": "4e2aad1dc1"
+    }
+  ],
+  "contentRevision": "3c220f0230"
+}

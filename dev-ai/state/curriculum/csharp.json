@@ -1,0 +1,2298 @@
+[
+  {
+    "slug": "what-net-is-runtime-sdk-and-languages",
+    "title": "What .NET Is: Runtime, SDK & Languages",
+    "id": "CSN001",
+    "priority": "P1",
+    "section": "C# & .NET Fundamentals",
+    "category": "Platform"
+  },
+  {
+    "slug": "net-versions-lts-vs-sts-and-support-lifecycle",
+    "title": ".NET Versions, LTS vs STS & Support Lifecycle",
+    "id": "CSN002",
+    "priority": "P1",
+    "section": "C# & .NET Fundamentals",
+    "category": "Platform"
+  },
+  {
+    "slug": "net-framework-vs-net-core-vs-mono",
+    "title": ".NET Framework vs .NET (Core) vs Mono",
+    "id": "CSN003",
+    "priority": "P1",
+    "section": "C# & .NET Fundamentals",
+    "category": "Platform"
+  },
+  {
+    "slug": "how-c-compiles-roslyn-il-and-the-clr",
+    "title": "How C# Compiles: Roslyn, IL & the CLR",
+    "id": "CSN004",
+    "priority": "P1",
+    "section": "C# & .NET Fundamentals",
+    "category": "Platform"
+  },
+  {
+    "slug": "net-use-cases-and-limitations",
+    "title": ".NET Use Cases & Limitations",
+    "id": "CSN005",
+    "priority": "P1",
+    "section": "C# & .NET Fundamentals",
+    "category": "Platform"
+  },
+  {
+    "slug": "the-dotnet-cli-new-build-run-and-test",
+    "title": "The dotnet CLI: new, build, run & test",
+    "id": "CSN006",
+    "priority": "P1",
+    "section": "C# & .NET Fundamentals",
+    "category": "Tooling & Projects"
+  },
+  {
+    "slug": "projects-solutions-and-the-csproj-file",
+    "title": "Projects, Solutions & the .csproj File",
+    "id": "CSN007",
+    "priority": "P1",
+    "section": "C# & .NET Fundamentals",
+    "category": "Tooling & Projects"
+  },
+  {
+    "slug": "nuget-packages-and-central-package-management",
+    "title": "NuGet Packages & Central Package Management",
+    "id": "CSN008",
+    "priority": "P1",
+    "section": "C# & .NET Fundamentals",
+    "category": "Tooling & Projects"
+  },
+  {
+    "slug": "target-frameworks-and-multi-targeting",
+    "title": "Target Frameworks & Multi-Targeting",
+    "id": "CSN009",
+    "priority": "P1",
+    "section": "C# & .NET Fundamentals",
+    "category": "Tooling & Projects"
+  },
+  {
+    "slug": "configuration-appsettings-environments-and-options",
+    "title": "Configuration: appsettings, Environments & Options",
+    "id": "CSN010",
+    "priority": "P1",
+    "section": "C# & .NET Fundamentals",
+    "category": "Tooling & Projects"
+  },
+  {
+    "slug": "value-types-vs-reference-types",
+    "title": "Value Types vs Reference Types",
+    "id": "CSN011",
+    "priority": "P1",
+    "section": "C# & .NET Fundamentals",
+    "category": "Language Basics"
+  },
+  {
+    "slug": "variables-var-const-and-readonly",
+    "title": "Variables, var, const & readonly",
+    "id": "CSN012",
+    "priority": "P1",
+    "section": "C# & .NET Fundamentals",
+    "category": "Language Basics"
+  },
+  {
+    "slug": "strings-stringbuilder-and-interpolation",
+    "title": "Strings, StringBuilder & Interpolation",
+    "id": "CSN013",
+    "priority": "P1",
+    "section": "C# & .NET Fundamentals",
+    "category": "Language Basics"
+  },
+  {
+    "slug": "nullable-value-types-and-nullable-reference-types",
+    "title": "Nullable Value Types & Nullable Reference Types",
+    "id": "CSN014",
+    "priority": "P1",
+    "section": "C# & .NET Fundamentals",
+    "category": "Language Basics"
+  },
+  {
+    "slug": "control-flow-and-pattern-based-switch",
+    "title": "Control Flow & Pattern-Based switch",
+    "id": "CSN015",
+    "priority": "P1",
+    "section": "C# & .NET Fundamentals",
+    "category": "Language Basics"
+  },
+  {
+    "slug": "operators-casting-and-boxing",
+    "title": "Operators, Casting & Boxing",
+    "id": "CSN016",
+    "priority": "P1",
+    "section": "C# & .NET Fundamentals",
+    "category": "Language Basics"
+  },
+  {
+    "slug": "classes-structs-and-records",
+    "title": "Classes, Structs & Records",
+    "id": "CSN017",
+    "priority": "P1",
+    "section": "Core C# Language",
+    "category": "Types & OOP"
+  },
+  {
+    "slug": "csharp-inheritance-abstract-classes-and-interfaces",
+    "title": "Inheritance, Abstract Classes & Interfaces",
+    "id": "CSN018",
+    "priority": "P1",
+    "section": "Core C# Language",
+    "category": "Types & OOP"
+  },
+  {
+    "slug": "default-interface-methods-and-static-abstract-members",
+    "title": "Default Interface Methods & Static Abstract Members",
+    "id": "CSN019",
+    "priority": "P1",
+    "section": "Core C# Language",
+    "category": "Types & OOP"
+  },
+  {
+    "slug": "properties-indexers-and-init-only-setters",
+    "title": "Properties, Indexers & Init-Only Setters",
+    "id": "CSN020",
+    "priority": "P1",
+    "section": "Core C# Language",
+    "category": "Types & OOP"
+  },
+  {
+    "slug": "primary-constructors-c-12",
+    "title": "Primary Constructors (C# 12)",
+    "id": "CSN021",
+    "priority": "P1",
+    "section": "Core C# Language",
+    "category": "Types & OOP"
+  },
+  {
+    "slug": "access-modifiers-and-sealed",
+    "title": "Access Modifiers & sealed",
+    "id": "CSN022",
+    "priority": "P1",
+    "section": "Core C# Language",
+    "category": "Types & OOP"
+  },
+  {
+    "slug": "equality-equals-gethashcode-and-iequatable",
+    "title": "Equality: Equals, GetHashCode & IEquatable",
+    "id": "CSN023",
+    "priority": "P1",
+    "section": "Core C# Language",
+    "category": "Types & OOP"
+  },
+  {
+    "slug": "extension-methods-and-extension-members-c-14",
+    "title": "Extension Methods & Extension Members (C# 14)",
+    "id": "CSN024",
+    "priority": "P1",
+    "section": "Core C# Language",
+    "category": "Types & OOP"
+  },
+  {
+    "slug": "partial-classes-and-partial-members",
+    "title": "Partial Classes & Partial Members",
+    "id": "CSN025",
+    "priority": "P1",
+    "section": "Core C# Language",
+    "category": "Types & OOP"
+  },
+  {
+    "slug": "delegates-func-and-action",
+    "title": "Delegates, Func & Action",
+    "id": "CSN026",
+    "priority": "P1",
+    "section": "Core C# Language",
+    "category": "Functions & Modern Features"
+  },
+  {
+    "slug": "events-in-c",
+    "title": "Events in C#",
+    "id": "CSN027",
+    "priority": "P1",
+    "section": "Core C# Language",
+    "category": "Functions & Modern Features"
+  },
+  {
+    "slug": "lambdas-and-closures",
+    "title": "Lambdas & Closures",
+    "id": "CSN028",
+    "priority": "P1",
+    "section": "Core C# Language",
+    "category": "Functions & Modern Features"
+  },
+  {
+    "slug": "pattern-matching-in-depth",
+    "title": "Pattern Matching in Depth",
+    "id": "CSN029",
+    "priority": "P1",
+    "section": "Core C# Language",
+    "category": "Functions & Modern Features"
+  },
+  {
+    "slug": "tuples-and-deconstruction",
+    "title": "Tuples & Deconstruction",
+    "id": "CSN030",
+    "priority": "P1",
+    "section": "Core C# Language",
+    "category": "Functions & Modern Features"
+  },
+  {
+    "slug": "ref-out-in-and-ref-readonly",
+    "title": "ref, out, in & ref readonly",
+    "id": "CSN031",
+    "priority": "P1",
+    "section": "Core C# Language",
+    "category": "Functions & Modern Features"
+  },
+  {
+    "slug": "collection-expressions-c-12",
+    "title": "Collection Expressions (C# 12)",
+    "id": "CSN032",
+    "priority": "P1",
+    "section": "Core C# Language",
+    "category": "Functions & Modern Features"
+  },
+  {
+    "slug": "required-members-and-object-initialisers",
+    "title": "required Members & Object Initialisers",
+    "id": "CSN033",
+    "priority": "P1",
+    "section": "Core C# Language",
+    "category": "Functions & Modern Features"
+  },
+  {
+    "slug": "exceptions-and-exception-filters",
+    "title": "Exceptions & Exception Filters",
+    "id": "CSN034",
+    "priority": "P1",
+    "section": "Core C# Language",
+    "category": "Errors & Resources"
+  },
+  {
+    "slug": "custom-exception-design",
+    "title": "Custom Exception Design",
+    "id": "CSN035",
+    "priority": "P1",
+    "section": "Core C# Language",
+    "category": "Errors & Resources"
+  },
+  {
+    "slug": "idisposable-and-the-using-statement",
+    "title": "IDisposable & the using Statement",
+    "id": "CSN036",
+    "priority": "P1",
+    "section": "Core C# Language",
+    "category": "Errors & Resources"
+  },
+  {
+    "slug": "iasyncdisposable-and-await-using",
+    "title": "IAsyncDisposable & await using",
+    "id": "CSN037",
+    "priority": "P1",
+    "section": "Core C# Language",
+    "category": "Errors & Resources"
+  },
+  {
+    "slug": "result-pattern-vs-exceptions",
+    "title": "Result Pattern vs Exceptions",
+    "id": "CSN038",
+    "priority": "P1",
+    "section": "Core C# Language",
+    "category": "Errors & Resources"
+  },
+  {
+    "slug": "checked-arithmetic-and-overflow",
+    "title": "Checked Arithmetic & Overflow",
+    "id": "CSN039",
+    "priority": "P1",
+    "section": "Core C# Language",
+    "category": "Errors & Resources"
+  },
+  {
+    "slug": "attributes-and-reflection-basics",
+    "title": "Attributes & Reflection Basics",
+    "id": "CSN040",
+    "priority": "P1",
+    "section": "Core C# Language",
+    "category": "Errors & Resources"
+  },
+  {
+    "slug": "generics-and-constraints",
+    "title": "Generics & Constraints",
+    "id": "CSN041",
+    "priority": "P1",
+    "section": "Generics, Collections & LINQ",
+    "category": "Generics"
+  },
+  {
+    "slug": "covariance-and-contravariance",
+    "title": "Covariance & Contravariance",
+    "id": "CSN042",
+    "priority": "P1",
+    "section": "Generics, Collections & LINQ",
+    "category": "Generics"
+  },
+  {
+    "slug": "generic-math-and-static-abstracts",
+    "title": "Generic Math & Static Abstracts",
+    "id": "CSN043",
+    "priority": "P1",
+    "section": "Generics, Collections & LINQ",
+    "category": "Generics"
+  },
+  {
+    "slug": "span-t-memory-t-and-readonlyspan",
+    "title": "Span<T>, Memory<T> & ReadOnlySpan",
+    "id": "CSN044",
+    "priority": "P1",
+    "section": "Generics, Collections & LINQ",
+    "category": "Generics"
+  },
+  {
+    "slug": "ref-struct-and-stack-only-types",
+    "title": "ref struct & Stack-Only Types",
+    "id": "CSN045",
+    "priority": "P1",
+    "section": "Generics, Collections & LINQ",
+    "category": "Generics"
+  },
+  {
+    "slug": "list-dictionary-and-hashset-internals",
+    "title": "List, Dictionary & HashSet Internals",
+    "id": "CSN046",
+    "priority": "P1",
+    "section": "Generics, Collections & LINQ",
+    "category": "Collections"
+  },
+  {
+    "slug": "immutable-and-frozen-collections",
+    "title": "Immutable & Frozen Collections",
+    "id": "CSN047",
+    "priority": "P1",
+    "section": "Generics, Collections & LINQ",
+    "category": "Collections"
+  },
+  {
+    "slug": "concurrent-collections",
+    "title": "Concurrent Collections",
+    "id": "CSN048",
+    "priority": "P1",
+    "section": "Generics, Collections & LINQ",
+    "category": "Collections"
+  },
+  {
+    "slug": "ienumerable-vs-icollection-vs-ilist",
+    "title": "IEnumerable vs ICollection vs IList",
+    "id": "CSN049",
+    "priority": "P1",
+    "section": "Generics, Collections & LINQ",
+    "category": "Collections"
+  },
+  {
+    "slug": "iterators-and-yield-return",
+    "title": "Iterators & yield return",
+    "id": "CSN050",
+    "priority": "P1",
+    "section": "Generics, Collections & LINQ",
+    "category": "Collections"
+  },
+  {
+    "slug": "choosing-the-right-collection",
+    "title": "Choosing the Right Collection",
+    "id": "CSN051",
+    "priority": "P1",
+    "section": "Generics, Collections & LINQ",
+    "category": "Collections"
+  },
+  {
+    "slug": "linq-fundamentals-query-vs-method-syntax",
+    "title": "LINQ Fundamentals: Query vs Method Syntax",
+    "id": "CSN052",
+    "priority": "P1",
+    "section": "Generics, Collections & LINQ",
+    "category": "LINQ"
+  },
+  {
+    "slug": "deferred-vs-immediate-execution",
+    "title": "Deferred vs Immediate Execution",
+    "id": "CSN053",
+    "priority": "P1",
+    "section": "Generics, Collections & LINQ",
+    "category": "LINQ"
+  },
+  {
+    "slug": "ienumerable-vs-iqueryable",
+    "title": "IEnumerable vs IQueryable",
+    "id": "CSN054",
+    "priority": "P1",
+    "section": "Generics, Collections & LINQ",
+    "category": "LINQ"
+  },
+  {
+    "slug": "grouping-joins-and-aggregation-in-linq",
+    "title": "Grouping, Joins & Aggregation in LINQ",
+    "id": "CSN055",
+    "priority": "P1",
+    "section": "Generics, Collections & LINQ",
+    "category": "LINQ"
+  },
+  {
+    "slug": "expression-trees",
+    "title": "Expression Trees",
+    "id": "CSN056",
+    "priority": "P1",
+    "section": "Generics, Collections & LINQ",
+    "category": "LINQ"
+  },
+  {
+    "slug": "linq-performance-pitfalls",
+    "title": "LINQ Performance Pitfalls",
+    "id": "CSN057",
+    "priority": "P1",
+    "section": "Generics, Collections & LINQ",
+    "category": "LINQ"
+  },
+  {
+    "slug": "writing-custom-linq-operators",
+    "title": "Writing Custom LINQ Operators",
+    "id": "CSN058",
+    "priority": "P1",
+    "section": "Generics, Collections & LINQ",
+    "category": "LINQ"
+  },
+  {
+    "slug": "the-clr-jit-tiered-compilation-and-pgo",
+    "title": "The CLR: JIT, Tiered Compilation & PGO",
+    "id": "CSN059",
+    "priority": "P1",
+    "section": "CLR & Runtime Internals",
+    "category": "Execution"
+  },
+  {
+    "slug": "native-aot",
+    "title": "Native AOT",
+    "id": "CSN060",
+    "priority": "P1",
+    "section": "CLR & Runtime Internals",
+    "category": "Execution"
+  },
+  {
+    "slug": "assemblies-loading-and-assemblyloadcontext",
+    "title": "Assemblies, Loading & AssemblyLoadContext",
+    "id": "CSN061",
+    "priority": "P1",
+    "section": "CLR & Runtime Internals",
+    "category": "Execution"
+  },
+  {
+    "slug": "type-system-method-tables-and-object-headers",
+    "title": "Type System: Method Tables & Object Headers",
+    "id": "CSN062",
+    "priority": "P1",
+    "section": "CLR & Runtime Internals",
+    "category": "Execution"
+  },
+  {
+    "slug": "reflection-emit-and-source-generators",
+    "title": "Reflection, Emit & Source Generators",
+    "id": "CSN063",
+    "priority": "P1",
+    "section": "CLR & Runtime Internals",
+    "category": "Execution"
+  },
+  {
+    "slug": "readytorun-and-startup-performance",
+    "title": "ReadyToRun & Startup Performance",
+    "id": "CSN064",
+    "priority": "P1",
+    "section": "CLR & Runtime Internals",
+    "category": "Execution"
+  },
+  {
+    "slug": "stack-vs-heap-in-net",
+    "title": "Stack vs Heap in .NET",
+    "id": "CSN065",
+    "priority": "P1",
+    "section": "CLR & Runtime Internals",
+    "category": "Memory & GC"
+  },
+  {
+    "slug": "garbage-collector-generations-0-1-and-2",
+    "title": "Garbage Collector: Generations 0, 1 & 2",
+    "id": "CSN066",
+    "priority": "P1",
+    "section": "CLR & Runtime Internals",
+    "category": "Memory & GC"
+  },
+  {
+    "slug": "large-object-heap-and-pinned-object-heap",
+    "title": "Large Object Heap & Pinned Object Heap",
+    "id": "CSN067",
+    "priority": "P1",
+    "section": "CLR & Runtime Internals",
+    "category": "Memory & GC"
+  },
+  {
+    "slug": "workstation-vs-server-gc-and-gc-settings",
+    "title": "Workstation vs Server GC & GC Settings",
+    "id": "CSN068",
+    "priority": "P1",
+    "section": "CLR & Runtime Internals",
+    "category": "Memory & GC"
+  },
+  {
+    "slug": "finalizers-and-safehandle",
+    "title": "Finalizers & SafeHandle",
+    "id": "CSN069",
+    "priority": "P1",
+    "section": "CLR & Runtime Internals",
+    "category": "Memory & GC"
+  },
+  {
+    "slug": "memory-leaks-in-net-events-statics-and-caches",
+    "title": "Memory Leaks in .NET: Events, Statics & Caches",
+    "id": "CSN070",
+    "priority": "P1",
+    "section": "CLR & Runtime Internals",
+    "category": "Memory & GC"
+  },
+  {
+    "slug": "arraypool-memorypool-and-reducing-allocations",
+    "title": "ArrayPool, MemoryPool & Reducing Allocations",
+    "id": "CSN071",
+    "priority": "P1",
+    "section": "CLR & Runtime Internals",
+    "category": "Memory & GC"
+  },
+  {
+    "slug": "weak-references-and-conditionalweaktable",
+    "title": "Weak References & ConditionalWeakTable",
+    "id": "CSN072",
+    "priority": "P1",
+    "section": "CLR & Runtime Internals",
+    "category": "Memory & GC"
+  },
+  {
+    "slug": "thread-pool-internals-and-starvation",
+    "title": "Thread Pool Internals & Starvation",
+    "id": "CSN073",
+    "priority": "P1",
+    "section": "CLR & Runtime Internals",
+    "category": "Runtime Behaviour"
+  },
+  {
+    "slug": "exceptions-and-their-runtime-cost",
+    "title": "Exceptions & Their Runtime Cost",
+    "id": "CSN074",
+    "priority": "P1",
+    "section": "CLR & Runtime Internals",
+    "category": "Runtime Behaviour"
+  },
+  {
+    "slug": "struct-layout-and-unsafe-code",
+    "title": "Struct Layout & Unsafe Code",
+    "id": "CSN075",
+    "priority": "P1",
+    "section": "CLR & Runtime Internals",
+    "category": "Runtime Behaviour"
+  },
+  {
+    "slug": "interop-p-invoke-and-native-libraries",
+    "title": "Interop: P/Invoke & Native Libraries",
+    "id": "CSN076",
+    "priority": "P1",
+    "section": "CLR & Runtime Internals",
+    "category": "Runtime Behaviour"
+  },
+  {
+    "slug": "tasks-and-the-task-parallel-library",
+    "title": "Tasks & the Task Parallel Library",
+    "id": "CSN077",
+    "priority": "P1",
+    "section": "Async & Concurrency",
+    "category": "Async/Await"
+  },
+  {
+    "slug": "how-async-await-works-the-state-machine",
+    "title": "How async/await Works: The State Machine",
+    "id": "CSN078",
+    "priority": "P1",
+    "section": "Async & Concurrency",
+    "category": "Async/Await"
+  },
+  {
+    "slug": "synchronizationcontext-and-configureawait",
+    "title": "SynchronizationContext & ConfigureAwait",
+    "id": "CSN079",
+    "priority": "P1",
+    "section": "Async & Concurrency",
+    "category": "Async/Await"
+  },
+  {
+    "slug": "valuetask-vs-task",
+    "title": "ValueTask vs Task",
+    "id": "CSN080",
+    "priority": "P1",
+    "section": "Async & Concurrency",
+    "category": "Async/Await"
+  },
+  {
+    "slug": "cancellation-with-cancellationtoken",
+    "title": "Cancellation with CancellationToken",
+    "id": "CSN081",
+    "priority": "P1",
+    "section": "Async & Concurrency",
+    "category": "Async/Await"
+  },
+  {
+    "slug": "async-streams-iasyncenumerable",
+    "title": "Async Streams: IAsyncEnumerable",
+    "id": "CSN082",
+    "priority": "P1",
+    "section": "Async & Concurrency",
+    "category": "Async/Await"
+  },
+  {
+    "slug": "deadlocks-from-result-and-wait",
+    "title": "Deadlocks from .Result & .Wait()",
+    "id": "CSN083",
+    "priority": "P1",
+    "section": "Async & Concurrency",
+    "category": "Async/Await"
+  },
+  {
+    "slug": "async-exception-handling-and-fire-and-forget",
+    "title": "Async Exception Handling & Fire-and-Forget",
+    "id": "CSN084",
+    "priority": "P1",
+    "section": "Async & Concurrency",
+    "category": "Async/Await"
+  },
+  {
+    "slug": "timeouts-with-task-whenany-and-waitasync",
+    "title": "Timeouts with Task.WhenAny & WaitAsync",
+    "id": "CSN085",
+    "priority": "P1",
+    "section": "Async & Concurrency",
+    "category": "Async/Await"
+  },
+  {
+    "slug": "threads-vs-tasks-vs-thread-pool",
+    "title": "Threads vs Tasks vs Thread Pool",
+    "id": "CSN086",
+    "priority": "P1",
+    "section": "Async & Concurrency",
+    "category": "Threads & Synchronisation"
+  },
+  {
+    "slug": "lock-monitor-and-the-lock-type-net-9",
+    "title": "lock, Monitor & the Lock Type (.NET 9)",
+    "id": "CSN087",
+    "priority": "P1",
+    "section": "Async & Concurrency",
+    "category": "Threads & Synchronisation"
+  },
+  {
+    "slug": "semaphoreslim-mutex-and-readerwriterlockslim",
+    "title": "SemaphoreSlim, Mutex & ReaderWriterLockSlim",
+    "id": "CSN088",
+    "priority": "P1",
+    "section": "Async & Concurrency",
+    "category": "Threads & Synchronisation"
+  },
+  {
+    "slug": "interlocked-volatile-and-the-net-memory-model",
+    "title": "Interlocked, volatile & the .NET Memory Model",
+    "id": "CSN089",
+    "priority": "P1",
+    "section": "Async & Concurrency",
+    "category": "Threads & Synchronisation"
+  },
+  {
+    "slug": "parallel-for-plinq-and-data-parallelism",
+    "title": "Parallel.For, PLINQ & Data Parallelism",
+    "id": "CSN090",
+    "priority": "P1",
+    "section": "Async & Concurrency",
+    "category": "Threads & Synchronisation"
+  },
+  {
+    "slug": "thread-safety-and-race-conditions-in-net",
+    "title": "Thread Safety & Race Conditions in .NET",
+    "id": "CSN091",
+    "priority": "P1",
+    "section": "Async & Concurrency",
+    "category": "Threads & Synchronisation"
+  },
+  {
+    "slug": "threadlocal-and-asynclocal-state",
+    "title": "ThreadLocal & AsyncLocal State",
+    "id": "CSN092",
+    "priority": "P1",
+    "section": "Async & Concurrency",
+    "category": "Threads & Synchronisation"
+  },
+  {
+    "slug": "system-threading-channels",
+    "title": "System.Threading.Channels",
+    "id": "CSN093",
+    "priority": "P1",
+    "section": "Async & Concurrency",
+    "category": "Pipelines & Background Work"
+  },
+  {
+    "slug": "producer-consumer-pipelines",
+    "title": "Producer-Consumer Pipelines",
+    "id": "CSN094",
+    "priority": "P1",
+    "section": "Async & Concurrency",
+    "category": "Pipelines & Background Work"
+  },
+  {
+    "slug": "tpl-dataflow",
+    "title": "TPL Dataflow",
+    "id": "CSN095",
+    "priority": "P1",
+    "section": "Async & Concurrency",
+    "category": "Pipelines & Background Work"
+  },
+  {
+    "slug": "background-services-and-ihostedservice",
+    "title": "Background Services & IHostedService",
+    "id": "CSN096",
+    "priority": "P1",
+    "section": "Async & Concurrency",
+    "category": "Pipelines & Background Work"
+  },
+  {
+    "slug": "streams-files-and-system-io-pipelines",
+    "title": "Streams, Files & System.IO.Pipelines",
+    "id": "CSN097",
+    "priority": "P1",
+    "section": "Core Libraries & Networking",
+    "category": "I/O & Serialisation"
+  },
+  {
+    "slug": "system-text-json-vs-newtonsoft-json",
+    "title": "System.Text.Json vs Newtonsoft.Json",
+    "id": "CSN098",
+    "priority": "P1",
+    "section": "Core Libraries & Networking",
+    "category": "I/O & Serialisation"
+  },
+  {
+    "slug": "dates-and-time-datetime-datetimeoffset-and-timeprovider",
+    "title": "Dates & Time: DateTime, DateTimeOffset & TimeProvider",
+    "id": "CSN099",
+    "priority": "P1",
+    "section": "Core Libraries & Networking",
+    "category": "I/O & Serialisation"
+  },
+  {
+    "slug": "regular-expressions-and-source-generated-regex",
+    "title": "Regular Expressions & Source-Generated Regex",
+    "id": "CSN100",
+    "priority": "P1",
+    "section": "Core Libraries & Networking",
+    "category": "I/O & Serialisation"
+  },
+  {
+    "slug": "globalisation-and-culture-pitfalls",
+    "title": "Globalisation & Culture Pitfalls",
+    "id": "CSN101",
+    "priority": "P1",
+    "section": "Core Libraries & Networking",
+    "category": "I/O & Serialisation"
+  },
+  {
+    "slug": "decimal-money-and-numeric-precision",
+    "title": "Decimal, Money & Numeric Precision",
+    "id": "CSN102",
+    "priority": "P1",
+    "section": "Core Libraries & Networking",
+    "category": "I/O & Serialisation"
+  },
+  {
+    "slug": "httpclient-internals-and-socket-exhaustion",
+    "title": "HttpClient Internals & Socket Exhaustion",
+    "id": "CSN103",
+    "priority": "P1",
+    "section": "Core Libraries & Networking",
+    "category": "Networking"
+  },
+  {
+    "slug": "sockets-and-tcp-in-net",
+    "title": "Sockets & TCP in .NET",
+    "id": "CSN104",
+    "priority": "P1",
+    "section": "Core Libraries & Networking",
+    "category": "Networking"
+  },
+  {
+    "slug": "http-2-and-http-3-in-net",
+    "title": "HTTP/2 & HTTP/3 in .NET",
+    "id": "CSN105",
+    "priority": "P1",
+    "section": "Core Libraries & Networking",
+    "category": "Networking"
+  },
+  {
+    "slug": "serialisation-formats-protobuf-and-messagepack",
+    "title": "Serialisation Formats: Protobuf & MessagePack",
+    "id": "CSN106",
+    "priority": "P1",
+    "section": "Core Libraries & Networking",
+    "category": "Networking"
+  },
+  {
+    "slug": "timers-periodictimer-and-timer-types",
+    "title": "Timers: PeriodicTimer & Timer Types",
+    "id": "CSN107",
+    "priority": "P1",
+    "section": "Core Libraries & Networking",
+    "category": "Networking"
+  },
+  {
+    "slug": "microsoft-extensions-libraries-overview",
+    "title": "Microsoft.Extensions Libraries Overview",
+    "id": "CSN108",
+    "priority": "P1",
+    "section": "Core Libraries & Networking",
+    "category": "Networking"
+  },
+  {
+    "slug": "asp-net-core-request-pipeline",
+    "title": "ASP.NET Core Request Pipeline",
+    "id": "CSN109",
+    "priority": "P1",
+    "section": "ASP.NET Core",
+    "category": "Core"
+  },
+  {
+    "slug": "kestrel-web-server",
+    "title": "Kestrel Web Server",
+    "id": "CSN110",
+    "priority": "P1",
+    "section": "ASP.NET Core",
+    "category": "Core"
+  },
+  {
+    "slug": "middleware-order-and-custom-middleware",
+    "title": "Middleware: Order & Custom Middleware",
+    "id": "CSN111",
+    "priority": "P1",
+    "section": "ASP.NET Core",
+    "category": "Core"
+  },
+  {
+    "slug": "dependency-injection-transient-scoped-and-singleton-lifetimes",
+    "title": "Dependency Injection: Transient, Scoped & Singleton Lifetimes",
+    "id": "CSN112",
+    "priority": "P1",
+    "section": "ASP.NET Core",
+    "category": "Core"
+  },
+  {
+    "slug": "generic-host-and-program-cs-startup",
+    "title": "Generic Host & Program.cs Startup",
+    "id": "CSN113",
+    "priority": "P1",
+    "section": "ASP.NET Core",
+    "category": "Core"
+  },
+  {
+    "slug": "configuration-and-the-options-pattern",
+    "title": "Configuration & the Options Pattern",
+    "id": "CSN114",
+    "priority": "P1",
+    "section": "ASP.NET Core",
+    "category": "Core"
+  },
+  {
+    "slug": "routing-and-endpoint-routing",
+    "title": "Routing & Endpoint Routing",
+    "id": "CSN115",
+    "priority": "P1",
+    "section": "ASP.NET Core",
+    "category": "Core"
+  },
+  {
+    "slug": "environments-and-feature-flags",
+    "title": "Environments & Feature Flags",
+    "id": "CSN116",
+    "priority": "P1",
+    "section": "ASP.NET Core",
+    "category": "Core"
+  },
+  {
+    "slug": "minimal-apis-vs-controllers",
+    "title": "Minimal APIs vs Controllers",
+    "id": "CSN117",
+    "priority": "P1",
+    "section": "ASP.NET Core",
+    "category": "APIs"
+  },
+  {
+    "slug": "model-binding-and-validation",
+    "title": "Model Binding & Validation",
+    "id": "CSN118",
+    "priority": "P1",
+    "section": "ASP.NET Core",
+    "category": "APIs"
+  },
+  {
+    "slug": "filters-action-exception-and-result",
+    "title": "Filters: Action, Exception & Result",
+    "id": "CSN119",
+    "priority": "P1",
+    "section": "ASP.NET Core",
+    "category": "APIs"
+  },
+  {
+    "slug": "problem-details-and-error-handling",
+    "title": "Problem Details & Error Handling",
+    "id": "CSN120",
+    "priority": "P1",
+    "section": "ASP.NET Core",
+    "category": "APIs"
+  },
+  {
+    "slug": "api-versioning-in-asp-net-core",
+    "title": "API Versioning in ASP.NET Core",
+    "id": "CSN121",
+    "priority": "P1",
+    "section": "ASP.NET Core",
+    "category": "APIs"
+  },
+  {
+    "slug": "openapi-documentation-in-net",
+    "title": "OpenAPI Documentation in .NET",
+    "id": "CSN122",
+    "priority": "P1",
+    "section": "ASP.NET Core",
+    "category": "APIs"
+  },
+  {
+    "slug": "content-negotiation-and-json-options",
+    "title": "Content Negotiation & JSON Options",
+    "id": "CSN123",
+    "priority": "P1",
+    "section": "ASP.NET Core",
+    "category": "APIs"
+  },
+  {
+    "slug": "rate-limiting-middleware",
+    "title": "Rate Limiting Middleware",
+    "id": "CSN124",
+    "priority": "P1",
+    "section": "ASP.NET Core",
+    "category": "APIs"
+  },
+  {
+    "slug": "output-caching-and-response-caching",
+    "title": "Output Caching & Response Caching",
+    "id": "CSN125",
+    "priority": "P1",
+    "section": "ASP.NET Core",
+    "category": "APIs"
+  },
+  {
+    "slug": "cors-in-asp-net-core",
+    "title": "CORS in ASP.NET Core",
+    "id": "CSN126",
+    "priority": "P1",
+    "section": "ASP.NET Core",
+    "category": "APIs"
+  },
+  {
+    "slug": "grpc-in-net",
+    "title": "gRPC in .NET",
+    "id": "CSN127",
+    "priority": "P1",
+    "section": "ASP.NET Core",
+    "category": "Real-Time & UI"
+  },
+  {
+    "slug": "signalr-and-real-time-communication",
+    "title": "SignalR & Real-Time Communication",
+    "id": "CSN128",
+    "priority": "P1",
+    "section": "ASP.NET Core",
+    "category": "Real-Time & UI"
+  },
+  {
+    "slug": "razor-pages-and-mvc-views",
+    "title": "Razor Pages & MVC Views",
+    "id": "CSN129",
+    "priority": "P1",
+    "section": "ASP.NET Core",
+    "category": "Real-Time & UI"
+  },
+  {
+    "slug": "blazor-overview-server-vs-webassembly",
+    "title": "Blazor Overview: Server vs WebAssembly",
+    "id": "CSN130",
+    "priority": "P1",
+    "section": "ASP.NET Core",
+    "category": "Real-Time & UI"
+  },
+  {
+    "slug": "graphql-with-hot-chocolate",
+    "title": "GraphQL with Hot Chocolate",
+    "id": "CSN131",
+    "priority": "P1",
+    "section": "ASP.NET Core",
+    "category": "Real-Time & UI"
+  },
+  {
+    "slug": "static-files-and-response-compression",
+    "title": "Static Files & Response Compression",
+    "id": "CSN132",
+    "priority": "P1",
+    "section": "ASP.NET Core",
+    "category": "Real-Time & UI"
+  },
+  {
+    "slug": "worker-services",
+    "title": "Worker Services",
+    "id": "CSN133",
+    "priority": "P1",
+    "section": "ASP.NET Core",
+    "category": "Hosting & Clients"
+  },
+  {
+    "slug": "hosting-behind-iis-nginx-and-reverse-proxies",
+    "title": "Hosting Behind IIS, Nginx & Reverse Proxies",
+    "id": "CSN134",
+    "priority": "P1",
+    "section": "ASP.NET Core",
+    "category": "Hosting & Clients"
+  },
+  {
+    "slug": "httpclientfactory-and-typed-clients",
+    "title": "HttpClientFactory & Typed Clients",
+    "id": "CSN135",
+    "priority": "P1",
+    "section": "ASP.NET Core",
+    "category": "Hosting & Clients"
+  },
+  {
+    "slug": "resilience-with-polly-and-microsoft-extensions-resilience",
+    "title": "Resilience with Polly & Microsoft.Extensions.Resilience",
+    "id": "CSN136",
+    "priority": "P1",
+    "section": "ASP.NET Core",
+    "category": "Hosting & Clients"
+  },
+  {
+    "slug": "ef-core-fundamentals-dbcontext-and-entities",
+    "title": "EF Core Fundamentals: DbContext & Entities",
+    "id": "CSN137",
+    "priority": "P1",
+    "section": "Data Access & Integrations",
+    "category": "EF Core"
+  },
+  {
+    "slug": "dbcontext-lifetime-and-pooling",
+    "title": "DbContext Lifetime & Pooling",
+    "id": "CSN138",
+    "priority": "P1",
+    "section": "Data Access & Integrations",
+    "category": "EF Core"
+  },
+  {
+    "slug": "change-tracking-and-asnotracking",
+    "title": "Change Tracking & AsNoTracking",
+    "id": "CSN139",
+    "priority": "P1",
+    "section": "Data Access & Integrations",
+    "category": "EF Core"
+  },
+  {
+    "slug": "relationships-and-navigation-properties",
+    "title": "Relationships & Navigation Properties",
+    "id": "CSN140",
+    "priority": "P1",
+    "section": "Data Access & Integrations",
+    "category": "EF Core"
+  },
+  {
+    "slug": "loading-eager-lazy-and-explicit",
+    "title": "Loading: Eager, Lazy & Explicit",
+    "id": "CSN141",
+    "priority": "P1",
+    "section": "Data Access & Integrations",
+    "category": "EF Core"
+  },
+  {
+    "slug": "n-1-queries-in-ef-core",
+    "title": "N+1 Queries in EF Core",
+    "id": "CSN142",
+    "priority": "P1",
+    "section": "Data Access & Integrations",
+    "category": "EF Core"
+  },
+  {
+    "slug": "migrations-in-ef-core",
+    "title": "Migrations in EF Core",
+    "id": "CSN143",
+    "priority": "P1",
+    "section": "Data Access & Integrations",
+    "category": "EF Core"
+  },
+  {
+    "slug": "transactions-and-concurrency-tokens",
+    "title": "Transactions & Concurrency Tokens",
+    "id": "CSN144",
+    "priority": "P1",
+    "section": "Data Access & Integrations",
+    "category": "EF Core"
+  },
+  {
+    "slug": "raw-sql-compiled-queries-and-bulk-operations",
+    "title": "Raw SQL, Compiled Queries & Bulk Operations",
+    "id": "CSN145",
+    "priority": "P1",
+    "section": "Data Access & Integrations",
+    "category": "EF Core"
+  },
+  {
+    "slug": "ef-core-vs-dapper",
+    "title": "EF Core vs Dapper",
+    "id": "CSN146",
+    "priority": "P1",
+    "section": "Data Access & Integrations",
+    "category": "EF Core"
+  },
+  {
+    "slug": "dapper-and-ado-net",
+    "title": "Dapper & ADO.NET",
+    "id": "CSN147",
+    "priority": "P1",
+    "section": "Data Access & Integrations",
+    "category": "Other Data Stores"
+  },
+  {
+    "slug": "redis-with-stackexchange-redis",
+    "title": "Redis with StackExchange.Redis",
+    "id": "CSN148",
+    "priority": "P1",
+    "section": "Data Access & Integrations",
+    "category": "Other Data Stores"
+  },
+  {
+    "slug": "mongodb-with-net",
+    "title": "MongoDB with .NET",
+    "id": "CSN149",
+    "priority": "P1",
+    "section": "Data Access & Integrations",
+    "category": "Other Data Stores"
+  },
+  {
+    "slug": "caching-imemorycache-idistributedcache-and-hybridcache",
+    "title": "Caching: IMemoryCache, IDistributedCache & HybridCache",
+    "id": "CSN150",
+    "priority": "P1",
+    "section": "Data Access & Integrations",
+    "category": "Other Data Stores"
+  },
+  {
+    "slug": "messaging-with-masstransit-and-nservicebus",
+    "title": "Messaging with MassTransit & NServiceBus",
+    "id": "CSN151",
+    "priority": "P1",
+    "section": "Data Access & Integrations",
+    "category": "Integrations"
+  },
+  {
+    "slug": "kafka-and-rabbitmq-clients-in-net",
+    "title": "Kafka & RabbitMQ Clients in .NET",
+    "id": "CSN152",
+    "priority": "P1",
+    "section": "Data Access & Integrations",
+    "category": "Integrations"
+  },
+  {
+    "slug": "azure-service-bus-and-event-hubs",
+    "title": "Azure Service Bus & Event Hubs",
+    "id": "CSN153",
+    "priority": "P1",
+    "section": "Data Access & Integrations",
+    "category": "Integrations"
+  },
+  {
+    "slug": "csharp-calling-external-apis-timeouts-retries-and-pooling",
+    "title": "Calling External APIs: Timeouts, Retries & Pooling",
+    "id": "CSN154",
+    "priority": "P1",
+    "section": "Data Access & Integrations",
+    "category": "Integrations"
+  },
+  {
+    "slug": "csharp-receiving-and-verifying-webhooks",
+    "title": "Receiving & Verifying Webhooks",
+    "id": "CSN155",
+    "priority": "P1",
+    "section": "Data Access & Integrations",
+    "category": "Integrations"
+  },
+  {
+    "slug": "file-and-blob-storage-in-net",
+    "title": "File & Blob Storage in .NET",
+    "id": "CSN156",
+    "priority": "P1",
+    "section": "Data Access & Integrations",
+    "category": "Integrations"
+  },
+  {
+    "slug": "clean-architecture-in-net",
+    "title": "Clean Architecture in .NET",
+    "id": "CSN157",
+    "priority": "P1",
+    "section": "Architecture & Design Patterns",
+    "category": "Application Architecture"
+  },
+  {
+    "slug": "vertical-slice-architecture",
+    "title": "Vertical Slice Architecture",
+    "id": "CSN158",
+    "priority": "P1",
+    "section": "Architecture & Design Patterns",
+    "category": "Application Architecture"
+  },
+  {
+    "slug": "cqrs-with-mediatr",
+    "title": "CQRS with MediatR",
+    "id": "CSN159",
+    "priority": "P1",
+    "section": "Architecture & Design Patterns",
+    "category": "Application Architecture"
+  },
+  {
+    "slug": "domain-driven-design-in-net",
+    "title": "Domain-Driven Design in .NET",
+    "id": "CSN160",
+    "priority": "P1",
+    "section": "Architecture & Design Patterns",
+    "category": "Application Architecture"
+  },
+  {
+    "slug": "modular-monolith-in-net",
+    "title": "Modular Monolith in .NET",
+    "id": "CSN161",
+    "priority": "P1",
+    "section": "Architecture & Design Patterns",
+    "category": "Application Architecture"
+  },
+  {
+    "slug": "repository-and-unit-of-work-with-ef-core",
+    "title": "Repository & Unit of Work with EF Core",
+    "id": "CSN162",
+    "priority": "P1",
+    "section": "Architecture & Design Patterns",
+    "category": "Application Architecture"
+  },
+  {
+    "slug": "structuring-large-net-solutions",
+    "title": "Structuring Large .NET Solutions",
+    "id": "CSN163",
+    "priority": "P1",
+    "section": "Architecture & Design Patterns",
+    "category": "Application Architecture"
+  },
+  {
+    "slug": "dependency-injection-patterns-and-anti-patterns",
+    "title": "Dependency Injection Patterns & Anti-Patterns",
+    "id": "CSN164",
+    "priority": "P1",
+    "section": "Architecture & Design Patterns",
+    "category": ".NET Patterns"
+  },
+  {
+    "slug": "options-factory-and-builder-patterns-in-net",
+    "title": "Options, Factory & Builder Patterns in .NET",
+    "id": "CSN165",
+    "priority": "P1",
+    "section": "Architecture & Design Patterns",
+    "category": ".NET Patterns"
+  },
+  {
+    "slug": "decorators-and-pipeline-behaviours",
+    "title": "Decorators & Pipeline Behaviours",
+    "id": "CSN166",
+    "priority": "P1",
+    "section": "Architecture & Design Patterns",
+    "category": ".NET Patterns"
+  },
+  {
+    "slug": "mediator-and-notifications",
+    "title": "Mediator & Notifications",
+    "id": "CSN167",
+    "priority": "P1",
+    "section": "Architecture & Design Patterns",
+    "category": ".NET Patterns"
+  },
+  {
+    "slug": "strategy-pattern-and-keyed-services",
+    "title": "Strategy Pattern & Keyed Services",
+    "id": "CSN168",
+    "priority": "P1",
+    "section": "Architecture & Design Patterns",
+    "category": ".NET Patterns"
+  },
+  {
+    "slug": "value-objects-and-strongly-typed-ids",
+    "title": "Value Objects & Strongly-Typed IDs",
+    "id": "CSN169",
+    "priority": "P1",
+    "section": "Architecture & Design Patterns",
+    "category": ".NET Patterns"
+  },
+  {
+    "slug": "microservices-with-net",
+    "title": "Microservices with .NET",
+    "id": "CSN170",
+    "priority": "P1",
+    "section": "Architecture & Design Patterns",
+    "category": "Distributed .NET"
+  },
+  {
+    "slug": "net-aspire-for-distributed-apps",
+    "title": ".NET Aspire for Distributed Apps",
+    "id": "CSN171",
+    "priority": "P1",
+    "section": "Architecture & Design Patterns",
+    "category": "Distributed .NET"
+  },
+  {
+    "slug": "transactional-outbox-implementation-in-net",
+    "title": "Transactional Outbox Implementation in .NET",
+    "id": "CSN172",
+    "priority": "P1",
+    "section": "Architecture & Design Patterns",
+    "category": "Distributed .NET"
+  },
+  {
+    "slug": "idempotent-message-consumers-in-net",
+    "title": "Idempotent Message Consumers in .NET",
+    "id": "CSN173",
+    "priority": "P1",
+    "section": "Architecture & Design Patterns",
+    "category": "Distributed .NET"
+  },
+  {
+    "slug": "sagas-and-process-managers-in-net",
+    "title": "Sagas & Process Managers in .NET",
+    "id": "CSN174",
+    "priority": "P1",
+    "section": "Architecture & Design Patterns",
+    "category": "Distributed .NET"
+  },
+  {
+    "slug": "multi-tenancy-in-asp-net-core",
+    "title": "Multi-Tenancy in ASP.NET Core",
+    "id": "CSN175",
+    "priority": "P1",
+    "section": "Architecture & Design Patterns",
+    "category": "Distributed .NET"
+  },
+  {
+    "slug": "migrating-from-net-framework-to-modern-net",
+    "title": "Migrating from .NET Framework to Modern .NET",
+    "id": "CSN176",
+    "priority": "P1",
+    "section": "Architecture & Design Patterns",
+    "category": "Distributed .NET"
+  },
+  {
+    "slug": "authentication-in-asp-net-core",
+    "title": "Authentication in ASP.NET Core",
+    "id": "CSN177",
+    "priority": "P1",
+    "section": "Security",
+    "category": "Authentication & Authorisation"
+  },
+  {
+    "slug": "asp-net-core-identity",
+    "title": "ASP.NET Core Identity",
+    "id": "CSN178",
+    "priority": "P1",
+    "section": "Security",
+    "category": "Authentication & Authorisation"
+  },
+  {
+    "slug": "jwt-bearer-authentication",
+    "title": "JWT Bearer Authentication",
+    "id": "CSN179",
+    "priority": "P1",
+    "section": "Security",
+    "category": "Authentication & Authorisation"
+  },
+  {
+    "slug": "oauth2-and-openid-connect-in-net",
+    "title": "OAuth2 & OpenID Connect in .NET",
+    "id": "CSN180",
+    "priority": "P1",
+    "section": "Security",
+    "category": "Authentication & Authorisation"
+  },
+  {
+    "slug": "policy-based-and-resource-based-authorisation",
+    "title": "Policy-Based & Resource-Based Authorisation",
+    "id": "CSN181",
+    "priority": "P1",
+    "section": "Security",
+    "category": "Authentication & Authorisation"
+  },
+  {
+    "slug": "entra-id-azure-ad-integration",
+    "title": "Entra ID (Azure AD) Integration",
+    "id": "CSN182",
+    "priority": "P1",
+    "section": "Security",
+    "category": "Authentication & Authorisation"
+  },
+  {
+    "slug": "sql-injection-and-parameterised-queries-in-net",
+    "title": "SQL Injection & Parameterised Queries in .NET",
+    "id": "CSN183",
+    "priority": "P1",
+    "section": "Security",
+    "category": ".NET Vulnerabilities"
+  },
+  {
+    "slug": "xss-and-encoding-in-razor",
+    "title": "XSS & Encoding in Razor",
+    "id": "CSN184",
+    "priority": "P1",
+    "section": "Security",
+    "category": ".NET Vulnerabilities"
+  },
+  {
+    "slug": "csrf-and-antiforgery-tokens",
+    "title": "CSRF & Antiforgery Tokens",
+    "id": "CSN185",
+    "priority": "P1",
+    "section": "Security",
+    "category": ".NET Vulnerabilities"
+  },
+  {
+    "slug": "insecure-deserialization-in-net",
+    "title": "Insecure Deserialization in .NET",
+    "id": "CSN186",
+    "priority": "P1",
+    "section": "Security",
+    "category": ".NET Vulnerabilities"
+  },
+  {
+    "slug": "over-posting-and-mass-assignment",
+    "title": "Over-Posting & Mass Assignment",
+    "id": "CSN187",
+    "priority": "P1",
+    "section": "Security",
+    "category": ".NET Vulnerabilities"
+  },
+  {
+    "slug": "data-protection-api-and-key-management",
+    "title": "Data Protection API & Key Management",
+    "id": "CSN188",
+    "priority": "P1",
+    "section": "Security",
+    "category": "Hardening"
+  },
+  {
+    "slug": "secrets-user-secrets-key-vault-and-environment-variables",
+    "title": "Secrets: User Secrets, Key Vault & Environment Variables",
+    "id": "CSN189",
+    "priority": "P1",
+    "section": "Security",
+    "category": "Hardening"
+  },
+  {
+    "slug": "https-hsts-and-security-headers",
+    "title": "HTTPS, HSTS & Security Headers",
+    "id": "CSN190",
+    "priority": "P1",
+    "section": "Security",
+    "category": "Hardening"
+  },
+  {
+    "slug": "nuget-supply-chain-security",
+    "title": "NuGet Supply Chain Security",
+    "id": "CSN191",
+    "priority": "P1",
+    "section": "Security",
+    "category": "Hardening"
+  },
+  {
+    "slug": "cryptography-apis-in-net",
+    "title": "Cryptography APIs in .NET",
+    "id": "CSN192",
+    "priority": "P1",
+    "section": "Security",
+    "category": "Hardening"
+  },
+  {
+    "slug": "xunit-fundamentals",
+    "title": "xUnit Fundamentals",
+    "id": "CSN193",
+    "priority": "P1",
+    "section": "Testing & Code Quality",
+    "category": "Testing"
+  },
+  {
+    "slug": "nunit-and-mstest-compared",
+    "title": "NUnit & MSTest Compared",
+    "id": "CSN194",
+    "priority": "P1",
+    "section": "Testing & Code Quality",
+    "category": "Testing"
+  },
+  {
+    "slug": "mocking-with-moq-and-nsubstitute",
+    "title": "Mocking with Moq & NSubstitute",
+    "id": "CSN195",
+    "priority": "P1",
+    "section": "Testing & Code Quality",
+    "category": "Testing"
+  },
+  {
+    "slug": "test-data-with-autofixture-and-bogus",
+    "title": "Test Data with AutoFixture & Bogus",
+    "id": "CSN196",
+    "priority": "P1",
+    "section": "Testing & Code Quality",
+    "category": "Testing"
+  },
+  {
+    "slug": "integration-tests-with-webapplicationfactory",
+    "title": "Integration Tests with WebApplicationFactory",
+    "id": "CSN197",
+    "priority": "P1",
+    "section": "Testing & Code Quality",
+    "category": "Testing"
+  },
+  {
+    "slug": "testing-ef-core-in-memory-sqlite-and-real-databases",
+    "title": "Testing EF Core: In-Memory, SQLite & Real Databases",
+    "id": "CSN198",
+    "priority": "P1",
+    "section": "Testing & Code Quality",
+    "category": "Testing"
+  },
+  {
+    "slug": "csharp-integration-tests-with-testcontainers",
+    "title": "Integration Tests with Testcontainers",
+    "id": "CSN199",
+    "priority": "P1",
+    "section": "Testing & Code Quality",
+    "category": "Testing"
+  },
+  {
+    "slug": "testing-async-and-time-dependent-code",
+    "title": "Testing Async & Time-Dependent Code",
+    "id": "CSN200",
+    "priority": "P1",
+    "section": "Testing & Code Quality",
+    "category": "Testing"
+  },
+  {
+    "slug": "snapshot-testing-with-verify",
+    "title": "Snapshot Testing with Verify",
+    "id": "CSN201",
+    "priority": "P1",
+    "section": "Testing & Code Quality",
+    "category": "Testing"
+  },
+  {
+    "slug": "architecture-tests-with-netarchtest",
+    "title": "Architecture Tests with NetArchTest",
+    "id": "CSN202",
+    "priority": "P1",
+    "section": "Testing & Code Quality",
+    "category": "Testing"
+  },
+  {
+    "slug": "roslyn-analyzers-and-code-analysis",
+    "title": "Roslyn Analyzers & Code Analysis",
+    "id": "CSN203",
+    "priority": "P1",
+    "section": "Testing & Code Quality",
+    "category": "Code Quality"
+  },
+  {
+    "slug": "editorconfig-and-code-style",
+    "title": ".editorconfig & Code Style",
+    "id": "CSN204",
+    "priority": "P1",
+    "section": "Testing & Code Quality",
+    "category": "Code Quality"
+  },
+  {
+    "slug": "nullable-warnings-as-a-quality-gate",
+    "title": "Nullable Warnings as a Quality Gate",
+    "id": "CSN205",
+    "priority": "P1",
+    "section": "Testing & Code Quality",
+    "category": "Code Quality"
+  },
+  {
+    "slug": "code-coverage-with-coverlet",
+    "title": "Code Coverage with Coverlet",
+    "id": "CSN206",
+    "priority": "P1",
+    "section": "Testing & Code Quality",
+    "category": "Code Quality"
+  },
+  {
+    "slug": "mutation-testing-with-stryker-net",
+    "title": "Mutation Testing with Stryker.NET",
+    "id": "CSN207",
+    "priority": "P1",
+    "section": "Testing & Code Quality",
+    "category": "Code Quality"
+  },
+  {
+    "slug": "c-best-practices-and-code-review",
+    "title": "C# Best Practices & Code Review",
+    "id": "CSN208",
+    "priority": "P1",
+    "section": "Testing & Code Quality",
+    "category": "Code Quality"
+  },
+  {
+    "slug": "benchmarking-with-benchmarkdotnet",
+    "title": "Benchmarking with BenchmarkDotNet",
+    "id": "CSN209",
+    "priority": "P1",
+    "section": "Performance & Debugging",
+    "category": "Performance"
+  },
+  {
+    "slug": "profiling-with-dottrace-and-visual-studio",
+    "title": "Profiling with dotTrace & Visual Studio",
+    "id": "CSN210",
+    "priority": "P1",
+    "section": "Performance & Debugging",
+    "category": "Performance"
+  },
+  {
+    "slug": "allocation-free-code-with-span-and-pooling",
+    "title": "Allocation-Free Code with Span & Pooling",
+    "id": "CSN211",
+    "priority": "P1",
+    "section": "Performance & Debugging",
+    "category": "Performance"
+  },
+  {
+    "slug": "string-and-stringbuilder-performance",
+    "title": "String & StringBuilder Performance",
+    "id": "CSN212",
+    "priority": "P1",
+    "section": "Performance & Debugging",
+    "category": "Performance"
+  },
+  {
+    "slug": "system-text-json-performance-and-source-generation",
+    "title": "System.Text.Json Performance & Source Generation",
+    "id": "CSN213",
+    "priority": "P1",
+    "section": "Performance & Debugging",
+    "category": "Performance"
+  },
+  {
+    "slug": "ef-core-query-performance",
+    "title": "EF Core Query Performance",
+    "id": "CSN214",
+    "priority": "P1",
+    "section": "Performance & Debugging",
+    "category": "Performance"
+  },
+  {
+    "slug": "async-performance-and-valuetask",
+    "title": "Async Performance & ValueTask",
+    "id": "CSN215",
+    "priority": "P1",
+    "section": "Performance & Debugging",
+    "category": "Performance"
+  },
+  {
+    "slug": "startup-time-and-native-aot-trade-offs",
+    "title": "Startup Time & Native AOT Trade-offs",
+    "id": "CSN216",
+    "priority": "P1",
+    "section": "Performance & Debugging",
+    "category": "Performance"
+  },
+  {
+    "slug": "gc-tuning-for-throughput-and-latency",
+    "title": "GC Tuning for Throughput & Latency",
+    "id": "CSN217",
+    "priority": "P1",
+    "section": "Performance & Debugging",
+    "category": "Performance"
+  },
+  {
+    "slug": "caching-strategies-in-net",
+    "title": "Caching Strategies in .NET",
+    "id": "CSN218",
+    "priority": "P1",
+    "section": "Performance & Debugging",
+    "category": "Performance"
+  },
+  {
+    "slug": "dotnet-counters-and-dotnet-trace",
+    "title": "dotnet-counters & dotnet-trace",
+    "id": "CSN219",
+    "priority": "P1",
+    "section": "Performance & Debugging",
+    "category": "Debugging"
+  },
+  {
+    "slug": "memory-dumps-with-dotnet-dump",
+    "title": "Memory Dumps with dotnet-dump",
+    "id": "CSN220",
+    "priority": "P1",
+    "section": "Performance & Debugging",
+    "category": "Debugging"
+  },
+  {
+    "slug": "csharp-diagnosing-memory-leaks-in-production",
+    "title": "Diagnosing Memory Leaks in Production",
+    "id": "CSN221",
+    "priority": "P1",
+    "section": "Performance & Debugging",
+    "category": "Debugging"
+  },
+  {
+    "slug": "diagnosing-thread-pool-starvation",
+    "title": "Diagnosing Thread Pool Starvation",
+    "id": "CSN222",
+    "priority": "P1",
+    "section": "Performance & Debugging",
+    "category": "Debugging"
+  },
+  {
+    "slug": "debugging-deadlocks-and-hangs",
+    "title": "Debugging Deadlocks & Hangs",
+    "id": "CSN223",
+    "priority": "P1",
+    "section": "Performance & Debugging",
+    "category": "Debugging"
+  },
+  {
+    "slug": "high-cpu-investigations-in-net",
+    "title": "High CPU Investigations in .NET",
+    "id": "CSN224",
+    "priority": "P1",
+    "section": "Performance & Debugging",
+    "category": "Debugging"
+  },
+  {
+    "slug": "reading-stack-traces-and-exception-logs",
+    "title": "Reading Stack Traces & Exception Logs",
+    "id": "CSN225",
+    "priority": "P1",
+    "section": "Performance & Debugging",
+    "category": "Debugging"
+  },
+  {
+    "slug": "debugging-in-visual-studio-and-rider",
+    "title": "Debugging in Visual Studio & Rider",
+    "id": "CSN226",
+    "priority": "P1",
+    "section": "Performance & Debugging",
+    "category": "Debugging"
+  },
+  {
+    "slug": "logging-with-ilogger-and-serilog",
+    "title": "Logging with ILogger & Serilog",
+    "id": "CSN227",
+    "priority": "P1",
+    "section": "Production Engineering",
+    "category": "Observability"
+  },
+  {
+    "slug": "structured-logging-and-log-levels",
+    "title": "Structured Logging & Log Levels",
+    "id": "CSN228",
+    "priority": "P1",
+    "section": "Production Engineering",
+    "category": "Observability"
+  },
+  {
+    "slug": "metrics-with-system-diagnostics-metrics",
+    "title": "Metrics with System.Diagnostics.Metrics",
+    "id": "CSN229",
+    "priority": "P1",
+    "section": "Production Engineering",
+    "category": "Observability"
+  },
+  {
+    "slug": "opentelemetry-in-net",
+    "title": "OpenTelemetry in .NET",
+    "id": "CSN230",
+    "priority": "P1",
+    "section": "Production Engineering",
+    "category": "Observability"
+  },
+  {
+    "slug": "csharp-health-and-readiness-checks",
+    "title": "Health & Readiness Checks",
+    "id": "CSN231",
+    "priority": "P1",
+    "section": "Production Engineering",
+    "category": "Observability"
+  },
+  {
+    "slug": "publishing-framework-dependent-vs-self-contained",
+    "title": "Publishing: Framework-Dependent vs Self-Contained",
+    "id": "CSN232",
+    "priority": "P1",
+    "section": "Production Engineering",
+    "category": "Deployment & Delivery"
+  },
+  {
+    "slug": "docker-images-for-net",
+    "title": "Docker Images for .NET",
+    "id": "CSN233",
+    "priority": "P1",
+    "section": "Production Engineering",
+    "category": "Deployment & Delivery"
+  },
+  {
+    "slug": "net-on-kubernetes",
+    "title": ".NET on Kubernetes",
+    "id": "CSN234",
+    "priority": "P1",
+    "section": "Production Engineering",
+    "category": "Deployment & Delivery"
+  },
+  {
+    "slug": "deploying-to-azure-app-service-and-azure-functions",
+    "title": "Deploying to Azure App Service & Azure Functions",
+    "id": "CSN235",
+    "priority": "P1",
+    "section": "Production Engineering",
+    "category": "Deployment & Delivery"
+  },
+  {
+    "slug": "serverless-net-on-aws-lambda",
+    "title": "Serverless .NET on AWS Lambda",
+    "id": "CSN236",
+    "priority": "P1",
+    "section": "Production Engineering",
+    "category": "Deployment & Delivery"
+  },
+  {
+    "slug": "ci-pipelines-for-net-projects",
+    "title": "CI Pipelines for .NET Projects",
+    "id": "CSN237",
+    "priority": "P1",
+    "section": "Production Engineering",
+    "category": "Deployment & Delivery"
+  },
+  {
+    "slug": "net-version-upgrades-in-production",
+    "title": ".NET Version Upgrades in Production",
+    "id": "CSN238",
+    "priority": "P1",
+    "section": "Production Engineering",
+    "category": "Deployment & Delivery"
+  },
+  {
+    "slug": "graceful-shutdown-in-net-hosts",
+    "title": "Graceful Shutdown in .NET Hosts",
+    "id": "CSN239",
+    "priority": "P1",
+    "section": "Production Engineering",
+    "category": "Reliability"
+  },
+  {
+    "slug": "resilience-patterns-in-production-net-services",
+    "title": "Resilience Patterns in Production .NET Services",
+    "id": "CSN240",
+    "priority": "P1",
+    "section": "Production Engineering",
+    "category": "Reliability"
+  },
+  {
+    "slug": "load-testing-net-apis",
+    "title": "Load Testing .NET APIs",
+    "id": "CSN241",
+    "priority": "P1",
+    "section": "Production Engineering",
+    "category": "Reliability"
+  },
+  {
+    "slug": "incident-debugging-for-net-services",
+    "title": "Incident Debugging for .NET Services",
+    "id": "CSN242",
+    "priority": "P1",
+    "section": "Production Engineering",
+    "category": "Reliability"
+  },
+  {
+    "slug": "practice-csharp-implement-a-generic-lru-cache",
+    "title": "Implement a Generic LRU Cache",
+    "id": "CSN243",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Core C# Challenges"
+  },
+  {
+    "slug": "practice-csharp-immutable-domain-model-with-records",
+    "title": "Immutable Domain Model with Records",
+    "id": "CSN244",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Core C# Challenges"
+  },
+  {
+    "slug": "practice-csharp-linq-query-transformations",
+    "title": "LINQ Query Transformations",
+    "id": "CSN245",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Core C# Challenges"
+  },
+  {
+    "slug": "practice-csharp-predict-the-output-boxing-equality-and-closures",
+    "title": "Predict the Output: Boxing, Equality & Closures",
+    "id": "CSN246",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Core C# Challenges"
+  },
+  {
+    "slug": "practice-csharp-custom-ienumerable-with-yield",
+    "title": "Custom IEnumerable with yield",
+    "id": "CSN247",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Core C# Challenges"
+  },
+  {
+    "slug": "practice-csharp-pattern-matching-rules-engine",
+    "title": "Pattern-Matching Rules Engine",
+    "id": "CSN248",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Core C# Challenges"
+  },
+  {
+    "slug": "practice-csharp-implement-idisposable-correctly",
+    "title": "Implement IDisposable Correctly",
+    "id": "CSN249",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Core C# Challenges"
+  },
+  {
+    "slug": "practice-csharp-allocation-free-parser-with-span-t",
+    "title": "Allocation-Free Parser with Span<T>",
+    "id": "CSN250",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Core C# Challenges"
+  },
+  {
+    "slug": "practice-csharp-build-a-simple-di-container",
+    "title": "Build a Simple DI Container",
+    "id": "CSN251",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Core C# Challenges"
+  },
+  {
+    "slug": "practice-csharp-crud-minimal-api-with-ef-core",
+    "title": "CRUD Minimal API with EF Core",
+    "id": "CSN252",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "ASP.NET Core & API Challenges"
+  },
+  {
+    "slug": "practice-csharp-validation-and-problem-details-responses",
+    "title": "Validation & Problem Details Responses",
+    "id": "CSN253",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "ASP.NET Core & API Challenges"
+  },
+  {
+    "slug": "practice-csharp-jwt-authentication-and-policy-authorisation",
+    "title": "JWT Authentication & Policy Authorisation",
+    "id": "CSN254",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "ASP.NET Core & API Challenges"
+  },
+  {
+    "slug": "practice-csharp-pagination-filtering-and-sorting-api",
+    "title": "Pagination, Filtering & Sorting API",
+    "id": "CSN255",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "ASP.NET Core & API Challenges"
+  },
+  {
+    "slug": "practice-csharp-fix-n-1-in-an-ef-core-endpoint",
+    "title": "Fix N+1 in an EF Core Endpoint",
+    "id": "CSN256",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "ASP.NET Core & API Challenges"
+  },
+  {
+    "slug": "practice-csharp-idempotent-payment-endpoint",
+    "title": "Idempotent Payment Endpoint",
+    "id": "CSN257",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "ASP.NET Core & API Challenges"
+  },
+  {
+    "slug": "practice-csharp-custom-middleware-for-correlation-ids",
+    "title": "Custom Middleware for Correlation IDs",
+    "id": "CSN258",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "ASP.NET Core & API Challenges"
+  },
+  {
+    "slug": "practice-csharp-webhook-receiver-with-signature-check",
+    "title": "Webhook Receiver with Signature Check",
+    "id": "CSN259",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "ASP.NET Core & API Challenges"
+  },
+  {
+    "slug": "practice-csharp-per-client-rate-limiting",
+    "title": "Per-Client Rate Limiting",
+    "id": "CSN260",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "ASP.NET Core & API Challenges"
+  },
+  {
+    "slug": "practice-csharp-fix-an-async-deadlock",
+    "title": "Fix an async Deadlock",
+    "id": "CSN261",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Async & Concurrency Challenges"
+  },
+  {
+    "slug": "practice-csharp-parallel-api-calls-with-cancellation-and-timeouts",
+    "title": "Parallel API Calls with Cancellation & Timeouts",
+    "id": "CSN262",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Async & Concurrency Challenges"
+  },
+  {
+    "slug": "practice-csharp-producer-consumer-with-channels",
+    "title": "Producer-Consumer with Channels",
+    "id": "CSN263",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Async & Concurrency Challenges"
+  },
+  {
+    "slug": "practice-csharp-background-job-processor-with-ihostedservice",
+    "title": "Background Job Processor with IHostedService",
+    "id": "CSN264",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Async & Concurrency Challenges"
+  },
+  {
+    "slug": "practice-csharp-thread-safe-cache-with-concurrentdictionary",
+    "title": "Thread-Safe Cache with ConcurrentDictionary",
+    "id": "CSN265",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Async & Concurrency Challenges"
+  },
+  {
+    "slug": "practice-csharp-throttle-concurrency-with-semaphoreslim",
+    "title": "Throttle Concurrency with SemaphoreSlim",
+    "id": "CSN266",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Async & Concurrency Challenges"
+  },
+  {
+    "slug": "practice-csharp-retry-with-polly-and-exponential-backoff",
+    "title": "Retry with Polly & Exponential Backoff",
+    "id": "CSN267",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Async & Concurrency Challenges"
+  },
+  {
+    "slug": "practice-csharp-stream-large-results-with-iasyncenumerable",
+    "title": "Stream Large Results with IAsyncEnumerable",
+    "id": "CSN268",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Async & Concurrency Challenges"
+  },
+  {
+    "slug": "practice-csharp-real-time-notifications-with-signalr",
+    "title": "Real-Time Notifications with SignalR",
+    "id": "CSN269",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Async & Concurrency Challenges"
+  },
+  {
+    "slug": "practice-csharp-refactor-a-fat-controller-with-cqrs",
+    "title": "Refactor a Fat Controller with CQRS",
+    "id": "CSN270",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Architecture & Scaling Challenges"
+  },
+  {
+    "slug": "practice-csharp-clean-architecture-solution-layout",
+    "title": "Clean Architecture Solution Layout",
+    "id": "CSN271",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Architecture & Scaling Challenges"
+  },
+  {
+    "slug": "practice-csharp-event-driven-order-workflow-with-masstransit",
+    "title": "Event-Driven Order Workflow with MassTransit",
+    "id": "CSN272",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Architecture & Scaling Challenges"
+  },
+  {
+    "slug": "practice-csharp-transactional-outbox-with-ef-core",
+    "title": "Transactional Outbox with EF Core",
+    "id": "CSN273",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Architecture & Scaling Challenges"
+  },
+  {
+    "slug": "practice-csharp-multi-tenant-asp-net-core-api",
+    "title": "Multi-Tenant ASP.NET Core API",
+    "id": "CSN274",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Architecture & Scaling Challenges"
+  },
+  {
+    "slug": "practice-csharp-distributed-caching-with-redis-and-hybridcache",
+    "title": "Distributed Caching with Redis & HybridCache",
+    "id": "CSN275",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Architecture & Scaling Challenges"
+  },
+  {
+    "slug": "practice-csharp-split-a-monolith-into-modules",
+    "title": "Split a Monolith into Modules",
+    "id": "CSN276",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Architecture & Scaling Challenges"
+  },
+  {
+    "slug": "practice-csharp-saga-for-order-fulfilment",
+    "title": "Saga for Order Fulfilment",
+    "id": "CSN277",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Architecture & Scaling Challenges"
+  },
+  {
+    "slug": "practice-csharp-migrate-a-net-framework-app-to-net",
+    "title": "Migrate a .NET Framework App to .NET",
+    "id": "CSN278",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Architecture & Scaling Challenges"
+  },
+  {
+    "slug": "practice-csharp-find-a-memory-leak-with-dotnet-dump",
+    "title": "Find a Memory Leak with dotnet-dump",
+    "id": "CSN279",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Debugging & Production Challenges"
+  },
+  {
+    "slug": "practice-csharp-fix-thread-pool-starvation",
+    "title": "Fix Thread Pool Starvation",
+    "id": "CSN280",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Debugging & Production Challenges"
+  },
+  {
+    "slug": "practice-csharp-fix-httpclient-socket-exhaustion",
+    "title": "Fix HttpClient Socket Exhaustion",
+    "id": "CSN281",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Debugging & Production Challenges"
+  },
+  {
+    "slug": "practice-csharp-diagnose-high-cpu-in-production",
+    "title": "Diagnose High CPU in Production",
+    "id": "CSN282",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Debugging & Production Challenges"
+  },
+  {
+    "slug": "practice-csharp-reduce-allocations-in-a-hot-path",
+    "title": "Reduce Allocations in a Hot Path",
+    "id": "CSN283",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Debugging & Production Challenges"
+  },
+  {
+    "slug": "practice-csharp-fix-slow-ef-core-queries",
+    "title": "Fix Slow EF Core Queries",
+    "id": "CSN284",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Debugging & Production Challenges"
+  },
+  {
+    "slug": "practice-csharp-graceful-shutdown-on-kubernetes",
+    "title": "Graceful Shutdown on Kubernetes",
+    "id": "CSN285",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Debugging & Production Challenges"
+  },
+  {
+    "slug": "practice-csharp-add-opentelemetry-tracing-to-a-service",
+    "title": "Add OpenTelemetry Tracing to a Service",
+    "id": "CSN286",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Debugging & Production Challenges"
+  },
+  {
+    "slug": "practice-csharp-shrink-startup-time-with-native-aot",
+    "title": "Shrink Startup Time with Native AOT",
+    "id": "CSN287",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Debugging & Production Challenges"
+  }
+]

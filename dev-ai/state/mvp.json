@@ -1,0 +1,13 @@
+{
+  "note": "MVP 1 domains, in launch order. Edit this list to add or drop a domain; node dev-ai/scripts/mvp-progress.mjs rebuilds dev-ai/state/mvp-progress.html.",
+  "domains": [
+    "system-design",
+    "ai-system-design",
+    "databases",
+    "backend-engineering",
+    "frontend-engineering",
+    "javascript",
+    "react",
+    "nodejs"
+  ]
+}

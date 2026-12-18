@@ -1,0 +1,200 @@
+{
+  "topic": "horizontal-vs-vertical-scaling",
+  "id": "FND008",
+  "title": "Horizontal vs Vertical Scaling",
+  "domain": "system-design",
+  "section": "Fundamentals",
+  "category": "Scaling Basics",
+  "priority": "P0",
+  "type": "B",
+  "audience": "Beginner to mid-level. Knows what a server and a request are, has seen load-balancers-traffic and back-of-envelope-estimation. Likely thinks 'just add more servers' always works, or that a bigger machine is a lazy answer.",
+  "objectives": [
+    {
+      "id": "O1",
+      "text": "Explain why a single server eventually stops being enough and define scaling up (vertical) and scaling out (horizontal).",
+      "acceptance": "Diagram step shows one server whose load meter climbs as traffic rises until p95 and errors turn red; the step text defines both terms in one line each, and the candidate can say 'bigger machine' vs 'more machines'.",
+      "interview": "Your service is slow at peak. What are your options?"
+    },
+    {
+      "id": "O2",
+      "text": "Show the limits of vertical scaling: simple but has a hard ceiling, rising cost per unit of capacity, and a single point of failure.",
+      "acceptance": "In the Try It the reader raises machine size with servers locked at 1: load meter falls, cost rises faster than capacity, at the largest size and highest traffic the server is still overloaded, and the 'Crash the server' event takes the whole service down (errors 100%).",
+      "interview": "Why not just buy a bigger box?"
+    },
+    {
+      "id": "O3",
+      "text": "Show what horizontal scaling gives (near-linear capacity, redundancy) and what it needs (a load balancer, servers that share no local state).",
+      "acceptance": "In the Try It the reader adds servers: the load balancer appears at 2+ servers, per-server load splits evenly, capacity and cost grow linearly, and crashing one of 3 servers leaves the service up at reduced headroom rather than down. A step states 'stateless' as the requirement without teaching it.",
+      "interview": "How would you scale this web tier? What has to be true for that to work?"
+    },
+    {
+      "id": "O4",
+      "text": "Compare the two and choose: scale up first when simple and small, scale out for high traffic or availability; databases and stateful parts are the hard case.",
+      "acceptance": "A Board columns step compares them row by row (capacity ceiling, cost curve, failure, complexity, downtime to resize, best fit). A Board pick step has 3-4 scenarios where the reader chooses and gets the reason.",
+      "interview": "Which would you pick for this component, and why?"
+    },
+    {
+      "id": "O5",
+      "text": "Apply it: reach a traffic target within a budget while surviving one server failure, and say the answer in an interview.",
+      "acceptance": "A final Try It sets a target (e.g. 9,000 req/s, survive one crash, cost under a stated limit); the summary line says whether the target is met and the reader can reach a passing setup by combining size and server count. A closing 'Say it' step gives a 4-sentence answer.",
+      "interview": "Design the capacity plan for X at N req/s so it survives a machine failure."
+    }
+  ],
+  "mandatoryConcepts": [
+    "Vertical scaling (scale up): bigger machine",
+    "Horizontal scaling (scale out): more machines",
+    "Vertical ceiling and superlinear cost at the top end",
+    "Single point of failure vs redundancy",
+    "Horizontal needs a load balancer and stateless servers (mention)",
+    "N+1 headroom: survive losing one server",
+    "Databases/stateful components are harder to scale out",
+    "Rule of thumb: scale up first while simple, scale out for growth and availability"
+  ],
+  "supportingConcepts": [
+    "Resize usually means a restart/downtime on a single machine",
+    "Mixed approach: scale up each node moderately, then scale out",
+    "Cost per request vs absolute cost",
+    "Read replicas as horizontal scaling for reads (one line, details elsewhere)",
+    "Cloud instance sizes as the practical form of vertical scaling"
+  ],
+  "prerequisites": [
+    "load-balancers-traffic",
+    "back-of-envelope-estimation"
+  ],
+  "misconceptions": [
+    "Horizontal scaling is always better (it adds a balancer, deploy and consistency complexity)",
+    "Vertical scaling never works (it is the right first move for small systems and many databases)",
+    "Adding servers fixes any slowness (a shared database or a slow query is not helped)",
+    "Two servers are twice as available with no extra work (needs balancer, health checks, stateless design)",
+    "Cost scales linearly with machine size (top-end machines cost disproportionately more)"
+  ],
+  "interviewQuestions": [
+    "Your service is slow at peak. What are your options?",
+    "Why not just buy a bigger box?",
+    "What has to be true for horizontal scaling to work?",
+    "How would you scale the web tier vs the database?",
+    "How many servers do you need for N req/s and still survive one failure?"
+  ],
+  "steps": [
+    {
+      "n": 1,
+      "goal": "Hook: one server, traffic grows, it saturates; name the two options (O1)",
+      "engine": "diagram",
+      "why": "Something flows and fills up; reference load-balancers-traffic first steps."
+    },
+    {
+      "n": 2,
+      "goal": "Scale up: change machine size with 1 server; see load fall, cost jump, ceiling, SPOF crash (O2)",
+      "engine": "tryit",
+      "why": "'What happens if' on a diagram with real numbers; needs size control."
+    },
+    {
+      "n": 3,
+      "goal": "Scale out: add servers; load balancer appears, load splits, crash one and survive (O3)",
+      "engine": "tryit",
+      "why": "Same diagram and controls, servers unlocked and size locked."
+    },
+    {
+      "n": 4,
+      "goal": "What horizontal needs: balancer + stateless servers + shared data store; point to stateful-vs-stateless and auto-scaling lessons (O3)",
+      "engine": "diagram",
+      "why": "Shows flows to a shared store; text-only mention, no depth."
+    },
+    {
+      "n": 5,
+      "goal": "Side-by-side comparison, row by row (O4)",
+      "engine": "board:columns",
+      "why": "Compare topic."
+    },
+    {
+      "n": 6,
+      "goal": "Which would you choose for: small CRUD app, primary DB, stateless API tier, global traffic spike (O4)",
+      "engine": "board:pick",
+      "why": "Decision practice."
+    },
+    {
+      "n": 7,
+      "goal": "Capacity challenge: hit the target, survive one crash, stay in budget (O5)",
+      "engine": "tryit",
+      "why": "Applies both levers together; both controls unlocked."
+    },
+    {
+      "n": 8,
+      "goal": "Say it: 4-sentence interview answer and what to mention next (stateless, auto-scaling, DB replicas) (O5)",
+      "engine": "board:flip",
+      "why": "Recall cards; or plain text if flip fits poorly."
+    }
+  ],
+  "engines": [
+    "diagram",
+    "tryit",
+    "board:columns",
+    "board:pick",
+    "board:flip"
+  ],
+  "scenarios": [
+    {
+      "id": "S1",
+      "change": "size small→medium→large, servers=1, traffic 3600",
+      "expect": "capacity 1k/2k/4k req/s; load meter 100%+ → 100% (overloaded/at limit) → 90% → ...; cost rises 1x/2.5x/6x; p95 and errors improve; no load balancer shown"
+    },
+    {
+      "id": "S2",
+      "change": "servers=1, size large, traffic 7200",
+      "expect": "still overloaded: ceiling shown, errors and p95 red, summary says vertical limit reached"
+    },
+    {
+      "id": "S3",
+      "change": "event 'Crash a server' with servers=1",
+      "expect": "service down, errors 100%, healthy 0/1"
+    },
+    {
+      "id": "S4",
+      "change": "servers 1→3, size small, traffic 3000",
+      "expect": "load balancer appears, each server ~33% of share, capacity 3k, cost 3x; new servers start after a short delay like the LB lesson"
+    },
+    {
+      "id": "S5",
+      "change": "servers=3 then 'Crash a server'",
+      "expect": "service up, remaining two share the traffic, load rises, headroom note; if remaining capacity < traffic, errors appear"
+    },
+    {
+      "id": "S6",
+      "change": "traffic raised past total capacity at any config",
+      "expect": "dropped requests badge on servers, errors and p95 degrade, same shape as the LB lesson p95 curve"
+    },
+    {
+      "id": "S7",
+      "change": "final challenge: 9000 req/s, survive 1 crash, budget limit",
+      "expect": "summary shows met/not met; at least two distinct passing configurations exist and one obviously failing (single large machine)"
+    }
+  ],
+  "outOfScope": [
+    "Stateful vs stateless design in depth (separate topic; mention only)",
+    "Auto-scaling policies (separate topic; mention only)",
+    "Load balancer algorithms and health checks (load-balancers-traffic)",
+    "Database sharding and replication details",
+    "Container orchestration, Kubernetes, specific cloud instance prices",
+    "AI/LLM topics"
+  ],
+  "files": [
+    "src/content/lessons/system-design/horizontal-vs-vertical-scaling.ts",
+    "src/content/lessons/system-design/horizontal-vs-vertical-scaling.check.mjs",
+    "src/components/lessons/rules/scaling.ts",
+    "src/components/lessons/rules/scaling.check.mjs"
+  ],
+  "assumptions": [
+    "Illustrative numbers, labelled as such: small=1,000 req/s at cost 1x; medium=2,000 at 2.5x; large=4,000 at 6x; servers 1-4; traffic slider 1,000-12,000 req/s; latency curve reuses the p95 shape from the load-balancers rules.",
+    "Cost units are relative ('1x', '2.5x'), not dollars, so nothing goes stale.",
+    "No web research needed: concepts are standard and well established; no research notes file written. Real-world examples (e.g. databases scaled up first, web tiers scaled out) stay generic, no company claims, to avoid unverified facts.",
+    "Existing load-balancers rules module cannot be reused: servers are fixed 2-4 with a hard-coded 2000 req/s capacity, there is no machine-size or cost control, it cannot show a single server without a balancer, and a lesson has one config.rules id. A new rules module 'scaling' is required (see concerns in the report).",
+    "Proposed new module values: traffic, size (s|m|l), servers (1-4), event 'crash'; hidden: crashed. Reuse LB module patterns: boot delay for new servers, p95 function, meters/badges/flows, metricsSpec (rps, p95, err, cost, healthy). Needs a .check.mjs for the module like load-balancers.check.mjs.",
+    "Diagram reuses the existing load-balancers node set/isometric blocks (users, lb, s1-s4, db); lb hidden when servers=1.",
+    "Step 7 budget and target numbers to be fixed by the engineer so that at least two passing configs exist (e.g. 9,000 req/s with one failure survived: 4x medium cap 8k after loss of one = 6k, not enough, so the engineer must tune values; the check file must prove the challenge is solvable and not trivially solved by one config)."
+  ],
+  "engineChange": {
+    "approvedBy": "orchestrator",
+    "rule": "backward-compatible engine improvements need no owner approval (owner, 2026-12-11)",
+    "what": "new Try It rules module `scaling`, registered in rules/index.ts; existing modules untouched"
+  }
+}

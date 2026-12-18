@@ -1,0 +1,962 @@
+[
+  {
+    "slug": "introduction-to-low-level-design",
+    "title": "Introduction to Low-Level Design",
+    "id": "LLDN012",
+    "priority": "P1",
+    "section": "Fundamentals",
+    "category": "Getting Started"
+  },
+  {
+    "slug": "how-to-approach-lld-and-machine-coding",
+    "title": "How to Approach LLD & Machine Coding Interviews",
+    "id": "LLDN001",
+    "priority": "P1",
+    "section": "Fundamentals",
+    "category": "Getting Started"
+  },
+  {
+    "slug": "uml-and-class-diagrams",
+    "title": "UML & Class Diagrams",
+    "id": "LLDN002",
+    "priority": "P1",
+    "section": "Fundamentals",
+    "category": "Getting Started"
+  },
+  {
+    "slug": "sequence-state-and-activity-diagrams",
+    "title": "Sequence, State & Activity Diagrams",
+    "id": "LLDN013",
+    "priority": "P1",
+    "section": "Fundamentals",
+    "category": "Getting Started"
+  },
+  {
+    "slug": "oop-pillars-production",
+    "title": "OOP Pillars",
+    "id": "LLDP01",
+    "priority": "P0",
+    "section": "Fundamentals",
+    "category": "OOP & SOLID"
+  },
+  {
+    "slug": "solid-srp-ocp",
+    "title": "Single Responsibility Principle (SRP)",
+    "id": "LLDP04",
+    "priority": "P0",
+    "section": "Fundamentals",
+    "category": "OOP & SOLID"
+  },
+  {
+    "slug": "open-closed-principle-ocp",
+    "title": "Open/Closed Principle (OCP)",
+    "id": "LLDN014",
+    "priority": "P1",
+    "section": "Fundamentals",
+    "category": "OOP & SOLID"
+  },
+  {
+    "slug": "solid-lsp-isp",
+    "title": "Liskov Substitution Principle (LSP)",
+    "id": "LLDP05",
+    "priority": "P0",
+    "section": "Fundamentals",
+    "category": "OOP & SOLID"
+  },
+  {
+    "slug": "interface-segregation-principle-isp",
+    "title": "Interface Segregation Principle (ISP)",
+    "id": "LLDN015",
+    "priority": "P1",
+    "section": "Fundamentals",
+    "category": "OOP & SOLID"
+  },
+  {
+    "slug": "solid-dip-ioc",
+    "title": "Dependency Inversion Principle (DIP)",
+    "id": "LLDP06",
+    "priority": "P0",
+    "section": "Fundamentals",
+    "category": "OOP & SOLID"
+  },
+  {
+    "slug": "ooad-uml-modeling",
+    "title": "Object-Oriented Analysis & Design (OOAD)",
+    "id": "LLDP03",
+    "priority": "P1",
+    "section": "Fundamentals",
+    "category": "Object Modelling"
+  },
+  {
+    "slug": "object-relationships-association-aggregation-composition-and-dependency",
+    "title": "Object Relationships — Association, Aggregation, Composition & Dependency",
+    "id": "LLDN016",
+    "priority": "P1",
+    "section": "Fundamentals",
+    "category": "Object Modelling"
+  },
+  {
+    "slug": "composition-vs-inheritance-and-delegation",
+    "title": "Composition vs Inheritance & Delegation",
+    "id": "LLDN017",
+    "priority": "P1",
+    "section": "Fundamentals",
+    "category": "Object Modelling"
+  },
+  {
+    "slug": "clean-code-refactoring",
+    "title": "Clean Code & Code Smells",
+    "id": "LLDP02",
+    "priority": "P1",
+    "section": "Fundamentals",
+    "category": "Clean Code"
+  },
+  {
+    "slug": "dry-kiss-yagni-coupling-and-cohesion",
+    "title": "DRY, KISS, YAGNI, Coupling & Cohesion",
+    "id": "LLDN018",
+    "priority": "P1",
+    "section": "Fundamentals",
+    "category": "Clean Code"
+  },
+  {
+    "slug": "creational-patterns",
+    "title": "Singleton Pattern",
+    "id": "LLDC01",
+    "priority": "P0",
+    "section": "Design Patterns",
+    "category": "Creational Patterns"
+  },
+  {
+    "slug": "factory-method-pattern",
+    "title": "Factory Method Pattern",
+    "id": "LLDN019",
+    "priority": "P1",
+    "section": "Design Patterns",
+    "category": "Creational Patterns"
+  },
+  {
+    "slug": "abstract-factory-pattern",
+    "title": "Abstract Factory Pattern",
+    "id": "LLDN020",
+    "priority": "P1",
+    "section": "Design Patterns",
+    "category": "Creational Patterns"
+  },
+  {
+    "slug": "builder-pattern",
+    "title": "Builder Pattern",
+    "id": "LLDN021",
+    "priority": "P1",
+    "section": "Design Patterns",
+    "category": "Creational Patterns"
+  },
+  {
+    "slug": "prototype-pattern",
+    "title": "Prototype Pattern",
+    "id": "LLDN022",
+    "priority": "P1",
+    "section": "Design Patterns",
+    "category": "Creational Patterns"
+  },
+  {
+    "slug": "structural-patterns",
+    "title": "Adapter Pattern",
+    "id": "LLDC02",
+    "priority": "P0",
+    "section": "Design Patterns",
+    "category": "Structural Patterns"
+  },
+  {
+    "slug": "bridge-pattern",
+    "title": "Bridge Pattern",
+    "id": "LLDN023",
+    "priority": "P1",
+    "section": "Design Patterns",
+    "category": "Structural Patterns"
+  },
+  {
+    "slug": "composite-pattern",
+    "title": "Composite Pattern",
+    "id": "LLDN024",
+    "priority": "P1",
+    "section": "Design Patterns",
+    "category": "Structural Patterns"
+  },
+  {
+    "slug": "decorator-pattern",
+    "title": "Decorator Pattern",
+    "id": "LLDN025",
+    "priority": "P1",
+    "section": "Design Patterns",
+    "category": "Structural Patterns"
+  },
+  {
+    "slug": "facade-pattern",
+    "title": "Facade Pattern",
+    "id": "LLDN026",
+    "priority": "P1",
+    "section": "Design Patterns",
+    "category": "Structural Patterns"
+  },
+  {
+    "slug": "flyweight-pattern",
+    "title": "Flyweight Pattern",
+    "id": "LLDN027",
+    "priority": "P1",
+    "section": "Design Patterns",
+    "category": "Structural Patterns"
+  },
+  {
+    "slug": "proxy-pattern",
+    "title": "Proxy Pattern",
+    "id": "LLDN028",
+    "priority": "P1",
+    "section": "Design Patterns",
+    "category": "Structural Patterns"
+  },
+  {
+    "slug": "chain-of-responsibility-pattern",
+    "title": "Chain of Responsibility Pattern",
+    "id": "LLDN029",
+    "priority": "P1",
+    "section": "Design Patterns",
+    "category": "Behavioral Patterns"
+  },
+  {
+    "slug": "command-pattern",
+    "title": "Command Pattern",
+    "id": "LLDN030",
+    "priority": "P1",
+    "section": "Design Patterns",
+    "category": "Behavioral Patterns"
+  },
+  {
+    "slug": "interpreter-pattern",
+    "title": "Interpreter Pattern",
+    "id": "LLDN031",
+    "priority": "P1",
+    "section": "Design Patterns",
+    "category": "Behavioral Patterns"
+  },
+  {
+    "slug": "iterator-pattern",
+    "title": "Iterator Pattern",
+    "id": "LLDN032",
+    "priority": "P1",
+    "section": "Design Patterns",
+    "category": "Behavioral Patterns"
+  },
+  {
+    "slug": "mediator-pattern",
+    "title": "Mediator Pattern",
+    "id": "LLDN033",
+    "priority": "P1",
+    "section": "Design Patterns",
+    "category": "Behavioral Patterns"
+  },
+  {
+    "slug": "memento-pattern",
+    "title": "Memento Pattern",
+    "id": "LLDN034",
+    "priority": "P1",
+    "section": "Design Patterns",
+    "category": "Behavioral Patterns"
+  },
+  {
+    "slug": "behavioral-patterns-events",
+    "title": "Observer Pattern",
+    "id": "LLDC03",
+    "priority": "P0",
+    "section": "Design Patterns",
+    "category": "Behavioral Patterns"
+  },
+  {
+    "slug": "behavioral-patterns-state",
+    "title": "State Pattern",
+    "id": "LLDC04",
+    "priority": "P0",
+    "section": "Design Patterns",
+    "category": "Behavioral Patterns"
+  },
+  {
+    "slug": "strategy-pattern",
+    "title": "Strategy Pattern",
+    "id": "LLDN035",
+    "priority": "P1",
+    "section": "Design Patterns",
+    "category": "Behavioral Patterns"
+  },
+  {
+    "slug": "template-method-pattern",
+    "title": "Template Method Pattern",
+    "id": "LLDN036",
+    "priority": "P1",
+    "section": "Design Patterns",
+    "category": "Behavioral Patterns"
+  },
+  {
+    "slug": "visitor-pattern",
+    "title": "Visitor Pattern",
+    "id": "LLDN037",
+    "priority": "P1",
+    "section": "Design Patterns",
+    "category": "Behavioral Patterns"
+  },
+  {
+    "slug": "layered-architecture",
+    "title": "Layered Architecture",
+    "id": "LLDN038",
+    "priority": "P1",
+    "section": "Design Patterns",
+    "category": "Architectural Patterns"
+  },
+  {
+    "slug": "model-view-controller-mvc",
+    "title": "Model-View-Controller (MVC)",
+    "id": "LLDN039",
+    "priority": "P1",
+    "section": "Design Patterns",
+    "category": "Architectural Patterns"
+  },
+  {
+    "slug": "model-view-presenter-mvp",
+    "title": "Model-View-Presenter (MVP)",
+    "id": "LLDN040",
+    "priority": "P1",
+    "section": "Design Patterns",
+    "category": "Architectural Patterns"
+  },
+  {
+    "slug": "model-view-viewmodel-mvvm",
+    "title": "Model-View-ViewModel (MVVM)",
+    "id": "LLDN041",
+    "priority": "P1",
+    "section": "Design Patterns",
+    "category": "Architectural Patterns"
+  },
+  {
+    "slug": "architectural-lld-patterns",
+    "title": "Clean Architecture",
+    "id": "LLDC05",
+    "priority": "P1",
+    "section": "Design Patterns",
+    "category": "Architectural Patterns"
+  },
+  {
+    "slug": "hexagonal-architecture-ports-and-adapters",
+    "title": "Hexagonal Architecture (Ports & Adapters)",
+    "id": "LLDN042",
+    "priority": "P1",
+    "section": "Design Patterns",
+    "category": "Architectural Patterns"
+  },
+  {
+    "slug": "onion-architecture",
+    "title": "Onion Architecture",
+    "id": "LLDN043",
+    "priority": "P1",
+    "section": "Design Patterns",
+    "category": "Architectural Patterns"
+  },
+  {
+    "slug": "repository-pattern",
+    "title": "Repository Pattern",
+    "id": "LLDN044",
+    "priority": "P1",
+    "section": "Design Patterns",
+    "category": "Enterprise Application Patterns"
+  },
+  {
+    "slug": "data-access-object-dao-pattern",
+    "title": "Data Access Object (DAO) Pattern",
+    "id": "LLDN045",
+    "priority": "P1",
+    "section": "Design Patterns",
+    "category": "Enterprise Application Patterns"
+  },
+  {
+    "slug": "unit-of-work-pattern",
+    "title": "Unit of Work Pattern",
+    "id": "LLDN046",
+    "priority": "P1",
+    "section": "Design Patterns",
+    "category": "Enterprise Application Patterns"
+  },
+  {
+    "slug": "data-transfer-object-dto-pattern",
+    "title": "Data Transfer Object (DTO) Pattern",
+    "id": "LLDN047",
+    "priority": "P1",
+    "section": "Design Patterns",
+    "category": "Enterprise Application Patterns"
+  },
+  {
+    "slug": "service-layer-pattern",
+    "title": "Service Layer Pattern",
+    "id": "LLDN048",
+    "priority": "P1",
+    "section": "Design Patterns",
+    "category": "Enterprise Application Patterns"
+  },
+  {
+    "slug": "specification-pattern",
+    "title": "Specification Pattern",
+    "id": "LLDN049",
+    "priority": "P1",
+    "section": "Design Patterns",
+    "category": "Enterprise Application Patterns"
+  },
+  {
+    "slug": "domain-model-pattern",
+    "title": "Domain Model Pattern",
+    "id": "LLDN050",
+    "priority": "P1",
+    "section": "Design Patterns",
+    "category": "Enterprise Application Patterns"
+  },
+  {
+    "slug": "dependency-injection-and-inversion-of-control-ioc",
+    "title": "Dependency Injection & Inversion of Control (IoC)",
+    "id": "LLDN051",
+    "priority": "P1",
+    "section": "Design Patterns",
+    "category": "Enterprise Application Patterns"
+  },
+  {
+    "slug": "concurrency-parallelism-and-asynchronous-programming",
+    "title": "Concurrency, Parallelism & Asynchronous Programming",
+    "id": "LLDN052",
+    "priority": "P1",
+    "section": "Advanced Concepts",
+    "category": "Concurrency & Thread Safety"
+  },
+  {
+    "slug": "concurrency-thread-safety",
+    "title": "Race Conditions & Thread Safety",
+    "id": "LLDP07",
+    "priority": "P0",
+    "section": "Advanced Concepts",
+    "category": "Concurrency & Thread Safety"
+  },
+  {
+    "slug": "synchronization-mutex-and-semaphore",
+    "title": "Synchronization, Mutex & Semaphore",
+    "id": "LLDN053",
+    "priority": "P1",
+    "section": "Advanced Concepts",
+    "category": "Concurrency & Thread Safety"
+  },
+  {
+    "slug": "atomic-operations-and-memory-visibility",
+    "title": "Atomic Operations & Memory Visibility",
+    "id": "LLDN054",
+    "priority": "P1",
+    "section": "Advanced Concepts",
+    "category": "Concurrency & Thread Safety"
+  },
+  {
+    "slug": "deadlocks-starvation-and-livelocks",
+    "title": "Deadlocks, Starvation & Livelocks",
+    "id": "LLDN055",
+    "priority": "P1",
+    "section": "Advanced Concepts",
+    "category": "Concurrency & Thread Safety"
+  },
+  {
+    "slug": "producer-consumer-and-blocking-queue",
+    "title": "Producer-Consumer & Blocking Queue",
+    "id": "LLDN003",
+    "priority": "P1",
+    "section": "Advanced Concepts",
+    "category": "Concurrency & Thread Safety"
+  },
+  {
+    "slug": "thread-pools-executors-and-task-scheduling",
+    "title": "Thread Pools, Executors & Task Scheduling",
+    "id": "LLDN056",
+    "priority": "P1",
+    "section": "Advanced Concepts",
+    "category": "Concurrency & Thread Safety"
+  },
+  {
+    "slug": "concurrent-collections-and-lock-free-programming",
+    "title": "Concurrent Collections & Lock-Free Programming",
+    "id": "LLDN057",
+    "priority": "P1",
+    "section": "Advanced Concepts",
+    "category": "Concurrency & Thread Safety"
+  },
+  {
+    "slug": "domain-driven-design-ddd-fundamentals",
+    "title": "Domain-Driven Design (DDD) Fundamentals",
+    "id": "LLDN058",
+    "priority": "P1",
+    "section": "Advanced Concepts",
+    "category": "Domain Modelling & Business Logic"
+  },
+  {
+    "slug": "entities-value-objects-and-aggregates",
+    "title": "Entities, Value Objects & Aggregates",
+    "id": "LLDN059",
+    "priority": "P1",
+    "section": "Advanced Concepts",
+    "category": "Domain Modelling & Business Logic"
+  },
+  {
+    "slug": "domain-services-and-domain-events",
+    "title": "Domain Services & Domain Events",
+    "id": "LLDN060",
+    "priority": "P1",
+    "section": "Advanced Concepts",
+    "category": "Domain Modelling & Business Logic"
+  },
+  {
+    "slug": "state-machines-and-workflow-modelling",
+    "title": "State Machines & Workflow Modelling",
+    "id": "LLDN061",
+    "priority": "P1",
+    "section": "Advanced Concepts",
+    "category": "Domain Modelling & Business Logic"
+  },
+  {
+    "slug": "business-rules-invariants-and-validation",
+    "title": "Business Rules, Invariants & Validation",
+    "id": "LLDN062",
+    "priority": "P1",
+    "section": "Advanced Concepts",
+    "category": "Domain Modelling & Business Logic"
+  },
+  {
+    "slug": "interface-design-and-contract-based-programming",
+    "title": "Interface Design & Contract-Based Programming",
+    "id": "LLDN063",
+    "priority": "P1",
+    "section": "Advanced Concepts",
+    "category": "Interface & Contract Design"
+  },
+  {
+    "slug": "api-and-method-signature-design",
+    "title": "API & Method Signature Design",
+    "id": "LLDN064",
+    "priority": "P1",
+    "section": "Advanced Concepts",
+    "category": "Interface & Contract Design"
+  },
+  {
+    "slug": "immutability-and-mutable-state-management",
+    "title": "Immutability & Mutable State Management",
+    "id": "LLDN065",
+    "priority": "P1",
+    "section": "Advanced Concepts",
+    "category": "Interface & Contract Design"
+  },
+  {
+    "slug": "backward-compatibility-and-interface-evolution",
+    "title": "Backward Compatibility & Interface Evolution",
+    "id": "LLDN066",
+    "priority": "P1",
+    "section": "Advanced Concepts",
+    "category": "Interface & Contract Design"
+  },
+  {
+    "slug": "synchronous-vs-asynchronous-communication",
+    "title": "Synchronous vs Asynchronous Communication",
+    "id": "LLDN067",
+    "priority": "P1",
+    "section": "Advanced Concepts",
+    "category": "Component Communication"
+  },
+  {
+    "slug": "event-driven-programming-and-event-dispatching",
+    "title": "Event-Driven Programming & Event Dispatching",
+    "id": "LLDN068",
+    "priority": "P1",
+    "section": "Advanced Concepts",
+    "category": "Component Communication"
+  },
+  {
+    "slug": "callbacks-futures-and-promises",
+    "title": "Callbacks, Futures & Promises",
+    "id": "LLDN069",
+    "priority": "P1",
+    "section": "Advanced Concepts",
+    "category": "Component Communication"
+  },
+  {
+    "slug": "command-and-event-handling",
+    "title": "Command & Event Handling",
+    "id": "LLDN070",
+    "priority": "P1",
+    "section": "Advanced Concepts",
+    "category": "Component Communication"
+  },
+  {
+    "slug": "object-lifecycle-and-resource-management",
+    "title": "Object Lifecycle & Resource Management",
+    "id": "LLDN071",
+    "priority": "P1",
+    "section": "Advanced Concepts",
+    "category": "Data & Resource Management"
+  },
+  {
+    "slug": "object-pooling-and-resource-pooling",
+    "title": "Object Pooling & Resource Pooling",
+    "id": "LLDN072",
+    "priority": "P1",
+    "section": "Advanced Concepts",
+    "category": "Data & Resource Management"
+  },
+  {
+    "slug": "serialization-and-deserialization",
+    "title": "Serialization & Deserialization",
+    "id": "LLDN073",
+    "priority": "P1",
+    "section": "Advanced Concepts",
+    "category": "Data & Resource Management"
+  },
+  {
+    "slug": "transaction-management-and-data-consistency",
+    "title": "Transaction Management & Data Consistency",
+    "id": "LLDN074",
+    "priority": "P1",
+    "section": "Advanced Concepts",
+    "category": "Data & Resource Management"
+  },
+  {
+    "slug": "in-memory-data-structures-and-caching-strategies",
+    "title": "In-Memory Data Structures & Caching Strategies",
+    "id": "LLDN075",
+    "priority": "P1",
+    "section": "Advanced Concepts",
+    "category": "Data & Resource Management"
+  },
+  {
+    "slug": "exception-handling-and-error-modelling",
+    "title": "Exception Handling & Error Modelling",
+    "id": "LLDN076",
+    "priority": "P1",
+    "section": "Advanced Concepts",
+    "category": "Error Handling & Resilience"
+  },
+  {
+    "slug": "retry-backoff-and-timeout-handling",
+    "title": "Retry, Backoff & Timeout Handling",
+    "id": "LLDN077",
+    "priority": "P1",
+    "section": "Advanced Concepts",
+    "category": "Error Handling & Resilience"
+  },
+  {
+    "slug": "idempotency-and-duplicate-operation-handling",
+    "title": "Idempotency & Duplicate Operation Handling",
+    "id": "LLDN078",
+    "priority": "P1",
+    "section": "Advanced Concepts",
+    "category": "Error Handling & Resilience"
+  },
+  {
+    "slug": "fail-fast-graceful-degradation-and-fault-isolation",
+    "title": "Fail-Fast, Graceful Degradation & Fault Isolation",
+    "id": "LLDN079",
+    "priority": "P1",
+    "section": "Advanced Concepts",
+    "category": "Error Handling & Resilience"
+  },
+  {
+    "slug": "extensibility-and-maintainability",
+    "title": "Extensibility & Maintainability",
+    "id": "LLDN080",
+    "priority": "P1",
+    "section": "Advanced Concepts",
+    "category": "Software Design & Quality"
+  },
+  {
+    "slug": "testable-design-and-test-doubles",
+    "title": "Testable Design & Test Doubles",
+    "id": "LLDN081",
+    "priority": "P1",
+    "section": "Advanced Concepts",
+    "category": "Software Design & Quality"
+  },
+  {
+    "slug": "unit-testing-and-integration-testing-strategies",
+    "title": "Unit Testing & Integration Testing Strategies",
+    "id": "LLDN082",
+    "priority": "P1",
+    "section": "Advanced Concepts",
+    "category": "Software Design & Quality"
+  },
+  {
+    "slug": "refactoring-techniques",
+    "title": "Refactoring Techniques",
+    "id": "LLDN083",
+    "priority": "P1",
+    "section": "Advanced Concepts",
+    "category": "Software Design & Quality"
+  },
+  {
+    "slug": "defensive-programming-and-secure-coding",
+    "title": "Defensive Programming & Secure Coding",
+    "id": "LLDN084",
+    "priority": "P1",
+    "section": "Advanced Concepts",
+    "category": "Software Design & Quality"
+  },
+  {
+    "slug": "design-trade-offs-and-overengineering",
+    "title": "Design Trade-offs & Overengineering",
+    "id": "LLDN085",
+    "priority": "P1",
+    "section": "Advanced Concepts",
+    "category": "Software Design & Quality"
+  },
+  {
+    "slug": "tic-tac-toe",
+    "title": "Design Tic-Tac-Toe",
+    "id": "LLDN004",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Easy"
+  },
+  {
+    "slug": "snake-and-ladder-game",
+    "title": "Design Snake & Ladder",
+    "id": "LLDS08",
+    "priority": "P2",
+    "section": "Practice",
+    "category": "Easy"
+  },
+  {
+    "slug": "logger",
+    "title": "Design a Logger",
+    "id": "LLDN005",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Easy"
+  },
+  {
+    "slug": "vending-machine-system",
+    "title": "Design a Vending Machine",
+    "id": "LLDS03",
+    "priority": "P0",
+    "section": "Practice",
+    "category": "Easy"
+  },
+  {
+    "slug": "library-management",
+    "title": "Design a Library Management System",
+    "id": "LLDN009",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Easy"
+  },
+  {
+    "slug": "meeting-room-scheduler",
+    "title": "Design a Meeting Room Scheduler",
+    "id": "LLDS11",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Easy"
+  },
+  {
+    "slug": "card-game-blackjack",
+    "title": "Design Blackjack / Card Game",
+    "id": "LLDS07",
+    "priority": "P2",
+    "section": "Practice",
+    "category": "Easy"
+  },
+  {
+    "slug": "parking-lot-system",
+    "title": "Design a Parking Lot",
+    "id": "LLDS01",
+    "priority": "P0",
+    "section": "Practice",
+    "category": "Medium"
+  },
+  {
+    "slug": "elevator-system-dispatcher",
+    "title": "Design an Elevator System",
+    "id": "LLDS02",
+    "priority": "P0",
+    "section": "Practice",
+    "category": "Medium"
+  },
+  {
+    "slug": "atm-machine-system",
+    "title": "Design an ATM",
+    "id": "LLDS04",
+    "priority": "P0",
+    "section": "Practice",
+    "category": "Medium"
+  },
+  {
+    "slug": "thread-safe-lru-lfu-cache",
+    "title": "Design an LRU / LFU Cache",
+    "id": "LLDC06",
+    "priority": "P0",
+    "section": "Practice",
+    "category": "Medium"
+  },
+  {
+    "slug": "key-value-store-with-ttl",
+    "title": "Design a Key-Value Store with TTL",
+    "id": "LLDN006",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Medium"
+  },
+  {
+    "slug": "in-memory-rate-limiter",
+    "title": "Design a Rate Limiter",
+    "id": "LLDC07",
+    "priority": "P0",
+    "section": "Practice",
+    "category": "Medium"
+  },
+  {
+    "slug": "splitwise-expense-sharing",
+    "title": "Design Splitwise",
+    "id": "LLDS10",
+    "priority": "P0",
+    "section": "Practice",
+    "category": "Medium"
+  },
+  {
+    "slug": "ecommerce-shopping-cart",
+    "title": "Design a Shopping Cart & Checkout System",
+    "id": "LLDS15",
+    "priority": "P0",
+    "section": "Practice",
+    "category": "Medium"
+  },
+  {
+    "slug": "hotel-room-reservation",
+    "title": "Design a Hotel Reservation System",
+    "id": "LLDS13",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Medium"
+  },
+  {
+    "slug": "car-rental-system",
+    "title": "Design a Car Rental System",
+    "id": "LLDS12",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Medium"
+  },
+  {
+    "slug": "notification-service",
+    "title": "Design a Notification Service",
+    "id": "LLDN010",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Medium"
+  },
+  {
+    "slug": "restaurant-kitchen-order",
+    "title": "Design a Restaurant & Kitchen Order Ticket (KOT) System",
+    "id": "LLDS20",
+    "priority": "P2",
+    "section": "Practice",
+    "category": "Medium"
+  },
+  {
+    "slug": "smart-locker-network",
+    "title": "Design a Smart Locker",
+    "id": "LLDS05",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Medium"
+  },
+  {
+    "slug": "community-qa-platform",
+    "title": "Design a Q&A Platform (StackOverflow)",
+    "id": "LLDS17",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Medium"
+  },
+  {
+    "slug": "sports-live-commentary",
+    "title": "Design a Live Scoreboard",
+    "id": "LLDS19",
+    "priority": "P2",
+    "section": "Practice",
+    "category": "Medium"
+  },
+  {
+    "slug": "chess-game-engine",
+    "title": "Design Chess",
+    "id": "LLDS06",
+    "priority": "P0",
+    "section": "Practice",
+    "category": "Hard"
+  },
+  {
+    "slug": "in-memory-pubsub-broker",
+    "title": "Design a Pub-Sub Message Broker",
+    "id": "LLDC08",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Hard"
+  },
+  {
+    "slug": "movie-ticket-booking-system",
+    "title": "Design a Movie Ticket Booking System (BookMyShow)",
+    "id": "LLDS09",
+    "priority": "P0",
+    "section": "Practice",
+    "category": "Hard"
+  },
+  {
+    "slug": "digital-wallet-paytm-phonepe",
+    "title": "Design a Digital Wallet (Paytm/PhonePe)",
+    "id": "LLDN007",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Hard"
+  },
+  {
+    "slug": "online-stock-brokerage",
+    "title": "Design a Stock Brokerage System",
+    "id": "LLDS14",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Hard"
+  },
+  {
+    "slug": "food-delivery-fulfillment",
+    "title": "Design a Food Delivery System (Swiggy/Zomato)",
+    "id": "LLDS16",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Hard"
+  },
+  {
+    "slug": "cab-booking-uber-ola",
+    "title": "Design a Cab Booking System (Uber/Ola)",
+    "id": "LLDN008",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Hard"
+  },
+  {
+    "slug": "task-scheduler",
+    "title": "Design a Task Scheduler",
+    "id": "LLDN011",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Hard"
+  },
+  {
+    "slug": "social-networking-feed",
+    "title": "Design a Social Feed",
+    "id": "LLDS18",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Hard"
+  }
+]

@@ -1,0 +1,43 @@
+{
+  "status": "PASS",
+  "revision": "38278a8176",
+  "summary": "Walked through all 9 steps as a beginner and as a mid-level engineer: the order (why, where, numbers, patterns, staleness, eviction, stampede, what not to cache, recap) builds well and every contract objective is met with a stated step. This is a proxy for learning quality, not a measurement with real users; the main risks are overload in the stampede step and a confusing spread-expiry counter.",
+  "objectives": { "O1": "MET", "O2": "MET", "O3": "MET", "O4": "MET", "O5": "MET", "O6": "MET" },
+  "findings": [
+    {
+      "severity": "MEDIUM", "category": "clarity", "objective": "O6", "step": 7,
+      "expected": "A beginner sees the defences visibly reduce database pressure.",
+      "actual": "Normal state reaches the database 2%, 'Spread expiry' shows 10% and about 4 ms average, which looks worse than normal; four paths, three counters and three switches on a phone-sized step with a 5,000 req/s vs 2,000 queries/s capacity to hold in mind. The candidate may not see why spreading 'flattens' anything.",
+      "evidence": "caching-fundamentals.ts:196-228",
+      "fix": "Add a DB queries/s counter or state in the spread note that it is compared with the all-at-once spike (100%), not with the normal moment. Keep the switch note to two sentences."
+    },
+    {
+      "severity": "MEDIUM", "category": "clarity", "objective": "O2", "step": 2,
+      "expected": "One answer to 'which layer is fastest'.",
+      "actual": "Browser row says 'the fastest of all'; step text and summary say in-process is fastest. A candidate memorising the interview line gets two answers.",
+      "evidence": "caching-fundamentals.ts:372 vs :362/:382",
+      "fix": "Remove the superlative from the browser note."
+    },
+    {
+      "severity": "LOW", "category": "clarity", "objective": "O5", "step": 5,
+      "expected": "A beginner can follow why invalidation is hard in the race frames.",
+      "actual": "Frames 8-10 introduce Reader R, a slow reader and an interleaving in three frames after seven easy ones; a beginner may need a replay. The explanation is correct but dense.",
+      "evidence": "caching-fundamentals.ts:67-94",
+      "fix": "Optional: one plain sentence in frame 8 such as 'R read the old value before the write and is about to save it'."
+    },
+    {
+      "severity": "LOW", "category": "coverage", "objective": "O6", "step": 8,
+      "expected": "Contract mandatory list: 'fast-changing data needing strong consistency, money/inventory truth, large cold objects'.",
+      "actual": "Money and stock are covered (balance, quick-test note); 'large cold objects' is not named, though the one-off report covers the rarely-repeated case.",
+      "evidence": "caching-fundamentals.ts:586-639",
+      "fix": "Optional: mention 'large rarely-read files' in the one-off report reason."
+    },
+    {
+      "severity": "SUGGESTION", "category": "coverage", "objective": "O1", "step": 1,
+      "expected": "Misconception 'a cache makes everything faster' addressed early.",
+      "actual": "It is addressed in step 3's warning note (0% hit ratio is slower than no cache), which is well placed; no change needed unless the owner wants a one-line forward pointer in step 1.",
+      "evidence": "caching-fundamentals.ts:443-447",
+      "fix": "None required."
+    }
+  ]
+}

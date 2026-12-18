@@ -1,0 +1,45 @@
+{
+  "status": "PASS",
+  "revision": "6821dd84ec",
+  "summary": "I recomputed every number in the traces and the live sim: queue 50 x t, wait 0.5 x t, the 3 s crossing at t=6, goodput 0 from t=9, the 2.0 s and 4.0 s waits for caps of 200 and 400, the 33.3% shed, 60 + 40 = 100, 40% headroom, and 80 + 80 = 160. All are correct and labelled illustrative. One formula is worded wrongly and two statements are slightly imprecise.",
+  "objectives": {
+    "O1": "MET",
+    "O2": "MET",
+    "O3": "MET",
+    "O4": "MET",
+    "O5": "MET",
+    "O6": "MET"
+  },
+  "findings": [
+    {
+      "severity": "MEDIUM",
+      "category": "accuracy",
+      "objective": "O2",
+      "step": 3,
+      "expected": "A cap formula that is dimensionally right: queue cap = wait budget x service rate.",
+      "actual": "The summary point reads 'Cap = wait limit / service time. 200 / 100 = 2.0 s'. The formula divides by service time (about 10 ms per request), but the example divides by the rate (100/s), so the formula and its example disagree. A candidate would repeat this wrongly in an interview.",
+      "evidence": "backpressure-load-shedding.ts:585",
+      "fix": "Replace the point with: \"Cap = wait budget x service rate. 2.0 s x 100/s = 200, so a full queue waits 200 / 100 = 2.0 s.\""
+    },
+    {
+      "severity": "LOW",
+      "category": "accuracy",
+      "objective": "O1",
+      "step": 2,
+      "expected": "Precise statement that requests arriving after 6 s wait more than 3 s.",
+      "actual": "'Requests that arrive after 6 s are served 3 s later' is imprecise. A request arriving at 6 s is served at 9 s, and later arrivals wait more than 3 s.",
+      "evidence": "backpressure-load-shedding.ts:534",
+      "fix": "Replace 'Requests that arrive after 6 s are served 3 s later, so from <b>9 s</b> everything served is already dead.' with 'Requests that arrive after 6 s wait more than 3 s, so from <b>9 s</b> everything served is already dead.'"
+    },
+    {
+      "severity": "LOW",
+      "category": "accuracy",
+      "objective": "O6",
+      "step": 6,
+      "expected": "The worst-case assumption behind 80 + 80 is stated.",
+      "actual": "Frame 2 shows retries equal to fresh load, 80/s. That only holds if every fresh request times out and retries once. A candidate may take 1:1 retries as typical.",
+      "evidence": "backpressure-load-shedding.ts:228",
+      "fix": "Replace 'But every request that timed out retries once: 80 + 80 = <b>160 /s</b>, still above 100 /s.' with 'Worst case, the backlog makes every request time out and retry once: 80 + 80 = <b>160 /s</b>, still above 100 /s.'"
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+ok - 7 steps with the planned engines, RECAP last
+ok - shown nodes exist, at most 3 labels per view, text sizes
+ok - step 1: direct view has 3 lines and 3 addresses, gateway view one address
+ok - columns board: 5 rows x 3 columns, cells under 10 words, overlap stated
+ok - trace: 7 frames, stage advances, 401 never reaches the service, 504 after timeout, pointers only
+ok - sim specs pass validateSim
+ok - cost sim: one replica failing drops success to 0, two replicas stay high
+ok - cost sim: heavy work raises added latency and gateway load; one replica is worse than two; switching back reverses
+ok - notes and text carry the model's numbers and the step names the switches and counters
+ok - sort board: 8+ cards, gateway vs service, aggregation nuance
+ok - pick board: 4+ scenarios, unanswered, each names a cost accepted, no AI
+ok - flip board covers definitions, pipeline, costs, rule
+12 checks passed
+layout-lint: ok (7 steps)

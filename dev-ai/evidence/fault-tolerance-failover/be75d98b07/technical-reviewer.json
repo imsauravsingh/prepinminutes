@@ -1,0 +1,56 @@
+{
+  "status": "PASS",
+  "revision": "be75d98b07",
+  "summary": "All recomputed numbers hold (6+2+5+30=43 s, 13+3=16 s, 40x0.2=8 orders, 600/1200=50%, 400/600=67%, 2,400 vs 1,800 req/s), and the sim data matches the text. Two accuracy statements mislead (only backup-restore protects against deletes, and a same-subnet VIP used across zones), and a few simplifications should be tightened.",
+  "objectives": {
+    "O1": "MET",
+    "O2": "MET",
+    "O3": "MET",
+    "O4": "MET",
+    "O5": "MET",
+    "O6": "MET"
+  },
+  "findings": [
+    {
+      "severity": "MEDIUM",
+      "category": "accuracy",
+      "objective": "O6",
+      "step": 6,
+      "expected": "Every DR tier keeps point-in-time backups, because replication copies deletes and corruption. Backup-restore is not the only tier that protects against them.",
+      "actual": "The backup-and-restore row note says it is 'the only tier that protects against deletes'. A candidate repeating this in an interview would be wrong. It also conflicts with the lesson's own point that backups are kept separately.",
+      "evidence": "fault-tolerance-failover.ts:645 (compare notes[0])",
+      "fix": "Replace the note with: \"Back up to another region and rebuild when needed. Backups cost little and are what protect against deletes and corruption, so keep them in every tier, because replication copies the damage.\""
+    },
+    {
+      "severity": "MEDIUM",
+      "category": "accuracy",
+      "objective": "O5",
+      "step": 5,
+      "expected": "A virtual IP normally needs the old and new node on one network. In cloud setups, zones are usually separate subnets, so cross-zone redirect uses a floating or managed endpoint, a load balancer or a proxy.",
+      "actual": "The Redirect card says the VIP is 'fast, same subnet'. The final design (step 8) then puts one VIP in front of a primary in zone A and a replica in zone B. A mid-level candidate may say 'VIP across AZs' and get challenged.",
+      "evidence": "fault-tolerance-failover.ts:590 and :281",
+      "fix": "Line 590: \"Three ways. A <b>virtual IP</b> (or floating address) moves to the new node: fast, but it usually needs both nodes on one network, so across zones use a managed endpoint or a proxy. <b>DNS</b> updates the name, but caches hold the old answer until the TTL, and some ignore it. A <b>proxy</b> forwards to whichever node is primary and switches at once.\" Line 281: change 'through a virtual IP' to 'through a virtual IP (in a cloud, a floating endpoint that can move between zones)'."
+    },
+    {
+      "severity": "LOW",
+      "category": "accuracy",
+      "objective": "O3",
+      "step": 4,
+      "expected": "Semi-sync guarantees the replica has received the record, and it still loses data if the primary and that replica fail together.",
+      "actual": "The text says 'nothing confirmed is lost' with no condition. Frame 3 shows lag '0 ms', but semi-sync only means the log is received, not applied.",
+      "evidence": "fault-tolerance-failover.ts:559, :99-102",
+      "fix": "Line 559, replace 'so nothing confirmed is lost, at +2 ms per commit.' with 'so a confirmed order is on a second machine and survives losing the primary (not both machines at once), at +2 ms per commit.'"
+    },
+    {
+      "severity": "LOW",
+      "category": "accuracy",
+      "objective": "O1",
+      "step": 2,
+      "expected": "The cost claim should match the table. Cold standby is the lowest cost, and only hot standby is 'roughly double'. HA and FT are goals, not levels, so 'Six levels' is wrong.",
+      "actual": "The summary says each step toward no interruption 'roughly doubles what you run'. This contradicts the 'Lowest' and 'Low to moderate' cost cards. The prompt 'Six levels' counts HA and FT as levels.",
+      "evidence": "fault-tolerance-failover.ts:517 and :467",
+      "fix": "Line 517: \"Cost rises with each step: cold is lowest, hot roughly doubles what you run, active-active adds spare capacity on top.\" Line 467: prompt \"Six rows, four questions\"."
+    }
+  ],
+  "inspected": {}
+}

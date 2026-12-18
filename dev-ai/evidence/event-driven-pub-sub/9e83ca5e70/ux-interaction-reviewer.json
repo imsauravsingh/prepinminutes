@@ -1,0 +1,57 @@
+{
+ "status": "PASS",
+ "revision": "9e83ca5e70",
+ "summary": "Re-review: step 1 consumers now sit in one row, no overlap, labels readable on phone and desktop. Earlier HIGH is fixed.",
+ "findings": [
+  {
+   "severity": "LOW",
+   "category": "layout",
+   "step": 1,
+   "expected": "Broker label clear",
+   "actual": "Broker label is faint and sits near an edge but remains readable; node labels are small on phone but legible.",
+   "fix": "Optional: none needed."
+  }
+ ],
+ "inspected": {
+  "stage": {
+   "status": "PASS",
+   "evidence": "9e83ca5e70/phone-step1.jpg, desktop-step1.jpg",
+   "reference": "components.md"
+  },
+  "header": {
+   "status": "PASS",
+   "evidence": "phone-full.jpg",
+   "reference": "components.md"
+  },
+  "metric-tiles": {
+   "status": "PASS",
+   "evidence": "desktop-full.jpg",
+   "reference": "components.md"
+  },
+  "stage-controls": {
+   "status": "PASS",
+   "evidence": "phone-full.jpg",
+   "reference": "components.md"
+  },
+  "step-panel": {
+   "status": "PASS",
+   "evidence": "desktop-full.jpg",
+   "reference": "components.md"
+  },
+  "learn-list": {
+   "status": "PASS",
+   "evidence": "phone-full.jpg",
+   "reference": "components.md"
+  },
+  "stepper": {
+   "status": "PASS",
+   "evidence": "desktop-full.jpg, report.json stepper aligned",
+   "reference": "components.md"
+  },
+  "diagram": {
+   "status": "PASS",
+   "evidence": "9e83ca5e70/phone-step1.jpg, desktop-step1.jpg",
+   "reference": "components.md"
+  }
+ }
+}

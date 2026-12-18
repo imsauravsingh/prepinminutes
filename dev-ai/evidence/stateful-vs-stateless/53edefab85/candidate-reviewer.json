@@ -1,0 +1,76 @@
+{
+  "status": "PASS",
+  "revision": "53edefab85",
+  "summary": "Walked all 8 steps as a beginner and as a mid-level engineer: the order (failure, hidden state, move it out, compare options, cost, stateful on purpose, drain, say it) builds cleanly and every objective's acceptance criterion is met. Remaining issues are clarity and coverage polish; this is a proxy for learning quality, not a measurement with real users.",
+  "objectives": {
+    "O1": "MET",
+    "O2": "MET",
+    "O3": "MET",
+    "O4": "MET",
+    "O5": "MET",
+    "O6": "MET"
+  },
+  "findings": [
+    {
+      "severity": "MEDIUM",
+      "category": "coverage",
+      "objective": "O4",
+      "step": 5,
+      "expected": "Contract O4 and the mandatory concept list name lost sessions on crash or scale-in and harder deploys / a slow path to rebalance.",
+      "actual": "Crash is shown in the sim, but scale-in and rebalancing appear only as three words in the step 4 summary ('crash or scale-in'); the sim, notes and THE TRADE note never show or explain them, and the slow path to rebalance is absent. A candidate asked 'why avoid sticky?' may not be able to explain them.",
+      "evidence": "stateful-vs-stateless.ts:495 (only mention), :53-60 (sticky notes), :545",
+      "fix": "Add one line to the sticky notes or the THE TRADE note: 'Removing a server in scale-in or a deploy also logs out its pinned users, and moving users to rebalance load drops their sessions.'"
+    },
+    {
+      "severity": "MEDIUM",
+      "category": "clarity",
+      "objective": "O4",
+      "step": 5,
+      "expected": "A beginner understands why re-logins are 2 in 3 with everything off.",
+      "actual": "The help text says the request finds its session only if it lands on the server holding it, yet users log in again and then hold a session on the new server too, so the steady 67% is confusing for a mid-level reader who thinks it through. The counters also all show a dash until the sim runs.",
+      "evidence": "stateful-vs-stateless.ts:51; desktop-step5.jpg (counters show '-', Requests 0)",
+      "fix": "Frame the baseline as 'the first request after login, before the user has a session on every server', and say 'press play or a switch' near the counters."
+    },
+    {
+      "severity": "LOW",
+      "category": "clarity",
+      "objective": "O3",
+      "step": 4,
+      "expected": "A beginner knows what a 'signed token' and 'claims' are before the row text uses them.",
+      "actual": "Row 5 uses 'stale claims' and 'deny list' without defining them; note 1 defines the signed token but not claims.",
+      "evidence": "stateful-vs-stateless.ts:486-490 and :521",
+      "fix": "Add 'claims = the user data inside the token' to the first note, or write 'stale user data in the token'."
+    },
+    {
+      "severity": "LOW",
+      "category": "clarity",
+      "objective": "O5",
+      "step": 6,
+      "expected": "Stage 3 shows partitioning clearly; the replica from stage 2 is no longer visible.",
+      "actual": "Stage 3 drops the replica badge, so the 'owner + replica + 3 owners' picture is never on screen together; the learner must hold stage 2 in mind. Phone view stacks 3 stage buttons over two lines and shows the lower part of the diagram only at the top of the screenshot.",
+      "evidence": "stateful-vs-stateless.ts:599-612; phone-step6.jpg",
+      "fix": "Keep a small 'replica' badge on Node B in stage 3."
+    },
+    {
+      "severity": "LOW",
+      "category": "clarity",
+      "objective": "O5",
+      "step": 7,
+      "expected": "The first frame of the trace explains what to press.",
+      "actual": "Desktop step 7 shows a large empty area above and below the three tiles; the only control is a small '1 / 7' pager, so a beginner may not realise there are seven frames to step through.",
+      "evidence": "desktop-step7.jpg",
+      "fix": "Tell the reader in the step text to press the arrow to advance ('7 frames')."
+    },
+    {
+      "severity": "SUGGESTION",
+      "category": "coverage",
+      "objective": "O6",
+      "step": 8,
+      "expected": "A single speakable answer.",
+      "actual": "The 'Say it' answer is four separate flip cards, so a candidate must read them in order to assemble one answer; the closing checklist note is a one-line list, not the sentences.",
+      "evidence": "stateful-vs-stateless.ts:655-702",
+      "fix": "Optional: show the four sentences once in the step text as a paragraph."
+    }
+  ],
+  "inspected": {}
+}

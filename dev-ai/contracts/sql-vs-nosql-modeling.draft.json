@@ -1,0 +1,240 @@
+{
+  "topic": "sql-vs-nosql-modeling",
+  "id": "FND006",
+  "title": "Relational vs NoSQL & Access Patterns",
+  "domain": "system-design",
+  "section": "Fundamentals",
+  "category": "Data & Caching Basics",
+  "priority": "P0",
+  "fundamentalsIndex": 14,
+  "type": "C",
+  "format": "Compare + Tree",
+  "audience": "Beginner to mid-level. Has seen requirements-engineering, back-of-envelope-estimation, availability-reliability-durability and probably stateful-vs-stateless (which said 'state lives in a database' without choosing one). Knows SQL basics or has used MongoDB or Redis. Likely says 'NoSQL because it scales' or 'SQL because it is safe' without naming the queries, and designs tables before listing the questions the product asks.",
+  "objectives": [
+    {
+      "id": "O1",
+      "text": "Explain the relational model: tables, keys, joins, and a transaction that groups writes so they all happen or none do; and why it is the safe default.",
+      "acceptance": "A diagram step shows the same illustrative shop data in 3 tables (users, orders, order_items), a query joining them to show 'a user's orders with items', and a label naming the foreign key. A PrepSim trace step walks a money transfer (debit, credit, commit) and a failure at the credit frame that rolls the debit back, with a balance variable that never shows money lost. Text states: one copy of each fact, flexible queries, multi-row transactions. The candidate can say why a relational DB is the default when the queries are not yet known.",
+      "interview": "Why would you pick a relational database? What do joins and transactions give you?"
+    },
+    {
+      "id": "O2",
+      "text": "Name the four NoSQL families (key-value, document, wide-column, graph), the data shape each fits, one real product each, and what each is weak at.",
+      "acceptance": "A Board columns step has 4 rows or columns (key-value, document, wide-column, graph) and reveals, one by one: data shape, one real example product (Redis or DynamoDB; MongoDB; Cassandra; Neo4j), typical use, main weakness. Cells under 8 words for phone. The candidate can match 'sessions by id', 'product catalog with varying fields', 'time-ordered events by device', 'friends of friends' to a family.",
+      "interview": "What are the types of NoSQL databases and when would you use each?"
+    },
+    {
+      "id": "O3",
+      "text": "Model from access patterns: list the queries first, then shape the data so each query reads one key or one partition, accepting duplicated data (denormalisation).",
+      "acceptance": "A diagram step shows 3 queries as short labels (get an order by id, list a user's orders newest first, list orders by status) and the same data stored twice: one table keyed by order_id and one keyed by user_id sorted by time, with a label 'copy'. Text states the order of work: queries, then keys, then tables, and that a query with no key path means a scan. Compared with step 1, the candidate can say what denormalisation buys (one read, no join) and costs (more writes, copies to keep in sync).",
+      "interview": "How do you design a schema in DynamoDB or Cassandra? How is it different from designing a SQL schema?"
+    },
+    {
+      "id": "O4",
+      "text": "Choose a partition key that spreads load, and recognise a hot partition (low-cardinality or skewed key, or one celebrity or flash-sale item).",
+      "acceptance": "A PrepSim live step has a switch for the partition key (order_id vs country vs product_id) and a switch for 'flash sale on one product'. Counters show busiest partition share (%), throttled requests (%) and average latency. With order_id the busiest share stays near an even split (about 25% with 4 partitions); with country the busiest share is clearly higher (illustrative, e.g. one big country near 60%); with product_id plus flash sale one partition takes most traffic, throttled % rises and latency rises. A note says numbers are illustrative and that the fix is a higher-cardinality key (or adding a suffix), not a bigger box.",
+      "interview": "What makes a good partition key? What is a hot partition and how do you avoid it?"
+    },
+    {
+      "id": "O5",
+      "text": "State the consistency and transaction trade-off at fundamentals level: relational keeps copies in sync inside one transaction; NoSQL denormalised copies can lag or need app-level care; many NoSQL stores keep transactions to one item or key unless stated.",
+      "acceptance": "A diagram step shows an order write that must update 2 copies (orders table and user's order list): in the relational case one transaction updates both and a failure undoes both; in the denormalised case the second write fails and the badge 'stale copy' shows on the list while the first stays written. Text names the choices (retry, queue, accept brief lag) and states that ACID isolation levels, replication lag and CAP are covered in their own topics. No claim that all NoSQL lacks transactions: text says 'many stores limit transactions, check the one you use'.",
+      "interview": "Can you use transactions in NoSQL? What do you give up when you denormalise?"
+    },
+    {
+      "id": "O6",
+      "text": "Pick a store with a decision tree and avoid the common mistakes ('NoSQL because scale', 'SQL cannot scale', picking before listing the queries).",
+      "acceptance": "A Board pick step (start null, nothing pre-selected, verdict shown only after the reader commits) offers 4 illustrative scenarios (for example: bank-style order and payment records; session and rate-limit counters by id; chat messages by conversation, huge write rate; 'who do my friends follow') each with 4-5 choices; wrong choices explain why. A closing Board flip step has cards for the decision tree (queries known? joins or multi-row transactions needed? then relational; single key lookup then key-value; self-contained nested records then document; huge known-partition time-ordered writes then wide-column; multi-hop relationships then graph; unsure then relational), the 3 mistakes, and a 4-sentence 'Say it' answer.",
+      "interview": "How would you choose a database for this system? Why not just use MongoDB because it scales?"
+    }
+  ],
+  "mandatoryConcepts": [
+    "Relational model: tables, rows, primary and foreign keys, schema, one copy of each fact (normalisation in one line)",
+    "Joins: combine tables at query time; flexible ad-hoc queries; cost grows with data and with joins across machines",
+    "Transaction: group of writes that all happen or none (atomicity); relational default; ACID named, depth left to the Intermediate topic",
+    "NoSQL means 'not only relational', four families: key-value, document, wide-column, graph",
+    "One real example per family: key-value (Redis, DynamoDB), document (MongoDB), wide-column (Cassandra), graph (Neo4j)",
+    "Access-pattern-first modelling: list queries, then choose keys, then shape tables; opposite of entity-first relational design",
+    "Denormalisation: store data the way it is read, duplicate it, accept more writes and copies to keep in sync",
+    "Partition key choice: spread by high-cardinality key, queries should include the key; sort key for ordering within a partition",
+    "Hot partition: skewed or low-cardinality key, or one very popular item, overloads one partition while others sit idle",
+    "Consistency and transactions trade-off at a fundamentals level: copies can be stale; many NoSQL transactions are limited in scope",
+    "Decision tree for choosing a store, with relational as the default when queries are unknown",
+    "Common mistakes: 'NoSQL because scale', 'SQL does not scale', choosing before listing queries, one database for every job"
+  ],
+  "supportingConcepts": [
+    "Polyglot persistence: real systems use more than one store (for example SQL for orders, Redis for sessions, search index for text); one line",
+    "Single-table design in DynamoDB: several entity types in one table under overloaded partition and sort keys; mention as the extreme of access-pattern-first modelling, one line",
+    "Document model keeps related data in one record (embed) so one read returns it; references used when data is shared or grows without bound",
+    "Schema flexibility: documents tolerate varying fields, but the app still has an implicit schema; schema changes move into code",
+    "Ad-hoc query cost: NoSQL stores answer designed queries fast and new queries poorly (needs a new table, index or scan)",
+    "Relational databases scale a long way on one machine and with read replicas; scale limits come later than most candidates claim (details in replication and sharding topics)",
+    "Secondary indexes exist in both worlds; they add write cost (internals left to the indexing topic)",
+    "Wide-column rows grouped by partition key and sorted by clustering key, good for time series and append-heavy writes",
+    "Graph databases make multi-hop traversals cheap where SQL needs many self-joins"
+  ],
+  "prerequisites": [
+    "requirements-engineering",
+    "back-of-envelope-estimation",
+    "availability-reliability-durability"
+  ],
+  "misconceptions": [
+    "NoSQL scales and SQL does not. Both scale in different ways; a relational DB handles a lot on one machine and with replicas, and NoSQL scale comes from restricting queries by key.",
+    "NoSQL means no schema. The schema moves into the application and the access patterns; bad key design hurts more.",
+    "NoSQL is faster. It is fast for the queries it was designed around and slow or impossible for others.",
+    "NoSQL has no transactions or no consistency. Many stores offer limited or optional transactions and tunable consistency; check the specific product.",
+    "Denormalisation is a mistake. In access-pattern-first stores it is the design, paid for with more writes and copies to keep in sync.",
+    "You model entities first, then work out queries. In key-based NoSQL you list the queries first.",
+    "Any unique id makes a good partition key. A skewed or low-cardinality key, or a single popular item, makes a hot partition.",
+    "Pick one database for the whole system. Different parts often have different access patterns."
+  ],
+  "interviewQuestions": [
+    "SQL or NoSQL for this system, and why?",
+    "What do joins and transactions give you and what do they cost?",
+    "Name the types of NoSQL databases with an example and a use case of each.",
+    "How do you design a schema in DynamoDB or Cassandra?",
+    "What is denormalisation and when is it worth it?",
+    "How do you choose a partition key? What is a hot partition?",
+    "Can you do transactions in NoSQL? What happens to consistency when you keep copies of the same data?",
+    "Why not just use MongoDB because it scales?",
+    "Would you use more than one database in this design?"
+  ],
+  "steps": [
+    {
+      "n": 1,
+      "goal": "Relational model: users, orders and order_items tables, one copy of each fact, a join answers 'a user's orders with items' (O1).",
+      "engine": "diagram",
+      "why": "Something is built and flows. Nodes: app, users, orders, order_items (4 blocks); max 3 floating labels: 'foreign key' pill, 'join' flow label, 'illustrative data' name. Rows shown as short badges or panels; no more than 3 sample rows."
+    },
+    {
+      "n": 2,
+      "goal": "Transactions: transfer money as debit then credit then commit; a failure at credit rolls the debit back so the total never changes (O1).",
+      "engine": "prepsim:trace",
+      "why": "State changes over time across frames. Vars: account A balance, account B balance, state (open, committed, rolled back). Illustrative amounts only. Names ACID once; isolation levels and locking are left to the Intermediate transactions topic."
+    },
+    {
+      "n": 3,
+      "goal": "Four NoSQL families side by side: data shape, real example, typical use, weakness (O2).",
+      "engine": "board:columns",
+      "why": "Pure comparison, row-by-row reveal. Cells under 8 words. Examples: key-value Redis or DynamoDB, document MongoDB, wide-column Cassandra, graph Neo4j. Keep Redis as a store here, caching depth stays in caching-fundamentals."
+    },
+    {
+      "n": 4,
+      "goal": "Access patterns first: write the 3 queries, give each a key path, store the order twice (by order_id and by user_id plus time) so every query is one read; say what denormalisation costs (O3).",
+      "engine": "diagram",
+      "why": "Build-up flow of query to key to table. Nodes: app, orders-by-id, orders-by-user (3 blocks, maybe a status index as a 4th). Labels: 3 query pills at most across the step or spread over stages; 'copy' badge; no more than 3 per stage."
+    },
+    {
+      "n": 5,
+      "goal": "Partition key and hot partitions: flip key choice and a flash-sale event, watch busiest share, throttling and latency (O4).",
+      "engine": "prepsim:live",
+      "why": "Weighted traffic with counters and switches is the what-if and existing; no Try It rules module needed. Nodes: clients, router, 4 partitions (use 4 paths so the busiest share is readable); at most 5 nodes shown on phone. Numbers are illustrative and the note says so."
+    },
+    {
+      "n": 6,
+      "goal": "Consistency trade-off: updating 2 copies in one relational transaction versus two separate writes in a denormalised store, where a failure leaves a stale copy; mitigation options named only (O5).",
+      "engine": "diagram",
+      "why": "Failure flow with two stages (relational, denormalised). Nodes: app, orders, user's order list (3 blocks); labels: 'one transaction', 'stale copy' badge, 'retry or queue' pill; max 3 per stage. ACID isolation, replication lag and CAP only named, pointing to other topics."
+    },
+    {
+      "n": 7,
+      "goal": "Choose a store for 4 scenarios; nothing is pre-selected, verdict appears only after the reader commits (O6).",
+      "engine": "board:pick",
+      "why": "Which-would-you-choose. Use start: null so no answer is pre-selected (past review issue in sync-vs-async). Wrong options carry a reason, including the 'NoSQL because scale' trap. Scenario data is labelled illustrative."
+    },
+    {
+      "n": 8,
+      "goal": "Say it: decision tree, 3 common mistakes and a 4-sentence answer as recall cards, plus what to mention next (O6).",
+      "engine": "board:flip",
+      "why": "Recall facts. Decision tree as ordered cards (queries known? joins or multi-row transactions? then the key-based families, default relational). Pointers to caching-fundamentals, and Intermediate transactions and isolation, indexing, replication and sharding, and Advanced CAP as 'mention next'."
+    }
+  ],
+  "engines": [
+    "diagram",
+    "prepsim:trace",
+    "board:columns",
+    "prepsim:live",
+    "board:pick",
+    "board:flip"
+  ],
+  "scenarios": [
+    {
+      "id": "S1",
+      "change": "Step 1: step through the join",
+      "expect": "one query reads users, orders and order_items together; foreign key label visible; data labelled illustrative; at most 3 floating labels"
+    },
+    {
+      "id": "S2",
+      "change": "Step 2: play the transfer trace to the failure frame",
+      "expect": "debit shown, credit fails, rollback restores the debit; A + B total is the same in the first and last frame; state ends at rolled back"
+    },
+    {
+      "id": "S3",
+      "change": "Step 3: reveal all rows",
+      "expect": "four families each with shape, one named product, use and weakness; names match the text elsewhere in the lesson"
+    },
+    {
+      "id": "S4",
+      "change": "Step 4: show the 3 queries and the second table",
+      "expect": "each query points to one table and key; 'copy' label shows the same order stored twice; text names the cost (more writes, keep copies in sync)"
+    },
+    {
+      "id": "S5",
+      "change": "Step 5: partition key = order_id, flash sale off",
+      "expect": "busiest partition share near an even split (about 25% of 4), throttled near 0%"
+    },
+    {
+      "id": "S6",
+      "change": "Step 5: partition key = country",
+      "expect": "busiest share clearly above an even split; note says low-cardinality key"
+    },
+    {
+      "id": "S7",
+      "change": "Step 5: partition key = product_id, flash sale on",
+      "expect": "one partition takes most traffic; throttled % and latency rise; note says higher-cardinality key or key suffix is the fix, not a bigger box"
+    },
+    {
+      "id": "S8",
+      "change": "Step 6: switch from relational to denormalised and fail the second write",
+      "expect": "relational: both writes undone; denormalised: first copy updated, second shows 'stale copy'; text lists retry, queue or accept lag"
+    },
+    {
+      "id": "S9",
+      "change": "Step 7: open the pick step",
+      "expect": "no option pre-selected, no verdict visible before choosing; after choosing, right and wrong options each show a reason"
+    },
+    {
+      "id": "S10",
+      "change": "Step 8: flip all cards",
+      "expect": "decision tree, 3 mistakes (NoSQL because scale, SQL cannot scale, choosing before listing queries) and a 4-sentence Say it answer present"
+    }
+  ],
+  "outOfScope": [
+    "ACID isolation levels, locking, MVCC, serialisable vs snapshot (Intermediate transactions topic; name ACID only)",
+    "Indexing internals: B-tree, LSM-tree, composite index design (indexing topic; mention indexes exist)",
+    "Replication, replication lag mechanics, leader election, sharding strategies, resharding (Intermediate replication and sharding topics; consistent-hashing already covers the ring)",
+    "CAP, PACELC, quorum, consensus, tunable consistency settings (Advanced; name only)",
+    "Query planner internals, normal forms beyond 'one copy of each fact', SQL syntax tutorials",
+    "Caching strategy, eviction, invalidation (caching-fundamentals; Redis appears only as a key-value store)",
+    "Search engines, time-series and vector databases as full families (one line at most; no AI or vector search per product rules)",
+    "Vendor pricing, product feature comparisons, benchmark claims",
+    "AI/LLM and RAG topics"
+  ],
+  "files": [
+    "src/content/lessons/system-design/sql-vs-nosql-modeling.ts",
+    "src/content/lessons/system-design/sql-vs-nosql-modeling.check.mjs"
+  ],
+  "assumptions": [
+    "Research skipped (0 of 2 rounds used, no sources file written): relational model, joins, transactions, the four NoSQL families, access-pattern-first design, denormalisation and hot partitions are standard textbook and vendor-documented material. Products are named as examples only (Redis or DynamoDB, MongoDB, Cassandra, Neo4j) with no feature, limit or performance numbers, so nothing needs a source. If the builder wants to cite a product limit (DynamoDB item or partition limits, MongoDB document size), that needs one research round first.",
+    "No engine change: diagram, PrepSim trace, Board columns, PrepSim live, Board pick and Board flip all exist. The partition what-if uses PrepSim live with 4 partition paths; if live cannot show 'busiest partition share' as a counter, fall back to the 'pct' counter on a dedicated hot-partition path and report it; do not invent an engine or a Try It rules module.",
+    "Type C with 8 steps, consistent with sibling Fundamentals lessons; about 10 minutes, Beginner to Intermediate. Format 'Compare + Tree': compare is step 3 (and the trade-off in step 6), tree is the decision-tree card set in step 8, practised in step 7.",
+    "Sim numbers are illustrative and labelled so: with 4 partitions an even split is 25% each; order_id key about 25-30% busiest, country key about 60% busiest (one dominant country), product_id key with a flash sale about 70-80% busiest with throttling. Builder fixes final weights; the check file proves counters move in the stated directions.",
+    "Board pick uses start: null (no pre-selected answer) and reveals verdicts only after the candidate commits, to fix the past sync-vs-async review finding.",
+    "Phone readability: at most 3 floating labels and 4-5 nodes per diagram stage; steps 1, 4 and 6 are the likely crowded ones, split stages if needed. Known crowded-step limits are in dev-ai/knowledge/backlog.md.",
+    "Relational is presented as the default when queries are unknown, not as the winner; the lesson must not say 'SQL does not scale' or 'NoSQL has no transactions'; text uses 'many stores limit...' phrasing.",
+    "Single-table design is a supporting concept (one line), not a step: it is a DynamoDB-specific technique and would pull the lesson toward one product.",
+    "Interview framing: access pattern language ('read path', 'write path', 'key', 'partition') is reused later in url-shortener and chat-style practice lessons.",
+    "No AI, LLM, RAG or vector-database content, per System Design domain rule.",
+    "Priority P0 and id FND006 taken from dev-ai/state/curriculum/system-design.json (category 'Data & Caching Basics'); fundamentalsIndex 14 from the task."
+  ]
+}

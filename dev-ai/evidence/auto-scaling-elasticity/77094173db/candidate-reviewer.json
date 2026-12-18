@@ -1,0 +1,26 @@
+{
+  "status": "PASS",
+  "revision": "77094173db",
+  "summary": "Learning order is sound (problem, elastic, formula, lag, flapping, limits, choose, recap), and each tab and button the text names exists. All six objectives are met, but the mandatory concept 'cooldown' is never mentioned.",
+  "objectives": {
+    "O1": "MET",
+    "O2": "MET",
+    "O3": "MET",
+    "O4": "MET",
+    "O5": "MET",
+    "O6": "MET"
+  },
+  "findings": [
+    {
+      "severity": "MEDIUM",
+      "category": "coverage",
+      "objective": "O4",
+      "step": 5,
+      "expected": "The contract's mandatory concept 'flapping: tolerance, stabilisation window, cooldown' is covered. Tolerance is in step 3 and the window in step 5.",
+      "actual": "'Cooldown' appears nowhere in the lesson. An interviewer who asks for the cooldown vs window distinction gets no answer from this lesson.",
+      "evidence": "auto-scaling-elasticity.ts:552-555 (step 5 text)",
+      "fix": "Replace the second text paragraph of step 5 with: 'A <b>5 min scale-in window</b> (a typical default) uses the highest recent recommendation, so pods hold at 12. A <b>cooldown</b> is a similar pause after each change; the 0.1 <b>tolerance</b> from step 3 ignores tiny moves. Scale out fast, scale in slowly. A <b>min</b> keeps the service available; a <b>max</b> caps cost.'"
+    }
+  ],
+  "inspected": {}
+}

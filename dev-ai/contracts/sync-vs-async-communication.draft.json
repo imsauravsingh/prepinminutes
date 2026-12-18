@@ -1,0 +1,200 @@
+{
+  "topic": "sync-vs-async-communication",
+  "id": "FND026",
+  "title": "Synchronous vs Asynchronous Communication",
+  "domain": "system-design",
+  "section": "Fundamentals",
+  "category": "Networking & Communication",
+  "priority": "P1",
+  "type": "A",
+  "audience": "Beginner to mid-level. Knows the request/response lifecycle, HTTP and what a network round trip costs. Has not yet seen queues or pub/sub in depth; may confuse 'async' (non-blocking code) with 'async communication' (the caller does not wait for the work).",
+  "objectives": [
+    {
+      "id": "O1",
+      "text": "Define synchronous and asynchronous communication between services by who waits, and when the caller learns the result.",
+      "acceptance": "A diagram step shows the caller idle (blocked) until the reply in the sync case, and getting an immediate acknowledgement then continuing in the async case; the candidate can state the difference in one sentence.",
+      "interview": "What is the difference between synchronous and asynchronous communication?"
+    },
+    {
+      "id": "O2",
+      "text": "Explain how a chain of synchronous calls couples services: latency adds up, availability multiplies down, one slow service stalls its callers.",
+      "acceptance": "A step with a PrepSim live switch (make a downstream service slow or down) shows total latency growing and the user request failing or timing out; a number shows availability of a chain (for example three 99.9% services give about 99.7%).",
+      "interview": "Service A calls B, which calls C. C goes down. What happens to A's users?"
+    },
+    {
+      "id": "O3",
+      "text": "Explain how async via a message broker decouples caller from worker: the caller returns fast, the work is buffered, and spikes or outages are absorbed.",
+      "acceptance": "A PrepSim trace (or diagram step) shows a request acknowledged immediately, a message waiting in a buffer while the worker is slow or down, and being processed later; the candidate can say what the buffer buys.",
+      "interview": "Why would you put a queue between the order service and the email service?"
+    },
+    {
+      "id": "O4",
+      "text": "Choose sync or async for a given requirement, using the deciding questions: does the caller need the result now, how long does the work take, and what happens if it fails.",
+      "acceptance": "A Board pick/sort step has the candidate classify at least 6 scenarios (login, payment authorisation, send receipt email, video transcoding, search query, nightly report) and gives a reason for each.",
+      "interview": "Would you make this call synchronous or asynchronous, and why?"
+    },
+    {
+      "id": "O5",
+      "text": "State the costs of going async: eventual consistency, harder debugging, duplicates and ordering, and the need to tell the user the work is still in progress.",
+      "acceptance": "A columns comparison reveals row by row sync vs async on latency, coupling, failure handling, consistency, debugging, complexity; the candidate can name at least three costs of async and the idempotency requirement for retries.",
+      "interview": "What are the downsides of asynchronous processing? What if a message is delivered twice?"
+    },
+    {
+      "id": "O6",
+      "text": "Describe a hybrid design: synchronous front door that accepts and validates, asynchronous back end that does the slow work, with a way for the client to learn the result (status polling, callback, push).",
+      "acceptance": "A diagram step shows 202 Accepted plus a job id returned fast, work done in the background, and the client checking status or being notified; the candidate can walk through it in an interview answer.",
+      "interview": "A user uploads a video. Walk me through what happens and what they see."
+    }
+  ],
+  "mandatoryConcepts": [
+    "Synchronous request/response: caller blocks until the reply",
+    "Asynchronous: caller does not wait for the work to finish; gets an acknowledgement",
+    "Temporal coupling: both sides must be up at the same time in sync",
+    "Cascading latency and cascading failure in sync call chains; timeouts",
+    "Availability of a chain is the product of the parts",
+    "Buffering with a queue/broker between producer and consumer (concept only)",
+    "Decision criteria: need result now, work duration, failure impact",
+    "Hybrid pattern: accept fast (202 Accepted + job id), process in background, report status",
+    "Trade-offs of async: eventual consistency, debugging, duplicate delivery, ordering, user feedback",
+    "Idempotency so retries and duplicate deliveries are safe"
+  ],
+  "supportingConcepts": [
+    "Load levelling and backpressure at a high level",
+    "Retries with backoff and timeouts on sync calls",
+    "Callbacks / webhooks, polling and push as ways to deliver an async result",
+    "Real systems: payment authorisation (sync) vs receipt email (async); video upload then transcode; ride request then driver match notification",
+    "Async is about communication style, not the same as async/await in code"
+  ],
+  "prerequisites": [
+    "client-server-request-lifecycle",
+    "networking-protocols",
+    "http-https-tls"
+  ],
+  "misconceptions": [
+    "Async is always faster. It lowers the caller's wait, not the total work done.",
+    "Async/await in code means async communication between services. It is a different layer.",
+    "Async is more reliable by default. It moves failure handling elsewhere and adds duplicates and ordering issues.",
+    "A queue means exactly-once processing. Treat delivery as at-least-once and design idempotent consumers.",
+    "Everything should be async. Sync is right when the user needs the answer now.",
+    "Sync calls are 'simple', so no timeouts needed. Unbounded waits cause cascading failures."
+  ],
+  "interviewQuestions": [
+    "What is the difference between synchronous and asynchronous communication?",
+    "When would you choose async over sync between two services?",
+    "Service A calls B calls C. C is slow. What happens, and how do you protect A?",
+    "Why put a queue between two services?",
+    "What are the downsides of asynchronous processing?",
+    "How do you tell the user their async job finished?",
+    "What if the same message is processed twice?"
+  ],
+  "steps": [
+    {
+      "n": 1,
+      "goal": "Hook and definition: a customer places an order; sync means the caller waits for the reply, async means it gets an acknowledgement and moves on (O1).",
+      "engine": "diagram",
+      "why": "Something flows and the waiting is the lesson; show caller idle vs free on the same two-node picture."
+    },
+    {
+      "n": 2,
+      "goal": "Sync chain in action: A to B to C; latency adds up, caller holds the connection open (O2).",
+      "engine": "diagram",
+      "why": "Request flows through a chain; metrics show total time summing."
+    },
+    {
+      "n": 3,
+      "goal": "What goes wrong: make C slow or down and watch A and the user suffer; introduce timeouts; availability multiplies (O2).",
+      "engine": "prepsim:live",
+      "why": "Live traffic A→B→C with switches (C slow, C down) shows latency adding up and failures spreading, as plain data with no new rules module (orchestrator decision)."
+    },
+    {
+      "n": 4,
+      "goal": "Async with a buffer: producer acks immediately, message waits, worker consumes at its own pace; show a spike and a worker outage being absorbed (O3).",
+      "engine": "prepsim:trace",
+      "why": "State changes over time (queue depth, ack, delivery); frames show the buffer filling and draining. Queue internals stay out of scope."
+    },
+    {
+      "n": 5,
+      "goal": "Compare sync vs async across latency, coupling, failure, consistency, debugging, complexity (O5).",
+      "engine": "board:columns",
+      "why": "Pure comparison, row-by-row reveal."
+    },
+    {
+      "n": 6,
+      "goal": "Hybrid flow: 202 Accepted plus job id, background work, status polling or callback to tell the client (O6).",
+      "engine": "diagram",
+      "why": "Flow across front door, buffer, worker and back to the client."
+    },
+    {
+      "n": 7,
+      "goal": "Pick sync or async for six scenarios and give the reason (O4).",
+      "engine": "board:pick",
+      "why": "'Which would you choose' decision practice."
+    },
+    {
+      "n": 8,
+      "goal": "Costs of async and the interview answer: duplicates, ordering, idempotency, user feedback; recall cards for the 'Say it' answer (O5).",
+      "engine": "board:flip",
+      "why": "Facts to recall; rounds off with a short structured answer."
+    }
+  ],
+  "engines": [
+    "diagram",
+    "prepsim:live",
+    "prepsim:trace",
+    "board:columns",
+    "board:pick",
+    "board:flip"
+  ],
+  "scenarios": [
+    {
+      "id": "S1",
+      "change": "Step 3: toggle downstream C to slow",
+      "expect": "end-to-end latency grows by C's delay; user-facing request shows slow or timeout once the timeout setting is exceeded"
+    },
+    {
+      "id": "S2",
+      "change": "Step 3: toggle downstream C to down",
+      "expect": "request fails; shown availability for the chain drops below any single service's (three at 99.9% gives about 99.7%)"
+    },
+    {
+      "id": "S3",
+      "change": "Step 4: worker set to down or slow in the trace",
+      "expect": "producer still gets its ack immediately; queue depth rises, then drains when the worker recovers; nothing is lost"
+    },
+    {
+      "id": "S4",
+      "change": "Step 4: traffic spike frame",
+      "expect": "queue depth grows while worker rate is unchanged; caller latency stays flat"
+    },
+    {
+      "id": "S5",
+      "change": "Step 7: classify all scenarios",
+      "expect": "payment authorisation, login, search -> sync; receipt email, video transcoding, nightly report -> async; each gives a reason"
+    },
+    {
+      "id": "S6",
+      "change": "Step 8: duplicate delivery card",
+      "expect": "back of card states consumers must be idempotent (at-least-once delivery)"
+    }
+  ],
+  "outOfScope": [
+    "Queue internals: partitions, consumer groups, ack modes, DLQs, ordering guarantees (topic message-queues-async-processing)",
+    "Pub/sub fan-out, topics, event sourcing, CQRS (topic event-driven-pub-sub)",
+    "Specific broker products (Kafka, RabbitMQ, SQS) beyond a one-line mention",
+    "Exactly-once semantics, sagas, outbox pattern",
+    "Circuit breakers and bulkheads in depth (resilience topics)",
+    "async/await, threads and event loops inside one program",
+    "WebSockets and long polling mechanics (real-time topics)"
+  ],
+  "files": [
+    "src/content/lessons/system-design/sync-vs-async-communication.ts",
+    "src/content/lessons/system-design/sync-vs-async-communication.check.mjs"
+  ],
+  "assumptions": [
+    "No web research needed: all facts are standard, widely documented material. Chain availability is a plain product of the parts (0.999^3 = 0.997), assuming independent failures, which the lesson states.",
+    "The Try It on step 3 needs a rules file like http.ts; if the existing Try It config cannot express slow/down toggles plus a timeout, the builder should report a blocker rather than invent an engine.",
+    "Step 4 uses PrepSim trace as it fits the 'state over time' row; if the builder finds PrepSim unavailable for lessons, fall back to a diagram with badges and tell the orchestrator.",
+    "Lesson length about 9-10 minutes, level Beginner, consistent with the prerequisite lessons.",
+    "No AI/LLM examples."
+  ]
+}

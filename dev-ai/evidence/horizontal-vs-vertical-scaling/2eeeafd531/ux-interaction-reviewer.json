@@ -1,0 +1,73 @@
+{
+  "status": "FAIL",
+  "revision": "2eeeafd531",
+  "summary": "Try It phone head breaks after a change (HIGH); step 1 callout overlaps diagram (MEDIUM).",
+  "objectives": {},
+  "findings": [
+    {
+      "severity": "HIGH",
+      "category": "layout",
+      "step": 7,
+      "expected": "Hint readable, buttons below on phone",
+      "actual": "Hint squeezed to one word per line; Crash and reset pill overlap it",
+      "evidence": "p7_m4_full.png",
+      "fix": "Wrap Try It head on narrow widths"
+    },
+    {
+      "severity": "MEDIUM",
+      "category": "layout",
+      "step": 1,
+      "expected": "Callout clear of diagram",
+      "actual": "Covers Users (desktop) and Database (phone)",
+      "evidence": "desktop-step1.jpg, phone-full.jpg",
+      "fix": "Move callout to a free corner"
+    },
+    {
+      "severity": "LOW",
+      "category": "clarity",
+      "step": 1,
+      "expected": "Log matches meter",
+      "actual": "Log says 500%/1200% while meter caps at 100%",
+      "evidence": "s1_up6.png",
+      "fix": "Say demand Nx capacity"
+    }
+  ],
+  "inspected": {
+    "header": {
+      "status": "PASS",
+      "evidence": "see report"
+    },
+    "metric-tiles": {
+      "status": "PASS",
+      "evidence": "see report"
+    },
+    "stage-controls": {
+      "status": "PASS",
+      "evidence": "see report"
+    },
+    "step-panel": {
+      "status": "PASS",
+      "evidence": "see report"
+    },
+    "learn-list": {
+      "status": "PASS",
+      "evidence": "see report"
+    },
+    "stepper": {
+      "status": "PASS",
+      "evidence": "see report"
+    },
+    "board": {
+      "status": "PASS",
+      "evidence": "see report"
+    },
+    "diagram": {
+      "status": "PASS",
+      "evidence": "see report"
+    },
+    "tryit": {
+      "status": "FAIL",
+      "evidence": "p7_m4_full.png"
+    }
+  }
+}

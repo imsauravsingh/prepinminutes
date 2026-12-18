@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Trade-offs · Visual lesson example</title>
+<style>
+  :root{color-scheme:light;--ink:#20251f;--muted:#687067;--paper:#f6f3ea;--card:#fffefa;--line:#dedfd4;--green:#dff0dc;--green-ink:#236744;--amber:#fff0c7;--amber-ink:#845a14;--blue:#e5edff;--blue-ink:#385c9a;--rose:#fce5df;--rose-ink:#a24f3f;--shadow:0 18px 48px #23351b12}
+  *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 12% 0%,#edf1e4 0,transparent 38%),var(--paper);color:var(--ink);font:15px/1.55 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+  main{max-width:1120px;margin:auto;padding:38px 26px 52px}.eyebrow{display:flex;align-items:center;gap:9px;color:var(--muted);font-size:12px;letter-spacing:.09em;text-transform:uppercase}.dot{width:9px;height:9px;border-radius:50%;background:#e0784b;box-shadow:0 0 0 4px #f8dfd2}
+  h1{font-size:clamp(32px,5vw,52px);line-height:1.04;letter-spacing:-.045em;margin:19px 0 12px}.intro{color:#555e54;max-width:700px;font-size:17px;margin:0 0 25px}.meta{display:flex;gap:8px;flex-wrap:wrap}.pill{border:1px solid var(--line);border-radius:99px;background:#fffaf0;padding:5px 11px;font-size:12px;color:#565c51}
+  .shell{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(290px,.8fr);gap:18px;margin-top:25px;align-items:start}.visual,.lesson,.takeaway{background:color-mix(in srgb,var(--card) 92%,transparent);border:1px solid var(--line);border-radius:23px;box-shadow:var(--shadow)}
+  .visual{padding:22px;overflow:hidden;position:relative;min-height:484px}.visual-head{display:flex;justify-content:space-between;align-items:center;gap:12px}.visual-head b{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}.counter{font-variant-numeric:tabular-nums;font-size:12px;color:var(--muted)}
+  .progress{height:5px;background:#e8e8df;border-radius:10px;margin:14px 0 21px;overflow:hidden}.progress span{height:100%;width:25%;display:block;border-radius:inherit;background:#71a777;transition:width .55s cubic-bezier(.2,.7,.2,1)}
+  .map{display:grid;grid-template-columns:1fr 34px 1fr;grid-template-rows:auto 44px auto 44px auto;align-items:center;gap:5px 0;max-width:720px;margin:0 auto}.node{position:relative;background:white;border:1px solid var(--line);border-radius:17px;padding:13px 15px;min-height:86px;box-shadow:0 8px 20px #22331a0b;transition:transform .5s cubic-bezier(.2,.7,.2,1),opacity .5s,border-color .3s,box-shadow .3s}.node h3{font-size:14px;line-height:1.25;margin:2px 0 5px}.node p{font-size:12px;color:var(--muted);margin:0}.node small{display:block;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:#778077;margin-bottom:5px}.node.active{border-color:#87ba85;box-shadow:0 0 0 4px #dff0dc,0 12px 26px #22331a12;transform:translateY(-2px)}.node.future{opacity:.32;transform:translateY(10px)}.node.done{border-color:#c1d8bc}.node.span{grid-column:1/4;text-align:center;max-width:76%;justify-self:center;width:100%;min-height:77px}.signal{grid-area:1/1}.bottleneck{grid-area:1/3}.connector.one{grid-area:1/2}.lever{grid-area:3/1}.effect{grid-area:3/3}.connector.two{grid-area:3/2}.cost{grid-area:5/1}.revisit{grid-area:5/3}.connector.down{grid-area:4/1/5/4;justify-self:center}.connector{color:#8da891;display:flex;align-items:center;justify-content:center;font-size:23px;transition:opacity .3s,transform .4s}.connector.hide{opacity:.08;transform:scale(.65)}.connector.down{transform:rotate(90deg)}.connector.down.hide{transform:rotate(90deg) scale(.65)}
+  .route{margin:23px auto 0;max-width:720px;display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;color:#687067;font-size:11px}.route span{border-radius:99px;background:#f1f2eb;padding:5px 9px}.route i{font-style:normal;color:#aab1a3}
+  .lesson{padding:23px;min-height:370px}.step-label{color:#738071;text-transform:uppercase;letter-spacing:.11em;font-size:10px;font-weight:750}.lesson h2{font-size:23px;line-height:1.15;letter-spacing:-.025em;margin:10px 0 13px}.lesson p{color:#586057;font-size:14px;margin:0 0 12px}.lesson strong{color:#30372d}.question{background:#f0f4e8;border:1px solid #dbe5d3;border-radius:14px;padding:12px 14px;margin:18px 0;color:#434e3e;font-size:12px}.question b{display:block;margin-bottom:4px;color:#51754d}.controls{display:flex;justify-content:space-between;gap:10px;margin-top:23px}.controls button{font:inherit;border:1px solid #d8dcd1;background:#fffefa;border-radius:12px;padding:10px 13px;cursor:pointer;color:#4d574b}.controls button.primary{background:#d6edcb;border-color:#8eb887;color:#244d30;font-weight:700;flex:1;text-align:left}.controls button:disabled{opacity:.4;cursor:not-allowed}.controls button:hover:not(:disabled){filter:brightness(.97)}.keyhint{color:#8a9085;font-size:10px;margin-top:12px}.takeaway{margin-top:18px;padding:19px 22px;display:flex;align-items:flex-start;gap:13px}.takeaway .icon{flex:0 0 30px;height:30px;border-radius:9px;background:var(--amber);display:grid;place-items:center;color:var(--amber-ink);font-weight:800}.takeaway h3{font-size:13px;margin:0 0 3px}.takeaway p{font-size:12px;color:#626a60;margin:0}.animate-in{animation:rise .58s cubic-bezier(.2,.7,.2,1) both}@keyframes rise{from{opacity:0;transform:translateY(12px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
+  @media(max-width:820px){main{padding:25px 16px 38px}.shell{grid-template-columns:1fr}.visual{min-height:0;padding:17px}.lesson{min-height:0}.node{padding:11px;min-height:86px}.node h3{font-size:12px}.node p{font-size:11px}.map{grid-template-columns:1fr 24px 1fr}.route{gap:5px}}
+  @media(max-width:460px){.node{padding:9px 8px;border-radius:13px}.node small{font-size:8px}.node h3{font-size:10px}.node p{font-size:10px}.map{grid-template-rows:auto 34px auto 34px auto}.node.span{max-width:100%}.visual{padding:13px}.lesson{padding:19px}.intro{font-size:15px}}
+  @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<main>
+  <div class="eyebrow"><span class="dot"></span> Intermediate · visual lesson prototype</div>
+  <h1>System design is a chain of trade-offs.</h1>
+  <p class="intro">Don't pick a technology because it is popular. Follow the evidence: find the bottleneck, choose the smallest useful lever, and name what that choice costs.</p>
+  <div class="meta"><span class="pill">Candidate view</span><span class="pill">4 guided reveals</span><span class="pill">Illustrative example</span></div>
+  <section class="shell" aria-label="Guided trade-offs lesson">
+    <div>
+      <section class="visual" aria-label="Animated decision map">
+        <div class="visual-head"><b>Decision map · marketplace on payday</b><span class="counter" id="counter">01 / 04</span></div>
+        <div class="progress"><span id="progress"></span></div>
+        <div class="map" id="map">
+          <article class="node signal" data-from="1"><small>1 · Signal</small><h3>Product pages are slow</h3><p>p95 rose from 180 ms to 1.4 s</p></article>
+          <div class="connector one" data-from="2" aria-hidden="true">→</div>
+          <article class="node bottleneck" data-from="2"><small>2 · Bottleneck</small><h3>Database reads</h3><p>Same popular catalog keys repeat</p></article>
+          <article class="node lever" data-from="3"><small>3 · Smallest lever</small><h3>Cache hot catalog reads</h3><p>Keep a reusable copy near the app</p></article>
+          <div class="connector two" data-from="4" aria-hidden="true">→</div>
+          <article class="node effect" data-from="4"><small>4 · Expected gain</small><h3>Fewer reads reach the database</h3><p>Validate hit rate and database load</p></article>
+          <div class="connector down" data-from="4" aria-hidden="true">→</div>
+          <article class="node cost" data-from="4"><small>5 · Cost to accept</small><h3>Stale data is possible</h3><p>Define TTL and invalidation rules</p></article>
+          <article class="node revisit" data-from="4"><small>6 · Revisit when</small><h3>Writes or freshness dominate</h3><p>Re-measure; change the design if evidence shifts</p></article>
+        </div>
+        <div class="route"><span>Signal</span><i>→</i><span>Bottleneck</span><i>→</i><span>Lever</span><i>→</i><span>Benefit + cost</span><i>→</i><span>Revisit</span></div>
+      </section>
+      <aside class="takeaway"><span class="icon">i</span><div><h3 id="takeaway-title">Start with a measurable symptom</h3><p id="takeaway-text">Latency alone is a signal, not an explanation. Find which operation and dependency are responsible before choosing a tool.</p></div></aside>
+    </div>
+    <article class="lesson" aria-live="polite">
+      <div class="step-label" id="step-label">Step 1 · Observe</div>
+      <h2 id="lesson-title">A symptom points to a question, not a product.</h2>
+      <div id="lesson-copy"><p>Our marketplace slows during payday traffic. Product pages now take <strong>1.4 seconds at p95</strong>, up from 180 ms.</p><p>Before saying “add Redis,” ask: <strong>which operation is slow, and what resource is saturated?</strong></p></div>
+      <div class="question"><b>Candidate prompt</b><span id="question">What would you measure next to locate the bottleneck?</span></div>
+      <div class="controls"><button id="back" disabled>← Back</button><button class="primary" id="next">Reveal bottleneck →</button></div>
+      <div class="keyhint">Use ← / → to explore. Motion pauses automatically when reduced motion is preferred.</div>
+    </article>
+  </section>
+</main>
+<script>
+const steps=[
+ {label:"Step 1 · Observe",title:"A symptom points to a question, not a product.",copy:'<p>Our marketplace slows during payday traffic. Product pages now take <strong>1.4 seconds at p95</strong>, up from 180 ms.</p><p>Before saying “add Redis,” ask: <strong>which operation is slow, and what resource is saturated?</strong></p>',question:"What would you measure next to locate the bottleneck?",button:"Reveal bottleneck →",takeTitle:"Start with a measurable symptom",takeText:"Latency alone is a signal, not an explanation. Find which operation and dependency are responsible before choosing a tool."},
+ {label:"Step 2 · Diagnose",title:"The slow path is repeated catalog reads.",copy:'<p>Tracing shows most page time is spent waiting on the database. Popular product keys are requested repeatedly, while writes remain healthy.</p><p>This evidence points to a <strong>read-reuse problem</strong>, not a write-capacity problem.</p>',question:"Which choice matches repeated reads, and what would you measure after adding it?",button:"Reveal the lever →",takeTitle:"Name the constraint precisely",takeText:"Repeated hot reads suggest a cache. Broad distinct read pressure might suggest replicas; slow deferrable work might suggest a queue."},
+ {label:"Step 3 · Choose",title:"Use a cache for reusable hot reads.",copy:'<p>A cache keeps a reusable copy close to the application. When a hot key is present, the app can avoid another database read.</p><p>The hypothesis is testable: <strong>cache hit rate should rise while database reads and page latency fall.</strong></p>',question:"What must remain correct when a product changes while its cached copy exists?",button:"Reveal the trade-off →",takeTitle:"Choose the smallest useful lever",takeText:"A cache can reduce repeated read work. It does not make every query faster, increase write capacity, or remove the need for measurement."},
+ {label:"Step 4 · Defend",title:"The gain comes with freshness and operations costs.",copy:'<p>A cached product can be stale after a price or inventory update. Choose a TTL or invalidation approach, monitor hit rate, and decide whether brief staleness is acceptable.</p><p><strong>Revisit the choice</strong> if cache misses dominate, writes become the bottleneck, or the freshness requirement tightens.</p>',question:"Give the interview answer: evidence, lever, benefit, cost, and revisit trigger.",button:"Replay example ↻",takeTitle:"A design choice needs an exit condition",takeText:"State what evidence justified the lever, what it improves, what risk it adds, and which metric would make you reconsider."}
+];
+let current=0;const $=s=>document.querySelector(s);
+function render(){const s=steps[current];$('#counter').textContent=`0${current+1} / 04`;$('#progress').style.width=`${(current+1)*25}%`;$('#step-label').textContent=s.label;$('#lesson-title').textContent=s.title;$('#lesson-copy').innerHTML=s.copy;$('#question').textContent=s.question;$('#next').textContent=s.button;$('#back').disabled=current===0;$('#takeaway-title').textContent=s.takeTitle;$('#takeaway-text').textContent=s.takeText;$('#map').querySelectorAll('[data-from]').forEach(el=>{const from=Number(el.dataset.from);el.classList.toggle('future',from>current+1);el.classList.toggle('active',from===current+1);el.classList.toggle('done',from<current+1);el.classList.toggle('hide',el.classList.contains('connector')&&from>current+1);});$('#lesson-copy').classList.remove('animate-in');void $('#lesson-copy').offsetWidth;$('#lesson-copy').classList.add('animate-in');}
+$('#next').addEventListener('click',()=>{current=current===steps.length-1?0:current+1;render()});$('#back').addEventListener('click',()=>{if(current>0){current--;render()}});document.addEventListener('keydown',e=>{if(e.key==='ArrowRight')$('#next').click();if(e.key==='ArrowLeft')$('#back').click()});render();
+</script>
+</body>
+</html>

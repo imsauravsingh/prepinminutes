@@ -1,0 +1,1146 @@
+[
+  {
+    "slug": "introduction-to-backend-engineering",
+    "title": "Introduction to Backend Engineering",
+    "id": "BEN001",
+    "priority": "P1",
+    "section": "Fundamentals",
+    "category": "Backend Foundations"
+  },
+  {
+    "slug": "client-server-architecture-and-backend-responsibilities",
+    "title": "Client-Server Architecture & Backend Responsibilities",
+    "id": "BEN002",
+    "priority": "P1",
+    "section": "Fundamentals",
+    "category": "Backend Foundations"
+  },
+  {
+    "slug": "web-servers-vs-application-servers",
+    "title": "Web Servers vs Application Servers",
+    "id": "BEN003",
+    "priority": "P1",
+    "section": "Fundamentals",
+    "category": "Backend Foundations"
+  },
+  {
+    "slug": "monolith-vs-microservices-vs-serverless",
+    "title": "Monolith vs Microservices vs Serverless",
+    "id": "BEN004",
+    "priority": "P1",
+    "section": "Fundamentals",
+    "category": "Backend Foundations"
+  },
+  {
+    "slug": "stateless-vs-stateful-services",
+    "title": "Stateless vs Stateful Services",
+    "id": "BEN005",
+    "priority": "P1",
+    "section": "Fundamentals",
+    "category": "Backend Foundations"
+  },
+  {
+    "slug": "configuration-environments-and-secrets",
+    "title": "Configuration, Environments & Secrets",
+    "id": "BEN006",
+    "priority": "P1",
+    "section": "Fundamentals",
+    "category": "Backend Foundations"
+  },
+  {
+    "slug": "osi-and-tcp-ip-model-for-backend-engineers",
+    "title": "OSI & TCP/IP Model for Backend Engineers",
+    "id": "BEN007",
+    "priority": "P1",
+    "section": "Fundamentals",
+    "category": "Networking & Communication"
+  },
+  {
+    "slug": "tcp-vs-udp-and-connection-management",
+    "title": "TCP vs UDP & Connection Management",
+    "id": "BEN008",
+    "priority": "P1",
+    "section": "Fundamentals",
+    "category": "Networking & Communication"
+  },
+  {
+    "slug": "keep-alive-and-persistent-connections",
+    "title": "Keep-Alive & Persistent Connections",
+    "id": "BEN009",
+    "priority": "P1",
+    "section": "Fundamentals",
+    "category": "Networking & Communication"
+  },
+  {
+    "slug": "dns-load-balancers-and-reverse-proxies",
+    "title": "DNS, Load Balancers & Reverse Proxies",
+    "id": "BEN010",
+    "priority": "P1",
+    "section": "Fundamentals",
+    "category": "Networking & Communication"
+  },
+  {
+    "slug": "http-1-1-vs-http-2-vs-http-3",
+    "title": "HTTP/1.1 vs HTTP/2 vs HTTP/3",
+    "id": "BEN011",
+    "priority": "P1",
+    "section": "Fundamentals",
+    "category": "Networking & Communication"
+  },
+  {
+    "slug": "tls-https-and-certificates",
+    "title": "TLS/HTTPS & Certificates",
+    "id": "BEN012",
+    "priority": "P1",
+    "section": "Fundamentals",
+    "category": "Networking & Communication"
+  },
+  {
+    "slug": "request-lifecycle-client-to-server-and-back",
+    "title": "Request Lifecycle: Client to Server and Back",
+    "id": "BEN013",
+    "priority": "P1",
+    "section": "Fundamentals",
+    "category": "Request-Response Lifecycle"
+  },
+  {
+    "slug": "routing-middleware-and-request-pipelines",
+    "title": "Routing, Middleware & Request Pipelines",
+    "id": "BEN014",
+    "priority": "P1",
+    "section": "Fundamentals",
+    "category": "Request-Response Lifecycle"
+  },
+  {
+    "slug": "request-validation-and-serialization",
+    "title": "Request Validation & Serialization",
+    "id": "BEN015",
+    "priority": "P1",
+    "section": "Fundamentals",
+    "category": "Request-Response Lifecycle"
+  },
+  {
+    "slug": "http-methods-status-codes-and-headers",
+    "title": "HTTP Methods, Status Codes & Headers",
+    "id": "BEN016",
+    "priority": "P1",
+    "section": "Fundamentals",
+    "category": "Request-Response Lifecycle"
+  },
+  {
+    "slug": "content-negotiation-and-content-types",
+    "title": "Content Negotiation & Content Types",
+    "id": "BEN017",
+    "priority": "P1",
+    "section": "Fundamentals",
+    "category": "Request-Response Lifecycle"
+  },
+  {
+    "slug": "cookies-sessions-and-state-handling",
+    "title": "Cookies, Sessions & State Handling",
+    "id": "BEN018",
+    "priority": "P1",
+    "section": "Fundamentals",
+    "category": "Request-Response Lifecycle"
+  },
+  {
+    "slug": "rest-grpc-protocols",
+    "title": "REST APIs",
+    "id": "BE01",
+    "priority": "P0",
+    "section": "API Design & Communication",
+    "category": "API Protocols"
+  },
+  {
+    "slug": "rest-api-design-principles",
+    "title": "REST API Design Principles",
+    "id": "BEN019",
+    "priority": "P1",
+    "section": "API Design & Communication",
+    "category": "API Protocols"
+  },
+  {
+    "slug": "grpc-and-protocol-buffers",
+    "title": "gRPC & Protocol Buffers",
+    "id": "BEN020",
+    "priority": "P1",
+    "section": "API Design & Communication",
+    "category": "API Protocols"
+  },
+  {
+    "slug": "graphql-schemas-resolvers-and-dataloader",
+    "title": "GraphQL: Schemas, Resolvers & DataLoader",
+    "id": "BEN021",
+    "priority": "P1",
+    "section": "API Design & Communication",
+    "category": "API Protocols"
+  },
+  {
+    "slug": "choosing-a-protocol-rest-vs-grpc-vs-graphql-vs-soap",
+    "title": "Choosing a Protocol: REST vs gRPC vs GraphQL vs SOAP",
+    "id": "BEN022",
+    "priority": "P1",
+    "section": "API Design & Communication",
+    "category": "API Protocols"
+  },
+  {
+    "slug": "api-gateways-and-backend-for-frontend-bff",
+    "title": "API Gateways & Backend-for-Frontend (BFF)",
+    "id": "BEN023",
+    "priority": "P1",
+    "section": "API Design & Communication",
+    "category": "API Protocols"
+  },
+  {
+    "slug": "service-to-service-communication",
+    "title": "Service-to-Service Communication",
+    "id": "BEN024",
+    "priority": "P1",
+    "section": "API Design & Communication",
+    "category": "API Protocols"
+  },
+  {
+    "slug": "api-idempotency-webhooks",
+    "title": "API Idempotency & Webhook Delivery",
+    "id": "BE02",
+    "priority": "P0",
+    "section": "API Design & Communication",
+    "category": "API Design & Contracts"
+  },
+  {
+    "slug": "resource-modelling-and-url-design",
+    "title": "Resource Modelling & URL Design",
+    "id": "BEN025",
+    "priority": "P1",
+    "section": "API Design & Communication",
+    "category": "API Design & Contracts"
+  },
+  {
+    "slug": "api-request-and-response-schema-design",
+    "title": "API Request & Response Schema Design",
+    "id": "BEN026",
+    "priority": "P1",
+    "section": "API Design & Communication",
+    "category": "API Design & Contracts"
+  },
+  {
+    "slug": "pagination-filtering-and-sorting",
+    "title": "Pagination, Filtering & Sorting",
+    "id": "BEN027",
+    "priority": "P1",
+    "section": "API Design & Communication",
+    "category": "API Design & Contracts"
+  },
+  {
+    "slug": "api-batch-and-bulk-operations",
+    "title": "API Batch & Bulk Operations",
+    "id": "BEN028",
+    "priority": "P1",
+    "section": "API Design & Communication",
+    "category": "API Design & Contracts"
+  },
+  {
+    "slug": "file-upload-multipart-requests-and-streaming",
+    "title": "File Upload, Multipart Requests & Streaming",
+    "id": "BEN029",
+    "priority": "P1",
+    "section": "API Design & Communication",
+    "category": "API Design & Contracts"
+  },
+  {
+    "slug": "api-versioning-and-backward-compatibility",
+    "title": "API Versioning & Backward Compatibility",
+    "id": "BEN030",
+    "priority": "P1",
+    "section": "API Design & Communication",
+    "category": "API Design & Contracts"
+  },
+  {
+    "slug": "error-responses-and-problem-details",
+    "title": "Error Responses & Problem Details",
+    "id": "BEN031",
+    "priority": "P1",
+    "section": "API Design & Communication",
+    "category": "API Design & Contracts"
+  },
+  {
+    "slug": "openapi-swagger-and-contract-first-design",
+    "title": "OpenAPI / Swagger & Contract-First Design",
+    "id": "BEN032",
+    "priority": "P1",
+    "section": "API Design & Communication",
+    "category": "API Design & Contracts"
+  },
+  {
+    "slug": "polling-vs-long-polling-vs-server-sent-events",
+    "title": "Polling vs Long Polling vs Server-Sent Events",
+    "id": "BEN033",
+    "priority": "P1",
+    "section": "API Design & Communication",
+    "category": "Real-Time Communication"
+  },
+  {
+    "slug": "websockets",
+    "title": "WebSockets",
+    "id": "BEN034",
+    "priority": "P1",
+    "section": "API Design & Communication",
+    "category": "Real-Time Communication"
+  },
+  {
+    "slug": "webhooks-and-callbacks",
+    "title": "Webhooks & Callbacks",
+    "id": "BEN035",
+    "priority": "P1",
+    "section": "API Design & Communication",
+    "category": "Real-Time Communication"
+  },
+  {
+    "slug": "real-time-presence-and-notifications",
+    "title": "Real-Time Presence & Notifications",
+    "id": "BEN036",
+    "priority": "P1",
+    "section": "API Design & Communication",
+    "category": "Real-Time Communication"
+  },
+  {
+    "slug": "os-threads-concurrency",
+    "title": "OS Processes, Threads & Memory Atomics",
+    "id": "BE08",
+    "priority": "P0",
+    "section": "Runtime & Concurrency",
+    "category": "Processes & Threads"
+  },
+  {
+    "slug": "context-switching-and-scheduling",
+    "title": "Context Switching & Scheduling",
+    "id": "BEN037",
+    "priority": "P1",
+    "section": "Runtime & Concurrency",
+    "category": "Processes & Threads"
+  },
+  {
+    "slug": "thread-per-request-vs-event-driven-servers",
+    "title": "Thread-per-Request vs Event-Driven Servers",
+    "id": "BEN038",
+    "priority": "P1",
+    "section": "Runtime & Concurrency",
+    "category": "Processes & Threads"
+  },
+  {
+    "slug": "nonblocking-io-multiplexing",
+    "title": "Non-Blocking I/O & Network Multiplexing",
+    "id": "BE09",
+    "priority": "P1",
+    "section": "Runtime & Concurrency",
+    "category": "Asynchronous I/O"
+  },
+  {
+    "slug": "blocking-vs-non-blocking-vs-async-i-o",
+    "title": "Blocking vs Non-Blocking vs Async I/O",
+    "id": "BEN039",
+    "priority": "P1",
+    "section": "Runtime & Concurrency",
+    "category": "Asynchronous I/O"
+  },
+  {
+    "slug": "event-loop-and-event-driven-execution",
+    "title": "Event Loop & Event-Driven Execution",
+    "id": "BEN040",
+    "priority": "P1",
+    "section": "Runtime & Concurrency",
+    "category": "Asynchronous I/O"
+  },
+  {
+    "slug": "async-await-futures-and-coroutines",
+    "title": "Async/Await, Futures & Coroutines",
+    "id": "BEN041",
+    "priority": "P1",
+    "section": "Runtime & Concurrency",
+    "category": "Asynchronous I/O"
+  },
+  {
+    "slug": "race-conditions-locks-and-deadlocks",
+    "title": "Race Conditions, Locks & Deadlocks",
+    "id": "BEN042",
+    "priority": "P1",
+    "section": "Runtime & Concurrency",
+    "category": "Concurrency & Parallelism"
+  },
+  {
+    "slug": "synchronization-primitives-mutex-semaphore-and-atomic-operations",
+    "title": "Synchronization Primitives: Mutex, Semaphore & Atomic Operations",
+    "id": "BEN043",
+    "priority": "P1",
+    "section": "Runtime & Concurrency",
+    "category": "Concurrency & Parallelism"
+  },
+  {
+    "slug": "distributed-locks-leasing",
+    "title": "Distributed Locks & Fencing Tokens",
+    "id": "BE07",
+    "priority": "P1",
+    "section": "Runtime & Concurrency",
+    "category": "Concurrency & Parallelism"
+  },
+  {
+    "slug": "optimistic-vs-pessimistic-concurrency",
+    "title": "Optimistic vs Pessimistic Concurrency",
+    "id": "BEN044",
+    "priority": "P1",
+    "section": "Runtime & Concurrency",
+    "category": "Concurrency & Parallelism"
+  },
+  {
+    "slug": "worker-pools-and-backpressure",
+    "title": "Worker Pools & Backpressure",
+    "id": "BEN045",
+    "priority": "P1",
+    "section": "Runtime & Concurrency",
+    "category": "Concurrency & Parallelism"
+  },
+  {
+    "slug": "db-connection-pool-sizing",
+    "title": "Connection Pooling & Thread Starvation",
+    "id": "BE10",
+    "priority": "P0",
+    "section": "Runtime & Concurrency",
+    "category": "Memory & Resource Management"
+  },
+  {
+    "slug": "memory-allocation-stack-vs-heap",
+    "title": "Memory Allocation: Stack vs Heap",
+    "id": "BEN046",
+    "priority": "P1",
+    "section": "Runtime & Concurrency",
+    "category": "Memory & Resource Management"
+  },
+  {
+    "slug": "memory-leaks-and-resource-cleanup",
+    "title": "Memory Leaks & Resource Cleanup",
+    "id": "BEN047",
+    "priority": "P1",
+    "section": "Runtime & Concurrency",
+    "category": "Memory & Resource Management"
+  },
+  {
+    "slug": "garbage-collection-concepts",
+    "title": "Garbage Collection Concepts",
+    "id": "BEN048",
+    "priority": "P1",
+    "section": "Runtime & Concurrency",
+    "category": "Memory & Resource Management"
+  },
+  {
+    "slug": "file-handles-sockets-and-resource-limits",
+    "title": "File Handles, Sockets & Resource Limits",
+    "id": "BEN049",
+    "priority": "P1",
+    "section": "Runtime & Concurrency",
+    "category": "Memory & Resource Management"
+  },
+  {
+    "slug": "message-queues-concepts-and-use-cases",
+    "title": "Message Queues: Concepts & Use Cases",
+    "id": "BEN050",
+    "priority": "P1",
+    "section": "Messaging & Background Processing",
+    "category": "Message Queues & Brokers"
+  },
+  {
+    "slug": "kafka-vs-rabbitmq-vs-sqs",
+    "title": "Kafka vs RabbitMQ vs SQS",
+    "id": "BEN051",
+    "priority": "P1",
+    "section": "Messaging & Background Processing",
+    "category": "Message Queues & Brokers"
+  },
+  {
+    "slug": "producers-consumers-and-consumer-groups",
+    "title": "Producers, Consumers & Consumer Groups",
+    "id": "BEN052",
+    "priority": "P1",
+    "section": "Messaging & Background Processing",
+    "category": "Message Queues & Brokers"
+  },
+  {
+    "slug": "pub-sub-vs-point-to-point",
+    "title": "Pub-Sub vs Point-to-Point",
+    "id": "BEN053",
+    "priority": "P1",
+    "section": "Messaging & Background Processing",
+    "category": "Publish-Subscribe"
+  },
+  {
+    "slug": "event-driven-architecture-and-domain-events",
+    "title": "Event-Driven Architecture & Domain Events",
+    "id": "BEN054",
+    "priority": "P1",
+    "section": "Messaging & Background Processing",
+    "category": "Publish-Subscribe"
+  },
+  {
+    "slug": "fan-out-topics-and-subscriptions",
+    "title": "Fan-Out, Topics & Subscriptions",
+    "id": "BEN055",
+    "priority": "P1",
+    "section": "Messaging & Background Processing",
+    "category": "Publish-Subscribe"
+  },
+  {
+    "slug": "background-jobs-and-worker-queues",
+    "title": "Background Jobs & Worker Queues",
+    "id": "BEN056",
+    "priority": "P1",
+    "section": "Messaging & Background Processing",
+    "category": "Background Jobs & Scheduling"
+  },
+  {
+    "slug": "cron-jobs-and-scheduled-tasks",
+    "title": "Cron Jobs & Scheduled Tasks",
+    "id": "BEN057",
+    "priority": "P1",
+    "section": "Messaging & Background Processing",
+    "category": "Background Jobs & Scheduling"
+  },
+  {
+    "slug": "long-running-tasks-and-job-status-tracking",
+    "title": "Long-Running Tasks & Job Status Tracking",
+    "id": "BEN058",
+    "priority": "P1",
+    "section": "Messaging & Background Processing",
+    "category": "Background Jobs & Scheduling"
+  },
+  {
+    "slug": "at-most-once-at-least-once-and-exactly-once-delivery",
+    "title": "At-Most-Once, At-Least-Once & Exactly-Once Delivery",
+    "id": "BEN059",
+    "priority": "P1",
+    "section": "Messaging & Background Processing",
+    "category": "Message Delivery & Processing"
+  },
+  {
+    "slug": "message-acknowledgement-offset-management-and-reprocessing",
+    "title": "Message Acknowledgement, Offset Management & Reprocessing",
+    "id": "BEN060",
+    "priority": "P1",
+    "section": "Messaging & Background Processing",
+    "category": "Message Delivery & Processing"
+  },
+  {
+    "slug": "dead-letter-queues-and-poison-messages",
+    "title": "Dead Letter Queues & Poison Messages",
+    "id": "BEN061",
+    "priority": "P1",
+    "section": "Messaging & Background Processing",
+    "category": "Message Delivery & Processing"
+  },
+  {
+    "slug": "message-ordering",
+    "title": "Message Ordering",
+    "id": "BEN062",
+    "priority": "P1",
+    "section": "Messaging & Background Processing",
+    "category": "Message Delivery & Processing"
+  },
+  {
+    "slug": "message-deduplication",
+    "title": "Message Deduplication",
+    "id": "BEN063",
+    "priority": "P1",
+    "section": "Messaging & Background Processing",
+    "category": "Message Delivery & Processing"
+  },
+  {
+    "slug": "transactional-outbox-pattern",
+    "title": "Transactional Outbox Pattern",
+    "id": "BEN064",
+    "priority": "P1",
+    "section": "Messaging & Background Processing",
+    "category": "Message Delivery & Processing"
+  },
+  {
+    "slug": "schema-evolution-and-schema-registry",
+    "title": "Schema Evolution & Schema Registry",
+    "id": "BEN065",
+    "priority": "P1",
+    "section": "Messaging & Background Processing",
+    "category": "Message Delivery & Processing"
+  },
+  {
+    "slug": "auth-jwt-oauth-security",
+    "title": "JWT Authentication",
+    "id": "BE11",
+    "priority": "P0",
+    "section": "Security & Access Control",
+    "category": "Authentication"
+  },
+  {
+    "slug": "session-based-authentication",
+    "title": "Session-Based Authentication",
+    "id": "BEN066",
+    "priority": "P1",
+    "section": "Security & Access Control",
+    "category": "Authentication"
+  },
+  {
+    "slug": "oauth-2-0",
+    "title": "OAuth 2.0",
+    "id": "BEN067",
+    "priority": "P1",
+    "section": "Security & Access Control",
+    "category": "Authentication"
+  },
+  {
+    "slug": "openid-connect",
+    "title": "OpenID Connect",
+    "id": "BEN068",
+    "priority": "P1",
+    "section": "Security & Access Control",
+    "category": "Authentication"
+  },
+  {
+    "slug": "single-sign-on-sso",
+    "title": "Single Sign-On (SSO)",
+    "id": "BEN069",
+    "priority": "P1",
+    "section": "Security & Access Control",
+    "category": "Authentication"
+  },
+  {
+    "slug": "password-storage-and-hashing",
+    "title": "Password Storage & Hashing",
+    "id": "BEN070",
+    "priority": "P1",
+    "section": "Security & Access Control",
+    "category": "Authentication"
+  },
+  {
+    "slug": "multi-factor-authentication",
+    "title": "Multi-Factor Authentication",
+    "id": "BEN071",
+    "priority": "P1",
+    "section": "Security & Access Control",
+    "category": "Authentication"
+  },
+  {
+    "slug": "api-keys",
+    "title": "API Keys",
+    "id": "BEN072",
+    "priority": "P1",
+    "section": "Security & Access Control",
+    "category": "Authentication"
+  },
+  {
+    "slug": "rbac-vs-abac-vs-acl",
+    "title": "RBAC vs ABAC vs ACL",
+    "id": "BEN073",
+    "priority": "P1",
+    "section": "Security & Access Control",
+    "category": "Authorization"
+  },
+  {
+    "slug": "multi-tenant-access-control",
+    "title": "Multi-Tenant Access Control",
+    "id": "BEN074",
+    "priority": "P1",
+    "section": "Security & Access Control",
+    "category": "Authorization"
+  },
+  {
+    "slug": "service-to-service-auth-mtls-tokens",
+    "title": "Service-to-Service Auth (mTLS, Tokens)",
+    "id": "BEN075",
+    "priority": "P1",
+    "section": "Security & Access Control",
+    "category": "Authorization"
+  },
+  {
+    "slug": "owasp-top-10-for-backend",
+    "title": "OWASP Top 10 for Backend",
+    "id": "BEN076",
+    "priority": "P1",
+    "section": "Security & Access Control",
+    "category": "Application & API Security"
+  },
+  {
+    "slug": "owasp-api-security-top-10",
+    "title": "OWASP API Security Top 10",
+    "id": "BEN077",
+    "priority": "P1",
+    "section": "Security & Access Control",
+    "category": "Application & API Security"
+  },
+  {
+    "slug": "input-validation-sql-injection-and-xss",
+    "title": "Input Validation, SQL Injection & XSS",
+    "id": "BEN078",
+    "priority": "P1",
+    "section": "Security & Access Control",
+    "category": "Application & API Security"
+  },
+  {
+    "slug": "ssrf-and-broken-object-level-authorization-bola",
+    "title": "SSRF & Broken Object-Level Authorization (BOLA)",
+    "id": "BEN079",
+    "priority": "P1",
+    "section": "Security & Access Control",
+    "category": "Application & API Security"
+  },
+  {
+    "slug": "cors-csrf-and-secure-headers",
+    "title": "CORS, CSRF & Secure Headers",
+    "id": "BEN080",
+    "priority": "P1",
+    "section": "Security & Access Control",
+    "category": "Application & API Security"
+  },
+  {
+    "slug": "encryption-hashing-and-digital-signatures",
+    "title": "Encryption, Hashing & Digital Signatures",
+    "id": "BEN081",
+    "priority": "P1",
+    "section": "Security & Access Control",
+    "category": "Application & API Security"
+  },
+  {
+    "slug": "dependency-and-supply-chain-security",
+    "title": "Dependency & Supply Chain Security",
+    "id": "BEN082",
+    "priority": "P1",
+    "section": "Security & Access Control",
+    "category": "Application & API Security"
+  },
+  {
+    "slug": "rate-limiting-traffic-shaping",
+    "title": "Rate Limiting & Traffic Shaping",
+    "id": "BE12",
+    "priority": "P0",
+    "section": "Production Engineering",
+    "category": "Performance & Traffic Management"
+  },
+  {
+    "slug": "application-level-caching",
+    "title": "Application-Level Caching",
+    "id": "BEN083",
+    "priority": "P1",
+    "section": "Production Engineering",
+    "category": "Performance & Traffic Management"
+  },
+  {
+    "slug": "profiling-and-performance-bottlenecks",
+    "title": "Profiling & Performance Bottlenecks",
+    "id": "BEN084",
+    "priority": "P1",
+    "section": "Production Engineering",
+    "category": "Performance & Traffic Management"
+  },
+  {
+    "slug": "compression-payload-size-and-latency",
+    "title": "Compression, Payload Size & Latency",
+    "id": "BEN085",
+    "priority": "P1",
+    "section": "Production Engineering",
+    "category": "Performance & Traffic Management"
+  },
+  {
+    "slug": "circuit-breakers-resilience",
+    "title": "Circuit Breaker",
+    "id": "BE13",
+    "priority": "P0",
+    "section": "Production Engineering",
+    "category": "Reliability & Fault Tolerance"
+  },
+  {
+    "slug": "bulkhead-pattern",
+    "title": "Bulkhead Pattern",
+    "id": "BEN086",
+    "priority": "P1",
+    "section": "Production Engineering",
+    "category": "Reliability & Fault Tolerance"
+  },
+  {
+    "slug": "retry-policies-exponential-backoff-and-jitter",
+    "title": "Retry Policies, Exponential Backoff & Jitter",
+    "id": "BEN087",
+    "priority": "P1",
+    "section": "Production Engineering",
+    "category": "Reliability & Fault Tolerance"
+  },
+  {
+    "slug": "timeouts-graceful-degradation-and-fallbacks",
+    "title": "Timeouts, Graceful Degradation & Fallbacks",
+    "id": "BEN088",
+    "priority": "P1",
+    "section": "Production Engineering",
+    "category": "Reliability & Fault Tolerance"
+  },
+  {
+    "slug": "graceful-shutdown-and-health-checks",
+    "title": "Graceful Shutdown & Health Checks",
+    "id": "BEN089",
+    "priority": "P1",
+    "section": "Production Engineering",
+    "category": "Reliability & Fault Tolerance"
+  },
+  {
+    "slug": "distributed-tracing-opentelemetry",
+    "title": "OpenTelemetry",
+    "id": "BE14",
+    "priority": "P1",
+    "section": "Production Engineering",
+    "category": "Observability & Debugging"
+  },
+  {
+    "slug": "distributed-tracing",
+    "title": "Distributed Tracing",
+    "id": "BEN090",
+    "priority": "P1",
+    "section": "Production Engineering",
+    "category": "Observability & Debugging"
+  },
+  {
+    "slug": "structured-logging",
+    "title": "Structured Logging",
+    "id": "BEN091",
+    "priority": "P1",
+    "section": "Production Engineering",
+    "category": "Observability & Debugging"
+  },
+  {
+    "slug": "correlation-ids-and-context-propagation",
+    "title": "Correlation IDs & Context Propagation",
+    "id": "BEN092",
+    "priority": "P1",
+    "section": "Production Engineering",
+    "category": "Observability & Debugging"
+  },
+  {
+    "slug": "metrics-dashboards-and-alerting",
+    "title": "Metrics, Dashboards & Alerting",
+    "id": "BEN093",
+    "priority": "P1",
+    "section": "Production Engineering",
+    "category": "Observability & Debugging"
+  },
+  {
+    "slug": "debugging-production-issues",
+    "title": "Debugging Production Issues",
+    "id": "BEN094",
+    "priority": "P1",
+    "section": "Production Engineering",
+    "category": "Observability & Debugging"
+  },
+  {
+    "slug": "unit-testing",
+    "title": "Unit Testing",
+    "id": "BEN095",
+    "priority": "P1",
+    "section": "Production Engineering",
+    "category": "Testing & Code Quality"
+  },
+  {
+    "slug": "integration-testing",
+    "title": "Integration Testing",
+    "id": "BEN096",
+    "priority": "P1",
+    "section": "Production Engineering",
+    "category": "Testing & Code Quality"
+  },
+  {
+    "slug": "contract-testing",
+    "title": "Contract Testing",
+    "id": "BEN097",
+    "priority": "P1",
+    "section": "Production Engineering",
+    "category": "Testing & Code Quality"
+  },
+  {
+    "slug": "mocking-test-doubles-and-test-data",
+    "title": "Mocking, Test Doubles & Test Data",
+    "id": "BEN098",
+    "priority": "P1",
+    "section": "Production Engineering",
+    "category": "Testing & Code Quality"
+  },
+  {
+    "slug": "end-to-end-api-testing-and-testcontainers",
+    "title": "End-to-End API Testing & Testcontainers",
+    "id": "BEN099",
+    "priority": "P1",
+    "section": "Production Engineering",
+    "category": "Testing & Code Quality"
+  },
+  {
+    "slug": "load-and-performance-testing",
+    "title": "Load & Performance Testing",
+    "id": "BEN100",
+    "priority": "P1",
+    "section": "Production Engineering",
+    "category": "Testing & Code Quality"
+  },
+  {
+    "slug": "ci-cd-for-backend-services",
+    "title": "CI/CD for Backend Services",
+    "id": "BEN101",
+    "priority": "P1",
+    "section": "Production Engineering",
+    "category": "Deployment & Operational Readiness"
+  },
+  {
+    "slug": "containers-and-docker-basics-for-backend",
+    "title": "Containers & Docker Basics for Backend",
+    "id": "BEN102",
+    "priority": "P1",
+    "section": "Production Engineering",
+    "category": "Deployment & Operational Readiness"
+  },
+  {
+    "slug": "blue-green-canary-and-zero-downtime-deployments",
+    "title": "Blue-Green, Canary & Zero-Downtime Deployments",
+    "id": "BEN103",
+    "priority": "P1",
+    "section": "Production Engineering",
+    "category": "Deployment & Operational Readiness"
+  },
+  {
+    "slug": "url-shortener-api",
+    "title": "URL Shortener API",
+    "id": "BEN104",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Easy"
+  },
+  {
+    "slug": "crud-rest-api",
+    "title": "CRUD REST API",
+    "id": "BEN105",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Easy"
+  },
+  {
+    "slug": "todo-notes-rest-api-with-auth",
+    "title": "Todo/Notes REST API with Auth",
+    "id": "BEN106",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Easy"
+  },
+  {
+    "slug": "user-authentication-api",
+    "title": "User Authentication API",
+    "id": "BEN107",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Easy"
+  },
+  {
+    "slug": "file-upload-service",
+    "title": "File Upload Service",
+    "id": "BEN108",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Easy"
+  },
+  {
+    "slug": "paginated-search-api",
+    "title": "Paginated Search API",
+    "id": "BEN109",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Easy"
+  },
+  {
+    "slug": "health-check-and-config-service",
+    "title": "Health Check & Config Service",
+    "id": "BEN110",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Easy"
+  },
+  {
+    "slug": "request-logging-middleware",
+    "title": "Request Logging Middleware",
+    "id": "BEN111",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Easy"
+  },
+  {
+    "slug": "request-validation-middleware",
+    "title": "Request Validation Middleware",
+    "id": "BEN112",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Easy"
+  },
+  {
+    "slug": "centralized-error-handling",
+    "title": "Centralized Error Handling",
+    "id": "BEN113",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Easy"
+  },
+  {
+    "slug": "rate-limited-public-api",
+    "title": "Rate-Limited Public API",
+    "id": "BEN114",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Medium"
+  },
+  {
+    "slug": "webhook-delivery-service",
+    "title": "Webhook Delivery Service",
+    "id": "BEN115",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Medium"
+  },
+  {
+    "slug": "background-job-queue",
+    "title": "Background Job Queue",
+    "id": "BEN116",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Medium"
+  },
+  {
+    "slug": "notification-service-email-sms-push",
+    "title": "Notification Service (Email/SMS/Push)",
+    "id": "BEN117",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Medium"
+  },
+  {
+    "slug": "payment-api-with-idempotency",
+    "title": "Payment API with Idempotency",
+    "id": "BEN118",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Medium"
+  },
+  {
+    "slug": "refresh-token-rotation",
+    "title": "Refresh Token Rotation",
+    "id": "BEN119",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Medium"
+  },
+  {
+    "slug": "role-based-access-control-system",
+    "title": "Role-Based Access Control System",
+    "id": "BEN120",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Medium"
+  },
+  {
+    "slug": "application-caching-layer",
+    "title": "Application Caching Layer",
+    "id": "BEN121",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Medium"
+  },
+  {
+    "slug": "server-sent-events-service",
+    "title": "Server-Sent Events Service",
+    "id": "BEN122",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Medium"
+  },
+  {
+    "slug": "resilient-third-party-api-integration",
+    "title": "Resilient Third-Party API Integration",
+    "id": "BEN123",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Medium"
+  },
+  {
+    "slug": "real-time-chat-backend",
+    "title": "Real-Time Chat Backend",
+    "id": "BEN124",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Hard"
+  },
+  {
+    "slug": "distributed-job-scheduler",
+    "title": "Distributed Job Scheduler",
+    "id": "BEN125",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Hard"
+  },
+  {
+    "slug": "event-driven-order-processing-outbox",
+    "title": "Event-Driven Order Processing (Outbox)",
+    "id": "BEN126",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Hard"
+  },
+  {
+    "slug": "multi-tenant-saas-backend",
+    "title": "Multi-Tenant SaaS Backend",
+    "id": "BEN127",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Hard"
+  },
+  {
+    "slug": "api-gateway-with-auth-and-rate-limiting",
+    "title": "API Gateway with Auth & Rate Limiting",
+    "id": "BEN128",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Hard"
+  },
+  {
+    "slug": "concurrent-ticket-booking-backend",
+    "title": "Concurrent Ticket Booking Backend",
+    "id": "BEN129",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Hard"
+  },
+  {
+    "slug": "large-file-processing-pipeline",
+    "title": "Large File Processing Pipeline",
+    "id": "BEN130",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Hard"
+  },
+  {
+    "slug": "fault-tolerant-message-consumer",
+    "title": "Fault-Tolerant Message Consumer",
+    "id": "BEN131",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Hard"
+  },
+  {
+    "slug": "reliable-payment-processing-backend",
+    "title": "Reliable Payment Processing Backend",
+    "id": "BEN132",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Hard"
+  },
+  {
+    "slug": "observable-and-fault-tolerant-backend-service",
+    "title": "Observable & Fault-Tolerant Backend Service",
+    "id": "BEN133",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Hard"
+  }
+]

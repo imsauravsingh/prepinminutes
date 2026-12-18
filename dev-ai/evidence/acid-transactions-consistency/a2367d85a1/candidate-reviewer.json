@@ -1,0 +1,28 @@
+{
+  "status": "PASS",
+  "revision": "a2367d85a1",
+  "summary": "Learning order is sound (letters, bugs, MVCC, levels, fixes, decide, recap) and every objective is met with a step that answers its interview question. Switch abbreviations and one MVCC-versus-step-2 tension would slow a beginner.",
+  "objectives": { "O1": "MET", "O2": "MET", "O3": "MET", "O4": "MET", "O5": "MET", "O6": "MET" },
+  "findings": [
+    { "severity": "MEDIUM", "category": "clarity", "objective": "O5", "step": 6,
+      "expected": "Beginner can read the switches without guessing.",
+      "actual": "Switch labels use RC and RR, never expanded in step 6 text or earlier.",
+      "evidence": "RACE_SIM switches; step 6 text[0]",
+      "fix": "Step 6 text[0] start: 'RC = Read Committed, RR = Repeatable Read. Live sim, all numbers illustrative.'" },
+    { "severity": "MEDIUM", "category": "clarity", "objective": "O3", "step": 4,
+      "expected": "Mid-level candidate sees MVCC consistent with step 2 (non-repeatable read at the default level).",
+      "actual": "'Reader keeps seeing v1 until it ends' reads as always true, so a mid-level candidate asks why step 2 re-read changed.",
+      "evidence": "step 4 focus stage 3",
+      "fix": "Stage 3 text: 'At Repeatable Read the reader keeps v1 until it ends; Read Committed refreshes per statement.'" },
+    { "severity": "LOW", "category": "coverage", "objective": "O5", "step": 6,
+      "expected": "Level, strategy and contention each switchable; atomic update shown.",
+      "actual": "Nine fixed presets; no RR low case and atomic update only in prose. Direction still provable.",
+      "evidence": "RACE_SIM.switches",
+      "fix": "Optional: add 'RR, no fix, low' preset (weights ok 92, anom 3, retry 5, wait 0)." },
+    { "severity": "SUGGESTION", "category": "coverage", "objective": "O6", "step": 8,
+      "expected": "Deadlock and NoSQL transaction scope mentioned briefly (supporting).",
+      "actual": "Not mentioned.",
+      "evidence": "lesson file",
+      "fix": "One sentence each in step 6 or 8 text." }
+  ]
+}

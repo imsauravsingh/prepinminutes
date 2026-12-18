@@ -1,0 +1,10 @@
+ok - 8 steps in the owner's pattern, RECAP last, no sceneTab
+ok - O1 instance-hours: 480 vs 128, 73% less
+ok - O2 formula: 15, 12, 12, tolerance case no change
+ok - O3 lag 210 s, unserved 80 (16.7%), 16,800 requests, desired 7 then 8
+ok - O4 trace sim valid
+ok - O4 flapping: 12 and 9, window holds 12
+ok - O5 connections: 200 > 150, 150 uses all, 14 gives 140
+ok - O6 compare has 4 distinct scenarios with a message exchange only where given
+ok - recap order and exact next title; board columns have 3 rows each
+layout-lint: ok (8 steps)

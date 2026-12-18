@@ -1,20 +1,32 @@
+import path from "node:path";
 import type { NextConfig } from "next";
 
-if (
-  process.env.NODE_ENV === "production" &&
-  !process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY
-) {
+// Cloudflare Deploy Guard: Ensure Cloudflare only builds/deploys the 'main' branch
+const isCloudflareCI = process.env.WORKERS_CI === "1" || !!process.env.CF_PAGES;
+const cfBranch = process.env.WORKERS_CI_BRANCH || process.env.CF_PAGES_BRANCH;
+
+if (isCloudflareCI && cfBranch && cfBranch !== "main") {
   throw new Error(
-    "NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY is missing at build time. This app is a " +
-      "static export (output: 'export'), so Clerk's publishable key must be set as a " +
-      "BUILD-time environment variable wherever `next build` runs — on Cloudflare that's " +
-      "the Worker's Build environment variables (Settings -> Builds), not the Worker's " +
-      "runtime Variables and Secrets. See .env.example.",
+    `[Cloudflare Deploy Guard] Deployment trigger blocked: '${cfBranch}' is not authorized for Cloudflare deployment. ` +
+      `Only the 'main' branch triggers Cloudflare Worker deployments. ` +
+      `Ensure Preview Builds are disabled in Cloudflare Dashboard: Settings -> Build -> Branch control.`,
+  );
+}
+
+const activeAuthProvider = (process.env.NEXT_PUBLIC_AUTH_PROVIDER || "google").toLowerCase();
+
+if (process.env.NODE_ENV === "production" && activeAuthProvider === "clerk" && !process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY) {
+  throw new Error(
+    "NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY is missing at build time while NEXT_PUBLIC_AUTH_PROVIDER='clerk'. " +
+      "Set NEXT_PUBLIC_AUTH_PROVIDER='google' (default) to use Google SSO, or provide Clerk build-time keys.",
   );
 }
 
 const nextConfig: NextConfig = {
-  output: "export",
+  // Pin the project root. Without it Turbopack walks up to the nearest lockfile, and a stray package.json /
+  // lockfile in a parent folder (e.g. the home folder) makes it pick the wrong root, which breaks Next's own
+  // internal modules ("Can't resolve '@vercel/turbopack-next/internal/font/google/font'").
+  turbopack: { root: path.resolve(__dirname) },
   images: {
     unoptimized: true,
   },

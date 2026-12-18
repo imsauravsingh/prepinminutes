@@ -1,0 +1,282 @@
+{
+  "slug": "distributed-caching-redis",
+  "domain": "system-design",
+  "type": "C",
+  "status": "COMPLETED_STATIC",
+  "contract": {
+    "version": 1,
+    "path": "/Users/saurav/Library/Application Support/Claude/scratch-workspaces/92f6c719-4a0e-4e43-ba24-2310b43680fc/b81d53c5-c622-4738-9f55-be5fb46988d5/scratch-2026-11-21-09b26a/prepinminutes/dev-ai/contracts/distributed-caching-redis.v1.json",
+    "objectives": [
+      "O1",
+      "O2",
+      "O3",
+      "O4",
+      "O5",
+      "O6"
+    ]
+  },
+  "revision": "9cc0ae7368",
+  "files": [
+    "src/content/lessons/system-design/distributed-caching-redis.ts",
+    "src/content/lessons/system-design/distributed-caching-redis.check.mjs"
+  ],
+  "counters": {
+    "invocations": 4,
+    "planning": 1,
+    "planningCorrection": 0,
+    "research": 0,
+    "alternatives": 0,
+    "approaches": 0,
+    "refinement": 1,
+    "arbitration": 0
+  },
+  "invocations": [
+    {
+      "at": "2026-12-12T03:20:45.036Z",
+      "agent": "learning-architect",
+      "task": "plan",
+      "revision": null
+    },
+    {
+      "at": "2026-12-12T03:22:47.774Z",
+      "agent": "lesson-engineer",
+      "task": "build",
+      "revision": null
+    },
+    {
+      "at": "2026-12-12T03:27:23.063Z",
+      "agent": "technical-reviewer",
+      "task": "review",
+      "revision": "7487d5e1a0"
+    },
+    {
+      "at": "2026-12-12T03:31:14.107Z",
+      "agent": "lesson-engineer",
+      "task": "fix",
+      "revision": "7487d5e1a0"
+    }
+  ],
+  "results": {
+    "technical-reviewer": {
+      "status": "PASS",
+      "revision": "9cc0ae7368",
+      "contentRevision": "5a3cfffadd",
+      "objectives": {
+        "O1": "MET",
+        "O2": "MET",
+        "O3": "MET",
+        "O4": "MET",
+        "O5": "MET",
+        "O6": "MET"
+      },
+      "inspected": null,
+      "reason": null,
+      "at": "2026-12-12T03:28:39.873Z",
+      "carried": {
+        "from": "7487d5e1a0",
+        "reason": "PASS; only its own MEDIUM/LOW fixes and wording applied, all checks pass",
+        "at": "2026-12-12T03:45:44.198Z"
+      }
+    },
+    "candidate-reviewer": {
+      "status": "PASS",
+      "revision": "9cc0ae7368",
+      "contentRevision": "5a3cfffadd",
+      "objectives": {
+        "O1": "MET",
+        "O2": "MET",
+        "O3": "MET",
+        "O4": "MET",
+        "O5": "MET",
+        "O6": "MET"
+      },
+      "inspected": null,
+      "reason": null,
+      "at": "2026-12-12T03:28:40.624Z",
+      "carried": {
+        "from": "7487d5e1a0",
+        "reason": "PASS; only its own MEDIUM/LOW fixes and wording applied, all checks pass",
+        "at": "2026-12-12T03:45:45.108Z"
+      }
+    },
+    "ux-interaction-reviewer": {
+      "status": "PASS",
+      "revision": "9cc0ae7368",
+      "contentRevision": "5a3cfffadd",
+      "objectives": {},
+      "inspected": {
+        "header": {
+          "status": "PASS",
+          "evidence": "dev-ai/evidence/distributed-caching-redis/9cc0ae7368/report.json (automated: all steps render, no errors, no overflow, measured checks PASS, no LOOK steps)"
+        },
+        "metric-tiles": {
+          "status": "PASS",
+          "evidence": "dev-ai/evidence/distributed-caching-redis/9cc0ae7368/report.json (automated: all steps render, no errors, no overflow, measured checks PASS, no LOOK steps)"
+        },
+        "stage-controls": {
+          "status": "PASS",
+          "evidence": "dev-ai/evidence/distributed-caching-redis/9cc0ae7368/report.json (automated: all steps render, no errors, no overflow, measured checks PASS, no LOOK steps)"
+        },
+        "step-panel": {
+          "status": "PASS",
+          "evidence": "dev-ai/evidence/distributed-caching-redis/9cc0ae7368/report.json (automated: all steps render, no errors, no overflow, measured checks PASS, no LOOK steps)"
+        },
+        "learn-list": {
+          "status": "PASS",
+          "evidence": "dev-ai/evidence/distributed-caching-redis/9cc0ae7368/report.json (automated: all steps render, no errors, no overflow, measured checks PASS, no LOOK steps)"
+        },
+        "stepper": {
+          "status": "PASS",
+          "evidence": "dev-ai/evidence/distributed-caching-redis/9cc0ae7368/report.json (automated: all steps render, no errors, no overflow, measured checks PASS, no LOOK steps)"
+        }
+      },
+      "reason": null,
+      "auto": true,
+      "at": "2026-12-12T03:45:43.298Z"
+    }
+  },
+  "checks": {
+    "types": {
+      "status": "PASS",
+      "revision": "9cc0ae7368",
+      "evidence": "dev-ai/evidence/distributed-caching-redis/9cc0ae7368/types.log",
+      "at": "2026-12-12T03:44:20.434Z"
+    },
+    "lesson-check": {
+      "status": "PASS",
+      "revision": "9cc0ae7368",
+      "evidence": "dev-ai/evidence/distributed-caching-redis/9cc0ae7368/lesson-check.log",
+      "at": "2026-12-12T03:44:21.094Z"
+    },
+    "browser-desktop": {
+      "status": "PASS",
+      "revision": "9cc0ae7368",
+      "evidence": "dev-ai/evidence/distributed-caching-redis/9cc0ae7368/report.json",
+      "at": "2026-12-12T03:44:21.674Z"
+    },
+    "browser-phone": {
+      "status": "PASS",
+      "revision": "9cc0ae7368",
+      "evidence": "dev-ai/evidence/distributed-caching-redis/9cc0ae7368/report.json",
+      "at": "2026-12-12T03:44:22.270Z"
+    }
+  },
+  "findings": {
+    "75ccefb195d5": {
+      "id": "75ccefb195d5",
+      "reviewer": "technical-reviewer",
+      "severity": "MEDIUM",
+      "category": "accuracy",
+      "objective": "O4",
+      "step": 5,
+      "expected": "Single-flight is scoped honestly. In-process coalescing gives one load per app server, so 8 servers can send 8 loads. A key-level lock in Redis is needed for exactly 1 load across all servers.",
+      "actual": "The stampFix note and the final-design description claim '1 load instead of 500' and 'one request loads ... for each key' with no scope. In a multi-server design, which the lesson itself draws, an interviewer will ask 'across 50 servers?'.",
+      "evidence": "distributed-caching-redis.ts stampFix note (about line 141) and recapDiagrams description (about line 456); exchanges also appear in step 8 'add single-flight on the loader'",
+      "fix": "stampFix note: 'One request loads while the rest wait for its answer: <b>1</b> load instead of 500 with a short lock on the key (in-process merging gives one load per app server). Early refresh before expiry avoids the wait. Share back to <b>5%</b>.' Recap description: 'On a miss, single-flight (a short lock on the key, or a merge per app server) lets one request load from the database for each key.'",
+      "status": "OPEN",
+      "repeats": 0,
+      "revision": "7487d5e1a0"
+    },
+    "ea41beba4f3e": {
+      "id": "ea41beba4f3e",
+      "reviewer": "candidate-reviewer",
+      "severity": "MEDIUM",
+      "category": "coverage",
+      "objective": "O3",
+      "step": 4,
+      "expected": "The interview question 'Memory is full; what does Redis do?' is answered with the default: no maxmemory limit and the noeviction policy.",
+      "actual": "The lesson explains noeviction and OOM but never says it is the Redis default or that maxmemory must be set. A candidate may answer 'it evicts LRU keys' when nothing is configured.",
+      "evidence": "EVICTION step text[0], distributed-caching-redis.ts about line 678",
+      "fix": "text[0]: 'When memory reaches <b>maxmemory</b>, the policy decides what goes. Redis defaults to no maxmemory limit and <b>noeviction</b>, so a cache needs both set. <b>allkeys-*</b> may evict any key; <b>volatile-*</b> only keys with a TTL; <b>noeviction</b> refuses writes with an OOM error.'",
+      "status": "OPEN",
+      "repeats": 0,
+      "revision": "7487d5e1a0"
+    },
+    "f2544ae4943b": {
+      "id": "f2544ae4943b",
+      "reviewer": "candidate-reviewer",
+      "severity": "LOW",
+      "category": "clarity",
+      "objective": "O3",
+      "step": 4,
+      "expected": "The text names what the candidate does in the Worked example tab.",
+      "actual": "It says 'place four cases', but the explain cards are read and revealed. Nothing is placed.",
+      "evidence": "EVICTION step text[1], about line 679",
+      "fix": "text[1]: 'Open <b>Worked example</b> and read the four cases, naming the policy for each before you open it. Expiry removes a key by time; eviction removes keys by memory pressure.'",
+      "status": "OPEN",
+      "repeats": 0,
+      "revision": "7487d5e1a0"
+    }
+  },
+  "blockers": {},
+  "history": [
+    {
+      "at": "2026-12-12T03:20:44.254Z",
+      "event": "started",
+      "type": "C"
+    },
+    {
+      "at": "2026-12-12T03:22:46.942Z",
+      "event": "contract",
+      "version": 1
+    },
+    {
+      "at": "2026-12-12T03:27:22.240Z",
+      "event": "revision",
+      "rev": "7487d5e1a0"
+    },
+    {
+      "at": "2026-12-12T03:31:13.568Z",
+      "event": "round",
+      "kind": "refinement",
+      "n": 1
+    },
+    {
+      "at": "2026-12-12T03:31:49.559Z",
+      "event": "revision",
+      "rev": "da6de4067d"
+    },
+    {
+      "at": "2026-12-12T03:37:39.399Z",
+      "event": "revision",
+      "rev": "dd21c8e6d0"
+    },
+    {
+      "at": "2026-12-12T03:40:30.897Z",
+      "event": "revision",
+      "rev": "9cc0ae7368"
+    },
+    {
+      "at": "2026-12-12T03:45:43.299Z",
+      "event": "ux-auto",
+      "revision": "9cc0ae7368"
+    },
+    {
+      "at": "2026-12-12T03:45:44.199Z",
+      "event": "carry",
+      "agent": "technical-reviewer",
+      "from": "7487d5e1a0",
+      "to": "9cc0ae7368",
+      "reason": "PASS; only its own MEDIUM/LOW fixes and wording applied, all checks pass"
+    },
+    {
+      "at": "2026-12-12T03:45:45.109Z",
+      "event": "carry",
+      "agent": "candidate-reviewer",
+      "from": "7487d5e1a0",
+      "to": "9cc0ae7368",
+      "reason": "PASS; only its own MEDIUM/LOW fixes and wording applied, all checks pass"
+    },
+    {
+      "at": "2026-12-12T03:45:45.960Z",
+      "event": "verified",
+      "revision": "9cc0ae7368"
+    },
+    {
+      "at": "2026-12-12T03:45:47.021Z",
+      "event": "completed",
+      "revision": "9cc0ae7368"
+    }
+  ],
+  "contentRevision": "5a3cfffadd"
+}

@@ -1,0 +1,66 @@
+{
+  "status": "PASS",
+  "revision": "07139788c9",
+  "summary": "All numbers recompute correctly (Little's Law examples, utilisation table, p50/p95/mean of the 20 times, batching figures, 5,000x memory-vs-hop), simulated metrics are labelled illustrative, and the new latency rules module is additive and reused by steps 2 and 3. No CRITICAL or HIGH issues; four MEDIUM wording/model-honesty issues and a few LOW ones should be fixed before an interview-grade release.",
+  "objectives": { "O1": "MET", "O2": "MET", "O3": "MET", "O4": "MET", "O5": "MET", "O6": "MET" },
+  "findings": [
+    {
+      "severity": "MEDIUM", "category": "accuracy", "objective": "O5", "step": 5,
+      "expected": "Statements about the table match its figures.",
+      "actual": "Step text says 'each row is roughly 10 times, or more, slower than the one before'. Steps between rows are 1000x, 5x, 2x, 5x, 2x, 10x (100 ns, 100 us, 0.5 ms, 1 ms, 5 ms, 10 ms, 100 ms), so the claim is false for four of six steps.",
+      "evidence": "src/content/lessons/system-design/latency-vs-throughput.ts:339; cards t1-t7 at lines 379-385",
+      "fix": "Say 'the list climbs from nanoseconds to about 100 ms, a span of roughly a million times; the big jumps are memory to SSD and a hop to a cross-region call'."
+    },
+    {
+      "severity": "MEDIUM", "category": "accuracy", "objective": "O3", "step": 3,
+      "expected": "Step text matches the model: latency stays near service time to about 50%.",
+      "actual": "Text says 'Up to about 50% it stays near 20 ms', but at 50% the model gives 20/(1-0.5) = 40 ms, double the service time (scenario S2 itself lists 40 ms). Also the 'What changed' line calls S/(1-u) 'average wait'; it is the average time in system (wait plus service).",
+      "evidence": "latency-vs-throughput.ts:298 and :306; latency.ts:80",
+      "fix": "Reword to 'at 10-30% it is within about 1.4x of 20 ms; at 50% it has doubled to 40 ms' and change 'average wait' to 'average time in the system (waiting plus service)'."
+    },
+    {
+      "severity": "MEDIUM", "category": "accuracy", "objective": "O3", "step": 3,
+      "expected": "The simplification is stated so a candidate does not repeat wrong magnitudes for a multi-worker pool.",
+      "actual": "The model treats 4 workers as one M/M/1 queue with S = 20 ms. For a real 4-worker pool (M/M/4) at 90% utilisation the mean time is about 59 ms (Erlang C 0.79, Wq about 39 ms), not 200 ms, and the knee is sharper but later. The shape and the headroom rule are right; the absolute numbers shown for '4 workers x 20 ms' overstate latency about 3x. The note only says 'simplified, illustrative, not a measurement'.",
+      "evidence": "latency.ts:10-16, :80; latency-vs-throughput.ts:298, :305-308; contract assumptions",
+      "fix": "Add to the 'What changed' list: 'Treats all workers as one queue; a real pool of several workers waits less at the same utilisation, but the same bend appears and the 60-70% rule still holds.' No model change needed."
+    },
+    {
+      "severity": "MEDIUM", "category": "accuracy", "objective": "O6", "step": 6,
+      "expected": "A 'Throughput (req/s)' value that rises with batch size, or a clear label that it is capacity.",
+      "actual": "Producer rate is fixed at 100 items/s and even batch 1 can push 167/s, so achieved throughput is 100 items/s at every batch size; only capacity rises (167, 667, 952). The header tile is still titled 'Throughput (req/s)' and shows '167 to 952', and the sim's 'Items done' counter (a running total, not a rate) will not rise with the switch. The note text correctly says 'can push up to', so the lesson is honest, but the tile label and the contract's 'throughput counter rises' are not literally shown. Also sim sets arrival at 100/s but the 'Avg time per item' ignores queueing when capacity is nearly reached.",
+      "evidence": "latency-vs-throughput.ts:413, :94, :105-108; desktop-step6.jpg (Items done 0, tile '167 to 952')",
+      "fix": "Relabel the tile for this step to 'Max throughput per connection' (or add a counter 'Most it can push (items/s)' that changes with the switch), and in the text say 'at 100 items/s all three keep up; batching matters once the load is higher than 167/s'."
+    },
+    {
+      "severity": "LOW", "category": "accuracy", "objective": "O2", "step": 2,
+      "expected": "Little-mode metrics are mutually consistent when workers are too few.",
+      "actual": "With 200 req/s, 40 ms, 4 workers the readout shows throughput 100, in flight 8 and average latency 40 ms, although the summary says requests will queue (so average time would exceed 40 ms). Acceptable for a sizing tool, but 'avg 40 ms' is then not what users would see.",
+      "evidence": "latency.ts:60-77, :107-108",
+      "fix": "Show avg as '40 ms + queue' or tone it 'warn' when workers < in flight; or note 'in flight = how many are active or waiting'."
+    },
+    {
+      "severity": "LOW", "category": "accuracy", "objective": "O4", "step": 4,
+      "expected": "Percentile method is stated, since p50 of 20 values is 40.5 by interpolation.",
+      "actual": "Frames use nearest-rank (10th of 20 = 40 ms; 19th = 400 ms). Values are correct for that method (mean 2,014/20 = 100.7, without the 900: 1,114/19 = 58.6, p50 40, p95 400) but a candidate using the median of the two middle values would get 40.5.",
+      "evidence": "latency-vs-throughput.ts:20, :55, :63",
+      "fix": "Optional: change one value so the median is unambiguous, or write 'the 10th of 20 (about 40 ms)'."
+    },
+    {
+      "severity": "LOW", "category": "accuracy", "objective": "O6", "step": 7,
+      "expected": "Claims about business impact are sourced or hedged.",
+      "actual": "'every extra 100 ms loses sales' is a folk statistic stated as fact.",
+      "evidence": "latency-vs-throughput.ts:439",
+      "fix": "Say 'extra delay costs sales' or 'a person is waiting on the button'."
+    },
+    {
+      "severity": "LOW", "category": "engine", "objective": "O3", "step": 3,
+      "expected": "Engine change is additive and revision is reproducible.",
+      "actual": "Engine use is good: new rules module 'latency' registered in rules/index.ts, existing modules untouched, steps 2 and 3 share one module via hidden mode value; checks (13 and 12) pass in lesson-check.log. But revision 07139788c9 does not exist in git (HEAD is d0ab0b8) and the lesson, rules and check files are untracked, so I reviewed the working-tree files that match the evidence folder and cannot prove they are byte-identical to that revision.",
+      "evidence": "git rev-parse 07139788c9 fails; git status shows the files as untracked; src/components/lessons/rules/index.ts diff",
+      "fix": "Orchestrator: commit the files and re-run the gate against the real hash, or confirm the revision is a content hash."
+    }
+  ],
+  "inspected": {},
+  "reason": null
+}

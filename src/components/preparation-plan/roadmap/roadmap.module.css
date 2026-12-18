@@ -1,0 +1,240 @@
+/* My Plan roadmap: the layered snail (body + shell), drifting clouds, badge pulse and celebrations. */
+
+/* ---------- Snail ---------- */
+.snail {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: var(--snail-w, 120px);
+  aspect-ratio: 900 / 675;
+  pointer-events: none;
+  will-change: transform;
+  z-index: 5;
+}
+
+.snailFlip {
+  width: 100%;
+  height: 100%;
+  transform-origin: 50% 90%;
+  transition: transform 260ms ease;
+}
+
+.snailInner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-origin: 70% 95%;
+}
+
+.snailInner img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  user-select: none;
+}
+
+.shadow {
+  position: absolute;
+  left: 14%;
+  right: 14%;
+  bottom: 2%;
+  height: 10%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(64, 38, 25, 0.28), transparent);
+}
+
+/* Resting: slow breathing, and a quick squash "blink" every few seconds. */
+.resting .snailInner {
+  animation: breathe 3.2s ease-in-out infinite, squashBlink 5.5s ease-in-out infinite;
+}
+
+/* Arrived at the goal: happy hops. */
+.celebrating .snailInner {
+  animation: hop 0.9s cubic-bezier(0.3, 0.7, 0.4, 1) 3;
+}
+
+@keyframes breathe {
+  0%,
+  100% {
+    transform: scaleY(1);
+  }
+  50% {
+    transform: scaleY(1.025);
+  }
+}
+
+@keyframes squashBlink {
+  0%,
+  90%,
+  100% {
+    scale: 1 1;
+  }
+  93% {
+    scale: 1.04 0.93;
+  }
+  96% {
+    scale: 0.98 1.03;
+  }
+}
+
+@keyframes hop {
+  0%,
+  100% {
+    transform: translateY(0) scale(1, 1);
+  }
+  15% {
+    transform: translateY(0) scale(1.08, 0.9);
+  }
+  45% {
+    transform: translateY(-28%) scale(0.95, 1.06);
+  }
+  75% {
+    transform: translateY(0) scale(1.06, 0.94);
+  }
+}
+
+
+
+/* Clouds that drift right across the whole sky, then start again from the left. */
+.cloudCross {
+  animation: cloudCross var(--cloud-dur, 80s) linear infinite;
+  animation-delay: var(--cloud-delay, 0s);
+}
+@keyframes cloudCross {
+  from { transform: translateX(-30cqw); }
+  to { transform: translateX(130cqw); }
+}
+
+/* ---------- Scenery ---------- */
+.cloud {
+  animation: drift 26s ease-in-out infinite alternate;
+}
+.cloudSlow {
+  animation: drift 34s ease-in-out infinite alternate-reverse;
+}
+@keyframes drift {
+  from {
+    transform: translateX(-6%);
+  }
+  to {
+    transform: translateX(6%);
+  }
+}
+
+.sway {
+  transform-origin: 50% 100%;
+  animation: sway 6s ease-in-out infinite;
+}
+.swaySlow {
+  transform-origin: 50% 100%;
+  animation: sway 8s ease-in-out infinite reverse;
+}
+@keyframes sway {
+  0%,
+  100% {
+    transform: rotate(-1.2deg);
+  }
+  50% {
+    transform: rotate(1.2deg);
+  }
+}
+
+.flagWave {
+  transform-origin: 18% 100%;
+  animation: flagWave 2.6s ease-in-out infinite;
+}
+@keyframes flagWave {
+  0%,
+  100% {
+    transform: skewY(0deg) rotate(0deg);
+  }
+  50% {
+    transform: skewY(-2deg) rotate(1deg);
+  }
+}
+
+/* Current week marker pulse. */
+.pulse {
+  animation: pulse 2s ease-out infinite;
+}
+@keyframes pulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(255, 108, 71, 0.45);
+  }
+  70% {
+    box-shadow: 0 0 0 14px rgba(255, 108, 71, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(255, 108, 71, 0);
+  }
+}
+
+/* Confetti at the goal. */
+.confetti {
+  position: absolute;
+  width: 8px;
+  height: 12px;
+  border-radius: 2px;
+  animation: confetti 1.8s ease-out forwards;
+  pointer-events: none;
+  z-index: 6;
+}
+@keyframes confetti {
+  from {
+    opacity: 1;
+    transform: translate(0, 0) rotate(0deg);
+  }
+  to {
+    opacity: 0;
+    transform: translate(var(--dx), var(--dy)) rotate(var(--rot));
+  }
+}
+
+
+/* Week finished: the pad glows gold and pulses. */
+.padGlow {
+  background: radial-gradient(closest-side, rgba(246, 196, 69, 0.75), rgba(246, 196, 69, 0));
+  animation: padGlow 1.4s ease-out 2;
+  pointer-events: none;
+}
+@keyframes padGlow {
+  0% { transform: scale(0.6); opacity: 0; }
+  40% { transform: scale(1.1); opacity: 1; }
+  100% { transform: scale(1.35); opacity: 0; }
+}
+
+/* Celebration message drops in, then fades out. */
+.toast {
+  animation: toastIn 5.2s ease both;
+}
+@keyframes toastIn {
+  0% { opacity: 0; transform: translate(-50%, -12px) scale(0.96); }
+  8%, 85% { opacity: 1; transform: translate(-50%, 0) scale(1); }
+  100% { opacity: 0; transform: translate(-50%, -6px); }
+}
+
+/* Trophy pops in. */
+.pop {
+  animation: pop 600ms cubic-bezier(0.3, 1.4, 0.5, 1) both;
+}
+@keyframes pop {
+  from { transform: translate(-50%, -50%) scale(0); }
+  to { transform: translate(-50%, -50%) scale(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cloud,
+  .cloudSlow,
+  .sway,
+  .swaySlow,
+  .flagWave,
+  .pulse,
+  .cloudCross,
+  .resting .snailInner,
+  .celebrating .snailInner,
+  .padGlow,
+  .pop {
+    animation: none;
+  }
+}

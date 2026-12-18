@@ -1,0 +1,474 @@
+/* Decide: incident tabs, Tempting to Better, then the reason */
+.decide {
+  box-sizing: border-box;
+  height: 100%;
+  padding: 10px;
+  border: 1.5px solid var(--ink);
+  border-radius: 12px;
+  background: #fff;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  overflow: auto;
+}
+.dTabs {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 8px;
+}
+.dTab {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 8px;
+  border: 1.3px solid var(--line-2);
+  border-radius: 10px;
+  background: #fff;
+  color: var(--ink);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+}
+.dTab[data-on] {
+  border-color: var(--ink);
+  background: var(--green);
+  font-weight: 600;
+}
+.dIcon {
+  flex: none;
+  width: 32px;
+  height: 32px;
+}
+.dIconBox {
+  fill: #fff;
+  stroke: var(--ink);
+  stroke-width: 2;
+}
+.dIconLine {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+.dIconBad {
+  fill: var(--red);
+  stroke: var(--red-ink);
+  stroke-width: 2;
+}
+.dIconBadLine {
+  fill: none;
+  stroke: var(--red-ink);
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+.dIconWhite {
+  fill: none;
+  stroke: var(--red-ink);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+.dIconWhiteFill {
+  fill: #fff;
+}
+.dIconText {
+  font-size: 11px;
+  font-weight: 600;
+  fill: var(--ink);
+}
+.dIncident {
+  display: none;
+  margin: 0;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink);
+}
+.dFlow {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+  flex: none;
+}
+.dCard {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 5px 12px;
+  border: 1.5px solid;
+  border-radius: 12px;
+  font: inherit;
+  text-align: left;
+  color: var(--ink);
+  cursor: pointer;
+  opacity: 0.65;
+}
+.dCard[data-on] {
+  opacity: 1;
+  box-shadow: 0 2px 0 var(--ink);
+}
+.dCard[data-tone="bad"] {
+  background: var(--red);
+  border-color: var(--red-ink);
+}
+.dCard[data-tone="good"] {
+  background: var(--green);
+  border-color: var(--green-ink);
+}
+.dBody {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.dTag {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.dMark {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: #fff;
+  font-size: 14px;
+  font-weight: 700;
+}
+.dCard[data-tone="bad"] .dMark {
+  color: var(--red-ink);
+}
+.dCard[data-tone="good"] .dMark {
+  color: var(--green-ink);
+}
+.dText {
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.35;
+}
+.dArrow {
+  align-self: center;
+  font-size: 18px;
+  color: var(--muted);
+}
+.dWhy {
+  margin: 0;
+  padding: 8px 12px;
+  border-left: 3px solid var(--ink);
+  background: #f7efe4;
+  border-radius: 0 8px 8px 0;
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--ink);
+}
+.dVerdict {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--green-ink);
+}
+.dDemo {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px;
+  border: 1.3px dashed var(--line-2);
+  border-radius: 12px;
+  background: #fff;
+}
+.dDemo[data-tone="bad"] {
+  border-color: var(--red-ink);
+}
+.dDemo[data-tone="good"] {
+  border-color: var(--green-ink);
+}
+.dSvg {
+  display: block;
+  width: 100%;
+  max-width: 560px;
+  min-height: 140px;
+  flex: 1;
+  margin: 0 auto;
+}
+.dCapRow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.dCap {
+  flex: 1;
+  min-width: 200px;
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--ink);
+}
+.dBtns {
+  display: flex;
+  gap: 6px;
+}
+.dBtn {
+  padding: 3px 10px;
+  border: 1.3px solid var(--ink);
+  border-radius: 999px;
+  background: #fff;
+  font: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--ink);
+  cursor: pointer;
+}
+.dBtn:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.popBox {
+  fill: #fbf6ef;
+  stroke: var(--line-2);
+  stroke-width: 1.3;
+}
+.chip {
+  stroke-width: 1.2;
+}
+.chipGood {
+  fill: var(--green);
+  stroke: var(--green-ink);
+}
+.chipBad {
+  fill: var(--red);
+  stroke: var(--red-ink);
+}
+.chipOld {
+  fill: #f3e3c1;
+  stroke: #b08a3a;
+}
+.chipEmpty {
+  fill: #fff;
+  stroke: var(--line-2);
+  stroke-dasharray: 3 3;
+}
+.wire {
+  fill: none;
+  stroke: var(--line-2);
+  stroke-width: 1.6;
+  stroke-dasharray: 4 4;
+}
+.wire[data-off] {
+  opacity: 0.35;
+}
+.shield {
+  fill: var(--green);
+  stroke: var(--green-ink);
+  stroke-width: 1.5;
+}
+.originBox {
+  fill: #fff;
+  stroke: var(--ink);
+  stroke-width: 1.8;
+}
+.loadBg {
+  fill: var(--line);
+}
+.loadFill {
+  fill: var(--green-ink);
+  transition: width 0.6s ease;
+}
+.loadFill[data-hot] {
+  fill: var(--red-ink);
+}
+.badgeBox {
+  fill: #fff;
+  stroke: var(--line-2);
+  stroke-width: 1.3;
+}
+.uDot {
+  fill: var(--muted);
+  stroke: none;
+}
+.uBad {
+  fill: var(--red-ink);
+  stroke: none;
+}
+.pkt {
+  fill: var(--green-ink);
+}
+.pktHot {
+  fill: var(--red-ink);
+}
+@media (max-width: 560px) {
+  .decide {
+    overflow: auto;
+    gap: 8px;
+    padding: 8px;
+  }
+  .dTabs,
+  .dFlow,
+  .dWhy,
+  .dDemo {
+    flex: none;
+  }
+  .dTabs {
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+  }
+  .dTab {
+    justify-content: center;
+    padding: 4px;
+  }
+  .dTabName {
+    display: none;
+  }
+  .dIncident {
+    display: block;
+  }
+  .dIcon {
+    width: 28px;
+    height: 28px;
+  }
+  .dFlow {
+    flex-direction: column;
+  }
+  .dCard {
+    padding: 6px 8px;
+    gap: 6px;
+  }
+  .dText {
+    font-size: 12px;
+  }
+  .dArrow {
+    display: none;
+  }
+  .dWhy {
+    padding: 6px 8px;
+    font-size: 11px;
+  }
+}
+
+@media (max-width: 560px) {
+  /* The Decide picture needs more room than the stage gives on a phone, so the stage grows with it. */
+  .tall {
+    position: relative;
+    inset: auto;
+    min-height: 100%;
+    overflow: visible;
+  }
+  .tall .decide {
+    overflow: visible;
+  }
+  .tall .dSvg {
+    min-height: 0;
+    height: auto;
+    flex: none;
+  }
+}
+
+.dPhases {
+  display: flex;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.dPhases li {
+  flex: 1;
+  min-width: 0;
+}
+.dPhase {
+  width: 100%;
+  padding: 3px 6px;
+  border: 1.3px solid var(--line-2);
+  border-radius: 999px;
+  background: #fff;
+  font: inherit;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--muted);
+  cursor: pointer;
+}
+.dPhase[data-on][data-ph="problem"] {
+  border-color: var(--red-ink);
+  background: var(--red);
+  color: var(--red-ink);
+  font-weight: 600;
+}
+.dPhase[data-on][data-ph="why"] {
+  border-color: #b08a3a;
+  background: #f3e3c1;
+  color: var(--ink);
+  font-weight: 600;
+}
+.dPhase[data-on][data-ph="fix"] {
+  border-color: var(--green-ink);
+  background: var(--green);
+  color: var(--green-ink);
+  font-weight: 600;
+}
+.dDemo[data-phase="why"] {
+  border-color: #b08a3a;
+}
+.dDemo[data-phase="problem"] {
+  border-color: var(--red-ink);
+}
+.dDemo[data-phase="fix"] {
+  border-color: var(--green-ink);
+}
+
+.mark {
+  pointer-events: none;
+}
+.ring {
+  fill: none;
+  stroke-width: 2.2;
+  stroke-dasharray: 5 3;
+  animation: ringPulse 1.4s ease-in-out infinite;
+}
+.mark[data-ph="problem"] .ring {
+  stroke: var(--red-ink);
+}
+.mark[data-ph="why"] .ring {
+  stroke: #b08a3a;
+}
+.mark[data-ph="fix"] .ring {
+  stroke: var(--green-ink);
+}
+.callout {
+  stroke-width: 1.4;
+  fill: #fff;
+}
+.mark[data-ph="problem"] .callout {
+  stroke: var(--red-ink);
+}
+.mark[data-ph="why"] .callout {
+  stroke: #b08a3a;
+}
+.mark[data-ph="fix"] .callout {
+  stroke: var(--green-ink);
+}
+.callText {
+  font-size: 11px;
+  font-weight: 600;
+  fill: var(--ink);
+}
+@keyframes ringPulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.45;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ring {
+    animation: none;
+  }
+}

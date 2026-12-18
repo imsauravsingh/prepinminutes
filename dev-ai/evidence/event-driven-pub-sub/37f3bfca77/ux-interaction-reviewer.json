@@ -1,0 +1,13 @@
+{"status":"FAIL","revision":"37f3bfca77","summary":"report.json components all PASS, no overflow. Step 1 default view stacks consumer nodes on top of each other so labels are clipped on phone and desktop.",
+"findings":[
+{"severity":"HIGH","category":"layout","step":1,"expected":"Email, Inventory, Analytics (and ghost Fraud check) are separated so each label is readable","actual":"Email, Inventory and Analytics overlap diagonally; 'Inventory' is cut ('nventory'), 'Fraud check' is struck through by Analytics, Broker label is crossed by an edge. Worse on phone where nodes are tiny.","fix":"Spread the consumer nodes on the grid (more tile spacing or a staggered layout), move the ghost Fraud check node clear of Analytics, and keep the Broker label off the edges."},
+{"severity":"LOW","category":"layout","step":1,"expected":"Focus-view caption fully visible","actual":"Dev-mode 'N' badge covers the first letter of the caption in the shot (dev overlay only, not product).","fix":"None needed; ignore in production."}],
+"inspected":{
+"stage":{"status":"FAIL","evidence":"phone-step1.jpg, desktop-step1.jpg","reference":"components.md"},
+"header":{"status":"PASS","evidence":"phone-full.jpg","reference":"components.md"},
+"metric-tiles":{"status":"PASS","evidence":"desktop-full.jpg","reference":"components.md"},
+"stage-controls":{"status":"PASS","evidence":"phone-full.jpg","reference":"components.md"},
+"step-panel":{"status":"PASS","evidence":"desktop-full.jpg","reference":"components.md"},
+"learn-list":{"status":"PASS","evidence":"phone-full.jpg","reference":"components.md"},
+"stepper":{"status":"PASS","evidence":"desktop-full.jpg, report.json stepper aligned","reference":"components.md"},
+"diagram":{"status":"FAIL","evidence":"phone-step1.jpg","reference":"components.md"}}}

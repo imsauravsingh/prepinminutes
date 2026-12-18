@@ -1,0 +1,90 @@
+{
+  "status": "NEEDS_EVIDENCE",
+  "revision": "bda26545a9",
+  "summary": "Both round-1 fixes are confirmed: the step 3 route now stays inside the stage and the step 9 callout is gone with the risks carried in the move-5 text. One thing regressed in the evidence: desktop-step4.jpg shows a completely empty stage (no board title, no controls, no table), while phone-step4.jpg and the previous revision's desktop-step4.jpg render the layers board. It is probably a capture race, but I cannot confirm it from static shots, so I need a re-captured desktop step 4. Everything else matches the previous review. I reviewed static screenshots only and did not drive the toggles.",
+  "objectives": { "O1": "MET", "O2": "MET", "O3": "MET", "O4": "MET", "O5": "MET", "O6": "MET" },
+  "previous_findings": [
+    { "step": 3, "severity": "MEDIUM", "status": "FIXED", "note": "Users to Second Balancer route now sits well inside the stage on desktop; Second Balancer and its 'Still serving' badge are clear of the left edge; phone-step3 also keeps the route inside. Evidence: desktop-step3.jpg, phone-step3.jpg." },
+    { "step": 9, "severity": "MEDIUM", "status": "FIXED", "note": "The 'Still at risk' callout is removed; the diagram, Database node and labels are fully visible and the five-move tabs plus caption sit below the stage. Residual risks now appear in the step panel text ('Then say what is left'). Evidence: desktop-step9.jpg, phone-step9.jpg." },
+    { "step": 5, "severity": "LOW", "status": "STILL_OPEN", "note": "Idle PrepSim health-check dots still float above Load balancer and App boxes on steps 5 and 7 (desktop-step5.jpg, desktop-step7.jpg)." }
+  ],
+  "findings": [
+    {
+      "severity": "HIGH",
+      "category": "evidence",
+      "objective": "O3",
+      "step": 4,
+      "expected": "Step 4 desktop stage shows the layers board (title, Next point and Show all controls, table, explanation card)",
+      "actual": "desktop-step4.jpg shows an empty stage: only Replay, Pause and Full screen sit on a blank beige area. The step panel, tiles and stepper are correct. Phone step 4 renders the board (DNS row and explanation), and the 1ac10eb811 desktop step 4 rendered it, so this is either a capture race or a real regression of the board on desktop.",
+      "evidence": "dev-ai/evidence/spof-redundancy/bda26545a9/desktop-step4.jpg versus phone-step4.jpg and 1ac10eb811/desktop-step4.jpg",
+      "fix": "Re-run the browser runner for desktop step 4 after the board has mounted, and confirm the board is visible. If it is still blank, the board fails to mount at desktop width in this revision."
+    },
+    {
+      "severity": "LOW",
+      "category": "clarity",
+      "objective": "O3",
+      "step": 5,
+      "expected": "Idle PrepSim dots sit on connectors",
+      "actual": "Green dots float in empty space above Load balancer and App boxes on steps 5 and 7 before any toggle (carried over from round 1).",
+      "evidence": "desktop-step5.jpg, desktop-step7.jpg",
+      "fix": "Anchor idle dots to the connector line or hide them until a request is sent."
+    },
+    {
+      "severity": "SUGGESTION",
+      "category": "interaction",
+      "objective": "O3",
+      "step": 5,
+      "expected": "Toggle results verifiable from evidence",
+      "actual": "Screenshots show only initial states; toggled states and reset for steps 5, 7 and the board pick were not captured. I relied on lesson-check.log (survivor load 90%, shared-fate cases).",
+      "evidence": "dev-ai/evidence/spof-redundancy/bda26545a9/lesson-check.log",
+      "fix": "Add toggled-state shots for steps 5 and 7 and a reset check to the runner."
+    }
+  ],
+  "inspected": {
+    "header": {
+      "status": "PASS",
+      "evidence": "dev-ai/evidence/spof-redundancy/bda26545a9/desktop-full.jpg and phone-full.jpg",
+      "reference": "http-https-tls header (components.md); unchanged from round 1"
+    },
+    "metric-tiles": {
+      "status": "PASS",
+      "evidence": "dev-ai/evidence/spof-redundancy/bda26545a9/desktop-full.jpg, desktop-step3.jpg, desktop-step9.jpg, desktop-step5.jpg",
+      "reference": "http-https-tls metric tiles; coloured edges, no wrap, step 9 shows 4 / Only apps / 4. Dashes on PrepSim and board steps are known backlog"
+    },
+    "stage-controls": {
+      "status": "PASS",
+      "evidence": "dev-ai/evidence/spof-redundancy/bda26545a9/desktop-step3.jpg, desktop-step5.jpg, desktop-step9.jpg, phone-step3.jpg",
+      "reference": "load-balancers-traffic stage controls; top-right, nothing hidden beneath. report.json stage check passes"
+    },
+    "step-panel": {
+      "status": "PASS",
+      "evidence": "dev-ai/evidence/spof-redundancy/bda26545a9/desktop-step3.jpg, desktop-step9.jpg, phone-step3.jpg, phone-step9.jpg",
+      "reference": "http-https-tls step panel; step 9 panel now carries the move instructions and 'end with what is left' note"
+    },
+    "learn-list": {
+      "status": "PASS",
+      "evidence": "dev-ai/evidence/spof-redundancy/bda26545a9/desktop-step3.jpg, desktop-step5.jpg, desktop-step8.jpg, desktop-step9.jpg",
+      "reference": "http-https-tls You'll learn list; ticks 1,2,3,4,4,5,6 observed monotone, none un-tick"
+    },
+    "stepper": {
+      "status": "PASS",
+      "evidence": "dev-ai/evidence/spof-redundancy/bda26545a9/desktop-stepper-step10.png and phone-stepper-step10.png (plus desktop-full.jpg for step 1)",
+      "reference": "dev-ai/evidence/_reference/desktop-stepper.png and phone-stepper.png; rail centre to centre, circles aligned, report.json checkStepper aligned on both viewports"
+    },
+    "board": {
+      "status": "FAIL",
+      "evidence": "dev-ai/evidence/spof-redundancy/bda26545a9/desktop-step4.jpg (blank stage), desktop-step6.jpg and desktop-step8.jpg (render), phone-step4.jpg (renders)",
+      "reference": "requirements-engineering (columns) and url-shortener (brief). Fails only because desktop step 4 evidence is blank; steps 6 and 8 and phone step 4 are fine. Dashed tiles are known backlog"
+    },
+    "prepsim": {
+      "status": "PASS",
+      "evidence": "dev-ai/evidence/spof-redundancy/bda26545a9/desktop-step5.jpg, desktop-step7.jpg",
+      "reference": "url-shortener PrepSim; title and speed in head, 3D counters, 'illustrative' label. Phone inner scroll is known backlog; idle dots LOW"
+    },
+    "diagram": {
+      "status": "PASS",
+      "evidence": "dev-ai/evidence/spof-redundancy/bda26545a9/desktop-step3.jpg, desktop-step9.jpg, desktop-step2.jpg, desktop-full.jpg, phone-step3.jpg, phone-step9.jpg",
+      "reference": "load-balancers-traffic diagram; routes inside the stage, no node covered, crash X over label is known backlog"
+    }
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "status": "PASS",
+  "revision": "ab7ea83d73",
+  "summary": "Proxy review, not real-user measurement: order runs why, key, headers, updates, shield, what to cache, decide, recap, and a beginner can answer what, why, how, when and limits for every interview question. All six objectives are met; the main gap is that Vary is only named, never explained.",
+  "objectives": { "O1": "MET", "O2": "MET", "O3": "MET", "O4": "MET", "O5": "MET", "O6": "MET" },
+  "findings": [
+    {
+      "severity": "MEDIUM", "category": "coverage", "objective": "O2", "step": 2,
+      "expected": "Mandatory concept 'cache key (URL, query string, headers, Vary)' is understandable to a beginner and mid-level reader.",
+      "actual": "Only the query string is demonstrated. Cookies and Vary appear in one sentence each (frame 5 and the warn note); the lesson never says what Vary does or which Vary values are safe (Accept-Encoding) and which fragment (Cookie, User-Agent). A mid-level candidate asked 'what do you check first at 30% hit ratio' would lack the Vary half.",
+      "evidence": "cdn-edge-caching.ts:71, 324",
+      "fix": "Add one sentence to step 2 text or the note: Vary adds a request header to the key, so Vary: Cookie or User-Agent splits the cache per value."
+    },
+    {
+      "severity": "LOW", "category": "clarity", "objective": "O3", "step": 3,
+      "expected": "Every term used is explained.",
+      "actual": "'immutable' appears in the recipe (twice) and the summary but is never defined; a beginner may not know it tells browsers not to revalidate.",
+      "evidence": "cdn-edge-caching.ts:356, 390",
+      "fix": "Add 'immutable: never revalidate' to the recipe note."
+    },
+    {
+      "severity": "LOW", "category": "clarity", "objective": "O5", "step": 5,
+      "expected": "A beginner sees the shield effect as 'many PoPs, one origin request'.",
+      "actual": "The sim shows percentages (60% to 6%) from two separate 'cold' switches, with the warm baseline hidden in help text; 6% does not read as 'one request'.",
+      "evidence": "cdn-edge-caching.ts:206, 210-223",
+      "fix": "Add one line to the step text: 'the 6% is the single collapsed fill per object plus stragglers'."
+    },
+    {
+      "severity": "LOW", "category": "coverage", "objective": "O6", "step": 8,
+      "expected": "Recap holds only taught material.",
+      "actual": "Card 'If the edge fails' introduces failover and warm-up that was never taught; it costs reading time and is loosely worded.",
+      "evidence": "cdn-edge-caching.ts:599-604",
+      "fix": "Remove it or move a one-line version into step 5."
+    },
+    {
+      "severity": "SUGGESTION", "category": "clarity", "objective": "O1", "step": 1,
+      "expected": "The diagram makes 'far away' obvious.",
+      "actual": "The edge sits midway between user and origin on the grid (u 0/10/20), so the picture does not show the edge as near the user; the text carries the idea.",
+      "evidence": "cdn-edge-caching.ts:235-237",
+      "fix": "Optional: place the edge closer to the user (for example u 4)."
+    }
+  ]
+}

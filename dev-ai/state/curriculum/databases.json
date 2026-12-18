@@ -1,0 +1,1602 @@
+[
+  {
+    "slug": "introduction-to-databases-and-dbms",
+    "title": "Introduction to Databases & DBMS",
+    "id": "DBN001",
+    "priority": "P1",
+    "section": "Fundamentals",
+    "category": "Database Foundations"
+  },
+  {
+    "slug": "data-models-relational-document-key-value-and-graph",
+    "title": "Data Models: Relational, Document, Key-Value & Graph",
+    "id": "DBN002",
+    "priority": "P1",
+    "section": "Fundamentals",
+    "category": "Database Foundations"
+  },
+  {
+    "slug": "database-architecture-query-processor-and-storage-engine",
+    "title": "Database Architecture: Query Processor & Storage Engine",
+    "id": "DBN003",
+    "priority": "P1",
+    "section": "Fundamentals",
+    "category": "Database Foundations"
+  },
+  {
+    "slug": "oltp-vs-olap-workloads",
+    "title": "OLTP vs OLAP Workloads",
+    "id": "DBN004",
+    "priority": "P1",
+    "section": "Fundamentals",
+    "category": "Database Foundations"
+  },
+  {
+    "slug": "analytical-databases-columnar-engines-and-when-to-use-them",
+    "title": "Analytical Databases: Columnar Engines & When to Use Them",
+    "id": "DBN005",
+    "priority": "P1",
+    "section": "Fundamentals",
+    "category": "Database Foundations"
+  },
+  {
+    "slug": "data-warehouses-data-lakes-and-lakehouses-an-overview",
+    "title": "Data Warehouses, Data Lakes & Lakehouses: An Overview",
+    "id": "DBN006",
+    "priority": "P1",
+    "section": "Fundamentals",
+    "category": "Database Foundations"
+  },
+  {
+    "slug": "keys-tables-schemas-and-constraints-basics",
+    "title": "Keys, Tables, Schemas & Constraints Basics",
+    "id": "DBN007",
+    "priority": "P1",
+    "section": "Fundamentals",
+    "category": "Database Foundations"
+  },
+  {
+    "slug": "choosing-a-database-by-access-pattern",
+    "title": "Choosing a Database by Access Pattern",
+    "id": "DBN008",
+    "priority": "P1",
+    "section": "Fundamentals",
+    "category": "Database Foundations"
+  },
+  {
+    "slug": "pages-records-and-b-tree-storage",
+    "title": "Pages, Records & B+ Tree Storage",
+    "id": "DBN009",
+    "priority": "P1",
+    "section": "Fundamentals",
+    "category": "Storage Internals"
+  },
+  {
+    "slug": "buffer-pool-and-page-cache",
+    "title": "Buffer Pool & Page Cache",
+    "id": "DBN010",
+    "priority": "P1",
+    "section": "Fundamentals",
+    "category": "Storage Internals"
+  },
+  {
+    "slug": "storage-engines-innodb-rocksdb-and-wiredtiger",
+    "title": "Storage Engines: InnoDB, RocksDB & WiredTiger",
+    "id": "DBN011",
+    "priority": "P1",
+    "section": "Fundamentals",
+    "category": "Storage Internals"
+  },
+  {
+    "slug": "write-ahead-logging-wal",
+    "title": "Write-Ahead Logging (WAL)",
+    "id": "DBN012",
+    "priority": "P1",
+    "section": "Fundamentals",
+    "category": "Storage Internals"
+  },
+  {
+    "slug": "row-vs-column-storage",
+    "title": "Row vs Column Storage",
+    "id": "DBN013",
+    "priority": "P1",
+    "section": "Fundamentals",
+    "category": "Storage Internals"
+  },
+  {
+    "slug": "compaction-strategies-and-trade-offs",
+    "title": "Compaction Strategies & Trade-offs",
+    "id": "DBN014",
+    "priority": "P1",
+    "section": "Fundamentals",
+    "category": "Storage Internals"
+  },
+  {
+    "slug": "sstables-memtables-and-bloom-filters",
+    "title": "SSTables, Memtables & Bloom Filters",
+    "id": "DBN015",
+    "priority": "P1",
+    "section": "Fundamentals",
+    "category": "Storage Internals"
+  },
+  {
+    "slug": "database-i-o-and-disk-access-patterns",
+    "title": "Database I/O & Disk Access Patterns",
+    "id": "DBN016",
+    "priority": "P1",
+    "section": "Fundamentals",
+    "category": "Storage Internals"
+  },
+  {
+    "slug": "read-write-and-space-amplification",
+    "title": "Read, Write & Space Amplification",
+    "id": "DBN017",
+    "priority": "P1",
+    "section": "Fundamentals",
+    "category": "Storage Internals"
+  },
+  {
+    "slug": "select-filtering-and-sorting",
+    "title": "SELECT, Filtering & Sorting",
+    "id": "DBN018",
+    "priority": "P1",
+    "section": "SQL & Relational Design",
+    "category": "SQL Querying"
+  },
+  {
+    "slug": "sql-execution-order-and-query-semantics",
+    "title": "SQL Execution Order & Query Semantics",
+    "id": "DBN019",
+    "priority": "P1",
+    "section": "SQL & Relational Design",
+    "category": "SQL Querying"
+  },
+  {
+    "slug": "joins-inner-outer-cross-and-self",
+    "title": "Joins: Inner, Outer, Cross & Self",
+    "id": "DBN020",
+    "priority": "P1",
+    "section": "SQL & Relational Design",
+    "category": "SQL Querying"
+  },
+  {
+    "slug": "aggregation-group-by-and-having",
+    "title": "Aggregation, GROUP BY & HAVING",
+    "id": "DBN021",
+    "priority": "P1",
+    "section": "SQL & Relational Design",
+    "category": "SQL Querying"
+  },
+  {
+    "slug": "subqueries-and-ctes",
+    "title": "Subqueries & CTEs",
+    "id": "DBN022",
+    "priority": "P1",
+    "section": "SQL & Relational Design",
+    "category": "SQL Querying"
+  },
+  {
+    "slug": "window-functions",
+    "title": "Window Functions",
+    "id": "DBN023",
+    "priority": "P1",
+    "section": "SQL & Relational Design",
+    "category": "SQL Querying"
+  },
+  {
+    "slug": "conditional-expressions-case-coalesce-and-nullif",
+    "title": "Conditional Expressions: CASE, COALESCE & NULLIF",
+    "id": "DBN024",
+    "priority": "P1",
+    "section": "SQL & Relational Design",
+    "category": "SQL Querying"
+  },
+  {
+    "slug": "set-operations-and-null-handling",
+    "title": "Set Operations & NULL Handling",
+    "id": "DBN025",
+    "priority": "P1",
+    "section": "SQL & Relational Design",
+    "category": "SQL Querying"
+  },
+  {
+    "slug": "recursive-queries-and-hierarchical-data",
+    "title": "Recursive Queries & Hierarchical Data",
+    "id": "DBN026",
+    "priority": "P1",
+    "section": "SQL & Relational Design",
+    "category": "SQL Querying"
+  },
+  {
+    "slug": "upserts-merge-and-bulk-writes",
+    "title": "Upserts, MERGE & Bulk Writes",
+    "id": "DBN027",
+    "priority": "P1",
+    "section": "SQL & Relational Design",
+    "category": "SQL Querying"
+  },
+  {
+    "slug": "primary-foreign-natural-and-surrogate-keys",
+    "title": "Primary, Foreign, Natural & Surrogate Keys",
+    "id": "DBN028",
+    "priority": "P1",
+    "section": "SQL & Relational Design",
+    "category": "Schema Design"
+  },
+  {
+    "slug": "normalization-1nf-to-bcnf",
+    "title": "Normalization: 1NF to BCNF",
+    "id": "DBN029",
+    "priority": "P1",
+    "section": "SQL & Relational Design",
+    "category": "Schema Design"
+  },
+  {
+    "slug": "denormalization-trade-offs",
+    "title": "Denormalization Trade-offs",
+    "id": "DBN030",
+    "priority": "P1",
+    "section": "SQL & Relational Design",
+    "category": "Schema Design"
+  },
+  {
+    "slug": "entity-relationship-modelling",
+    "title": "Entity-Relationship Modelling",
+    "id": "DBN031",
+    "priority": "P1",
+    "section": "SQL & Relational Design",
+    "category": "Schema Design"
+  },
+  {
+    "slug": "constraints-and-data-integrity",
+    "title": "Constraints & Data Integrity",
+    "id": "DBN032",
+    "priority": "P1",
+    "section": "SQL & Relational Design",
+    "category": "Schema Design"
+  },
+  {
+    "slug": "choosing-data-types",
+    "title": "Choosing Data Types",
+    "id": "DBN033",
+    "priority": "P1",
+    "section": "SQL & Relational Design",
+    "category": "Schema Design"
+  },
+  {
+    "slug": "timestamps-time-zones-and-money-storage",
+    "title": "Timestamps, Time Zones & Money Storage",
+    "id": "DBN034",
+    "priority": "P1",
+    "section": "SQL & Relational Design",
+    "category": "Schema Design"
+  },
+  {
+    "slug": "one-to-many-and-many-to-many-relationships",
+    "title": "One-to-Many & Many-to-Many Relationships",
+    "id": "DBN035",
+    "priority": "P1",
+    "section": "SQL & Relational Design",
+    "category": "Schema Design"
+  },
+  {
+    "slug": "soft-deletes-auditing-and-temporal-data",
+    "title": "Soft Deletes, Auditing & Temporal Data",
+    "id": "DBN036",
+    "priority": "P1",
+    "section": "SQL & Relational Design",
+    "category": "Schema Design"
+  },
+  {
+    "slug": "schema-design-for-read-heavy-and-write-heavy-workloads",
+    "title": "Schema Design for Read-Heavy & Write-Heavy Workloads",
+    "id": "DBN037",
+    "priority": "P1",
+    "section": "SQL & Relational Design",
+    "category": "Schema Design"
+  },
+  {
+    "slug": "views-and-materialized-views",
+    "title": "Views & Materialized Views",
+    "id": "DBN038",
+    "priority": "P1",
+    "section": "SQL & Relational Design",
+    "category": "Advanced SQL Features"
+  },
+  {
+    "slug": "stored-procedures-functions-and-triggers",
+    "title": "Stored Procedures, Functions & Triggers",
+    "id": "DBN039",
+    "priority": "P1",
+    "section": "SQL & Relational Design",
+    "category": "Advanced SQL Features"
+  },
+  {
+    "slug": "json-in-relational-databases",
+    "title": "JSON in Relational Databases",
+    "id": "DBN040",
+    "priority": "P1",
+    "section": "SQL & Relational Design",
+    "category": "Advanced SQL Features"
+  },
+  {
+    "slug": "full-text-search-in-sql",
+    "title": "Full-Text Search in SQL",
+    "id": "DBN041",
+    "priority": "P1",
+    "section": "SQL & Relational Design",
+    "category": "Advanced SQL Features"
+  },
+  {
+    "slug": "id-generation-sequences-uuid-and-ulid",
+    "title": "ID Generation: Sequences, UUID & ULID",
+    "id": "DBN042",
+    "priority": "P1",
+    "section": "SQL & Relational Design",
+    "category": "Advanced SQL Features"
+  },
+  {
+    "slug": "db-acid-isolation-levels-and-concurrency-control",
+    "title": "ACID Isolation Levels & Concurrency Control",
+    "id": "DBN043",
+    "priority": "P1",
+    "section": "Transactions & Concurrency",
+    "category": "Transactions"
+  },
+  {
+    "slug": "transaction-lifecycle-savepoints-and-autocommit",
+    "title": "Transaction Lifecycle, Savepoints & Autocommit",
+    "id": "DBN044",
+    "priority": "P1",
+    "section": "Transactions & Concurrency",
+    "category": "Transactions"
+  },
+  {
+    "slug": "read-anomalies-dirty-reads-phantoms-and-write-skew",
+    "title": "Read Anomalies: Dirty Reads, Phantoms & Write Skew",
+    "id": "DBN045",
+    "priority": "P1",
+    "section": "Transactions & Concurrency",
+    "category": "Transactions"
+  },
+  {
+    "slug": "long-running-transactions-and-their-cost",
+    "title": "Long-Running Transactions & Their Cost",
+    "id": "DBN046",
+    "priority": "P1",
+    "section": "Transactions & Concurrency",
+    "category": "Transactions"
+  },
+  {
+    "slug": "locking-row-table-shared-and-exclusive",
+    "title": "Locking: Row, Table, Shared & Exclusive",
+    "id": "DBN047",
+    "priority": "P1",
+    "section": "Transactions & Concurrency",
+    "category": "Concurrency Control"
+  },
+  {
+    "slug": "lock-granularity-lock-escalation-and-contention",
+    "title": "Lock Granularity, Lock Escalation & Contention",
+    "id": "DBN048",
+    "priority": "P1",
+    "section": "Transactions & Concurrency",
+    "category": "Concurrency Control"
+  },
+  {
+    "slug": "pessimistic-vs-optimistic-locking",
+    "title": "Pessimistic vs Optimistic Locking",
+    "id": "DBN049",
+    "priority": "P1",
+    "section": "Transactions & Concurrency",
+    "category": "Concurrency Control"
+  },
+  {
+    "slug": "lost-updates-and-concurrent-write-conflicts",
+    "title": "Lost Updates & Concurrent Write Conflicts",
+    "id": "DBN050",
+    "priority": "P1",
+    "section": "Transactions & Concurrency",
+    "category": "Concurrency Control"
+  },
+  {
+    "slug": "mvcc",
+    "title": "MVCC",
+    "id": "DBN051",
+    "priority": "P1",
+    "section": "Transactions & Concurrency",
+    "category": "Concurrency Control"
+  },
+  {
+    "slug": "deadlocks-detection-and-prevention",
+    "title": "Deadlocks: Detection & Prevention",
+    "id": "DBN052",
+    "priority": "P1",
+    "section": "Transactions & Concurrency",
+    "category": "Concurrency Control"
+  },
+  {
+    "slug": "select-for-update-skip-locked-and-queues-in-sql",
+    "title": "SELECT FOR UPDATE, SKIP LOCKED & Queues in SQL",
+    "id": "DBN053",
+    "priority": "P1",
+    "section": "Transactions & Concurrency",
+    "category": "Concurrency Control"
+  },
+  {
+    "slug": "serializable-snapshot-isolation",
+    "title": "Serializable Snapshot Isolation",
+    "id": "DBN054",
+    "priority": "P1",
+    "section": "Transactions & Concurrency",
+    "category": "Concurrency Control"
+  },
+  {
+    "slug": "two-phase-commit-and-xa",
+    "title": "Two-Phase Commit & XA",
+    "id": "DBN055",
+    "priority": "P1",
+    "section": "Transactions & Concurrency",
+    "category": "Distributed Transactions"
+  },
+  {
+    "slug": "idempotent-writes-deduplication-and-exactly-once-semantics",
+    "title": "Idempotent Writes, Deduplication & Exactly-Once Semantics",
+    "id": "DBN056",
+    "priority": "P1",
+    "section": "Transactions & Concurrency",
+    "category": "Distributed Transactions"
+  },
+  {
+    "slug": "index-fundamentals-and-how-lookups-work",
+    "title": "Index Fundamentals & How Lookups Work",
+    "id": "DBN057",
+    "priority": "P1",
+    "section": "Indexing & Query Optimization",
+    "category": "Indexing"
+  },
+  {
+    "slug": "db-b-trees-lsm-trees-and-index-tuning",
+    "title": "B-Trees, LSM-Trees & Index Tuning",
+    "id": "DBN058",
+    "priority": "P1",
+    "section": "Indexing & Query Optimization",
+    "category": "Indexing"
+  },
+  {
+    "slug": "composite-indexes-and-column-order",
+    "title": "Composite Indexes & Column Order",
+    "id": "DBN059",
+    "priority": "P1",
+    "section": "Indexing & Query Optimization",
+    "category": "Indexing"
+  },
+  {
+    "slug": "covering-partial-and-expression-indexes",
+    "title": "Covering, Partial & Expression Indexes",
+    "id": "DBN060",
+    "priority": "P1",
+    "section": "Indexing & Query Optimization",
+    "category": "Indexing"
+  },
+  {
+    "slug": "hash-gin-gist-and-brin-indexes",
+    "title": "Hash, GIN, GiST & BRIN Indexes",
+    "id": "DBN061",
+    "priority": "P1",
+    "section": "Indexing & Query Optimization",
+    "category": "Indexing"
+  },
+  {
+    "slug": "clustered-vs-non-clustered-indexes",
+    "title": "Clustered vs Non-Clustered Indexes",
+    "id": "DBN062",
+    "priority": "P1",
+    "section": "Indexing & Query Optimization",
+    "category": "Indexing"
+  },
+  {
+    "slug": "index-selectivity-and-cardinality",
+    "title": "Index Selectivity & Cardinality",
+    "id": "DBN063",
+    "priority": "P1",
+    "section": "Indexing & Query Optimization",
+    "category": "Indexing"
+  },
+  {
+    "slug": "index-costs-write-overhead-and-bloat",
+    "title": "Index Costs: Write Overhead & Bloat",
+    "id": "DBN064",
+    "priority": "P1",
+    "section": "Indexing & Query Optimization",
+    "category": "Indexing"
+  },
+  {
+    "slug": "query-planner-and-cost-based-optimization",
+    "title": "Query Planner & Cost-Based Optimization",
+    "id": "DBN065",
+    "priority": "P1",
+    "section": "Indexing & Query Optimization",
+    "category": "Query Optimization"
+  },
+  {
+    "slug": "reading-explain-and-explain-analyze",
+    "title": "Reading EXPLAIN & EXPLAIN ANALYZE",
+    "id": "DBN066",
+    "priority": "P1",
+    "section": "Indexing & Query Optimization",
+    "category": "Query Optimization"
+  },
+  {
+    "slug": "join-algorithms-nested-loop-hash-and-merge",
+    "title": "Join Algorithms: Nested Loop, Hash & Merge",
+    "id": "DBN067",
+    "priority": "P1",
+    "section": "Indexing & Query Optimization",
+    "category": "Query Optimization"
+  },
+  {
+    "slug": "statistics-cardinality-and-bad-plans",
+    "title": "Statistics, Cardinality & Bad Plans",
+    "id": "DBN068",
+    "priority": "P1",
+    "section": "Indexing & Query Optimization",
+    "category": "Query Optimization"
+  },
+  {
+    "slug": "sargability-and-predicate-pushdown",
+    "title": "Sargability & Predicate Pushdown",
+    "id": "DBN069",
+    "priority": "P1",
+    "section": "Indexing & Query Optimization",
+    "category": "Query Optimization"
+  },
+  {
+    "slug": "partition-pruning",
+    "title": "Partition Pruning",
+    "id": "DBN070",
+    "priority": "P1",
+    "section": "Indexing & Query Optimization",
+    "category": "Query Optimization"
+  },
+  {
+    "slug": "query-plan-caching-and-parameter-sensitivity",
+    "title": "Query Plan Caching & Parameter Sensitivity",
+    "id": "DBN071",
+    "priority": "P1",
+    "section": "Indexing & Query Optimization",
+    "category": "Query Optimization"
+  },
+  {
+    "slug": "slow-query-diagnosis-and-query-rewriting",
+    "title": "Slow Query Diagnosis & Query Rewriting",
+    "id": "DBN072",
+    "priority": "P1",
+    "section": "Indexing & Query Optimization",
+    "category": "Query Optimization"
+  },
+  {
+    "slug": "pagination-offset-vs-keyset",
+    "title": "Pagination: Offset vs Keyset",
+    "id": "DBN073",
+    "priority": "P1",
+    "section": "Indexing & Query Optimization",
+    "category": "Query Optimization"
+  },
+  {
+    "slug": "nosql-types-and-when-to-use-them",
+    "title": "NoSQL Types & When to Use Them",
+    "id": "DBN074",
+    "priority": "P1",
+    "section": "NoSQL Databases",
+    "category": "NoSQL Foundations"
+  },
+  {
+    "slug": "base-vs-acid",
+    "title": "BASE vs ACID",
+    "id": "DBN075",
+    "priority": "P1",
+    "section": "NoSQL Databases",
+    "category": "NoSQL Foundations"
+  },
+  {
+    "slug": "access-pattern-first-data-modelling",
+    "title": "Access-Pattern-First Data Modelling",
+    "id": "DBN076",
+    "priority": "P1",
+    "section": "NoSQL Databases",
+    "category": "NoSQL Foundations"
+  },
+  {
+    "slug": "schema-evolution-in-schemaless-stores",
+    "title": "Schema Evolution in Schemaless Stores",
+    "id": "DBN077",
+    "priority": "P1",
+    "section": "NoSQL Databases",
+    "category": "NoSQL Foundations"
+  },
+  {
+    "slug": "document-model-embedding-vs-referencing",
+    "title": "Document Model: Embedding vs Referencing",
+    "id": "DBN078",
+    "priority": "P1",
+    "section": "NoSQL Databases",
+    "category": "Document Databases"
+  },
+  {
+    "slug": "document-indexes-and-aggregation-pipelines",
+    "title": "Document Indexes & Aggregation Pipelines",
+    "id": "DBN079",
+    "priority": "P1",
+    "section": "NoSQL Databases",
+    "category": "Document Databases"
+  },
+  {
+    "slug": "document-database-internals",
+    "title": "Document Database Internals",
+    "id": "DBN080",
+    "priority": "P1",
+    "section": "NoSQL Databases",
+    "category": "Document Databases"
+  },
+  {
+    "slug": "document-transactions-and-consistency",
+    "title": "Document Transactions & Consistency",
+    "id": "DBN081",
+    "priority": "P1",
+    "section": "NoSQL Databases",
+    "category": "Document Databases"
+  },
+  {
+    "slug": "key-value-store-design",
+    "title": "Key-Value Store Design",
+    "id": "DBN082",
+    "priority": "P1",
+    "section": "NoSQL Databases",
+    "category": "Key-Value & Wide-Column"
+  },
+  {
+    "slug": "wide-column-model-and-partition-keys",
+    "title": "Wide-Column Model & Partition Keys",
+    "id": "DBN083",
+    "priority": "P1",
+    "section": "NoSQL Databases",
+    "category": "Key-Value & Wide-Column"
+  },
+  {
+    "slug": "single-table-design",
+    "title": "Single-Table Design",
+    "id": "DBN084",
+    "priority": "P1",
+    "section": "NoSQL Databases",
+    "category": "Key-Value & Wide-Column"
+  },
+  {
+    "slug": "tunable-consistency-and-quorums",
+    "title": "Tunable Consistency & Quorums",
+    "id": "DBN085",
+    "priority": "P1",
+    "section": "NoSQL Databases",
+    "category": "Key-Value & Wide-Column"
+  },
+  {
+    "slug": "graph-databases-and-traversal-queries",
+    "title": "Graph Databases & Traversal Queries",
+    "id": "DBN086",
+    "priority": "P1",
+    "section": "NoSQL Databases",
+    "category": "Graph, Time-Series & Specialised"
+  },
+  {
+    "slug": "time-series-databases",
+    "title": "Time-Series Databases",
+    "id": "DBN087",
+    "priority": "P1",
+    "section": "NoSQL Databases",
+    "category": "Graph, Time-Series & Specialised"
+  },
+  {
+    "slug": "search-engines-as-datastores",
+    "title": "Search Engines as Datastores",
+    "id": "DBN088",
+    "priority": "P1",
+    "section": "NoSQL Databases",
+    "category": "Graph, Time-Series & Specialised"
+  },
+  {
+    "slug": "geospatial-data-and-indexes",
+    "title": "Geospatial Data & Indexes",
+    "id": "DBN089",
+    "priority": "P1",
+    "section": "NoSQL Databases",
+    "category": "Graph, Time-Series & Specialised"
+  },
+  {
+    "slug": "how-real-databases-behave-under-cap-and-pacelc",
+    "title": "How Real Databases Behave Under CAP & PACELC",
+    "id": "DBN090",
+    "priority": "P1",
+    "section": "NoSQL Databases",
+    "category": "Distributed Consistency"
+  },
+  {
+    "slug": "session-consistency-and-monotonic-reads",
+    "title": "Session Consistency & Monotonic Reads",
+    "id": "DBN091",
+    "priority": "P1",
+    "section": "NoSQL Databases",
+    "category": "Distributed Consistency"
+  },
+  {
+    "slug": "conflict-resolution-version-vectors-and-last-write-wins",
+    "title": "Conflict Resolution, Version Vectors & Last-Write-Wins",
+    "id": "DBN092",
+    "priority": "P1",
+    "section": "NoSQL Databases",
+    "category": "Distributed Consistency"
+  },
+  {
+    "slug": "redis-data-structures-and-use-cases",
+    "title": "Redis Data Structures & Use Cases",
+    "id": "DBN093",
+    "priority": "P1",
+    "section": "Caching & In-Memory Databases",
+    "category": "In-Memory Databases"
+  },
+  {
+    "slug": "redis-memory-management-and-data-structure-internals",
+    "title": "Redis Memory Management & Data Structure Internals",
+    "id": "DBN094",
+    "priority": "P1",
+    "section": "Caching & In-Memory Databases",
+    "category": "In-Memory Databases"
+  },
+  {
+    "slug": "redis-persistence-rdb-and-aof",
+    "title": "Redis Persistence: RDB & AOF",
+    "id": "DBN095",
+    "priority": "P1",
+    "section": "Caching & In-Memory Databases",
+    "category": "In-Memory Databases"
+  },
+  {
+    "slug": "redis-replication-sentinel-and-cluster",
+    "title": "Redis Replication, Sentinel & Cluster",
+    "id": "DBN096",
+    "priority": "P1",
+    "section": "Caching & In-Memory Databases",
+    "category": "In-Memory Databases"
+  },
+  {
+    "slug": "redis-transactions-lua-and-pipelining",
+    "title": "Redis Transactions, Lua & Pipelining",
+    "id": "DBN097",
+    "priority": "P1",
+    "section": "Caching & In-Memory Databases",
+    "category": "In-Memory Databases"
+  },
+  {
+    "slug": "memcached-vs-redis",
+    "title": "Memcached vs Redis",
+    "id": "DBN098",
+    "priority": "P1",
+    "section": "Caching & In-Memory Databases",
+    "category": "In-Memory Databases"
+  },
+  {
+    "slug": "cache-aside-read-through-write-through-and-write-behind",
+    "title": "Cache-Aside, Read-Through, Write-Through & Write-Behind",
+    "id": "DBN099",
+    "priority": "P1",
+    "section": "Caching & In-Memory Databases",
+    "category": "Caching Patterns"
+  },
+  {
+    "slug": "eviction-policies-lru-lfu-and-ttl",
+    "title": "Eviction Policies: LRU, LFU & TTL",
+    "id": "DBN100",
+    "priority": "P1",
+    "section": "Caching & In-Memory Databases",
+    "category": "Caching Patterns"
+  },
+  {
+    "slug": "db-cache-invalidation-and-stampede-defense",
+    "title": "Cache Invalidation & Stampede Defense",
+    "id": "DBN101",
+    "priority": "P1",
+    "section": "Caching & In-Memory Databases",
+    "category": "Caching Patterns"
+  },
+  {
+    "slug": "cache-warming-preloading-and-negative-caching",
+    "title": "Cache Warming, Preloading & Negative Caching",
+    "id": "DBN102",
+    "priority": "P1",
+    "section": "Caching & In-Memory Databases",
+    "category": "Caching Patterns"
+  },
+  {
+    "slug": "hot-keys-and-large-keys",
+    "title": "Hot Keys & Large Keys",
+    "id": "DBN103",
+    "priority": "P1",
+    "section": "Caching & In-Memory Databases",
+    "category": "Caching Patterns"
+  },
+  {
+    "slug": "keeping-cache-and-database-consistent",
+    "title": "Keeping Cache and Database Consistent",
+    "id": "DBN104",
+    "priority": "P1",
+    "section": "Caching & In-Memory Databases",
+    "category": "Caching Patterns"
+  },
+  {
+    "slug": "leader-follower-replication",
+    "title": "Leader-Follower Replication",
+    "id": "DBN105",
+    "priority": "P1",
+    "section": "Distributed Databases & Recovery",
+    "category": "Replication"
+  },
+  {
+    "slug": "sync-vs-async-replication-and-replication-lag",
+    "title": "Sync vs Async Replication & Replication Lag",
+    "id": "DBN106",
+    "priority": "P1",
+    "section": "Distributed Databases & Recovery",
+    "category": "Replication"
+  },
+  {
+    "slug": "read-replicas-and-read-your-writes",
+    "title": "Read Replicas & Read-Your-Writes",
+    "id": "DBN107",
+    "priority": "P1",
+    "section": "Distributed Databases & Recovery",
+    "category": "Replication"
+  },
+  {
+    "slug": "multi-leader-and-leaderless-replication",
+    "title": "Multi-Leader & Leaderless Replication",
+    "id": "DBN108",
+    "priority": "P1",
+    "section": "Distributed Databases & Recovery",
+    "category": "Replication"
+  },
+  {
+    "slug": "failover-and-leader-promotion",
+    "title": "Failover & Leader Promotion",
+    "id": "DBN109",
+    "priority": "P1",
+    "section": "Distributed Databases & Recovery",
+    "category": "Replication"
+  },
+  {
+    "slug": "split-brain-prevention-and-fencing",
+    "title": "Split-Brain Prevention & Fencing",
+    "id": "DBN110",
+    "priority": "P1",
+    "section": "Distributed Databases & Recovery",
+    "category": "Replication"
+  },
+  {
+    "slug": "partitioning-vs-sharding",
+    "title": "Partitioning vs Sharding",
+    "id": "DBN111",
+    "priority": "P1",
+    "section": "Distributed Databases & Recovery",
+    "category": "Partitioning & Sharding"
+  },
+  {
+    "slug": "range-hash-and-list-partitioning",
+    "title": "Range, Hash & List Partitioning",
+    "id": "DBN112",
+    "priority": "P1",
+    "section": "Distributed Databases & Recovery",
+    "category": "Partitioning & Sharding"
+  },
+  {
+    "slug": "consistent-hashing-and-data-distribution",
+    "title": "Consistent Hashing & Data Distribution",
+    "id": "DBN113",
+    "priority": "P1",
+    "section": "Distributed Databases & Recovery",
+    "category": "Partitioning & Sharding"
+  },
+  {
+    "slug": "shard-keys-hotspots-and-resharding",
+    "title": "Shard Keys, Hotspots & Resharding",
+    "id": "DBN114",
+    "priority": "P1",
+    "section": "Distributed Databases & Recovery",
+    "category": "Partitioning & Sharding"
+  },
+  {
+    "slug": "cross-shard-queries-and-joins",
+    "title": "Cross-Shard Queries & Joins",
+    "id": "DBN115",
+    "priority": "P1",
+    "section": "Distributed Databases & Recovery",
+    "category": "Partitioning & Sharding"
+  },
+  {
+    "slug": "distributed-query-execution-and-coordination",
+    "title": "Distributed Query Execution & Coordination",
+    "id": "DBN116",
+    "priority": "P1",
+    "section": "Distributed Databases & Recovery",
+    "category": "Partitioning & Sharding"
+  },
+  {
+    "slug": "logical-vs-physical-backups",
+    "title": "Logical vs Physical Backups",
+    "id": "DBN117",
+    "priority": "P1",
+    "section": "Distributed Databases & Recovery",
+    "category": "Backup & Recovery"
+  },
+  {
+    "slug": "point-in-time-recovery",
+    "title": "Point-in-Time Recovery",
+    "id": "DBN118",
+    "priority": "P1",
+    "section": "Distributed Databases & Recovery",
+    "category": "Backup & Recovery"
+  },
+  {
+    "slug": "crash-recovery-and-wal-replay",
+    "title": "Crash Recovery & WAL Replay",
+    "id": "DBN119",
+    "priority": "P1",
+    "section": "Distributed Databases & Recovery",
+    "category": "Backup & Recovery"
+  },
+  {
+    "slug": "database-disaster-recovery-rpo-and-rto",
+    "title": "Database Disaster Recovery: RPO & RTO",
+    "id": "DBN120",
+    "priority": "P1",
+    "section": "Distributed Databases & Recovery",
+    "category": "Backup & Recovery"
+  },
+  {
+    "slug": "change-data-capture-cdc",
+    "title": "Change Data Capture (CDC)",
+    "id": "DBN121",
+    "priority": "P1",
+    "section": "Distributed Databases & Recovery",
+    "category": "Data Synchronization"
+  },
+  {
+    "slug": "log-based-replication-and-change-streams",
+    "title": "Log-Based Replication & Change Streams",
+    "id": "DBN122",
+    "priority": "P1",
+    "section": "Distributed Databases & Recovery",
+    "category": "Data Synchronization"
+  },
+  {
+    "slug": "connection-pooling",
+    "title": "Connection Pooling",
+    "id": "DBN123",
+    "priority": "P1",
+    "section": "Operations, Data Access & Security",
+    "category": "Database Operations"
+  },
+  {
+    "slug": "schema-migrations-and-zero-downtime-changes",
+    "title": "Schema Migrations & Zero-Downtime Changes",
+    "id": "DBN124",
+    "priority": "P1",
+    "section": "Operations, Data Access & Security",
+    "category": "Database Operations"
+  },
+  {
+    "slug": "online-index-creation-and-maintenance",
+    "title": "Online Index Creation & Maintenance",
+    "id": "DBN125",
+    "priority": "P1",
+    "section": "Operations, Data Access & Security",
+    "category": "Database Operations"
+  },
+  {
+    "slug": "database-monitoring-and-key-metrics",
+    "title": "Database Monitoring & Key Metrics",
+    "id": "DBN126",
+    "priority": "P1",
+    "section": "Operations, Data Access & Security",
+    "category": "Database Operations"
+  },
+  {
+    "slug": "database-performance-troubleshooting",
+    "title": "Database Performance Troubleshooting",
+    "id": "DBN127",
+    "priority": "P1",
+    "section": "Operations, Data Access & Security",
+    "category": "Database Operations"
+  },
+  {
+    "slug": "vacuum-bloat-and-maintenance",
+    "title": "Vacuum, Bloat & Maintenance",
+    "id": "DBN128",
+    "priority": "P1",
+    "section": "Operations, Data Access & Security",
+    "category": "Database Operations"
+  },
+  {
+    "slug": "data-retention-archival-and-safe-deletion",
+    "title": "Data Retention, Archival & Safe Deletion",
+    "id": "DBN129",
+    "priority": "P1",
+    "section": "Operations, Data Access & Security",
+    "category": "Database Operations"
+  },
+  {
+    "slug": "configuration-tuning",
+    "title": "Configuration Tuning",
+    "id": "DBN130",
+    "priority": "P1",
+    "section": "Operations, Data Access & Security",
+    "category": "Database Operations"
+  },
+  {
+    "slug": "capacity-planning-and-sizing",
+    "title": "Capacity Planning & Sizing",
+    "id": "DBN131",
+    "priority": "P1",
+    "section": "Operations, Data Access & Security",
+    "category": "Database Operations"
+  },
+  {
+    "slug": "database-upgrades-and-version-compatibility",
+    "title": "Database Upgrades & Version Compatibility",
+    "id": "DBN132",
+    "priority": "P1",
+    "section": "Operations, Data Access & Security",
+    "category": "Database Operations"
+  },
+  {
+    "slug": "multi-tenant-database-patterns",
+    "title": "Multi-Tenant Database Patterns",
+    "id": "DBN133",
+    "priority": "P1",
+    "section": "Operations, Data Access & Security",
+    "category": "Database Operations"
+  },
+  {
+    "slug": "db-orm-internals-and-the-n-1-query-problem",
+    "title": "ORM Internals & The N+1 Query Problem",
+    "id": "DBN134",
+    "priority": "P1",
+    "section": "Operations, Data Access & Security",
+    "category": "Data Access from Applications"
+  },
+  {
+    "slug": "orms-vs-query-builders-vs-raw-sql",
+    "title": "ORMs vs Query Builders vs Raw SQL",
+    "id": "DBN135",
+    "priority": "P1",
+    "section": "Operations, Data Access & Security",
+    "category": "Data Access from Applications"
+  },
+  {
+    "slug": "prepared-statements-and-batching",
+    "title": "Prepared Statements & Batching",
+    "id": "DBN136",
+    "priority": "P1",
+    "section": "Operations, Data Access & Security",
+    "category": "Data Access from Applications"
+  },
+  {
+    "slug": "transaction-boundaries-and-connection-management",
+    "title": "Transaction Boundaries & Connection Management",
+    "id": "DBN137",
+    "priority": "P1",
+    "section": "Operations, Data Access & Security",
+    "category": "Data Access from Applications"
+  },
+  {
+    "slug": "roles-privileges-and-least-privilege",
+    "title": "Roles, Privileges & Least Privilege",
+    "id": "DBN138",
+    "priority": "P1",
+    "section": "Operations, Data Access & Security",
+    "category": "Database Security"
+  },
+  {
+    "slug": "row-level-security",
+    "title": "Row-Level Security",
+    "id": "DBN139",
+    "priority": "P1",
+    "section": "Operations, Data Access & Security",
+    "category": "Database Security"
+  },
+  {
+    "slug": "db-encryption-at-rest-and-in-transit",
+    "title": "Encryption at Rest & in Transit",
+    "id": "DBN140",
+    "priority": "P1",
+    "section": "Operations, Data Access & Security",
+    "category": "Database Security"
+  },
+  {
+    "slug": "auditing-data-masking-and-compliance",
+    "title": "Auditing, Data Masking & Compliance",
+    "id": "DBN141",
+    "priority": "P1",
+    "section": "Operations, Data Access & Security",
+    "category": "Database Security"
+  },
+  {
+    "slug": "postgresql-architecture-and-features",
+    "title": "PostgreSQL Architecture & Features",
+    "id": "DBN142",
+    "priority": "P1",
+    "section": "Database Ecosystems",
+    "category": "Relational & Distributed SQL Engines"
+  },
+  {
+    "slug": "mysql-and-innodb-architecture",
+    "title": "MySQL & InnoDB Architecture",
+    "id": "DBN143",
+    "priority": "P1",
+    "section": "Database Ecosystems",
+    "category": "Relational & Distributed SQL Engines"
+  },
+  {
+    "slug": "mariadb-architecture-and-mysql-compatibility",
+    "title": "MariaDB Architecture & MySQL Compatibility",
+    "id": "DBN144",
+    "priority": "P1",
+    "section": "Database Ecosystems",
+    "category": "Relational & Distributed SQL Engines"
+  },
+  {
+    "slug": "sqlite-and-embedded-databases",
+    "title": "SQLite & Embedded Databases",
+    "id": "DBN145",
+    "priority": "P1",
+    "section": "Database Ecosystems",
+    "category": "Relational & Distributed SQL Engines"
+  },
+  {
+    "slug": "microsoft-sql-server-architecture-and-features",
+    "title": "Microsoft SQL Server Architecture & Features",
+    "id": "DBN146",
+    "priority": "P1",
+    "section": "Database Ecosystems",
+    "category": "Relational & Distributed SQL Engines"
+  },
+  {
+    "slug": "oracle-database-architecture-and-features",
+    "title": "Oracle Database Architecture & Features",
+    "id": "DBN147",
+    "priority": "P1",
+    "section": "Database Ecosystems",
+    "category": "Relational & Distributed SQL Engines"
+  },
+  {
+    "slug": "distributed-sql-cockroachdb-yugabytedb-and-spanner",
+    "title": "Distributed SQL: CockroachDB, YugabyteDB & Spanner",
+    "id": "DBN148",
+    "priority": "P1",
+    "section": "Database Ecosystems",
+    "category": "Relational & Distributed SQL Engines"
+  },
+  {
+    "slug": "mongodb-architecture",
+    "title": "MongoDB Architecture",
+    "id": "DBN149",
+    "priority": "P1",
+    "section": "Database Ecosystems",
+    "category": "NoSQL Engines"
+  },
+  {
+    "slug": "cassandra-architecture",
+    "title": "Cassandra Architecture",
+    "id": "DBN150",
+    "priority": "P1",
+    "section": "Database Ecosystems",
+    "category": "NoSQL Engines"
+  },
+  {
+    "slug": "dynamodb-architecture",
+    "title": "DynamoDB Architecture",
+    "id": "DBN151",
+    "priority": "P1",
+    "section": "Database Ecosystems",
+    "category": "NoSQL Engines"
+  },
+  {
+    "slug": "elasticsearch-and-opensearch-architecture",
+    "title": "Elasticsearch & OpenSearch Architecture",
+    "id": "DBN152",
+    "priority": "P1",
+    "section": "Database Ecosystems",
+    "category": "NoSQL Engines"
+  },
+  {
+    "slug": "comparing-postgresql-mysql-mongodb-and-cassandra",
+    "title": "Comparing PostgreSQL, MySQL, MongoDB & Cassandra",
+    "id": "DBN153",
+    "priority": "P1",
+    "section": "Database Ecosystems",
+    "category": "Choosing Databases"
+  },
+  {
+    "slug": "polyglot-persistence",
+    "title": "Polyglot Persistence",
+    "id": "DBN154",
+    "priority": "P1",
+    "section": "Database Ecosystems",
+    "category": "Choosing Databases"
+  },
+  {
+    "slug": "practice-find-duplicate-records",
+    "title": "Find Duplicate Records",
+    "id": "DBN155",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Easy"
+  },
+  {
+    "slug": "practice-customers-who-never-ordered",
+    "title": "Customers Who Never Ordered",
+    "id": "DBN156",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Easy"
+  },
+  {
+    "slug": "practice-second-highest-salary",
+    "title": "Second Highest Salary",
+    "id": "DBN157",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Easy"
+  },
+  {
+    "slug": "practice-daily-active-users-count",
+    "title": "Daily Active Users Count",
+    "id": "DBN158",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Easy"
+  },
+  {
+    "slug": "practice-employees-earning-more-than-their-managers",
+    "title": "Employees Earning More Than Their Managers",
+    "id": "DBN159",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Easy"
+  },
+  {
+    "slug": "practice-latest-order-per-customer",
+    "title": "Latest Order per Customer",
+    "id": "DBN160",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Easy"
+  },
+  {
+    "slug": "practice-count-orders-by-status",
+    "title": "Count Orders by Status",
+    "id": "DBN161",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Easy"
+  },
+  {
+    "slug": "practice-design-a-library-schema",
+    "title": "Design a Library Schema",
+    "id": "DBN162",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Easy"
+  },
+  {
+    "slug": "practice-design-a-blog-schema-with-comments-and-tags",
+    "title": "Design a Blog Schema with Comments & Tags",
+    "id": "DBN163",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Easy"
+  },
+  {
+    "slug": "practice-users-table-with-constraints",
+    "title": "Users Table with Constraints",
+    "id": "DBN164",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Easy"
+  },
+  {
+    "slug": "practice-add-an-index-for-a-slow-lookup",
+    "title": "Add an Index for a Slow Lookup",
+    "id": "DBN165",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Easy"
+  },
+  {
+    "slug": "practice-paginated-feed-query",
+    "title": "Paginated Feed Query",
+    "id": "DBN166",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Easy"
+  },
+  {
+    "slug": "practice-upsert-a-user-profile",
+    "title": "Upsert a User Profile",
+    "id": "DBN167",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Easy"
+  },
+  {
+    "slug": "practice-soft-delete-with-a-unique-email",
+    "title": "Soft Delete with a Unique Email",
+    "id": "DBN168",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Easy"
+  },
+  {
+    "slug": "practice-store-and-query-json-settings",
+    "title": "Store and Query JSON Settings",
+    "id": "DBN169",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Easy"
+  },
+  {
+    "slug": "practice-top-3-salaries-per-department",
+    "title": "Top 3 Salaries per Department",
+    "id": "DBN170",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Medium"
+  },
+  {
+    "slug": "practice-running-totals-with-window-functions",
+    "title": "Running Totals with Window Functions",
+    "id": "DBN171",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Medium"
+  },
+  {
+    "slug": "practice-consecutive-login-streaks",
+    "title": "Consecutive Login Streaks",
+    "id": "DBN172",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Medium"
+  },
+  {
+    "slug": "practice-month-over-month-growth",
+    "title": "Month-over-Month Growth",
+    "id": "DBN173",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Medium"
+  },
+  {
+    "slug": "practice-funnel-conversion-query",
+    "title": "Funnel Conversion Query",
+    "id": "DBN174",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Medium"
+  },
+  {
+    "slug": "practice-design-an-e-commerce-order-schema",
+    "title": "Design an E-Commerce Order Schema",
+    "id": "DBN175",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Medium"
+  },
+  {
+    "slug": "practice-design-a-multi-tenant-saas-schema",
+    "title": "Design a Multi-Tenant SaaS Schema",
+    "id": "DBN176",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Medium"
+  },
+  {
+    "slug": "practice-model-a-followers-graph",
+    "title": "Model a Followers Graph",
+    "id": "DBN177",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Medium"
+  },
+  {
+    "slug": "practice-model-an-order-system-in-dynamodb-from-access-patterns",
+    "title": "Model an Order System in DynamoDB from Access Patterns",
+    "id": "DBN178",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Medium"
+  },
+  {
+    "slug": "practice-inventory-reservation-without-overselling",
+    "title": "Inventory Reservation Without Overselling",
+    "id": "DBN179",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Medium"
+  },
+  {
+    "slug": "practice-fix-an-n-1-query",
+    "title": "Fix an N+1 Query",
+    "id": "DBN180",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Medium"
+  },
+  {
+    "slug": "practice-read-an-explain-plan-and-fix-it",
+    "title": "Read an EXPLAIN Plan and Fix It",
+    "id": "DBN181",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Medium"
+  },
+  {
+    "slug": "practice-job-queue-with-skip-locked",
+    "title": "Job Queue with SKIP LOCKED",
+    "id": "DBN182",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Medium"
+  },
+  {
+    "slug": "practice-keyset-pagination-for-a-large-table",
+    "title": "Keyset Pagination for a Large Table",
+    "id": "DBN183",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Medium"
+  },
+  {
+    "slug": "practice-redis-leaderboard",
+    "title": "Redis Leaderboard",
+    "id": "DBN184",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Medium"
+  },
+  {
+    "slug": "practice-rate-limiter-with-redis",
+    "title": "Rate Limiter with Redis",
+    "id": "DBN185",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Medium"
+  },
+  {
+    "slug": "practice-debug-a-production-deadlock",
+    "title": "Debug a Production Deadlock",
+    "id": "DBN186",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Hard"
+  },
+  {
+    "slug": "practice-zero-downtime-column-rename-on-a-1b-row-table",
+    "title": "Zero-Downtime Column Rename on a 1B-Row Table",
+    "id": "DBN187",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Hard"
+  },
+  {
+    "slug": "practice-shard-a-users-table",
+    "title": "Shard a Users Table",
+    "id": "DBN188",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Hard"
+  },
+  {
+    "slug": "practice-fix-bugs-caused-by-replication-lag",
+    "title": "Fix Bugs Caused by Replication Lag",
+    "id": "DBN189",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Hard"
+  },
+  {
+    "slug": "practice-booking-system-without-double-booking",
+    "title": "Booking System Without Double Booking",
+    "id": "DBN190",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Hard"
+  },
+  {
+    "slug": "practice-ledger-with-exact-balances",
+    "title": "Ledger with Exact Balances",
+    "id": "DBN191",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Hard"
+  },
+  {
+    "slug": "practice-time-series-storage-for-metrics",
+    "title": "Time-Series Storage for Metrics",
+    "id": "DBN192",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Hard"
+  },
+  {
+    "slug": "practice-migrate-from-mysql-to-postgresql",
+    "title": "Migrate from MySQL to PostgreSQL",
+    "id": "DBN193",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Hard"
+  },
+  {
+    "slug": "practice-point-in-time-restore-after-bad-data",
+    "title": "Point-in-Time Restore After Bad Data",
+    "id": "DBN194",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Hard"
+  },
+  {
+    "slug": "practice-fix-table-bloat-and-vacuum-problems",
+    "title": "Fix Table Bloat & Vacuum Problems",
+    "id": "DBN195",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Hard"
+  },
+  {
+    "slug": "practice-cache-layer-with-consistency-guarantees",
+    "title": "Cache Layer with Consistency Guarantees",
+    "id": "DBN196",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Hard"
+  },
+  {
+    "slug": "practice-hot-partition-in-a-wide-column-store",
+    "title": "Hot Partition in a Wide-Column Store",
+    "id": "DBN197",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Hard"
+  },
+  {
+    "slug": "practice-row-level-audit-history",
+    "title": "Row-Level Audit History",
+    "id": "DBN198",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Hard"
+  },
+  {
+    "slug": "practice-choose-databases-for-a-ride-sharing-app",
+    "title": "Choose Databases for a Ride-Sharing App",
+    "id": "DBN199",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Hard"
+  },
+  {
+    "slug": "practice-gaps-and-islands-analysis",
+    "title": "Gaps and Islands Analysis",
+    "id": "DBN200",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Hard"
+  }
+]

@@ -1,0 +1,16 @@
+ok - 8 steps with the planned engines, RECAP last
+ok - shown nodes exist, at most 3 labels and 5 nodes per view, text sizes
+ok - step 1: four stages, one worker falls behind, three drain
+ok - lifecycle trace: 7 frames, hidden in flight, crash, reappears, acked and deleted
+ok - duplicate trace: lost ack, naive double charge, idempotent skip
+ok - columns board: 4 rows x 3 columns, short cells, DLQ row mentions alert and redrive
+ok - sim specs pass validateSim
+ok - failure sim: poison without cap blocks, DLQ isolates, backoff cuts retries
+ok - failure sim: notes carry the numbers, text names every switch and counter
+ok - scale sim: surge grows depth and age, workers drain, autoscale is in between, DB limit caps
+ok - scale sim: notes match the model, text names switches, counters, ordering and pointers
+ok - pick board: 5 scenarios, unanswered, each names a cost accepted, short verdicts, no AI
+ok - flip board covers lifecycle, idempotency, backoff, DLQ, depth signal and pointers
+13 checks passed
+LOOK - step 1 (Why queue): 7 nodes in one stage
+layout-lint: ok (8 steps)

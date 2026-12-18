@@ -2,15 +2,12 @@
 
 import { useState, useEffect } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
   Settings,
   Cloud,
   User,
   Info,
-  Pause,
-  Play,
-  Square,
-  Mic,
   LayoutGrid,
   Network,
   FileCode,
@@ -18,24 +15,43 @@ import {
   Lightbulb,
   CheckCircle2,
   X,
-  Send,
+  Target,
+  Loader2,
 } from "lucide-react";
 import { WhiteboardModal } from "./WhiteboardModal";
-
-// Heights for the 24 waveform bars
-const WAVEFORM_HEIGHTS = [
-  12, 18, 24, 16, 10, 8, 14, 20, 26, 15, 9, 13, 22, 17, 11, 25, 20, 14, 8, 12,
-  18, 24, 10, 6,
-];
+import { useCurriculumTopic } from "@/hooks/useCurriculumTopic";
+import { PracticeQuestionSelector } from "./PracticeQuestionSelector";
+import { backendApi } from "@/lib/api-client";
+import { useAiVoiceInterviewer } from "@/hooks/useAiVoiceInterviewer";
+import { AiVoiceInterviewerDock } from "@/components/voice/AiVoiceInterviewerDock";
 
 export function CloudWorkspace() {
-  // Timer: starts at 02:25 (145 seconds) and counts up towards 30:00
-  const [secondsElapsed, setSecondsElapsed] = useState(145);
-  const [isPaused, setIsPaused] = useState(false);
+  // Curriculum Topic & Dynamic Question Loader
+  const {
+    topic,
+    domain,
+    category,
+    questions,
+    activeQuestion,
+    activeQuestionIndex,
+    totalQuestions,
+    selectQuestion,
+    nextQuestion,
+    previousQuestion,
+    isLoading,
+  } = useCurriculumTopic({ defaultTopicSlug: "kubernetes-architecture" });
 
-  // Text input mode toggle
-  const [isTextInput, setIsTextInput] = useState(false);
-  const [textMessage, setTextMessage] = useState("");
+  // Reusable Autonomous AI Voice Interviewer hook
+  const voice = useAiVoiceInterviewer({
+    topicSlug: topic?.slug || "kubernetes-architecture",
+    questionId: activeQuestion?.id,
+    initialPrompt: activeQuestion?.prompt,
+    initialHints: activeQuestion?.hints,
+    candidateRole: "Cloud / DevOps Engineer",
+  });
+
+  // Timer: starts at 00:00 and counts up towards 30:00
+  const [secondsElapsed, setSecondsElapsed] = useState(0);
 
   // Whiteboard modal state
   const [isWhiteboardOpen, setIsWhiteboardOpen] = useState(false);
@@ -46,58 +62,31 @@ export function CloudWorkspace() {
   >(null);
   const [notesContent, setNotesContent] = useState("");
   const [codeContent, setCodeContent] = useState(
-    `# Terraform AWS Multi-Region VPC & EKS
-module "vpc_us_east_1" {
-  source  = "terraform-aws-modules/vpc/aws"
-  version = "~> 5.0"
-  name    = "prod-us-east-1"
-  cidr    = "10.0.0.0/16"
-  azs     = ["us-east-1a", "us-east-1b", "us-east-1c"]
-}
-`,
+    `# Terraform Cloud & Infrastructure Spec\nmodule "vpc_primary" {\n  source = "terraform-aws-modules/vpc/aws"\n  cidr   = "10.0.0.0/16"\n}\n`
   );
 
   // End Session modal state
   const [showEndModal, setShowEndModal] = useState(false);
+  const [isEndingSession, setIsEndingSession] = useState(false);
+  const router = useRouter();
 
-  // Messages list
-  const [messages, setMessages] = useState<
-    { sender: "ai" | "user"; content: string; details?: string[] }[]
-  >([
-    {
-      sender: "ai",
-      content:
-        "Design a resilient, multi-region cloud infrastructure for an e-commerce platform handling 50,000 requests per second with 99.99% SLA. How would you design the VPC topology, traffic routing, and deployment strategy?",
-      details: [
-        "Before you start, feel free to ask any clarifying questions regarding regions, compliance, or failover semantics.",
-      ],
-    },
-    {
-      sender: "user",
-      content:
-        "Sure, I'd like to clarify a few key requirements: Are we operating active-active across regions or active-passive with warm standby? Also, what are our cross-region data replication latency bounds and compliance constraints?",
-    },
-    {
-      sender: "ai",
-      content: "Great questions. Here are the operating parameters:",
-      details: [
-        "1. Setup: Active-Active across us-east-1 and eu-central-1 with Route 53 latency-based routing.",
-        "2. RPO target: < 1 second for orders; RTO < 1 minute automatic failover.",
-        "3. Compliance: GDPR requires EU user data to remain strictly in the EU region.",
-        "4. Services: Containerized microservices running on managed Kubernetes (EKS).",
-        "You can now walk me through your VPC topology and data layer design.",
-      ],
-    },
-  ]);
-
-  // Elapsed timer tick
+  // Update initial IaC template when topic changes
   useEffect(() => {
-    if (isPaused) return;
+    if (topic) {
+      setCodeContent(
+        `# Infrastructure as Code (Terraform) for ${topic.title}\n# Domain: ${domain?.name || "Cloud & DevOps"} | Category: ${category?.name || "Cloud Infrastructure"}\n\nmodule "primary_infra" {\n  source = "terraform-aws-modules/vpc/aws"\n  cidr   = "10.0.0.0/16"\n}\n`
+      );
+    }
+  }, [topic, domain, category]);
+
+  // Elapsed timer tick (pauses when voice is paused)
+  useEffect(() => {
+    if (voice.isPaused) return;
     const interval = setInterval(() => {
       setSecondsElapsed((prev) => prev + 1);
     }, 1000);
     return () => clearInterval(interval);
-  }, [isPaused]);
+  }, [voice.isPaused]);
 
   const formatTimer = (totalSeconds: number) => {
     const mins = Math.floor(totalSeconds / 60);
@@ -106,143 +95,115 @@ module "vpc_us_east_1" {
   };
 
   const handleTogglePause = () => {
-    setIsPaused((prev) => !prev);
+    voice.togglePause();
   };
 
   const handleStopSession = () => {
     setShowEndModal(true);
   };
 
-  const handleSendText = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!textMessage.trim()) return;
-    setMessages((prev) => [
-      ...prev,
-      { sender: "user", content: textMessage.trim() },
-    ]);
-    setTextMessage("");
+  const handleEndSession = async () => {
+    try {
+      setIsEndingSession(true);
+      voice.stopAndReleaseAudio();
+      const idempotencyKey = `cloud_${topic?.slug || "infra"}_${activeQuestion?.id || "q1"}_${Date.now()}`;
+
+      let whiteboardData: any = null;
+      if (typeof window !== "undefined") {
+        try {
+          const wbKey = `pim_wb_${topic?.slug || "default"}_${activeQuestion?.id || "q1"}`;
+          const raw = localStorage.getItem(wbKey);
+          if (raw) whiteboardData = JSON.parse(raw);
+        } catch {
+          // ignore parsing error
+        }
+      }
+
+      const result = await backendApi.submitPracticeSession(
+        {
+          domain: domain?.slug || "cloud-devops",
+          topicSlug: topic?.slug || "kubernetes-architecture",
+          questionId: activeQuestion?.id || "q1",
+          title: activeQuestion?.title || topic?.title || "Cloud Infrastructure Session",
+          codeSubmission: codeContent || undefined,
+          candidateNotes: notesContent || undefined,
+          whiteboardData,
+          transcriptHistory: voice.messages.map((m) => ({
+            sender: m.sender,
+            content: m.content,
+          })),
+          coveredRubricAtoms: voice.coveredRubricAtoms,
+          durationSeconds: secondsElapsed,
+        },
+        { idempotencyKey }
+      );
+
+      if (result && result.reportId) {
+        router.push(`/practice/session/cloud/evaluation?id=${result.reportId}`);
+      } else {
+        router.push("/practice/session/cloud/evaluation");
+      }
+    } catch (err) {
+      console.warn("Session submit fallback triggered:", err);
+      router.push("/practice/session/cloud/evaluation");
+    } finally {
+      setIsEndingSession(false);
+    }
   };
 
   const renderAudioDock = () => (
-    <div className="flex flex-col items-center gap-3.5 rounded-2xl border border-[#2563eb] bg-[#eff6ff] p-5 shadow-sm text-center">
-      {/* Listening / Paused status label */}
-      <span className="text-xs font-bold uppercase tracking-wider text-[#2563eb]">
-        {isPaused ? "Paused" : "Listening..."}
-      </span>
-
-      {/* Audio Waveform visualization (24 animated bars) */}
-      <div className="flex h-7 items-center justify-center gap-1">
-        {WAVEFORM_HEIGHTS.map((height, idx) => (
-          <div
-            key={idx}
-            className="w-[3px] rounded-full bg-[#2563eb] transition-all duration-200"
-            style={{
-              height: isPaused ? "4px" : `${height}px`,
-              opacity: isPaused ? 0.4 : 1,
-            }}
-          />
-        ))}
-      </div>
-
-      {/* Controls row */}
-      <div className="flex items-center gap-4 pt-1">
-        {/* Pause / Resume button */}
-        <button
-          type="button"
-          onClick={handleTogglePause}
-          className="flex h-9 items-center gap-1.5 rounded-full border border-[#2563eb] bg-white px-4 text-xs font-semibold text-[#2563eb] shadow-sm transition-colors hover:bg-[#dbeafe]"
-        >
-          {isPaused ? (
-            <>
-              <Play className="size-3.5 fill-[#2563eb]" />
-              <span>Resume</span>
-            </>
-          ) : (
-            <>
-              <Pause className="size-3.5 fill-[#2563eb]" />
-              <span>Pause</span>
-            </>
-          )}
-        </button>
-
-        {/* Central Mic circle */}
-        <button
-          type="button"
-          onClick={handleTogglePause}
-          className="flex size-14 items-center justify-center rounded-full bg-[#2563eb] text-white shadow-[0_4px_16px_rgba(37,99,235,0.35)] transition-transform active:scale-95 hover:bg-[#1d4ed8]"
-          aria-label="Toggle microphone"
-        >
-          <Mic className="size-6" />
-        </button>
-
-        {/* Stop button -> finishes and evaluates */}
-        <button
-          type="button"
-          onClick={handleStopSession}
-          className="flex h-9 items-center gap-1.5 rounded-full border border-red-500 bg-white px-4 text-xs font-semibold text-red-500 shadow-sm transition-colors hover:bg-red-50"
-        >
-          <Square className="size-3 fill-red-500" />
-          <span>Stop</span>
-        </button>
-      </div>
-
-      {/* Text Mode Toggle */}
-      <div className="text-xs text-ink-muted">
-        Speak naturally. You can also{" "}
-        <button
-          type="button"
-          onClick={() => setIsTextInput(!isTextInput)}
-          className="font-semibold text-[#2563eb] underline hover:text-[#1d4ed8]"
-        >
-          {isTextInput ? "hide text input" : "switch to text input"}
-        </button>
-        .
-      </div>
-
-      {/* Inline Text Input Form */}
-      {isTextInput && (
-        <form
-          onSubmit={handleSendText}
-          className="mt-2 flex w-full items-center gap-2"
-        >
-          <input
-            type="text"
-            value={textMessage}
-            onChange={(e) => setTextMessage(e.target.value)}
-            placeholder="Type your cloud architecture response..."
-            className="flex-1 rounded-xl border border-[#ede6db] bg-white px-4 py-2.5 text-xs text-ink outline-none focus:border-[#2563eb]"
-          />
-          <button
-            type="submit"
-            className="flex size-9 items-center justify-center rounded-xl bg-[#2563eb] text-white transition-opacity hover:opacity-95"
-          >
-            <Send className="size-4" />
-          </button>
-        </form>
-      )}
-    </div>
+    <AiVoiceInterviewerDock
+      turnState={voice.turnState}
+      isCallActive={voice.isCallActive}
+      isPaused={voice.isPaused}
+      isMuted={voice.isMuted}
+      waveformBars={voice.waveformBars}
+      silenceCountdown={voice.silenceCountdown}
+      isTextInput={voice.isTextInput}
+      textMessage={voice.textMessage}
+      interviewerName="Sarah"
+      onStartSession={voice.startSession}
+      onTogglePause={voice.togglePause}
+      onToggleMute={voice.toggleMute}
+      onBargeIn={voice.handleBargeIn}
+      onFinalizeTurn={voice.finalizeCandidateSpokenTurn}
+      onStopSession={handleStopSession}
+      onToggleTextInput={() => voice.setIsTextInput(!voice.isTextInput)}
+      onTextMessageChange={voice.setTextMessage}
+      onSendTextMessage={voice.sendTextMessage}
+    />
   );
 
   return (
     <div className="flex w-full flex-col min-h-screen bg-[#fbf9f4] p-4 sm:p-6 lg:p-7 gap-7">
-      {/* 1. Header Row matching System Design */}
+      {/* 1. Header Row */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         {/* Practice Header & Progress Track */}
         <div className="flex flex-1 flex-col gap-3">
           <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex items-center gap-2 text-sm">
-              <span className="font-bold text-brand">3 / 4</span>
+              <span className="font-bold text-brand">
+                {activeQuestionIndex + 1} / {totalQuestions}
+              </span>
               <span className="text-[#b0a898]">•</span>
-              <span className="font-semibold text-ink">Cloud Infrastructure</span>
+              <span className="font-semibold text-ink">
+                {topic?.title || "Cloud & DevOps"}
+              </span>
             </div>
-            <span className="text-sm text-ink-muted">~19 min remaining</span>
+            <span className="text-sm text-ink-muted">
+              ~{topic?.durationMin || 20} min session
+            </span>
           </div>
 
-          {/* Progress bar track (Step 3 of 4 ~ 75% completed) */}
+          {/* Progress bar track */}
           <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#f4efe8]">
             <div
               className="h-full bg-brand transition-all duration-300"
-              style={{ width: "75%" }}
+              style={{
+                width: `${Math.round(
+                  ((activeQuestionIndex + 1) / Math.max(1, totalQuestions)) * 100
+                )}%`,
+              }}
             />
           </div>
         </div>
@@ -268,10 +229,27 @@ module "vpc_us_east_1" {
         </div>
       </div>
 
+      {/* Interactive Question Selector Bar */}
+      <PracticeQuestionSelector
+        topic={topic}
+        questions={questions}
+        activeQuestion={activeQuestion}
+        activeQuestionIndex={activeQuestionIndex}
+        totalQuestions={totalQuestions}
+        onSelectQuestion={selectQuestion}
+        onNextQuestion={nextQuestion}
+        onPreviousQuestion={previousQuestion}
+        domainName={domain?.name}
+      />
+
       {/* 2. Main Workspace: Whiteboard View vs Live Conversation View */}
       {isWhiteboardOpen ? (
         <div className="flex flex-col gap-6 w-full">
-          <WhiteboardModal onClose={() => setIsWhiteboardOpen(false)} />
+          <WhiteboardModal
+            topicSlug={topic?.slug}
+            questionId={activeQuestion?.id}
+            onClose={() => setIsWhiteboardOpen(false)}
+          />
           {renderAudioDock()}
         </div>
       ) : (
@@ -314,60 +292,7 @@ module "vpc_us_east_1" {
 
               {/* Chat History Bubbles */}
               <div className="flex flex-col gap-4">
-                {/* Message 1: Initial AI prompt */}
-                <div className="flex items-start gap-3">
-                  <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-[#eff6ff] text-[#2563eb]">
-                    <Cloud className="size-4" />
-                  </div>
-                  <div className="flex flex-1 flex-col gap-2 rounded-2xl bg-[#faf6f0] p-4 text-sm leading-relaxed text-ink">
-                    <p className="font-medium">
-                      Design a resilient, multi-region cloud infrastructure for an e-commerce platform handling 50,000 requests per second with 99.99% SLA. How would you design the VPC topology, traffic routing, and deployment strategy?
-                    </p>
-                    <p className="text-xs text-ink-muted">
-                      Before you start, feel free to ask any clarifying questions regarding regions, compliance, or failover semantics.
-                    </p>
-                    <div className="flex items-center gap-1.5 pt-1 text-xs font-medium text-[#2563eb]">
-                      <Info className="size-3.5 shrink-0" />
-                      <span>
-                        Clarifying RPO/RTO and data residency constraints is critical in cloud interviews
-                      </span>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Message 2: Candidate clarification */}
-                <div className="flex items-start gap-3">
-                  <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-[#fff0ec] text-brand">
-                    <User className="size-4" />
-                  </div>
-                  <div className="flex flex-1 rounded-2xl bg-[#f5f3ff] p-4 text-sm leading-relaxed text-ink">
-                    <p>
-                      Sure, I&apos;d like to clarify a few key requirements: Are we operating active-active across regions or active-passive with warm standby? Also, what are our cross-region data replication latency bounds and compliance constraints?
-                    </p>
-                  </div>
-                </div>
-
-                {/* Message 3: AI response & guidance */}
-                <div className="flex items-start gap-3">
-                  <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-[#eff6ff] text-[#2563eb]">
-                    <Cloud className="size-4" />
-                  </div>
-                  <div className="flex flex-1 flex-col gap-2 rounded-2xl bg-[#faf6f0] p-4 text-sm leading-relaxed text-ink">
-                    <p className="font-bold">Great questions. Here are the operating parameters:</p>
-                    <ol className="flex flex-col gap-1 text-ink/90 text-xs sm:text-sm">
-                      <li>1. Setup: Active-Active across us-east-1 and eu-central-1 with Route 53 latency-based routing.</li>
-                      <li>2. RPO target: &lt; 1 second for orders; RTO &lt; 1 minute automatic failover.</li>
-                      <li>3. Compliance: GDPR requires EU user data to remain strictly in the EU region.</li>
-                      <li>4. Services: Containerized microservices running on managed Kubernetes (EKS).</li>
-                    </ol>
-                    <p className="pt-1 text-xs text-ink-muted">
-                      You can now walk me through your VPC topology and data layer design.
-                    </p>
-                  </div>
-                </div>
-
-                {/* Extra user sent messages if typed */}
-                {messages.slice(3).map((msg, i) => (
+                {voice.messages.map((msg, i) => (
                   <div key={i} className="flex items-start gap-3">
                     <div
                       className={`flex size-8 shrink-0 items-center justify-center rounded-lg ${
@@ -383,14 +308,43 @@ module "vpc_us_east_1" {
                       )}
                     </div>
                     <div
-                      className={`flex flex-1 rounded-2xl p-4 text-sm leading-relaxed text-ink ${
+                      className={`flex flex-1 flex-col gap-2 rounded-2xl p-4 text-sm leading-relaxed text-ink ${
                         msg.sender === "user" ? "bg-[#f5f3ff]" : "bg-[#faf6f0]"
                       }`}
                     >
-                      <p>{msg.content}</p>
+                      <p className="font-medium whitespace-pre-wrap">{msg.content}</p>
+                      {msg.details && msg.details.length > 0 && (
+                        <div className="flex flex-col gap-1.5 pt-1 text-xs text-ink-muted">
+                          {msg.details.map((detail, dIdx) => (
+                            <p key={dIdx} className="leading-relaxed">
+                              {detail}
+                            </p>
+                          ))}
+                        </div>
+                      )}
+                      {msg.sender === "ai" && i === 0 && (
+                        <div className="flex items-center gap-1.5 pt-1 text-xs font-medium text-[#2563eb]">
+                          <Info className="size-3.5 shrink-0" />
+                          <span>
+                            Clarifying RPO/RTO and infrastructure constraints helps you in real interviews
+                          </span>
+                        </div>
+                      )}
                     </div>
                   </div>
                 ))}
+
+                {(voice.isProcessing || voice.turnState === "PROCESSING") && (
+                  <div className="flex items-start gap-3">
+                    <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-[#eff6ff] text-[#2563eb]">
+                      <Cloud className="size-4" />
+                    </div>
+                    <div className="flex items-center gap-2 rounded-2xl bg-[#faf6f0] p-4 text-xs font-medium text-ink-muted">
+                      <Loader2 className="size-3.5 animate-spin text-[#2563eb]" />
+                      <span>Sarah is formulating follow-up probes...</span>
+                    </div>
+                  </div>
+                )}
               </div>
             </div>
 
@@ -456,30 +410,55 @@ module "vpc_us_east_1" {
               </div>
             </div>
 
-            {/* Card 2: Tips */}
+            {/* Card 2: Rubric Criteria & Guidelines */}
             <div className="flex flex-col gap-3.5 rounded-2xl border border-[#ede6db] bg-white p-5 shadow-sm">
               <div className="flex items-center gap-2">
-                <Lightbulb className="size-4 text-amber-500" />
+                <Target className="size-4 text-brand" />
                 <h2 className="font-display font-bold text-sm text-ink">
-                  Cloud Tips
+                  Rubric Criteria
                 </h2>
               </div>
-              <div className="flex flex-col gap-2.5">
-                {[
-                  "Start with clarifying questions & SLA/SLO",
-                  "Separate public ingress from private subnets",
-                  "Address multi-region replication & failover",
-                  "Ensure zero-trust security & IAM boundaries",
-                  "Discuss cost optimization & FinOps trade-offs",
-                ].map((tip, idx) => (
-                  <div key={idx} className="flex items-center gap-2.5 text-xs">
-                    <CheckCircle2 className="size-4 shrink-0 text-[#10b981]" />
-                    <span className="text-ink font-medium leading-tight">
-                      {tip}
-                    </span>
-                  </div>
-                ))}
-              </div>
+              {activeQuestion.rubricAtoms && activeQuestion.rubricAtoms.length > 0 ? (
+                <div className="flex flex-col gap-2.5">
+                  {activeQuestion.rubricAtoms.map((atom, idx) => {
+                    const isCovered = voice.coveredRubricAtoms.some(
+                      (ca) =>
+                        ca.toLowerCase().includes(atom.toLowerCase()) ||
+                        atom.toLowerCase().includes(ca.toLowerCase())
+                    );
+
+                    return (
+                      <div
+                        key={idx}
+                        className={`flex items-start gap-2.5 text-xs p-1.5 rounded-lg transition-colors ${
+                          isCovered
+                            ? "bg-emerald-500/10 border border-emerald-500/20"
+                            : "hover:bg-cream/40"
+                        }`}
+                      >
+                        {isCovered ? (
+                          <CheckCircle2 className="size-4 shrink-0 text-[#10b981] mt-0.5" />
+                        ) : (
+                          <div className="size-2 rounded-full bg-line mt-1.5 shrink-0 ml-1" />
+                        )}
+                        <span
+                          className={`leading-tight ${
+                            isCovered
+                              ? "font-bold text-ink"
+                              : "text-ink-muted font-normal"
+                          }`}
+                        >
+                          {atom}
+                        </span>
+                      </div>
+                    );
+                  })}
+                </div>
+              ) : (
+                <div className="flex flex-col gap-2 text-xs text-ink-muted">
+                  <p>{activeQuestion.rubricGuide}</p>
+                </div>
+              )}
             </div>
 
             {/* Card 3: Today's Progress */}
@@ -488,7 +467,7 @@ module "vpc_us_east_1" {
                 Today&apos;s Progress
               </h2>
               <div className="flex items-center gap-4">
-                {/* Circular Progress Ring (3/4 completed ~ 75%) */}
+                {/* Circular Progress Ring */}
                 <div className="relative flex size-14 shrink-0 items-center justify-center">
                   <svg className="size-full -rotate-90" viewBox="0 0 56 56">
                     <circle
@@ -506,23 +485,26 @@ module "vpc_us_east_1" {
                       stroke="#2563eb"
                       strokeWidth="4"
                       strokeDasharray={138}
-                      strokeDashoffset={35} // ~75% progress
+                      strokeDashoffset={
+                        138 -
+                        (138 * (activeQuestionIndex + 1)) / Math.max(1, totalQuestions)
+                      }
                       strokeLinecap="round"
                       fill="none"
                     />
                   </svg>
                   <span className="absolute text-xs font-bold text-ink">
-                    3/4
+                    {activeQuestionIndex + 1}/{totalQuestions}
                   </span>
                 </div>
 
                 {/* Progress Meta */}
                 <div className="flex flex-col gap-0.5">
-                  <span className="font-bold text-sm text-ink">
-                    Cloud Infrastructure
+                  <span className="font-bold text-sm text-ink truncate max-w-[170px]">
+                    {topic?.title || "Cloud Infrastructure"}
                   </span>
                   <span className="text-xs text-ink-muted">
-                    Question 3 of 4
+                    Question {activeQuestionIndex + 1} of {totalQuestions}
                   </span>
                 </div>
               </div>
@@ -614,12 +596,21 @@ module "vpc_us_east_1" {
               >
                 Continue Session
               </button>
-              <Link
-                href="/practice/session/cloud/evaluation"
-                className="rounded-full bg-red-500 px-5 py-2 text-xs font-semibold text-white shadow-sm hover:bg-red-600"
+              <button
+                type="button"
+                disabled={isEndingSession}
+                onClick={handleEndSession}
+                className="flex items-center gap-1.5 rounded-full bg-red-500 px-5 py-2 text-xs font-semibold text-white shadow-sm hover:bg-red-600 disabled:opacity-50"
               >
-                End Now
-              </Link>
+                {isEndingSession ? (
+                  <>
+                    <Loader2 className="size-3.5 animate-spin" />
+                    <span>Evaluating...</span>
+                  </>
+                ) : (
+                  <span>End Now</span>
+                )}
+              </button>
             </div>
           </div>
         </div>

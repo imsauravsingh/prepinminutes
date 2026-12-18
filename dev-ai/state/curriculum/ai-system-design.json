@@ -1,0 +1,802 @@
+[
+  {
+    "slug": "introduction-to-ai-system-design-and-architectural-thinking",
+    "title": "Introduction to AI System Design & Architectural Thinking",
+    "id": "AIN001",
+    "priority": "P1",
+    "section": "Fundamentals",
+    "category": "Getting Started"
+  },
+  {
+    "slug": "ai-vs-ml-vs-deep-learning-vs-generative-ai",
+    "title": "AI vs ML vs Deep Learning vs Generative AI",
+    "id": "AIN002",
+    "priority": "P1",
+    "section": "Fundamentals",
+    "category": "Getting Started"
+  },
+  {
+    "slug": "ai-system-requirements-and-quality-attributes",
+    "title": "AI System Requirements & Quality Attributes",
+    "id": "AIN003",
+    "priority": "P1",
+    "section": "Fundamentals",
+    "category": "Getting Started"
+  },
+  {
+    "slug": "attention-mechanism-transformers",
+    "title": "Large Language Models & Transformer Architecture",
+    "id": "AIP003",
+    "priority": "P1",
+    "section": "Fundamentals",
+    "category": "LLM Foundations"
+  },
+  {
+    "slug": "genai-llm-foundations",
+    "title": "Tokenization, Tokens & Context Window",
+    "id": "AIP001",
+    "priority": "P0",
+    "section": "Fundamentals",
+    "category": "LLM Foundations"
+  },
+  {
+    "slug": "vector-embeddings-distance-metrics",
+    "title": "Embeddings & Semantic Similarity",
+    "id": "AIP002",
+    "priority": "P0",
+    "section": "Fundamentals",
+    "category": "LLM Foundations"
+  },
+  {
+    "slug": "llm-training-inference-and-generation-parameters",
+    "title": "LLM Training, Inference & Generation Parameters",
+    "id": "AIN004",
+    "priority": "P1",
+    "section": "Fundamentals",
+    "category": "LLM Foundations"
+  },
+  {
+    "slug": "prompt-engineering-reasoning",
+    "title": "Prompt Engineering & Context Engineering",
+    "id": "AIP005",
+    "priority": "P0",
+    "section": "Fundamentals",
+    "category": "AI Application Basics"
+  },
+  {
+    "slug": "ai-model-types-capabilities-and-selection",
+    "title": "AI Model Types, Capabilities & Selection",
+    "id": "AIN005",
+    "priority": "P1",
+    "section": "Fundamentals",
+    "category": "AI Application Basics"
+  },
+  {
+    "slug": "llm-apis-streaming-and-structured-outputs",
+    "title": "LLM APIs, Streaming & Structured Outputs",
+    "id": "AIN006",
+    "priority": "P1",
+    "section": "Fundamentals",
+    "category": "AI Application Basics"
+  },
+  {
+    "slug": "vector-indexing-ivf-hnsw",
+    "title": "Vector Databases & Vector Indexing",
+    "id": "AIP006",
+    "priority": "P0",
+    "section": "Intermediate",
+    "category": "Knowledge & Retrieval Systems"
+  },
+  {
+    "slug": "document-ingestion-chunking",
+    "title": "Document Ingestion, Parsing & Chunking",
+    "id": "AIP004",
+    "priority": "P0",
+    "section": "Intermediate",
+    "category": "Knowledge & Retrieval Systems"
+  },
+  {
+    "slug": "semantic-keyword-and-hybrid-search",
+    "title": "Semantic, Keyword & Hybrid Search",
+    "id": "AIN007",
+    "priority": "P1",
+    "section": "Intermediate",
+    "category": "Knowledge & Retrieval Systems"
+  },
+  {
+    "slug": "retrieval-augmented-generation-rag",
+    "title": "Retrieval-Augmented Generation (RAG)",
+    "id": "AIN008",
+    "priority": "P1",
+    "section": "Intermediate",
+    "category": "Knowledge & Retrieval Systems"
+  },
+  {
+    "slug": "hybrid-retrieval-reranking",
+    "title": "Reranking & Retrieval Optimization",
+    "id": "AIC002",
+    "priority": "P0",
+    "section": "Intermediate",
+    "category": "Knowledge & Retrieval Systems"
+  },
+  {
+    "slug": "rag-evaluation-and-retrieval-quality",
+    "title": "RAG Evaluation & Retrieval Quality",
+    "id": "AIN009",
+    "priority": "P1",
+    "section": "Intermediate",
+    "category": "Knowledge & Retrieval Systems"
+  },
+  {
+    "slug": "function-calling-and-tool-integration",
+    "title": "Function Calling & Tool Integration",
+    "id": "AIN010",
+    "priority": "P1",
+    "section": "Intermediate",
+    "category": "AI Application Architecture"
+  },
+  {
+    "slug": "conversation-state-and-ai-memory",
+    "title": "Conversation State & AI Memory",
+    "id": "AIN011",
+    "priority": "P1",
+    "section": "Intermediate",
+    "category": "AI Application Architecture"
+  },
+  {
+    "slug": "multimodal-ai-systems",
+    "title": "Multimodal AI Systems",
+    "id": "AIN012",
+    "priority": "P1",
+    "section": "Intermediate",
+    "category": "AI Application Architecture"
+  },
+  {
+    "slug": "ai-application-data-and-storage-architecture",
+    "title": "AI Application Data & Storage Architecture",
+    "id": "AIN013",
+    "priority": "P1",
+    "section": "Intermediate",
+    "category": "AI Application Architecture"
+  },
+  {
+    "slug": "ai-agents-vs-ai-workflows",
+    "title": "AI Agents vs AI Workflows",
+    "id": "AIN014",
+    "priority": "P1",
+    "section": "Intermediate",
+    "category": "Agentic AI & Integration"
+  },
+  {
+    "slug": "agentic-control-loops-mcp",
+    "title": "Agent Architecture & Execution Lifecycle",
+    "id": "AIC013",
+    "priority": "P0",
+    "section": "Intermediate",
+    "category": "Agentic AI & Integration"
+  },
+  {
+    "slug": "agentic-design-patterns-react-reflection-planning",
+    "title": "Agentic Design Patterns (ReAct, Reflection, Planning)",
+    "id": "AIN015",
+    "priority": "P1",
+    "section": "Intermediate",
+    "category": "Agentic AI & Integration"
+  },
+  {
+    "slug": "ai-workflow-orchestration",
+    "title": "AI Workflow Orchestration",
+    "id": "AIN016",
+    "priority": "P1",
+    "section": "Intermediate",
+    "category": "Agentic AI & Integration"
+  },
+  {
+    "slug": "model-context-protocol-mcp",
+    "title": "Model Context Protocol (MCP)",
+    "id": "AIN017",
+    "priority": "P1",
+    "section": "Intermediate",
+    "category": "Agentic AI & Integration"
+  },
+  {
+    "slug": "introduction-to-the-five-pillars-of-ai-architecture",
+    "title": "Introduction to the Five Pillars of AI Architecture",
+    "id": "AIN018",
+    "priority": "P1",
+    "section": "Intermediate",
+    "category": "Production AI Foundations"
+  },
+  {
+    "slug": "unified-ai-gateways",
+    "title": "AI Gateway & LLM Proxy Architecture",
+    "id": "AIC009",
+    "priority": "P0",
+    "section": "Intermediate",
+    "category": "Production AI Foundations"
+  },
+  {
+    "slug": "llm-evaluation-and-quality-metrics",
+    "title": "LLM Evaluation & Quality Metrics",
+    "id": "AIN019",
+    "priority": "P1",
+    "section": "Intermediate",
+    "category": "Production AI Foundations"
+  },
+  {
+    "slug": "advanced-rag-architecture-and-retrieval-patterns",
+    "title": "Advanced RAG Architecture & Retrieval Patterns",
+    "id": "AIN020",
+    "priority": "P1",
+    "section": "Advanced",
+    "category": "Advanced Knowledge Architecture"
+  },
+  {
+    "slug": "graphrag-knowledge-graphs",
+    "title": "GraphRAG & Knowledge Graphs",
+    "id": "AIC003",
+    "priority": "P1",
+    "section": "Advanced",
+    "category": "Advanced Knowledge Architecture"
+  },
+  {
+    "slug": "agentic-rag-architecture",
+    "title": "Agentic RAG Architecture",
+    "id": "AIN021",
+    "priority": "P1",
+    "section": "Advanced",
+    "category": "Advanced Knowledge Architecture"
+  },
+  {
+    "slug": "query-decomposition-rewriting-and-multi-step-retrieval",
+    "title": "Query Decomposition, Rewriting & Multi-Step Retrieval",
+    "id": "AIN022",
+    "priority": "P1",
+    "section": "Advanced",
+    "category": "Advanced Knowledge Architecture"
+  },
+  {
+    "slug": "prompting-rag-finetuning-tradeoffs",
+    "title": "Long-Context vs RAG vs Fine-Tuning",
+    "id": "AIP007",
+    "priority": "P0",
+    "section": "Advanced",
+    "category": "Advanced Knowledge Architecture"
+  },
+  {
+    "slug": "multi-agent-system-architecture",
+    "title": "Multi-Agent System Architecture",
+    "id": "AIN023",
+    "priority": "P1",
+    "section": "Advanced",
+    "category": "Advanced Agentic Architecture"
+  },
+  {
+    "slug": "agent-to-agent-communication-a2a",
+    "title": "Agent-to-Agent Communication (A2A)",
+    "id": "AIN024",
+    "priority": "P1",
+    "section": "Advanced",
+    "category": "Advanced Agentic Architecture"
+  },
+  {
+    "slug": "agent-planning-delegation-and-collaboration",
+    "title": "Agent Planning, Delegation & Collaboration",
+    "id": "AIN025",
+    "priority": "P1",
+    "section": "Advanced",
+    "category": "Advanced Agentic Architecture"
+  },
+  {
+    "slug": "durable-agent-execution-and-state-recovery",
+    "title": "Durable Agent Execution & State Recovery",
+    "id": "AIN026",
+    "priority": "P1",
+    "section": "Advanced",
+    "category": "Advanced Agentic Architecture"
+  },
+  {
+    "slug": "long-term-agent-memory-and-personalization",
+    "title": "Long-Term Agent Memory & Personalization",
+    "id": "AIN027",
+    "priority": "P1",
+    "section": "Advanced",
+    "category": "Advanced Agentic Architecture"
+  },
+  {
+    "slug": "model-fine-tuning-lora-and-qlora",
+    "title": "Model Fine-Tuning, LoRA & QLoRA",
+    "id": "AIN028",
+    "priority": "P1",
+    "section": "Advanced",
+    "category": "Model Engineering & Architecture"
+  },
+  {
+    "slug": "reasoning-models-and-test-time-compute",
+    "title": "Reasoning Models & Test-Time Compute",
+    "id": "AIN029",
+    "priority": "P1",
+    "section": "Advanced",
+    "category": "Model Engineering & Architecture"
+  },
+  {
+    "slug": "mixture-of-experts-moe-architecture",
+    "title": "Mixture of Experts (MoE) Architecture",
+    "id": "AIN030",
+    "priority": "P1",
+    "section": "Advanced",
+    "category": "Model Engineering & Architecture"
+  },
+  {
+    "slug": "multi-tenant-ai-system-architecture",
+    "title": "Multi-Tenant AI System Architecture",
+    "id": "AIN031",
+    "priority": "P1",
+    "section": "Advanced",
+    "category": "Enterprise AI Architecture"
+  },
+  {
+    "slug": "ai-architecture-patterns-and-design-trade-offs",
+    "title": "AI Architecture Patterns & Design Trade-offs",
+    "id": "AIN032",
+    "priority": "P1",
+    "section": "Advanced",
+    "category": "Enterprise AI Architecture"
+  },
+  {
+    "slug": "prompt-injection-and-jailbreak-prevention",
+    "title": "Prompt Injection & Jailbreak Prevention",
+    "id": "AIN033",
+    "priority": "P1",
+    "section": "Production AI Architecture",
+    "category": "Pillar 1: Security"
+  },
+  {
+    "slug": "ai-authentication-authorization-and-access-control",
+    "title": "AI Authentication, Authorization & Access Control",
+    "id": "AIN034",
+    "priority": "P1",
+    "section": "Production AI Architecture",
+    "category": "Pillar 1: Security"
+  },
+  {
+    "slug": "pii-protection-data-privacy-and-data-leakage-prevention",
+    "title": "PII Protection, Data Privacy & Data Leakage Prevention",
+    "id": "AIN035",
+    "priority": "P1",
+    "section": "Production AI Architecture",
+    "category": "Pillar 1: Security"
+  },
+  {
+    "slug": "secure-rag-and-document-level-access-control",
+    "title": "Secure RAG & Document-Level Access Control",
+    "id": "AIN036",
+    "priority": "P1",
+    "section": "Production AI Architecture",
+    "category": "Pillar 1: Security"
+  },
+  {
+    "slug": "agent-tool-and-mcp-security",
+    "title": "Agent, Tool & MCP Security",
+    "id": "AIN037",
+    "priority": "P1",
+    "section": "Production AI Architecture",
+    "category": "Pillar 1: Security"
+  },
+  {
+    "slug": "data-poisoning-and-model-supply-chain-security",
+    "title": "Data Poisoning & Model Supply Chain Security",
+    "id": "AIN038",
+    "priority": "P1",
+    "section": "Production AI Architecture",
+    "category": "Pillar 1: Security"
+  },
+  {
+    "slug": "multi-tenant-data-isolation-and-ai-threat-modelling",
+    "title": "Multi-Tenant Data Isolation & AI Threat Modelling",
+    "id": "AIN039",
+    "priority": "P1",
+    "section": "Production AI Architecture",
+    "category": "Pillar 1: Security"
+  },
+  {
+    "slug": "ai-safety-content-moderation",
+    "title": "AI Guardrails & Input/Output Validation",
+    "id": "AIP008",
+    "priority": "P1",
+    "section": "Production AI Architecture",
+    "category": "Pillar 2: Control"
+  },
+  {
+    "slug": "ai-policy-enforcement-and-control-plane-architecture",
+    "title": "AI Policy Enforcement & Control Plane Architecture",
+    "id": "AIN040",
+    "priority": "P1",
+    "section": "Production AI Architecture",
+    "category": "Pillar 2: Control"
+  },
+  {
+    "slug": "human-in-the-loop-and-approval-workflows",
+    "title": "Human-in-the-Loop & Approval Workflows",
+    "id": "AIN041",
+    "priority": "P1",
+    "section": "Production AI Architecture",
+    "category": "Pillar 2: Control"
+  },
+  {
+    "slug": "agent-permissions-sandboxing-and-execution-boundaries",
+    "title": "Agent Permissions, Sandboxing & Execution Boundaries",
+    "id": "AIN042",
+    "priority": "P1",
+    "section": "Production AI Architecture",
+    "category": "Pillar 2: Control"
+  },
+  {
+    "slug": "hallucination-mitigation-grounding-and-verification",
+    "title": "Hallucination Mitigation, Grounding & Verification",
+    "id": "AIN043",
+    "priority": "P1",
+    "section": "Production AI Architecture",
+    "category": "Pillar 2: Control"
+  },
+  {
+    "slug": "model-prompt-and-configuration-version-management",
+    "title": "Model, Prompt & Configuration Version Management",
+    "id": "AIN044",
+    "priority": "P1",
+    "section": "Production AI Architecture",
+    "category": "Pillar 2: Control"
+  },
+  {
+    "slug": "ai-governance-compliance-and-audit-trails",
+    "title": "AI Governance, Compliance & Audit Trails",
+    "id": "AIN045",
+    "priority": "P1",
+    "section": "Production AI Architecture",
+    "category": "Pillar 2: Control"
+  },
+  {
+    "slug": "llm-observability-tracing",
+    "title": "AI Logging, Metrics & Distributed Tracing",
+    "id": "AIC012",
+    "priority": "P1",
+    "section": "Production AI Architecture",
+    "category": "Pillar 3: Observability"
+  },
+  {
+    "slug": "llm-monitoring-and-inference-performance-metrics",
+    "title": "LLM Monitoring & Inference Performance Metrics",
+    "id": "AIN046",
+    "priority": "P1",
+    "section": "Production AI Architecture",
+    "category": "Pillar 3: Observability"
+  },
+  {
+    "slug": "token-usage-cost-tracking-and-usage-analytics",
+    "title": "Token Usage, Cost Tracking & Usage Analytics",
+    "id": "AIN047",
+    "priority": "P1",
+    "section": "Production AI Architecture",
+    "category": "Pillar 3: Observability"
+  },
+  {
+    "slug": "automated-llm-evals",
+    "title": "Online & Offline AI Evaluation Pipelines",
+    "id": "AIC011",
+    "priority": "P0",
+    "section": "Production AI Architecture",
+    "category": "Pillar 3: Observability"
+  },
+  {
+    "slug": "rag-observability-and-retrieval-performance-monitoring",
+    "title": "RAG Observability & Retrieval Performance Monitoring",
+    "id": "AIN048",
+    "priority": "P1",
+    "section": "Production AI Architecture",
+    "category": "Pillar 3: Observability"
+  },
+  {
+    "slug": "agent-execution-tracing-and-tool-monitoring",
+    "title": "Agent Execution Tracing & Tool Monitoring",
+    "id": "AIN049",
+    "priority": "P1",
+    "section": "Production AI Architecture",
+    "category": "Pillar 3: Observability"
+  },
+  {
+    "slug": "model-quality-drift-regression-detection-and-alerting",
+    "title": "Model Quality Drift, Regression Detection & Alerting",
+    "id": "AIN050",
+    "priority": "P1",
+    "section": "Production AI Architecture",
+    "category": "Pillar 3: Observability"
+  },
+  {
+    "slug": "smart-model-routing-and-model-cascading",
+    "title": "Smart Model Routing & Model Cascading",
+    "id": "AIN051",
+    "priority": "P1",
+    "section": "Production AI Architecture",
+    "category": "Pillar 4: Optimization"
+  },
+  {
+    "slug": "ai-cost-optimization-token-budgets-and-usage-limits",
+    "title": "AI Cost Optimization, Token Budgets & Usage Limits",
+    "id": "AIN052",
+    "priority": "P1",
+    "section": "Production AI Architecture",
+    "category": "Pillar 4: Optimization"
+  },
+  {
+    "slug": "context-optimization-prompt-compression-and-pruning",
+    "title": "Context Optimization, Prompt Compression & Pruning",
+    "id": "AIN053",
+    "priority": "P1",
+    "section": "Production AI Architecture",
+    "category": "Pillar 4: Optimization"
+  },
+  {
+    "slug": "kv-cache-pagedattention",
+    "title": "AI Caching — Exact, Semantic, Prefix & KV Cache",
+    "id": "AIC005",
+    "priority": "P0",
+    "section": "Production AI Architecture",
+    "category": "Pillar 4: Optimization"
+  },
+  {
+    "slug": "quantization-speculative-decoding",
+    "title": "Model Quantization & Knowledge Distillation",
+    "id": "AIC006",
+    "priority": "P1",
+    "section": "Production AI Architecture",
+    "category": "Pillar 4: Optimization"
+  },
+  {
+    "slug": "llm-serving-vllm",
+    "title": "Inference Optimization, Batching & Speculative Decoding",
+    "id": "AIC004",
+    "priority": "P0",
+    "section": "Production AI Architecture",
+    "category": "Pillar 4: Optimization"
+  },
+  {
+    "slug": "end-to-end-ai-latency-and-performance-optimization",
+    "title": "End-to-End AI Latency & Performance Optimization",
+    "id": "AIN054",
+    "priority": "P1",
+    "section": "Production AI Architecture",
+    "category": "Pillar 4: Optimization"
+  },
+  {
+    "slug": "multi-lora-serving",
+    "title": "LLM Serving, Deployment & LLMOps Architecture",
+    "id": "AIC008",
+    "priority": "P1",
+    "section": "Production AI Architecture",
+    "category": "Pillar 5: Scalability"
+  },
+  {
+    "slug": "gpu-sizing-capacity-planning",
+    "title": "GPU Architecture, Resource Management & Auto-Scaling",
+    "id": "AIC010",
+    "priority": "P0",
+    "section": "Production AI Architecture",
+    "category": "Pillar 5: Scalability"
+  },
+  {
+    "slug": "distributed-multi-gpu-parallelism",
+    "title": "Distributed Inference & Model Parallelism",
+    "id": "AIC007",
+    "priority": "P2",
+    "section": "Production AI Architecture",
+    "category": "Pillar 5: Scalability"
+  },
+  {
+    "slug": "ai-load-balancing-rate-limiting-and-backpressure",
+    "title": "AI Load Balancing, Rate Limiting & Backpressure",
+    "id": "AIN055",
+    "priority": "P1",
+    "section": "Production AI Architecture",
+    "category": "Pillar 5: Scalability"
+  },
+  {
+    "slug": "asynchronous-ai-processing-queues-and-concurrency",
+    "title": "Asynchronous AI Processing, Queues & Concurrency",
+    "id": "AIN056",
+    "priority": "P1",
+    "section": "Production AI Architecture",
+    "category": "Pillar 5: Scalability"
+  },
+  {
+    "slug": "distributed-vector-databases",
+    "title": "Vector Database Scaling, Sharding & Replication",
+    "id": "AIC001",
+    "priority": "P0",
+    "section": "Production AI Architecture",
+    "category": "Pillar 5: Scalability"
+  },
+  {
+    "slug": "ai-capacity-planning-fault-tolerance-and-model-fallback",
+    "title": "AI Capacity Planning, Fault Tolerance & Model Fallback",
+    "id": "AIN057",
+    "priority": "P1",
+    "section": "Production AI Architecture",
+    "category": "Pillar 5: Scalability"
+  },
+  {
+    "slug": "design-an-ai-chatbot-like-chatgpt",
+    "title": "Design an AI Chatbot like ChatGPT",
+    "id": "AIS008",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Conversational AI Systems"
+  },
+  {
+    "slug": "autonomous-customer-support-agent",
+    "title": "Design an AI Customer Support System",
+    "id": "AIS005",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Conversational AI Systems"
+  },
+  {
+    "slug": "design-a-personalized-ai-assistant",
+    "title": "Design a Personalized AI Assistant",
+    "id": "AIS009",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Conversational AI Systems"
+  },
+  {
+    "slug": "voice-ai-agent",
+    "title": "Design a Real-Time AI Voice Assistant",
+    "id": "AIS002",
+    "priority": "P0",
+    "section": "Practice",
+    "category": "Conversational AI Systems"
+  },
+  {
+    "slug": "multimodal-document-engine",
+    "title": "Design an AI PDF & Document Assistant",
+    "id": "AIS006",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Knowledge & Retrieval Systems"
+  },
+  {
+    "slug": "enterprise-knowledge-assistant",
+    "title": "Design an Enterprise Knowledge Assistant",
+    "id": "AIS003",
+    "priority": "P0",
+    "section": "Practice",
+    "category": "Knowledge & Retrieval Systems"
+  },
+  {
+    "slug": "autonomous-research-engine",
+    "title": "Design an AI Search Engine like Perplexity",
+    "id": "AIS004",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Knowledge & Retrieval Systems"
+  },
+  {
+    "slug": "design-a-large-scale-enterprise-rag-platform",
+    "title": "Design a Large-Scale Enterprise RAG Platform",
+    "id": "AIS010",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Knowledge & Retrieval Systems"
+  },
+  {
+    "slug": "ai-code-assistant",
+    "title": "Design an AI Coding Assistant like GitHub Copilot",
+    "id": "AIS001",
+    "priority": "P0",
+    "section": "Practice",
+    "category": "AI-Powered Applications"
+  },
+  {
+    "slug": "design-an-ai-interview-preparation-platform",
+    "title": "Design an AI Interview Preparation Platform",
+    "id": "AIS011",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "AI-Powered Applications"
+  },
+  {
+    "slug": "vector-recommendation-system",
+    "title": "Design an AI Recommendation System",
+    "id": "AIS007",
+    "priority": "P2",
+    "section": "Practice",
+    "category": "AI-Powered Applications"
+  },
+  {
+    "slug": "design-a-real-time-ai-tutor",
+    "title": "Design a Real-Time AI Tutor",
+    "id": "AIS012",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "AI-Powered Applications"
+  },
+  {
+    "slug": "design-an-ai-content-generation-platform",
+    "title": "Design an AI Content Generation Platform",
+    "id": "AIS013",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "AI-Powered Applications"
+  },
+  {
+    "slug": "design-a-multimodal-ai-assistant",
+    "title": "Design a Multimodal AI Assistant",
+    "id": "AIS014",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "AI-Powered Applications"
+  },
+  {
+    "slug": "design-an-ai-research-agent",
+    "title": "Design an AI Research Agent",
+    "id": "AIS015",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Agentic AI Systems"
+  },
+  {
+    "slug": "design-an-ai-workflow-automation-platform",
+    "title": "Design an AI Workflow Automation Platform",
+    "id": "AIS016",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Agentic AI Systems"
+  },
+  {
+    "slug": "design-an-autonomous-software-engineering-agent",
+    "title": "Design an Autonomous Software Engineering Agent",
+    "id": "AIS017",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Agentic AI Systems"
+  },
+  {
+    "slug": "design-a-multi-agent-orchestration-platform",
+    "title": "Design a Multi-Agent Orchestration Platform",
+    "id": "AIS018",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Agentic AI Systems"
+  },
+  {
+    "slug": "design-an-enterprise-ai-gateway",
+    "title": "Design an Enterprise AI Gateway",
+    "id": "AIS019",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "AI Infrastructure & Enterprise Platforms"
+  },
+  {
+    "slug": "design-a-large-scale-llm-serving-platform",
+    "title": "Design a Large-Scale LLM Serving Platform",
+    "id": "AIS020",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "AI Infrastructure & Enterprise Platforms"
+  },
+  {
+    "slug": "design-an-ai-observability-and-evaluation-platform",
+    "title": "Design an AI Observability & Evaluation Platform",
+    "id": "AIS021",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "AI Infrastructure & Enterprise Platforms"
+  },
+  {
+    "slug": "design-a-multi-tenant-enterprise-ai-platform",
+    "title": "Design a Multi-Tenant Enterprise AI Platform",
+    "id": "AIS022",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "AI Infrastructure & Enterprise Platforms"
+  }
+]

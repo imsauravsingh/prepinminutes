@@ -1,0 +1,412 @@
+{
+  "slug": "api-gateway-reverse-proxy",
+  "domain": "system-design",
+  "type": "B",
+  "status": "COMPLETED_STATIC",
+  "contract": {
+    "version": 1,
+    "path": "/Users/saurav/Library/Application Support/Claude/scratch-workspaces/92f6c719-4a0e-4e43-ba24-2310b43680fc/b81d53c5-c622-4738-9f55-be5fb46988d5/scratch-2026-11-21-09b26a/prepinminutes/dev-ai/contracts/api-gateway-reverse-proxy.v1.json",
+    "objectives": [
+      "O1",
+      "O2",
+      "O3",
+      "O4",
+      "O5",
+      "O6"
+    ]
+  },
+  "revision": "553802eb31",
+  "files": [
+    "src/content/lessons/system-design/api-gateway-reverse-proxy.ts",
+    "src/content/lessons/system-design/api-gateway-reverse-proxy.check.mjs"
+  ],
+  "counters": {
+    "invocations": 4,
+    "planning": 1,
+    "planningCorrection": 0,
+    "research": 0,
+    "alternatives": 0,
+    "approaches": 0,
+    "refinement": 1,
+    "arbitration": 0
+  },
+  "invocations": [
+    {
+      "at": "2026-12-11T13:34:24.782Z",
+      "agent": "learning-architect",
+      "task": "plan",
+      "revision": null
+    },
+    {
+      "at": "2026-12-11T13:41:58.430Z",
+      "agent": "lesson-engineer",
+      "task": "build",
+      "revision": null
+    },
+    {
+      "at": "2026-12-11T13:50:14.850Z",
+      "agent": "technical-reviewer",
+      "task": "review",
+      "revision": "1bc7c5e991"
+    },
+    {
+      "at": "2026-12-11T13:50:15.529Z",
+      "agent": "candidate-reviewer",
+      "task": "review",
+      "revision": "1bc7c5e991"
+    }
+  ],
+  "results": {
+    "ux-interaction-reviewer": {
+      "status": "PASS",
+      "revision": "553802eb31",
+      "contentRevision": "9a353e7c91",
+      "objectives": {},
+      "inspected": {
+        "header": {
+          "status": "PASS",
+          "evidence": "dev-ai/evidence/api-gateway-reverse-proxy/553802eb31/report.json (automated: all steps render, no errors, no overflow, measured checks PASS, no LOOK steps)"
+        },
+        "metric-tiles": {
+          "status": "PASS",
+          "evidence": "dev-ai/evidence/api-gateway-reverse-proxy/553802eb31/report.json (automated: all steps render, no errors, no overflow, measured checks PASS, no LOOK steps)"
+        },
+        "stage-controls": {
+          "status": "PASS",
+          "evidence": "dev-ai/evidence/api-gateway-reverse-proxy/553802eb31/report.json (automated: all steps render, no errors, no overflow, measured checks PASS, no LOOK steps)"
+        },
+        "step-panel": {
+          "status": "PASS",
+          "evidence": "dev-ai/evidence/api-gateway-reverse-proxy/553802eb31/report.json (automated: all steps render, no errors, no overflow, measured checks PASS, no LOOK steps)"
+        },
+        "learn-list": {
+          "status": "PASS",
+          "evidence": "dev-ai/evidence/api-gateway-reverse-proxy/553802eb31/report.json (automated: all steps render, no errors, no overflow, measured checks PASS, no LOOK steps)"
+        },
+        "stepper": {
+          "status": "PASS",
+          "evidence": "dev-ai/evidence/api-gateway-reverse-proxy/553802eb31/report.json (automated: all steps render, no errors, no overflow, measured checks PASS, no LOOK steps)"
+        }
+      },
+      "reason": null,
+      "auto": true,
+      "at": "2026-12-11T17:38:35.248Z"
+    },
+    "technical-reviewer": {
+      "status": "PASS",
+      "revision": "553802eb31",
+      "contentRevision": "9a353e7c91",
+      "objectives": {
+        "O1": "MET",
+        "O2": "MET",
+        "O3": "MET",
+        "O4": "MET",
+        "O5": "MET",
+        "O6": "MET"
+      },
+      "inspected": {},
+      "reason": null,
+      "at": "2026-12-11T13:51:14.868Z",
+      "carried": {
+        "from": "1bc7c5e991",
+        "reason": "MEDIUM fixes applied with reviewers' text (aggregation slowest-call line in step 4 text + card, step 6 commit-first prompt); owner-reported ghost gateway in step 1 focus 2 fixed by state gw ok; no other change",
+        "at": "2026-12-11T17:38:34.077Z"
+      }
+    },
+    "candidate-reviewer": {
+      "status": "PASS",
+      "revision": "553802eb31",
+      "contentRevision": "9a353e7c91",
+      "objectives": {
+        "O1": "MET",
+        "O2": "MET",
+        "O3": "MET",
+        "O4": "MET",
+        "O5": "MET",
+        "O6": "MET"
+      },
+      "inspected": {},
+      "reason": null,
+      "at": "2026-12-11T13:51:15.656Z",
+      "carried": {
+        "from": "1bc7c5e991",
+        "reason": "MEDIUM fixes applied with reviewers' text (aggregation slowest-call line in step 4 text + card, step 6 commit-first prompt); owner-reported ghost gateway in step 1 focus 2 fixed by state gw ok; no other change",
+        "at": "2026-12-11T17:38:34.677Z"
+      }
+    }
+  },
+  "checks": {
+    "types": {
+      "status": "PASS",
+      "revision": "553802eb31",
+      "evidence": "dev-ai/evidence/api-gateway-reverse-proxy/553802eb31/types.log",
+      "at": "2026-12-11T17:30:25.696Z"
+    },
+    "lesson-check": {
+      "status": "PASS",
+      "revision": "553802eb31",
+      "evidence": "dev-ai/evidence/api-gateway-reverse-proxy/553802eb31/lesson-check.log",
+      "at": "2026-12-11T17:30:26.429Z"
+    },
+    "browser-desktop": {
+      "status": "PASS",
+      "revision": "553802eb31",
+      "evidence": "dev-ai/evidence/api-gateway-reverse-proxy/553802eb31/report.json",
+      "at": "2026-12-11T17:30:26.975Z"
+    },
+    "browser-phone": {
+      "status": "PASS",
+      "revision": "553802eb31",
+      "evidence": "dev-ai/evidence/api-gateway-reverse-proxy/553802eb31/report.json",
+      "at": "2026-12-11T17:30:27.528Z"
+    }
+  },
+  "findings": {
+    "c5e73c348c8d": {
+      "id": "c5e73c348c8d",
+      "reviewer": "technical-reviewer",
+      "severity": "MEDIUM",
+      "category": "coverage",
+      "objective": "O4",
+      "step": 4,
+      "expected": "Supporting concept: aggregation and fan-out carry the latency risk of the slowest backend.",
+      "actual": "Aggregation is called allowed with no mention that the merged response is as slow as the slowest call.",
+      "evidence": "api-gateway-reverse-proxy.ts:325 and :372",
+      "fix": "Append to the step 4 text[1]: ' A merged response is only as fast as its slowest backend, so set timeouts.' Change the agg why to: 'Allowed and saves round trips, but the response waits for the slowest call. Keep it to merging, or logic creep starts.'",
+      "status": "OPEN",
+      "repeats": 0,
+      "revision": "1bc7c5e991"
+    },
+    "4b072d4f4e4e": {
+      "id": "4b072d4f4e4e",
+      "reviewer": "technical-reviewer",
+      "severity": "LOW",
+      "category": "accuracy",
+      "objective": "O5",
+      "step": 5,
+      "expected": "'Added latency' reflects the gateway's cost.",
+      "actual": "Failed requests count 3000 ms toward 'Added latency (avg ms)'. A timeout is a failure, not added latency; the 2-replica-fail average is about 65 ms (0.98*5+0.02*3000), driven by the 2% timeouts.",
+      "evidence": "ts:109,:112,:133",
+      "fix": "Add to the twoFail note: 'Average latency rises only because the failed 2% wait for the timeout.'",
+      "status": "OPEN",
+      "repeats": 0,
+      "revision": "1bc7c5e991"
+    },
+    "ab0903377c56": {
+      "id": "ab0903377c56",
+      "reviewer": "technical-reviewer",
+      "severity": "LOW",
+      "category": "accuracy",
+      "objective": "O5",
+      "step": 5,
+      "expected": "Step text matches the default state and counters show a replica difference.",
+      "actual": "Text says 'no switch on (2 replicas, light routing)' but no switch represents that state and the node says '1 or 2 replicas'. 'Gateway load: heavy work' is 100% for both heavy switches, so the counter does not show replicas sharing the load.",
+      "evidence": "ts:81,:398-399,:140,:146",
+      "fix": "Reword to 'Start with no switch on (light routing, about 5 ms).' Tell the candidate to compare Added latency (150 ms vs 40 ms) for the replica effect.",
+      "status": "OPEN",
+      "repeats": 0,
+      "revision": "1bc7c5e991"
+    },
+    "1ada018e5ba1": {
+      "id": "1ada018e5ba1",
+      "reviewer": "technical-reviewer",
+      "severity": "LOW",
+      "category": "accuracy",
+      "objective": "O3",
+      "step": 3,
+      "expected": "TLS termination caveat for interviews.",
+      "actual": "'services behind it can speak plain HTTP inside the network' omits that many designs re-encrypt or use mTLS inside.",
+      "evidence": "ts:32",
+      "fix": "Replace with: 'so services behind it can often speak plain HTTP inside the network (or re-encrypt with mTLS if policy requires it).'",
+      "status": "OPEN",
+      "repeats": 0,
+      "revision": "1bc7c5e991"
+    },
+    "447a686513a5": {
+      "id": "447a686513a5",
+      "reviewer": "technical-reviewer",
+      "severity": "LOW",
+      "category": "coverage",
+      "objective": "O5",
+      "step": 5,
+      "expected": "Misconception 'a gateway makes the system faster' addressed.",
+      "actual": "Only the extra hop is stated. Caching or aggregation recovering time is not mentioned.",
+      "evidence": "ts:397",
+      "fix": "Append: 'The hop is a cost; caching or merging calls can win some time back, but it never makes the system faster by itself.'",
+      "status": "OPEN",
+      "repeats": 0,
+      "revision": "1bc7c5e991"
+    },
+    "8d7c3d80e376": {
+      "id": "8d7c3d80e376",
+      "reviewer": "technical-reviewer",
+      "severity": "SUGGESTION",
+      "category": "coverage",
+      "objective": "O3",
+      "step": 3,
+      "expected": "Retries and circuit breaking named at the gateway; managed vs self-hosted named.",
+      "actual": "Only timeout is named; retries, circuit breaking and managed vs self-hosted are absent.",
+      "evidence": "ts:53,:64",
+      "fix": "Optionally add to frame 7 note: 'Retries and circuit breaking can also live here.'",
+      "status": "OPEN",
+      "repeats": 0,
+      "revision": "1bc7c5e991"
+    },
+    "7370ee19620c": {
+      "id": "7370ee19620c",
+      "reviewer": "candidate-reviewer",
+      "severity": "MEDIUM",
+      "category": "interaction",
+      "objective": "O6",
+      "step": 6,
+      "expected": "Candidate decides before seeing the answer; wrong-option feedback names the missed requirement (S6).",
+      "actual": "Each scenario shows Tempting, Better and Cost together on selection, so the candidate never commits to a choice first.",
+      "evidence": "ts:412-461",
+      "fix": "Change step 6 text[1] to: 'Before you open a scenario, say your choice and the cost aloud. Then compare with the tempting answer, the better one and the price.' Add to each verdict a clause naming what the tempting option misses, e.g. monolith: 'A gateway misses nothing here but adds routing you do not need.'",
+      "status": "OPEN",
+      "repeats": 0,
+      "revision": "1bc7c5e991"
+    },
+    "b393a7631d43": {
+      "id": "b393a7631d43",
+      "reviewer": "candidate-reviewer",
+      "severity": "MEDIUM",
+      "category": "coverage",
+      "objective": "O4",
+      "step": 4,
+      "expected": "Aggregation grey zone includes the slowest-backend latency risk.",
+      "actual": "Aggregation is only described as allowed or logic creep. Fan-out latency is not mentioned.",
+      "evidence": "ts:325,:372",
+      "fix": "Add 'A merged response waits for the slowest backend.' to the aggregation why and step text.",
+      "status": "OPEN",
+      "repeats": 0,
+      "revision": "1bc7c5e991"
+    },
+    "f8808da90f77": {
+      "id": "f8808da90f77",
+      "reviewer": "candidate-reviewer",
+      "severity": "LOW",
+      "category": "clarity",
+      "objective": "O5",
+      "step": 5,
+      "expected": "Switch list matches the text; no confusing default.",
+      "actual": "Text refers to 'no switch on (2 replicas)', yet the first switch is '1 replica, healthy'. Five presets mix replica count, failure and heavy work, so a beginner may not see which variable changed.",
+      "evidence": "ts:116-147,:398",
+      "fix": "Reword to: 'Flip the switches in order: 1 replica healthy, 1 replica fails, 2 replicas one fails, then the two heavy-work switches. Change one idea at a time.'",
+      "status": "OPEN",
+      "repeats": 0,
+      "revision": "1bc7c5e991"
+    },
+    "67df360ae237": {
+      "id": "67df360ae237",
+      "reviewer": "candidate-reviewer",
+      "severity": "LOW",
+      "category": "clarity",
+      "objective": "O2",
+      "step": 2,
+      "expected": "Columns board is easy to read for a beginner.",
+      "actual": "15 short cards across 3 columns for 5 roles is dense on first view. The row-by-row reveal and notes keep it workable.",
+      "evidence": "ts:263-279",
+      "fix": "No change needed; keep guided reveal.",
+      "status": "OPEN",
+      "repeats": 0,
+      "revision": "1bc7c5e991"
+    },
+    "81d33dce052a": {
+      "id": "81d33dce052a",
+      "reviewer": "candidate-reviewer",
+      "severity": "SUGGESTION",
+      "category": "coverage",
+      "objective": "O6",
+      "step": 7,
+      "expected": "A one-line answer for 'when would you use a BFF instead of one shared gateway?'.",
+      "actual": "Covered in step 6 and flip card 3, but not in the 30-second answer or a flip card.",
+      "evidence": "ts:469",
+      "fix": "Add to the 30-second answer: 'If mobile and web need different payloads, I add one BFF per client type.'",
+      "status": "OPEN",
+      "repeats": 0,
+      "revision": "1bc7c5e991"
+    }
+  },
+  "blockers": {},
+  "history": [
+    {
+      "at": "2026-12-11T13:34:24.015Z",
+      "event": "started",
+      "type": "B"
+    },
+    {
+      "at": "2026-12-11T13:35:14.421Z",
+      "event": "contract",
+      "version": 1
+    },
+    {
+      "at": "2026-12-11T13:49:13.905Z",
+      "event": "revision",
+      "rev": "1bc7c5e991"
+    },
+    {
+      "at": "2026-12-11T13:50:43.084Z",
+      "event": "ux-auto",
+      "revision": "1bc7c5e991"
+    },
+    {
+      "at": "2026-12-11T13:51:16.461Z",
+      "event": "verified",
+      "revision": "1bc7c5e991"
+    },
+    {
+      "at": "2026-12-11T13:51:33.444Z",
+      "event": "round",
+      "kind": "refinement",
+      "n": 1
+    },
+    {
+      "at": "2026-12-11T13:51:34.179Z",
+      "event": "revision",
+      "rev": "e4a62b5d8f"
+    },
+    {
+      "at": "2026-12-11T13:52:58.619Z",
+      "event": "revision",
+      "rev": "603ae76728"
+    },
+    {
+      "at": "2026-12-11T17:22:12.964Z",
+      "event": "revision",
+      "rev": "553802eb31"
+    },
+    {
+      "at": "2026-12-11T17:38:34.078Z",
+      "event": "carry",
+      "agent": "technical-reviewer",
+      "from": "1bc7c5e991",
+      "to": "553802eb31",
+      "reason": "MEDIUM fixes applied with reviewers' text (aggregation slowest-call line in step 4 text + card, step 6 commit-first prompt); owner-reported ghost gateway in step 1 focus 2 fixed by state gw ok; no other change"
+    },
+    {
+      "at": "2026-12-11T17:38:34.682Z",
+      "event": "carry",
+      "agent": "candidate-reviewer",
+      "from": "1bc7c5e991",
+      "to": "553802eb31",
+      "reason": "MEDIUM fixes applied with reviewers' text (aggregation slowest-call line in step 4 text + card, step 6 commit-first prompt); owner-reported ghost gateway in step 1 focus 2 fixed by state gw ok; no other change"
+    },
+    {
+      "at": "2026-12-11T17:38:35.248Z",
+      "event": "ux-auto",
+      "revision": "553802eb31"
+    },
+    {
+      "at": "2026-12-11T17:38:35.818Z",
+      "event": "verified",
+      "revision": "553802eb31"
+    },
+    {
+      "at": "2026-12-11T17:38:36.378Z",
+      "event": "completed",
+      "revision": "553802eb31"
+    }
+  ],
+  "contentRevision": "9a353e7c91"
+}

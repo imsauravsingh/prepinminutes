@@ -1,0 +1,213 @@
+{
+  "topic": "database-indexing-optimization",
+  "id": "CMP005",
+  "title": "Database Indexing, Query Optimization & Connection Pooling",
+  "domain": "system-design",
+  "section": "Intermediate",
+  "category": "Data & Storage",
+  "priority": "P0",
+  "type": "C",
+  "audience": "Beginner to mid-level. Knows tables, SELECT/WHERE, and has seen transactions in acid-transactions-consistency. Often says 'add an index' without knowing which column order, what it costs on writes, or how to check the database used it; has not met connection pools or max connections.",
+  "objectives": [
+    {
+      "id": "O1",
+      "text": "Explain why an index makes a lookup fast: a B-tree finds a key in a few page reads while a full scan reads every row, and the gap grows with table size.",
+      "acceptance": "A diagram (max 5 nodes, max 3 labels per stage) shows a query hitting a table with no index (every row read, large meter), then the same query through a B-tree (few steps, small meter), then a range query using sorted leaves. Text states lookup cost grows with log of rows, scan cost with rows, numbers illustrative. The candidate can say 'an index is a sorted copy of some columns pointing to rows'.",
+      "interview": "How does an index speed up a query?"
+    },
+    {
+      "id": "O2",
+      "text": "Design a composite index: apply the leftmost-prefix rule, put equality columns before the range column, and know a covering index can answer from the index alone. Also state the write and storage cost of indexes.",
+      "acceptance": "A live sim (or trace if live does not fit) with switches for index definition (none, (a), (a,b), (b,a), (a,b) INCLUDE c) and query shape (a=, a= and b=, b= only, a= and range b, select only indexed columns). Counters show rows examined and heap fetches. Check proves: (a,b) serves a= and a= b=, not b= alone; range column placed last still narrows; covering removes heap fetches. Text notes the Postgres rule from docs (equality on leading columns plus first range column narrow the scan; later columns are checked inside the index) and that heap visits still happen if rows changed recently (visibility map). Step 3 compare board (No index, One index, Many indexes against read, write, storage) is the acceptance for cost: candidate can say 'read-heavy tables earn indexes, write-heavy ones pay for each'; low-selectivity and tiny-table cases noted.",
+      "interview": "You have an index on (a, b). Which of these queries use it? Why not index every column?"
+    },
+    {
+      "id": "O3",
+      "text": "Read a query plan: tell Seq Scan from Index Scan, Index Only Scan and Bitmap Scan, read cost, estimated vs actual rows and loops, and know EXPLAIN ANALYZE runs the query.",
+      "acceptance": "A trace or pick board with at least 3 plan snippets (Seq Scan with Filter, Index Scan with Index Cond, Index Only Scan) in text-true vars; each frame or option names the node, what it says about work done, and the fix. One example shows the planner choosing Seq Scan on a small table or a low-selective filter (not a bug). Text says costs are arbitrary units, EXPLAIN ANALYZE executes (wrap writes in BEGIN/ROLLBACK). Postgres syntax, MySQL EXPLAIN noted as similar.",
+      "interview": "A query is slow. How do you find out why?"
+    },
+    {
+      "id": "O4",
+      "text": "Fix N+1 queries and deep pagination: batch with a join or IN list, and use keyset (seek) pagination instead of OFFSET for large lists.",
+      "acceptance": "A trace with at least 6 frames: first an N+1 (1 query for 50 orders, then 50 queries for items; query counter climbs) then the batched version (2 queries); then offset page 10000 reading and discarding rows vs keyset WHERE id > last LIMIT n with an index. Trade-offs: keyset has no jump-to-page and needs a unique stable sort key. Link to api-communication-fundamentals for N+1 in GraphQL (DataLoader batching), not repeated.",
+      "interview": "How would you paginate a feed with millions of rows? What is N+1?"
+    },
+    {
+      "id": "O5",
+      "text": "Explain connection pooling: connections are expensive and the database has a max connections limit, so apps reuse a bounded pool; size it from instances x pool size <= max, and a full pool makes requests wait.",
+      "acceptance": "A live sim with switches for pool size per instance, app instances (autoscale), and query time; counters: active connections vs DB max, requests waiting, p95 wait, errors when max is exceeded. Check proves: tiny pool queues, oversized pool times instances past max connections and errors, slower queries need more concurrency but bigger pool does not fix a slow query. Text says Postgres default max_connections is 100 and each connection is a server process, so use an external pooler (PgBouncer) at scale; numbers illustrative.",
+      "interview": "Your service scales to 50 pods and the database starts refusing connections. Why and what do you do?"
+    },
+    {
+      "id": "O6",
+      "text": "Decide and say it: given a slow query or load symptom, pick the right fix (index, rewrite, batch, cache, pool, read replica) in the right order.",
+      "acceptance": "A pick board with at least 4 scenarios with plausible wrong options (filter on non-leading column, list endpoint doing 1+N queries, offset page 50000, connection errors after autoscale, write-heavy table with 12 indexes). Explanations name the choice, reason and cost. Replica and shard options point to later replication and sharding topics, no mechanics. A flip board recalls leftmost prefix, covering, N+1, keyset, pool sizing rule.",
+      "interview": "The product page is slow under load. Walk me through how you would investigate and fix it."
+    }
+  ],
+  "mandatoryConcepts": [
+    "B-tree index vs full table scan (log n vs n, sorted order serves range and ORDER BY)",
+    "Composite index and leftmost-prefix rule; equality columns before range column",
+    "Covering index (index-only scan, INCLUDE), with the visibility-map caveat named only",
+    "Write and storage cost of indexes; low-selectivity columns and small tables do not benefit",
+    "EXPLAIN / EXPLAIN ANALYZE: Seq Scan, Index Scan, Index Only Scan, Bitmap, cost, estimated vs actual rows",
+    "N+1 query problem and batching fix",
+    "Offset vs keyset pagination",
+    "Connection pooling: pool size, queue wait, DB max connections, instances x pool <= max"
+  ],
+  "supportingConcepts": [
+    "Selectivity and statistics: planner may prefer a seq scan",
+    "Unique/primary key indexes enforce constraints",
+    "Slow query log / pg_stat_statements as where to start (names only)",
+    "Index on foreign keys for joins",
+    "External pooler (PgBouncer, RDS Proxy) names only; transaction pooling not detailed",
+    "Real systems: social feed pagination, order list with line items, autoscaled web tier behind one Postgres",
+    "Little's law style sizing: concurrency = throughput x query time, one line"
+  ],
+  "prerequisites": [
+    "sql-vs-nosql-modeling",
+    "acid-transactions-consistency",
+    "latency-vs-throughput"
+  ],
+  "misconceptions": [
+    "More indexes always means faster (each index slows writes and uses storage).",
+    "An index on (a, b) also serves queries on b alone (leftmost prefix; skip scan is a narrow exception).",
+    "If an index exists, the database always uses it (planner picks a seq scan when most rows match or the table is tiny).",
+    "EXPLAIN shows real time (plain EXPLAIN is estimates; ANALYZE runs the query).",
+    "N+1 is only an ORM bug (any loop that queries per row has it; fix is batching).",
+    "OFFSET is cheap because LIMIT is small (it reads and discards the skipped rows).",
+    "A bigger pool is always faster (it can exceed max connections and overload the DB).",
+    "Autoscaling the app tier is free for the database (every instance multiplies connections)."
+  ],
+  "interviewQuestions": [
+    "How does a B-tree index work and when does it not help?",
+    "What is the leftmost-prefix rule? Index (a, b): which queries use it?",
+    "What is a covering index?",
+    "What does an index cost?",
+    "How do you read an EXPLAIN plan?",
+    "What is the N+1 problem and how do you fix it?",
+    "Offset vs keyset pagination?",
+    "Why use a connection pool, and how big should it be?",
+    "50 pods, DB runs out of connections: what happened?"
+  ],
+  "steps": [
+    {
+      "n": 1,
+      "goal": "Full scan vs B-tree lookup: why indexes make reads fast, and range/order via sorted leaves (O1).",
+      "engine": "diagram",
+      "why": "Something flows: query reads rows one by one vs walks a few levels. Meter shows rows read. Max 5 nodes, 3 labels per stage."
+    },
+    {
+      "n": 2,
+      "goal": "Composite index lab: leftmost prefix, equality before range, covering index, rows examined and heap fetches (O2).",
+      "engine": "prepsim:live",
+      "why": "Switches over index definition and query shape with counters teach the rule by trying it; prose cannot show 'b alone fails'. No Try It: no rules module models indexes. If the live spec cannot hold index x query matrix, fall back to a two-frame trace set; flag as blocker, not a new engine."
+    },
+    {
+      "n": 3,
+      "goal": "Index cost: write amplification, storage, and when not to index (O2).",
+      "engine": "board:columns",
+      "why": "Pure comparison with row reveal; keeps the write-cost message separate from the read speedup."
+    },
+    {
+      "n": 4,
+      "goal": "Read EXPLAIN: Seq Scan vs Index Scan vs Index Only Scan, estimates vs actuals (O3).",
+      "engine": "prepsim:trace",
+      "why": "Plan snippets are step-by-step artefacts: show the plan, name the node, apply the fix and the plan changes. Vars with phrases use text: true."
+    },
+    {
+      "n": 5,
+      "goal": "N+1 and offset vs keyset pagination (O4).",
+      "engine": "prepsim:trace",
+      "why": "Counts of queries and rows read over frames; two short sequences. GraphQL N+1 linked to api-communication-fundamentals."
+    },
+    {
+      "n": 6,
+      "goal": "Connection pool: size, waiting, DB max connections, autoscaling multiplier (O5).",
+      "engine": "prepsim:live",
+      "why": "Weighted traffic with pool/instance/query-time switches and wait, error counters shows the trade-off; numbers illustrative."
+    },
+    {
+      "n": 7,
+      "goal": "Pick the first fix for four slow-system scenarios (O6).",
+      "engine": "board:pick",
+      "why": "Applied judgment with plausible wrong options; replica and sharding options point to later topics."
+    },
+    {
+      "n": 8,
+      "goal": "Say it: leftmost prefix, covering, index cost, EXPLAIN nodes, N+1, keyset, pool rule, 30-second answer (O1-O7).",
+      "engine": "board:flip",
+      "why": "Recall cards; ends with pointers to replication and sharding topics."
+    }
+  ],
+  "engines": [
+    "diagram",
+    "prepsim:live",
+    "board:columns",
+    "prepsim:trace",
+    "board:pick",
+    "board:flip"
+  ],
+  "scenarios": [
+    {
+      "id": "S1",
+      "change": "Step 1: advance through stages",
+      "expect": "no-index stage shows all rows read; B-tree stage shows few steps; max 5 nodes and 3 labels per stage"
+    },
+    {
+      "id": "S2",
+      "change": "Step 2: index (a,b), query b= only",
+      "expect": "rows examined near full scan; switching to a= and b= drops it; (a,b) INCLUDE c with select only indexed columns shows zero heap fetches"
+    },
+    {
+      "id": "S3",
+      "change": "Step 3: reveal all rows",
+      "expect": "write cost and storage rise with index count; small-table and low-selectivity note present"
+    },
+    {
+      "id": "S4",
+      "change": "Step 4: advance through frames",
+      "expect": "Seq Scan, Index Scan, Index Only Scan each named with its meaning; one case shows the planner correctly choosing Seq Scan; ANALYZE-executes warning present; phrase vars render as text"
+    },
+    {
+      "id": "S5",
+      "change": "Step 5: advance through frames",
+      "expect": "N+1 counter reaches 51 queries then 2; offset reads discarded rows; keyset reads only n; keyset limits stated; GraphQL link present"
+    },
+    {
+      "id": "S6",
+      "change": "Step 6: pool 5 vs 200 per instance, instances 3 to 50",
+      "expect": "small pool shows waits; large pool times many instances passes DB max and errors; slower queries raise waits"
+    },
+    {
+      "id": "S7",
+      "change": "Step 7: choose a wrong option",
+      "expect": "feedback names the cost or the symptom the option leaves open; replica/sharding options point to later topics"
+    }
+  ],
+  "outOfScope": [
+    "Sharding and replication mechanics (later topics: pointer only)",
+    "B-tree page split, fill factor, vacuum and bloat internals",
+    "Hash, GIN, GiST, BRIN, full-text and geospatial indexes (names only)",
+    "Query planner cost-model internals and join algorithms beyond naming",
+    "Transactions and isolation (acid-transactions-consistency)",
+    "NoSQL secondary indexes beyond a one-line pointer to sql-vs-nosql-modeling",
+    "GraphQL N+1 mechanics (api-communication-fundamentals)",
+    "Vendor-specific tuning parameters",
+    "AI/LLM content"
+  ],
+  "files": [
+    "src/content/lessons/system-design/database-indexing-optimization.ts",
+    "src/content/lessons/system-design/database-indexing-optimization.check.mjs"
+  ],
+  "assumptions": [
+    "Research 1 round: Postgres docs on multicolumn indexes, index-only scans and EXPLAIN (dev-ai/knowledge/research/database-indexing-optimization.md). Keyset pagination and pool-sizing statements are general engineering knowledge, not doc-fetched; lesson marks numbers illustrative.",
+    "Skeleton is not columns+pick+flip only: diagram, two live sims, two traces carry the teaching; columns, pick, flip are used once each.",
+    "Eight steps is the upper end for a type C lesson; if the builder must cut, merge step 3 into step 2 text, never drop connection pooling or N+1/pagination (mandatory).",
+    "Live sim for index lab depends on PrepSim live supporting a discrete index x query matrix; if not, builder uses trace and reports it before building. No engine change planned.",
+    "Priority P0 and id CMP005 from dev-ai/state/curriculum/system-design.json.",
+    "Postgres is the reference engine; MySQL InnoDB behaves similarly for B-tree and leftmost prefix, stated as a note only."
+  ],
+  "engineChange": null
+}

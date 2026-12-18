@@ -1,163 +1,81 @@
 # Layer 6: Persistence & Storage Layer Architecture
 
-This document specifies the database schemas, relational models, vector extensions, caching strategies, and object storage partitions in **PrepInMinutes**.
+This document specifies the database schemas, relational models, PostgreSQL `snake_case` naming conventions (`@@map` / `@map`), vector extensions, caching strategies, and object storage partitions in **PrepInMinutes**.
 
 ---
 
 ## 1. Architectural Scope & Storage Tiers
 
-PrepInMinutes utilizes a three-tier storage topology to balance ACID transactional safety, low-latency in-memory operations, and cost-effective binary asset storage:
+PrepInMinutes utilizes a four-tier polyglot storage topology balancing graph traversals, ACID transactional safety, low-latency caching, and binary asset storage:
 
 ```
 ┌─────────────────────────────────────────────────────────────┐
-│ 1. Relational & Vector Layer: PostgreSQL + pgvector         │
-│ • User Profiles, Prep Plans, Topics, Sessions, Reports     │
-│ • Resume & Job Description Embedding Chunks                 │
+│ 1. Curriculum Knowledge Graph: Neo4j AuraDB (Cypher 5.x)    │
+│ • Canonical Domains, Categories, Topics, Questions          │
+│ • Prerequisite DAGs ([:PREREQUISITE_OF]), Component Edges  │
+│ • Sub-10ms topological traversal, zero candidate PII        │
+└─────────────────────────────────────────────────────────────┘
+                               ▲
+                               │ (foreign key reference via topic_id, question_id)
+                               ▼
+┌─────────────────────────────────────────────────────────────┐
+│ 2. Relational & Vector Layer: PostgreSQL (Neon) + pgvector  │
+│ • Candidate Profiles, Preparation Plans, Daily Plan Tasks   │
+│ • Practice & Mock Sessions, Evaluations, Rubric Scores      │
+│ • Resume, Job Description & Topic 1536-dim Vector Chunks    │
 └─────────────────────────────────────────────────────────────┘
                                ▲
                                │
 ┌─────────────────────────────────────────────────────────────┐
-│ 2. In-Memory Cache & Lock Layer: Redis                      │
-│ • Active Session State, Distributed Locks (Redlock)         │
+│ 3. In-Memory Cache & Lock Layer: Upstash Redis              │
+│ • Active Session State, Distributed Locks                   │
 │ • Rate Limiting Counters, Idempotency Caches                │
 └─────────────────────────────────────────────────────────────┘
                                ▲
                                │
 ┌─────────────────────────────────────────────────────────────┐
-│ 3. Blob & Object Storage Layer: AWS S3 / Cloudflare R2      │
-│ • Whiteboard PNG Exports, Audio Recordings, PDF Reports     │
+│ 4. Blob & Object Storage Layer: Cloudflare R2 (S3 API)      │
+│ • Whiteboard PNG Exports, Audio Recordings, Resume PDFs     │
 └─────────────────────────────────────────────────────────────┘
 ```
 
----
-
-## 2. PostgreSQL Relational Schema (Prisma ORM)
-
-```prisma
-datasource db {
-  provider   = "postgresql"
-  url        = env("DATABASE_URL")
-  extensions = [pgvector(map: "vector")]
-}
-
-generator client {
-  provider        = "prisma-client-js"
-  previewFeatures = ["postgresqlExtensions"]
-}
-
-model User {
-  id               String            @id @default(cuid())
-  clerkId          String            @unique
-  email            String            @unique
-  fullName         String?
-  createdAt        DateTime          @default(now())
-  profile          CandidateProfile?
-}
-
-model CandidateProfile {
-  id               String            @id @default(cuid())
-  userId           String            @unique
-  user             User              @relation(fields: [userId], references: [id], onDelete: Cascade)
-  targetRole       String            // e.g. "Senior Software Engineer"
-  experienceLevel  String            // "0-2", "3-5", "6-9", "10+"
-  targetCompanies  String[]          // ["Google", "Meta", "Stripe"]
-  timelineWeeks    Int               @default(8)
-  readinessScore   Int               @default(45) // 0 - 100%
-  weeklyGoalHours  Float             @default(6.0)
-  completedHours   Float             @default(0.0)
-  streakDays       Int               @default(1)
-
-  plan             PreparationPlan?
-  practiceSessions PracticeSession[]
-  mockSessions     MockInterviewSession[]
-  revisionItems    RevisionItem[]
-  embeddings       DocumentEmbedding[]
-}
-
-model PracticeSession {
-  id               String            @id @default(cuid())
-  candidateId      String
-  candidate        CandidateProfile  @relation(fields: [candidateId], references: [id], onDelete: Cascade)
-  domain           String            // "system-design" | "coding" | "behavioral" | "cloud"
-  topicSlug        String            // "max-sum-subarray"
-  title            String
-  durationSeconds  Int               @default(0)
-  status           String            // "ACTIVE" | "COMPLETED" | "ABANDONED"
-  evaluation       EvaluationReport?
-  createdAt        DateTime          @default(now())
-}
-
-model MockInterviewSession {
-  id               String            @id @default(cuid())
-  candidateId      String
-  candidate        CandidateProfile  @relation(fields: [candidateId], references: [id], onDelete: Cascade)
-  interviewType    String            // "system-design" | "technical" | "behavioral"
-  targetRole       String
-  difficulty       String            // "senior" | "staff"
-  durationMinutes  Int
-  status           String            // "CONFIGURING" | "ACTIVE" | "EVALUATING" | "COMPLETED"
-  evaluation       EvaluationReport?
-  createdAt        DateTime          @default(now())
-}
-
-model EvaluationReport {
-  id               String            @id @default(cuid())
-  practiceId       String?           @unique
-  practiceSession  PracticeSession?  @relation(fields: [practiceId], references: [id])
-  mockId           String?           @unique
-  mockSession      MockInterviewSession? @relation(fields: [mockId], references: [id])
-
-  overallScore     Float             // e.g. 84.0 / 100
-  verdict          String            // "Strong Hire" | "Hire" | "Needs Practice"
-  readinessDelta   Int               // e.g. +6%
-  evaluatorNotes   String            @db.Text
-  strengths        String[]
-  improvements     String[]
-  rubricScores     RubricScore[]
-  createdAt        DateTime          @default(now())
-}
-
-model RubricScore {
-  id               String            @id @default(cuid())
-  reportId         String
-  report           EvaluationReport  @relation(fields: [reportId], references: [id], onDelete: Cascade)
-  dimension        String            // "technical_depth", "reasoning_tradeoffs", etc.
-  score            Float             // 1.0 - 10.0
-  assessment       String            @db.Text
-}
-
-model RevisionItem {
-  id               String            @id @default(cuid())
-  candidateId      String
-  candidate        CandidateProfile  @relation(fields: [candidateId], references: [id], onDelete: Cascade)
-  topicId          String
-  topicTitle       String
-  domain           String
-  intervalDays     Float             @default(1.0)
-  easeFactor       Float             @default(2.5)
-  repetitions      Int               @default(0)
-  nextReviewDate   DateTime
-  createdAt        DateTime          @default(now())
-
-  @@index([candidateId, nextReviewDate])
-}
-
-model DocumentEmbedding {
-  id               String                      @id @default(cuid())
-  candidateId      String
-  candidate        CandidateProfile            @relation(fields: [candidateId], references: [id], onDelete: Cascade)
-  docType          String                      // "resume" | "job_description"
-  content          String                      @db.Text
-  embedding        Unsupported("vector(1536)")
-  createdAt        DateTime                    @default(now())
-
-  @@index([candidateId])
-}
-```
+> [!NOTE]
+> **Polyglot Graph + Relational Architecture**:  
+> The curriculum hierarchy and question inventory are canonical in **Neo4j AuraDB**. In PostgreSQL, candidate attempt history, daily plan tasks, topic masteries, and practice sessions reference Neo4j via string identifiers (`topic_id` and `question_id`), ensuring zero duplication of curriculum rubrics and instant graph-backed personalization.
 
 ---
 
-## 3. Redis In-Memory Cache Topology
+## 2. PostgreSQL Naming Convention & 17-Table Catalog
+
+| # | Domain Group | Prisma Model (TypeScript) | PostgreSQL Table (`@@map`) | Primary Foreign Keys (`@map`) |
+| :--- | :--- | :--- | :--- | :--- |
+| **1** | **Auth** | `User` | `users` | — (`clerk_id` unique, `email` unique) |
+| **2** | **Candidate** | `CandidateProfile` | `candidate_profiles` | `user_id` → `users.id` |
+| **3** | **Roadmap** | `PreparationPlan` | `preparation_plans` | `candidate_id` → `candidate_profiles.id` |
+| **4** | **Roadmap** | `DailyPlanTask` | `daily_plan_tasks` | `plan_id` → `preparation_plans.id`, `topic_id` → `curriculum_topics.id` |
+| **5** | **Curriculum** | `CurriculumDomain` | `curriculum_domains` | — (`slug` unique) |
+| **6** | **Curriculum** | `CurriculumCategory` | `curriculum_categories` | `domain_id` → `curriculum_domains.id` |
+| **7** | **Curriculum** | `CurriculumTopic` | `curriculum_topics` | `domain_id` → `curriculum_domains.id`, `category_id` → `curriculum_categories.id` |
+| **8** | **Curriculum** | `CurriculumQuestion` | `curriculum_questions` | `topic_id` → `curriculum_topics.id` |
+| **9** | **Vectors** | `TopicEmbedding` | `topic_embeddings` | `topic_id` → `curriculum_topics.id` |
+| **10** | **Vectors** | `DocumentEmbedding` | `document_embeddings` | `candidate_id` → `candidate_profiles.id` |
+| **11** | **Mastery** | `CandidateTopicMastery` | `candidate_topic_masteries` | `candidate_id` → `candidate_profiles.id`, `topic_id` → `curriculum_topics.id` |
+| **12** | **Analytics** | `WeeklyAreaSnapshot` | `weekly_area_snapshots` | `candidate_id` → `candidate_profiles.id` |
+| **13** | **Sessions** | `PracticeSession` | `practice_sessions` | `candidate_id` → `candidate_profiles.id`, `topic_id` → `curriculum_topics.id` |
+| **14** | **Sessions** | `MockInterviewSession` | `mock_interview_sessions` | `candidate_id` → `candidate_profiles.id` |
+| **15** | **Evaluation** | `EvaluationReport` | `evaluation_reports` | `candidate_id`, `practice_id` → `practice_sessions.id`, `mock_id` → `mock_interview_sessions.id` |
+| **16** | **Evaluation** | `RubricScore` | `rubric_scores` | `report_id` → `evaluation_reports.id` |
+| **17** | **Revision** | `RevisionItem` | `revision_items` | `candidate_id` → `candidate_profiles.id`, `topic_id` → `curriculum_topics.id` |
+
+---
+
+## 3. PostgreSQL Relational Schema (`prisma/schema.prisma`)
+
+See [`prisma/schema.prisma`](../../../prisma/schema.prisma) for the complete 17-table definition with `@map` and `@@map` directives.
+
+---
+
+## 4. Redis In-Memory Cache Topology
 
 ### Keyspace Architecture
 
@@ -170,12 +88,14 @@ model DocumentEmbedding {
 
 ---
 
-## 4. Object Storage (S3 / Cloudflare R2)
+## 5. Object Storage (Cloudflare R2)
 
 ### Bucket Directory Structure
 
 ```
-s3://prepinminutes-storage/
+s3://prepinminutes-assets/
+├── resumes/
+│   └── {candidateId}-{timestamp}.pdf
 ├── whiteboards/
 │   └── {candidateId}/{sessionId}_{timestamp}.png
 ├── audio-recordings/
@@ -187,13 +107,4 @@ s3://prepinminutes-storage/
 ### Pre-Signed URL Access Pattern
 
 - Whiteboards and audio recordings are never publicly accessible.
-- The backend generates pre-signed GET URLs with a strict **15-minute expiration window** (`expiresIn: 900`).
-
----
-
-## 5. Developer Implementation & Verification Checklist
-
-- [ ] All database migrations run via `prisma migrate deploy` with zero downtime schema changes.
-- [ ] Foreign keys cascade correctly on `User` deletion to uphold GDPR/CCPA data cleanup.
-- [ ] Vector index on `DocumentEmbedding` uses HNSW (`m = 16, ef_construction = 64`) for fast cosine lookup.
-- [ ] Redis keys specify explicit TTLs to avoid memory leaks.
+- The backend generates pre-signed GET/PUT URLs with a strict **15-minute expiration window** (`expiresIn: 900`).

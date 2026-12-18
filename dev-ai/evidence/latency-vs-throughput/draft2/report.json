@@ -1,0 +1,9 @@
+{
+  "slug": "latency-vs-throughput",
+  "rev": "draft2",
+  "at": "2026-12-11T07:24:37.661Z",
+  "desktop": "NEEDS_EVIDENCE",
+  "phone": "NEEDS_EVIDENCE",
+  "detail": null,
+  "raw": "url        http://localhost:3000/login-dev/lesson/latency-vs-throughput\nhttp       200\nload       119409ms\ntitle      \"PrepInMinutes — Get interview-ready in minutes.\"\nbodyChars  1444\npatchright /Users/saurav/.vscode/extensions/danielsanmedium.dscodegpt-3.24.84/standalone/\nbrowser    pinned Chromium  /Users/saurav/Library/Caches/ms-playwright/chromium-1248/chrome-mac-arm64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing\ntext       Dev preview Latency vs Throughput Latency vs Throughput How long one request takes, how many finish each second, and why they pull against each other. ⏱ 10 min Beginner 8 steps THROUGHPUT (REQ/S) 200 \nscript     \"SCRIPT ERROR: page.goto: Timeout 30000ms exceeded. | Call log: |   - navigating to \\\"http://localhost:3000/login-dev/lesson/latency-vs-throughput\\\", waiting until \\\"networkidle\\\" | \"\n\nconsole errors/warnings (0):\n\nrequests failed (5):\n  net::ERR_ABORTED http://localhost:3000/login-dev/lesson/latency-vs-throughput?_rsc=ZT8Ov5UPn00PJvDK\n  HTTP 500 http://localhost:3000/login-dev/lesson/latency-vs-throughput\n"
+}

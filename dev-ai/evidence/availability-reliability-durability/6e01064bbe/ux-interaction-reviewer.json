@@ -1,0 +1,54 @@
+{
+  "status": "FAIL",
+  "revision": "6e01064bbe",
+  "summary": "Desktop is clean: header, tiles, controls, step panel, learn-list and stepper all match their references, and the automated stage/stepper checks pass. On phone the Board sort step (7) has overlapping content, and the PrepSim and Board stages cut off their own controls with no scroll cue.",
+  "objectives": { "O1": "MET", "O2": "MET", "O3": "MET", "O4": "MET", "O5": "MET", "O6": "MET" },
+  "findings": [
+    {
+      "severity": "HIGH", "category": "layout", "objective": "O6", "step": 7,
+      "expected": "On phone the Board sort step shows the pool cards, the prompt line and the three columns without overlap.",
+      "actual": "In the phone step 7 shot the prompt 'Where does \"Checkout API at peak sale\" go? Tap a column.' is drawn on top of the 'Lost the user's upload' card and is unreadable. The column heads below it are cut off ('Availabili...'). The board column looks like it shrinks its children (flex column, overflow-y auto) instead of scrolling.",
+      "evidence": "phone-step7.jpg; src/components/lessons/LessonPlayer.module.css .board (~line 1297)",
+      "fix": "Set flex: none (or flex-shrink: 0) on the board's direct children so the container scrolls instead of squashing them. Re-shoot phone step 7."
+    },
+    {
+      "severity": "MEDIUM", "category": "interaction", "objective": "O4", "step": 5,
+      "expected": "The PrepSim stage on phone lets the reader reach the year timeline, the explanation note and the prev/next arrows.",
+      "actual": "Phone step 5 shows the stage cut off at the label 'JAN TO DEC: X = A FAILURE...'. The timeline, the note and the 1/6 stepper are not visible and nothing signals that the stage scrolls.",
+      "evidence": "phone-step5.jpg vs desktop-step5.jpg (desktop shows the full note and 1/6 arrows)",
+      "fix": "Let the sim stage grow to content on phone, or add a scroll cue or sticky prev/next so the trace arrows are reachable."
+    },
+    {
+      "severity": "MEDIUM", "category": "interaction", "objective": "O6", "step": 8,
+      "expected": "On phone the recall cards and the 'Turn all' control are discoverable.",
+      "actual": "Phone step 8 shows only the first two and a half cards; the other cards and 'Turn all' are below the stage edge with no scroll cue.",
+      "evidence": "phone-step8.jpg",
+      "fix": "Use a 2-column card grid on phone, or add a visible scroll affordance."
+    },
+    {
+      "severity": "MEDIUM", "category": "a11y", "objective": "O1", "step": 1,
+      "expected": "Diagram labels of about 8 px or more on phone, or a visible Full screen hint.",
+      "actual": "Phone step 1 diagram is small and mostly empty: 'Users', 'App', 'no response' and 'Data store' are about 5-6 px. Phone step 6 'Backup' and 'Copy' labels are the same. The step is not crowded, so the stage is poorly scaled, and no Full screen hint is shown.",
+      "evidence": "phone-step1.jpg, phone-step6.jpg",
+      "fix": "Tighten the scene layout on phone so it fills the stage width and labels scale up, or add a Tap Full screen to read hint."
+    },
+    {
+      "severity": "LOW", "category": "layout", "objective": "O1", "step": 2,
+      "expected": "Board stage uses its height.",
+      "actual": "Desktop step 2 (compare table) leaves about 380 px of empty stage below the first row. Desktop step 5 has about 120 px blank above the PrepSim counters.",
+      "evidence": "desktop-step2.jpg, desktop-step5.jpg",
+      "fix": "Optional: vertically centre or shrink the stage on these steps."
+    }
+  ],
+  "inspected": {
+    "header": { "status": "PASS", "evidence": "desktop-full.jpg, phone-full.jpg (pills wrap under the title on phone, no clipping)", "reference": "http-https-tls header" },
+    "metric-tiles": { "status": "PASS", "evidence": "desktop-step3.jpg, desktop-step4.jpg, desktop-step6.jpg, phone-full.jpg (2 per row on phone; dashes on PrepSim and board steps are known backlog)", "reference": "http-https-tls metric tiles" },
+    "stage-controls": { "status": "PASS", "evidence": "desktop-step1.jpg, desktop-step5.jpg, phone-full.jpg (icons only on phone, speed radiogroup on PrepSim, nothing hidden beneath them)", "reference": "load-balancers-traffic stage controls" },
+    "step-panel": { "status": "PASS", "evidence": "desktop-step6.jpg, phone-step6.jpg, phone-step8.jpg (Next label names the next step)", "reference": "http-https-tls step panel" },
+    "learn-list": { "status": "PASS", "evidence": "desktop-step1.jpg, desktop-step4.jpg, desktop-step8.jpg (ticks only advance)", "reference": "http-https-tls learn list" },
+    "stepper": { "status": "PASS", "evidence": "desktop-stepper-step1.png, desktop-stepper-step8.png, phone-stepper-step8.png; report.json checkStepper aligned (8 steps) on desktop and phone", "reference": "_reference/desktop-stepper.png, _reference/phone-stepper.png" },
+    "board": { "status": "FAIL", "evidence": "desktop-step2.jpg, desktop-step7.jpg, desktop-step8.jpg, phone-step7.jpg, phone-step8.jpg (desktop fine; phone step 7 overlap)", "reference": "requirements-engineering columns board, url-shortener brief board" },
+    "prepsim": { "status": "FAIL", "evidence": "desktop-step5.jpg (fine), phone-step5.jpg (timeline, note and prev/next cut off)", "reference": "url-shortener PrepSim" },
+    "diagram": { "status": "PASS", "evidence": "desktop-step1.jpg, desktop-step3.jpg, desktop-step4.jpg, desktop-step6.jpg, phone-step1.jpg, phone-step6.jpg (readable on desktop; small phone labels noted as MEDIUM finding)", "reference": "load-balancers-traffic diagram" }
+  }
+}

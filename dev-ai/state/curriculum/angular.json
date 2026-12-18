@@ -1,0 +1,2026 @@
+[
+  {
+    "slug": "what-angular-is-and-why-it-exists",
+    "title": "What Angular Is & Why It Exists",
+    "id": "NGN001",
+    "priority": "P1",
+    "section": "Angular Fundamentals & Setup",
+    "category": "Platform"
+  },
+  {
+    "slug": "angular-versions-14-to-21-and-what-changed",
+    "title": "Angular Versions: 14 to 21 & What Changed",
+    "id": "NGN002",
+    "priority": "P1",
+    "section": "Angular Fundamentals & Setup",
+    "category": "Platform"
+  },
+  {
+    "slug": "angularjs-vs-angular",
+    "title": "AngularJS vs Angular",
+    "id": "NGN003",
+    "priority": "P1",
+    "section": "Angular Fundamentals & Setup",
+    "category": "Platform"
+  },
+  {
+    "slug": "angular-cli-and-workspace-structure",
+    "title": "Angular CLI & Workspace Structure",
+    "id": "NGN004",
+    "priority": "P1",
+    "section": "Angular Fundamentals & Setup",
+    "category": "Platform"
+  },
+  {
+    "slug": "angular-use-cases-and-limitations",
+    "title": "Angular Use Cases & Limitations",
+    "id": "NGN005",
+    "priority": "P1",
+    "section": "Angular Fundamentals & Setup",
+    "category": "Platform"
+  },
+  {
+    "slug": "components-template-class-and-styles",
+    "title": "Components: Template, Class & Styles",
+    "id": "NGN006",
+    "priority": "P1",
+    "section": "Angular Fundamentals & Setup",
+    "category": "Basics"
+  },
+  {
+    "slug": "standalone-components",
+    "title": "Standalone Components",
+    "id": "NGN007",
+    "priority": "P1",
+    "section": "Angular Fundamentals & Setup",
+    "category": "Basics"
+  },
+  {
+    "slug": "templates-and-interpolation",
+    "title": "Templates & Interpolation",
+    "id": "NGN008",
+    "priority": "P1",
+    "section": "Angular Fundamentals & Setup",
+    "category": "Basics"
+  },
+  {
+    "slug": "property-event-and-two-way-binding",
+    "title": "Property, Event & Two-Way Binding",
+    "id": "NGN009",
+    "priority": "P1",
+    "section": "Angular Fundamentals & Setup",
+    "category": "Basics"
+  },
+  {
+    "slug": "control-flow-if-for-and-switch",
+    "title": "Control Flow: @if, @for & @switch",
+    "id": "NGN010",
+    "priority": "P1",
+    "section": "Angular Fundamentals & Setup",
+    "category": "Basics"
+  },
+  {
+    "slug": "pipes-built-in-and-custom",
+    "title": "Pipes: Built-in & Custom",
+    "id": "NGN011",
+    "priority": "P1",
+    "section": "Angular Fundamentals & Setup",
+    "category": "Basics"
+  },
+  {
+    "slug": "bootstrapping-an-angular-app",
+    "title": "Bootstrapping an Angular App",
+    "id": "NGN012",
+    "priority": "P1",
+    "section": "Angular Fundamentals & Setup",
+    "category": "Setup"
+  },
+  {
+    "slug": "environments-and-configuration",
+    "title": "Environments & Configuration",
+    "id": "NGN013",
+    "priority": "P1",
+    "section": "Angular Fundamentals & Setup",
+    "category": "Setup"
+  },
+  {
+    "slug": "angular-typescript-in-angular",
+    "title": "TypeScript in Angular",
+    "id": "NGN014",
+    "priority": "P1",
+    "section": "Angular Fundamentals & Setup",
+    "category": "Setup"
+  },
+  {
+    "slug": "angular-style-guide",
+    "title": "Angular Style Guide",
+    "id": "NGN015",
+    "priority": "P1",
+    "section": "Angular Fundamentals & Setup",
+    "category": "Setup"
+  },
+  {
+    "slug": "ngmodules-legacy-and-migrating-to-standalone",
+    "title": "NgModules (Legacy) & Migrating to Standalone",
+    "id": "NGN016",
+    "priority": "P1",
+    "section": "Angular Fundamentals & Setup",
+    "category": "Setup"
+  },
+  {
+    "slug": "component-lifecycle-hooks",
+    "title": "Component Lifecycle Hooks",
+    "id": "NGN017",
+    "priority": "P1",
+    "section": "Components & Templates",
+    "category": "Components"
+  },
+  {
+    "slug": "inputs-and-outputs",
+    "title": "Inputs & Outputs",
+    "id": "NGN018",
+    "priority": "P1",
+    "section": "Components & Templates",
+    "category": "Components"
+  },
+  {
+    "slug": "signal-inputs-outputs-and-model",
+    "title": "Signal Inputs, Outputs & model()",
+    "id": "NGN019",
+    "priority": "P1",
+    "section": "Components & Templates",
+    "category": "Components"
+  },
+  {
+    "slug": "content-projection-with-ng-content",
+    "title": "Content Projection with ng-content",
+    "id": "NGN020",
+    "priority": "P1",
+    "section": "Components & Templates",
+    "category": "Components"
+  },
+  {
+    "slug": "viewchild-contentchild-and-queries",
+    "title": "ViewChild, ContentChild & Queries",
+    "id": "NGN021",
+    "priority": "P1",
+    "section": "Components & Templates",
+    "category": "Components"
+  },
+  {
+    "slug": "signal-queries-viewchild-and-contentchild",
+    "title": "Signal Queries: viewChild() & contentChild()",
+    "id": "NGN022",
+    "priority": "P1",
+    "section": "Components & Templates",
+    "category": "Components"
+  },
+  {
+    "slug": "angular-component-communication-patterns",
+    "title": "Component Communication Patterns",
+    "id": "NGN023",
+    "priority": "P1",
+    "section": "Components & Templates",
+    "category": "Components"
+  },
+  {
+    "slug": "host-bindings-and-host-listeners",
+    "title": "Host Bindings & Host Listeners",
+    "id": "NGN024",
+    "priority": "P1",
+    "section": "Components & Templates",
+    "category": "Components"
+  },
+  {
+    "slug": "view-encapsulation-and-styling",
+    "title": "View Encapsulation & Styling",
+    "id": "NGN025",
+    "priority": "P1",
+    "section": "Components & Templates",
+    "category": "Components"
+  },
+  {
+    "slug": "template-reference-variables",
+    "title": "Template Reference Variables",
+    "id": "NGN026",
+    "priority": "P1",
+    "section": "Components & Templates",
+    "category": "Templates"
+  },
+  {
+    "slug": "defer-blocks-and-lazy-loading-in-templates",
+    "title": "@defer Blocks & Lazy Loading in Templates",
+    "id": "NGN027",
+    "priority": "P1",
+    "section": "Components & Templates",
+    "category": "Templates"
+  },
+  {
+    "slug": "let-template-variables",
+    "title": "@let Template Variables",
+    "id": "NGN028",
+    "priority": "P1",
+    "section": "Components & Templates",
+    "category": "Templates"
+  },
+  {
+    "slug": "ng-template-and-ngtemplateoutlet",
+    "title": "ng-template & ngTemplateOutlet",
+    "id": "NGN029",
+    "priority": "P1",
+    "section": "Components & Templates",
+    "category": "Templates"
+  },
+  {
+    "slug": "dynamic-components",
+    "title": "Dynamic Components",
+    "id": "NGN030",
+    "priority": "P1",
+    "section": "Components & Templates",
+    "category": "Templates"
+  },
+  {
+    "slug": "structural-directives-legacy-ngif-and-ngfor",
+    "title": "Structural Directives (Legacy *ngIf & *ngFor)",
+    "id": "NGN031",
+    "priority": "P1",
+    "section": "Components & Templates",
+    "category": "Templates"
+  },
+  {
+    "slug": "template-type-checking",
+    "title": "Template Type Checking",
+    "id": "NGN032",
+    "priority": "P1",
+    "section": "Components & Templates",
+    "category": "Templates"
+  },
+  {
+    "slug": "attribute-directives",
+    "title": "Attribute Directives",
+    "id": "NGN033",
+    "priority": "P1",
+    "section": "Components & Templates",
+    "category": "Directives & Pipes"
+  },
+  {
+    "slug": "custom-structural-directives",
+    "title": "Custom Structural Directives",
+    "id": "NGN034",
+    "priority": "P1",
+    "section": "Components & Templates",
+    "category": "Directives & Pipes"
+  },
+  {
+    "slug": "directive-composition-api",
+    "title": "Directive Composition API",
+    "id": "NGN035",
+    "priority": "P1",
+    "section": "Components & Templates",
+    "category": "Directives & Pipes"
+  },
+  {
+    "slug": "built-in-directives-ngclass-and-ngstyle",
+    "title": "Built-in Directives: NgClass & NgStyle",
+    "id": "NGN036",
+    "priority": "P1",
+    "section": "Components & Templates",
+    "category": "Directives & Pipes"
+  },
+  {
+    "slug": "custom-pipes-and-pure-vs-impure",
+    "title": "Custom Pipes & Pure vs Impure",
+    "id": "NGN037",
+    "priority": "P1",
+    "section": "Components & Templates",
+    "category": "Directives & Pipes"
+  },
+  {
+    "slug": "writing-reusable-ui-components",
+    "title": "Writing Reusable UI Components",
+    "id": "NGN038",
+    "priority": "P1",
+    "section": "Components & Templates",
+    "category": "Directives & Pipes"
+  },
+  {
+    "slug": "dependency-injection-in-angular",
+    "title": "Dependency Injection in Angular",
+    "id": "NGN039",
+    "priority": "P1",
+    "section": "Dependency Injection & Services",
+    "category": "Dependency Injection"
+  },
+  {
+    "slug": "services-and-injectable",
+    "title": "Services & @Injectable",
+    "id": "NGN040",
+    "priority": "P1",
+    "section": "Dependency Injection & Services",
+    "category": "Dependency Injection"
+  },
+  {
+    "slug": "inject-function-vs-constructor-injection",
+    "title": "inject() Function vs Constructor Injection",
+    "id": "NGN041",
+    "priority": "P1",
+    "section": "Dependency Injection & Services",
+    "category": "Dependency Injection"
+  },
+  {
+    "slug": "providers-useclass-usevalue-usefactory-and-useexisting",
+    "title": "Providers: useClass, useValue, useFactory & useExisting",
+    "id": "NGN042",
+    "priority": "P1",
+    "section": "Dependency Injection & Services",
+    "category": "Dependency Injection"
+  },
+  {
+    "slug": "injection-tokens",
+    "title": "Injection Tokens",
+    "id": "NGN043",
+    "priority": "P1",
+    "section": "Dependency Injection & Services",
+    "category": "Dependency Injection"
+  },
+  {
+    "slug": "hierarchical-injectors",
+    "title": "Hierarchical Injectors",
+    "id": "NGN044",
+    "priority": "P1",
+    "section": "Dependency Injection & Services",
+    "category": "Dependency Injection"
+  },
+  {
+    "slug": "element-vs-environment-injectors",
+    "title": "Element vs Environment Injectors",
+    "id": "NGN045",
+    "priority": "P1",
+    "section": "Dependency Injection & Services",
+    "category": "Dependency Injection"
+  },
+  {
+    "slug": "providedin-root-and-tree-shakable-providers",
+    "title": "providedIn: root & Tree-Shakable Providers",
+    "id": "NGN046",
+    "priority": "P1",
+    "section": "Dependency Injection & Services",
+    "category": "Dependency Injection"
+  },
+  {
+    "slug": "multi-providers",
+    "title": "Multi Providers",
+    "id": "NGN047",
+    "priority": "P1",
+    "section": "Dependency Injection & Services",
+    "category": "Dependency Injection"
+  },
+  {
+    "slug": "resolution-modifiers-optional-self-skipself-and-host",
+    "title": "Resolution Modifiers: Optional, Self, SkipSelf & Host",
+    "id": "NGN048",
+    "priority": "P1",
+    "section": "Dependency Injection & Services",
+    "category": "Advanced DI"
+  },
+  {
+    "slug": "di-in-standalone-apps",
+    "title": "DI in Standalone Apps",
+    "id": "NGN049",
+    "priority": "P1",
+    "section": "Dependency Injection & Services",
+    "category": "Advanced DI"
+  },
+  {
+    "slug": "injection-context-and-runininjectioncontext",
+    "title": "Injection Context & runInInjectionContext",
+    "id": "NGN050",
+    "priority": "P1",
+    "section": "Dependency Injection & Services",
+    "category": "Advanced DI"
+  },
+  {
+    "slug": "app-initializer-and-provideappinitializer",
+    "title": "APP_INITIALIZER & provideAppInitializer",
+    "id": "NGN051",
+    "priority": "P1",
+    "section": "Dependency Injection & Services",
+    "category": "Advanced DI"
+  },
+  {
+    "slug": "testing-with-di-overrides",
+    "title": "Testing with DI Overrides",
+    "id": "NGN052",
+    "priority": "P1",
+    "section": "Dependency Injection & Services",
+    "category": "Advanced DI"
+  },
+  {
+    "slug": "signals-fundamentals",
+    "title": "Signals Fundamentals",
+    "id": "NGN053",
+    "priority": "P1",
+    "section": "Signals & Change Detection",
+    "category": "Signals"
+  },
+  {
+    "slug": "computed-signals",
+    "title": "computed() Signals",
+    "id": "NGN054",
+    "priority": "P1",
+    "section": "Signals & Change Detection",
+    "category": "Signals"
+  },
+  {
+    "slug": "effect-and-when-to-use-it",
+    "title": "effect() & When to Use It",
+    "id": "NGN055",
+    "priority": "P1",
+    "section": "Signals & Change Detection",
+    "category": "Signals"
+  },
+  {
+    "slug": "linkedsignal",
+    "title": "linkedSignal",
+    "id": "NGN056",
+    "priority": "P1",
+    "section": "Signals & Change Detection",
+    "category": "Signals"
+  },
+  {
+    "slug": "resource-and-httpresource",
+    "title": "resource() & httpResource",
+    "id": "NGN057",
+    "priority": "P1",
+    "section": "Signals & Change Detection",
+    "category": "Signals"
+  },
+  {
+    "slug": "signal-based-components",
+    "title": "Signal-Based Components",
+    "id": "NGN058",
+    "priority": "P1",
+    "section": "Signals & Change Detection",
+    "category": "Signals"
+  },
+  {
+    "slug": "signals-vs-rxjs",
+    "title": "Signals vs RxJS",
+    "id": "NGN059",
+    "priority": "P1",
+    "section": "Signals & Change Detection",
+    "category": "Signals"
+  },
+  {
+    "slug": "interop-tosignal-and-toobservable",
+    "title": "Interop: toSignal & toObservable",
+    "id": "NGN060",
+    "priority": "P1",
+    "section": "Signals & Change Detection",
+    "category": "Signals"
+  },
+  {
+    "slug": "signal-pitfalls",
+    "title": "Signal Pitfalls",
+    "id": "NGN061",
+    "priority": "P1",
+    "section": "Signals & Change Detection",
+    "category": "Signals"
+  },
+  {
+    "slug": "how-change-detection-works",
+    "title": "How Change Detection Works",
+    "id": "NGN062",
+    "priority": "P1",
+    "section": "Signals & Change Detection",
+    "category": "Change Detection"
+  },
+  {
+    "slug": "zone-js-and-ngzone",
+    "title": "Zone.js & NgZone",
+    "id": "NGN063",
+    "priority": "P1",
+    "section": "Signals & Change Detection",
+    "category": "Change Detection"
+  },
+  {
+    "slug": "onpush-change-detection",
+    "title": "OnPush Change Detection",
+    "id": "NGN064",
+    "priority": "P1",
+    "section": "Signals & Change Detection",
+    "category": "Change Detection"
+  },
+  {
+    "slug": "zoneless-angular",
+    "title": "Zoneless Angular",
+    "id": "NGN065",
+    "priority": "P1",
+    "section": "Signals & Change Detection",
+    "category": "Change Detection"
+  },
+  {
+    "slug": "changedetectorref-markforcheck-and-detectchanges",
+    "title": "ChangeDetectorRef: markForCheck & detectChanges",
+    "id": "NGN066",
+    "priority": "P1",
+    "section": "Signals & Change Detection",
+    "category": "Change Detection"
+  },
+  {
+    "slug": "running-outside-the-angular-zone",
+    "title": "Running Outside the Angular Zone",
+    "id": "NGN067",
+    "priority": "P1",
+    "section": "Signals & Change Detection",
+    "category": "Change Detection"
+  },
+  {
+    "slug": "expressionchangedafterithasbeenchecked-errors",
+    "title": "ExpressionChangedAfterItHasBeenChecked Errors",
+    "id": "NGN068",
+    "priority": "P1",
+    "section": "Signals & Change Detection",
+    "category": "Change Detection"
+  },
+  {
+    "slug": "change-detection-and-signals",
+    "title": "Change Detection & Signals",
+    "id": "NGN069",
+    "priority": "P1",
+    "section": "Signals & Change Detection",
+    "category": "Change Detection"
+  },
+  {
+    "slug": "immutability-and-change-detection",
+    "title": "Immutability & Change Detection",
+    "id": "NGN070",
+    "priority": "P1",
+    "section": "Signals & Change Detection",
+    "category": "Change Detection"
+  },
+  {
+    "slug": "observables-observers-and-subscriptions",
+    "title": "Observables, Observers & Subscriptions",
+    "id": "NGN071",
+    "priority": "P1",
+    "section": "RxJS",
+    "category": "RxJS Basics"
+  },
+  {
+    "slug": "subjects-subject-behaviorsubject-and-replaysubject",
+    "title": "Subjects: Subject, BehaviorSubject & ReplaySubject",
+    "id": "NGN072",
+    "priority": "P1",
+    "section": "RxJS",
+    "category": "RxJS Basics"
+  },
+  {
+    "slug": "cold-vs-hot-observables",
+    "title": "Cold vs Hot Observables",
+    "id": "NGN073",
+    "priority": "P1",
+    "section": "RxJS",
+    "category": "RxJS Basics"
+  },
+  {
+    "slug": "creation-operators",
+    "title": "Creation Operators",
+    "id": "NGN074",
+    "priority": "P1",
+    "section": "RxJS",
+    "category": "RxJS Basics"
+  },
+  {
+    "slug": "pipeable-operators-map-filter-and-tap",
+    "title": "Pipeable Operators: map, filter & tap",
+    "id": "NGN075",
+    "priority": "P1",
+    "section": "RxJS",
+    "category": "RxJS Basics"
+  },
+  {
+    "slug": "unsubscribing-and-takeuntildestroyed",
+    "title": "Unsubscribing & takeUntilDestroyed",
+    "id": "NGN076",
+    "priority": "P1",
+    "section": "RxJS",
+    "category": "RxJS Basics"
+  },
+  {
+    "slug": "async-pipe",
+    "title": "async Pipe",
+    "id": "NGN077",
+    "priority": "P1",
+    "section": "RxJS",
+    "category": "RxJS Basics"
+  },
+  {
+    "slug": "flattening-operators-switchmap-mergemap-concatmap-and-exhaustmap",
+    "title": "Flattening Operators: switchMap, mergeMap, concatMap & exhaustMap",
+    "id": "NGN078",
+    "priority": "P1",
+    "section": "RxJS",
+    "category": "Operators"
+  },
+  {
+    "slug": "combination-operators-combinelatest-forkjoin-and-withlatestfrom",
+    "title": "Combination Operators: combineLatest, forkJoin & withLatestFrom",
+    "id": "NGN079",
+    "priority": "P1",
+    "section": "RxJS",
+    "category": "Operators"
+  },
+  {
+    "slug": "error-handling-catcherror-and-retry",
+    "title": "Error Handling: catchError & retry",
+    "id": "NGN080",
+    "priority": "P1",
+    "section": "RxJS",
+    "category": "Operators"
+  },
+  {
+    "slug": "debouncetime-and-distinctuntilchanged",
+    "title": "debounceTime & distinctUntilChanged",
+    "id": "NGN081",
+    "priority": "P1",
+    "section": "RxJS",
+    "category": "Operators"
+  },
+  {
+    "slug": "sharereplay-and-multicasting",
+    "title": "shareReplay & Multicasting",
+    "id": "NGN082",
+    "priority": "P1",
+    "section": "RxJS",
+    "category": "Operators"
+  },
+  {
+    "slug": "schedulers-in-rxjs",
+    "title": "Schedulers in RxJS",
+    "id": "NGN083",
+    "priority": "P1",
+    "section": "RxJS",
+    "category": "Operators"
+  },
+  {
+    "slug": "marble-diagrams-and-testing",
+    "title": "Marble Diagrams & Testing",
+    "id": "NGN084",
+    "priority": "P1",
+    "section": "RxJS",
+    "category": "Operators"
+  },
+  {
+    "slug": "rxjs-for-http-calls",
+    "title": "RxJS for HTTP Calls",
+    "id": "NGN085",
+    "priority": "P1",
+    "section": "RxJS",
+    "category": "RxJS Patterns"
+  },
+  {
+    "slug": "search-with-rxjs",
+    "title": "Search with RxJS",
+    "id": "NGN086",
+    "priority": "P1",
+    "section": "RxJS",
+    "category": "RxJS Patterns"
+  },
+  {
+    "slug": "polling-and-real-time-streams",
+    "title": "Polling & Real-Time Streams",
+    "id": "NGN087",
+    "priority": "P1",
+    "section": "RxJS",
+    "category": "RxJS Patterns"
+  },
+  {
+    "slug": "memory-leaks-from-subscriptions",
+    "title": "Memory Leaks from Subscriptions",
+    "id": "NGN088",
+    "priority": "P1",
+    "section": "RxJS",
+    "category": "RxJS Patterns"
+  },
+  {
+    "slug": "angular-router-fundamentals",
+    "title": "Angular Router Fundamentals",
+    "id": "NGN089",
+    "priority": "P1",
+    "section": "Routing & Navigation",
+    "category": "Routing"
+  },
+  {
+    "slug": "route-parameters-and-query-params",
+    "title": "Route Parameters & Query Params",
+    "id": "NGN090",
+    "priority": "P1",
+    "section": "Routing & Navigation",
+    "category": "Routing"
+  },
+  {
+    "slug": "child-and-nested-routes",
+    "title": "Child & Nested Routes",
+    "id": "NGN091",
+    "priority": "P1",
+    "section": "Routing & Navigation",
+    "category": "Routing"
+  },
+  {
+    "slug": "lazy-loading-routes-and-loadcomponent",
+    "title": "Lazy Loading Routes & loadComponent",
+    "id": "NGN092",
+    "priority": "P1",
+    "section": "Routing & Navigation",
+    "category": "Routing"
+  },
+  {
+    "slug": "route-guards-canactivate-canmatch-and-candeactivate",
+    "title": "Route Guards: CanActivate, CanMatch & CanDeactivate",
+    "id": "NGN093",
+    "priority": "P1",
+    "section": "Routing & Navigation",
+    "category": "Routing"
+  },
+  {
+    "slug": "functional-guards-and-resolvers",
+    "title": "Functional Guards & Resolvers",
+    "id": "NGN094",
+    "priority": "P1",
+    "section": "Routing & Navigation",
+    "category": "Routing"
+  },
+  {
+    "slug": "router-events",
+    "title": "Router Events",
+    "id": "NGN095",
+    "priority": "P1",
+    "section": "Routing & Navigation",
+    "category": "Routing"
+  },
+  {
+    "slug": "route-input-binding",
+    "title": "Route Input Binding",
+    "id": "NGN096",
+    "priority": "P1",
+    "section": "Routing & Navigation",
+    "category": "Routing"
+  },
+  {
+    "slug": "preloading-strategies",
+    "title": "Preloading Strategies",
+    "id": "NGN097",
+    "priority": "P1",
+    "section": "Routing & Navigation",
+    "category": "Routing"
+  },
+  {
+    "slug": "named-outlets-and-auxiliary-routes",
+    "title": "Named Outlets & Auxiliary Routes",
+    "id": "NGN098",
+    "priority": "P1",
+    "section": "Routing & Navigation",
+    "category": "Advanced Routing"
+  },
+  {
+    "slug": "route-reuse-strategy",
+    "title": "Route Reuse Strategy",
+    "id": "NGN099",
+    "priority": "P1",
+    "section": "Routing & Navigation",
+    "category": "Advanced Routing"
+  },
+  {
+    "slug": "view-transitions-with-the-router",
+    "title": "View Transitions with the Router",
+    "id": "NGN100",
+    "priority": "P1",
+    "section": "Routing & Navigation",
+    "category": "Advanced Routing"
+  },
+  {
+    "slug": "handling-404-and-redirects",
+    "title": "Handling 404 & Redirects",
+    "id": "NGN101",
+    "priority": "P1",
+    "section": "Routing & Navigation",
+    "category": "Advanced Routing"
+  },
+  {
+    "slug": "breadcrumbs-and-route-data",
+    "title": "Breadcrumbs & Route Data",
+    "id": "NGN102",
+    "priority": "P1",
+    "section": "Routing & Navigation",
+    "category": "Advanced Routing"
+  },
+  {
+    "slug": "template-driven-forms",
+    "title": "Template-Driven Forms",
+    "id": "NGN103",
+    "priority": "P1",
+    "section": "Forms",
+    "category": "Template-Driven & Reactive Forms"
+  },
+  {
+    "slug": "reactive-forms-formcontrol-formgroup-and-formarray",
+    "title": "Reactive Forms: FormControl, FormGroup & FormArray",
+    "id": "NGN104",
+    "priority": "P1",
+    "section": "Forms",
+    "category": "Template-Driven & Reactive Forms"
+  },
+  {
+    "slug": "typed-reactive-forms",
+    "title": "Typed Reactive Forms",
+    "id": "NGN105",
+    "priority": "P1",
+    "section": "Forms",
+    "category": "Template-Driven & Reactive Forms"
+  },
+  {
+    "slug": "formbuilder",
+    "title": "FormBuilder",
+    "id": "NGN106",
+    "priority": "P1",
+    "section": "Forms",
+    "category": "Template-Driven & Reactive Forms"
+  },
+  {
+    "slug": "built-in-and-custom-validators",
+    "title": "Built-in & Custom Validators",
+    "id": "NGN107",
+    "priority": "P1",
+    "section": "Forms",
+    "category": "Template-Driven & Reactive Forms"
+  },
+  {
+    "slug": "async-validators",
+    "title": "Async Validators",
+    "id": "NGN108",
+    "priority": "P1",
+    "section": "Forms",
+    "category": "Template-Driven & Reactive Forms"
+  },
+  {
+    "slug": "cross-field-validation",
+    "title": "Cross-Field Validation",
+    "id": "NGN109",
+    "priority": "P1",
+    "section": "Forms",
+    "category": "Template-Driven & Reactive Forms"
+  },
+  {
+    "slug": "dynamic-forms",
+    "title": "Dynamic Forms",
+    "id": "NGN110",
+    "priority": "P1",
+    "section": "Forms",
+    "category": "Template-Driven & Reactive Forms"
+  },
+  {
+    "slug": "controlvalueaccessor-and-custom-form-controls",
+    "title": "ControlValueAccessor & Custom Form Controls",
+    "id": "NGN111",
+    "priority": "P1",
+    "section": "Forms",
+    "category": "Template-Driven & Reactive Forms"
+  },
+  {
+    "slug": "signal-forms-experimental",
+    "title": "Signal Forms (Experimental)",
+    "id": "NGN112",
+    "priority": "P1",
+    "section": "Forms",
+    "category": "Form Patterns"
+  },
+  {
+    "slug": "form-state-dirty-touched-and-pristine",
+    "title": "Form State: dirty, touched & pristine",
+    "id": "NGN113",
+    "priority": "P1",
+    "section": "Forms",
+    "category": "Form Patterns"
+  },
+  {
+    "slug": "displaying-validation-errors",
+    "title": "Displaying Validation Errors",
+    "id": "NGN114",
+    "priority": "P1",
+    "section": "Forms",
+    "category": "Form Patterns"
+  },
+  {
+    "slug": "large-and-multi-step-forms",
+    "title": "Large & Multi-Step Forms",
+    "id": "NGN115",
+    "priority": "P1",
+    "section": "Forms",
+    "category": "Form Patterns"
+  },
+  {
+    "slug": "accessible-forms-in-angular",
+    "title": "Accessible Forms in Angular",
+    "id": "NGN116",
+    "priority": "P1",
+    "section": "Forms",
+    "category": "Form Patterns"
+  },
+  {
+    "slug": "httpclient-fundamentals",
+    "title": "HttpClient Fundamentals",
+    "id": "NGN117",
+    "priority": "P1",
+    "section": "HTTP, Data & State Management",
+    "category": "HTTP"
+  },
+  {
+    "slug": "http-interceptors",
+    "title": "HTTP Interceptors",
+    "id": "NGN118",
+    "priority": "P1",
+    "section": "HTTP, Data & State Management",
+    "category": "HTTP"
+  },
+  {
+    "slug": "functional-interceptors",
+    "title": "Functional Interceptors",
+    "id": "NGN119",
+    "priority": "P1",
+    "section": "HTTP, Data & State Management",
+    "category": "HTTP"
+  },
+  {
+    "slug": "error-handling-for-http",
+    "title": "Error Handling for HTTP",
+    "id": "NGN120",
+    "priority": "P1",
+    "section": "HTTP, Data & State Management",
+    "category": "HTTP"
+  },
+  {
+    "slug": "caching-http-responses",
+    "title": "Caching HTTP Responses",
+    "id": "NGN121",
+    "priority": "P1",
+    "section": "HTTP, Data & State Management",
+    "category": "HTTP"
+  },
+  {
+    "slug": "retry-and-timeouts",
+    "title": "Retry & Timeouts",
+    "id": "NGN122",
+    "priority": "P1",
+    "section": "HTTP, Data & State Management",
+    "category": "HTTP"
+  },
+  {
+    "slug": "file-uploads-and-progress",
+    "title": "File Uploads & Progress",
+    "id": "NGN123",
+    "priority": "P1",
+    "section": "HTTP, Data & State Management",
+    "category": "HTTP"
+  },
+  {
+    "slug": "websockets-in-angular",
+    "title": "WebSockets in Angular",
+    "id": "NGN124",
+    "priority": "P1",
+    "section": "HTTP, Data & State Management",
+    "category": "HTTP"
+  },
+  {
+    "slug": "state-management-options-in-angular",
+    "title": "State Management Options in Angular",
+    "id": "NGN125",
+    "priority": "P1",
+    "section": "HTTP, Data & State Management",
+    "category": "State Management"
+  },
+  {
+    "slug": "service-with-signals-as-a-store",
+    "title": "Service with Signals as a Store",
+    "id": "NGN126",
+    "priority": "P1",
+    "section": "HTTP, Data & State Management",
+    "category": "State Management"
+  },
+  {
+    "slug": "ngrx-store-actions-reducers-and-selectors",
+    "title": "NgRx Store: Actions, Reducers & Selectors",
+    "id": "NGN127",
+    "priority": "P1",
+    "section": "HTTP, Data & State Management",
+    "category": "State Management"
+  },
+  {
+    "slug": "ngrx-effects",
+    "title": "NgRx Effects",
+    "id": "NGN128",
+    "priority": "P1",
+    "section": "HTTP, Data & State Management",
+    "category": "State Management"
+  },
+  {
+    "slug": "ngrx-signal-store",
+    "title": "NgRx Signal Store",
+    "id": "NGN129",
+    "priority": "P1",
+    "section": "HTTP, Data & State Management",
+    "category": "State Management"
+  },
+  {
+    "slug": "ngrx-entity",
+    "title": "NgRx Entity",
+    "id": "NGN130",
+    "priority": "P1",
+    "section": "HTTP, Data & State Management",
+    "category": "State Management"
+  },
+  {
+    "slug": "component-store",
+    "title": "Component Store",
+    "id": "NGN131",
+    "priority": "P1",
+    "section": "HTTP, Data & State Management",
+    "category": "State Management"
+  },
+  {
+    "slug": "ngxs-and-akita-overview",
+    "title": "NGXS & Akita Overview",
+    "id": "NGN132",
+    "priority": "P1",
+    "section": "HTTP, Data & State Management",
+    "category": "State Management"
+  },
+  {
+    "slug": "choosing-a-state-approach",
+    "title": "Choosing a State Approach",
+    "id": "NGN133",
+    "priority": "P1",
+    "section": "HTTP, Data & State Management",
+    "category": "State Management"
+  },
+  {
+    "slug": "normalising-state",
+    "title": "Normalising State",
+    "id": "NGN134",
+    "priority": "P1",
+    "section": "HTTP, Data & State Management",
+    "category": "State Management"
+  },
+  {
+    "slug": "server-side-rendering-in-angular",
+    "title": "Server-Side Rendering in Angular",
+    "id": "NGN135",
+    "priority": "P1",
+    "section": "Rendering, SSR & Styling",
+    "category": "SSR & Hydration"
+  },
+  {
+    "slug": "hydration-and-incremental-hydration",
+    "title": "Hydration & Incremental Hydration",
+    "id": "NGN136",
+    "priority": "P1",
+    "section": "Rendering, SSR & Styling",
+    "category": "SSR & Hydration"
+  },
+  {
+    "slug": "prerendering-and-static-generation",
+    "title": "Prerendering & Static Generation",
+    "id": "NGN137",
+    "priority": "P1",
+    "section": "Rendering, SSR & Styling",
+    "category": "SSR & Hydration"
+  },
+  {
+    "slug": "event-replay",
+    "title": "Event Replay",
+    "id": "NGN138",
+    "priority": "P1",
+    "section": "Rendering, SSR & Styling",
+    "category": "SSR & Hydration"
+  },
+  {
+    "slug": "transfer-state-and-http-caching-on-the-server",
+    "title": "Transfer State & HTTP Caching on the Server",
+    "id": "NGN139",
+    "priority": "P1",
+    "section": "Rendering, SSR & Styling",
+    "category": "SSR & Hydration"
+  },
+  {
+    "slug": "platform-checks-isplatformbrowser",
+    "title": "Platform Checks: isPlatformBrowser",
+    "id": "NGN140",
+    "priority": "P1",
+    "section": "Rendering, SSR & Styling",
+    "category": "SSR & Hydration"
+  },
+  {
+    "slug": "hybrid-rendering-and-route-level-render-modes",
+    "title": "Hybrid Rendering & Route-Level Render Modes",
+    "id": "NGN141",
+    "priority": "P1",
+    "section": "Rendering, SSR & Styling",
+    "category": "SSR & Hydration"
+  },
+  {
+    "slug": "component-styles-and-host",
+    "title": "Component Styles & :host",
+    "id": "NGN142",
+    "priority": "P1",
+    "section": "Rendering, SSR & Styling",
+    "category": "Styling & UI"
+  },
+  {
+    "slug": "angular-material",
+    "title": "Angular Material",
+    "id": "NGN143",
+    "priority": "P1",
+    "section": "Rendering, SSR & Styling",
+    "category": "Styling & UI"
+  },
+  {
+    "slug": "cdk-overlay-drag-and-drop-and-virtual-scroll",
+    "title": "CDK: Overlay, Drag & Drop & Virtual Scroll",
+    "id": "NGN144",
+    "priority": "P1",
+    "section": "Rendering, SSR & Styling",
+    "category": "Styling & UI"
+  },
+  {
+    "slug": "tailwind-with-angular",
+    "title": "Tailwind with Angular",
+    "id": "NGN145",
+    "priority": "P1",
+    "section": "Rendering, SSR & Styling",
+    "category": "Styling & UI"
+  },
+  {
+    "slug": "theming-and-design-tokens-in-angular",
+    "title": "Theming & Design Tokens in Angular",
+    "id": "NGN146",
+    "priority": "P1",
+    "section": "Rendering, SSR & Styling",
+    "category": "Styling & UI"
+  },
+  {
+    "slug": "animations-in-angular",
+    "title": "Animations in Angular",
+    "id": "NGN147",
+    "priority": "P1",
+    "section": "Rendering, SSR & Styling",
+    "category": "Styling & UI"
+  },
+  {
+    "slug": "internationalisation-with-angular-i18n",
+    "title": "Internationalisation with Angular i18n",
+    "id": "NGN148",
+    "priority": "P1",
+    "section": "Rendering, SSR & Styling",
+    "category": "Styling & UI"
+  },
+  {
+    "slug": "performance-profiling-with-angular-devtools",
+    "title": "Performance Profiling with Angular DevTools",
+    "id": "NGN149",
+    "priority": "P1",
+    "section": "Performance",
+    "category": "Runtime Performance"
+  },
+  {
+    "slug": "onpush-and-signals-for-performance",
+    "title": "OnPush & Signals for Performance",
+    "id": "NGN150",
+    "priority": "P1",
+    "section": "Performance",
+    "category": "Runtime Performance"
+  },
+  {
+    "slug": "trackby-and-for-track",
+    "title": "trackBy & @for track",
+    "id": "NGN151",
+    "priority": "P1",
+    "section": "Performance",
+    "category": "Runtime Performance"
+  },
+  {
+    "slug": "virtual-scrolling",
+    "title": "Virtual Scrolling",
+    "id": "NGN152",
+    "priority": "P1",
+    "section": "Performance",
+    "category": "Runtime Performance"
+  },
+  {
+    "slug": "avoiding-expensive-template-expressions",
+    "title": "Avoiding Expensive Template Expressions",
+    "id": "NGN153",
+    "priority": "P1",
+    "section": "Performance",
+    "category": "Runtime Performance"
+  },
+  {
+    "slug": "pure-pipes-for-performance",
+    "title": "Pure Pipes for Performance",
+    "id": "NGN154",
+    "priority": "P1",
+    "section": "Performance",
+    "category": "Runtime Performance"
+  },
+  {
+    "slug": "deferrable-views-for-performance",
+    "title": "Deferrable Views for Performance",
+    "id": "NGN155",
+    "priority": "P1",
+    "section": "Performance",
+    "category": "Runtime Performance"
+  },
+  {
+    "slug": "web-workers-in-angular",
+    "title": "Web Workers in Angular",
+    "id": "NGN156",
+    "priority": "P1",
+    "section": "Performance",
+    "category": "Runtime Performance"
+  },
+  {
+    "slug": "memory-leaks-in-angular-apps",
+    "title": "Memory Leaks in Angular Apps",
+    "id": "NGN157",
+    "priority": "P1",
+    "section": "Performance",
+    "category": "Runtime Performance"
+  },
+  {
+    "slug": "bundle-optimisation-and-budgets",
+    "title": "Bundle Optimisation & Budgets",
+    "id": "NGN158",
+    "priority": "P1",
+    "section": "Performance",
+    "category": "Load Performance"
+  },
+  {
+    "slug": "lazy-loading-and-code-splitting",
+    "title": "Lazy Loading & Code Splitting",
+    "id": "NGN159",
+    "priority": "P1",
+    "section": "Performance",
+    "category": "Load Performance"
+  },
+  {
+    "slug": "tree-shaking-and-standalone-apis",
+    "title": "Tree Shaking & Standalone APIs",
+    "id": "NGN160",
+    "priority": "P1",
+    "section": "Performance",
+    "category": "Load Performance"
+  },
+  {
+    "slug": "esbuild-and-the-application-builder",
+    "title": "esbuild & the Application Builder",
+    "id": "NGN161",
+    "priority": "P1",
+    "section": "Performance",
+    "category": "Load Performance"
+  },
+  {
+    "slug": "image-optimisation-with-ngoptimizedimage",
+    "title": "Image Optimisation with NgOptimizedImage",
+    "id": "NGN162",
+    "priority": "P1",
+    "section": "Performance",
+    "category": "Load Performance"
+  },
+  {
+    "slug": "core-web-vitals-in-angular-apps",
+    "title": "Core Web Vitals in Angular Apps",
+    "id": "NGN163",
+    "priority": "P1",
+    "section": "Performance",
+    "category": "Load Performance"
+  },
+  {
+    "slug": "preloading-and-prefetching",
+    "title": "Preloading & Prefetching",
+    "id": "NGN164",
+    "priority": "P1",
+    "section": "Performance",
+    "category": "Load Performance"
+  },
+  {
+    "slug": "testing-strategy-for-angular-apps",
+    "title": "Testing Strategy for Angular Apps",
+    "id": "NGN165",
+    "priority": "P1",
+    "section": "Testing & Code Quality",
+    "category": "Testing"
+  },
+  {
+    "slug": "testbed-fundamentals",
+    "title": "TestBed Fundamentals",
+    "id": "NGN166",
+    "priority": "P1",
+    "section": "Testing & Code Quality",
+    "category": "Testing"
+  },
+  {
+    "slug": "testing-components",
+    "title": "Testing Components",
+    "id": "NGN167",
+    "priority": "P1",
+    "section": "Testing & Code Quality",
+    "category": "Testing"
+  },
+  {
+    "slug": "testing-services-and-http-with-httptestingcontroller",
+    "title": "Testing Services & HTTP with HttpTestingController",
+    "id": "NGN168",
+    "priority": "P1",
+    "section": "Testing & Code Quality",
+    "category": "Testing"
+  },
+  {
+    "slug": "testing-signals",
+    "title": "Testing Signals",
+    "id": "NGN169",
+    "priority": "P1",
+    "section": "Testing & Code Quality",
+    "category": "Testing"
+  },
+  {
+    "slug": "testing-rxjs-with-marble-tests",
+    "title": "Testing RxJS with Marble Tests",
+    "id": "NGN170",
+    "priority": "P1",
+    "section": "Testing & Code Quality",
+    "category": "Testing"
+  },
+  {
+    "slug": "testing-forms",
+    "title": "Testing Forms",
+    "id": "NGN171",
+    "priority": "P1",
+    "section": "Testing & Code Quality",
+    "category": "Testing"
+  },
+  {
+    "slug": "testing-routing-and-guards",
+    "title": "Testing Routing & Guards",
+    "id": "NGN172",
+    "priority": "P1",
+    "section": "Testing & Code Quality",
+    "category": "Testing"
+  },
+  {
+    "slug": "component-harnesses",
+    "title": "Component Harnesses",
+    "id": "NGN173",
+    "priority": "P1",
+    "section": "Testing & Code Quality",
+    "category": "Testing"
+  },
+  {
+    "slug": "end-to-end-testing-with-playwright-and-cypress",
+    "title": "End-to-End Testing with Playwright & Cypress",
+    "id": "NGN174",
+    "priority": "P1",
+    "section": "Testing & Code Quality",
+    "category": "Testing"
+  },
+  {
+    "slug": "jest-and-vitest-in-angular",
+    "title": "Jest & Vitest in Angular",
+    "id": "NGN175",
+    "priority": "P1",
+    "section": "Testing & Code Quality",
+    "category": "Code Quality"
+  },
+  {
+    "slug": "eslint-for-angular",
+    "title": "ESLint for Angular",
+    "id": "NGN176",
+    "priority": "P1",
+    "section": "Testing & Code Quality",
+    "category": "Code Quality"
+  },
+  {
+    "slug": "code-review-for-angular",
+    "title": "Code Review for Angular",
+    "id": "NGN177",
+    "priority": "P1",
+    "section": "Testing & Code Quality",
+    "category": "Code Quality"
+  },
+  {
+    "slug": "angular-best-practices",
+    "title": "Angular Best Practices",
+    "id": "NGN178",
+    "priority": "P1",
+    "section": "Testing & Code Quality",
+    "category": "Code Quality"
+  },
+  {
+    "slug": "angular-s-built-in-xss-protection",
+    "title": "Angular's Built-in XSS Protection",
+    "id": "NGN179",
+    "priority": "P1",
+    "section": "Security",
+    "category": "Client Security"
+  },
+  {
+    "slug": "sanitisation-and-domsanitizer",
+    "title": "Sanitisation & DomSanitizer",
+    "id": "NGN180",
+    "priority": "P1",
+    "section": "Security",
+    "category": "Client Security"
+  },
+  {
+    "slug": "bypasssecuritytrust-risks",
+    "title": "bypassSecurityTrust Risks",
+    "id": "NGN181",
+    "priority": "P1",
+    "section": "Security",
+    "category": "Client Security"
+  },
+  {
+    "slug": "content-security-policy-in-angular",
+    "title": "Content Security Policy in Angular",
+    "id": "NGN182",
+    "priority": "P1",
+    "section": "Security",
+    "category": "Client Security"
+  },
+  {
+    "slug": "trusted-types-in-angular",
+    "title": "Trusted Types in Angular",
+    "id": "NGN183",
+    "priority": "P1",
+    "section": "Security",
+    "category": "Client Security"
+  },
+  {
+    "slug": "template-injection-risks",
+    "title": "Template Injection Risks",
+    "id": "NGN184",
+    "priority": "P1",
+    "section": "Security",
+    "category": "Client Security"
+  },
+  {
+    "slug": "authentication-in-angular-apps",
+    "title": "Authentication in Angular Apps",
+    "id": "NGN185",
+    "priority": "P1",
+    "section": "Security",
+    "category": "App Security"
+  },
+  {
+    "slug": "jwt-and-interceptors-for-auth",
+    "title": "JWT & Interceptors for Auth",
+    "id": "NGN186",
+    "priority": "P1",
+    "section": "Security",
+    "category": "App Security"
+  },
+  {
+    "slug": "route-guards-for-authorisation",
+    "title": "Route Guards for Authorisation",
+    "id": "NGN187",
+    "priority": "P1",
+    "section": "Security",
+    "category": "App Security"
+  },
+  {
+    "slug": "xsrf-protection-with-httpclient",
+    "title": "XSRF Protection with HttpClient",
+    "id": "NGN188",
+    "priority": "P1",
+    "section": "Security",
+    "category": "App Security"
+  },
+  {
+    "slug": "architecting-large-angular-applications",
+    "title": "Architecting Large Angular Applications",
+    "id": "NGN189",
+    "priority": "P1",
+    "section": "Architecture & Production",
+    "category": "Architecture"
+  },
+  {
+    "slug": "feature-based-structure-and-domains",
+    "title": "Feature-Based Structure & Domains",
+    "id": "NGN190",
+    "priority": "P1",
+    "section": "Architecture & Production",
+    "category": "Architecture"
+  },
+  {
+    "slug": "smart-vs-presentational-components",
+    "title": "Smart vs Presentational Components",
+    "id": "NGN191",
+    "priority": "P1",
+    "section": "Architecture & Production",
+    "category": "Architecture"
+  },
+  {
+    "slug": "nx-monorepos-with-angular",
+    "title": "Nx Monorepos with Angular",
+    "id": "NGN192",
+    "priority": "P1",
+    "section": "Architecture & Production",
+    "category": "Architecture"
+  },
+  {
+    "slug": "micro-frontends-with-module-federation-in-angular",
+    "title": "Micro-Frontends with Module Federation in Angular",
+    "id": "NGN193",
+    "priority": "P1",
+    "section": "Architecture & Production",
+    "category": "Architecture"
+  },
+  {
+    "slug": "shared-libraries-and-design-systems",
+    "title": "Shared Libraries & Design Systems",
+    "id": "NGN194",
+    "priority": "P1",
+    "section": "Architecture & Production",
+    "category": "Architecture"
+  },
+  {
+    "slug": "facade-pattern-in-angular",
+    "title": "Facade Pattern in Angular",
+    "id": "NGN195",
+    "priority": "P1",
+    "section": "Architecture & Production",
+    "category": "Architecture"
+  },
+  {
+    "slug": "migrating-angularjs-to-angular",
+    "title": "Migrating AngularJS to Angular",
+    "id": "NGN196",
+    "priority": "P1",
+    "section": "Architecture & Production",
+    "category": "Architecture"
+  },
+  {
+    "slug": "migrating-to-standalone-and-signals",
+    "title": "Migrating to Standalone & Signals",
+    "id": "NGN197",
+    "priority": "P1",
+    "section": "Architecture & Production",
+    "category": "Architecture"
+  },
+  {
+    "slug": "upgrading-angular-versions-with-ng-update",
+    "title": "Upgrading Angular Versions with ng update",
+    "id": "NGN198",
+    "priority": "P1",
+    "section": "Architecture & Production",
+    "category": "Architecture"
+  },
+  {
+    "slug": "building-and-deploying-angular-apps",
+    "title": "Building & Deploying Angular Apps",
+    "id": "NGN199",
+    "priority": "P1",
+    "section": "Architecture & Production",
+    "category": "Production & Debugging"
+  },
+  {
+    "slug": "environment-config-at-runtime",
+    "title": "Environment Config at Runtime",
+    "id": "NGN200",
+    "priority": "P1",
+    "section": "Architecture & Production",
+    "category": "Production & Debugging"
+  },
+  {
+    "slug": "docker-and-nginx-for-angular",
+    "title": "Docker & Nginx for Angular",
+    "id": "NGN201",
+    "priority": "P1",
+    "section": "Architecture & Production",
+    "category": "Production & Debugging"
+  },
+  {
+    "slug": "ci-cd-for-angular-projects",
+    "title": "CI/CD for Angular Projects",
+    "id": "NGN202",
+    "priority": "P1",
+    "section": "Architecture & Production",
+    "category": "Production & Debugging"
+  },
+  {
+    "slug": "error-handling-with-errorhandler",
+    "title": "Error Handling with ErrorHandler",
+    "id": "NGN203",
+    "priority": "P1",
+    "section": "Architecture & Production",
+    "category": "Production & Debugging"
+  },
+  {
+    "slug": "error-monitoring-and-logging-in-angular",
+    "title": "Error Monitoring & Logging in Angular",
+    "id": "NGN204",
+    "priority": "P1",
+    "section": "Architecture & Production",
+    "category": "Production & Debugging"
+  },
+  {
+    "slug": "debugging-with-angular-devtools",
+    "title": "Debugging with Angular DevTools",
+    "id": "NGN205",
+    "priority": "P1",
+    "section": "Architecture & Production",
+    "category": "Production & Debugging"
+  },
+  {
+    "slug": "debugging-change-detection-issues",
+    "title": "Debugging Change Detection Issues",
+    "id": "NGN206",
+    "priority": "P1",
+    "section": "Architecture & Production",
+    "category": "Production & Debugging"
+  },
+  {
+    "slug": "debugging-production-angular-errors",
+    "title": "Debugging Production Angular Errors",
+    "id": "NGN207",
+    "priority": "P1",
+    "section": "Architecture & Production",
+    "category": "Production & Debugging"
+  },
+  {
+    "slug": "pwas-and-service-workers-in-angular",
+    "title": "PWAs & Service Workers in Angular",
+    "id": "NGN208",
+    "priority": "P1",
+    "section": "Architecture & Production",
+    "category": "Production & Debugging"
+  },
+  {
+    "slug": "practice-angular-build-a-todo-app-with-signals",
+    "title": "Build a Todo App with Signals",
+    "id": "NGN209",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Component Building"
+  },
+  {
+    "slug": "practice-angular-build-a-tabs-component-with-content-projection",
+    "title": "Build a Tabs Component with Content Projection",
+    "id": "NGN210",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Component Building"
+  },
+  {
+    "slug": "practice-angular-build-a-reusable-modal-with-cdk-overlay",
+    "title": "Build a Reusable Modal with CDK Overlay",
+    "id": "NGN211",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Component Building"
+  },
+  {
+    "slug": "practice-angular-build-a-data-table-with-sorting-and-pagination",
+    "title": "Build a Data Table with Sorting & Pagination",
+    "id": "NGN212",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Component Building"
+  },
+  {
+    "slug": "practice-angular-build-an-autocomplete-with-rxjs",
+    "title": "Build an Autocomplete with RxJS",
+    "id": "NGN213",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Component Building"
+  },
+  {
+    "slug": "practice-angular-build-a-star-rating-as-a-custom-form-control",
+    "title": "Build a Star Rating as a Custom Form Control",
+    "id": "NGN214",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Component Building"
+  },
+  {
+    "slug": "practice-angular-build-a-dynamic-form-from-json",
+    "title": "Build a Dynamic Form from JSON",
+    "id": "NGN215",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Component Building"
+  },
+  {
+    "slug": "practice-angular-build-an-infinite-scroll-list",
+    "title": "Build an Infinite Scroll List",
+    "id": "NGN216",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Component Building"
+  },
+  {
+    "slug": "practice-angular-build-a-toast-notification-service",
+    "title": "Build a Toast Notification Service",
+    "id": "NGN217",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Component Building"
+  },
+  {
+    "slug": "practice-angular-search-with-debouncetime-and-switchmap",
+    "title": "Search with debounceTime & switchMap",
+    "id": "NGN218",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Reactivity & RxJS Challenges"
+  },
+  {
+    "slug": "practice-angular-cancel-stale-http-requests",
+    "title": "Cancel Stale HTTP Requests",
+    "id": "NGN219",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Reactivity & RxJS Challenges"
+  },
+  {
+    "slug": "practice-angular-polling-with-rxjs",
+    "title": "Polling with RxJS",
+    "id": "NGN220",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Reactivity & RxJS Challenges"
+  },
+  {
+    "slug": "practice-angular-combine-multiple-api-calls-with-forkjoin",
+    "title": "Combine Multiple API Calls with forkJoin",
+    "id": "NGN221",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Reactivity & RxJS Challenges"
+  },
+  {
+    "slug": "practice-angular-convert-observables-to-signals",
+    "title": "Convert Observables to Signals",
+    "id": "NGN222",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Reactivity & RxJS Challenges"
+  },
+  {
+    "slug": "practice-angular-shopping-cart-with-signals",
+    "title": "Shopping Cart with Signals",
+    "id": "NGN223",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Reactivity & RxJS Challenges"
+  },
+  {
+    "slug": "practice-angular-fix-a-subscription-memory-leak",
+    "title": "Fix a Subscription Memory Leak",
+    "id": "NGN224",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Reactivity & RxJS Challenges"
+  },
+  {
+    "slug": "practice-angular-undo-redo-with-signals",
+    "title": "Undo/Redo with Signals",
+    "id": "NGN225",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Reactivity & RxJS Challenges"
+  },
+  {
+    "slug": "practice-angular-real-time-updates-with-websockets",
+    "title": "Real-Time Updates with WebSockets",
+    "id": "NGN226",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Reactivity & RxJS Challenges"
+  },
+  {
+    "slug": "practice-angular-lazy-loaded-feature-routes",
+    "title": "Lazy-Loaded Feature Routes",
+    "id": "NGN227",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Routing, Forms & HTTP Challenges"
+  },
+  {
+    "slug": "practice-angular-auth-guard-with-redirect",
+    "title": "Auth Guard with Redirect",
+    "id": "NGN228",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Routing, Forms & HTTP Challenges"
+  },
+  {
+    "slug": "practice-angular-resolver-for-route-data",
+    "title": "Resolver for Route Data",
+    "id": "NGN229",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Routing, Forms & HTTP Challenges"
+  },
+  {
+    "slug": "practice-angular-multi-step-reactive-form",
+    "title": "Multi-Step Reactive Form",
+    "id": "NGN230",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Routing, Forms & HTTP Challenges"
+  },
+  {
+    "slug": "practice-angular-custom-async-validator",
+    "title": "Custom Async Validator",
+    "id": "NGN231",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Routing, Forms & HTTP Challenges"
+  },
+  {
+    "slug": "practice-angular-auth-interceptor-with-token-refresh",
+    "title": "Auth Interceptor with Token Refresh",
+    "id": "NGN232",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Routing, Forms & HTTP Challenges"
+  },
+  {
+    "slug": "practice-angular-global-http-error-handling",
+    "title": "Global HTTP Error Handling",
+    "id": "NGN233",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Routing, Forms & HTTP Challenges"
+  },
+  {
+    "slug": "practice-angular-file-upload-with-progress",
+    "title": "File Upload with Progress",
+    "id": "NGN234",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Routing, Forms & HTTP Challenges"
+  },
+  {
+    "slug": "practice-angular-unsaved-changes-guard",
+    "title": "Unsaved Changes Guard",
+    "id": "NGN235",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Routing, Forms & HTTP Challenges"
+  },
+  {
+    "slug": "practice-angular-ngrx-store-for-a-feature",
+    "title": "NgRx Store for a Feature",
+    "id": "NGN236",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "State & Architecture Challenges"
+  },
+  {
+    "slug": "practice-angular-ngrx-signal-store",
+    "title": "NgRx Signal Store",
+    "id": "NGN237",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "State & Architecture Challenges"
+  },
+  {
+    "slug": "practice-angular-facade-service-for-a-feature",
+    "title": "Facade Service for a Feature",
+    "id": "NGN238",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "State & Architecture Challenges"
+  },
+  {
+    "slug": "practice-angular-migrate-a-module-to-standalone",
+    "title": "Migrate a Module to Standalone",
+    "id": "NGN239",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "State & Architecture Challenges"
+  },
+  {
+    "slug": "practice-angular-migrate-a-component-to-signals",
+    "title": "Migrate a Component to Signals",
+    "id": "NGN240",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "State & Architecture Challenges"
+  },
+  {
+    "slug": "practice-angular-nx-monorepo-with-shared-library",
+    "title": "Nx Monorepo with Shared Library",
+    "id": "NGN241",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "State & Architecture Challenges"
+  },
+  {
+    "slug": "practice-angular-micro-frontend-with-module-federation",
+    "title": "Micro-Frontend with Module Federation",
+    "id": "NGN242",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "State & Architecture Challenges"
+  },
+  {
+    "slug": "practice-angular-smart-and-presentational-split",
+    "title": "Smart & Presentational Split",
+    "id": "NGN243",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "State & Architecture Challenges"
+  },
+  {
+    "slug": "practice-angular-design-a-reusable-component-library",
+    "title": "Design a Reusable Component Library",
+    "id": "NGN244",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "State & Architecture Challenges"
+  },
+  {
+    "slug": "practice-angular-fix-expressionchangedafterithasbeenchecked",
+    "title": "Fix ExpressionChangedAfterItHasBeenChecked",
+    "id": "NGN245",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Performance & Debugging Challenges"
+  },
+  {
+    "slug": "practice-angular-convert-to-onpush",
+    "title": "Convert to OnPush",
+    "id": "NGN246",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Performance & Debugging Challenges"
+  },
+  {
+    "slug": "practice-angular-virtualise-a-large-list",
+    "title": "Virtualise a Large List",
+    "id": "NGN247",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Performance & Debugging Challenges"
+  },
+  {
+    "slug": "practice-angular-reduce-bundle-size",
+    "title": "Reduce Bundle Size",
+    "id": "NGN248",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Performance & Debugging Challenges"
+  },
+  {
+    "slug": "practice-angular-add-defer-to-a-heavy-page",
+    "title": "Add @defer to a Heavy Page",
+    "id": "NGN249",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Performance & Debugging Challenges"
+  },
+  {
+    "slug": "practice-angular-fix-a-slow-template",
+    "title": "Fix a Slow Template",
+    "id": "NGN250",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Performance & Debugging Challenges"
+  },
+  {
+    "slug": "practice-angular-add-ssr-and-hydration",
+    "title": "Add SSR & Hydration",
+    "id": "NGN251",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Performance & Debugging Challenges"
+  },
+  {
+    "slug": "practice-angular-fix-a-hydration-mismatch",
+    "title": "Fix a Hydration Mismatch",
+    "id": "NGN252",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Performance & Debugging Challenges"
+  },
+  {
+    "slug": "practice-angular-upgrade-an-app-with-ng-update",
+    "title": "Upgrade an App with ng update",
+    "id": "NGN253",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Performance & Debugging Challenges"
+  }
+]

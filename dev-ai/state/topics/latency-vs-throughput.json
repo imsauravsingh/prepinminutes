@@ -1,0 +1,794 @@
+{
+  "slug": "latency-vs-throughput",
+  "domain": "system-design",
+  "type": "B",
+  "status": "COMPLETED_STATIC",
+  "contract": {
+    "version": 1,
+    "path": "/Users/saurav/Library/Application Support/Claude/scratch-workspaces/92f6c719-4a0e-4e43-ba24-2310b43680fc/b81d53c5-c622-4738-9f55-be5fb46988d5/scratch-2026-11-21-09b26a/prepinminutes/dev-ai/contracts/latency-vs-throughput.v1.json",
+    "objectives": [
+      "O1",
+      "O2",
+      "O3",
+      "O4",
+      "O5",
+      "O6"
+    ]
+  },
+  "revision": "0e61fb5148",
+  "files": [
+    "src/content/lessons/system-design/latency-vs-throughput.ts",
+    "src/content/lessons/system-design/latency-vs-throughput.check.mjs",
+    "src/components/lessons/rules/latency.ts",
+    "src/components/lessons/rules/latency.check.mjs"
+  ],
+  "counters": {
+    "invocations": 12,
+    "planning": 1,
+    "planningCorrection": 0,
+    "research": 0,
+    "alternatives": 0,
+    "approaches": 0,
+    "refinement": 2,
+    "arbitration": 0
+  },
+  "invocations": [
+    {
+      "at": "2026-12-11T06:21:13.718Z",
+      "agent": "learning-architect",
+      "task": "plan",
+      "revision": null
+    },
+    {
+      "at": "2026-12-11T06:22:56.614Z",
+      "agent": "lesson-engineer",
+      "task": "build",
+      "revision": null
+    },
+    {
+      "at": "2026-12-11T07:14:10.954Z",
+      "agent": "technical-reviewer",
+      "task": "review",
+      "revision": "07139788c9"
+    },
+    {
+      "at": "2026-12-11T07:15:31.899Z",
+      "agent": "candidate-reviewer",
+      "task": "review",
+      "revision": "07139788c9"
+    },
+    {
+      "at": "2026-12-11T07:15:44.030Z",
+      "agent": "ux-interaction-reviewer",
+      "task": "review",
+      "revision": "07139788c9"
+    },
+    {
+      "at": "2026-12-11T07:17:55.310Z",
+      "agent": "lesson-engineer",
+      "task": "refine",
+      "revision": "07139788c9"
+    },
+    {
+      "at": "2026-12-11T07:51:15.721Z",
+      "agent": "technical-reviewer",
+      "task": "review",
+      "revision": "4cf1812502"
+    },
+    {
+      "at": "2026-12-11T07:51:15.808Z",
+      "agent": "candidate-reviewer",
+      "task": "review",
+      "revision": "4cf1812502"
+    },
+    {
+      "at": "2026-12-11T07:51:15.895Z",
+      "agent": "ux-interaction-reviewer",
+      "task": "review",
+      "revision": "4cf1812502"
+    },
+    {
+      "at": "2026-12-11T07:58:13.585Z",
+      "agent": "ux-interaction-reviewer",
+      "task": "review",
+      "revision": "0e61fb5148"
+    },
+    {
+      "at": "2026-12-11T07:59:43.778Z",
+      "agent": "technical-reviewer",
+      "task": "review",
+      "revision": "0e61fb5148"
+    },
+    {
+      "at": "2026-12-11T07:59:43.817Z",
+      "agent": "candidate-reviewer",
+      "task": "review",
+      "revision": "0e61fb5148"
+    }
+  ],
+  "results": {
+    "technical-reviewer": {
+      "status": "PASS",
+      "revision": "0e61fb5148",
+      "contentRevision": "c49ec592d6",
+      "objectives": {
+        "O1": "MET",
+        "O2": "MET",
+        "O3": "MET",
+        "O4": "MET",
+        "O5": "MET",
+        "O6": "MET"
+      },
+      "inspected": {},
+      "reason": null,
+      "at": "2026-12-11T08:00:40.396Z"
+    },
+    "candidate-reviewer": {
+      "status": "PASS",
+      "revision": "0e61fb5148",
+      "contentRevision": "c49ec592d6",
+      "objectives": {
+        "O1": "MET",
+        "O2": "MET",
+        "O3": "MET",
+        "O4": "MET",
+        "O5": "MET",
+        "O6": "MET"
+      },
+      "inspected": {},
+      "reason": null,
+      "at": "2026-12-11T08:00:40.435Z"
+    },
+    "ux-interaction-reviewer": {
+      "status": "PASS",
+      "revision": "0e61fb5148",
+      "contentRevision": "c49ec592d6",
+      "objectives": {
+        "O1": "MET",
+        "O2": "MET",
+        "O3": "MET",
+        "O4": "MET",
+        "O5": "MET",
+        "O6": "MET"
+      },
+      "inspected": {
+        "header": {
+          "status": "PASS",
+          "evidence": "dev-ai/evidence/latency-vs-throughput/0e61fb5148/desktop-full.jpg, phone-full.jpg and desktop-step7.jpg",
+          "reference": "http-https-tls header per components.md"
+        },
+        "metric-tiles": {
+          "status": "PASS",
+          "evidence": "dev-ai/evidence/latency-vs-throughput/0e61fb5148/desktop-step3.jpg (160 / 16.0 / 100 ms / 300 ms, red edges), desktop-step6.jpg, desktop-step7.jpg (dashes on PrepSim/board steps are known backlog)",
+          "reference": "http-https-tls metric tiles"
+        },
+        "stage-controls": {
+          "status": "PASS",
+          "evidence": "dev-ai/evidence/latency-vs-throughput/0e61fb5148/desktop-step3.jpg, desktop-step6.jpg (speed 0.5x/1x/2x), desktop-step7.jpg (Full screen only), phone-step7.jpg",
+          "reference": "load-balancers-traffic stage controls"
+        },
+        "step-panel": {
+          "status": "PASS",
+          "evidence": "dev-ai/evidence/latency-vs-throughput/0e61fb5148/desktop-step3.jpg, desktop-step6.jpg, desktop-step7.jpg, phone-step7.jpg",
+          "reference": "http-https-tls step panel"
+        },
+        "learn-list": {
+          "status": "PASS",
+          "evidence": "dev-ai/evidence/latency-vs-throughput/0e61fb5148/desktop-step3.jpg (3 ticked), desktop-step6.jpg (6), desktop-step7.jpg (6), phone-step7.jpg",
+          "reference": "http-https-tls learn list"
+        },
+        "stepper": {
+          "status": "PASS",
+          "evidence": "dev-ai/evidence/latency-vs-throughput/0e61fb5148/desktop-stepper-step8.png, phone-stepper-step8.png, desktop-step7.jpg, phone-step7.jpg; report.json 'aligned (8 steps)'",
+          "reference": "dev-ai/evidence/_reference/desktop-stepper.png and phone-stepper.png"
+        },
+        "board": {
+          "status": "PASS",
+          "evidence": "dev-ai/evidence/latency-vs-throughput/0e61fb5148/desktop-step7.jpg, phone-step7.jpg (buttons only, none selected, prompt line, 3D tokens)",
+          "reference": "requirements-engineering (columns) and url-shortener (brief)"
+        },
+        "prepsim": {
+          "status": "PASS",
+          "evidence": "dev-ai/evidence/latency-vs-throughput/0e61fb5148/desktop-step6.jpg (title and speed, 3D counters, illustrative label, switches; idle dots and phone inner scroll known backlog)",
+          "reference": "url-shortener PrepSim"
+        },
+        "diagram": {
+          "status": "PASS",
+          "evidence": "dev-ai/evidence/latency-vs-throughput/0e61fb5148/desktop-step3.jpg, desktop-full.jpg, phone-full.jpg (3 labels, no overlap)",
+          "reference": "load-balancers-traffic diagram"
+        }
+      },
+      "reason": null,
+      "at": "2026-12-11T07:59:39.313Z"
+    }
+  },
+  "checks": {
+    "types": {
+      "status": "PASS",
+      "revision": "0e61fb5148",
+      "evidence": "dev-ai/evidence/latency-vs-throughput/0e61fb5148/types.log",
+      "at": "2026-12-11T07:56:24.386Z"
+    },
+    "lesson-check": {
+      "status": "PASS",
+      "revision": "0e61fb5148",
+      "evidence": "dev-ai/evidence/latency-vs-throughput/0e61fb5148/lesson-check.log",
+      "at": "2026-12-11T07:56:24.426Z"
+    },
+    "browser-desktop": {
+      "status": "PASS",
+      "revision": "0e61fb5148",
+      "evidence": "dev-ai/evidence/latency-vs-throughput/0e61fb5148/report.json",
+      "at": "2026-12-11T07:56:24.470Z"
+    },
+    "browser-phone": {
+      "status": "PASS",
+      "revision": "0e61fb5148",
+      "evidence": "dev-ai/evidence/latency-vs-throughput/0e61fb5148/report.json",
+      "at": "2026-12-11T07:56:24.510Z"
+    }
+  },
+  "findings": {
+    "4bce31403e9c": {
+      "id": "4bce31403e9c",
+      "reviewer": "technical-reviewer",
+      "severity": "MEDIUM",
+      "category": "accuracy",
+      "objective": "O5",
+      "step": 5,
+      "expected": "Statements about the table match its figures.",
+      "actual": "Step text says 'each row is roughly 10 times, or more, slower than the one before'. Steps between rows are 1000x, 5x, 2x, 5x, 2x, 10x (100 ns, 100 us, 0.5 ms, 1 ms, 5 ms, 10 ms, 100 ms), so the claim is false for four of six steps.",
+      "evidence": "src/content/lessons/system-design/latency-vs-throughput.ts:339; cards t1-t7 at lines 379-385",
+      "fix": "Say 'the list climbs from nanoseconds to about 100 ms, a span of roughly a million times; the big jumps are memory to SSD and a hop to a cross-region call'.",
+      "status": "RESOLVED",
+      "repeats": 0,
+      "revision": "07139788c9"
+    },
+    "57825ab0c66f": {
+      "id": "57825ab0c66f",
+      "reviewer": "technical-reviewer",
+      "severity": "MEDIUM",
+      "category": "accuracy",
+      "objective": "O3",
+      "step": 3,
+      "expected": "Step text matches the model: latency stays near service time to about 50%.",
+      "actual": "Text says 'Up to about 50% it stays near 20 ms', but at 50% the model gives 20/(1-0.5) = 40 ms, double the service time (scenario S2 itself lists 40 ms). Also the 'What changed' line calls S/(1-u) 'average wait'; it is the average time in system (wait plus service).",
+      "evidence": "latency-vs-throughput.ts:298 and :306; latency.ts:80",
+      "fix": "Reword to 'at 10-30% it is within about 1.4x of 20 ms; at 50% it has doubled to 40 ms' and change 'average wait' to 'average time in the system (waiting plus service)'.",
+      "status": "RESOLVED",
+      "repeats": 0,
+      "revision": "07139788c9"
+    },
+    "d2f5b07db864": {
+      "id": "d2f5b07db864",
+      "reviewer": "technical-reviewer",
+      "severity": "MEDIUM",
+      "category": "accuracy",
+      "objective": "O3",
+      "step": 3,
+      "expected": "The simplification is stated so a candidate does not repeat wrong magnitudes for a multi-worker pool.",
+      "actual": "The model treats 4 workers as one M/M/1 queue with S = 20 ms. For a real 4-worker pool (M/M/4) at 90% utilisation the mean time is about 59 ms (Erlang C 0.79, Wq about 39 ms), not 200 ms, and the knee is sharper but later. The shape and the headroom rule are right; the absolute numbers shown for '4 workers x 20 ms' overstate latency about 3x. The note only says 'simplified, illustrative, not a measurement'.",
+      "evidence": "latency.ts:10-16, :80; latency-vs-throughput.ts:298, :305-308; contract assumptions",
+      "fix": "Add to the 'What changed' list: 'Treats all workers as one queue; a real pool of several workers waits less at the same utilisation, but the same bend appears and the 60-70% rule still holds.' No model change needed.",
+      "status": "RESOLVED",
+      "repeats": 0,
+      "revision": "07139788c9"
+    },
+    "e14e458c2d37": {
+      "id": "e14e458c2d37",
+      "reviewer": "technical-reviewer",
+      "severity": "MEDIUM",
+      "category": "accuracy",
+      "objective": "O6",
+      "step": 6,
+      "expected": "A 'Throughput (req/s)' value that rises with batch size, or a clear label that it is capacity.",
+      "actual": "Producer rate is fixed at 100 items/s and even batch 1 can push 167/s, so achieved throughput is 100 items/s at every batch size; only capacity rises (167, 667, 952). The header tile is still titled 'Throughput (req/s)' and shows '167 to 952', and the sim's 'Items done' counter (a running total, not a rate) will not rise with the switch. The note text correctly says 'can push up to', so the lesson is honest, but the tile label and the contract's 'throughput counter rises' are not literally shown. Also sim sets arrival at 100/s but the 'Avg time per item' ignores queueing when capacity is nearly reached.",
+      "evidence": "latency-vs-throughput.ts:413, :94, :105-108; desktop-step6.jpg (Items done 0, tile '167 to 952')",
+      "fix": "Relabel the tile for this step to 'Max throughput per connection' (or add a counter 'Most it can push (items/s)' that changes with the switch), and in the text say 'at 100 items/s all three keep up; batching matters once the load is higher than 167/s'.",
+      "status": "RESOLVED",
+      "repeats": 0,
+      "revision": "07139788c9"
+    },
+    "e006f9f330ec": {
+      "id": "e006f9f330ec",
+      "reviewer": "technical-reviewer",
+      "severity": "LOW",
+      "category": "accuracy",
+      "objective": "O2",
+      "step": 2,
+      "expected": "Little-mode metrics are mutually consistent when workers are too few.",
+      "actual": "With 200 req/s, 40 ms, 4 workers the readout shows throughput 100, in flight 8 and average latency 40 ms, although the summary says requests will queue (so average time would exceed 40 ms). Acceptable for a sizing tool, but 'avg 40 ms' is then not what users would see.",
+      "evidence": "latency.ts:60-77, :107-108",
+      "fix": "Show avg as '40 ms + queue' or tone it 'warn' when workers < in flight; or note 'in flight = how many are active or waiting'.",
+      "status": "RESOLVED",
+      "repeats": 0,
+      "revision": "07139788c9"
+    },
+    "109754f85449": {
+      "id": "109754f85449",
+      "reviewer": "technical-reviewer",
+      "severity": "LOW",
+      "category": "accuracy",
+      "objective": "O4",
+      "step": 4,
+      "expected": "Percentile method is stated, since p50 of 20 values is 40.5 by interpolation.",
+      "actual": "Frames use nearest-rank (10th of 20 = 40 ms; 19th = 400 ms). Values are correct for that method (mean 2,014/20 = 100.7, without the 900: 1,114/19 = 58.6, p50 40, p95 400) but a candidate using the median of the two middle values would get 40.5.",
+      "evidence": "latency-vs-throughput.ts:20, :55, :63",
+      "fix": "Optional: change one value so the median is unambiguous, or write 'the 10th of 20 (about 40 ms)'.",
+      "status": "RESOLVED",
+      "repeats": 0,
+      "revision": "07139788c9"
+    },
+    "a6f4165730bc": {
+      "id": "a6f4165730bc",
+      "reviewer": "technical-reviewer",
+      "severity": "LOW",
+      "category": "accuracy",
+      "objective": "O6",
+      "step": 7,
+      "expected": "Claims about business impact are sourced or hedged.",
+      "actual": "'every extra 100 ms loses sales' is a folk statistic stated as fact.",
+      "evidence": "latency-vs-throughput.ts:439",
+      "fix": "Say 'extra delay costs sales' or 'a person is waiting on the button'.",
+      "status": "RESOLVED",
+      "repeats": 0,
+      "revision": "07139788c9"
+    },
+    "6ef4eec678c8": {
+      "id": "6ef4eec678c8",
+      "reviewer": "technical-reviewer",
+      "severity": "LOW",
+      "category": "engine",
+      "objective": "O3",
+      "step": 3,
+      "expected": "Engine change is additive and revision is reproducible.",
+      "actual": "Engine use is good: new rules module 'latency' registered in rules/index.ts, existing modules untouched, steps 2 and 3 share one module via hidden mode value; checks (13 and 12) pass in lesson-check.log. But revision 07139788c9 does not exist in git (HEAD is d0ab0b8) and the lesson, rules and check files are untracked, so I reviewed the working-tree files that match the evidence folder and cannot prove they are byte-identical to that revision.",
+      "evidence": "git rev-parse 07139788c9 fails; git status shows the files as untracked; src/components/lessons/rules/index.ts diff",
+      "fix": "Orchestrator: commit the files and re-run the gate against the real hash, or confirm the revision is a content hash.",
+      "status": "RESOLVED",
+      "repeats": 0,
+      "revision": "07139788c9"
+    },
+    "be2f8837d3ef": {
+      "id": "be2f8837d3ef",
+      "reviewer": "candidate-reviewer",
+      "severity": "MEDIUM",
+      "category": "clarity",
+      "objective": "O3",
+      "step": 3,
+      "expected": "Step text matches the numbers the reader sees when moving the slider.",
+      "actual": "Text says 'Up to about 50% it stays near 20 ms', but the model (and the next sentence's formula) gives 40 ms at 50%, which is double the 20 ms service time. A candidate who sets traffic 100 sees 40 ms and may doubt the rule.",
+      "evidence": "src/content/lessons/system-design/latency-vs-throughput.ts:298; src/components/lessons/rules/latency.ts (W = serviceMs/(1-u)); desktop-step3.jpg",
+      "fix": "Reword to 'At 10% it is 22 ms, at 50% it is 40 ms (twice the time alone), at 80% 100 ms, at 90% 200 ms, at 97.5% 800 ms'. Keep the 'near service time' claim only for low utilisation.",
+      "status": "RESOLVED",
+      "repeats": 0,
+      "revision": "07139788c9"
+    },
+    "caf0c7ff7fac": {
+      "id": "caf0c7ff7fac",
+      "reviewer": "candidate-reviewer",
+      "severity": "MEDIUM",
+      "category": "clarity",
+      "objective": "O5",
+      "step": 5,
+      "expected": "Guidance text is true of the table.",
+      "actual": "Step text says 'each row is roughly 10 times, or more, slower than the one before'. The rows are 100 ns, 100 µs, 0.5 ms, 1 ms, 5 ms, 10 ms, 100 ms, so several steps are only 2-5x. A candidate may memorise a false rule.",
+      "evidence": "src/content/lessons/system-design/latency-vs-throughput.ts:339 and 359-393; desktop-step5.jpg",
+      "fix": "Replace with 'Memory to cross-region spans about six orders of magnitude (100 ns to 100 ms); the big jumps are memory to SSD to network hop to cross-region.'",
+      "status": "RESOLVED",
+      "repeats": 0,
+      "revision": "07139788c9"
+    },
+    "cc34a7add252": {
+      "id": "cc34a7add252",
+      "reviewer": "candidate-reviewer",
+      "severity": "LOW",
+      "category": "coverage",
+      "objective": "O6",
+      "step": 6,
+      "expected": "Throughput counter visibly rises with batch size (contract acceptance).",
+      "actual": "The two live counters are 'Items done' and 'Avg time per item'. Throughput appears only in the switch note (667 then 952/s) and in the static top tile '167 to 952'. The trade is still clear, so the objective is met.",
+      "evidence": "desktop-step6.jpg; latency-vs-throughput.ts:105-108, 115, 122, 413",
+      "fix": "Optionally add a counter such as 'Max items/s' whose value follows the active switch.",
+      "status": "RESOLVED",
+      "repeats": 0,
+      "revision": "07139788c9"
+    },
+    "291cd0e1e163": {
+      "id": "291cd0e1e163",
+      "reviewer": "candidate-reviewer",
+      "severity": "LOW",
+      "category": "clarity",
+      "objective": "O1",
+      "step": 1,
+      "expected": "Tiles on step 1 are all explained.",
+      "actual": "The p95 tile shows '?' on step 1 before percentiles are taught, and the 'In flight' tile (8) appears before Little's Law. A beginner may find the unexplained tiles noisy.",
+      "evidence": "latency-vs-throughput.ts:216, 229, 242",
+      "fix": "Show '—' for tiles not yet taught, or mention that they are explained in later steps.",
+      "status": "RESOLVED",
+      "repeats": 0,
+      "revision": "07139788c9"
+    },
+    "f33f551a6495": {
+      "id": "f33f551a6495",
+      "reviewer": "candidate-reviewer",
+      "severity": "LOW",
+      "category": "accuracy",
+      "objective": "O4",
+      "step": 4,
+      "expected": "Median definition consistent with the data.",
+      "actual": "'The 10th of 20 is 40 ms' treats the median as the 10th value. With 20 values the median is between the 10th and 11th (40.5 ms). The difference is harmless for the lesson.",
+      "evidence": "latency-vs-throughput.ts:55",
+      "fix": "Say 'about 40 ms' or 'the middle of the sorted list'.",
+      "status": "RESOLVED",
+      "repeats": 0,
+      "revision": "07139788c9"
+    },
+    "f5d89eda8df6": {
+      "id": "f5d89eda8df6",
+      "reviewer": "candidate-reviewer",
+      "severity": "SUGGESTION",
+      "category": "coverage",
+      "objective": "O3",
+      "step": 3,
+      "expected": "Misconception 'adding servers cuts latency' is addressed.",
+      "actual": "It is only reachable through the Try It prompt ('add workers at 160') and the log line 'One request still takes N ms alone'. No step text states it.",
+      "evidence": "latency-vs-throughput.ts:312; rules/latency.ts onChange workers",
+      "fix": "Add one sentence to the step 3 text: more workers cut waiting, not the time one request takes.",
+      "status": "RESOLVED",
+      "repeats": 0,
+      "revision": "07139788c9"
+    },
+    "1581805fd9e0": {
+      "id": "1581805fd9e0",
+      "reviewer": "ux-interaction-reviewer",
+      "severity": "MEDIUM",
+      "category": "interaction",
+      "objective": "O6",
+      "step": 7,
+      "expected": "Text says 'Decide in your head first, then read the answer'; the reader picks a side, then sees the reason.",
+      "actual": "The board opens with 'Checkout click' already selected, so Pick: Latency first, the reason, the nuance and the verdict are on screen before the reader has decided anything. The reader never commits to a side; the other three cases reveal the same way on tap.",
+      "evidence": "desktop-step7.jpg, phone-step7.jpg; latency-vs-throughput.ts:432 (start: \"checkout\")",
+      "fix": "Remove `start` so the board opens with only the four case buttons (or add a hidden-until-tapped Pick row), so each case is read, decided, then revealed.",
+      "status": "RESOLVED",
+      "repeats": 0,
+      "revision": "07139788c9"
+    },
+    "75fa7a7459bb": {
+      "id": "75fa7a7459bb",
+      "reviewer": "ux-interaction-reviewer",
+      "severity": "LOW",
+      "category": "layout",
+      "objective": "O4",
+      "step": 4,
+      "expected": "PrepSim trace stage uses its height; counters sit close to the title.",
+      "actual": "About 150 px of empty stage between the title row and the four counter cards, and another large empty block under the frame stepper (1/6). The stage reads half-empty on desktop.",
+      "evidence": "desktop-step4.jpg",
+      "fix": "Optional: align trace content to the top of the stage or reduce the stage min-height for trace sims.",
+      "status": "RESOLVED",
+      "repeats": 0,
+      "revision": "07139788c9"
+    },
+    "66b382db3415": {
+      "id": "66b382db3415",
+      "reviewer": "ux-interaction-reviewer",
+      "severity": "LOW",
+      "category": "layout",
+      "objective": "O6",
+      "step": 7,
+      "expected": "Pick content uses the stage width.",
+      "actual": "Stage is mostly empty below the buttons before a pick. Known backlog (half-empty wide stages).",
+      "evidence": "desktop-step7.jpg, desktop-step5.jpg, desktop-step8.jpg",
+      "fix": "Optional: let pick cards stretch to equal thirds.",
+      "status": "OPEN",
+      "repeats": 0,
+      "revision": "0e61fb5148"
+    },
+    "0d8c539a2525": {
+      "id": "0d8c539a2525",
+      "reviewer": "ux-interaction-reviewer",
+      "severity": "LOW",
+      "category": "layout",
+      "objective": "O1",
+      "step": 3,
+      "expected": "Step 3 opens on a state that shows the lesson (the knee).",
+      "actual": "The step opens at 20 req/s with an empty waiting line and a 22 ms average, so the first view shows no queue or bend; the lesson appears only after the reader moves the slider as the Try It hint says.",
+      "evidence": "desktop-step3.jpg, phone-step3.jpg",
+      "fix": "Optional: start the Try It at 160 req/s so the queue and 100 ms average are visible, with the hint still prompting 180/195/240.",
+      "status": "RESOLVED",
+      "repeats": 0,
+      "revision": "07139788c9"
+    },
+    "13a376b95917": {
+      "id": "13a376b95917",
+      "reviewer": "technical-reviewer",
+      "severity": "LOW",
+      "category": "accuracy",
+      "objective": "O6",
+      "step": 6,
+      "expected": "A throughput figure that visibly follows the batch switch, or a tile label that says it is a maximum.",
+      "actual": "The tile is still titled 'Throughput (req/s)' but now reads 'max 167 to 952' (honest), and the live counters are still 'Items done' and 'Avg time per item'. The per-batch maximum (667, 952) appears only in the switch note, so the contract's 'throughput counter rises' is shown in text, not as a counter. The trade is still clear.",
+      "evidence": "src/content/lessons/system-design/latency-vs-throughput.ts:92-93 (counters), :130-150 (switch notes), :411 (tile); desktop-step6.jpg",
+      "fix": "Optional: add a counter 'Max items/s' that follows the switch.",
+      "status": "RESOLVED",
+      "repeats": 0,
+      "revision": "4cf1812502"
+    },
+    "263d070c41bf": {
+      "id": "263d070c41bf",
+      "reviewer": "technical-reviewer",
+      "severity": "LOW",
+      "category": "accuracy",
+      "objective": "O2",
+      "step": 2,
+      "expected": "Average latency in step 2 matches the 'requests will queue' summary when workers are too few.",
+      "actual": "At 200 req/s, 40 ms, 4 workers the readout still shows average 40 ms (now tone warn) although requests will queue, so real time would exceed 40 ms. Acceptable for a sizing tool.",
+      "evidence": "src/components/lessons/rules/latency.ts:179 and :108",
+      "fix": "Optional: show '40 ms + queue' when workers < in flight.",
+      "status": "RESOLVED",
+      "repeats": 0,
+      "revision": "4cf1812502"
+    },
+    "758cafacbaad": {
+      "id": "758cafacbaad",
+      "reviewer": "technical-reviewer",
+      "severity": "LOW",
+      "category": "accuracy",
+      "objective": "O5",
+      "step": 5,
+      "expected": "Rows compared in the same units of effort are consistent.",
+      "actual": "'Cache read over the network' is 1 ms while 'same-datacentre round trip' is 0.5 ms, though the row note says a cache read's cost is mostly the hop. A reader may wonder why the cache read is double the round trip. Both are order-of-magnitude figures and labelled so.",
+      "evidence": "latency-vs-throughput.ts:301-303 (rows), cards t3/t4",
+      "fix": "Optional: use 0.5 ms for both, or say 'about 0.5-1 ms'.",
+      "status": "RESOLVED",
+      "repeats": 0,
+      "revision": "4cf1812502"
+    },
+    "d5060b495130": {
+      "id": "d5060b495130",
+      "reviewer": "candidate-reviewer",
+      "severity": "LOW",
+      "category": "coverage",
+      "objective": "O6",
+      "step": 6,
+      "expected": "Throughput visibly rises with batch size (contract acceptance).",
+      "actual": "Live counters are 'Items done' and 'Avg time per item'; the per-batch throughput (667, 952 items/s) appears in the switch note and the 'max 167 to 952' tile. The trade is understandable and the objective is met.",
+      "evidence": "desktop-step6.jpg; latency-vs-throughput.ts:92-93, :130-150",
+      "fix": "Optional: a 'Max items/s' counter that follows the switch.",
+      "status": "RESOLVED",
+      "repeats": 0,
+      "revision": "4cf1812502"
+    },
+    "34fb3e82475d": {
+      "id": "34fb3e82475d",
+      "reviewer": "candidate-reviewer",
+      "severity": "LOW",
+      "category": "clarity",
+      "objective": "O3",
+      "step": 3,
+      "expected": "Step text is easy to scan on a phone.",
+      "actual": "The second paragraph packs five latency figures and the throughput cap into one block; correct, but dense for a beginner. The Try It numbers repeat it, so it is not essential.",
+      "evidence": "latency-vs-throughput.ts:270-273; desktop-step3.jpg",
+      "fix": "Optional: keep three figures (10%, 50%, 90%) in the text and leave the rest to the slider.",
+      "status": "RESOLVED",
+      "repeats": 0,
+      "revision": "4cf1812502"
+    },
+    "93b6d740cb28": {
+      "id": "93b6d740cb28",
+      "reviewer": "candidate-reviewer",
+      "severity": "SUGGESTION",
+      "category": "clarity",
+      "objective": "O3",
+      "step": 3,
+      "expected": "The 'adding servers does not shorten one request' misconception is easy to find.",
+      "actual": "It is now a bullet in 'What changed' ('More workers cut waiting, not the time one request takes') and in the Try It prompt, which fixes the earlier gap; it is still in a side list rather than the main text.",
+      "evidence": "latency-vs-throughput.ts:283; desktop-step3.jpg",
+      "fix": "Optional: promote to the main text.",
+      "status": "RESOLVED",
+      "repeats": 0,
+      "revision": "4cf1812502"
+    },
+    "c26b8a48a0e8": {
+      "id": "c26b8a48a0e8",
+      "reviewer": "ux-interaction-reviewer",
+      "severity": "MEDIUM",
+      "category": "interaction",
+      "objective": "O6",
+      "step": 7,
+      "expected": "Text says 'Decide in your head first, then read the answer'; the board opens with only the four case buttons and nothing selected, so the reader commits before the reason is shown.",
+      "actual": "Unchanged from the previous round: 'Checkout click' is highlighted and its Pick (Latency first), Why, Nuance and the verdict line are already visible on desktop and phone. Removing `start` from the lesson did not help because Board.tsx:368 is `useState(board.start ?? board.options[0].id)`, so a missing start selects the first option.",
+      "evidence": "dev-ai/evidence/latency-vs-throughput/4cf1812502/desktop-step7.jpg, phone-step7.jpg; src/components/lessons/Board.tsx:368; latency-vs-throughput.ts:427-445 (no start)",
+      "fix": "Additive, backward-compatible Board change: allow no selection when the lesson asks for it (for example `start: null` or `noStart: true`, state `string | null`, render only the buttons while null) and set it on this step. Existing boards keep today's default. Needs engine-change approval under the additive rule.",
+      "status": "RESOLVED",
+      "repeats": 0,
+      "revision": "4cf1812502"
+    },
+    "01e40cf7bc52": {
+      "id": "01e40cf7bc52",
+      "reviewer": "ux-interaction-reviewer",
+      "severity": "LOW",
+      "category": "layout",
+      "objective": "O4",
+      "step": 6,
+      "expected": "PrepSim idle frame reads clearly.",
+      "actual": "The initial frame of the batching sim shows three stray green dots floating off the dashed lanes and a large empty band between the counters and the lanes. It looks mid-animation rather than at rest. Cosmetic.",
+      "evidence": "desktop-step6.jpg",
+      "fix": "Optional: draw the idle frame with no dots, or lock dots to the lanes.",
+      "status": "RESOLVED",
+      "repeats": 0,
+      "revision": "4cf1812502"
+    },
+    "284662b01050": {
+      "id": "284662b01050",
+      "reviewer": "ux-interaction-reviewer",
+      "severity": "LOW",
+      "category": "layout",
+      "objective": "O4",
+      "step": 6,
+      "expected": "PrepSim idle frame at rest.",
+      "actual": "Three idle green dots sit off the dashed lanes. Known backlog.",
+      "evidence": "desktop-step6.jpg",
+      "fix": "Optional.",
+      "status": "OPEN",
+      "repeats": 0,
+      "revision": "0e61fb5148"
+    },
+    "3bb879158700": {
+      "id": "3bb879158700",
+      "reviewer": "technical-reviewer",
+      "severity": "LOW",
+      "category": "accuracy",
+      "objective": "O6",
+      "step": 6,
+      "expected": "A throughput figure that follows the batch switch.",
+      "actual": "Unchanged from the previous PASS: per-batch maximum (667, 952 items/s) is in the switch note and the 'max 167 to 952' tile, not a live counter. The trade is still correct and clear.",
+      "evidence": "latency-vs-throughput.ts:92-93, :130-150, :411",
+      "fix": "Optional: a 'Max items/s' counter that follows the switch.",
+      "status": "OPEN",
+      "repeats": 0,
+      "revision": "0e61fb5148"
+    },
+    "eb66935bacf8": {
+      "id": "eb66935bacf8",
+      "reviewer": "technical-reviewer",
+      "severity": "LOW",
+      "category": "accuracy",
+      "objective": "O2",
+      "step": 2,
+      "expected": "Average latency matches the 'requests will queue' summary when workers are too few.",
+      "actual": "Unchanged: 200 req/s, 40 ms, 4 workers still shows 40 ms average (tone warn). Acceptable for a sizing tool.",
+      "evidence": "src/components/lessons/rules/latency.ts:179 and :108",
+      "fix": "Optional: show '40 ms + queue'.",
+      "status": "OPEN",
+      "repeats": 0,
+      "revision": "0e61fb5148"
+    },
+    "97b777b612ab": {
+      "id": "97b777b612ab",
+      "reviewer": "technical-reviewer",
+      "severity": "LOW",
+      "category": "accuracy",
+      "objective": "O5",
+      "step": 5,
+      "expected": "Cache read and datacentre hop rows read consistently.",
+      "actual": "Unchanged: cache read over the network is 1 ms vs 0.5 ms for the hop; both labelled orders of magnitude.",
+      "evidence": "latency-vs-throughput.ts:301-303",
+      "fix": "Optional: use 'about 0.5-1 ms' for both.",
+      "status": "OPEN",
+      "repeats": 0,
+      "revision": "0e61fb5148"
+    },
+    "9ed850624393": {
+      "id": "9ed850624393",
+      "reviewer": "technical-reviewer",
+      "severity": "LOW",
+      "category": "engine",
+      "objective": "O6",
+      "step": 7,
+      "expected": "Engine change backward-compatible and its states shown.",
+      "actual": "Compatible: other lessons use start: 'admin'/'poll'/'lb' and still resolve as before; the default (omitted) still picks the first option. Evidence shows only the initial empty state (desktop-step7.jpg, phone-step7.jpg); the tapped state is unchanged code.",
+      "evidence": "Board.tsx:368-369; spof-redundancy.ts:519; types.ts:204",
+      "fix": "None required.",
+      "status": "OPEN",
+      "repeats": 0,
+      "revision": "0e61fb5148"
+    },
+    "4f5797ecdaef": {
+      "id": "4f5797ecdaef",
+      "reviewer": "candidate-reviewer",
+      "severity": "LOW",
+      "category": "coverage",
+      "objective": "O6",
+      "step": 6,
+      "expected": "Throughput visibly rises with batch size.",
+      "actual": "Unchanged: shown in the switch note and the 'max 167 to 952' tile, not a live counter. The trade is understandable.",
+      "evidence": "desktop-step6.jpg; latency-vs-throughput.ts:92-93, :130-150",
+      "fix": "Optional: 'Max items/s' counter.",
+      "status": "OPEN",
+      "repeats": 0,
+      "revision": "0e61fb5148"
+    },
+    "552a0c6543cb": {
+      "id": "552a0c6543cb",
+      "reviewer": "candidate-reviewer",
+      "severity": "LOW",
+      "category": "clarity",
+      "objective": "O3",
+      "step": 3,
+      "expected": "Step text scans easily on a phone.",
+      "actual": "Unchanged: second paragraph packs five latency figures; correct but dense. The Try It repeats them.",
+      "evidence": "latency-vs-throughput.ts:270-273; desktop-step3.jpg",
+      "fix": "Optional: keep three figures in the text.",
+      "status": "OPEN",
+      "repeats": 0,
+      "revision": "0e61fb5148"
+    },
+    "21e30a9ca3b5": {
+      "id": "21e30a9ca3b5",
+      "reviewer": "candidate-reviewer",
+      "severity": "LOW",
+      "category": "layout",
+      "objective": "O6",
+      "step": 7,
+      "expected": "Stage used well before a pick.",
+      "actual": "Before a pick the stage is mostly empty below the four buttons. Acceptable: the empty answer area is what makes the reader decide first, and the prompt line tells them what to do. The empty state is unambiguous on phone as well.",
+      "evidence": "desktop-step7.jpg; phone-step7.jpg",
+      "fix": "None required.",
+      "status": "OPEN",
+      "repeats": 0,
+      "revision": "0e61fb5148"
+    }
+  },
+  "blockers": {},
+  "history": [
+    {
+      "at": "2026-12-11T06:21:13.672Z",
+      "event": "started",
+      "type": "B"
+    },
+    {
+      "at": "2026-12-11T06:22:56.569Z",
+      "event": "contract",
+      "version": 1
+    },
+    {
+      "at": "2026-12-11T07:05:12.118Z",
+      "event": "revision",
+      "rev": "07139788c9"
+    },
+    {
+      "at": "2026-12-11T07:17:55.256Z",
+      "event": "round",
+      "kind": "refinement",
+      "n": 1
+    },
+    {
+      "at": "2026-12-11T07:49:10.207Z",
+      "event": "revision",
+      "rev": "4cf1812502"
+    },
+    {
+      "at": "2026-12-11T07:55:13.485Z",
+      "event": "round",
+      "kind": "refinement",
+      "n": 2
+    },
+    {
+      "at": "2026-12-11T07:55:26.430Z",
+      "event": "revision",
+      "rev": "0e61fb5148"
+    },
+    {
+      "at": "2026-12-11T08:00:40.476Z",
+      "event": "verified",
+      "revision": "0e61fb5148"
+    },
+    {
+      "at": "2026-12-11T08:00:40.525Z",
+      "event": "completed",
+      "revision": "0e61fb5148"
+    }
+  ],
+  "contentRevision": "c49ec592d6"
+}

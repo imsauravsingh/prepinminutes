@@ -1,0 +1,54 @@
+{
+  "slug": "api-communication-fundamentals",
+  "domain": "system-design",
+  "type": "B",
+  "status": "IMPLEMENTING",
+  "contract": {
+    "version": 1,
+    "path": "/Users/saurav/Desktop/development/codex/prepinminutes/dev-ai/contracts/api-communication-fundamentals.v1.json",
+    "objectives": [
+      "O1",
+      "O2",
+      "O3",
+      "O4"
+    ]
+  },
+  "revision": "caa0f9030b",
+  "files": [
+    "src/content/lessons/system-design/api-communication-fundamentals.ts",
+    "src/content/lessons/index.ts"
+  ],
+  "counters": {
+    "invocations": 0,
+    "planning": 1,
+    "planningCorrection": 0,
+    "research": 0,
+    "alternatives": 0,
+    "approaches": 0,
+    "refinement": 0,
+    "arbitration": 0
+  },
+  "invocations": [],
+  "results": {},
+  "checks": {},
+  "findings": {},
+  "blockers": {},
+  "history": [
+    {
+      "at": "2026-12-11T14:55:07.830Z",
+      "event": "started",
+      "type": "B"
+    },
+    {
+      "at": "2026-12-11T14:56:53.980Z",
+      "event": "contract",
+      "version": 1
+    },
+    {
+      "at": "2026-12-11T15:02:39.337Z",
+      "event": "revision",
+      "rev": "caa0f9030b"
+    }
+  ],
+  "contentRevision": "a04b5fc468"
+}

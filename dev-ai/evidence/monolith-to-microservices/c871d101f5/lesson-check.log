@@ -1,0 +1,25 @@
+ok - 7 steps with the planned engines, RECAP last
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: Same shop, two shapes
+    at file:///Users/saurav/Library/Application%20Support/Claude/scratch-workspaces/92f6c719-4a0e-4e43-ba24-2310b43680fc/b81d53c5-c622-4738-9f55-be5fb46988d5/scratch-2026-11-21-09b26a/prepinminutes/src/content/lessons/system-design/monolith-to-microservices.check.mjs:37:12
+    at ok (file:///Users/saurav/Library/Application%20Support/Claude/scratch-workspaces/92f6c719-4a0e-4e43-ba24-2310b43680fc/b81d53c5-c622-4738-9f55-be5fb46988d5/scratch-2026-11-21-09b26a/prepinminutes/src/content/lessons/system-design/monolith-to-microservices.check.mjs:10:3)
+    at file:///Users/saurav/Library/Application%20Support/Claude/scratch-workspaces/92f6c719-4a0e-4e43-ba24-2310b43680fc/b81d53c5-c622-4738-9f55-be5fb46988d5/scratch-2026-11-21-09b26a/prepinminutes/src/content/lessons/system-design/monolith-to-microservices.check.mjs:33:1
+    at ModuleJob.run (node:internal/modules/esm/module_job:569:25)
+    at async node:internal/modules/esm/loader:650:26
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5) {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: false,
+  expected: true,
+  operator: '==',
+  diff: 'simple'
+}
+
+Node.js v26.8.1
+LOOK - step 1 (Two shapes): 6 nodes in one stage
+LOOK - step 1 (Two shapes) step: 4 labels
+LOOK - step 1 (Two shapes) focus "1 · Monolith": 4 labels
+layout-lint: ok (7 steps)

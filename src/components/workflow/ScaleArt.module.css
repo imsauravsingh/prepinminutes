@@ -1,0 +1,210 @@
+/* ScaleArt: drawings for ScaleWait. Colours come from LiveScene's root. */
+.fig {
+  margin: 0;
+  display: grid;
+  gap: 6px;
+}
+.fig svg {
+  width: 100%;
+  max-width: 560px;
+  height: auto;
+  margin: 0 auto;
+  display: block;
+}
+.cap {
+  font-size: 15px;
+  font-weight: 700;
+  fill: var(--muted);
+}
+.tiny {
+  font-size: 12.5px;
+  font-weight: 700;
+  fill: var(--muted);
+}
+.num,
+.demand,
+.name {
+  font-size: 14px;
+  font-weight: 700;
+  fill: var(--ink);
+}
+.demand {
+  fill: var(--red-ink);
+}
+.crowd path,
+.crowd circle {
+  fill: var(--green-ink);
+  opacity: 0.85;
+  transition: fill 0.3s;
+}
+.crowd[data-hot] path,
+.crowd[data-hot] circle {
+  fill: var(--red-ink);
+}
+.flow {
+  fill: none;
+  stroke: var(--green-ink);
+  stroke-width: 3;
+  stroke-dasharray: 7 7;
+  stroke-linecap: round;
+  animation: flow 0.9s linear infinite;
+}
+.flow[data-s="hot"] {
+  stroke: var(--amber-ink);
+}
+.flow[data-s="stop"] {
+  stroke: var(--red-ink);
+  animation: none;
+  opacity: 0.55;
+}
+.head {
+  fill: none;
+  stroke: var(--green-ink);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.head[data-s="stop"] {
+  stroke: var(--red-ink);
+  opacity: 0.55;
+}
+@keyframes flow {
+  to {
+    stroke-dashoffset: -14;
+  }
+}
+.slot {
+  fill: var(--green);
+  stroke: var(--ink);
+  stroke-width: 1.8;
+  transition: fill 0.3s;
+}
+[data-s="hot"] > .slot {
+  fill: var(--amber);
+  stroke: var(--amber-ink);
+}
+[data-s="down"] > .slot {
+  fill: var(--red);
+  stroke: var(--red-ink);
+}
+.led {
+  fill: var(--green-ink);
+}
+.led[data-b] {
+  animation: blink 1.4s steps(2) infinite;
+}
+[data-s="hot"] .led {
+  fill: var(--amber-ink);
+}
+[data-s="down"] .led {
+  fill: var(--red-ink);
+  animation: none;
+}
+@keyframes blink {
+  50% {
+    opacity: 0.25;
+  }
+}
+.slit {
+  stroke: var(--ink);
+  stroke-opacity: 0.35;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+.cross {
+  fill: none;
+  stroke: var(--red-ink);
+  stroke-width: 5;
+  stroke-linecap: round;
+}
+.smoke circle {
+  fill: var(--muted);
+  opacity: 0.4;
+}
+.ghost {
+  stroke: var(--line-2);
+  stroke-width: 2;
+  stroke-dasharray: 4 5;
+}
+.gauge {
+  fill: #fff;
+  stroke: var(--line-2);
+  stroke-width: 1.8;
+}
+.fill {
+  fill: var(--green-ink);
+  transition: all 0.4s;
+}
+.fill[data-s="hot"] {
+  fill: var(--amber-ink);
+}
+.fill[data-s="down"] {
+  fill: var(--red-ink);
+  opacity: 0.35;
+}
+.lost {
+  fill: var(--red-ink);
+  opacity: 0.8;
+}
+.limit {
+  stroke: var(--ink);
+  stroke-width: 2.5;
+  stroke-dasharray: 5 3;
+}
+.balancer path:first-child {
+  fill: var(--amber);
+  stroke: var(--ink);
+  stroke-width: 1.8;
+}
+.split {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.load {
+  fill: #fff;
+  stroke: var(--line-2);
+}
+.loadFill {
+  fill: var(--green-ink);
+  transition: width 0.4s;
+}
+[data-s="hot"] .loadFill {
+  fill: var(--amber-ink);
+}
+.spare rect {
+  fill: var(--green);
+  stroke: var(--green-ink);
+  stroke-width: 1.5;
+}
+.spare text {
+  font-size: 11px;
+  font-weight: 700;
+  fill: var(--green-ink);
+}
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  justify-content: center;
+  padding: 0 10px 6px;
+  font-size: 13px;
+  color: var(--muted);
+  text-align: center;
+}
+.legend b {
+  color: var(--red-ink);
+}
+@media (prefers-reduced-motion: reduce) {
+  .flow,
+  .led[data-b] {
+    animation: none;
+  }
+  .fill,
+  .loadFill,
+  .slot {
+    transition: none;
+  }
+}

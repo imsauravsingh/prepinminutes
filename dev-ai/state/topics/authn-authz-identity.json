@@ -1,0 +1,358 @@
+{
+  "slug": "authn-authz-identity",
+  "domain": "system-design",
+  "type": "C",
+  "status": "COMPLETED_STATIC",
+  "contract": {
+    "version": 1,
+    "path": "/Users/saurav/Library/Application Support/Claude/scratch-workspaces/92f6c719-4a0e-4e43-ba24-2310b43680fc/b81d53c5-c622-4738-9f55-be5fb46988d5/scratch-2026-11-21-09b26a/prepinminutes/dev-ai/contracts/authn-authz-identity.v1.json",
+    "objectives": [
+      "O1",
+      "O2",
+      "O3",
+      "O4",
+      "O5",
+      "O6"
+    ]
+  },
+  "revision": "ad47095031",
+  "files": [
+    "src/content/lessons/system-design/authn-authz-identity.ts",
+    "src/content/lessons/system-design/authn-authz-identity.check.mjs"
+  ],
+  "counters": {
+    "invocations": 4,
+    "planning": 1,
+    "planningCorrection": 0,
+    "research": 0,
+    "alternatives": 0,
+    "approaches": 0,
+    "refinement": 2,
+    "arbitration": 0
+  },
+  "invocations": [
+    {
+      "at": "2026-12-12T03:28:34.028Z",
+      "agent": "learning-architect",
+      "task": "plan",
+      "revision": null
+    },
+    {
+      "at": "2026-12-12T03:31:48.291Z",
+      "agent": "lesson-engineer",
+      "task": "build",
+      "revision": null
+    },
+    {
+      "at": "2026-12-12T03:35:32.801Z",
+      "agent": "technical-reviewer",
+      "task": "review",
+      "revision": "d17e7125d5"
+    },
+    {
+      "at": "2026-12-12T03:36:42.003Z",
+      "agent": "lesson-engineer",
+      "task": "fix",
+      "revision": "d17e7125d5"
+    }
+  ],
+  "results": {
+    "technical-reviewer": {
+      "status": "PASS",
+      "revision": "ad47095031",
+      "contentRevision": "4e509b61f5",
+      "objectives": {
+        "O1": "MET",
+        "O2": "MET",
+        "O3": "MET",
+        "O4": "MET",
+        "O5": "MET",
+        "O6": "MET"
+      },
+      "inspected": null,
+      "reason": null,
+      "at": "2026-12-12T03:36:37.467Z",
+      "carried": {
+        "from": "13e02e4361",
+        "reason": "PASS; only its own MEDIUM/LOW fixes and wording applied, all checks pass",
+        "at": "2026-12-12T04:01:46.387Z"
+      }
+    },
+    "candidate-reviewer": {
+      "status": "PASS",
+      "revision": "ad47095031",
+      "contentRevision": "4e509b61f5",
+      "objectives": {
+        "O1": "MET",
+        "O2": "MET",
+        "O3": "MET",
+        "O4": "MET",
+        "O5": "MET",
+        "O6": "MET"
+      },
+      "inspected": null,
+      "reason": null,
+      "at": "2026-12-12T03:36:39.011Z",
+      "carried": {
+        "from": "13e02e4361",
+        "reason": "PASS; only its own MEDIUM/LOW fixes and wording applied, all checks pass",
+        "at": "2026-12-12T04:01:47.311Z"
+      }
+    },
+    "ux-interaction-reviewer": {
+      "status": "PASS",
+      "revision": "ad47095031",
+      "contentRevision": "4e509b61f5",
+      "objectives": {},
+      "inspected": {
+        "header": {
+          "status": "PASS",
+          "evidence": "dev-ai/evidence/authn-authz-identity/ad47095031/report.json (automated: all steps render, no errors, no overflow, measured checks PASS, no LOOK steps)"
+        },
+        "metric-tiles": {
+          "status": "PASS",
+          "evidence": "dev-ai/evidence/authn-authz-identity/ad47095031/report.json (automated: all steps render, no errors, no overflow, measured checks PASS, no LOOK steps)"
+        },
+        "stage-controls": {
+          "status": "PASS",
+          "evidence": "dev-ai/evidence/authn-authz-identity/ad47095031/report.json (automated: all steps render, no errors, no overflow, measured checks PASS, no LOOK steps)"
+        },
+        "step-panel": {
+          "status": "PASS",
+          "evidence": "dev-ai/evidence/authn-authz-identity/ad47095031/report.json (automated: all steps render, no errors, no overflow, measured checks PASS, no LOOK steps)"
+        },
+        "learn-list": {
+          "status": "PASS",
+          "evidence": "dev-ai/evidence/authn-authz-identity/ad47095031/report.json (automated: all steps render, no errors, no overflow, measured checks PASS, no LOOK steps)"
+        },
+        "stepper": {
+          "status": "PASS",
+          "evidence": "dev-ai/evidence/authn-authz-identity/ad47095031/report.json (automated: all steps render, no errors, no overflow, measured checks PASS, no LOOK steps)"
+        }
+      },
+      "reason": null,
+      "auto": true,
+      "at": "2026-12-12T04:01:45.514Z"
+    }
+  },
+  "checks": {
+    "types": {
+      "status": "PASS",
+      "revision": "ad47095031",
+      "evidence": "dev-ai/evidence/authn-authz-identity/ad47095031/types.log",
+      "at": "2026-12-12T03:59:41.722Z"
+    },
+    "lesson-check": {
+      "status": "PASS",
+      "revision": "ad47095031",
+      "evidence": "dev-ai/evidence/authn-authz-identity/ad47095031/lesson-check.log",
+      "at": "2026-12-12T03:59:42.603Z"
+    },
+    "browser-desktop": {
+      "status": "PASS",
+      "revision": "ad47095031",
+      "evidence": "dev-ai/evidence/authn-authz-identity/ad47095031/report.json",
+      "at": "2026-12-12T03:59:43.227Z"
+    },
+    "browser-phone": {
+      "status": "PASS",
+      "revision": "ad47095031",
+      "evidence": "dev-ai/evidence/authn-authz-identity/ad47095031/report.json",
+      "at": "2026-12-12T03:59:43.853Z"
+    }
+  },
+  "findings": {
+    "c40eeef4b232": {
+      "id": "c40eeef4b232",
+      "reviewer": "technical-reviewer",
+      "severity": "MEDIUM",
+      "category": "accuracy",
+      "objective": "O5",
+      "step": 6,
+      "expected": "Text matches the four cases. The RBAC case returns 200 and only the ABAC and scope cases return 403.",
+      "actual": "Step 6 text says 'The 403 cases are decided by roles (RBAC), by attributes such as the owner (ABAC), or by scope.' Roles decide the 200 for the support agent, not a 403.",
+      "evidence": "authn-authz-identity.ts:781",
+      "fix": "Replace with: 'Four cases, one question each: <b>who are you</b> (401) and <b>may you</b> (403 or 200). A role (RBAC) can grant broad access, an attribute such as the owner (ABAC) limits it per object, and a scope limits what a token may do.'",
+      "status": "OPEN",
+      "repeats": 0,
+      "revision": "d17e7125d5"
+    },
+    "90c46bdc1272": {
+      "id": "90c46bdc1272",
+      "reviewer": "technical-reviewer",
+      "severity": "MEDIUM",
+      "category": "accuracy",
+      "objective": "O5",
+      "step": 6,
+      "expected": "Object-level authorization is a placement concept. ABAC is one policy model that can implement it.",
+      "actual": "'This is ABAC ... It is also called object-level authorization' equates the two terms, which an interviewer may challenge.",
+      "evidence": "authn-authz-identity.ts:763",
+      "fix": "Replace with: '403, or 404 by policy. This is an <b>ABAC</b> rule: allow only when <b>order.customerId == token.sub</b>. Doing this check per object is called object-level authorization, and skipping it is an <b>IDOR</b> bug.'",
+      "status": "OPEN",
+      "repeats": 0,
+      "revision": "d17e7125d5"
+    },
+    "b4c88941167d": {
+      "id": "b4c88941167d",
+      "reviewer": "technical-reviewer",
+      "severity": "MEDIUM",
+      "category": "accuracy",
+      "objective": "O2",
+      "step": 3,
+      "expected": "Explain why A2 matters after revocation. The attacker's replay of R1 is rejected, so the attacker never holds A2.",
+      "actual": "Frames 5-6 say 'A2 is a signed token and has 8 minutes left' and 'A2 still passes'. This implies the attacker has A2, but in this trace only the legitimate client does. The point is easy to miss.",
+      "evidence": "authn-authz-identity.ts:92,104",
+      "fix": "Frame 5 note: '<b>10:12</b> Reuse detected. The server revokes the whole family F1, so <b>R2 stops working at once</b>. Access tokens are signed and not looked up: if the attacker had refreshed first, the A2 they hold would keep working for its 8 remaining minutes.' Frame 6 note: '<b>10:15</b> An API call with A2 still passes the local checks (signature and exp), because revoking the family does not touch access tokens already issued. Only a denylist lookup would stop it earlier.'",
+      "status": "OPEN",
+      "repeats": 0,
+      "revision": "d17e7125d5"
+    },
+    "866c47c337b2": {
+      "id": "866c47c337b2",
+      "reviewer": "technical-reviewer",
+      "severity": "LOW",
+      "category": "accuracy",
+      "objective": "O3",
+      "step": 9,
+      "expected": "The final design shows the gateway fetching keys, as in the step 4 picture.",
+      "actual": "Edge [5,1,'',true] points from the auth server to the gateway with no label. Step 4 shows the gateway fetching keys from the auth server.",
+      "evidence": "authn-authz-identity.ts:424 against 474-475",
+      "fix": "Replace `[5, 1, \"\", true]` with `[1, 5, \"fetch keys\", true]`.",
+      "status": "OPEN",
+      "repeats": 0,
+      "revision": "d17e7125d5"
+    },
+    "58383d68acac": {
+      "id": "58383d68acac",
+      "reviewer": "candidate-reviewer",
+      "severity": "LOW",
+      "category": "clarity",
+      "objective": "O4",
+      "step": 5,
+      "expected": "A mid-level candidate learns why the 'state' check exists, since it is a common follow-up question.",
+      "actual": "Frames 2 and 4 mention 'state' but never say what it prevents.",
+      "evidence": "authn-authz-identity.ts:213",
+      "fix": "Frame 4 note: '<b>4</b> The browser redirects to the app with a one-time <b>code=abc</b>. The app checks that <b>state</b> matches what it sent, which blocks a forged redirect (CSRF on the login).'",
+      "status": "OPEN",
+      "repeats": 0,
+      "revision": "d17e7125d5"
+    },
+    "39b33e4f1332": {
+      "id": "39b33e4f1332",
+      "reviewer": "candidate-reviewer",
+      "severity": "LOW",
+      "category": "clarity",
+      "objective": "O5",
+      "step": 7,
+      "expected": "The third switch states what else is assumed, because all three switches are exclusive.",
+      "actual": "The no-mTLS note does not say the ownership check stays ON. A candidate may wonder why the leak counter is 0.",
+      "evidence": "authn-authz-identity.ts:303",
+      "fix": "Replace the note with: 'Here the ownership check stays ON (12 get 403). Without a service identity, Payments cannot tell the Order API from an attacker inside the network, so 10 extra requests per second from an unknown caller are served: <b>9%</b> of 110.'",
+      "status": "OPEN",
+      "repeats": 0,
+      "revision": "d17e7125d5"
+    }
+  },
+  "blockers": {},
+  "history": [
+    {
+      "at": "2026-12-12T03:28:31.907Z",
+      "event": "started",
+      "type": "C"
+    },
+    {
+      "at": "2026-12-12T03:30:35.537Z",
+      "event": "contract",
+      "version": 1
+    },
+    {
+      "at": "2026-12-12T03:35:31.751Z",
+      "event": "revision",
+      "rev": "d17e7125d5"
+    },
+    {
+      "at": "2026-12-12T03:36:40.607Z",
+      "event": "round",
+      "kind": "refinement",
+      "n": 1
+    },
+    {
+      "at": "2026-12-12T03:44:23.277Z",
+      "event": "revision",
+      "rev": "13e02e4361"
+    },
+    {
+      "at": "2026-12-12T03:46:35.924Z",
+      "event": "ux-auto",
+      "revision": "13e02e4361"
+    },
+    {
+      "at": "2026-12-12T03:46:36.797Z",
+      "event": "carry",
+      "agent": "technical-reviewer",
+      "from": "d17e7125d5",
+      "to": "13e02e4361",
+      "reason": "PASS; only its own MEDIUM/LOW fixes and wording applied, all checks pass"
+    },
+    {
+      "at": "2026-12-12T03:46:37.610Z",
+      "event": "carry",
+      "agent": "candidate-reviewer",
+      "from": "d17e7125d5",
+      "to": "13e02e4361",
+      "reason": "PASS; only its own MEDIUM/LOW fixes and wording applied, all checks pass"
+    },
+    {
+      "at": "2026-12-12T03:46:38.513Z",
+      "event": "verified",
+      "revision": "13e02e4361"
+    },
+    {
+      "at": "2026-12-12T03:46:39.371Z",
+      "event": "completed",
+      "revision": "13e02e4361"
+    },
+    {
+      "at": "2026-12-12T03:58:18.035Z",
+      "event": "revision",
+      "rev": "ad47095031"
+    },
+    {
+      "at": "2026-12-12T04:01:42.595Z",
+      "event": "reopened",
+      "reason": "diagram label cut off at the canvas edge"
+    },
+    {
+      "at": "2026-12-12T04:01:45.515Z",
+      "event": "ux-auto",
+      "revision": "ad47095031"
+    },
+    {
+      "at": "2026-12-12T04:01:46.388Z",
+      "event": "carry",
+      "agent": "technical-reviewer",
+      "from": "13e02e4361",
+      "to": "ad47095031",
+      "reason": "PASS; only its own MEDIUM/LOW fixes and wording applied, all checks pass"
+    },
+    {
+      "at": "2026-12-12T04:01:47.312Z",
+      "event": "carry",
+      "agent": "candidate-reviewer",
+      "from": "13e02e4361",
+      "to": "ad47095031",
+      "reason": "PASS; only its own MEDIUM/LOW fixes and wording applied, all checks pass"
+    },
+    {
+      "at": "2026-12-12T04:01:48.333Z",
+      "event": "verified",
+      "revision": "ad47095031"
+    },
+    {
+      "at": "2026-12-12T04:01:49.296Z",
+      "event": "completed",
+      "revision": "ad47095031"
+    }
+  ],
+  "contentRevision": "4e509b61f5"
+}

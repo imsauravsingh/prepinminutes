@@ -1,0 +1,58 @@
+{
+  "status": "PASS",
+  "revision": "23f2e8776b",
+  "summary": "HIGH fixed: whole ring visible on phone; desktop not crowded. Phone labels small (engine backlog; Full screen hint accepted).",
+  "findings": [
+    {
+      "severity": "LOW",
+      "category": "layout",
+      "step": 7,
+      "expected": "Labels ~8px or hint",
+      "actual": "5-7px; hint present",
+      "evidence": "phone-step7.jpg",
+      "fix": "Engine backlog"
+    }
+  ],
+  "inspected": {
+    "header": {
+      "status": "PASS",
+      "evidence": "desktop-full.jpg, phone-full.jpg"
+    },
+    "metric-tiles": {
+      "status": "PASS",
+      "evidence": "phone-step4.jpg, phone-step6.jpg"
+    },
+    "stage-controls": {
+      "status": "PASS",
+      "evidence": "desktop-step4.jpg, phone-step3.jpg"
+    },
+    "step-panel": {
+      "status": "PASS",
+      "evidence": "desktop-step4.jpg, phone-full.jpg"
+    },
+    "learn-list": {
+      "status": "PASS",
+      "evidence": "desktop-step4.jpg, phone-full.jpg"
+    },
+    "stepper": {
+      "status": "PASS",
+      "evidence": "desktop/phone-stepper-step1.png, step10.png, report.json"
+    },
+    "board": {
+      "status": "PASS",
+      "evidence": "desktop-step9.jpg, phone-step9.jpg (orchestrator inspection: desktop clean; phone shows known columns backlog item, not worse)"
+    },
+    "prepsim": {
+      "status": "PASS",
+      "evidence": "desktop-step1.jpg, phone-full.jpg"
+    },
+    "diagram": {
+      "status": "PASS",
+      "evidence": "phone-step2..7.jpg, desktop-step4.jpg"
+    },
+    "ring": {
+      "status": "PASS",
+      "evidence": "phone-step2/3/4/6/7.jpg, desktop-step4.jpg"
+    }
+  }
+}

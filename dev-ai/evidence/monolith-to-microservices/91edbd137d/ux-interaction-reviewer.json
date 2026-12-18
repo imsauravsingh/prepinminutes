@@ -1,0 +1,59 @@
+{
+ "status": "PASS",
+ "revision": "91edbd137d",
+ "findings": [
+  {
+   "severity": "LOW",
+   "category": "phone-legibility",
+   "step": 1,
+   "expected": "Diagram labels >= 8 px on phone",
+   "actual": "About 6 px; cause is engine-wide scene.ts fit() minW 560 / minH 340 (checked)",
+   "fix": "engine-wide, see dev-ai/knowledge/backlog.md; not a lesson change"
+  },
+  {
+   "severity": "LOW",
+   "category": "overlap",
+   "step": 1,
+   "expected": "Chips clear of nodes",
+   "actual": "'one DB' chip clips the bottom edge of Orders; faded 'in-process calls' chip over Payments DB tag",
+   "fix": "Optional nudge of chip positions"
+  }
+ ],
+ "inspected": {
+  "header": {
+   "status": "PASS",
+   "evidence": "8790a30234/phone-full.jpg (carried)",
+   "reference": "http-https-tls"
+  },
+  "metric-tiles": {
+   "status": "PASS",
+   "evidence": "8790a30234/desktop-full.jpg (carried)",
+   "reference": "http-https-tls"
+  },
+  "stage-controls": {
+   "status": "PASS",
+   "evidence": "91edbd137d/phone-step1.jpg",
+   "reference": "load-balancers-traffic"
+  },
+  "step-panel": {
+   "status": "PASS",
+   "evidence": "91edbd137d/desktop-step1.jpg",
+   "reference": "http-https-tls"
+  },
+  "learn-list": {
+   "status": "PASS",
+   "evidence": "91edbd137d/desktop-step1.jpg",
+   "reference": "http-https-tls"
+  },
+  "stepper": {
+   "status": "PASS",
+   "evidence": "91edbd137d/desktop-step1.jpg",
+   "reference": "http-https-tls"
+  },
+  "diagram": {
+   "status": "PASS",
+   "evidence": "91edbd137d/phone-step1.jpg, desktop-step1.jpg",
+   "reference": "load-balancers-traffic"
+  }
+ }
+}

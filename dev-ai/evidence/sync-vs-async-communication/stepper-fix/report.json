@@ -1,0 +1,145 @@
+{
+  "slug": "sync-vs-async-communication",
+  "rev": "stepper-fix",
+  "at": "2026-12-10T20:36:10.321Z",
+  "desktop": "PASS",
+  "phone": "PASS",
+  "detail": {
+    "desktop": {
+      "total": 8,
+      "steps": [
+        {
+          "step": 1,
+          "file": "/Users/saurav/Library/Application Support/Claude/scratch-workspaces/92f6c719-4a0e-4e43-ba24-2310b43680fc/b81d53c5-c622-4738-9f55-be5fb46988d5/scratch-2026-11-21-09b26a/prepinminutes/dev-ai/evidence/sync-vs-async-communication/stepper-fix/desktop-step1.jpg",
+          "overflow": false,
+          "label": "Step 1 of 8"
+        },
+        {
+          "step": 2,
+          "file": "/Users/saurav/Library/Application Support/Claude/scratch-workspaces/92f6c719-4a0e-4e43-ba24-2310b43680fc/b81d53c5-c622-4738-9f55-be5fb46988d5/scratch-2026-11-21-09b26a/prepinminutes/dev-ai/evidence/sync-vs-async-communication/stepper-fix/desktop-step2.jpg",
+          "overflow": false,
+          "label": "Step 2 of 8"
+        },
+        {
+          "step": 3,
+          "file": "/Users/saurav/Library/Application Support/Claude/scratch-workspaces/92f6c719-4a0e-4e43-ba24-2310b43680fc/b81d53c5-c622-4738-9f55-be5fb46988d5/scratch-2026-11-21-09b26a/prepinminutes/dev-ai/evidence/sync-vs-async-communication/stepper-fix/desktop-step3.jpg",
+          "overflow": false,
+          "label": "Step 3 of 8"
+        },
+        {
+          "step": 4,
+          "file": "/Users/saurav/Library/Application Support/Claude/scratch-workspaces/92f6c719-4a0e-4e43-ba24-2310b43680fc/b81d53c5-c622-4738-9f55-be5fb46988d5/scratch-2026-11-21-09b26a/prepinminutes/dev-ai/evidence/sync-vs-async-communication/stepper-fix/desktop-step4.jpg",
+          "overflow": false,
+          "label": "Step 4 of 8"
+        },
+        {
+          "step": 5,
+          "file": "/Users/saurav/Library/Application Support/Claude/scratch-workspaces/92f6c719-4a0e-4e43-ba24-2310b43680fc/b81d53c5-c622-4738-9f55-be5fb46988d5/scratch-2026-11-21-09b26a/prepinminutes/dev-ai/evidence/sync-vs-async-communication/stepper-fix/desktop-step5.jpg",
+          "overflow": false,
+          "label": "Step 5 of 8"
+        },
+        {
+          "step": 6,
+          "file": "/Users/saurav/Library/Application Support/Claude/scratch-workspaces/92f6c719-4a0e-4e43-ba24-2310b43680fc/b81d53c5-c622-4738-9f55-be5fb46988d5/scratch-2026-11-21-09b26a/prepinminutes/dev-ai/evidence/sync-vs-async-communication/stepper-fix/desktop-step6.jpg",
+          "overflow": false,
+          "label": "Step 6 of 8"
+        },
+        {
+          "step": 7,
+          "file": "/Users/saurav/Library/Application Support/Claude/scratch-workspaces/92f6c719-4a0e-4e43-ba24-2310b43680fc/b81d53c5-c622-4738-9f55-be5fb46988d5/scratch-2026-11-21-09b26a/prepinminutes/dev-ai/evidence/sync-vs-async-communication/stepper-fix/desktop-step7.jpg",
+          "overflow": false,
+          "label": "Step 7 of 8"
+        },
+        {
+          "step": 8,
+          "file": "/Users/saurav/Library/Application Support/Claude/scratch-workspaces/92f6c719-4a0e-4e43-ba24-2310b43680fc/b81d53c5-c622-4738-9f55-be5fb46988d5/scratch-2026-11-21-09b26a/prepinminutes/dev-ai/evidence/sync-vs-async-communication/stepper-fix/desktop-step8.jpg",
+          "overflow": false,
+          "label": "Step 8 of 8"
+        }
+      ],
+      "components": [
+        {
+          "step": 1,
+          "name": "stepper",
+          "pass": true,
+          "detail": "aligned (8 steps)"
+        },
+        {
+          "step": 8,
+          "name": "stepper",
+          "pass": true,
+          "detail": "aligned (8 steps)"
+        }
+      ],
+      "errors": []
+    },
+    "phone": {
+      "total": 8,
+      "steps": [
+        {
+          "step": 1,
+          "file": "/Users/saurav/Library/Application Support/Claude/scratch-workspaces/92f6c719-4a0e-4e43-ba24-2310b43680fc/b81d53c5-c622-4738-9f55-be5fb46988d5/scratch-2026-11-21-09b26a/prepinminutes/dev-ai/evidence/sync-vs-async-communication/stepper-fix/phone-step1.jpg",
+          "overflow": false,
+          "label": "Step 1 of 8"
+        },
+        {
+          "step": 2,
+          "file": "/Users/saurav/Library/Application Support/Claude/scratch-workspaces/92f6c719-4a0e-4e43-ba24-2310b43680fc/b81d53c5-c622-4738-9f55-be5fb46988d5/scratch-2026-11-21-09b26a/prepinminutes/dev-ai/evidence/sync-vs-async-communication/stepper-fix/phone-step2.jpg",
+          "overflow": false,
+          "label": "Step 2 of 8"
+        },
+        {
+          "step": 3,
+          "file": "/Users/saurav/Library/Application Support/Claude/scratch-workspaces/92f6c719-4a0e-4e43-ba24-2310b43680fc/b81d53c5-c622-4738-9f55-be5fb46988d5/scratch-2026-11-21-09b26a/prepinminutes/dev-ai/evidence/sync-vs-async-communication/stepper-fix/phone-step3.jpg",
+          "overflow": false,
+          "label": "Step 3 of 8"
+        },
+        {
+          "step": 4,
+          "file": "/Users/saurav/Library/Application Support/Claude/scratch-workspaces/92f6c719-4a0e-4e43-ba24-2310b43680fc/b81d53c5-c622-4738-9f55-be5fb46988d5/scratch-2026-11-21-09b26a/prepinminutes/dev-ai/evidence/sync-vs-async-communication/stepper-fix/phone-step4.jpg",
+          "overflow": false,
+          "label": "Step 4 of 8"
+        },
+        {
+          "step": 5,
+          "file": "/Users/saurav/Library/Application Support/Claude/scratch-workspaces/92f6c719-4a0e-4e43-ba24-2310b43680fc/b81d53c5-c622-4738-9f55-be5fb46988d5/scratch-2026-11-21-09b26a/prepinminutes/dev-ai/evidence/sync-vs-async-communication/stepper-fix/phone-step5.jpg",
+          "overflow": false,
+          "label": "Step 5 of 8"
+        },
+        {
+          "step": 6,
+          "file": "/Users/saurav/Library/Application Support/Claude/scratch-workspaces/92f6c719-4a0e-4e43-ba24-2310b43680fc/b81d53c5-c622-4738-9f55-be5fb46988d5/scratch-2026-11-21-09b26a/prepinminutes/dev-ai/evidence/sync-vs-async-communication/stepper-fix/phone-step6.jpg",
+          "overflow": false,
+          "label": "Step 6 of 8"
+        },
+        {
+          "step": 7,
+          "file": "/Users/saurav/Library/Application Support/Claude/scratch-workspaces/92f6c719-4a0e-4e43-ba24-2310b43680fc/b81d53c5-c622-4738-9f55-be5fb46988d5/scratch-2026-11-21-09b26a/prepinminutes/dev-ai/evidence/sync-vs-async-communication/stepper-fix/phone-step7.jpg",
+          "overflow": false,
+          "label": "Step 7 of 8"
+        },
+        {
+          "step": 8,
+          "file": "/Users/saurav/Library/Application Support/Claude/scratch-workspaces/92f6c719-4a0e-4e43-ba24-2310b43680fc/b81d53c5-c622-4738-9f55-be5fb46988d5/scratch-2026-11-21-09b26a/prepinminutes/dev-ai/evidence/sync-vs-async-communication/stepper-fix/phone-step8.jpg",
+          "overflow": false,
+          "label": "Step 8 of 8"
+        }
+      ],
+      "components": [
+        {
+          "step": 1,
+          "name": "stepper",
+          "pass": true,
+          "detail": "aligned (8 steps)"
+        },
+        {
+          "step": 8,
+          "name": "stepper",
+          "pass": true,
+          "detail": "aligned (8 steps)"
+        }
+      ],
+      "errors": []
+    }
+  }
+}

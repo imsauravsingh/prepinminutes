@@ -1,0 +1,7 @@
+LOOK - step 2 (Algorithms): "timestamps" is split on phone (4 columns hold ~7 letters per word: shorten it or use 3 columns)
+LOOK - step 2 (Algorithms): "boundary" is split on phone (4 columns hold ~7 letters per word: shorten it or use 3 columns)
+LOOK - step 2 (Algorithms): "smoothed" is split on phone (4 columns hold ~7 letters per word: shorten it or use 3 columns)
+LOOK - step 2 (Algorithms): "Approximate" is split on phone (4 columns hold ~7 letters per word: shorten it or use 3 columns)
+LOOK - step 2 (Algorithms): "downstream" is split on phone (4 columns hold ~7 letters per word: shorten it or use 3 columns)
+LOOK - step 2 (Algorithms): "Accuracy" is split on phone (4 columns hold ~7 letters per word: shorten it or use 3 columns)
+layout-lint: ok (8 steps)

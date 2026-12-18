@@ -1,0 +1,44 @@
+{
+  "status": "PASS",
+  "revision": "46d49b6b91",
+  "summary": "All six objectives are met in the right order (relational default, transactions, families, access patterns, partitions, copies, choose, recall) and a beginner and a mid-level candidate can answer the what/why/how/when/limits questions. Gaps are minor: the cost side of joins and transactions is not stated and the 'by status' query is left without an answer.",
+  "objectives": { "O1": "MET", "O2": "MET", "O3": "MET", "O4": "MET", "O5": "MET", "O6": "MET" },
+  "findings": [
+    {
+      "severity": "MEDIUM", "category": "coverage", "objective": "O1", "step": 1,
+      "expected": "Mandatory concept and interview question 'what do joins and transactions give you and what do they cost?': joins cost grows with data and across machines; transactions cost.",
+      "actual": "Steps 1 and 2 only state the benefits; no cost of joins or transactions is named anywhere.",
+      "evidence": "sql-vs-nosql-modeling.ts:297-306, 316-325",
+      "fix": "Add one line in step 1 or the step 2 note: joins get costlier with data size and across machines, transactions add coordination cost."
+    },
+    {
+      "severity": "LOW", "category": "coverage", "objective": "O3", "step": 4,
+      "expected": "Candidate asked 'so how do I list orders by status?' has a one-line answer.",
+      "actual": "The status query shows 'no key path: scan' and 'would need a third copy'; the existence of a secondary index (with write cost) is never mentioned.",
+      "evidence": "sql-vs-nosql-modeling.ts:417, 432",
+      "fix": "One line: a secondary index or a third copy; both add write cost."
+    },
+    {
+      "severity": "LOW", "category": "clarity", "objective": "O5", "step": 6,
+      "expected": "Relational case consistent with 'one copy of each fact' from step 1.",
+      "actual": "The relational case keeps a separate 'user's order list' copy, which can confuse a beginner who just learned relational stores each fact once.",
+      "evidence": "sql-vs-nosql-modeling.ts:475, 494",
+      "fix": "Add a clause: 'a relational database may keep a derived copy too; one transaction keeps both in sync'."
+    },
+    {
+      "severity": "LOW", "category": "coverage", "objective": "O6", "step": 8,
+      "expected": "Misconception 'NoSQL means no schema' addressed.",
+      "actual": "Not mentioned in any step; the 'not automatically faster' and 'scale' misconceptions are covered.",
+      "evidence": "sql-vs-nosql-modeling.ts:342-350, 679-694",
+      "fix": "Optional one line in step 3 note or a card: the schema moves into the app and the key design."
+    },
+    {
+      "severity": "SUGGESTION", "category": "interaction", "objective": "O6", "step": 7,
+      "expected": "Reader commits to an answer before seeing it.",
+      "actual": "Within the accepted deviation, tapping a case reveals its answer, so the 'decide in your head first' self-check relies on discipline.",
+      "evidence": "sql-vs-nosql-modeling.ts:562-563",
+      "fix": "None required; keep the prompt text."
+    }
+  ],
+  "reason": ""
+}

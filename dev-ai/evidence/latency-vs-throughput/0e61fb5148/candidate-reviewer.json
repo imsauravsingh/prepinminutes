@@ -1,0 +1,46 @@
+{
+  "status": "PASS",
+  "revision": "0e61fb5148",
+  "summary": "Only step 7 changed: it now opens with nothing selected and the line 'Decide first, then tap a case to see the answer', which matches the step text and makes the decide-then-tap practice real for both a beginner and a mid-level engineer. Steps 1-6 and 8 read the same, the order still works, and all six objectives remain MET with no CRITICAL, HIGH or MEDIUM findings; this is a proxy review of text and screenshots, not a measurement with real users.",
+  "objectives": {
+    "O1": "MET",
+    "O2": "MET",
+    "O3": "MET",
+    "O4": "MET",
+    "O5": "MET",
+    "O6": "MET"
+  },
+  "findings": [
+    {
+      "severity": "LOW",
+      "category": "coverage",
+      "objective": "O6",
+      "step": 6,
+      "expected": "Throughput visibly rises with batch size.",
+      "actual": "Unchanged: shown in the switch note and the 'max 167 to 952' tile, not a live counter. The trade is understandable.",
+      "evidence": "desktop-step6.jpg; latency-vs-throughput.ts:92-93, :130-150",
+      "fix": "Optional: 'Max items/s' counter."
+    },
+    {
+      "severity": "LOW",
+      "category": "clarity",
+      "objective": "O3",
+      "step": 3,
+      "expected": "Step text scans easily on a phone.",
+      "actual": "Unchanged: second paragraph packs five latency figures; correct but dense. The Try It repeats them.",
+      "evidence": "latency-vs-throughput.ts:270-273; desktop-step3.jpg",
+      "fix": "Optional: keep three figures in the text."
+    },
+    {
+      "severity": "LOW",
+      "category": "layout",
+      "objective": "O6",
+      "step": 7,
+      "expected": "Stage used well before a pick.",
+      "actual": "Before a pick the stage is mostly empty below the four buttons. Acceptable: the empty answer area is what makes the reader decide first, and the prompt line tells them what to do. The empty state is unambiguous on phone as well.",
+      "evidence": "desktop-step7.jpg; phone-step7.jpg",
+      "fix": "None required."
+    }
+  ],
+  "inspected": {}
+}

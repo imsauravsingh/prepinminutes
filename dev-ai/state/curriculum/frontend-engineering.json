@@ -1,0 +1,1842 @@
+[
+  {
+    "slug": "introduction-to-frontend-engineering",
+    "title": "Introduction to Frontend Engineering",
+    "id": "FEN001",
+    "priority": "P1",
+    "section": "Fundamentals",
+    "category": "Web Foundations"
+  },
+  {
+    "slug": "how-the-web-works-url-to-pixels",
+    "title": "How the Web Works: URL to Pixels",
+    "id": "FEN002",
+    "priority": "P1",
+    "section": "Fundamentals",
+    "category": "Web Foundations"
+  },
+  {
+    "slug": "client-server-communication",
+    "title": "Client-Server Communication",
+    "id": "FEN003",
+    "priority": "P1",
+    "section": "Fundamentals",
+    "category": "Web Foundations"
+  },
+  {
+    "slug": "http-https-and-http-headers",
+    "title": "HTTP, HTTPS & HTTP Headers",
+    "id": "FEN004",
+    "priority": "P1",
+    "section": "Fundamentals",
+    "category": "Web Foundations"
+  },
+  {
+    "slug": "browser-apis-and-the-dom",
+    "title": "Browser APIs & the DOM",
+    "id": "FEN005",
+    "priority": "P1",
+    "section": "Fundamentals",
+    "category": "Web Foundations"
+  },
+  {
+    "slug": "web-storage-cookies-localstorage-sessionstorage-and-indexeddb",
+    "title": "Web Storage: Cookies, LocalStorage, SessionStorage & IndexedDB",
+    "id": "FEN006",
+    "priority": "P1",
+    "section": "Fundamentals",
+    "category": "Web Foundations"
+  },
+  {
+    "slug": "html-semantic-layout-engines",
+    "title": "Semantic HTML5",
+    "id": "FE04",
+    "priority": "P0",
+    "section": "Fundamentals",
+    "category": "HTML"
+  },
+  {
+    "slug": "forms-and-native-inputs",
+    "title": "Forms & Native Inputs",
+    "id": "FEN007",
+    "priority": "P1",
+    "section": "Fundamentals",
+    "category": "HTML"
+  },
+  {
+    "slug": "html-document-structure-and-metadata",
+    "title": "HTML Document Structure & Metadata",
+    "id": "FEN008",
+    "priority": "P1",
+    "section": "Fundamentals",
+    "category": "HTML"
+  },
+  {
+    "slug": "native-interactive-elements",
+    "title": "Native Interactive Elements",
+    "id": "FEN009",
+    "priority": "P1",
+    "section": "Fundamentals",
+    "category": "HTML"
+  },
+  {
+    "slug": "responsive-images-and-media",
+    "title": "Responsive Images & Media",
+    "id": "FEN010",
+    "priority": "P1",
+    "section": "Fundamentals",
+    "category": "HTML"
+  },
+  {
+    "slug": "box-model-cascade-and-specificity",
+    "title": "Box Model, Cascade & Specificity",
+    "id": "FEN011",
+    "priority": "P1",
+    "section": "Fundamentals",
+    "category": "CSS & Layout"
+  },
+  {
+    "slug": "css-selectors-and-inheritance",
+    "title": "CSS Selectors & Inheritance",
+    "id": "FEN012",
+    "priority": "P1",
+    "section": "Fundamentals",
+    "category": "CSS & Layout"
+  },
+  {
+    "slug": "flexbox",
+    "title": "Flexbox",
+    "id": "FEN013",
+    "priority": "P1",
+    "section": "Fundamentals",
+    "category": "CSS & Layout"
+  },
+  {
+    "slug": "css-grid",
+    "title": "CSS Grid",
+    "id": "FEN014",
+    "priority": "P1",
+    "section": "Fundamentals",
+    "category": "CSS & Layout"
+  },
+  {
+    "slug": "css-stacking-responsive-systems",
+    "title": "CSS Positioning & Stacking Contexts",
+    "id": "FE05",
+    "priority": "P0",
+    "section": "Fundamentals",
+    "category": "CSS & Layout"
+  },
+  {
+    "slug": "responsive-design-and-media-queries",
+    "title": "Responsive Design & Media Queries",
+    "id": "FEN015",
+    "priority": "P1",
+    "section": "Fundamentals",
+    "category": "CSS & Layout"
+  },
+  {
+    "slug": "container-queries",
+    "title": "Container Queries",
+    "id": "FEN016",
+    "priority": "P1",
+    "section": "Fundamentals",
+    "category": "CSS & Layout"
+  },
+  {
+    "slug": "css-variables-logical-properties-and-modern-css",
+    "title": "CSS Variables, Logical Properties & Modern CSS",
+    "id": "FEN017",
+    "priority": "P1",
+    "section": "Fundamentals",
+    "category": "CSS & Layout"
+  },
+  {
+    "slug": "css-architecture-bem-css-modules-and-css-in-js",
+    "title": "CSS Architecture: BEM, CSS Modules & CSS-in-JS",
+    "id": "FEN018",
+    "priority": "P1",
+    "section": "Fundamentals",
+    "category": "CSS & Layout"
+  },
+  {
+    "slug": "utility-first-css-and-tailwind-css",
+    "title": "Utility-First CSS & Tailwind CSS",
+    "id": "FEN019",
+    "priority": "P1",
+    "section": "Fundamentals",
+    "category": "CSS & Layout"
+  },
+  {
+    "slug": "animations-and-transitions",
+    "title": "Animations & Transitions",
+    "id": "FEN020",
+    "priority": "P1",
+    "section": "Fundamentals",
+    "category": "CSS & Layout"
+  },
+  {
+    "slug": "browser-architecture-multi-process-model-and-site-isolation",
+    "title": "Browser Architecture, Multi-Process Model & Site Isolation",
+    "id": "FEN021",
+    "priority": "P1",
+    "section": "Browser Internals & Rendering",
+    "category": "Browser Architecture"
+  },
+  {
+    "slug": "browser-networking-and-resource-loading",
+    "title": "Browser Networking & Resource Loading",
+    "id": "FEN022",
+    "priority": "P1",
+    "section": "Browser Internals & Rendering",
+    "category": "Browser Architecture"
+  },
+  {
+    "slug": "dom-cssom-and-render-tree",
+    "title": "DOM, CSSOM & Render Tree",
+    "id": "FEN023",
+    "priority": "P1",
+    "section": "Browser Internals & Rendering",
+    "category": "Browser Architecture"
+  },
+  {
+    "slug": "browser-storage-and-cache-architecture",
+    "title": "Browser Storage & Cache Architecture",
+    "id": "FEN024",
+    "priority": "P1",
+    "section": "Browser Internals & Rendering",
+    "category": "Browser Architecture"
+  },
+  {
+    "slug": "browser-navigation-history-api-and-page-lifecycle",
+    "title": "Browser Navigation, History API & Page Lifecycle",
+    "id": "FEN025",
+    "priority": "P1",
+    "section": "Browser Internals & Rendering",
+    "category": "Browser Architecture"
+  },
+  {
+    "slug": "browser-rendering-pipeline",
+    "title": "Browser Rendering Pipeline",
+    "id": "FE01",
+    "priority": "P0",
+    "section": "Browser Internals & Rendering",
+    "category": "Rendering Pipeline"
+  },
+  {
+    "slug": "network-critical-rendering-path",
+    "title": "Critical Rendering Path",
+    "id": "FE03",
+    "priority": "P1",
+    "section": "Browser Internals & Rendering",
+    "category": "Rendering Pipeline"
+  },
+  {
+    "slug": "reflow-repaint-and-compositing",
+    "title": "Reflow, Repaint & Compositing",
+    "id": "FEN026",
+    "priority": "P1",
+    "section": "Browser Internals & Rendering",
+    "category": "Rendering Pipeline"
+  },
+  {
+    "slug": "gpu-acceleration-and-compositor-layers",
+    "title": "GPU Acceleration & Compositor Layers",
+    "id": "FEN027",
+    "priority": "P1",
+    "section": "Browser Internals & Rendering",
+    "category": "Rendering Pipeline"
+  },
+  {
+    "slug": "fonts-images-and-media-rendering",
+    "title": "Fonts, Images & Media Rendering",
+    "id": "FEN028",
+    "priority": "P1",
+    "section": "Browser Internals & Rendering",
+    "category": "Rendering Pipeline"
+  },
+  {
+    "slug": "resource-hints-preload-prefetch-and-preconnect",
+    "title": "Resource Hints: Preload, Prefetch & Preconnect",
+    "id": "FEN029",
+    "priority": "P1",
+    "section": "Browser Internals & Rendering",
+    "category": "Rendering Pipeline"
+  },
+  {
+    "slug": "browser-event-loop-dom",
+    "title": "Browser Event Loop, Tasks & Microtasks",
+    "id": "FE02",
+    "priority": "P0",
+    "section": "Browser Internals & Rendering",
+    "category": "Browser Execution & Events"
+  },
+  {
+    "slug": "dom-events-bubbling-capturing-and-delegation",
+    "title": "DOM Events: Bubbling, Capturing & Delegation",
+    "id": "FEN030",
+    "priority": "P1",
+    "section": "Browser Internals & Rendering",
+    "category": "Browser Execution & Events"
+  },
+  {
+    "slug": "requestanimationframe-and-requestidlecallback",
+    "title": "requestAnimationFrame & requestIdleCallback",
+    "id": "FEN031",
+    "priority": "P1",
+    "section": "Browser Internals & Rendering",
+    "category": "Browser Execution & Events"
+  },
+  {
+    "slug": "intersection-resize-and-mutation-observers",
+    "title": "Intersection, Resize & Mutation Observers",
+    "id": "FEN032",
+    "priority": "P1",
+    "section": "Browser Internals & Rendering",
+    "category": "Browser Execution & Events"
+  },
+  {
+    "slug": "web-workers-and-shared-workers",
+    "title": "Web Workers & Shared Workers",
+    "id": "FEN033",
+    "priority": "P1",
+    "section": "Browser Internals & Rendering",
+    "category": "Browser Execution & Events"
+  },
+  {
+    "slug": "service-workers-and-lifecycle",
+    "title": "Service Workers & Lifecycle",
+    "id": "FEN034",
+    "priority": "P1",
+    "section": "Browser Internals & Rendering",
+    "category": "Browser Execution & Events"
+  },
+  {
+    "slug": "browser-memory-management",
+    "title": "Browser Memory Management",
+    "id": "FEN035",
+    "priority": "P1",
+    "section": "Browser Internals & Rendering",
+    "category": "Browser Execution & Events"
+  },
+  {
+    "slug": "component-design-principles",
+    "title": "Component Design Principles",
+    "id": "FEN036",
+    "priority": "P1",
+    "section": "Frontend Architecture",
+    "category": "Component Architecture"
+  },
+  {
+    "slug": "component-composition-and-reusability",
+    "title": "Component Composition & Reusability",
+    "id": "FEN037",
+    "priority": "P1",
+    "section": "Frontend Architecture",
+    "category": "Component Architecture"
+  },
+  {
+    "slug": "component-state-and-data-flow",
+    "title": "Component State & Data Flow",
+    "id": "FEN038",
+    "priority": "P1",
+    "section": "Frontend Architecture",
+    "category": "Component Architecture"
+  },
+  {
+    "slug": "controlled-vs-uncontrolled-components",
+    "title": "Controlled vs Uncontrolled Components",
+    "id": "FEN039",
+    "priority": "P1",
+    "section": "Frontend Architecture",
+    "category": "Component Architecture"
+  },
+  {
+    "slug": "headless-components",
+    "title": "Headless Components",
+    "id": "FEN040",
+    "priority": "P1",
+    "section": "Frontend Architecture",
+    "category": "Component Architecture"
+  },
+  {
+    "slug": "web-components-and-shadow-dom",
+    "title": "Web Components & Shadow DOM",
+    "id": "FEN041",
+    "priority": "P1",
+    "section": "Frontend Architecture",
+    "category": "Component Architecture"
+  },
+  {
+    "slug": "component-communication-patterns",
+    "title": "Component Communication Patterns",
+    "id": "FEN042",
+    "priority": "P1",
+    "section": "Frontend Architecture",
+    "category": "Component Architecture"
+  },
+  {
+    "slug": "component-api-design-and-extensibility",
+    "title": "Component API Design & Extensibility",
+    "id": "FEN043",
+    "priority": "P1",
+    "section": "Frontend Architecture",
+    "category": "Component Architecture"
+  },
+  {
+    "slug": "local-vs-global-state",
+    "title": "Local vs Global State",
+    "id": "FEN044",
+    "priority": "P1",
+    "section": "Frontend Architecture",
+    "category": "State Management"
+  },
+  {
+    "slug": "flux-and-unidirectional-data-flow",
+    "title": "Flux & Unidirectional Data Flow",
+    "id": "FEN045",
+    "priority": "P1",
+    "section": "Frontend Architecture",
+    "category": "State Management"
+  },
+  {
+    "slug": "centralized-store-patterns",
+    "title": "Centralized Store Patterns",
+    "id": "FEN046",
+    "priority": "P1",
+    "section": "Frontend Architecture",
+    "category": "State Management"
+  },
+  {
+    "slug": "server-state-vs-client-state",
+    "title": "Server State vs Client State",
+    "id": "FEN047",
+    "priority": "P1",
+    "section": "Frontend Architecture",
+    "category": "State Management"
+  },
+  {
+    "slug": "derived-state-and-state-normalization",
+    "title": "Derived State & State Normalization",
+    "id": "FEN048",
+    "priority": "P1",
+    "section": "Frontend Architecture",
+    "category": "State Management"
+  },
+  {
+    "slug": "url-and-form-state",
+    "title": "URL & Form State",
+    "id": "FEN049",
+    "priority": "P1",
+    "section": "Frontend Architecture",
+    "category": "State Management"
+  },
+  {
+    "slug": "state-persistence-and-synchronization",
+    "title": "State Persistence & Synchronization",
+    "id": "FEN050",
+    "priority": "P1",
+    "section": "Frontend Architecture",
+    "category": "State Management"
+  },
+  {
+    "slug": "finite-state-machines-in-frontend",
+    "title": "Finite State Machines in Frontend",
+    "id": "FEN051",
+    "priority": "P1",
+    "section": "Frontend Architecture",
+    "category": "State Management"
+  },
+  {
+    "slug": "rest-api-integration",
+    "title": "REST API Integration",
+    "id": "FEN052",
+    "priority": "P1",
+    "section": "Frontend Architecture",
+    "category": "Data Fetching & Communication"
+  },
+  {
+    "slug": "graphql-client-architecture",
+    "title": "GraphQL Client Architecture",
+    "id": "FEN053",
+    "priority": "P1",
+    "section": "Frontend Architecture",
+    "category": "Data Fetching & Communication"
+  },
+  {
+    "slug": "data-fetching-caching-and-revalidation",
+    "title": "Data Fetching, Caching & Revalidation",
+    "id": "FEN054",
+    "priority": "P1",
+    "section": "Frontend Architecture",
+    "category": "Data Fetching & Communication"
+  },
+  {
+    "slug": "request-deduplication-and-cancellation",
+    "title": "Request Deduplication & Cancellation",
+    "id": "FEN055",
+    "priority": "P1",
+    "section": "Frontend Architecture",
+    "category": "Data Fetching & Communication"
+  },
+  {
+    "slug": "request-retry-timeout-and-failure-recovery",
+    "title": "Request Retry, Timeout & Failure Recovery",
+    "id": "FEN056",
+    "priority": "P1",
+    "section": "Frontend Architecture",
+    "category": "Data Fetching & Communication"
+  },
+  {
+    "slug": "optimistic-updates",
+    "title": "Optimistic Updates",
+    "id": "FEN057",
+    "priority": "P1",
+    "section": "Frontend Architecture",
+    "category": "Data Fetching & Communication"
+  },
+  {
+    "slug": "data-loading-error-and-empty-states",
+    "title": "Data Loading, Error & Empty States",
+    "id": "FEN058",
+    "priority": "P1",
+    "section": "Frontend Architecture",
+    "category": "Data Fetching & Communication"
+  },
+  {
+    "slug": "realtime-offline-sync",
+    "title": "WebSockets & Server-Sent Events",
+    "id": "FE10",
+    "priority": "P1",
+    "section": "Frontend Architecture",
+    "category": "Data Fetching & Communication"
+  },
+  {
+    "slug": "cross-tab-communication-and-state-synchronization",
+    "title": "Cross-Tab Communication & State Synchronization",
+    "id": "FEN059",
+    "priority": "P1",
+    "section": "Frontend Architecture",
+    "category": "Data Fetching & Communication"
+  },
+  {
+    "slug": "offline-first-architecture-and-data-synchronization",
+    "title": "Offline-First Architecture & Data Synchronization",
+    "id": "FEN060",
+    "priority": "P1",
+    "section": "Frontend Architecture",
+    "category": "Data Fetching & Communication"
+  },
+  {
+    "slug": "progressive-web-apps-pwa",
+    "title": "Progressive Web Apps (PWA)",
+    "id": "FEN061",
+    "priority": "P1",
+    "section": "Frontend Architecture",
+    "category": "Data Fetching & Communication"
+  },
+  {
+    "slug": "client-side-rendering-csr",
+    "title": "Client-Side Rendering (CSR)",
+    "id": "FEN062",
+    "priority": "P1",
+    "section": "Frontend Architecture",
+    "category": "Rendering Strategies"
+  },
+  {
+    "slug": "server-side-rendering-ssr",
+    "title": "Server-Side Rendering (SSR)",
+    "id": "FEN063",
+    "priority": "P1",
+    "section": "Frontend Architecture",
+    "category": "Rendering Strategies"
+  },
+  {
+    "slug": "static-site-generation-ssg",
+    "title": "Static Site Generation (SSG)",
+    "id": "FEN064",
+    "priority": "P1",
+    "section": "Frontend Architecture",
+    "category": "Rendering Strategies"
+  },
+  {
+    "slug": "incremental-static-regeneration-isr",
+    "title": "Incremental Static Regeneration (ISR)",
+    "id": "FEN065",
+    "priority": "P1",
+    "section": "Frontend Architecture",
+    "category": "Rendering Strategies"
+  },
+  {
+    "slug": "hydration-and-partial-hydration",
+    "title": "Hydration & Partial Hydration",
+    "id": "FEN066",
+    "priority": "P1",
+    "section": "Frontend Architecture",
+    "category": "Rendering Strategies"
+  },
+  {
+    "slug": "islands-architecture",
+    "title": "Islands Architecture",
+    "id": "FEN067",
+    "priority": "P1",
+    "section": "Frontend Architecture",
+    "category": "Rendering Strategies"
+  },
+  {
+    "slug": "streaming-rendering",
+    "title": "Streaming Rendering",
+    "id": "FEN068",
+    "priority": "P1",
+    "section": "Frontend Architecture",
+    "category": "Rendering Strategies"
+  },
+  {
+    "slug": "edge-rendering",
+    "title": "Edge Rendering",
+    "id": "FEN069",
+    "priority": "P1",
+    "section": "Frontend Architecture",
+    "category": "Rendering Strategies"
+  },
+  {
+    "slug": "rendering-strategy-selection-and-trade-offs",
+    "title": "Rendering Strategy Selection & Trade-offs",
+    "id": "FEN070",
+    "priority": "P1",
+    "section": "Frontend Architecture",
+    "category": "Rendering Strategies"
+  },
+  {
+    "slug": "frontend-architectural-patterns-mvc-mvp-and-mvvm",
+    "title": "Frontend Architectural Patterns: MVC, MVP & MVVM",
+    "id": "FEN071",
+    "priority": "P1",
+    "section": "Frontend Architecture",
+    "category": "Application Architecture"
+  },
+  {
+    "slug": "feature-based-and-domain-based-architecture",
+    "title": "Feature-Based & Domain-Based Architecture",
+    "id": "FEN072",
+    "priority": "P1",
+    "section": "Frontend Architecture",
+    "category": "Application Architecture"
+  },
+  {
+    "slug": "routing-and-navigation-architecture",
+    "title": "Routing & Navigation Architecture",
+    "id": "FEN073",
+    "priority": "P1",
+    "section": "Frontend Architecture",
+    "category": "Application Architecture"
+  },
+  {
+    "slug": "module-boundaries-and-dependency-inversion",
+    "title": "Module Boundaries & Dependency Inversion",
+    "id": "FEN074",
+    "priority": "P1",
+    "section": "Frontend Architecture",
+    "category": "Application Architecture"
+  },
+  {
+    "slug": "micro-frontend-architecture",
+    "title": "Micro-Frontend Architecture",
+    "id": "FEN075",
+    "priority": "P1",
+    "section": "Frontend Architecture",
+    "category": "Application Architecture"
+  },
+  {
+    "slug": "module-federation",
+    "title": "Module Federation",
+    "id": "FEN076",
+    "priority": "P1",
+    "section": "Frontend Architecture",
+    "category": "Application Architecture"
+  },
+  {
+    "slug": "monorepos-and-shared-packages",
+    "title": "Monorepos & Shared Packages",
+    "id": "FEN077",
+    "priority": "P1",
+    "section": "Frontend Architecture",
+    "category": "Application Architecture"
+  },
+  {
+    "slug": "backend-for-frontend-bff-integration",
+    "title": "Backend-for-Frontend (BFF) Integration",
+    "id": "FEN078",
+    "priority": "P1",
+    "section": "Frontend Architecture",
+    "category": "Application Architecture"
+  },
+  {
+    "slug": "feature-flags-and-runtime-configuration",
+    "title": "Feature Flags & Runtime Configuration",
+    "id": "FEN079",
+    "priority": "P1",
+    "section": "Frontend Architecture",
+    "category": "Application Architecture"
+  },
+  {
+    "slug": "multi-tenant-and-white-label-frontend-architecture",
+    "title": "Multi-Tenant & White-Label Frontend Architecture",
+    "id": "FEN080",
+    "priority": "P1",
+    "section": "Frontend Architecture",
+    "category": "Application Architecture"
+  },
+  {
+    "slug": "frontend-architecture-trade-offs",
+    "title": "Frontend Architecture Trade-offs",
+    "id": "FEN081",
+    "priority": "P1",
+    "section": "Frontend Architecture",
+    "category": "Application Architecture"
+  },
+  {
+    "slug": "design-system-architecture",
+    "title": "Design System Architecture",
+    "id": "FEN082",
+    "priority": "P1",
+    "section": "Frontend Architecture",
+    "category": "Design Systems"
+  },
+  {
+    "slug": "design-tokens-and-theming",
+    "title": "Design Tokens & Theming",
+    "id": "FEN083",
+    "priority": "P1",
+    "section": "Frontend Architecture",
+    "category": "Design Systems"
+  },
+  {
+    "slug": "component-library-architecture",
+    "title": "Component Library Architecture",
+    "id": "FEN084",
+    "priority": "P1",
+    "section": "Frontend Architecture",
+    "category": "Design Systems"
+  },
+  {
+    "slug": "component-documentation-and-storybook",
+    "title": "Component Documentation & Storybook",
+    "id": "FEN085",
+    "priority": "P1",
+    "section": "Frontend Architecture",
+    "category": "Design Systems"
+  },
+  {
+    "slug": "component-versioning-and-distribution",
+    "title": "Component Versioning & Distribution",
+    "id": "FEN086",
+    "priority": "P1",
+    "section": "Frontend Architecture",
+    "category": "Design Systems"
+  },
+  {
+    "slug": "design-system-governance-and-adoption",
+    "title": "Design System Governance & Adoption",
+    "id": "FEN087",
+    "priority": "P1",
+    "section": "Frontend Architecture",
+    "category": "Design Systems"
+  },
+  {
+    "slug": "core-web-vitals-optimization",
+    "title": "Core Web Vitals: LCP, INP & CLS",
+    "id": "FE06",
+    "priority": "P0",
+    "section": "Web Performance",
+    "category": "Performance Fundamentals"
+  },
+  {
+    "slug": "performance-metrics-ttfb-fcp-and-tbt",
+    "title": "Performance Metrics: TTFB, FCP & TBT",
+    "id": "FEN088",
+    "priority": "P1",
+    "section": "Web Performance",
+    "category": "Performance Fundamentals"
+  },
+  {
+    "slug": "performance-budgets",
+    "title": "Performance Budgets",
+    "id": "FEN089",
+    "priority": "P1",
+    "section": "Web Performance",
+    "category": "Performance Fundamentals"
+  },
+  {
+    "slug": "lighthouse-and-webpagetest",
+    "title": "Lighthouse & WebPageTest",
+    "id": "FEN090",
+    "priority": "P1",
+    "section": "Web Performance",
+    "category": "Performance Fundamentals"
+  },
+  {
+    "slug": "field-vs-lab-measurement-rum-and-synthetic",
+    "title": "Field vs Lab Measurement: RUM & Synthetic",
+    "id": "FEN091",
+    "priority": "P1",
+    "section": "Web Performance",
+    "category": "Performance Fundamentals"
+  },
+  {
+    "slug": "http-caching-and-cache-control",
+    "title": "HTTP Caching & Cache-Control",
+    "id": "FEN092",
+    "priority": "P1",
+    "section": "Web Performance",
+    "category": "Loading & Network Optimization"
+  },
+  {
+    "slug": "cdn-integration-and-static-asset-delivery",
+    "title": "CDN Integration & Static Asset Delivery",
+    "id": "FEN093",
+    "priority": "P1",
+    "section": "Web Performance",
+    "category": "Loading & Network Optimization"
+  },
+  {
+    "slug": "code-splitting-bundle-optimization",
+    "title": "Code Splitting & Dynamic Imports",
+    "id": "FE07",
+    "priority": "P0",
+    "section": "Web Performance",
+    "category": "Loading & Network Optimization"
+  },
+  {
+    "slug": "tree-shaking-and-dead-code-elimination",
+    "title": "Tree-Shaking & Dead Code Elimination",
+    "id": "FEN094",
+    "priority": "P1",
+    "section": "Web Performance",
+    "category": "Loading & Network Optimization"
+  },
+  {
+    "slug": "lazy-loading-and-prefetching",
+    "title": "Lazy Loading & Prefetching",
+    "id": "FEN095",
+    "priority": "P1",
+    "section": "Web Performance",
+    "category": "Loading & Network Optimization"
+  },
+  {
+    "slug": "image-optimization-and-responsive-images",
+    "title": "Image Optimization & Responsive Images",
+    "id": "FEN096",
+    "priority": "P1",
+    "section": "Web Performance",
+    "category": "Loading & Network Optimization"
+  },
+  {
+    "slug": "font-loading-and-optimization",
+    "title": "Font Loading & Optimization",
+    "id": "FEN097",
+    "priority": "P1",
+    "section": "Web Performance",
+    "category": "Loading & Network Optimization"
+  },
+  {
+    "slug": "compression-and-asset-optimization",
+    "title": "Compression & Asset Optimization",
+    "id": "FEN098",
+    "priority": "P1",
+    "section": "Web Performance",
+    "category": "Loading & Network Optimization"
+  },
+  {
+    "slug": "third-party-script-optimization",
+    "title": "Third-Party Script Optimization",
+    "id": "FEN099",
+    "priority": "P1",
+    "section": "Web Performance",
+    "category": "Loading & Network Optimization"
+  },
+  {
+    "slug": "long-tasks-and-main-thread-optimization",
+    "title": "Long Tasks & Main Thread Optimization",
+    "id": "FEN100",
+    "priority": "P1",
+    "section": "Web Performance",
+    "category": "Runtime Performance"
+  },
+  {
+    "slug": "layout-thrashing-and-forced-synchronous-layout",
+    "title": "Layout Thrashing & Forced Synchronous Layout",
+    "id": "FEN101",
+    "priority": "P1",
+    "section": "Web Performance",
+    "category": "Runtime Performance"
+  },
+  {
+    "slug": "debouncing-and-throttling",
+    "title": "Debouncing & Throttling",
+    "id": "FEN102",
+    "priority": "P1",
+    "section": "Web Performance",
+    "category": "Runtime Performance"
+  },
+  {
+    "slug": "list-virtualization-and-windowing",
+    "title": "List Virtualization & Windowing",
+    "id": "FEN103",
+    "priority": "P1",
+    "section": "Web Performance",
+    "category": "Runtime Performance"
+  },
+  {
+    "slug": "rendering-and-dom-optimization",
+    "title": "Rendering & DOM Optimization",
+    "id": "FEN104",
+    "priority": "P1",
+    "section": "Web Performance",
+    "category": "Runtime Performance"
+  },
+  {
+    "slug": "memoization-and-computation-caching",
+    "title": "Memoization & Computation Caching",
+    "id": "FEN105",
+    "priority": "P1",
+    "section": "Web Performance",
+    "category": "Runtime Performance"
+  },
+  {
+    "slug": "dom-memory-leak-profiling",
+    "title": "Memory Leaks & Detached DOM",
+    "id": "FE08",
+    "priority": "P1",
+    "section": "Web Performance",
+    "category": "Runtime Performance"
+  },
+  {
+    "slug": "web-workers-for-cpu-intensive-tasks",
+    "title": "Web Workers for CPU-Intensive Tasks",
+    "id": "FEN106",
+    "priority": "P1",
+    "section": "Web Performance",
+    "category": "Runtime Performance"
+  },
+  {
+    "slug": "browser-performance-profiling",
+    "title": "Browser Performance Profiling",
+    "id": "FEN107",
+    "priority": "P1",
+    "section": "Web Performance",
+    "category": "Runtime Performance"
+  },
+  {
+    "slug": "web-accessibility-and-wcag",
+    "title": "Web Accessibility & WCAG",
+    "id": "FEN108",
+    "priority": "P1",
+    "section": "Accessibility & Web Standards",
+    "category": "Accessibility Fundamentals"
+  },
+  {
+    "slug": "semantic-html-and-accessibility-tree",
+    "title": "Semantic HTML & Accessibility Tree",
+    "id": "FEN109",
+    "priority": "P1",
+    "section": "Accessibility & Web Standards",
+    "category": "Accessibility Fundamentals"
+  },
+  {
+    "slug": "wai-aria-roles-states-and-properties",
+    "title": "WAI-ARIA Roles, States & Properties",
+    "id": "FEN110",
+    "priority": "P1",
+    "section": "Accessibility & Web Standards",
+    "category": "Accessibility Fundamentals"
+  },
+  {
+    "slug": "accessible-names-and-descriptions",
+    "title": "Accessible Names & Descriptions",
+    "id": "FEN111",
+    "priority": "P1",
+    "section": "Accessibility & Web Standards",
+    "category": "Accessibility Fundamentals"
+  },
+  {
+    "slug": "keyboard-navigation-and-focus-management",
+    "title": "Keyboard Navigation & Focus Management",
+    "id": "FEN112",
+    "priority": "P1",
+    "section": "Accessibility & Web Standards",
+    "category": "Accessible Interaction"
+  },
+  {
+    "slug": "screen-reader-compatibility",
+    "title": "Screen Reader Compatibility",
+    "id": "FEN113",
+    "priority": "P1",
+    "section": "Accessibility & Web Standards",
+    "category": "Accessible Interaction"
+  },
+  {
+    "slug": "accessible-forms-and-error-messages",
+    "title": "Accessible Forms & Error Messages",
+    "id": "FEN114",
+    "priority": "P1",
+    "section": "Accessibility & Web Standards",
+    "category": "Accessible Interaction"
+  },
+  {
+    "slug": "accessible-modals-menus-and-dynamic-components",
+    "title": "Accessible Modals, Menus & Dynamic Components",
+    "id": "FEN115",
+    "priority": "P1",
+    "section": "Accessibility & Web Standards",
+    "category": "Accessible Interaction"
+  },
+  {
+    "slug": "live-regions-and-dynamic-content-announcements",
+    "title": "Live Regions & Dynamic Content Announcements",
+    "id": "FEN116",
+    "priority": "P1",
+    "section": "Accessibility & Web Standards",
+    "category": "Accessible Interaction"
+  },
+  {
+    "slug": "color-contrast-and-high-contrast-modes",
+    "title": "Color Contrast & High Contrast Modes",
+    "id": "FEN117",
+    "priority": "P1",
+    "section": "Accessibility & Web Standards",
+    "category": "Inclusive Design"
+  },
+  {
+    "slug": "text-scaling-zoom-and-reflow",
+    "title": "Text Scaling, Zoom & Reflow",
+    "id": "FEN118",
+    "priority": "P1",
+    "section": "Accessibility & Web Standards",
+    "category": "Inclusive Design"
+  },
+  {
+    "slug": "reduced-motion-and-animation-accessibility",
+    "title": "Reduced Motion & Animation Accessibility",
+    "id": "FEN119",
+    "priority": "P1",
+    "section": "Accessibility & Web Standards",
+    "category": "Inclusive Design"
+  },
+  {
+    "slug": "accessible-design-systems-aria",
+    "title": "Accessible Design Systems",
+    "id": "FE14",
+    "priority": "P1",
+    "section": "Accessibility & Web Standards",
+    "category": "Inclusive Design"
+  },
+  {
+    "slug": "automated-accessibility-testing",
+    "title": "Automated Accessibility Testing",
+    "id": "FEN120",
+    "priority": "P1",
+    "section": "Accessibility & Web Standards",
+    "category": "Accessibility Testing"
+  },
+  {
+    "slug": "manual-accessibility-and-screen-reader-testing",
+    "title": "Manual Accessibility & Screen Reader Testing",
+    "id": "FEN121",
+    "priority": "P1",
+    "section": "Accessibility & Web Standards",
+    "category": "Accessibility Testing"
+  },
+  {
+    "slug": "accessibility-audits-and-remediation",
+    "title": "Accessibility Audits & Remediation",
+    "id": "FEN122",
+    "priority": "P1",
+    "section": "Accessibility & Web Standards",
+    "category": "Accessibility Testing"
+  },
+  {
+    "slug": "same-origin-policy",
+    "title": "Same-Origin Policy",
+    "id": "FEN123",
+    "priority": "P1",
+    "section": "Frontend Security",
+    "category": "Browser Security"
+  },
+  {
+    "slug": "cross-origin-resource-sharing-cors",
+    "title": "Cross-Origin Resource Sharing (CORS)",
+    "id": "FEN124",
+    "priority": "P1",
+    "section": "Frontend Security",
+    "category": "Browser Security"
+  },
+  {
+    "slug": "content-security-policy-csp",
+    "title": "Content Security Policy (CSP)",
+    "id": "FEN125",
+    "priority": "P1",
+    "section": "Frontend Security",
+    "category": "Browser Security"
+  },
+  {
+    "slug": "frontend-security-sandboxing",
+    "title": "Cross-Site Scripting (XSS), DOM-Based XSS & Trusted Types",
+    "id": "FE09",
+    "priority": "P0",
+    "section": "Frontend Security",
+    "category": "Browser Security"
+  },
+  {
+    "slug": "cross-site-request-forgery-csrf",
+    "title": "Cross-Site Request Forgery (CSRF)",
+    "id": "FEN126",
+    "priority": "P1",
+    "section": "Frontend Security",
+    "category": "Browser Security"
+  },
+  {
+    "slug": "clickjacking-and-iframe-sandboxing",
+    "title": "Clickjacking & iframe Sandboxing",
+    "id": "FEN127",
+    "priority": "P1",
+    "section": "Frontend Security",
+    "category": "Browser Security"
+  },
+  {
+    "slug": "secure-contexts-and-browser-permissions",
+    "title": "Secure Contexts & Browser Permissions",
+    "id": "FEN128",
+    "priority": "P1",
+    "section": "Frontend Security",
+    "category": "Browser Security"
+  },
+  {
+    "slug": "frontend-authentication-architecture",
+    "title": "Frontend Authentication Architecture",
+    "id": "FEN129",
+    "priority": "P1",
+    "section": "Frontend Security",
+    "category": "Authentication & Data Protection"
+  },
+  {
+    "slug": "token-storage-and-secure-cookies",
+    "title": "Token Storage & Secure Cookies",
+    "id": "FEN130",
+    "priority": "P1",
+    "section": "Frontend Security",
+    "category": "Authentication & Data Protection"
+  },
+  {
+    "slug": "oauth-2-0-oidc-and-pkce",
+    "title": "OAuth 2.0, OIDC & PKCE",
+    "id": "FEN131",
+    "priority": "P1",
+    "section": "Frontend Security",
+    "category": "Authentication & Data Protection"
+  },
+  {
+    "slug": "session-management-and-token-refresh",
+    "title": "Session Management & Token Refresh",
+    "id": "FEN132",
+    "priority": "P1",
+    "section": "Frontend Security",
+    "category": "Authentication & Data Protection"
+  },
+  {
+    "slug": "protected-routes-and-authorization-boundaries",
+    "title": "Protected Routes & Authorization Boundaries",
+    "id": "FEN133",
+    "priority": "P1",
+    "section": "Frontend Security",
+    "category": "Authentication & Data Protection"
+  },
+  {
+    "slug": "sensitive-data-handling-and-browser-storage-security",
+    "title": "Sensitive Data Handling & Browser Storage Security",
+    "id": "FEN134",
+    "priority": "P1",
+    "section": "Frontend Security",
+    "category": "Authentication & Data Protection"
+  },
+  {
+    "slug": "third-party-script-security",
+    "title": "Third-Party Script Security",
+    "id": "FEN135",
+    "priority": "P1",
+    "section": "Frontend Security",
+    "category": "Application Security"
+  },
+  {
+    "slug": "frontend-dependency-and-supply-chain-security",
+    "title": "Frontend Dependency & Supply Chain Security",
+    "id": "FEN136",
+    "priority": "P1",
+    "section": "Frontend Security",
+    "category": "Application Security"
+  },
+  {
+    "slug": "subresource-integrity-sri",
+    "title": "Subresource Integrity (SRI)",
+    "id": "FEN137",
+    "priority": "P1",
+    "section": "Frontend Security",
+    "category": "Application Security"
+  },
+  {
+    "slug": "secure-client-side-input-handling",
+    "title": "Secure Client-Side Input Handling",
+    "id": "FEN138",
+    "priority": "P1",
+    "section": "Frontend Security",
+    "category": "Application Security"
+  },
+  {
+    "slug": "secure-cross-origin-communication-postmessage",
+    "title": "Secure Cross-Origin Communication (postMessage)",
+    "id": "FEN139",
+    "priority": "P1",
+    "section": "Frontend Security",
+    "category": "Application Security"
+  },
+  {
+    "slug": "privacy-consent-management-and-tracking",
+    "title": "Privacy, Consent Management & Tracking",
+    "id": "FEN140",
+    "priority": "P1",
+    "section": "Frontend Security",
+    "category": "Application Security"
+  },
+  {
+    "slug": "bundlers-webpack-vite-rollup-and-esbuild",
+    "title": "Bundlers: Webpack, Vite, Rollup & esbuild",
+    "id": "FEN141",
+    "priority": "P1",
+    "section": "Production Engineering",
+    "category": "Build Tooling & Package Management"
+  },
+  {
+    "slug": "transpilation-babel-and-swc",
+    "title": "Transpilation: Babel & SWC",
+    "id": "FEN142",
+    "priority": "P1",
+    "section": "Production Engineering",
+    "category": "Build Tooling & Package Management"
+  },
+  {
+    "slug": "package-management-npm-yarn-and-pnpm",
+    "title": "Package Management: npm, Yarn & pnpm",
+    "id": "FEN143",
+    "priority": "P1",
+    "section": "Production Engineering",
+    "category": "Build Tooling & Package Management"
+  },
+  {
+    "slug": "dependency-resolution-and-lockfiles",
+    "title": "Dependency Resolution & Lockfiles",
+    "id": "FEN144",
+    "priority": "P1",
+    "section": "Production Engineering",
+    "category": "Build Tooling & Package Management"
+  },
+  {
+    "slug": "source-maps-and-minification",
+    "title": "Source Maps & Minification",
+    "id": "FEN145",
+    "priority": "P1",
+    "section": "Production Engineering",
+    "category": "Build Tooling & Package Management"
+  },
+  {
+    "slug": "bundle-analysis-and-optimization",
+    "title": "Bundle Analysis & Optimization",
+    "id": "FEN146",
+    "priority": "P1",
+    "section": "Production Engineering",
+    "category": "Build Tooling & Package Management"
+  },
+  {
+    "slug": "polyfills-and-build-time-browser-targets",
+    "title": "Polyfills & Build-Time Browser Targets",
+    "id": "FEN147",
+    "priority": "P1",
+    "section": "Production Engineering",
+    "category": "Build Tooling & Package Management"
+  },
+  {
+    "slug": "frontend-forms-validation",
+    "title": "Enterprise Forms & Schema Validation",
+    "id": "FE15",
+    "priority": "P0",
+    "section": "Production Engineering",
+    "category": "Forms & User Experience"
+  },
+  {
+    "slug": "dynamic-and-multi-step-forms",
+    "title": "Dynamic & Multi-Step Forms",
+    "id": "FEN148",
+    "priority": "P1",
+    "section": "Production Engineering",
+    "category": "Forms & User Experience"
+  },
+  {
+    "slug": "form-state-and-error-handling",
+    "title": "Form State & Error Handling",
+    "id": "FEN149",
+    "priority": "P1",
+    "section": "Production Engineering",
+    "category": "Forms & User Experience"
+  },
+  {
+    "slug": "skeletons-spinners-and-feedback-ux",
+    "title": "Skeletons, Spinners & Feedback UX",
+    "id": "FEN150",
+    "priority": "P1",
+    "section": "Production Engineering",
+    "category": "Forms & User Experience"
+  },
+  {
+    "slug": "frontend-testing-quality-engineering",
+    "title": "Frontend Testing Strategy",
+    "id": "FE16",
+    "priority": "P0",
+    "section": "Production Engineering",
+    "category": "Testing & Code Quality"
+  },
+  {
+    "slug": "frontend-unit-testing",
+    "title": "Frontend Unit Testing",
+    "id": "FEN151",
+    "priority": "P1",
+    "section": "Production Engineering",
+    "category": "Testing & Code Quality"
+  },
+  {
+    "slug": "component-testing",
+    "title": "Component Testing",
+    "id": "FEN152",
+    "priority": "P1",
+    "section": "Production Engineering",
+    "category": "Testing & Code Quality"
+  },
+  {
+    "slug": "frontend-integration-testing",
+    "title": "Frontend Integration Testing",
+    "id": "FEN153",
+    "priority": "P1",
+    "section": "Production Engineering",
+    "category": "Testing & Code Quality"
+  },
+  {
+    "slug": "end-to-end-testing-playwright-and-cypress",
+    "title": "End-to-End Testing: Playwright & Cypress",
+    "id": "FEN154",
+    "priority": "P1",
+    "section": "Production Engineering",
+    "category": "Testing & Code Quality"
+  },
+  {
+    "slug": "visual-regression-and-cross-browser-testing",
+    "title": "Visual Regression & Cross-Browser Testing",
+    "id": "FEN155",
+    "priority": "P1",
+    "section": "Production Engineering",
+    "category": "Testing & Code Quality"
+  },
+  {
+    "slug": "api-mocking-msw",
+    "title": "API Mocking: MSW",
+    "id": "FEN156",
+    "priority": "P1",
+    "section": "Production Engineering",
+    "category": "Testing & Code Quality"
+  },
+  {
+    "slug": "frontend-contract-testing",
+    "title": "Frontend Contract Testing",
+    "id": "FEN157",
+    "priority": "P1",
+    "section": "Production Engineering",
+    "category": "Testing & Code Quality"
+  },
+  {
+    "slug": "static-analysis-linting-and-code-quality",
+    "title": "Static Analysis, Linting & Code Quality",
+    "id": "FEN158",
+    "priority": "P1",
+    "section": "Production Engineering",
+    "category": "Testing & Code Quality"
+  },
+  {
+    "slug": "frontend-error-monitoring",
+    "title": "Frontend Error Monitoring",
+    "id": "FEN159",
+    "priority": "P1",
+    "section": "Production Engineering",
+    "category": "Observability & Reliability"
+  },
+  {
+    "slug": "client-side-logging-and-telemetry",
+    "title": "Client-Side Logging & Telemetry",
+    "id": "FEN160",
+    "priority": "P1",
+    "section": "Production Engineering",
+    "category": "Observability & Reliability"
+  },
+  {
+    "slug": "distributed-tracing-from-frontend",
+    "title": "Distributed Tracing from Frontend",
+    "id": "FEN161",
+    "priority": "P1",
+    "section": "Production Engineering",
+    "category": "Observability & Reliability"
+  },
+  {
+    "slug": "production-performance-monitoring-and-alerts",
+    "title": "Production Performance Monitoring & Alerts",
+    "id": "FEN162",
+    "priority": "P1",
+    "section": "Production Engineering",
+    "category": "Observability & Reliability"
+  },
+  {
+    "slug": "error-boundaries-recovery-and-graceful-degradation",
+    "title": "Error Boundaries, Recovery & Graceful Degradation",
+    "id": "FEN163",
+    "priority": "P1",
+    "section": "Production Engineering",
+    "category": "Observability & Reliability"
+  },
+  {
+    "slug": "production-debugging",
+    "title": "Production Debugging",
+    "id": "FEN164",
+    "priority": "P1",
+    "section": "Production Engineering",
+    "category": "Observability & Reliability"
+  },
+  {
+    "slug": "frontend-ci-cd",
+    "title": "Frontend CI/CD",
+    "id": "FEN165",
+    "priority": "P1",
+    "section": "Production Engineering",
+    "category": "Delivery & Operational Readiness"
+  },
+  {
+    "slug": "static-asset-deployment-and-cdn-configuration",
+    "title": "Static Asset Deployment & CDN Configuration",
+    "id": "FEN166",
+    "priority": "P1",
+    "section": "Production Engineering",
+    "category": "Delivery & Operational Readiness"
+  },
+  {
+    "slug": "environment-configuration-and-preview-deployments",
+    "title": "Environment Configuration & Preview Deployments",
+    "id": "FEN167",
+    "priority": "P1",
+    "section": "Production Engineering",
+    "category": "Delivery & Operational Readiness"
+  },
+  {
+    "slug": "cache-busting-and-application-versioning",
+    "title": "Cache Busting & Application Versioning",
+    "id": "FEN168",
+    "priority": "P1",
+    "section": "Production Engineering",
+    "category": "Delivery & Operational Readiness"
+  },
+  {
+    "slug": "release-strategies-a-b-testing-and-progressive-rollouts",
+    "title": "Release Strategies, A/B Testing & Progressive Rollouts",
+    "id": "FEN169",
+    "priority": "P1",
+    "section": "Production Engineering",
+    "category": "Delivery & Operational Readiness"
+  },
+  {
+    "slug": "runtime-browser-compatibility-and-progressive-enhancement",
+    "title": "Runtime Browser Compatibility & Progressive Enhancement",
+    "id": "FEN170",
+    "priority": "P1",
+    "section": "Production Engineering",
+    "category": "Delivery & Operational Readiness"
+  },
+  {
+    "slug": "internationalization-i18n-and-localization",
+    "title": "Internationalization (i18n) & Localization",
+    "id": "FEN171",
+    "priority": "P1",
+    "section": "Production Engineering",
+    "category": "Internationalization & Discoverability"
+  },
+  {
+    "slug": "rtl-layout-and-locale-aware-formatting",
+    "title": "RTL Layout & Locale-Aware Formatting",
+    "id": "FEN172",
+    "priority": "P1",
+    "section": "Production Engineering",
+    "category": "Internationalization & Discoverability"
+  },
+  {
+    "slug": "technical-seo",
+    "title": "Technical SEO",
+    "id": "FEN173",
+    "priority": "P1",
+    "section": "Production Engineering",
+    "category": "Internationalization & Discoverability"
+  },
+  {
+    "slug": "metadata-structured-data-and-social-previews",
+    "title": "Metadata, Structured Data & Social Previews",
+    "id": "FEN174",
+    "priority": "P1",
+    "section": "Production Engineering",
+    "category": "Internationalization & Discoverability"
+  },
+  {
+    "slug": "seo-for-client-side-and-server-rendered-applications",
+    "title": "SEO for Client-Side & Server-Rendered Applications",
+    "id": "FEN175",
+    "priority": "P1",
+    "section": "Production Engineering",
+    "category": "Internationalization & Discoverability"
+  },
+  {
+    "slug": "todo-app",
+    "title": "Todo App",
+    "id": "FEN176",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Easy"
+  },
+  {
+    "slug": "accordion",
+    "title": "Accordion",
+    "id": "FEN177",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Easy"
+  },
+  {
+    "slug": "tabs",
+    "title": "Tabs",
+    "id": "FEN178",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Easy"
+  },
+  {
+    "slug": "modal-dialog",
+    "title": "Modal Dialog",
+    "id": "FEN179",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Easy"
+  },
+  {
+    "slug": "star-rating",
+    "title": "Star Rating",
+    "id": "FEN180",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Easy"
+  },
+  {
+    "slug": "progress-bar",
+    "title": "Progress Bar",
+    "id": "FEN181",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Easy"
+  },
+  {
+    "slug": "toast-notifications",
+    "title": "Toast Notifications",
+    "id": "FEN182",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Easy"
+  },
+  {
+    "slug": "debounce-and-throttle",
+    "title": "Debounce & Throttle",
+    "id": "FEN183",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Easy"
+  },
+  {
+    "slug": "image-carousel",
+    "title": "Image Carousel",
+    "id": "FEN184",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Easy"
+  },
+  {
+    "slug": "pagination-component",
+    "title": "Pagination Component",
+    "id": "FEN185",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Easy"
+  },
+  {
+    "slug": "tooltip-and-popover",
+    "title": "Tooltip & Popover",
+    "id": "FEN186",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Easy"
+  },
+  {
+    "slug": "accessible-dropdown-menu",
+    "title": "Accessible Dropdown Menu",
+    "id": "FEN187",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Easy"
+  },
+  {
+    "slug": "autocomplete-debounce-throttle",
+    "title": "Autocomplete / Typeahead",
+    "id": "FE12",
+    "priority": "P0",
+    "section": "Practice",
+    "category": "Medium"
+  },
+  {
+    "slug": "infinite-scroll-intersection-observer",
+    "title": "Infinite Scroll",
+    "id": "FE13",
+    "priority": "P0",
+    "section": "Practice",
+    "category": "Medium"
+  },
+  {
+    "slug": "nested-comments",
+    "title": "Nested Comments",
+    "id": "FEN188",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Medium"
+  },
+  {
+    "slug": "file-explorer-tree",
+    "title": "File Explorer Tree",
+    "id": "FEN189",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Medium"
+  },
+  {
+    "slug": "multi-step-form-with-validation",
+    "title": "Multi-Step Form with Validation",
+    "id": "FEN190",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Medium"
+  },
+  {
+    "slug": "data-table-with-sorting-and-filtering",
+    "title": "Data Table with Sorting & Filtering",
+    "id": "FEN191",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Medium"
+  },
+  {
+    "slug": "drag-and-drop-list",
+    "title": "Drag & Drop List",
+    "id": "FEN192",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Medium"
+  },
+  {
+    "slug": "kanban-board",
+    "title": "Kanban Board",
+    "id": "FEN193",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Medium"
+  },
+  {
+    "slug": "date-picker",
+    "title": "Date Picker",
+    "id": "FEN194",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Medium"
+  },
+  {
+    "slug": "virtual-list-windowing",
+    "title": "Virtualized List",
+    "id": "FE11",
+    "priority": "P0",
+    "section": "Practice",
+    "category": "Medium"
+  },
+  {
+    "slug": "shopping-cart",
+    "title": "Shopping Cart",
+    "id": "FEN195",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Medium"
+  },
+  {
+    "slug": "image-upload-with-preview-and-progress",
+    "title": "Image Upload with Preview & Progress",
+    "id": "FEN196",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Medium"
+  },
+  {
+    "slug": "accessible-combobox",
+    "title": "Accessible Combobox",
+    "id": "FEN197",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Medium"
+  },
+  {
+    "slug": "dynamic-form-builder",
+    "title": "Dynamic Form Builder",
+    "id": "FEN198",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Medium"
+  },
+  {
+    "slug": "interactive-calendar",
+    "title": "Interactive Calendar",
+    "id": "FEN199",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Medium"
+  },
+  {
+    "slug": "spreadsheet-excel-grid",
+    "title": "Spreadsheet / Excel Grid",
+    "id": "FEN200",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Hard"
+  },
+  {
+    "slug": "real-time-chat-ui",
+    "title": "Real-Time Chat UI",
+    "id": "FEN201",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Hard"
+  },
+  {
+    "slug": "collaborative-text-editor",
+    "title": "Collaborative Text Editor",
+    "id": "FEN202",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Hard"
+  },
+  {
+    "slug": "design-a-news-feed",
+    "title": "Design a News Feed",
+    "id": "FEN203",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Hard"
+  },
+  {
+    "slug": "design-a-photo-gallery-pinterest",
+    "title": "Design a Photo Gallery (Pinterest)",
+    "id": "FEN204",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Hard"
+  },
+  {
+    "slug": "design-an-e-commerce-product-page",
+    "title": "Design an E-commerce Product Page",
+    "id": "FEN205",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Hard"
+  },
+  {
+    "slug": "design-a-video-player",
+    "title": "Design a Video Player",
+    "id": "FEN206",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Hard"
+  },
+  {
+    "slug": "design-an-analytics-dashboard",
+    "title": "Design an Analytics Dashboard",
+    "id": "FEN207",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Hard"
+  },
+  {
+    "slug": "design-a-component-library",
+    "title": "Design a Component Library",
+    "id": "FEN208",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Hard"
+  },
+  {
+    "slug": "design-a-micro-frontend-platform",
+    "title": "Design a Micro-Frontend Platform",
+    "id": "FEN209",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Hard"
+  },
+  {
+    "slug": "design-an-offline-first-web-application",
+    "title": "Design an Offline-First Web Application",
+    "id": "FEN210",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Hard"
+  },
+  {
+    "slug": "design-a-large-scale-search-interface",
+    "title": "Design a Large-Scale Search Interface",
+    "id": "FEN211",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Hard"
+  },
+  {
+    "slug": "design-a-multi-tenant-saas-frontend",
+    "title": "Design a Multi-Tenant SaaS Frontend",
+    "id": "FEN212",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Hard"
+  },
+  {
+    "slug": "design-a-visual-page-builder",
+    "title": "Design a Visual Page Builder",
+    "id": "FEN213",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Hard"
+  },
+  {
+    "slug": "design-a-real-time-trading-dashboard",
+    "title": "Design a Real-Time Trading Dashboard",
+    "id": "FEN214",
+    "priority": "P1",
+    "section": "Practice",
+    "category": "Hard"
+  }
+]
