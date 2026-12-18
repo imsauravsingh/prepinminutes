@@ -1,6 +1,12 @@
 import { notFound } from "next/navigation";
 import { Infographic } from "@/components/infographic/Infographic";
-import { getInfographic } from "@/content/infographics";
+import { allInfographics, getInfographic } from "@/content/infographics";
+
+export const dynamicParams = false;
+
+export function generateStaticParams() {
+  return allInfographics().map(({ domain, slug }) => ({ domain, slug }));
+}
 
 /** Standalone preview of one infographic. Not linked from the app yet; the lesson tab is unchanged. */
 export default async function InfographicPage({ params }: { params: Promise<{ domain: string; slug: string }> }) {
