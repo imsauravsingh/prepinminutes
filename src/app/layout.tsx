@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Caveat, Geist, Outfit } from "next/font/google";
 import { ClerkProviderClient } from "@/components/providers/ClerkProviderClient";
+import { LaunchGate } from "@/components/launch/LaunchGate";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -41,7 +42,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <ClerkProviderClient
           publishableKey={process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY}
         >
-          {children}
+          <LaunchGate>{children}</LaunchGate>
         </ClerkProviderClient>
       </body>
     </html>

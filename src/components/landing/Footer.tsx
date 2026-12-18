@@ -1,7 +1,8 @@
 import { BrandMark } from "@/components/BrandMark";
 import { LinkedinIcon, TwitterIcon, FacebookIcon } from "./social-icons";
+import { PRICING_ENABLED } from "@/lib/features";
 
-const platformLinks = ["How it Works", "Features", "Pricing", "Enterprise"];
+const platformLinks = ["How it Works", "Features", ...(PRICING_ENABLED ? ["Pricing"] : []), "Enterprise"];
 const companyLinks = ["About Us", "Careers", "Blog", "Press"];
 const socials = [
   { icon: LinkedinIcon, label: "LinkedIn" },
