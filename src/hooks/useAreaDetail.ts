@@ -20,6 +20,8 @@ import {
 } from "@/lib/prepPlan";
 import { ALL_AREAS_ENABLED } from "@/lib/features";
 import { launchHierarchy } from "@/lib/launch";
+import { withMenuLabels } from "@/lib/menuLabels";
+import { READY_LESSON_SLUGS } from "@/content/lessons/ready";
 
 export type { AreaCategory, AreaTopic, Bucket, TopicStatus } from "@/lib/prepPlan";
 
@@ -40,6 +42,32 @@ export type { AreaCategory, AreaTopic, Bucket, TopicStatus } from "@/lib/prepPla
  * - topic progress (Postgres)   → "in progress" and scores from practice sessions
  */
 
+export type NavSection = {
+  slug: string;
+  name: string;
+  categories: { slug: string; name: string; showLabel: boolean; topics: { slug: string; title: string; ready: boolean }[] }[];
+};
+
+function buildNavSections(h: CurriculumHierarchyResponse): NavSection[] | undefined {
+  const cats = h.categories
+    .filter((c) => c.slug !== "hidden-topics" && c.section && c.topics.length > 0)
+    .sort((a, b) => (a.section?.order ?? 0) - (b.section?.order ?? 0) || (a.sortOrder ?? 0) - (b.sortOrder ?? 0));
+  if (!cats.length) return undefined;
+  const out = new Map<string, NavSection>();
+  for (const c of cats) {
+    const { slug, name } = c.section!;
+    const sec = out.get(slug) ?? { slug, name, categories: [] };
+    out.set(slug, sec);
+    sec.categories.push({
+      slug: c.slug,
+      name: c.name,
+      showLabel: Boolean(c.showLabel),
+      topics: c.topics.map((t) => ({ slug: t.slug, title: t.title, ready: ALL_AREAS_ENABLED || READY_LESSON_SLUGS.has(t.slug) })),
+    });
+  }
+  return Array.from(out.values());
+}
+
 export type AreaDetail = {
   slug: string;
   name: string;
@@ -50,6 +78,11 @@ export type AreaDetail = {
   categories: AreaCategory[];
   /** Learning sections in order (Fundamentals → … → Practice); empty for areas without them. */
   sections: { slug: string; name: string }[];
+  /**
+   * Every section with every topic, lesson or not, for the left menu (same list as the learning path page).
+   * Only set for areas with sections; `ready` is false while a topic has no lesson.
+   */
+  navSections?: NavSection[];
   counts: Record<Bucket, number>;
   mustDone: number;
   /** Minutes of Must do work left / total Must do minutes. */
@@ -115,7 +148,8 @@ export function useAreaDetail(slug: string) {
         } catch {}
         return data;
       })
-      .catch(() => cached?.data ?? null);
+      .catch(() => cached?.data ?? null)
+      .then((h) => (h ? withMenuLabels(h) : h));
 
     // show the menu as soon as it arrives; plan and progress fill in when their requests finish
     loadHierarchy.then((h) => {
@@ -179,6 +213,7 @@ export function useAreaDetail(slug: string) {
       isWeekFocus,
       categories: area.categories,
       sections: (launchHierarchy(hierarchy).sections ?? []).map((s) => ({ slug: s.slug, name: s.name })),
+      navSections: buildNavSections(hierarchy),
       counts: area.counts,
       mustDone: area.mustDone,
       mustMinutesLeft: area.mustMinutesLeft,
