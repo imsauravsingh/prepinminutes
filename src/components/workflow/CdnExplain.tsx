@@ -359,7 +359,7 @@ function CaseIcon({ id }: { id: DecideCase["id"] }) {
 
 const TONE_FILL: Record<Tone, string> = { good: s.chipGood, bad: s.chipBad, old: s.chipOld, empty: s.chipEmpty };
 
-function DecideDemo({ beat, k }: { beat: Beat; k: string }) {
+function DecideDemo({ beat, k, phase }: { beat: Beat; k: string; phase: Phase }) {
   const { pops, users, shield, origin } = beat;
   const hs = pops.map((p) => 24 + Math.max(1, p.chips.length) * 20);
   const gap = 10;
@@ -421,6 +421,42 @@ function DecideDemo({ beat, k }: { beat: Beat; k: string }) {
           <text className={s.t11} x="426" y="20" textAnchor="middle">{beat.badge}</text>
         </g>
       )}
+      {(beat.marks ?? []).map((m, mi) => {
+        let r: { x: number; y: number; w: number; h: number } | null = null;
+        if (m.on === "pop") r = { x: 116, y: ys[m.i ?? 0] - 4, w: 138, h: hs[m.i ?? 0] + 8 };
+        else if (m.on === "pops") r = { x: 116, y: ys[0] - 4, w: 138, h: ys[pops.length - 1] + hs[pops.length - 1] - ys[0] + 8 };
+        else if (m.on === "chip") {
+          const i0 = m.i ?? 0;
+          const j0 = m.j ?? i0;
+          r = { x: 124, y: ys[0] + 20 + i0 * 20, w: 122, h: (j0 - i0 + 1) * 20 + 1 };
+        } else if (m.on === "origin") r = { x: 376, y: oy - 4, w: 128, h: oh + 8 };
+        else if (m.on === "shield") r = { x: 288, y: 61, w: 58, h: 48 };
+        else if (m.on === "user") r = { x: 18, y: uy(m.i ?? 0) - 22, w: 32, h: 56 };
+        else if (m.on === "badge") r = { x: 340, y: 3, w: 172, h: 26 };
+        if (!r) return null;
+        const w = m.text ? m.text.length * 5.7 + 16 : 0;
+        let lx = r.x + r.w / 2;
+        let ly = r.y + r.h + 13;
+        if (m.on === "chip") {
+          lx = 185;
+          ly = ys[0] + hs[0] + 13;
+          if (ly > 163) ly = ys[0] - 11;
+        } else if (ly > 163) ly = r.y - 11;
+        if (m.at) [lx, ly] = m.at;
+        if (!m.at && m.on !== "chip") lx = r.x + r.w / 2;
+        lx = Math.min(Math.max(lx, w / 2 + 4), 516 - w / 2);
+        return (
+          <g key={`m${mi}`} className={s.mark} data-ph={phase}>
+            <rect className={s.ring} x={r.x} y={r.y} width={r.w} height={r.h} rx="8" />
+            {m.text && (
+              <>
+                <rect className={s.callout} x={lx - w / 2} y={ly - 9} width={w} height="18" rx="9" />
+                <text className={s.callText} x={lx} y={ly + 4} textAnchor="middle">{m.text}</text>
+              </>
+            )}
+          </g>
+        );
+      })}
       <g key={k}>
         {askEdge &&
           users.map((_, i) => (
@@ -464,35 +500,40 @@ const PHASES: { id: Phase; label: string }[] = [
   { id: "fix", label: "3 The fix" },
 ];
 
+const ORDER: Phase[] = ["problem", "why", "fix"];
+
 export function DecideScene({ cases, at, fill }: { cases: DecideCase[]; at: number; fill?: boolean }) {
-  const [pick, setPick] = useState(at);
+  const [pick, setPick] = useState(Math.floor(at / 3));
+  const [ph, setPh] = useState<Phase>(ORDER[at % 3]);
   const [beat, setBeat] = useState(0);
   const [run, setRun] = useState(0);
   const [play, setPlay] = useState(true);
   useEffect(() => {
-    const id = requestAnimationFrame(() => setPick(at));
+    const id = requestAnimationFrame(() => {
+      setPick(Math.floor(at / 3));
+      setPh(ORDER[at % 3]);
+    });
     return () => cancelAnimationFrame(id);
   }, [at]);
   const c = cases[Math.min(pick, cases.length - 1)];
   const story = fullStory(c.id);
+  const lo = Math.max(0, story.findIndex((x) => x.phase === ph));
+  const hi = story.reduce((m, x, i) => (x.phase === ph ? i : m), lo);
   useEffect(() => {
     const id = requestAnimationFrame(() => {
-      setBeat(0);
+      setBeat(lo);
       setPlay(true);
     });
     return () => cancelAnimationFrame(id);
-  }, [pick, run]);
+  }, [pick, ph, run, lo]);
   useEffect(() => {
     if (!play) return;
-    const id = setInterval(() => setBeat((b) => (b < story.length - 1 ? b + 1 : b)), 3600);
+    const id = setInterval(() => setBeat((b) => (b < hi ? b + 1 : b)), 3600);
     return () => clearInterval(id);
-  }, [play, story.length, pick, run]);
-  const cur = story[Math.min(beat, story.length - 1)];
+  }, [play, hi, pick, ph, run]);
+  const idx = Math.min(Math.max(beat, lo), hi);
+  const cur = story[idx];
   const b = cur.beat;
-  const jump = (ph: Phase) => {
-    setPlay(false);
-    setBeat(Math.max(0, story.findIndex((x) => x.phase === ph)));
-  };
   const facts: Fact[] = [
     { name: "Tempting", value: c.tempting, bad: true },
     { name: "Better", value: c.better },
@@ -503,7 +544,7 @@ export function DecideScene({ cases, at, fill }: { cases: DecideCase[]; at: numb
       <div className={s.decide}>
         <div className={s.dTabs} role="tablist" aria-label="Incidents">
           {cases.map((x, i) => (
-            <button key={x.id} type="button" role="tab" aria-selected={i === pick} aria-label={x.incident} className={s.dTab} data-on={i === pick || undefined} onClick={() => setPick(i)}>
+            <button key={x.id} type="button" role="tab" aria-selected={i === pick} aria-label={x.incident} className={s.dTab} data-on={i === pick || undefined} onClick={() => { setPick(i); setPh("problem"); }}>
               <CaseIcon id={x.id} />
               <span className={s.dTabName}>{x.incident}</span>
             </button>
@@ -512,22 +553,22 @@ export function DecideScene({ cases, at, fill }: { cases: DecideCase[]; at: numb
         <p className={s.dIncident}>{c.incident}</p>
         <div className={s.dDemo} data-phase={cur.phase}>
           <ol className={s.dPhases} aria-label="Steps of the story">
-            {PHASES.map((ph) => (
-              <li key={ph.id}>
-                <button type="button" className={s.dPhase} data-on={ph.id === cur.phase || undefined} data-ph={ph.id} onClick={() => jump(ph.id)}>
-                  {ph.label}
+            {PHASES.map((p) => (
+              <li key={p.id}>
+                <button type="button" className={s.dPhase} data-on={p.id === cur.phase || undefined} data-ph={p.id} onClick={() => setPh(p.id)}>
+                  {p.label}
                 </button>
               </li>
             ))}
           </ol>
-          <DecideDemo beat={b} k={`${c.id}-${beat}-${run}`} />
+          <DecideDemo beat={b} phase={cur.phase} k={`${c.id}-${idx}-${run}`} />
           <div className={s.dCapRow}>
             <p className={s.dCap} aria-live="polite">
-              <b>{beat + 1}/{story.length}</b> {b.cap}
+              <b>{idx - lo + 1}/{hi - lo + 1}</b> {b.cap}
             </p>
             <span className={s.dBtns}>
-              <button type="button" className={s.dBtn} disabled={beat === 0} onClick={() => { setPlay(false); setBeat((x) => Math.max(0, x - 1)); }}>Back</button>
-              <button type="button" className={s.dBtn} disabled={beat >= story.length - 1} onClick={() => { setPlay(false); setBeat((x) => Math.min(story.length - 1, x + 1)); }}>Next</button>
+              <button type="button" className={s.dBtn} disabled={idx <= lo} onClick={() => { setPlay(false); setBeat(idx - 1); }}>Back</button>
+              <button type="button" className={s.dBtn} disabled={idx >= hi} onClick={() => { setPlay(false); setBeat(idx + 1); }}>Next</button>
               <button type="button" className={s.dBtn} onClick={() => setRun((x) => x + 1)}>Replay</button>
             </span>
           </div>

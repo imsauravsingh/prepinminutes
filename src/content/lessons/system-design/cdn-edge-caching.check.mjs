@@ -31,7 +31,7 @@ ok("5 steps: workflow box, two explainer steps, pick board, flip board", () => {
   }
   assert.equal(L.steps[3].scene.kind, "cdn-decide");
   assert.equal(L.steps[3].scene.cases.length, 4);
-  assert.equal(L.steps[3].scene.moments.length, 4);
+  assert.equal(L.steps[3].scene.moments.length, 12);
   assert.equal(engine(L.steps[4]), "board:flip");
   assert.equal(L.steps.at(-1).tag, "RECAP");
 });

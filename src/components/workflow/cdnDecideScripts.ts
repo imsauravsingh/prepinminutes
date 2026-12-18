@@ -1,9 +1,20 @@
 /*
- * Decide scripts: for each incident, two short stories (the tempting fix and the better fix). Each story is a list of beats.
- * A beat is one still picture: the edges and what they hold, who asks, who answers, and how busy the origin is.
+ * Decide scripts: for each incident, one story in three phases (the problem, why it happens, the fix). Each phase is a list of beats.
+ * A beat is one still picture: the edges and what they hold, who asks, who answers, how busy the origin is, and marks:
+ * a ring round the exact spot the caption talks about, with a short label.
  */
 export type Tone = "good" | "bad" | "old" | "empty";
 export type Chip = { t: string; tone: Tone };
+export type Mark = {
+  on: "pop" | "pops" | "chip" | "origin" | "shield" | "user" | "badge";
+  /** pop index, chip index (first chip with `on: "chip"`), or user index */
+  i?: number;
+  /** last chip, to ring several chips together */
+  j?: number;
+  text?: string;
+  /** centre of the label, when the default place is taken */
+  at?: [number, number];
+};
 export type Beat = {
   cap: string;
   pops: { name: string; chips: Chip[] }[];
@@ -12,8 +23,10 @@ export type Beat = {
   shield?: boolean;
   origin: { load: number; big?: boolean };
   badge?: string;
+  marks?: Mark[];
 };
-export type Story = { tempting: Beat[]; better: Beat[] };
+export type Phase = "problem" | "why" | "fix";
+export type Story = { problem: Beat[]; why: Beat[]; fix: Beat[] };
 export type CaseId = "stale" | "viral" | "ratio" | "private";
 
 const c = (t: string, tone: Tone): Chip => ({ t, tone });
@@ -22,105 +35,86 @@ const crowd = [{ name: "Users" }];
 const fans = [{ name: "Fans" }, { name: "Fans" }, { name: "Fans" }];
 const video = (tone: Tone) => ["Delhi", "Paris", "New York"].map((name) => ({ name, chips: [c("new video", tone)] }));
 const files = (tone: Tone) => [c("app.js", tone), c("logo.png", tone), c("style.css", tone), c("font.woff", tone)];
-const tags = (n: number) => ["a", "b", "c", "d", "e"].slice(0, n).map((g) => c(`dish.jpg?utm=${g}`, "good"));
+const tags = (n: number, tone: Tone = "good") => ["a", "b", "c", "d", "e"].slice(0, n).map((g) => c(`dish.jpg?utm=${g}`, tone));
+const duo = [{ name: "Ann" }, { name: "Bob" }];
+const leak = [{ name: "Ann" }, { name: "Bob", bad: true }];
 
 export const STORIES: Record<CaseId, Story> = {
   stale: {
-    tempting: [
-      { cap: "Before the deploy the edge holds every file. Users get them in about 5 ms.", pops: one(files("good")), users: crowd, flow: "edge", origin: { load: 0.05 }, badge: "Hit ratio 95%" },
-      { cap: "You deploy and press Purge everything. Every copy at the edge is thrown away.", pops: one(files("empty")), users: crowd, flow: "none", origin: { load: 0.05 } },
-      { cap: "The next users find nothing, so all of them ask the origin at once. This is a miss storm.", pops: one(files("empty")), users: crowd, flow: "origin", origin: { load: 1 }, badge: "Hit ratio 0%" },
-      { cap: "Everything is slow until the edge fills up again. The next deploy does it all again.", pops: one([c("app.js", "good"), c("logo.png", "empty"), c("style.css", "empty"), c("font.woff", "empty")]), users: crowd, flow: "origin", origin: { load: 0.6 }, badge: "Hit ratio 25%" },
+    problem: [
+      { cap: "Before the deploy the edge holds every file, so users get them in about 5 ms and the origin is quiet. This is the healthy state.", pops: one(files("good")), users: crowd, flow: "edge", origin: { load: 0.05 }, badge: "Hit ratio 95%", marks: [{ on: "pop", text: "All 4 files kept here" }] },
+      { cap: "You deploy and press Purge everything. Every copy at the edge is thrown away.", pops: one(files("empty")), users: crowd, flow: "none", origin: { load: 0.05 }, marks: [{ on: "pop", text: "Purge: all 4 deleted" }] },
+      { cap: "The problem: the next users find nothing at the edge, so all of them ask the origin at once. This is a miss storm.", pops: one(files("empty")), users: crowd, flow: "origin", origin: { load: 1 }, badge: "Hit ratio 0%", marks: [{ on: "origin", text: "Every user asks here at once" }] },
+      { cap: "Everything is slow until the edge fills up again, and the next deploy does it all again.", pops: one([c("app.js", "good"), c("logo.png", "empty"), c("style.css", "empty"), c("font.woff", "empty")]), users: crowd, flow: "origin", origin: { load: 0.6 }, badge: "Hit ratio 25%", marks: [{ on: "chip", i: 1, j: 3, text: "Still empty, still slow" }] },
     ],
-    better: [
-      { cap: "The fix: put a fingerprint (a hash of the content) in the file name, like app.7c21.js. Each file is cached for a year. The HTML page is cached for only 1 minute.", pops: one([c("index.html", "good"), c("app.7c21.js", "good")]), users: crowd, flow: "edge", origin: { load: 0.05 } },
-      { cap: "You deploy. The changed file gets a new fingerprint, so a new name: app.9e4b.js. To the cache it is a different file. Nothing is purged.", pops: one([c("index.html", "old"), c("app.7c21.js", "good"), c("app.9e4b.js", "empty")]), users: crowd, flow: "none", origin: { load: 0.05 } },
-      { cap: "After 1 minute the edge fetches the HTML again. It now points to app.9e4b.js. Only this one new file comes from the origin.", pops: one([c("index.html", "good"), c("app.7c21.js", "good"), c("app.9e4b.js", "good")]), users: crowd, flow: "origin", origin: { load: 0.1 } },
-      { cap: "Old and new files live side by side. Pages that still use the old name keep working. No miss storm, and nobody runs stale JS.", pops: one([c("index.html", "good"), c("app.7c21.js", "good"), c("app.9e4b.js", "good")]), users: crowd, flow: "edge", origin: { load: 0.05 }, badge: "Hit ratio 95%" },
+    why: [
+      { cap: "Why it happens: the old file and the new file are both called app.js. To the edge they are the same file.", pops: one([c("app.js = old", "old"), c("app.js = new", "good")]), users: crowd, flow: "none", origin: { load: 0.05 }, marks: [{ on: "chip", i: 0, j: 1, text: "Same name, so no way to tell" }] },
+      { cap: "The edge cannot tell which file changed, so the only safe move is to delete everything, even the files that did not change.", pops: one(files("empty")), users: crowd, flow: "none", origin: { load: 0.05 }, marks: [{ on: "chip", i: 1, j: 3, text: "Unchanged, but deleted too" }] },
+    ],
+    fix: [
+      { cap: "The fix: put a fingerprint, a hash of the content, in the file name: app.7c21.js. Each file can be cached for a year. The HTML page is cached for only 1 minute.", pops: one([c("index.html", "good"), c("app.7c21.js", "good")]), users: crowd, flow: "edge", origin: { load: 0.05 }, marks: [{ on: "chip", i: 1, text: "Hash of the content in the name" }] },
+      { cap: "You deploy. The changed file gets a new fingerprint, so a new name: app.9e4b.js. To the cache it is a different file. Nothing is purged.", pops: one([c("index.html", "old"), c("app.7c21.js", "good"), c("app.9e4b.js", "empty")]), users: crowd, flow: "none", origin: { load: 0.05 }, marks: [{ on: "chip", i: 2, text: "New name = a different file" }] },
+      { cap: "After 1 minute the edge fetches the HTML again. It now points to app.9e4b.js. Only this one new file comes from the origin.", pops: one([c("index.html", "good"), c("app.7c21.js", "good"), c("app.9e4b.js", "good")]), users: crowd, flow: "origin", origin: { load: 0.1 }, marks: [{ on: "chip", i: 0, text: "HTML now points to 9e4b" }, { on: "origin", text: "Only 1 file asked" }] },
+      { cap: "Old and new files live side by side. Pages that still use the old name keep working. No miss storm, and nobody runs stale JS.", pops: one([c("index.html", "good"), c("app.7c21.js", "good"), c("app.9e4b.js", "good")]), users: crowd, flow: "edge", origin: { load: 0.05 }, badge: "Hit ratio 95%", marks: [{ on: "chip", i: 1, j: 2, text: "Both kept, nothing purged" }] },
     ],
   },
   viral: {
-    tempting: [
-      { cap: "A new video goes viral. No edge has it yet.", pops: video("empty"), users: fans, flow: "none", origin: { load: 0.1 } },
-      { cap: "Every edge misses and asks the origin for the same video. Here 3 asks; a real CDN has hundreds of edges.", pops: video("empty"), users: fans, flow: "origin", origin: { load: 1 } },
-      { cap: "You buy a bigger origin. It copes a little better, but it still gets one ask from every edge, and it costs more.", pops: video("empty"), users: fans, flow: "origin", origin: { load: 0.7, big: true } },
-      { cap: "The next viral video does the same again. A bigger box only moves the limit.", pops: video("empty"), users: fans, flow: "origin", origin: { load: 0.9, big: true } },
+    problem: [
+      { cap: "A new video goes viral. Fans in three cities ask for it, and no edge has it yet.", pops: video("empty"), users: fans, flow: "none", origin: { load: 0.1 }, marks: [{ on: "pops", text: "No edge has it yet", at: [310, 28] }] },
+      { cap: "The problem: every edge misses and asks the origin for the same video. Here 3 asks; a real CDN has hundreds of edges.", pops: video("empty"), users: fans, flow: "origin", origin: { load: 1 }, marks: [{ on: "origin", text: "Same video, asked again and again" }] },
+      { cap: "You buy a bigger origin. It copes a little better, but it still gets one ask from every edge, and it costs more.", pops: video("empty"), users: fans, flow: "origin", origin: { load: 0.7, big: true }, marks: [{ on: "origin", text: "Bigger box, same asks" }] },
+      { cap: "The next viral video does the same again. A bigger box only moves the limit.", pops: video("empty"), users: fans, flow: "origin", origin: { load: 0.9, big: true }, marks: [{ on: "origin", text: "The limit only moved" }] },
     ],
-    better: [
-      { cap: "Same video, same three edges. Now a shield sits between the edges and the origin.", pops: video("empty"), users: fans, flow: "none", shield: true, origin: { load: 0.1 } },
-      { cap: "Every edge misses, so each asks the shield first, not the origin.", pops: video("empty"), users: fans, flow: "shield", shield: true, origin: { load: 0.1 } },
-      { cap: "The shield sends one ask to the origin for all of them. This is request collapsing.", pops: video("empty"), users: fans, flow: "origin", shield: true, origin: { load: 0.15 } },
-      { cap: "The video now sits at every edge. The origin saw one request, not hundreds.", pops: video("good"), users: fans, flow: "edge", shield: true, origin: { load: 0.1 } },
+    why: [
+      { cap: "Why it happens: each edge works alone. It does not know that another edge has already asked.", pops: video("empty"), users: fans, flow: "none", origin: { load: 0.1 }, marks: [{ on: "pops", text: "Edges do not talk to each other", at: [320, 28] }] },
+      { cap: "So all of them ask the origin for the same video at the same moment.", pops: video("empty"), users: fans, flow: "origin", origin: { load: 1 }, marks: [{ on: "origin", text: "3 asks, 1 video, same moment" }] },
+    ],
+    fix: [
+      { cap: "The fix: put a shield between the edges and the origin. It is one shared layer that the edges ask first.", pops: video("empty"), users: fans, flow: "none", shield: true, origin: { load: 0.1 }, marks: [{ on: "shield", text: "One shared layer", at: [317, 28] }] },
+      { cap: "Every edge misses, so each asks the shield, not the origin.", pops: video("empty"), users: fans, flow: "shield", shield: true, origin: { load: 0.1 }, marks: [{ on: "shield", text: "All 3 edges ask here", at: [317, 28] }] },
+      { cap: "The shield sends one ask to the origin for all of them. This is request collapsing.", pops: video("empty"), users: fans, flow: "origin", shield: true, origin: { load: 0.15 }, marks: [{ on: "origin", text: "Only 1 ask arrives" }] },
+      { cap: "The video now sits at every edge. The origin saw one request, not hundreds.", pops: video("good"), users: fans, flow: "edge", shield: true, origin: { load: 0.1 }, marks: [{ on: "pops", text: "Every edge has a copy", at: [320, 28] }] },
     ],
   },
   ratio: {
-    tempting: [
-      { cap: "The same photo is kept 4 times, once for each tracking tag. Only 30% of asks are hits.", pops: one(tags(4)), users: crowd, flow: "origin", origin: { load: 0.7 }, badge: "Hit ratio 30%" },
-      { cap: "You raise the TTL to 1 day. Each copy now stays much longer.", pops: one(tags(4)), users: crowd, flow: "origin", origin: { load: 0.7 }, badge: "TTL 1 day" },
-      { cap: "But the next link has a new tag. A new tag is a new key, so it is a miss again. The ratio stays near 30%.", pops: one(tags(5)), users: crowd, flow: "origin", origin: { load: 0.7 }, badge: "Hit ratio 30%" },
+    problem: [
+      { cap: "The problem: the same photo is kept 4 times, once for each tracking tag. Only 30% of asks are hits.", pops: one(tags(4)), users: crowd, flow: "origin", origin: { load: 0.7 }, badge: "Hit ratio 30%", marks: [{ on: "chip", i: 0, j: 3, text: "4 copies of one photo" }] },
+      { cap: "You raise the TTL to 1 day. Each copy now stays much longer, but there are still 4 of them.", pops: one(tags(4)), users: crowd, flow: "origin", origin: { load: 0.7 }, badge: "TTL 1 day", marks: [{ on: "badge", text: "Copies live longer" }] },
+      { cap: "The next link has a new tag. A new tag is a new key, so it is a miss again. The ratio stays near 30%.", pops: one(tags(5)), users: crowd, flow: "origin", origin: { load: 0.7 }, badge: "Hit ratio 30%", marks: [{ on: "chip", i: 4, text: "New tag, new miss" }] },
     ],
-    better: [
-      { cap: "The same 4 links, 4 copies, 30% hits.", pops: one(tags(4)), users: crowd, flow: "origin", origin: { load: 0.7 }, badge: "Hit ratio 30%" },
-      { cap: "Drop the tracking tag from the cache key. Every tag now means the same key.", pops: one([c("dish.jpg", "good")]), users: crowd, flow: "edge", origin: { load: 0.3 }, badge: "Key = path only" },
-      { cap: "One copy serves every link. Most asks are hits and the origin is quiet.", pops: one([c("dish.jpg", "good")]), users: crowd, flow: "edge", origin: { load: 0.1 }, badge: "Hit ratio 90%" },
+    why: [
+      { cap: "Why it happens: the cache key is the whole URL, tag included. ?utm=a and ?utm=b look like different files, although the photo is the same.", pops: one(tags(4, "bad")), users: crowd, flow: "none", origin: { load: 0.7 }, badge: "4 keys, 1 photo", marks: [{ on: "chip", i: 0, j: 3, text: "The tag is part of the key" }] },
+    ],
+    fix: [
+      { cap: "The same 4 links make 4 copies and 30% hits.", pops: one(tags(4)), users: crowd, flow: "origin", origin: { load: 0.7 }, badge: "Hit ratio 30%", marks: [{ on: "chip", i: 0, j: 3, text: "Before: 4 keys" }] },
+      { cap: "The fix: drop the tracking tag from the cache key. Every tag now means the same key.", pops: one([c("dish.jpg", "good")]), users: crowd, flow: "edge", origin: { load: 0.3 }, badge: "Key = path only", marks: [{ on: "chip", i: 0, text: "One key for every tag" }] },
+      { cap: "One copy serves every link. Most asks are hits and the origin is quiet.", pops: one([c("dish.jpg", "good")]), users: crowd, flow: "edge", origin: { load: 0.1 }, badge: "Hit ratio 90%", marks: [{ on: "badge" }, { on: "origin", text: "Quiet origin" }] },
     ],
   },
   private: {
-    tempting: [
-      { cap: "Ann opens her account page. The origin answers with her private JSON.", pops: one([]), users: [{ name: "Ann" }, { name: "Bob" }], flow: "origin", origin: { load: 0.1 } },
-      { cap: "The edge keeps a copy, because nobody told it not to.", pops: one([c("Ann's data", "bad")]), users: [{ name: "Ann" }, { name: "Bob" }], flow: "none", origin: { load: 0.1 } },
-      { cap: "Bob asks for the same URL. The edge hands him Ann's data. This is a leak.", pops: one([c("Ann's data", "bad")]), users: [{ name: "Ann" }, { name: "Bob", bad: true }], flow: "edge", origin: { load: 0.1 } },
-      { cap: "If you only wait for the TTL, it stays there for the whole hour. The leak goes on.", pops: one([c("Ann's data", "bad")]), users: [{ name: "Ann" }, { name: "Bob", bad: true }], flow: "edge", origin: { load: 0.1 }, badge: "TTL 1 hour" },
+    problem: [
+      { cap: "Ann opens her account page. The origin answers with her private JSON.", pops: one([]), users: duo, flow: "origin", origin: { load: 0.1 }, marks: [{ on: "origin", text: "Answers Ann with her data" }] },
+      { cap: "The edge keeps a copy, because nobody told it not to.", pops: one([c("Ann's data", "bad")]), users: duo, flow: "none", origin: { load: 0.1 }, marks: [{ on: "chip", i: 0, text: "Ann's data is stored here" }] },
+      { cap: "The problem: Bob asks for the same URL, and the edge hands him Ann's data. This is a leak.", pops: one([c("Ann's data", "bad")]), users: leak, flow: "edge", origin: { load: 0.1 }, marks: [{ on: "user", i: 1 }, { on: "chip", i: 0, text: "Bob receives Ann's data" }] },
+      { cap: "If you only wait for the TTL, the copy stays for the whole hour and the leak goes on.", pops: one([c("Ann's data", "bad")]), users: leak, flow: "edge", origin: { load: 0.1 }, badge: "TTL 1 hour", marks: [{ on: "badge", text: "Leaks until this ends" }] },
     ],
-    better: [
-      { cap: "Ann's data is on the edge, and other users can get it.", pops: one([c("Ann's data", "bad")]), users: [{ name: "Ann" }, { name: "Bob", bad: true }], flow: "edge", origin: { load: 0.1 } },
-      { cap: "Purge it. The edge copy is deleted now, so the leak stops.", pops: one([]), users: [{ name: "Ann" }, { name: "Bob" }], flow: "none", origin: { load: 0.1 } },
-      { cap: "Then fix the header: the origin sends private (or no-store). The edge will keep nothing of this page.", pops: one([]), users: [{ name: "Ann" }, { name: "Bob" }], flow: "origin", origin: { load: 0.1 }, badge: "Cache-Control: private" },
-      { cap: "Bob's request goes to the origin and he gets his own data. Nothing shared is stored.", pops: one([]), users: [{ name: "Ann" }, { name: "Bob" }], flow: "origin", origin: { load: 0.1 }, badge: "Cache-Control: private" },
+    why: [
+      { cap: "Why it happens: the origin did not say private. Its answer has no Cache-Control: private header.", pops: one([c("Ann's data", "bad")]), users: duo, flow: "origin", origin: { load: 0.1 }, badge: "No private header", marks: [{ on: "origin", text: "Sent no private header" }] },
+      { cap: "With no instruction, the edge assumes the page is the same for everyone, and serves the stored copy to the next user.", pops: one([c("Ann's data", "bad")]), users: leak, flow: "edge", origin: { load: 0.1 }, badge: "No private header", marks: [{ on: "pop", text: "Assumes the same for everyone" }] },
+    ],
+    fix: [
+      { cap: "Ann's data is on the edge, and other users can get it. First stop the leak.", pops: one([c("Ann's data", "bad")]), users: leak, flow: "edge", origin: { load: 0.1 }, marks: [{ on: "chip", i: 0, text: "The leaking copy" }] },
+      { cap: "Purge it. The edge copy is deleted now, so the leak stops.", pops: one([]), users: duo, flow: "none", origin: { load: 0.1 }, marks: [{ on: "pop", text: "Copy deleted, leak stopped" }] },
+      { cap: "Then fix the header: the origin sends Cache-Control: private (or no-store). The edge will keep nothing of this page.", pops: one([]), users: duo, flow: "origin", origin: { load: 0.1 }, badge: "Cache-Control: private", marks: [{ on: "origin", text: "Now sends: private" }] },
+      { cap: "Bob's request goes to the origin and he gets his own data. Nothing shared is stored.", pops: one([]), users: duo, flow: "origin", origin: { load: 0.1 }, badge: "Cache-Control: private", marks: [{ on: "user", i: 1 }, { on: "pop", text: "Keeps nothing" }] },
     ],
   },
 };
 
-export type Phase = "problem" | "why" | "fix";
-const WHY: Record<CaseId, Beat> = {
-  stale: {
-    cap: "Why it happens: the old and the new file are both called app.js. The edge cannot tell they differ, so the only safe move is to delete everything, even files that did not change.",
-    pops: one([c("app.js = old", "old"), c("app.js = new", "good")]),
-    users: crowd,
-    flow: "none",
-    origin: { load: 0.05 },
-  },
-  viral: {
-    cap: "Why it happens: each edge works alone. None of them knows another edge already asked, so all of them ask the origin for the same video at the same moment.",
-    pops: video("empty"),
-    users: fans,
-    flow: "origin",
-    origin: { load: 1 },
-  },
-  ratio: {
-    cap: "Why it happens: the key is the whole URL, tag included. ?utm=a and ?utm=b look like different files to the cache, although the photo is the same.",
-    pops: one(tags(4).map((x) => c(x.t, "bad"))),
-    users: crowd,
-    flow: "none",
-    origin: { load: 0.7 },
-    badge: "4 keys, 1 photo",
-  },
-  private: {
-    cap: "Why it happens: the origin did not say private, so the edge assumes the page is the same for everyone and serves the stored copy to the next user.",
-    pops: one([c("Ann's data", "bad")]),
-    users: [{ name: "Ann" }, { name: "Bob", bad: true }],
-    flow: "edge",
-    origin: { load: 0.1 },
-    badge: "No private header",
-  },
-};
+const PH: Phase[] = ["problem", "why", "fix"];
 
 /** One continuous story: the problem, why it happens, then the fix. */
 export function fullStory(id: CaseId): { beat: Beat; phase: Phase }[] {
   const s = STORIES[id];
-  return [
-    ...s.tempting.map((beat) => ({ beat, phase: "problem" as Phase })),
-    { beat: WHY[id], phase: "why" as Phase },
-    ...s.better.map((beat) => ({ beat, phase: "fix" as Phase })),
-  ];
+  return PH.flatMap((phase) => s[phase].map((beat) => ({ beat, phase })));
 }

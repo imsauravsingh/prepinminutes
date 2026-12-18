@@ -601,3 +601,54 @@
 .dDemo[data-phase="fix"] {
   border-color: var(--green-ink);
 }
+
+.mark {
+  pointer-events: none;
+}
+.ring {
+  fill: none;
+  stroke-width: 2.2;
+  stroke-dasharray: 5 3;
+  animation: ringPulse 1.4s ease-in-out infinite;
+}
+.mark[data-ph="problem"] .ring {
+  stroke: var(--red-ink);
+}
+.mark[data-ph="why"] .ring {
+  stroke: #b08a3a;
+}
+.mark[data-ph="fix"] .ring {
+  stroke: var(--green-ink);
+}
+.callout {
+  stroke-width: 1.4;
+  fill: #fff;
+}
+.mark[data-ph="problem"] .callout {
+  stroke: var(--red-ink);
+}
+.mark[data-ph="why"] .callout {
+  stroke: #b08a3a;
+}
+.mark[data-ph="fix"] .callout {
+  stroke: var(--green-ink);
+}
+.callText {
+  font-size: 11px;
+  font-weight: 600;
+  fill: var(--ink);
+}
+@keyframes ringPulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.45;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ring {
+    animation: none;
+  }
+}
