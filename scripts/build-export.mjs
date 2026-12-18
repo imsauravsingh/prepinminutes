@@ -41,7 +41,7 @@ try {
   rmSync(join(root, ".next", "dev", "types"), { recursive: true, force: true });
 
   const nextBin = join(root, "node_modules", ".bin", "next");
-  const result = spawnSync(nextBin, ["build"], {
+  const result = spawnSync(nextBin, ["build", "--webpack"], {
     cwd: root,
     stdio: "inherit",
     env: { ...process.env, NODE_ENV: "production" },
