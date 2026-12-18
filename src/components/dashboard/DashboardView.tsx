@@ -5,6 +5,7 @@ import { backendApi } from "@/lib/api-client";
 import { useRouter, useSearchParams } from "next/navigation";
 import { OnboardingFormCard } from "@/components/dashboard/OnboardingFormCard";
 import { StartPreparingWorkspace } from "@/components/dashboard/StartPreparingWorkspace";
+import { SETUP_REQUIRED } from "@/lib/features";
 import { StudyRoom } from "@/components/dashboard/room/StudyRoom";
 
 const COMPLETED_EVENT = "pim-onboarding-completed";
@@ -55,7 +56,7 @@ export function DashboardView() {
   // a returning candidate on a new browser/device goes straight to their plan.
   const [checkedServer, setCheckedServer] = useState(false);
   useEffect(() => {
-    if (explicitStep3 || explicitSetup || storedCompleted === "true") return;
+    if (!SETUP_REQUIRED || explicitStep3 || explicitSetup || storedCompleted === "true") return;
     let alive = true;
     backendApi
       .getProfile()
@@ -78,7 +79,7 @@ export function DashboardView() {
 
   // If completed and not explicitly in setup mode, show Step 3 "Let's Start Preparing!"
   const isCompleted =
-    (explicitStep3 || storedCompleted === "true") &&
+    (explicitStep3 || storedCompleted === "true" || !SETUP_REQUIRED) &&
     !explicitSetup;
 
   if (isCompleted) {

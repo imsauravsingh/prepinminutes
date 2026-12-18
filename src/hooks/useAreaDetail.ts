@@ -20,7 +20,7 @@ import {
 } from "@/lib/prepPlan";
 import { ALL_AREAS_ENABLED } from "@/lib/features";
 import { launchHierarchy } from "@/lib/launch";
-import { withMenuLabels } from "@/lib/menuLabels";
+import { MENU_SOON, withMenuLabels } from "@/lib/menuLabels";
 import { READY_LESSON_SLUGS } from "@/content/lessons/ready";
 
 export type { AreaCategory, AreaTopic, Bucket, TopicStatus } from "@/lib/prepPlan";
@@ -62,7 +62,7 @@ function buildNavSections(h: CurriculumHierarchyResponse): NavSection[] | undefi
       slug: c.slug,
       name: c.name,
       showLabel: Boolean(c.showLabel),
-      topics: c.topics.map((t) => ({ slug: t.slug, title: t.title, ready: ALL_AREAS_ENABLED || READY_LESSON_SLUGS.has(t.slug) })),
+      topics: c.topics.map((t) => ({ slug: t.slug, title: t.title, ready: (ALL_AREAS_ENABLED || READY_LESSON_SLUGS.has(t.slug)) && !MENU_SOON.has(t.slug) })),
     });
   }
   return Array.from(out.values());

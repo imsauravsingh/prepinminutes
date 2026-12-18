@@ -162,17 +162,12 @@ function TopicLink({ topic: t, current, onNavigate }: { topic: AreaTopic; curren
       ) : (
         <span
           className={`mt-0.5 size-3.5 shrink-0 rounded-full border-2 ${
-            t.bucket === "must" ? "border-brand/60" : "border-[#d9d3cb]"
+            "border-[#d9d3cb]"
           }`}
           aria-hidden="true"
         />
       )}
-      <span className={`min-w-0 flex-1 ${t.bucket === "skip" ? "opacity-70" : ""}`}>{t.title}</span>
-      {t.bucket === "must" && t.status !== "done" && (
-        <span className="mt-px shrink-0 rounded-full bg-[#fff1ea] px-1.5 py-px text-[9.5px] font-bold uppercase tracking-wide text-brand">
-          Must
-        </span>
-      )}
+      <span className="min-w-0 flex-1">{t.title}</span>
     </Link>
   );
 }

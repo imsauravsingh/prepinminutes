@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { SETUP_REQUIRED } from "@/lib/features";
 import { backendApi } from "@/lib/api-client";
 
 export type SetupStatus = "checking" | "done" | "needed";
@@ -22,6 +23,7 @@ function readDoneFlag() {
  */
 export function useSetupStatus(enabled = true): SetupStatus {
   const [status, setStatus] = useState<SetupStatus>("checking");
+  enabled = enabled && SETUP_REQUIRED; // MVP 1: setup is optional, nobody is blocked
 
   useEffect(() => {
     if (!enabled) return;
