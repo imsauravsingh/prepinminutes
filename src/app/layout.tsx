@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Caveat, Geist, Outfit } from "next/font/google";
 import { ClerkProviderClient } from "@/components/providers/ClerkProviderClient";
+import { LaunchRibbon } from "@/components/launch/LaunchRibbon";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -43,6 +44,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         >
           {children}
         </ClerkProviderClient>
+        <LaunchRibbon />
       </body>
     </html>
   );
