@@ -23,6 +23,9 @@ if (process.env.NODE_ENV === "production" && activeAuthProvider === "clerk" && !
 }
 
 const nextConfig: NextConfig = {
+  // Static export for production deploys (Cloudflare Workers static assets in ./out).
+  // Kept disabled in dev so dev-only routes (/login-dev, /api/dev-progress) continue to work.
+  ...(process.env.NODE_ENV === "production" ? { output: "export" as const } : {}),
   // Pin the project root. Without it Turbopack walks up to the nearest lockfile, and a stray package.json /
   // lockfile in a parent folder (e.g. the home folder) makes it pick the wrong root, which breaks Next's own
   // internal modules ("Can't resolve '@vercel/turbopack-next/internal/font/google/font'").

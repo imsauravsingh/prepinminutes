@@ -6,7 +6,7 @@
     "dev": "next dev --webpack",
     "dev:full": "NEXT_PUBLIC_SHOW_ALL_FEATURES=true next dev --webpack",
     "dev:turbo": "next dev --turbo",
-    "build": "next build",
+    "build": "node scripts/build-export.mjs",
     "start": "next start",
     "lint": "eslint",
     "engines": "node engines/build.mjs",

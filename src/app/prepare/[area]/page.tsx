@@ -8,6 +8,12 @@ import { SHORT_NAME } from "@/lib/areaNames";
 import { AREA_BUCKETS_ENABLED } from "@/lib/features";
 import { isAreaOpen } from "@/lib/launch";
 
+export const dynamicParams = false;
+
+export function generateStaticParams() {
+  return Object.keys(SHORT_NAME).map((area) => ({ area }));
+}
+
 export const metadata: Metadata = {
   title: "Your topics | PrepInMinutes",
   description: "Every topic in this preparation area, with your progress and what to do next.",
