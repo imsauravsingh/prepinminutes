@@ -12,6 +12,7 @@ const rows: [id: string, name: string, when: string][] = [
   ["prepworkflow", "PrepWorkflow", "A whole running system at four zoom levels."],
   ["prepexplain", "PrepExplain", "Worked example with a reveal; overview page."],
   ["prepcompare", "PrepCompare", "The best choice depends on the situation."],
+  ["decide", "PIM Decide", "Pick the fix: problem, why it happens, the fix, with the exact spot marked."],
   ["exchange", "Exchange diagrams", "Small message or box pictures side by side."],
   ["prepmotion", "PrepMotion", "Animation polish in UI. Not for content."],
   ["lesson-player", "Lesson player and button bar", "The shell around every lesson."],
@@ -20,12 +21,12 @@ const rows: [id: string, name: string, when: string][] = [
 
 document.title = "PrepInMinutes engines";
 createRoot(document.getElementById("root")!).render(
-  <main className="eg">
+  <main className="engines-page">
     <header>
       <h1>Which engine when</h1>
       <p>Open a page to see the real engine run. Rebuild with npm run engines.</p>
     </header>
-    <div className="eg-card">
+    <div className="engines-card">
       <table>
         <thead>
           <tr>

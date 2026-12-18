@@ -1,18 +1,20 @@
-.eg { max-width: 1240px; margin: 0 auto; padding: 20px 14px 60px; }
-.eg h1 { font-family: var(--font-outfit); font-size: 30px; font-weight: 800; margin: 6px 0; }
-.eg h2 { font-family: var(--font-outfit); font-size: 15px; font-weight: 700; margin: 0 0 6px; }
-.eg header { margin-bottom: 14px; }
-.eg header a { color: var(--color-brand); font-weight: 600; font-size: 14px; }
-.eg-two { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; margin: 16px 0; }
-.eg-card { background: #fffdf9; border: 1.5px solid #2a2622; border-radius: 16px; box-shadow: 0 4px 0 #e7ded0; padding: 14px 16px; min-width: 0; overflow-wrap: anywhere; font-size: 14px; }
-.eg-card ul { list-style: disc; padding-left: 18px; }
-.eg-card li { margin: 3px 0; }
-.eg-card p { margin-bottom: 10px; }
-.eg-card pre { font-size: 12px; white-space: pre-wrap; }
-.eg-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
-.eg-tabs button { border: 1.5px solid #2a2622; border-radius: 999px; padding: 7px 14px; background: #fffdf9; font-weight: 600; font-size: 14px; cursor: pointer; }
-.eg-tabs button[aria-pressed="true"] { background: var(--color-brand); color: #fff; }
-.eg-note { margin: 10px 0; color: var(--color-ink-muted); font-size: 14px; }
-.eg table { width: 100%; border-collapse: collapse; font-size: 14px; }
-.eg th, .eg td { text-align: left; vertical-align: top; padding: 8px 10px; border-bottom: 1px solid #d6cfc4; }
-.eg td a { color: var(--color-brand); font-weight: 700; }
+.engines-page { max-width: 1240px; margin: 0 auto; padding: 20px 14px 60px; }
+.engines-page h1 { font-family: var(--font-outfit); font-size: 30px; font-weight: 800; margin: 6px 0; }
+.engines-page h2 { font-family: var(--font-outfit); font-size: 15px; font-weight: 700; margin: 0 0 6px; }
+.engines-page header { margin-bottom: 14px; }
+.engines-page header a { color: var(--color-brand); font-weight: 600; font-size: 14px; }
+.engines-two { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; margin: 16px 0; }
+.engines-card { background: #fffdf9; border: 1.5px solid #2a2622; border-radius: 16px; box-shadow: 0 4px 0 #e7ded0; padding: 14px 16px; min-width: 0; overflow-wrap: anywhere; font-size: 14px; }
+.engines-card ul { list-style: disc; padding-left: 18px; }
+.engines-card li { margin: 3px 0; }
+.engines-card p { margin-bottom: 10px; }
+.engines-card pre { font-size: 12px; white-space: pre-wrap; }
+.engines-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.engines-tabs button { border: 1.5px solid #2a2622; border-radius: 999px; padding: 7px 14px; background: #fffdf9; font-weight: 600; font-size: 14px; cursor: pointer; }
+.engines-tabs button[aria-pressed="true"] { background: var(--color-brand); color: #fff; }
+.engines-note { margin: 10px 0; color: var(--color-ink-muted); font-size: 14px; }
+.engines-page table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.engines-page th, .engines-page td { text-align: left; vertical-align: top; padding: 8px 10px; border-bottom: 1px solid #d6cfc4; }
+.engines-page td a { color: var(--color-brand); font-weight: 700; }
+
+.engines-group { flex-basis: 100%; margin: 12px 0 0; font-size: 13px; text-transform: uppercase; letter-spacing: .04em; color: #6b645b; }

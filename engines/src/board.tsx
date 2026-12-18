@@ -1,7 +1,7 @@
 import { enginePage, pick, player } from "./shared/page";
 import type { LessonStep } from "@/components/lessons/types";
 import { cachingFundamentalsLesson } from "@/content/lessons/system-design/caching-fundamentals";
-import { cdnEdgeCachingLesson } from "@/content/lessons/system-design/cdn-edge-caching";
+import { spofRedundancyLesson } from "@/content/lessons/system-design/spof-redundancy";
 import { urlShortenerLesson } from "@/content/lessons/system-design/url-shortener";
 import { tradeoffsTechnologySelectionLesson } from "@/content/lessons/system-design/tradeoffs-technology-selection";
 
@@ -25,7 +25,7 @@ enginePage({
     player("Compare (columns)", "Press Next to reveal one row at a time.",
       pick(cachingFundamentalsLesson, "Compare columns", mode("columns"))),
     player("Sort", "Tap a card, then a column.", pick(cachingFundamentalsLesson, "Sort cards", mode("sort"))),
-    player("Pick", "Choose an option to see its cost.", pick(cdnEdgeCachingLesson, "Pick one", mode("pick"))),
+    player("Pick", "Choose an option to see its cost.", pick(spofRedundancyLesson, "Pick one", mode("pick"))),
     player("Guided pick", "Walk the options in order.",
       pick(tradeoffsTechnologySelectionLesson, "Guided pick", (s) => s.board?.mode === "pick" && s.board.guided)),
     player("Flip", "Tap a card to see the answer.", pick(cachingFundamentalsLesson, "Flip cards", mode("flip"))),

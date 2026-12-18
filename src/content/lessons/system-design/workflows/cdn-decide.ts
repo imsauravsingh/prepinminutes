@@ -1,33 +1,9 @@
 /*
- * Decide scripts: for each incident, one story in three phases (the problem, why it happens, the fix). Each phase is a list of beats.
- * A beat is one still picture: the edges and what they hold, who asks, who answers, how busy the origin is, and marks:
- * a ring round the exact spot the caption talks about, with a short label.
+ * CDN & Edge Caching: the Decide step data for the PIM Decide engine (src/components/decide). Four incidents, each a story:
+ * the problem, why it happens, the fix. Numbers are illustrative.
  */
-export type Tone = "good" | "bad" | "old" | "empty";
-export type Chip = { t: string; tone: Tone };
-export type Mark = {
-  on: "pop" | "pops" | "chip" | "origin" | "shield" | "user" | "badge";
-  /** pop index, chip index (first chip with `on: "chip"`), or user index */
-  i?: number;
-  /** last chip, to ring several chips together */
-  j?: number;
-  text?: string;
-  /** centre of the label, when the default place is taken */
-  at?: [number, number];
-};
-export type Beat = {
-  cap: string;
-  pops: { name: string; chips: Chip[] }[];
-  users: { name: string; bad?: boolean }[];
-  flow: "none" | "edge" | "shield" | "origin";
-  shield?: boolean;
-  origin: { load: number; big?: boolean };
-  badge?: string;
-  marks?: Mark[];
-};
-export type Phase = "problem" | "why" | "fix";
-export type Story = { problem: Beat[]; why: Beat[]; fix: Beat[] };
-export type CaseId = "stale" | "viral" | "ratio" | "private";
+import type { DecideCase } from "@/components/decide/decideRules";
+import type { Chip, Story, Tone } from "@/components/decide/types";
 
 const c = (t: string, tone: Tone): Chip => ({ t, tone });
 const one = (chips: Chip[]) => [{ name: "Edge", chips }];
@@ -39,7 +15,7 @@ const tags = (n: number, tone: Tone = "good") => ["a", "b", "c", "d", "e"].slice
 const duo = [{ name: "Ann" }, { name: "Bob" }];
 const leak = [{ name: "Ann" }, { name: "Bob", bad: true }];
 
-export const STORIES: Record<CaseId, Story> = {
+const STORIES: Record<"stale" | "viral" | "ratio" | "private", Story> = {
   stale: {
     problem: [
       { cap: "Before the deploy the edge holds every file, so users get them in about 5 ms and the origin is quiet. This is the healthy state.", pops: one(files("good")), users: crowd, flow: "edge", origin: { load: 0.05 }, badge: "Hit ratio 95%", marks: [{ on: "pop", text: "All 4 files kept here" }] },
@@ -111,10 +87,62 @@ export const STORIES: Record<CaseId, Story> = {
   },
 };
 
-const PH: Phase[] = ["problem", "why", "fix"];
 
-/** One continuous story: the problem, why it happens, then the fix. */
-export function fullStory(id: CaseId): { beat: Beat; phase: Phase }[] {
-  const s = STORIES[id];
-  return PH.flatMap((phase) => s[phase].map((beat) => ({ beat, phase })));
-}
+export const CDN_DECIDE_CASES: DecideCase[] = [
+  {
+    id: "stale",
+    incident: "Old JS after a deploy",
+    icon: "file",
+    tempting: "Purge everything on each deploy",
+    better: "Fingerprinted URLs; short TTL on the HTML",
+    verdict: "Version the file name; do not fight the cache.",
+    steps: [
+      "Purging everything sends every user to the origin at once: a miss storm.",
+      "The old and the new file are both called app.js, so the edge cannot tell them apart.",
+      "A fingerprint in the file name makes the new file a different file. Only it is fetched.",
+    ],
+    story: STORIES.stale,
+  },
+  {
+    id: "viral",
+    incident: "Viral video overloads the origin",
+    icon: "fanout",
+    tempting: "Buy a bigger origin",
+    better: "Turn on origin shield and request collapsing",
+    verdict: "Cut the number of origin requests, not just their cost.",
+    steps: [
+      "Every edge asks the origin for the same new video. A bigger origin does not remove those asks.",
+      "Each edge works alone, so all of them ask the origin at the same moment.",
+      "A shield turns many asks into one ask to the origin.",
+    ],
+    story: STORIES.viral,
+  },
+  {
+    id: "ratio",
+    incident: "Hit ratio stuck at 30%",
+    icon: "ratio",
+    tempting: "Raise the TTL",
+    better: "Fix the cache key: drop tracking params",
+    verdict: "Check the cache key first.",
+    steps: [
+      "The same photo is kept 4 times, once per tracking tag, and a longer TTL does not help.",
+      "The tag is part of the cache key, so each tag looks like a new file.",
+      "Drop the tag from the key. One copy serves every link.",
+    ],
+    story: STORIES.ratio,
+  },
+  {
+    id: "private",
+    incident: "Account JSON on the edge",
+    icon: "lock",
+    tempting: "Wait for the TTL to end",
+    better: "Purge it, then send private or no-store",
+    verdict: "Stop the leak now, then fix the header.",
+    steps: [
+      "Ann's private data is stored at the edge and Bob receives it: a leak.",
+      "The origin did not say private, so the edge assumes the page is the same for everyone.",
+      "Purge the copy, then send private so the edge keeps nothing.",
+    ],
+    story: STORIES.private,
+  },
+];

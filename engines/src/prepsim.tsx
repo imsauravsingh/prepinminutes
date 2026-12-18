@@ -1,6 +1,6 @@
 import { enginePage, pick, player } from "./shared/page";
 import { urlShortenerLesson } from "@/content/lessons/system-design/url-shortener";
-import { cachingFundamentalsLesson } from "@/content/lessons/system-design/caching-fundamentals";
+import { distributedCachingLesson } from "@/content/lessons/system-design/distributed-caching-redis";
 
 enginePage({
   id: "prepsim",
@@ -16,6 +16,6 @@ check with validateSim (src/components/sim/validate.ts). Numbers are illustrativ
     player("Trace", "Press Next to move one frame.", pick(urlShortenerLesson, "Trace", (s) => s.sim?.kind === "trace")),
     player("Live traffic", "Requests keep flowing. Use the switches.", pick(urlShortenerLesson, "Live traffic", (s) => s.sim?.kind === "live")),
     player("Cache: trace and live", "Two more real examples.",
-      pick(cachingFundamentalsLesson, "Cache sims", (s) => s.sim?.kind === "trace", (s) => s.sim?.kind === "live")),
+      pick(distributedCachingLesson, "Cache sims", (s) => s.sim?.kind === "trace", (s) => s.sim?.kind === "live")),
   ],
 });

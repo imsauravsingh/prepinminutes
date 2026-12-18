@@ -6,12 +6,14 @@ import {
   originShieldScene,
   whatToCacheScene,
 } from "./workflows/cdn";
+import { CDN_DECIDE_CASES } from "./workflows/cdn-decide";
+import { decideMoments } from "@/components/decide/decideRules";
 
 /*
  * CDN & Edge Caching. The candidate leaves able to explain edge PoPs and the origin, the cache key, Cache-Control,
  * purge versus versioned URLs, origin shield, and what not to put on a CDN.
- * Step 1 is a PrepWorkflow box (kind cdn-wait). Cache key and Cache-Control use the CDN picture step by step (scene kind "cdn").
- * Then Pick the fix (Board pick) and Say it (Board flip).
+ * Step 1 is a PrepWorkflow box (kind cdn-wait). Cache key and Cache-Control are explainer pictures (kinds cdn-key, cdn-ttl).
+ * Decide uses the PIM Decide engine (kind decide), then Say it (Board flip).
  * All numbers are illustrative.
  */
 const base = (s: Omit<LessonStep, "show" | "metrics"> & Partial<Pick<LessonStep, "show" | "metrics">>): LessonStep => ({
@@ -123,30 +125,7 @@ export const cdnEdgeCachingLesson: Lesson = {
       tag: "TECHNIQUE",
       title: "Pick the fix",
       text: ["Four incidents. Each one is a short story: the problem, why it happens, then the fix.", "Press <b>Next</b> to walk through them one by one."],
-      scene: {
-        kind: "cdn-decide",
-        fill: true,
-        moments: [
-          { label: "Old JS after a deploy: The problem", text: "Purging everything sends every user to the origin at once: a miss storm." },
-          { label: "Old JS after a deploy: Why it happens", text: "The old and the new file are both called app.js, so the edge cannot tell them apart." },
-          { label: "Old JS after a deploy: The fix", text: "A fingerprint in the file name makes the new file a different file. Only it is fetched." },
-          { label: "Viral video: The problem", text: "Every edge asks the origin for the same new video. A bigger origin does not remove those asks." },
-          { label: "Viral video: Why it happens", text: "Each edge works alone, so all of them ask the origin at the same moment." },
-          { label: "Viral video: The fix", text: "A shield turns many asks into one ask to the origin." },
-          { label: "Hit ratio 30%: The problem", text: "The same photo is kept 4 times, once per tracking tag, and a longer TTL does not help." },
-          { label: "Hit ratio 30%: Why it happens", text: "The tag is part of the cache key, so each tag looks like a new file." },
-          { label: "Hit ratio 30%: The fix", text: "Drop the tag from the key. One copy serves every link." },
-          { label: "Account JSON: The problem", text: "Ann's private data is stored at the edge and Bob receives it: a leak." },
-          { label: "Account JSON: Why it happens", text: "The origin did not say private, so the edge assumes the page is the same for everyone." },
-          { label: "Account JSON: The fix", text: "Purge the copy, then send private so the edge keeps nothing." },
-        ],
-        cases: [
-          { id: "stale", incident: "Old JS after a deploy", tempting: "Purge everything on each deploy", better: "Fingerprinted URLs; short TTL on the HTML", why: "A new URL is a new key, so no purge and no stale window.", verdict: "Version the file name; do not fight the cache.", look: "The URL" },
-          { id: "viral", incident: "Viral video overloads the origin", tempting: "Buy a bigger origin", better: "Turn on origin shield and request collapsing", why: "Misses from all PoPs become one origin request.", verdict: "Cut the number of origin requests, not just their cost.", look: "Misses reaching the origin" },
-          { id: "ratio", incident: "Hit ratio stuck at 30%", tempting: "Raise the TTL", better: "Fix the cache key: drop tracking params", why: "Fragmented keys cause misses, however long the TTL is.", verdict: "Check the cache key first.", look: "The cache key" },
-          { id: "private", incident: "Account JSON on the edge", tempting: "Wait for the TTL to end", better: "Purge it, then send private or no-store", why: "Another user could be served it; private keeps it off shared caches.", verdict: "Stop the leak now, then fix the header.", look: "The Cache-Control header" },
-        ],
-      },
+      scene: { kind: "decide", fill: true, moments: decideMoments(CDN_DECIDE_CASES), cases: CDN_DECIDE_CASES },
       metrics: NONE,
       note: {
         type: "tip",

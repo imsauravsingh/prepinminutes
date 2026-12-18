@@ -381,7 +381,7 @@ export function LessonPlayer({ lesson, crumb, onFinish, finishLabel = "Start the
             </LessonBar>
           )}
           <div className={`${styles.stage} ${s.database || s.simChapters?.some((c) => c.sim.kind === "database") ? styles.dbStage : ""} ${s.database?.plain?.compact ? styles.dbCompact : ""}`} ref={stageRef}>
-            <svg aria-hidden={(s.explain || s.overview || s.compare) && !s.sceneTab ? true : undefined} ref={svgRef} preserveAspectRatio="xMidYMid meet" aria-label="Animated diagram" />
+            <svg aria-hidden={(s.explain || s.overview || s.compare) && !s.sceneTab ? true : undefined} style={s.overview && !intro && s.show.length === 0 ? { visibility: "hidden" } : undefined} ref={svgRef} preserveAspectRatio="xMidYMid meet" aria-label="Animated diagram" />
             {/* Only the numbers this step has; no box when it has none. */}
             {lesson.metricsSpec.some((m) => hasValue(s.metrics[m.id])) && (
               <dl ref={fitMetrics} className={styles.metrics}>

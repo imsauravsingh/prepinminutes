@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from "react";
+import { Fragment, useState, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
 import { LessonPlayer } from "@/components/lessons/LessonPlayer";
 import type { Lesson, LessonStep } from "@/components/lessons/types";
@@ -9,6 +9,8 @@ declare const __USAGE__: Record<string, string[]>;
 export interface Demo {
   label: string;
   note: string;
+  /** Optional heading: demos with the same group sit together under it. */
+  group?: string;
   view: () => ReactNode;
 }
 
@@ -32,14 +34,14 @@ function Page({ id, name, what, use, avoid, shape, files, demos }: EnginePage) {
     setAt(i);
   };
   return (
-    <main className="eg">
+    <main className="engines-page">
       <header>
         <a href="index.html">← All engines</a>
         <h1>{name}</h1>
         <p>{what}</p>
       </header>
-      <div className="eg-two">
-        <section className="eg-card">
+      <div className="engines-two">
+        <section className="engines-card">
           <h2>Use it when</h2>
           <ul>
             {use.map((t) => (
@@ -47,7 +49,7 @@ function Page({ id, name, what, use, avoid, shape, files, demos }: EnginePage) {
             ))}
           </ul>
         </section>
-        <section className="eg-card">
+        <section className="engines-card">
           <h2>Do not use it when</h2>
           <ul>
             {avoid.map((t) => (
@@ -56,23 +58,26 @@ function Page({ id, name, what, use, avoid, shape, files, demos }: EnginePage) {
           </ul>
         </section>
       </div>
-      <nav className="eg-tabs" aria-label="Demos">
+      <nav className="engines-tabs" aria-label="Demos">
         {demos.map((d, i) => (
-          <button type="button" key={d.label} aria-pressed={i === at} onClick={() => pick(i)}>
-            {d.label}
-          </button>
+          <Fragment key={d.label}>
+            {d.group && d.group !== demos[i - 1]?.group ? <h3 className="engines-group">{d.group}</h3> : null}
+            <button type="button" aria-pressed={i === at} onClick={() => pick(i)}>
+              {d.label}
+            </button>
+          </Fragment>
         ))}
       </nav>
-      <p className="eg-note">{demos[at].note}</p>
-      <div className="eg-demo" key={at}>
+      <p className="engines-note">{demos[at].note}</p>
+      <div className="engines-demo" key={at}>
         {demos[at].view()}
       </div>
-      <div className="eg-two">
-        <section className="eg-card">
+      <div className="engines-two">
+        <section className="engines-card">
           <h2>Data shape</h2>
           <pre>{shape}</pre>
         </section>
-        <section className="eg-card">
+        <section className="engines-card">
           <h2>Lessons that use it ({lessons.length})</h2>
           <p>{lessons.join(", ") || "No lesson uses it yet."}</p>
           <h2>Files</h2>

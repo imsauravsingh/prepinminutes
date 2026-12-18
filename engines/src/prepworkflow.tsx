@@ -17,6 +17,8 @@ import { tlsScene } from "@/content/lessons/system-design/workflows/tls";
 import { syncQueueScene } from "@/content/lessons/system-design/workflows/sync-queue";
 import { syncCallWorkflow } from "@/content/lessons/system-design/workflows/sync-call";
 import { releaseWorkflow } from "@/components/workflow/releaseWorkflow";
+import { tcpWorkflow } from "@/content/lessons/system-design/workflows/tcp";
+import { udpWorkflow } from "@/content/lessons/system-design/workflows/udp";
 import { apiGatewayLesson } from "@/content/lessons/system-design/api-gateway-reverse-proxy";
 import { apiGatewayWorkflow } from "@/content/lessons/system-design/workflows/api-gateway";
 import { reverseProxyWorkflow } from "@/content/lessons/system-design/workflows/reverse-proxy";
@@ -42,6 +44,24 @@ const solo = (label: string, note: string, spec: Parameters<typeof PrepWorkflow>
   ),
 });
 
+/** The categories of animation on this page, from the start of each demo label. */
+const groupOf = (label: string) =>
+  label.startsWith("Map:")
+    ? "Zoom and highlight maps (Next zooms in and out, cards move, the active part is lit)"
+    : label.startsWith("Scene:")
+      ? "Live scenes (one picture you can change and replay)"
+      : label.startsWith("Compare:")
+        ? "Compare views (options side by side through the same moments)"
+        : "Shape and lesson";
+const ORDER = ["Shape and lesson", "Zoom", "Live", "Compare"];
+const rank = (g: string) => ORDER.findIndex((o) => g.startsWith(o));
+/** Adds the group and keeps each group together (stable order inside a group). */
+const grouped = <T extends { label: string }>(demos: T[]) =>
+  demos
+    .map((d, i) => ({ d: { ...d, group: groupOf(d.label) }, i }))
+    .sort((a, b) => rank(a.d.group) - rank(b.d.group) || a.i - b.i)
+    .map((x) => x.d);
+
 enginePage({
   id: "prepworkflow",
   name: "PrepWorkflow",
@@ -49,7 +69,7 @@ enginePage({
   use: ["You want the big picture of a system before the details.", "Parts keep running and affect each other."],
   avoid: ["One request path is enough: use a diagram.", "The learner must change numbers: use Try It or PrepSim."],
   shape: `WorkflowLesson: { kind: "workflow", title, loop, levels with parts, tasks, alerts, status }   // fixed shape
-WorkflowMap: own parts per topic (makeMap), shown through step.overview.workflow
+WorkflowMap: own parts per topic (makeMap), shown through step.overview.workflow (the zoom-and-highlight map: TCP, UDP, HTTP, API gateway, queues)
 Opt-in: one level = one picture (no tabs), with headed "sections"; "heading"; body "pipe" draws a queue; group "strong";
 level "notes"; part "down" / "tool" lines in the side panel; "places" for exact positions;
 bodies "postcard", "tunnel" (living protocol pictures); detailed() adds heading + down/tool to a map
@@ -75,11 +95,15 @@ counter, durability = copies on shelves in three zones. Used by: Availability, R
     "src/components/workflow/PromiseWait.tsx",
     "src/content/lessons/system-design/workflows/",
   ],
-  demos: [
+  demos: grouped([
     solo("Fixed shape", "The engine's own demo: how a team ships software.", releaseWorkflow),
     solo("Map: API gateway", "A topic map with its own parts.", apiGatewayWorkflow),
     solo("Map: reverse proxy", "A second topic map. Not yet approved for the lesson.", reverseProxyWorkflow),
     solo("Map: two lanes", "Both lanes playing at once in one picture.", syncCompareWorkflow),
+    solo("Map: queue pipes", "Messages wait in line, oldest first.", asyncQueueWorkflow),
+    solo("Map: TCP (zoom and highlight)", "TCP at four zoom levels: Next zooms in and out, cards move between the parts, and the part that matters is lit. A lost message is sent again.", tcpWorkflow),
+    solo("Map: UDP (zoom and highlight)", "UDP at four zoom levels: just sends, so a lost message stays lost.", udpWorkflow),
+    solo("Map: postcard and tunnel", "HTTP, TLS and HTTPS, each drawn as what it is.", compareWorkflow),
     {
       label: "Scene: call and wait",
       note: "Used by Sync vs Async (Synchronous). Tap Pay, then change Payment.",
@@ -152,8 +176,6 @@ counter, durability = copies on shelves in three zones. Used by: Availability, R
         </div>
       ),
     },
-    solo("Map: queue pipes", "Messages wait in line, oldest first.", asyncQueueWorkflow),
-    solo("Map: postcard and tunnel", "HTTP, TLS and HTTPS, each drawn as what it is.", compareWorkflow),
     {
       label: "Scene: two ways side by side",
       note: "TCP and UDP through the same four moments. Tap a number, or play.",
@@ -200,5 +222,5 @@ counter, durability = copies on shelves in three zones. Used by: Availability, R
       ),
     },
     player("Inside a lesson", "How a candidate sees it.", pick(apiGatewayLesson, "API gateway", (s) => s.overview?.workflow)),
-  ],
+  ]),
 });

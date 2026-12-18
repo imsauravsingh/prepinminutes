@@ -16,6 +16,7 @@ const uses: Record<string, (s: LessonStep) => unknown> = {
   prepworkflow: (s) => s.overview?.workflow,
   prepexplain: (s) => s.explain || s.overview,
   prepcompare: (s) => s.compare,
+  decide: (s) => s.scene?.kind === "decide",
   exchange: (s) => s.exchanges,
   prepmotion: () => false,
 };

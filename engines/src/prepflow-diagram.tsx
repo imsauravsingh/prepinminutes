@@ -1,6 +1,6 @@
 import { enginePage, pick, player } from "./shared/page";
 import { loadBalancersLesson } from "@/content/lessons/system-design/load-balancers-traffic";
-import { cachingFundamentalsLesson } from "@/content/lessons/system-design/caching-fundamentals";
+import { apiGatewayLesson } from "@/content/lessons/system-design/api-gateway-reverse-proxy";
 import { introSystemDesignLesson } from "@/content/lessons/system-design/intro-system-design";
 import { consistentHashingLesson } from "@/content/lessons/system-design/consistent-hashing";
 
@@ -24,7 +24,7 @@ step: { show: [ids], flows: [{ from, to, kind, label? }], state: { id: "busy"|"d
     player("Flows and states", "Moving dots, busy and down blocks. Press Next.", pick(loadBalancersLesson, "Flows and states",
       (s) => s.flows?.length, (s) => Object.values(s.state ?? {}).includes("busy"), (s) => Object.values(s.state ?? {}).includes("down"))),
     player("Tap targets (focus)", "Buttons under the diagram redraw it with another case.",
-      pick(cachingFundamentalsLesson, "Tap targets", (s) => s.focus)),
+      pick(apiGatewayLesson, "Tap targets", (s) => s.focus)),
     player("Queues and meters", "Waiting messages and load meters on blocks.",
       pick(introSystemDesignLesson, "Queues and meters", (s) => s.queues, (s) => s.meters)),
     player("Hash ring", "The ring shape, with arcs and keys.",

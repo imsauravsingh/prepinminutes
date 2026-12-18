@@ -1,6 +1,6 @@
 import { enginePage, pick, player } from "./shared/page";
 import { loadBalancersLesson } from "@/content/lessons/system-design/load-balancers-traffic";
-import { cachingFundamentalsLesson } from "@/content/lessons/system-design/caching-fundamentals";
+import { availabilityLesson } from "@/content/lessons/system-design/availability-reliability-durability";
 import { estimationLesson } from "@/content/lessons/system-design/back-of-envelope-estimation";
 
 const tryStep = <T extends { config?: { try?: unknown } }>(s: T) => s.config?.try;
@@ -20,8 +20,8 @@ rules module: src/components/lessons/rules/<id>.ts`,
     "src/components/lessons/rules/",
   ],
   demos: [
-    player("Slider: cache", "Change the hit ratio and traffic. Watch latency and database load.",
-      pick(cachingFundamentalsLesson, "Cache hit ratio", tryStep)),
+    player("Slider: nines", "Change the nines. Watch the downtime per year and per month.",
+      pick(availabilityLesson, "Nines to minutes", tryStep)),
     player("Load balancer", "Change servers and the balancing rule. Send failures.",
       pick(loadBalancersLesson, "Load balancer", tryStep)),
     player("Estimation", "Numbers in, capacity out.", pick(estimationLesson, "Estimation", tryStep)),

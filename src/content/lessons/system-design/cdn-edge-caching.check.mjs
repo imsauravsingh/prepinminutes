@@ -5,6 +5,7 @@ import assert from "node:assert/strict";
 import { cdnEdgeCachingLesson as L } from "./cdn-edge-caching.ts";
 import * as W from "./workflows/cdn.ts";
 import { runCdn, cdnScene, cdnFacts } from "../../../components/workflow/cdnRules.ts";
+import { validateDecide } from "../../../components/decide/decideRules.ts";
 import { keyState, ttlState } from "../../../components/workflow/cdnExplainRules.ts";
 
 let n = 0;
@@ -29,7 +30,8 @@ ok("5 steps: workflow box, two explainer steps, pick board, flip board", () => {
     assert.ok(s.scene.moments.length >= 5 && s.scene.moments.length <= 7);
     assert.ok(s.scene.moments.every((m) => m.label && m.text));
   }
-  assert.equal(L.steps[3].scene.kind, "cdn-decide");
+  assert.equal(L.steps[3].scene.kind, "decide");
+  assert.deepEqual(validateDecide(L.steps[3].scene.cases), []);
   assert.equal(L.steps[3].scene.cases.length, 4);
   assert.equal(L.steps[3].scene.moments.length, 12);
   assert.equal(engine(L.steps[4]), "board:flip");
