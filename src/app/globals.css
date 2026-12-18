@@ -894,8 +894,3 @@ body {
     margin-bottom: 84px;
   }
 }
-
-/* Room for the launch countdown ribbon (fixed at the bottom) while it is showing. */
-body.has-launch-ribbon {
-  padding-bottom: 3.4rem;
-}
