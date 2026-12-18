@@ -13,6 +13,7 @@ import {
   StepsBlock,
   TradeoffBlock,
   TransferBlock,
+  WhenBlock,
 } from "./blocks";
 import type { InfographicSpec, Panel } from "./types";
 
@@ -34,13 +35,22 @@ function Body({ p, file }: { p: Panel; file: string }) {
       return <StepsBlock p={p} />;
     case "transfer":
       return <TransferBlock p={p} />;
+    case "when":
+      return <WhenBlock p={p} />;
     case "image":
       return <ImageBlock p={p} file={file} />;
   }
 }
 
 /** One topic as a vertical page of panels. Each panel fades in once it scrolls into view. */
-export function Infographic({ spec }: { spec: InfographicSpec }) {
+export function Infographic({
+  spec,
+  from,
+}: {
+  spec: InfographicSpec;
+  /** Set when shown inside another page: panels are numbered from here and no heading is an h1. */
+  from?: number;
+}) {
   const root = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const panels = root.current?.querySelectorAll(`.${s.panel}`) ?? [];
@@ -54,7 +64,7 @@ export function Infographic({ spec }: { spec: InfographicSpec }) {
   return (
     <div ref={root} className={s.root}>
       {spec.panels.map((p, i) => {
-        const Head = i === 0 ? "h1" : "h2";
+        const Head = i === 0 && from === undefined ? "h1" : "h2";
         return (
           <section
             key={i}
@@ -62,10 +72,10 @@ export function Infographic({ spec }: { spec: InfographicSpec }) {
             style={{ "--accent": `var(--${p.tint})`, "--accent-ink": `var(--${p.tint}-ink)` } as CSSProperties}
           >
             <div className={`${s.kicker} ${s.rv}`}>
-              <span className={s.num}>{i}</span>
+              <span className={s.num}>{i + (from ?? 0)}</span>
               {p.kicker}
             </div>
-            <Head className={`${i === 0 ? s.h1 : s.h2} ${s.rv}`} style={{ "--i": 1 } as CSSProperties}>
+            <Head className={`${Head === "h1" ? s.h1 : s.h2} ${s.rv}`} style={{ "--i": 1 } as CSSProperties}>
               {p.title}
             </Head>
             {p.lead && <R as="p" className={`${s.lead} ${s.rv}`} html={p.lead} />}

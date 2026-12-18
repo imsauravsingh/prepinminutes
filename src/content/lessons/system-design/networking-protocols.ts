@@ -1,10 +1,15 @@
+import type { InfographicSpec } from "@/components/infographic/types";
 import type { BoardCard, Lesson, LessonFlow, LessonStep } from "@/components/lessons/types";
 import { transportView } from "@/components/lessons/rules/transport";
+import { transportCompareScene } from "./workflows/transport-compare";
+import { tcpWorkflow } from "./workflows/tcp";
+import { udpWorkflow } from "./workflows/udp";
 
 /*
  * TCP vs UDP (FND). What carries the bytes once you have the address.
- * Engines per step: 1 diagram · 2 diagram + tap targets · 3 diagram · 4 diagram + Try It (rules: transport) · 5 comparison
- * · 6 sort · 7 diagram (head-of-line blocking) · 8 flip · 9 comparison · 10 columns.
+ * Engines per step: 1 overview (compare + two workflows + infographic) · 2 diagram · 3 diagram + tap targets · 4 diagram
+ * · 5 diagram + Try It (rules: transport) · 6 comparison · 7 sort · 8 diagram (head-of-line blocking) · 9 flip
+ * · 10 comparison · 11 columns.
  */
 
 const base = (s: Omit<LessonStep, "show" | "metrics"> & Partial<Pick<LessonStep, "show" | "metrics">>): LessonStep => ({
@@ -26,7 +31,7 @@ const SEND = (label?: string, count = 3): LessonFlow[] => [
 ];
 const ACK = (label = "ACK"): LessonFlow => ({ from: "receiver", to: "sender", kind: "response", count: 2, speed: 0.4, label });
 
-/** Step 6: apps to place on TCP or UDP. Exported for the checks. */
+/** Step 7: apps to place on TCP or UDP. Exported for the checks. */
 export const APP_CARDS: BoardCard[] = [
   { id: "call", text: "Video call", col: "udp", why: "A late frame is useless. Skip it and show the next one." },
   { id: "pay", text: "Card payment API", col: "tcp", why: "Every byte must arrive, once, in order." },
@@ -52,6 +57,135 @@ export const APP_CARDS: BoardCard[] = [
     why: "Losing one sample of thousands is fine. StatsD uses UDP for this.",
   },
 ];
+
+/** A small drawing for one side of the infographic: a row of labelled boxes joined by arrows. */
+const pic = (label: string, fill: string, words: string[]) =>
+  `<svg viewBox="0 0 440 70" aria-label="${label}">${words
+    .map(
+      (w, i) =>
+        `<rect x="${i * 115 + 4}" y="14" width="86" height="40" rx="9" fill="${fill}" stroke="#2a2622" stroke-width="1.5"/>` +
+        `<text x="${i * 115 + 47}" y="39" text-anchor="middle" font-size="14" font-weight="700">${w}</text>` +
+        (i < words.length - 1 ? `<path d="M${i * 115 + 93} 34h20m-7-6l7 6l-7 6" fill="none" stroke="#2a2622" stroke-width="2"/>` : ""),
+    )
+    .join("")}</svg>`;
+
+export const TRANSPORT_INFOGRAPHIC: InfographicSpec = {
+  domain: "system-design",
+  slug: "networking-protocols",
+  title: "TCP vs UDP",
+  panels: [
+    {
+      kind: "split",
+      tint: "blue",
+      kicker: "TCP IN TWO LISTS",
+      title: "Every system has two lists: what it does, and how well.",
+      lead: "First, TCP. Tap any chip to see what it means.",
+      sides: [
+        {
+          label: "FUNCTIONAL",
+          title: "What TCP does",
+          sub: "The jobs it takes on.",
+          tint: "blue",
+          svg: pic("Connect, send, confirm, close", "#cfe0f5", ["connect", "send", "confirm", "close"]),
+          chips: [
+            { label: "Opens a connection", tip: "Three messages (SYN, SYN-ACK, ACK) before any data." },
+            { label: "Confirms data", tip: "The receiver says what has arrived (ACK)." },
+            { label: "Sends lost data again", tip: "No confirmation in time means the sender repeats it." },
+            { label: "Keeps order", tip: "The app reads the data in the order it was sent." },
+          ],
+        },
+        {
+          label: "NON-FUNCTIONAL",
+          title: "How well it does it",
+          sub: "The quality you get, and what it costs.",
+          tint: "pink",
+          svg: pic("Reliable, ordered, slower to start", "#f5d3e1", ["reliable", "ordered", "can wait"]),
+          chips: [
+            { label: "Reliability: high", tip: "Data arrives complete, or you get an error that the connection failed." },
+            { label: "Start: slower", tip: "The handshake takes one round trip first." },
+            { label: "On loss: waits", tip: "Later data is held until the missing piece arrives." },
+            { label: "Header: 20+ bytes", tip: "Each segment carries numbers and confirmations." },
+          ],
+        },
+      ],
+    },
+    {
+      kind: "split",
+      tint: "pink",
+      kicker: "UDP IN TWO LISTS",
+      title: "The same two lists for UDP",
+      lead: "UDP does much less. That is the point.",
+      sides: [
+        {
+          label: "FUNCTIONAL",
+          title: "What UDP does",
+          sub: "The jobs it takes on.",
+          tint: "blue",
+          svg: pic("Add a port and send", "#cfe0f5", ["add port", "send"]),
+          chips: [
+            { label: "Sends one message", tip: "Each message (datagram) travels on its own." },
+            { label: "Picks the app", tip: "The port number says which app on the machine gets it." },
+            { label: "Drops damaged data", tip: "A checksum finds damage. The packet is thrown away, not repeated." },
+          ],
+        },
+        {
+          label: "NON-FUNCTIONAL",
+          title: "How well it does it",
+          sub: "The quality you get, and what it costs.",
+          tint: "pink",
+          svg: pic("Quick, may be lost, any order", "#f5d3e1", ["quick", "may lose", "any order"]),
+          chips: [
+            { label: "Start: at once", tip: "No handshake. The first packet already carries data." },
+            { label: "Reliability: none", tip: "A lost packet stays lost, unless the app sends it again." },
+            { label: "Order: none", tip: "A later packet can arrive first." },
+            { label: "Header: 8 bytes", tip: "Very little extra on each packet." },
+          ],
+        },
+      ],
+    },
+    {
+      kind: "tradeoff",
+      tint: "purple",
+      kicker: "WHO WINS, WHO LOSES",
+      title: "Reliability or speed: which side wins here?",
+      lead: "Reliability wins → TCP. Speed wins → UDP. Pick a side for each case.",
+      items: [
+        {
+          left: "Reliability",
+          right: "Speed",
+          win: "left",
+          context: "File download: an app update of 200 MB.",
+          yes: "Use TCP. Every byte matters. A few extra seconds are fine.",
+          no: "Over plain UDP, lost pieces stay lost. The file is broken and will not install.",
+        },
+        {
+          left: "Reliability",
+          right: "Speed",
+          win: "left",
+          context: "Bank payment: “pay ₹500” sent to the server.",
+          yes: "Use TCP (with TLS). The request and the reply must arrive complete. An ID on each payment stops a double charge on retry.",
+          no: "Over plain UDP, the request or the reply can vanish. You do not know if the money moved.",
+        },
+        {
+          left: "Reliability",
+          right: "Speed",
+          win: "right",
+          context: "Video call: you are talking to a friend right now.",
+          yes: "Use UDP. A small glitch is better than a delay. Old sound is useless.",
+          no: "Over TCP, one lost packet holds back everything after it. The call freezes, then lags.",
+        },
+        {
+          left: "Reliability",
+          right: "Speed",
+          win: "right",
+          context: "Live game: player positions, 30 times a second.",
+          yes: "Use UDP. The next position replaces the lost one.",
+          no: "Over TCP, the game waits to resend an old position. Players jump and lag.",
+        },
+      ],
+    },
+  ],
+};
 
 export const tcpUdpLesson: Lesson = {
   slug: "networking-protocols",
@@ -118,6 +252,26 @@ export const tcpUdpLesson: Lesson = {
     "Answer “TCP or UDP?” in 30 seconds",
   ],
   steps: [
+    base({
+      short: "Watch both",
+      tag: "PROBLEM",
+      title: "Watch TCP and UDP send data",
+      text: ["TCP and UDP both carry data between two apps. Watch each one, then compare them."],
+      overview: {
+        tone: "light",
+        title: "TCP or UDP: what happens to your data?",
+        context:
+          "Data travels in small packets, and the network can lose some. TCP connects, checks and repeats. UDP just sends.",
+        stages: [],
+        workflow: [
+          { name: "Compare", what: "Both side by side, at once.", scene: transportCompareScene },
+          { name: "TCP", what: "Connects first. Lost data is sent again, and arrives in order.", map: tcpWorkflow },
+          { name: "UDP", what: "Just sends. Lost data stays lost, and order can mix.", map: udpWorkflow },
+        ],
+        infographic: TRANSPORT_INFOGRAPHIC,
+      },
+      learned: 1,
+    }),
     base({
       short: "Two ways",
       tag: "PROBLEM",

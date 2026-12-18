@@ -16,6 +16,9 @@ export interface SubPoint {
   detail?: string;
   /** `detail` is simple HTML. */
   html?: boolean;
+  /** A query or command, shown in a code block under the explanation, headed `codeLabel`. */
+  code?: string;
+  codeLabel?: string;
 }
 
 export interface SubSteps {
@@ -31,6 +34,20 @@ function inOrder(list: Omit<SubPoint, "id">[], open: number): SubSteps {
 
 function databasePoints(db: DatabaseLesson): Omit<SubPoint, "id">[] {
   const scenarios = [...(db.page ? [orderedPage(db.page, false, 0)] : []), ...(db.scenarios ?? [])];
+  const query = db.plain?.query;
+  if (query !== undefined) {
+    // Database-type scenes: the section name, then the note and explanation, then the query that goes with this frame.
+    const stages = db.plain?.stages ?? [];
+    return scenarios.flatMap((s) =>
+      s.frames.map((f, i) => ({
+        label: f.label,
+        facts: stages.length < 2 ? undefined : ([["Section", (stages.filter((st) => st.from <= i).at(-1)?.label ?? "").replace(/^\d+\s*·\s*/, "")]] as [string, string][]),
+        detail: [f.note, f.explain].filter(Boolean).join("\n\n").split("\n\n").map((t) => `<p>${t}</p>`).join(""),
+        html: true,
+        ...(f.sql && query ? { code: f.sql, codeLabel: query } : {}),
+      })),
+    );
+  }
   return scenarios.flatMap((s) => s.frames.map((f) => ({ label: f.label, facts: [["Scenario", s.title]], detail: f.note })));
 }
 
@@ -118,6 +135,7 @@ function contentSteps(step: LessonStep): SubSteps | null {
     );
   }
   if (step.database) return inOrder(databasePoints(step.database), 1);
+  if (step.scene) return inOrder(step.scene.moments.map((m) => ({ label: m.label, detail: m.text })), 1);
   if (step.sim?.kind === "trace") return inOrder(simPoints(step.sim), 1);
   if (step.focus) {
     return inOrder(

@@ -59,6 +59,11 @@
 .bar .tools button:hover:not(:disabled) {
   background: var(--amber, #f6e2b5);
 }
+.bar .tools button:disabled {
+  opacity: 0.45;
+  cursor: default;
+  box-shadow: none;
+}
 .bar .tools button svg {
   flex: none;
 }

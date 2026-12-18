@@ -1,10 +1,15 @@
+import type { InfographicSpec } from "@/components/infographic/types";
 import type { BoardCard, Lesson, LessonFlow, LessonStep } from "@/components/lessons/types";
 import { httpView } from "@/components/lessons/rules/http";
+import { httpScene } from "./workflows/http";
+import { httpsScene } from "./workflows/https";
+import { tlsScene } from "./workflows/tls";
+import { compareWorkflow } from "./workflows/http-compare";
 
 /*
  * HTTP, HTTPS & TLS (FND). The language spoken over the connection, and how it's kept private.
- * Engines per step: 1 diagram · 2 diagram (snooper) · 3 diagram + tap targets · 4 diagram + Try It (rules: http)
- * · 5 comparison · 6 flip · 7 pick · 8 sort · 9 comparison · 10 columns.
+ * Engines per step: 1 overview (compare map + three live scenes + infographic) · 2 diagram · 3 diagram (snooper) · 4 diagram + tap targets
+ * · 5 diagram + Try It (rules: http) · 6 comparison · 7 flip · 8 pick · 9 sort · 10 comparison · 11 columns.
  */
 
 const base = (s: Omit<LessonStep, "show" | "metrics"> & Partial<Pick<LessonStep, "show" | "metrics">>): LessonStep => ({
@@ -56,6 +61,158 @@ export const HEADER_CARDS: BoardCard[] = [
     why: "CORS: which other websites may call this API from a browser.",
   },
 ];
+
+/** A small drawing for one side of the infographic: a row of labelled boxes joined by arrows. */
+const pic = (label: string, fill: string, words: string[]) =>
+  `<svg viewBox="0 0 440 70" aria-label="${label}">${words
+    .map(
+      (w, i) =>
+        `<rect x="${i * 115 + 4}" y="14" width="86" height="40" rx="9" fill="${fill}" stroke="#2a2622" stroke-width="1.5"/>` +
+        `<text x="${i * 115 + 47}" y="39" text-anchor="middle" font-size="14" font-weight="700">${w}</text>` +
+        (i < words.length - 1 ? `<path d="M${i * 115 + 93} 34h20m-7-6l7 6l-7 6" fill="none" stroke="#2a2622" stroke-width="2"/>` : ""),
+    )
+    .join("")}</svg>`;
+
+type Chips = [label: string, tip: string][];
+/** "What it does" and "how well" for one of the three. */
+const lists = (
+  tint: "blue" | "pink",
+  name: string,
+  title: string,
+  lead: string,
+  does: { words: string[]; chips: Chips },
+  well: { words: string[]; chips: Chips },
+): InfographicSpec["panels"][number] => ({
+  kind: "split",
+  tint,
+  kicker: `${name} IN TWO LISTS`,
+  title,
+  lead,
+  sides: [
+    {
+      label: "FUNCTIONAL",
+      title: `What ${name} does`,
+      sub: "The jobs it takes on.",
+      tint: "blue",
+      svg: pic(does.words.join(", "), "#cfe0f5", does.words),
+      chips: does.chips.map(([label, tip]) => ({ label, tip })),
+    },
+    {
+      label: "NON-FUNCTIONAL",
+      title: "How well it does it",
+      sub: "The quality you get, and what it costs.",
+      tint: "pink",
+      svg: pic(well.words.join(", "), "#f5d3e1", well.words),
+      chips: well.chips.map(([label, tip]) => ({ label, tip })),
+    },
+  ],
+});
+
+export const HTTP_INFOGRAPHIC: InfographicSpec = {
+  domain: "system-design",
+  slug: "http-https-tls",
+  title: "HTTP, HTTPS & TLS",
+  panels: [
+    lists(
+      "blue",
+      "HTTP",
+      "HTTP: ask and answer, in the open",
+      "The rules for requests and answers. Tap any chip.",
+      {
+        words: ["request", "answer"],
+        chips: [
+          ["Sends a request", "A method, a path, headers and sometimes a body."],
+          ["Returns an answer", "A status code, headers and a body."],
+          ["Controls caching", "Headers say how long a copy may be reused."],
+        ],
+      },
+      {
+        words: ["simple", "readable", "open"],
+        chips: [
+          ["Privacy: none", "Anyone on the path can read it."],
+          ["Change check: none", "Anyone on the path can change it."],
+          ["Server proof: none", "You cannot be sure who answered."],
+          ["Port: 80", "The usual port for plain HTTP."],
+        ],
+      },
+    ),
+    lists(
+      "pink",
+      "HTTPS",
+      "HTTPS: the same HTTP, inside TLS",
+      "Methods, headers and status codes do not change.",
+      {
+        words: ["HTTP", "TLS", "private"],
+        chips: [
+          ["Hides the content", "Path, headers, cookies and body are encrypted."],
+          ["Catches changes", "A changed byte fails the check."],
+          ["Proves the server", "The certificate must match the site name."],
+        ],
+      },
+      {
+        words: ["private", "checked", "port 443"],
+        chips: [
+          ["Extra setup", "TLS 1.3 adds one round trip on a new TCP connection."],
+          ["Still visible", "Server address, usually the site name, sizes and timing."],
+          ["HTTP/3", "Runs over QUIC on UDP, with TLS 1.3 built in. It is always encrypted."],
+          ["Not a trust badge", "It proves the domain, not that the site is honest."],
+        ],
+      },
+    ),
+    lists(
+      "blue",
+      "TLS",
+      "TLS: the lock that many protocols use",
+      "Web, email, databases and calls between services.",
+      {
+        words: ["hello", "check", "keys", "encrypt"],
+        chips: [
+          ["Agrees on keys", "Both sides work out the same secret. The secret is never sent."],
+          ["Checks identity", "A certificate authority has signed the certificate."],
+          ["Encrypts data", "Everything after the handshake is scrambled and checked."],
+          ["mTLS", "Mutual TLS: the client shows a certificate too."],
+        ],
+      },
+      {
+        words: ["in transit", "per hop"],
+        chips: [
+          ["Only in transit", "Stored data is not protected by TLS."],
+          ["Only one hop", "A load balancer or mail server that ends TLS can read the data."],
+          ["Certificates expire", "Renew them automatically, or connections start failing."],
+          ["Use 1.2 or 1.3", "TLS 1.0, 1.1 and all SSL versions are outdated."],
+        ],
+      },
+    ),
+    {
+      kind: "when",
+      tint: "pink",
+      kicker: "WHEN TO USE, WHEN NOT",
+      title: "Which one, where?",
+      columns: [
+        {
+          title: "Use it",
+          tint: "blue",
+          items: [
+            { place: "Any website or public API", pick: "HTTPS", why: "Logins and data cross networks you do not control." },
+            { place: "App to database", pick: "TLS + certificate check", why: "Passwords and queries cross the network." },
+            { place: "Sending and reading email", pick: "TLS", why: "Protects your password and mail on that hop." },
+            { place: "Service to service", pick: "mTLS", why: "Each side proves who it is, even inside your network." },
+          ],
+        },
+        {
+          title: "Do not, or not enough",
+          tint: "pink",
+          items: [
+            { place: "Logins or payments", pick: "Never plain HTTP", why: "Anyone on the path can read and change them." },
+            { place: "localhost, or a redirect to HTTPS", pick: "Plain HTTP is fine", why: "Send no secrets over it." },
+            { place: "Public website visitors", pick: "Not mTLS", why: "Every visitor would need a certificate. Use a login." },
+            { place: "Only the reader may see it", pick: "TLS is not enough", why: "Use end-to-end encryption." },
+          ],
+        },
+      ],
+    },
+  ],
+};
 
 export const httpLesson: Lesson = {
   slug: "http-https-tls",
@@ -117,6 +274,27 @@ export const httpLesson: Lesson = {
   ],
   steps: [
     base({
+      short: "Watch all",
+      tag: "PROBLEM",
+      title: "Watch HTTP, HTTPS and TLS work",
+      text: ["HTTP is the message. TLS is the lock. HTTPS is HTTP inside TLS. Watch each one."],
+      overview: {
+        tone: "light",
+        title: "HTTP, HTTPS and TLS: who can read your data?",
+        context:
+          "Your request crosses networks you do not own. Plain HTTP can be read and changed there. HTTPS puts TLS around it.",
+        stages: [],
+        workflow: [
+          { name: "Compare", what: "HTTP, TLS and HTTPS side by side.", map: compareWorkflow },
+          { name: "HTTP", what: "Readable text. Anyone on the path can read or change it.", scene: httpScene },
+          { name: "HTTPS", what: "The same HTTP, locked. Changes are caught.", scene: httpsScene },
+          { name: "TLS", what: "The lock itself. Also used by email, databases and services.", scene: tlsScene },
+        ],
+        infographic: HTTP_INFOGRAPHIC,
+      },
+      learned: 1,
+    }),
+    base({
       short: "HTTP",
       tag: "PROBLEM",
       title: "A request, a response",
@@ -154,7 +332,7 @@ export const httpLesson: Lesson = {
       note: {
         type: "warn",
         title: "Not optional",
-        text: "Browsers mark HTTP as “Not secure”, and HTTP/2 and 3 only run over TLS in practice.",
+        text: "Browsers mark HTTP as “Not secure”. They use HTTP/2 and 3 only with encryption.",
       },
       learned: 2,
     }),

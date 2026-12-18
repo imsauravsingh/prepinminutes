@@ -18,6 +18,8 @@ export interface DatabaseTable {
 }
 
 export interface DatabaseFrame {
+  /** "chain": every frame lays out only its own tables, left to right (downwards on phones), like frames that use `linkFrom`. */
+  layout?: "chain";
   /** Side-panel text for this frame (see `plain.stages`): paragraphs split by a blank line. */
   explain?: string;
   label: string;
@@ -65,6 +67,14 @@ export interface DatabaseLesson {
   panel?: "clean";
   /** Behaviour for tables that are not about a database: hides the SQL box, renames the picker and the event strip. */
   plain?: {
+    /** Largest zoom when the camera fits the tables (default 1.2). Raise it for a small table that must be easy to read. */
+    zoom?: number;
+    /** The lesson gives this scene a shorter stage (one short table). */
+    compact?: boolean;
+    /** The camera fits all tables, also on phones, instead of following the changes. */
+    fitAll?: boolean;
+    /** Database-type scenes: the lesson shows `frame.sql` in its side panel under this name (for example "Redis"; "" for none) and drops the speed buttons. */
+    query?: string;
     picker: string;
     events: string;
     /**

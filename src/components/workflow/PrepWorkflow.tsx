@@ -40,6 +40,11 @@ export function PrepWorkflow({
   const { run } = model;
   const [now, setNow] = useState({ t: 0, z: 0 });
   const [level, setLevel] = useState(0);
+  // A map may have fewer than four levels: then only those are walked.
+  const views = spec.kind === "workflow-map" ? spec.views : undefined;
+  const count = views ?? 4;
+  const last = count - 1;
+  const heading = spec.kind === "workflow-map" ? spec.heading : undefined;
   const [worker, setWorker] = useState(1);
   const [playing, setPlaying] = useState(true);
   const [pinned, setPinned] = useState<number>();
@@ -116,16 +121,19 @@ export function PrepWorkflow({
     };
   }, []);
 
-  const go = useCallback((to: number, focus?: number) => {
-    const c = clock.current;
-    const target = clamp(to, 0, 3);
-    if (focus !== undefined) setWorker(focus);
-    setLevel(target);
-    setPinned(undefined);
-    setHovered(undefined);
-    const far = Math.abs(target - c.z);
-    if (far > 0.001) c.camera = { from: c.z, to: target, at: performance.now(), length: c.calm ? 1 : cameraTime(far) };
-  }, []);
+  const go = useCallback(
+    (to: number, focus?: number) => {
+      const c = clock.current;
+      const target = clamp(to, 0, last);
+      if (focus !== undefined) setWorker(focus);
+      setLevel(target);
+      setPinned(undefined);
+      setHovered(undefined);
+      const far = Math.abs(target - c.z);
+      if (far > 0.001) c.camera = { from: c.z, to: target, at: performance.now(), length: c.calm ? 1 : cameraTime(far) };
+    },
+    [last],
+  );
 
   const step = () => {
     const c = clock.current;
@@ -152,7 +160,7 @@ export function PrepWorkflow({
       else if (e.key === "Escape") setPinned(undefined);
       // the arrows walk the levels, then lead on the way the bar's Back and Next do
       else if (e.key === "ArrowRight") {
-        if (level < 3) go(level + 1);
+        if (level < last) go(level + 1);
         else after?.go();
       } else if (e.key === "ArrowLeft") {
         if (level > 0) go(level - 1);
@@ -161,7 +169,7 @@ export function PrepWorkflow({
     };
     addEventListener("keydown", keys);
     return () => removeEventListener("keydown", keys);
-  }, [go, level, after, before]);
+  }, [go, level, last, after, before]);
 
   const slide = (x: number) => {
     const box = track.current!.getBoundingClientRect();
@@ -200,16 +208,20 @@ export function PrepWorkflow({
     <LessonBar
       back={{ onClick: () => (level > 0 ? go(level - 1) : before?.()), disabled: level === 0 && !before }}
       next={
-        level < 3
+        level < last
           ? { label: nextName(spec.levels[level + 1].name, spec.levels[level + 1].short), onClick: () => go(level + 1) }
           : after
             ? { label: `${after.part ? "Next part" : "Next"}: ${after.name}`, onClick: after.go }
             : { label: "Start again", onClick: () => go(0) }
       }
     >
-      <button type="button" title={playing ? "Pause" : "Play"} onClick={() => setPlaying((p) => !p)}>
-        {playing ? <Pause size={14} /> : <Play size={14} />}
-        <span>{playing ? "Pause" : "Play"}</span>
+      <button type="button" title="Play" disabled={playing} onClick={() => setPlaying((p) => !p)}>
+        <Play size={14} />
+        <span>Play</span>
+      </button>
+      <button type="button" title="Pause" disabled={!playing} onClick={() => setPlaying((p) => !p)}>
+        <Pause size={14} />
+        <span>Pause</span>
       </button>
       <button type="button" title="Replay from the start" onClick={replay}>
         <RotateCcw size={14} />
@@ -221,7 +233,7 @@ export function PrepWorkflow({
           <span>Step</span>
         </button>
       )}
-      <div className={styles.zoom}>
+      <div className={styles.zoom} hidden={!!views}>
         <button
           type="button"
           aria-label={`Zoom in, toward ${spec.levels[0].name.toLowerCase()}`}
@@ -280,8 +292,8 @@ export function PrepWorkflow({
       // Space presses the focused button here; a lesson page would otherwise use it to pause.
       onKeyDown={(e) => e.key === " " && (e.target as HTMLElement).closest("button") && e.stopPropagation()}
     >
-      <div className={styles.tabs} role="tablist" aria-label={spec.title}>
-        {spec.levels.map((l, i) => (
+      <div className={styles.tabs} role="tablist" aria-label={spec.title} hidden={count === 1}>
+        {spec.levels.slice(0, count).map((l, i) => (
           <button
             key={l.name}
             type="button"
@@ -294,7 +306,7 @@ export function PrepWorkflow({
             onClick={() => go(i)}
             onKeyDown={(e) => {
               const to = e.key === "ArrowRight" ? i + 1 : e.key === "ArrowLeft" ? i - 1 : -1;
-              if (to < 0 || to > 3) return;
+              if (to < 0 || to > last) return;
               e.stopPropagation();
               go(to);
               document.getElementById(`wf-tab-${to}`)?.focus();
@@ -338,33 +350,69 @@ export function PrepWorkflow({
         </div>
       </div>
 
-      <div className={styles.panel} role="tabpanel" id="wf-panel" aria-labelledby={`wf-tab-${level}`}>
+      <div className={styles.panel} role="tabpanel" id="wf-panel" aria-labelledby={count > 1 ? `wf-tab-${level}` : undefined}>
         <div key={level} className={styles.panelIn}>
-          <p className={styles.count}>0{level + 1} / 04</p>
+          {heading && <p className={styles.heading}>{heading}</p>}
+          {count > 1 && (
+            <p className={styles.count}>
+              0{level + 1} / 0{count}
+            </p>
+          )}
           <h2>{info.name}</h2>
           <p>{info.text}</p>
+          {"notes" in info &&
+            info.notes?.map((line) => (
+              <p key={line} className={styles.note}>
+                {line}
+              </p>
+            ))}
         </div>
         <div key={`parts-${level}`} className={styles.panelIn}>
-          <h3>Parts</h3>
-          <ul>
-            {info.parts.map((p, i) => (
-              <li key={p.name}>
-                <button
-                  type="button"
-                  aria-pressed={pinned === i}
-                  data-on={shown === i || undefined}
-                  onPointerEnter={(e) => e.pointerType === "mouse" && setHovered(i)}
-                  onPointerLeave={() => setHovered(undefined)}
-                  onClick={() => setPinned((x) => (x === i ? undefined : i))}
-                >
-                  <b>{p.name}</b>
-                  <span>{p.text}</span>
-                  {shown === i && <em>{p.watch}</em>}
-                </button>
-              </li>
+          {"sections" in info &&
+            info.sections?.map((part) => (
+              <section key={part.title}>
+                <h3 className={styles.section}>{part.title}</h3>
+                {part.lines.map((line) => (
+                  <p key={line} className={styles.line}>
+                    {line}
+                  </p>
+                ))}
+              </section>
             ))}
-          </ul>
-          <p className={styles.keys}>← → or 1 to 4 change the level, P pauses, Esc clears a part.</p>
+          {info.parts.length > 0 && (
+            <>
+              <h3>Parts</h3>
+              <ul>
+                {info.parts.map((p, i) => (
+                  <li key={p.name}>
+                    <button
+                      type="button"
+                      aria-pressed={pinned === i}
+                      data-on={shown === i || undefined}
+                      onPointerEnter={(e) => e.pointerType === "mouse" && setHovered(i)}
+                      onPointerLeave={() => setHovered(undefined)}
+                      onClick={() => setPinned((x) => (x === i ? undefined : i))}
+                    >
+                      <b>{p.name}</b>
+                      <span>{p.text}</span>
+                      {"down" in p && p.down && (
+                        <span className={styles.more}>
+                          <strong>If slow or down:</strong> {p.down}
+                        </span>
+                      )}
+                      {"tool" in p && p.tool && (
+                        <span className={styles.more}>
+                          <strong>Tool:</strong> {p.tool}
+                        </span>
+                      )}
+                      {shown === i && p.watch && <em>{p.watch}</em>}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
+          {count > 1 && <p className={styles.keys}>← → or 1 to 4 change the level, P pauses, Esc clears a part.</p>}
         </div>
       </div>
     </div>

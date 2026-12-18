@@ -34,11 +34,14 @@ import { subStepsOf } from "./subSteps";
 import { LessonBar } from "./LessonBar";
 import { firstIds } from "./reveal";
 import { PrepSim } from "@/components/sim/PrepSim";
-import { useLessonConfig } from "./useLessonConfig";
+import { StepPicture } from "@/components/workflow/StepPicture";import { useLessonConfig } from "./useLessonConfig";
 import type { Lesson, LessonStep } from "./types";
 import styles from "./LessonPlayer.module.css";
 
 const NOTE_ICONS: Record<string, LucideIcon> = { tip: Lightbulb, insight: Sparkles, warn: AlertTriangle, next: ArrowRight };
+
+/** A metric with a real number: "?" and "—" mean the step has none. */
+const hasValue = (metric?: [string, string?]) => !!metric && metric[0] !== "?" && metric[0] !== "—";
 
 /** "+ text" added, "~ text" changed, "− text" / "- text" removed; plain text counts as added. */
 function changeRow(c: string): { kind: "add" | "mod" | "del"; text: string } {
@@ -87,6 +90,19 @@ interface LessonPlayerProps {
 export function LessonPlayer({ lesson, crumb, onFinish, finishLabel = "Start the interview" }: LessonPlayerProps) {
   const svgRef = useRef<SVGSVGElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
+  // The figures box floats over the diagram's top-left corner. The diagram is moved down by the box's height, so a title or
+  // caption in that corner is never covered.
+  const metricsWatch = useRef<ResizeObserver | null>(null);
+  const fitMetrics = useCallback((el: HTMLDListElement | null) => {
+    metricsWatch.current?.disconnect();
+    const stage = el?.parentElement ?? stageRef.current;
+    if (!stage) return;
+    if (!el) return void stage.style.removeProperty("--metrics-h");
+    const set = () => stage.style.setProperty("--metrics-h", `${Math.ceil(el.offsetHeight) + 14}px`);
+    set();
+    metricsWatch.current = new ResizeObserver(set);
+    metricsWatch.current.observe(el);
+  }, []);
   const rootRef = useRef<HTMLDivElement>(null);
   const [isFull, setIsFull] = useState(false);
   const sceneRef = useRef<LessonScene | null>(null);
@@ -234,7 +250,7 @@ export function LessonPlayer({ lesson, crumb, onFinish, finishLabel = "Start the
 
   const stageTools = (
       <>
-      {(s.simChapters || s.database) && (
+      {(s.simChapters || (s.database && s.database.plain?.query === undefined)) && (
         <div className={styles.walkthroughSpeed} role="group" aria-label="Walkthrough speed">
           {[0.5, 1, 2].map(rate => (
             <button type="button" key={rate} aria-pressed={walkthroughSpeed === rate}
@@ -357,28 +373,6 @@ export function LessonPlayer({ lesson, crumb, onFinish, finishLabel = "Start the
             />
           </>
         )}
-        <div className={styles.metrics}>
-          {lesson.metricsSpec.map((m) => {
-            const [v, tone] = s.metrics[m.id] || ["—"];
-            const Icon = m.icon ? METRIC_ICONS[m.icon] : undefined;
-            const changed = (shown[m.id]?.[0] ?? "—") !== v;
-            return (
-              <div
-                key={changed ? `${m.id}-${v}` : m.id}
-                className={`${styles.metric} ${tone ? styles[tone] : ""} ${changed ? styles.flash : ""}`}
-              >
-                <small>
-                  {Icon && <Icon size={11} aria-hidden />}
-                  {m.label}
-                </small>
-                <b key={v} className={changed ? styles.valueIn : undefined}>
-                  {v}
-                </b>
-              </div>
-            );
-          })}
-        </div>
-
         {/* A plain overview has no diagram card: the bar sits on the page instead. */}
         <div className={intro ? styles.plain : styles.topCard}>
           {!intro && (
@@ -386,8 +380,33 @@ export function LessonPlayer({ lesson, crumb, onFinish, finishLabel = "Start the
               {stageTools}
             </LessonBar>
           )}
-          <div className={`${styles.stage} ${s.database || s.simChapters?.some((c) => c.sim.kind === "database") ? styles.dbStage : ""}`} ref={stageRef}>
-            <svg aria-hidden={(s.explain || s.overview || s.compare) && !s.sceneTab ? true : undefined} ref={svgRef} preserveAspectRatio="xMidYMid meet" aria-label="Animated diagram" />
+          <div className={`${styles.stage} ${s.database || s.simChapters?.some((c) => c.sim.kind === "database") ? styles.dbStage : ""} ${s.database?.plain?.compact ? styles.dbCompact : ""}`} ref={stageRef}>
+            <svg aria-hidden={(s.explain || s.overview || s.compare) && !s.sceneTab ? true : undefined} style={s.overview && !intro && s.show.length === 0 ? { visibility: "hidden" } : undefined} ref={svgRef} preserveAspectRatio="xMidYMid meet" aria-label="Animated diagram" />
+            {/* Only the numbers this step has; no box when it has none. */}
+            {lesson.metricsSpec.some((m) => hasValue(s.metrics[m.id])) && (
+              <dl ref={fitMetrics} className={styles.metrics}>
+                {lesson.metricsSpec.map((m) => {
+                  if (!hasValue(s.metrics[m.id])) return null;
+                  const [v, tone] = s.metrics[m.id];
+                  const Icon = m.icon ? METRIC_ICONS[m.icon] : undefined;
+                  const changed = (shown[m.id]?.[0] ?? "—") !== v;
+                  return (
+                    <div
+                      key={changed ? `${m.id}-${v}` : m.id}
+                      className={`${styles.metric} ${tone ? styles[tone] : ""} ${changed ? styles.flash : ""}`}
+                    >
+                      <dt>
+                        {Icon && <Icon size={11} aria-hidden />}
+                        {m.label}
+                      </dt>
+                      <dd key={v} className={changed ? styles.valueIn : undefined}>
+                        {v}
+                      </dd>
+                    </div>
+                  );
+                })}
+              </dl>
+            )}
             {s.overview && !intro && <PrepExplainOverview overview={s.overview} />}
             {s.compare && <PrepCompare key={cur} comparison={s.compare} control={reveal} />}
             {s.exchanges ? (
@@ -403,6 +422,7 @@ export function LessonPlayer({ lesson, crumb, onFinish, finishLabel = "Start the
             )}
             {s.database && <PrepDB key={`${cur}-${simRun}`} spec={s.database} paused={paused} speed={walkthroughSpeed} standalone control={reveal} />}
             {s.simChapters && <SimulationWalkthrough key={cur} chapters={s.simChapters} paused={paused} replay={simRun} speed={walkthroughSpeed} control={reveal} />}
+            {s.scene && <StepPicture scene={s.scene} at={Math.max(0, opened.length - 1)} />}
             {s.sim && <PrepSim key={`${cur}-${simRun}`} sim={s.sim} paused={paused} control={reveal} />}
             {s.callout && (
               <div key={cur} className={`${styles.callout} ${styles[s.callout.pos || "br"]}`}>
@@ -441,7 +461,7 @@ export function LessonPlayer({ lesson, crumb, onFinish, finishLabel = "Start the
         )}
         <TryIt cfg={cfg} paused={paused} />
 
-        {!lesson.noLegend && (
+        {!lesson.noLegend && intro?.tone !== "light" && (
           <div className={styles.legend}>
             <span>
               <Dot kind="request" />
@@ -526,7 +546,13 @@ export function LessonPlayer({ lesson, crumb, onFinish, finishLabel = "Start the
                       </p>
                     ))}
                     {point.detail &&
-                      (point.html ? <p dangerouslySetInnerHTML={{ __html: point.detail }} /> : <p>{point.detail}</p>)}
+                      (point.html ? <div className={styles.subHtml} dangerouslySetInnerHTML={{ __html: point.detail }} /> : <p>{point.detail}</p>)}
+                    {point.code && (
+                      <div className={styles.subCode}>
+                        <small>{point.codeLabel}</small>
+                        <pre>{point.code}</pre>
+                      </div>
+                    )}
                   </>
                 ) : (
                   <p>Press Next to go through them one at a time.</p>

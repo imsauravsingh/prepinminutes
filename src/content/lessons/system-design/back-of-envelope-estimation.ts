@@ -1,10 +1,11 @@
+import type { DatabaseFrame, DatabaseLesson, DatabaseTable } from "@/components/database/types";
 import type { BoardCard, Lesson, LessonStep } from "@/components/lessons/types";
 import { estimationView } from "@/components/lessons/rules/estimation";
 
 /*
  * Back-of-the-Envelope Estimation (FND). Same URL shortener as the Requirements lesson:
  * 100M new links a month, 100 reads per write, links kept 5 years, ~500 B per link.
- * Engines per step: 1 diagram · 2 flip · 3 comparison · 4–6 diagram + Try It (rules: estimation)
+ * Engines per step: 1 overview + PrepDB drill-down · 2 flip · 3 comparison · 4–6 diagram + Try It (rules: estimation)
  * · 7 comparison · 8 sort · 9 columns · 10 columns.
  * Coverage: numbers to remember · rounding · users → req/s → servers · storage with copies
  * · bandwidth and cache (80/20) · the full worked answer · sanity checks · how to say it.
@@ -51,6 +52,291 @@ export const SANITY_CARDS: BoardCard[] = [
     why: "100M a month is about 3M a day. Off by 300,000×: check the unit (per second, per day, per month).",
   },
 ];
+
+/*
+ * The "Start here" drill-down (PrepDB with a chain of plain tables): what we assume → each number worked out from the
+ * rows above it, as a tree: traffic, then storage, then bandwidth, cache and servers. Every row is one sum and its answer.
+ */
+type Row = [id: string, sum: string, answer: string, at: number];
+
+const INPUTS = "Assumptions";
+export const ASSUMPTIONS: [id: string, what: string, value: string][] = [
+  ["users", "Daily users", "10M"],
+  ["opens", "Opens each", "40 a day"],
+  ["links", "New links", "100M/month"],
+  ["size", "One link", "500 B"],
+  ["keep", "Keep links", "5 years"],
+];
+
+/** The five things to work out. A click on one opens the frame with the same name. */
+const PLAN = "To work out";
+const QUESTIONS = ["Peak load", "Storage", "Bandwidth", "Cache", "Servers"];
+
+/** Derived tables, left to right. `at` is the frame where the row first appears. */
+export const SUMS: Record<string, Row[]> = {
+  "Per day": [["reads-day", "10M users × 40", "400M opens", 2]],
+  "Per second": [
+    ["reads", "400M ÷ 100K", "4,000 reads/s", 3],
+    ["writes", "100M ÷ 2.5M", "40 writes/s", 4],
+  ],
+  Load: [
+    ["average", "4,000 + 40", "4,040/s avg", 5],
+    ["peak", "4,040 × 2.5", "10K/s peak", 5],
+  ],
+  "Stored data": [
+    ["month", "100M × 500 B", "50 GB/month", 6],
+    ["total", "100M × 60 months", "6B links", 7],
+    ["one-copy", "6B × 500 B", "3 TB", 7],
+    ["copies", "3 TB × 3 copies", "9 TB", 8],
+  ],
+  Network: [
+    ["out", "10K × 500 B", "5 MB/s out", 9],
+    ["in", "40 × 2.5 × 500 B", "50 KB/s in", 9],
+  ],
+  "Hot cache": [
+    ["hot", "400M × 20%", "80M reads", 10],
+    ["memory", "80M × 500 B", "40 GB", 10],
+  ],
+  Machines: [
+    ["needed", "10K ÷ 5K each", "2 servers", 11],
+    ["app", "2 + 1 spare", "3 app servers", 11],
+    ["db", "9 TB ÷ 4 TB each", "3 DB machines", 12],
+  ],
+};
+
+interface Calc {
+  label: string;
+  note: string;
+  /** Tables on screen, left to right. The last one is the one being worked out. */
+  show: string[];
+  /** Rows ("table/rowId") the newest numbers are computed from. */
+  from?: string[];
+  explain: string[];
+}
+
+const CALCS: Calc[] = [
+  {
+    label: "Assumptions",
+    note: "Start with a few round inputs and say them out loud.",
+    show: [INPUTS],
+    explain: [
+      "Our app is a URL shortener. People make short links, and other people open them.",
+      "In an interview, say: “Let me assume 10M daily users, each opening 40 links a day.” Then ask if that sounds fair.",
+      "Every later number comes from these five rows. If one changes, you redo only the sums below it.",
+    ],
+  },
+  {
+    label: "The plan",
+    note: "Five questions to answer. Press Next, or tap one to jump to it.",
+    show: [INPUTS, PLAN],
+    from: ASSUMPTIONS.map(([id]) => `${INPUTS}/${id}`),
+    explain: [
+      "Tell the interviewer what you will work out before you start. It shows you have a plan.",
+      "Requests come first, because the server, cache and network sums all use them. Storage mostly needs the link count and size.",
+      "Each answer points to one part of the design: how many servers, how big a database, how much cache.",
+    ],
+  },
+  {
+    label: "Reads a day",
+    note: "Daily users × actions each = requests a day.",
+    show: [INPUTS, "Per day"],
+    from: [`${INPUTS}/users`, `${INPUTS}/opens`],
+    explain: [
+      "Say: “10M users open 40 links each, so that is 400M opens a day.”",
+      "An open is a read: the app looks up the long address and sends the user there.",
+      "Start per day because it is easy to picture. A server, though, is measured per second, so we convert next.",
+    ],
+  },
+  {
+    label: "Reads a second",
+    note: "Per day ÷ 100K = per second.",
+    show: [INPUTS, "Per day", "Per second"],
+    from: ["Per day/reads-day"],
+    explain: [
+      "A day has 24 × 60 × 60 = 86,400 seconds. Call it 100K, so you only have to drop five zeros.",
+      "Say: “400M a day is about 4,000 reads a second.” The exact figure is about 4,600, close enough to pick a design.",
+      "Requests a second is often called QPS, short for queries per second.",
+    ],
+  },
+  {
+    label: "Writes a second",
+    note: "New links a month ÷ 2.5M seconds in a month.",
+    show: [INPUTS, "Per second"],
+    from: [`${INPUTS}/links`],
+    explain: [
+      "A write saves a new link. A month is about 2.6M seconds, so call it 2.5M.",
+      "Say: “100M new links a month is about 40 writes a second.”",
+      "Now compare: 4,000 reads to 40 writes is 100 to 1. This app mostly reads, so a cache will help a lot.",
+    ],
+  },
+  {
+    label: "Peak load",
+    note: "Add reads and writes, then multiply for the busy hour.",
+    show: ["Per second", "Load"],
+    from: ["Per second/reads", "Per second/writes"],
+    explain: [
+      "The average is 4,000 + 40 = 4,040 requests a second. But people are not spread evenly over the day.",
+      "Say: “I will assume the peak is 2.5 times the average.” 4,040 × 2.5 = 10,100, so call it 10K.",
+      "Size servers for the peak. A system sized for the average fails at the busiest moment.",
+    ],
+  },
+  {
+    label: "Data a month",
+    note: "New items × size of one item.",
+    show: [INPUTS, "Stored data"],
+    from: [`${INPUTS}/links`, `${INPUTS}/size`],
+    explain: [
+      "One link is a short code, a long address and some dates. 500 bytes (500 B) is a fair round size.",
+      "Say: “100M links × 500 B is 50 GB of new data a month.” That is under 2 GB a day.",
+      "Only writes add data. Opening a link stores nothing new in this simple design.",
+    ],
+  },
+  {
+    label: "Storage",
+    note: "Count every link you keep, then × size.",
+    show: [INPUTS, "Stored data"],
+    from: [`${INPUTS}/links`, `${INPUTS}/size`, `${INPUTS}/keep`],
+    explain: [
+      "Five years is 60 months. 100M links × 60 = 6B links kept.",
+      "6B × 500 B = 3 TB. Say: “About 3 TB after five years, for one copy.”",
+      "This tells the interviewer the data is small. You do not need a huge database cluster just to hold it.",
+    ],
+  },
+  {
+    label: "3 copies",
+    note: "Real storage = one copy × number of copies.",
+    show: [INPUTS, "Stored data"],
+    from: [`${INPUTS}/links`, `${INPUTS}/size`, `${INPUTS}/keep`],
+    explain: [
+      "One copy is risky: if that disk dies, the links are gone. So databases usually keep 3 copies.",
+      "Say: “3 TB × 3 copies is 9 TB.”",
+      "Forgetting copies is a very common mistake. Indexes and free space add more, which you can mention in one line.",
+    ],
+  },
+  {
+    label: "Bandwidth",
+    note: "Requests a second × size of one reply.",
+    show: [INPUTS, "Load", "Network"],
+    from: ["Load/peak", `${INPUTS}/size`],
+    explain: [
+      "Bandwidth is how much data moves each second. Out: 10K replies × 500 B = 5 MB a second.",
+      "In is tiny: peak writes are 40 × 2.5 = 100 a second, and 100 × 500 B = 50 KB a second.",
+      "Say: “The network is not a problem here.” For photos or video it often is, so always check.",
+    ],
+  },
+  {
+    label: "Cache",
+    note: "Keep the hot 20% of a day’s reads in memory.",
+    show: [INPUTS, "Per day", "Hot cache"],
+    from: ["Per day/reads-day", `${INPUTS}/size`],
+    explain: [
+      "A few links get most of the clicks. A common guess is to cache 20% of a day’s reads.",
+      "400M × 20% = 80M, and 80M × 500 B = 40 GB. This is a high guess, because popular links repeat.",
+      "Say: “40 GB fits in one 64 GB cache machine.” A cache means most reads never reach the database.",
+    ],
+  },
+  {
+    label: "Servers",
+    note: "Peak load ÷ what one server can do, plus a spare.",
+    show: ["Load", "Machines"],
+    from: ["Load/peak"],
+    explain: [
+      "Assume one app server handles 5K simple requests a second. Say this is an assumption you would test.",
+      "10K ÷ 5K = 2 servers. Add 1 spare, so 3.",
+      "The spare matters: if one server dies or is being updated, the other two can still carry the peak.",
+    ],
+  },
+  {
+    label: "DB machines",
+    note: "Total storage ÷ what one machine holds.",
+    show: ["Stored data", "Machines"],
+    from: ["Stored data/copies"],
+    explain: [
+      "Assume one database machine holds 4 TB. 9 TB ÷ 4 TB = 2.25, so round up to 3.",
+      "Round up, because you cannot buy a quarter of a machine. 3 also lets each copy sit on its own machine.",
+      "Disks fill up and links may grow, so say you would add machines before they are full.",
+    ],
+  },
+  {
+    label: "The answer",
+    note: "Say the result in three lines. Tap a number to see it again.",
+    show: ["Load", "Stored data", "Machines"],
+    from: ["Load/peak", "Stored data/copies"],
+    explain: [
+      "Say: “About 10K requests a second at peak, 9 TB of data, 40 GB of cache, 3 app servers and 3 database machines.”",
+      "Then say what it means: the data is small and reads are heavy, so the design is built around a cache.",
+      "That last line is what the interviewer wants: numbers that lead to a decision.",
+    ],
+  },
+];
+
+function calcTables(calc: Calc, at: number): DatabaseTable[] {
+  const table = (name: string, columns: string[], rows: DatabaseTable["rows"]): DatabaseTable => {
+    const used = (calc.from ?? []).filter((key) => key.startsWith(`${name}/`)).map((key) => key.split("/")[1]);
+    return {
+      name,
+      zoneLabel: name,
+      role: "result",
+      columns,
+      rows,
+      highlighted: used,
+      ...(calc.from && name === calc.show.at(-1) ? { linkFrom: calc.from.filter((key) => !key.startsWith(`${name}/`)) } : {}),
+    };
+  };
+  return calc.show.map((name) => {
+    if (name === INPUTS) {
+      return table(
+        name,
+        ["What", "We assume"],
+        ASSUMPTIONS.map(([id, what, value]) => ({ id, cells: [what, value] })),
+      );
+    }
+    if (name === PLAN) {
+      return table(
+        name,
+        ["#", "Question"],
+        QUESTIONS.map((question, i) => ({
+          id: `q${i}`,
+          cells: [String(i + 1), question],
+          opens: CALCS.findIndex((c) => c.label === question),
+        })),
+      );
+    }
+    return table(
+      name,
+      ["Sum", "Answer"],
+      SUMS[name].filter((row) => row[3] <= at).map(([id, sum, answer, opens]) => ({ id, cells: [sum, answer], opens })),
+    );
+  });
+}
+
+export const ESTIMATE_DRILL: DatabaseLesson = {
+  kind: "database",
+  title: "URL shortener: from a few guesses to machines",
+  panel: "clean",
+  plain: {
+    picker: "Story",
+    events: "Story so far",
+    stages: [
+      { label: "1 · Assumptions", from: 0 },
+      { label: "2 · Traffic", from: 2 },
+      { label: "3 · Storage", from: 6 },
+      { label: "4 · Machines", from: 9 },
+    ],
+  },
+  scenarios: [
+    {
+      title: "URL shortener",
+      frames: CALCS.map((calc, at): DatabaseFrame => ({
+        label: calc.label,
+        sql: "",
+        note: calc.note,
+        explain: calc.explain.join("\n\n"),
+        tables: calcTables(calc, at),
+      })) as [DatabaseFrame, ...DatabaseFrame[]],
+    },
+  ],
+};
 
 export const estimationLesson: Lesson = {
   slug: "back-of-envelope-estimation",
@@ -149,28 +435,87 @@ export const estimationLesson: Lesson = {
   ],
   steps: [
     base({
-      short: "How big?",
+      short: "Start here",
       tag: "PROBLEM",
       title: "“How many servers do you need?”",
       text: [
         "You've agreed the requirements: <b>100M new links a month, about 100 reads per link</b>, kept for 5 years.",
-        "Now the interviewer asks how big each part must be. Without numbers every box on the diagram is a guess.",
+        "Now the interviewer asks how big each part must be. Walk through the estimate one number at a time.",
       ],
-      show: ["users", "lb", "a1", "db"],
-      flows: [
-        { from: "users", to: "lb", kind: "request", count: 3, speed: 0.4 },
-        { from: "lb", to: "a1", kind: "request", count: 2, speed: 0.45 },
-      ],
-      badges: {
-        lb: { text: "how many req/s?", tone: "warn", icon: "gauge" },
-        a1: { text: "how many?", tone: "warn", icon: "server" },
-        db: { text: "how much data?", tone: "warn", icon: "db" },
-      },
-      metrics: { rps: ["?", "warn"], storage: ["?", "warn"], cache: ["?", "warn"], servers: ["?", "warn"] },
-      note: {
-        type: "tip",
-        title: "Close enough wins",
-        text: "Nobody wants the exact number. They want the right order of size (thousands or millions?) and to see how you got it.",
+      overview: {
+        tone: "light",
+        drill: ESTIMATE_DRILL,
+        title: "What is a back-of-the-envelope estimate?",
+        context:
+          "A quick, rough calculation of how big a system must be: requests a second, storage, cache and servers. Nobody wants the exact number. They want the right size and to see how you got it.",
+        comparisons: [
+          {
+            label: "Why estimate",
+            question: "The interviewer asks how many servers you need. What do you do?",
+            cases: [
+              {
+                situation: "You guess a number: “maybe 50 servers?”",
+                choice: "Guess",
+                path: ["Question", "Gut feeling", "50 servers"],
+                benefit: "It is fast.",
+                cost: "You cannot explain it, so every later choice is a guess too.",
+              },
+              {
+                situation: "You state your inputs and work it out: 10K requests a second ÷ 5K per server, plus a spare.",
+                choice: "Estimate",
+                path: ["Assumptions", "Simple sums", "3 servers"],
+                benefit: "Each number has a reason the interviewer can check.",
+                cost: "It takes two or three minutes.",
+              },
+            ],
+          },
+          {
+            label: "Rounding",
+            question: "A day has 86,400 seconds. Which number do you divide by?",
+            cases: [
+              {
+                situation: "Exact: 400M ÷ 86,400 is about 4,630 reads a second.",
+                choice: "Exact maths",
+                path: ["400M a day", "÷ 86,400", "4,630 a second"],
+                benefit: "The answer is precise.",
+                cost: "It is slow, easy to get wrong, and your inputs were guesses anyway.",
+              },
+              {
+                situation: "Rounded: 400M ÷ 100K is 4,000 reads a second.",
+                choice: "Round it",
+                path: ["400M a day", "÷ 100K", "4,000 a second"],
+                benefit: "You can do it in your head.",
+                cost: "It is a little low, so leave room to spare.",
+              },
+            ],
+          },
+          {
+            label: "Peak",
+            question: "Do you size the servers for the average or for the busy hour?",
+            cases: [
+              {
+                situation: "Average: 4,040 requests a second.",
+                choice: "Size for average",
+                path: ["4,040 a second", "1 server", "Busy hour fails"],
+                benefit: "It costs less.",
+                cost: "Users see errors exactly when most of them arrive.",
+              },
+              {
+                situation: "Peak: 4,040 × 2.5 is about 10K requests a second.",
+                choice: "Size for peak",
+                path: ["10K a second", "3 servers", "Busy hour works"],
+                benefit: "The system holds up at its busiest.",
+                cost: "Some servers sit idle at night.",
+              },
+            ],
+          },
+        ],
+        stages: [
+          { label: "Assume", summary: "Say a few round inputs: users, actions each, size of one item, how long you keep it." },
+          { label: "Traffic", summary: "Per day ÷ 100K = per second. Then multiply for the peak." },
+          { label: "Storage", summary: "Items × size × time × copies." },
+          { label: "Machines", summary: "Bandwidth, cache and servers come from the numbers above." },
+        ],
       },
       learned: 0,
     }),

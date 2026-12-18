@@ -1,81 +1,15 @@
 import type { Lesson } from "@/components/lessons/types";
-import type { LiveSim, TraceSim } from "@/components/sim/types";
+import type { TraceSim } from "@/components/sim/types";
+import { statefulCompareScene, statefulScene, statelessScene } from "./workflows/stateful";
 
 /*
  * Stateful vs Stateless Architecture (FND012).
  * Engines per step: 1 diagram (focus: 3 moments) · 2 sort · 3 diagram (focus: any server, crash, add) · 4 columns ·
- * 5 PrepSim live · 6 diagram (focus: owner, replica, partitioned) · 7 PrepSim trace · 8 flip. No rules module.
+ * 5 diagram (focus: owner, replica, partitioned) · 6 drain picture (scene) · 7 flip. No rules module.
  * All sim numbers are illustrative (see stateful-vs-stateless.check.mjs).
  */
 
-/**
- * Step 5: three app servers, 100 requests after login. Switches are exclusive, so crash cases are their own switches.
- * Round robin + memory sessions (nothing on): each request lands on a server at random-ish, so only 1 in 3 finds its session.
- * Sticky: App 1 holds 50% of users, App 2 and 3 hold 25% each. Shared store: even 33%, one extra hop (+2 ms).
- */
-export const SESSION_SIM: LiveSim = {
-  v: 1,
-  kind: "live",
-  title: "Three app servers, logged-in users (illustrative)",
-  rate: 2.4,
-  scale: "1 dot ≈ 1,000 requests",
-  nodes: [
-    { id: "user", label: "Users", color: "client" },
-    { id: "lb", label: "Load balancer", color: "lb" },
-    { id: "a1", label: "App 1", color: "server" },
-    { id: "a2", label: "App 2", color: "server" },
-    { id: "a3", label: "App 3", color: "server" },
-    { id: "store", label: "Session store", color: "cache" },
-  ],
-  paths: [
-    { id: "ok1", label: "App 1: session found", weight: 1, hops: ["user", "lb", "a1"], ms: 40, tone: "good" },
-    { id: "ok2", label: "App 2: session found", weight: 1, hops: ["user", "lb", "a2"], ms: 40, tone: "good" },
-    { id: "ok3", label: "App 3: session found", weight: 1, hops: ["user", "lb", "a3"], ms: 40, tone: "good" },
-    { id: "rl1", label: "App 1: forced re-login", weight: 2, hops: ["user", "lb", "a1"], ms: 130, tone: "bad" },
-    { id: "rl2", label: "App 2: forced re-login", weight: 2, hops: ["user", "lb", "a2"], ms: 130, tone: "bad" },
-    { id: "rl3", label: "App 3: forced re-login", weight: 2, hops: ["user", "lb", "a3"], ms: 130, tone: "bad" },
-    { id: "st1", label: "App 1: session from store", weight: 0, hops: ["user", "lb", "a1", "store"], ms: 42, tone: "good" },
-    { id: "st2", label: "App 2: session from store", weight: 0, hops: ["user", "lb", "a2", "store"], ms: 42, tone: "good" },
-    { id: "st3", label: "App 3: session from store", weight: 0, hops: ["user", "lb", "a3", "store"], ms: 42, tone: "good" },
-  ],
-  counters: [
-    { label: "Requests", value: "total" },
-    { label: "Forced re-logins", value: { path: ["rl1", "rl2", "rl3"], as: "pct" }, warnAbove: 5 },
-    { label: "Busiest server share", value: { path: ["ok1", "rl1", "st1"], as: "pct" } },
-    { label: "Avg latency", value: "avg", warnAbove: 80 },
-  ],
-  switches: [
-    {
-      id: "sticky",
-      label: "Sticky sessions",
-      help: "Everything off: round robin, sessions in each server's memory. This is the worst case, requests right after login, before the user has a session on every server: a request finds its session only if it lands on the server that holds it, about 1 in 3, so about 2 in 3 force a re-login. Press play or a switch to fill the counters, then compare.",
-      weights: { ok1: 50, ok2: 25, ok3: 25, rl1: 0, rl2: 0, rl3: 0 },
-      note: "Each user is pinned to one server, so re-logins fall to about <b>0%</b>. But pinning is uneven: here App 1 holds 50% of users and the others 25% each, so the busiest server carries <b>50%</b> against an even 33%. That happens because some users are far heavier than others. Removing a server in scale-in or a deploy also logs out its pinned users, and moving users to rebalance load drops their sessions.",
-    },
-    {
-      id: "stickycrash",
-      label: "Sticky + crash App 3",
-      weights: { ok1: 50, ok2: 25, ok3: 0, rl1: 13, rl2: 12, rl3: 0 },
-      down: ["a3"],
-      note: "App 3 crashes and takes its sessions with it. Its <b>25%</b> of users are forced to log in again on App 1 and App 2, and those two are now busier (App 1 about 63%). Sticky does not survive losing the server.",
-    },
-    {
-      id: "store",
-      label: "Shared session store",
-      weights: { ok1: 0, ok2: 0, ok3: 0, rl1: 0, rl2: 0, rl3: 0, st1: 1, st2: 1, st3: 1 },
-      note: "Any server finds the session in the store: re-logins about <b>0%</b> and an even split, 33% each. The price is one extra hop, <b>+2 ms</b> a request (42 ms against 40 ms).",
-    },
-    {
-      id: "storecrash",
-      label: "Store + crash App 3",
-      weights: { ok1: 0, ok2: 0, ok3: 0, rl1: 0, rl2: 0, rl3: 0, st1: 1, st2: 1, st3: 0 },
-      down: ["a3"],
-      note: "App 3 crashes and re-logins stay about <b>0%</b>: the sessions were never on it. The two survivors split the load 50/50. Notice the new weak spot: the <b>store</b> is now the dependency, so it must be replicated too.",
-    },
-  ],
-};
-
-/** Step 7: draining a websocket node before a rolling deploy. Two nodes, 2,000 connections in all, always. */
+/** Draining a websocket node before a rolling deploy. Two nodes, 2,000 connections in all, always. */
 export const DRAIN_SIM: TraceSim = {
   v: 1,
   kind: "trace",
@@ -243,6 +177,26 @@ export const statefulStatelessLesson: Lesson = {
     "Saying it in an interview",
   ],
   steps: [
+    {
+      short: "Watch both",
+      tag: "PROBLEM",
+      title: "Logged in on one server, logged out on the next",
+      show: [],
+      metrics: {},
+      text: ["A user logs in, then the next request lands on another server. Watch what each design does."],
+      overview: {
+        tone: "light",
+        title: "Does the server remember you, or does the request carry it?",
+        context: "One food app, one user, two App servers. One lane keeps your session in the server. The other keeps nothing.",
+        stages: [],
+        workflow: [
+          { name: "Compare", what: "Both side by side, at once.", scene: statefulCompareScene },
+          { name: "Stateful", what: "The server remembers you. Try the other server.", scene: statefulScene },
+          { name: "Stateless", what: "Token or shared store. Crash it, add one.", scene: statelessScene },
+        ],
+      },
+      learned: 1,
+    },
     {
       short: "Lost login",
       tag: "PROBLEM",
@@ -529,24 +483,6 @@ export const statefulStatelessLesson: Lesson = {
       learned: 4,
     },
     {
-      short: "Sticky cost",
-      tag: "PROBLEM",
-      title: "What sticky sessions cost",
-      show: [],
-      metrics: {},
-      text: [
-        "Three app servers, logged-in users. With everything off, requests are spread evenly but each session sits in one server's memory: about 2 in 3 requests force a login. All numbers are illustrative.",
-        "Turn on <b>Sticky sessions</b> and then <b>Sticky + crash App 3</b>. Then try the <b>Shared session store</b>, with and without the crash. Watch re-logins, the busiest server and latency.",
-      ],
-      sim: SESSION_SIM,
-      note: {
-        type: "insight",
-        title: "THE TRADE",
-        text: "Sticky fixes re-logins but gives up even load and survival of a crash. The store keeps both, for one extra hop and a dependency.",
-      },
-      learned: 4,
-    },
-    {
       short: "Stateful on purpose",
       tag: "TECHNIQUE",
       title: "Some things must be stateful",
@@ -632,9 +568,20 @@ export const statefulStatelessLesson: Lesson = {
       metrics: {},
       text: [
         "A stateful node cannot just be switched off: every connection on it would drop. A rolling deploy removes one node at a time, and <b class='k'>drains</b> it first.",
-        "The trace has 7 frames: press the arrow to step through it. Stop new connections, move the existing ones, and stop the node only when its count is 0. Numbers are illustrative.",
+        "Press <b>Next</b> to step through it: stop new connections, move the existing ones, and stop the node only when its count is 0. Numbers are illustrative.",
       ],
-      sim: DRAIN_SIM,
+      scene: {
+        kind: "drain",
+        moments: [
+          { label: "Both nodes serve", text: "Two websocket nodes share <b>2,000</b> long-lived connections. Node A must be replaced by a new version, and each connection holds state on A." },
+          { label: "Stop new connections", text: "<b>Step 1:</b> the router stops sending new connections to A. Existing ones keep working. A is now <b>draining</b>." },
+          { label: "Move them over", text: "<b>Step 2:</b> A tells clients to reconnect. They reconnect with a short random delay, so B is not hit all at once, and the router sends them to B." },
+          { label: "Almost empty", text: "Most clients have moved. If the server keeps a short message history, each client resumes from its last seen id, so nothing is lost. A still has <b>200</b> connections, so it is not safe to stop." },
+          { label: "A is empty", text: "A has <b>0</b> connections. B carries all 2,000 and must have spare room for it." },
+          { label: "Stop A", text: "<b>Step 3:</b> only now is A <b>stopped</b>. No client was cut off. Deploy the new version, then repeat for B." },
+          { label: "New A joins", text: "The new A takes connections again and the load evens out over time. A rolling deploy moves one node at a time, so the service never goes down." },
+        ],
+      },
       note: {
         type: "tip",
         title: "RECONNECT POLITELY",

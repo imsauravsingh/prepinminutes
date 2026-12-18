@@ -3,6 +3,10 @@
 Everything a builder needs to write a lesson file. It covers about 90% of cases. Only open engine source to
 settle a specific doubt, and grep first. Full types: `src/components/lessons/types.ts`, `src/components/sim/types.ts`.
 
+## Engine demos
+
+`engines/index.html` shows every engine running and which to use when. When an engine changes, update its demo in `engines/src/` and run `npm run engines` in the same change. A new engine gets a new demo there and a row in `engines/src/index.tsx`.
+
 ## File skeleton
 
 ```ts
@@ -57,7 +61,7 @@ base({
 
 Diagram fields: `flows: [{ from, to, kind, label?, count?, speed? }]` (kind: request response lookup slow heavy health
 fail), `badges: { nodeId: { text, tone? } }`, `captions: { nodeId: "…" }`, `state: { nodeId: "busy"|"down"|"ok"|"ghost" }`,
-`metrics: { lat: ["12 ms", "good"] }`, `queues`, `meters`, `panels`.
+`metrics: { lat: ["12 ms", "good"] }` (drawn as one even row of labelled figures, regular weight, 3 columns on a phone; keep each value short, no flag needed), `queues`, `meters`, `panels`.
 
 Focus (tap targets over the diagram; the first one starts on):
 `focus: [{ id: "hit", label: "1 · Hit", text: "one line", view: { badges, flows, state, captions, metrics } }]`
@@ -116,7 +120,7 @@ Step-level `config: { set: { … }, lock?, hide?, try?: { control, text } }`.
 It needs a rules module (`src/components/lessons/rules/<id>.ts`, `RulesModule` in `rules/types.ts`: initRuntime, isIdle,
 resolve(step, values, rt) → { view, summary }, disabled, onChange, onEvent, tick, format), plus `<id>.check.mjs` and one
 entry in `rules/index.ts`. Only add one when the contract approves a new rules module. Copy the shape of
-`rules/latency.ts`, which is small.
+`rules/dns.ts`, which is small.
 
 ## Get it right first time (from past reviews)
 

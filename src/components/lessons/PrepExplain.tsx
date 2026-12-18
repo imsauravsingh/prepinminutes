@@ -1,5 +1,6 @@
 "use client";
 
+import { Infographic } from "@/components/infographic/Infographic";
 import { PrepWorkflow, type After } from "@/components/workflow/PrepWorkflow";
 import { WorkflowParts } from "@/components/workflow/WorkflowParts";
 import { useState, type ReactNode } from "react";
@@ -171,6 +172,12 @@ export function PrepExplainOverview({
             <PrepWorkflow spec={overview.workflow} after={after} />
           )}
         </section>
+      )}
+      {overview.infographic && (
+        // Space presses the focused button here; the lesson page would otherwise use it to pause.
+        <div onKeyDown={(e) => e.key === " " && e.stopPropagation()}>
+          <Infographic spec={overview.infographic} from={1} />
+        </div>
       )}
       {overview.options && <ComparisonGuide options={overview.options} />}
       {overview.comparisons && <CompareScenarios pairs={overview.comparisons} />}

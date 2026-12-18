@@ -671,9 +671,9 @@
   color: var(--ink);
   font-weight: 700;
 }
+/* No label above a card: the card's own header already names it. */
 .lab[data-panel="clean"] .node[data-kind="zone"] span {
-  color: var(--ink);
-  font-size: 11px;
+  display: none;
 }
 .lab[data-panel="clean"] .slabHead {
   background: color-mix(in srgb, var(--green) 45%, var(--card));

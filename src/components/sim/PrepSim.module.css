@@ -98,6 +98,7 @@
 }
 .var b,
 .counter b {
+  overflow-wrap: anywhere;
   font-family: var(--font-lesson-mono), ui-monospace, monospace;
   font-size: 22px;
   font-weight: 800;
@@ -124,11 +125,15 @@
 }
 .tape {
   display: flex;
+  flex-wrap: wrap;
   gap: 8px;
 }
 .tape span {
-  width: 46px;
+  min-width: 46px;
   height: 52px;
+  padding: 0 6px;
+  box-sizing: border-box;
+  white-space: nowrap;
   display: grid;
   place-items: center;
   border: 1.5px dashed var(--line-2);

@@ -1,10 +1,12 @@
+import type { InfographicSpec } from "@/components/infographic/types";
 import type { Lesson, LessonStep } from "@/components/lessons/types";
 import type { TraceSim } from "@/components/sim/types";
+import { availabilityScene, durabilityScene, promiseCompareScene, reliabilityScene } from "./workflows/promises";
 
 /*
  * Availability, Reliability & Durability (FND028).
- * Engines per step: 1 diagram (focus: 3 failures) · 2 columns compare · 3 Try It (nines) · 4 Try It (series/parallel)
- * · 5 PrepSim trace (MTBF/MTTR year) · 6 diagram (focus: durability) · 7 sort · 8 flip.
+ * Engines per step: 1 overview (Compare + three live scenes + infographic) · 2 diagram (focus: 3 failures) · 3 columns compare · 4 Try It (nines) · 5 Try It (series/parallel)
+ * · 6 PrepSim trace (MTBF/MTTR year) · 7 diagram (focus: durability) · 8 sort · 9 flip.
  * Rules module: availability (src/components/lessons/rules/availability.ts). A year is 365 days (8,760 h).
  * PrepSim numbers are illustrative and recomputed in availability-reliability-durability.check.mjs.
  */
@@ -14,6 +16,157 @@ const base = (s: Omit<LessonStep, "show" | "metrics"> & Partial<Pick<LessonStep,
   metrics: {},
   ...s,
 });
+
+/** A small drawing for one side of the infographic: a row of labelled boxes joined by arrows. */
+const pic = (label: string, fill: string, words: string[]) =>
+  `<svg viewBox="0 0 440 70" aria-label="${label}">${words
+    .map(
+      (w, i) =>
+        `<rect x="${i * 115 + 4}" y="14" width="96" height="40" rx="9" fill="${fill}" stroke="#2a2622" stroke-width="1.5"/>` +
+        `<text x="${i * 115 + 52}" y="39" text-anchor="middle" font-size="14" font-weight="700">${w}</text>` +
+        (i < words.length - 1
+          ? `<path d="M${i * 115 + 103} 34h10m-7-6l7 6l-7 6" fill="none" stroke="#2a2622" stroke-width="2"/>`
+          : ""),
+    )
+    .join("")}</svg>`;
+
+type Chips = [label: string, tip: string][];
+/** "What it does" and "how well" for one of the three promises. */
+const lists = (
+  tint: "blue" | "pink",
+  name: string,
+  title: string,
+  lead: string,
+  does: { words: string[]; chips: Chips },
+  well: { words: string[]; chips: Chips },
+): InfographicSpec["panels"][number] => ({
+  kind: "split",
+  tint,
+  kicker: `${name} IN TWO LISTS`,
+  title,
+  lead,
+  sides: [
+    {
+      label: "FUNCTIONAL",
+      title: `What ${name.toLowerCase()} covers`,
+      sub: "The job it protects.",
+      tint: "blue",
+      svg: pic(does.words.join(", "), "#cfe0f5", does.words),
+      chips: does.chips.map(([label, tip]) => ({ label, tip })),
+    },
+    {
+      label: "NON-FUNCTIONAL",
+      title: "How well, and what it costs",
+      sub: "The number you aim for, and the price.",
+      tint: "pink",
+      svg: pic(well.words.join(", "), "#f5d3e1", well.words),
+      chips: well.chips.map(([label, tip]) => ({ label, tip })),
+    },
+  ],
+});
+
+export const AVAILABILITY_INFOGRAPHIC: InfographicSpec = {
+  domain: "system-design",
+  slug: "availability-reliability-durability",
+  title: "Availability, Reliability & Durability",
+  panels: [
+    lists(
+      "blue",
+      "AVAILABILITY",
+      "Availability: is it up?",
+      "Order Service must answer. Tap any chip.",
+      {
+        words: ["ask", "server", "answer"],
+        chips: [
+          ["Answers requests", "Order Service takes the order when the customer taps Place order."],
+          ["Notices a failure", "A health check sees that a server stopped answering."],
+          ["Takes over", "A standby server starts answering in its place."],
+        ],
+      },
+      {
+        words: ["nines", "downtime"],
+        chips: [
+          ["Counted in nines", "99.9% uptime allows 8.76 hours of downtime in a year."],
+          ["Each nine is 10x less", "99.99% allows about 52.6 minutes. 99.999% allows about 5.26 minutes."],
+          ["Costs extra servers", "Each extra nine usually costs much more than 10 times as much."],
+          ["Up is not right", "A service can be up and still give wrong answers."],
+        ],
+      },
+    ),
+    lists(
+      "pink",
+      "RELIABILITY",
+      "Reliability: is the work right?",
+      "Payment Service must charge once.",
+      {
+        words: ["request", "work", "result"],
+        chips: [
+          ["Does the job right", "The card is charged the right amount, once."],
+          ["Repeats safely", "A retry or a repeated message gives the same result."],
+          ["Handles bad input", "A strange order does not crash the service."],
+        ],
+      },
+      {
+        words: ["rarely", "wrong"],
+        chips: [
+          ["Failure rate", "How often it fails or gives a wrong result. MTBF is the time between failures."],
+          ["Wrong can hide", "The page loads, but the number is wrong. Nobody sees it at once."],
+          ["Costs care", "Testing, safe releases, retries and an idempotency key."],
+        ],
+      },
+    ),
+    lists(
+      "blue",
+      "DURABILITY",
+      "Durability: is the data still there?",
+      "Orders Database must keep the order history.",
+      {
+        words: ["write", "copies", "keep"],
+        chips: [
+          ["Stores the data", "Each write is saved before it counts as done."],
+          ["Keeps copies", "Copies sit in different zones, so one failure hits one copy."],
+          ["Rebuilds a lost copy", "The service copies the data from a survivor onto new hardware."],
+        ],
+      },
+      {
+        words: ["nines", "lost"],
+        chips: [
+          ["Eleven nines", "A design target: about 1 object in 10 million lost every 10,000 years."],
+          ["Costs more storage", "Three copies use three times the space."],
+          ["Not a backup", "A wrong delete is copied to every copy. Add backups and versioning."],
+        ],
+      },
+    ),
+    {
+      kind: "when",
+      tint: "pink",
+      kicker: "WHEN TO USE, WHEN NOT",
+      title: "Which one, where?",
+      columns: [
+        {
+          title: "Use it",
+          tint: "blue",
+          items: [
+            { place: "Checkout API at a sale", pick: "Availability", why: "Every minute down loses orders." },
+            { place: "Payments and totals", pick: "Reliability", why: "A wrong charge hurts more than a slow one." },
+            { place: "Bank ledger, photo archive", pick: "Durability", why: "A lost record cannot be made again." },
+            { place: "Search box", pick: "Availability", why: "Slightly stale is fine. Down is not." },
+          ],
+        },
+        {
+          title: "Do not, or not enough",
+          tint: "pink",
+          items: [
+            { place: "A site that is up", pick: "Not enough alone", why: "It can still return wrong results." },
+            { place: "Three copies of the data", pick: "Not a backup", why: "A wrong delete reaches every copy." },
+            { place: "A retry on a payment", pick: "Not enough alone", why: "Add an idempotency key so it happens once." },
+            { place: "Five nines for everything", pick: "Too costly", why: "Pick the target from what an hour down costs." },
+          ],
+        },
+      ],
+    },
+  ],
+};
 
 const MONTHS = 12;
 const row = (cell: string, n = MONTHS) => Array.from({ length: n }, () => cell);
@@ -25,6 +178,7 @@ export const MTBF_SIM: TraceSim = {
   title: "One year, month by month: failures and repairs (illustrative)",
   tapeLabel: "Jan to Dec: ✕ = a failure, with how long the repair took",
   pace: 3.4,
+  tapeWide: true,
   vars: [
     { id: "mtbf", label: "MTBF: time between failures" },
     { id: "mttr", label: "MTTR: time to repair" },
@@ -81,6 +235,7 @@ export const MTBF_SIM: TraceSim = {
 export const availabilityLesson: Lesson = {
   slug: "availability-reliability-durability",
   title: "Availability, Reliability & Durability",
+  noLegend: true,
   subtitle: "Three words people use as one. Turn nines into minutes of downtime, and learn what each one protects.",
   level: "Beginner",
   minutes: 9,
@@ -216,6 +371,27 @@ export const availabilityLesson: Lesson = {
     "Answer with a target and numbers",
   ],
   steps: [
+    base({
+      short: "Watch all",
+      tag: "PROBLEM",
+      title: "Watch the three promises",
+      text: ["A food order can fail in three ways. The app does not open. The work is wrong. The data is gone. Watch each one."],
+      overview: {
+        tone: "light",
+        title: "When something breaks, which promise broke?",
+        context:
+          "One food order, three failures. The app did not open. The work was wrong. The data is gone. Each one is a different promise, with a different cost.",
+        stages: [],
+        workflow: [
+          { name: "Compare", what: "All three side by side, at once.", scene: promiseCompareScene },
+          { name: "Availability", what: "Is it up? Kill the server and watch the clock.", scene: availabilityScene },
+          { name: "Reliability", what: "Is the work right? Retry with and without a key.", scene: reliabilityScene },
+          { name: "Durability", what: "Is the data there? Lose a disk or a zone.", scene: durabilityScene },
+        ],
+        infographic: AVAILABILITY_INFOGRAPHIC,
+      },
+      learned: 1,
+    }),
     base({
       short: "Three words",
       tag: "PROBLEM",

@@ -118,8 +118,14 @@ export interface ImagePanel extends PanelBase {
   poster: PosterSpec;
 }
 
+/** Opt-in: real cases in two columns, typically "use it" and "do not", each with the pick and one reason. */
+export interface WhenPanel extends PanelBase {
+  kind: "when";
+  columns: { title: string; tint: Tint; items: { place: string; pick: string; why: string }[] }[];
+}
+
 export type Panel =
-  SortPanel | SplitPanel | QuizPanel | FlipPanel | LadderPanel | TradeoffPanel | StepsPanel | TransferPanel | ImagePanel;
+  SortPanel | SplitPanel | QuizPanel | FlipPanel | LadderPanel | TradeoffPanel | StepsPanel | TransferPanel | ImagePanel | WhenPanel;
 
 export interface PosterSpec {
   eyebrow: string;

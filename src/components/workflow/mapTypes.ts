@@ -1,3 +1,15 @@
+import type { CallWaitSpec } from "./callRules";
+import type { TlsWaitSpec, WebWaitSpec } from "./netRules";
+import type { OrderCountSpec, OrderWatchSpec } from "./orderRules";
+import type { PromiseWaitSpec } from "./promiseRules";
+import type { QueueWaitSpec } from "./queueRules";
+import type { ScaleWaitSpec } from "./scaleRules";
+import type { SpofWaitSpec } from "./spofRules";
+import type { StageWaitSpec } from "./stageRules";
+import type { StateWaitSpec } from "./stateRules";
+import type { CacheWaitSpec } from "./cacheRules";
+import type { CdnWaitSpec } from "./cdnRules";
+import type { BalanceWaitSpec } from "./balanceRules";
 import type { Box } from "./layout";
 
 export type MapIcon =
@@ -55,8 +67,17 @@ export type MapBody =
   | { type: "tree"; levels: string[][] }
   /** Cells in a grid. Light one with "id.0". State "0", "1" … replaces a label; an empty one is free space. */
   | { type: "blocks"; cols: number; cells: string[] }
-  /** A border around other nodes, such as a zone or a team. */
-  | { type: "group"; of: string[] };
+  /** A message queue drawn as a pipe: in on the left, out on the right (`back` turns it round), oldest first. State: items, as for slots. */
+  | { type: "pipe"; size: number; back?: boolean }
+  /*
+   * Living pictures of one protocol between its two named ends, timed by the story clock. See MapArt.
+   */
+  /** An open postcard that `reader`, on the way, can read; `reply` comes back. */
+  | { type: "postcard"; ends: [string, string]; lines: string[]; reply: string; reader: string }
+  /** A locked tunnel. With `steps` it shows a handshake, then sealed data; with `lines`, a postcard travelling inside. */
+  | { type: "tunnel"; ends: [string, string]; reader: string; steps?: string[]; lines?: string[]; reply?: string }
+  /** A border around other nodes, such as a zone or a team. `strong` draws its name large. */
+  | { type: "group"; of: string[]; strong?: boolean };
 
 export type MapNode = {
   title: string;
@@ -128,11 +149,44 @@ export type MapLevel = {
   text: string;
   wide: Box;
   tall: Box;
-  parts: { at: string | string[]; name: string; text: string; watch: string }[];
+  /** Short lines under the level text. */
+  notes?: string[];
+  /** Headed blocks of short lines, for a level that explains ideas rather than parts (`parts` is then empty). */
+  sections?: { title: string; lines: string[] }[];
+  /** `down` and `tool` are optional short lines: what happens if it is slow or down, and a real example. */
+  parts: { at: string | string[]; name: string; text: string; watch?: string; down?: string; tool?: string }[];
+};
+
+/** One lane's share of one moment: the messages, then what it means in plain words. */
+type RaceCell = {
+  lines: { text: string; way: "go" | "back"; lost?: boolean }[];
+  /** Said where a message would be, when there is none. */
+  none?: string;
+  /** What reaches the app; "" is a packet that never came. `time.share` is the length of its bar, 1 being the slowest. */
+  gets?: string[];
+  time?: { share: number; word: string };
+  /** Opt-in: one measurement in place of messages. A stopwatch dial or an order counter; `share` 0 to 1 fills it. */
+  meter?: { kind: "watch" | "count"; value: number; unit: string; share: number; note: string };
+  /** Opt-in: plain-word boxes in place of messages, each with a short heading. One beat each. */
+  facts?: { head: string; text: string; tone?: "ok" | "bad" }[];
+  say: string;
+};
+/** Two ways of one job through the same numbered moments, side by side. See RaceWait.tsx. */
+export type RaceWaitSpec = {
+  kind: "race-wait";
+  title: string;
+  /** Two ways, or (opt-in) three: with three, a phone stacks the lanes under each moment. */
+  lanes: { name: string; what: string }[];
+  steps: { name: string; differs?: string; lanes: RaceCell[] }[];
+  sections: { title: string; lines: string[] }[];
 };
 
 /** A lesson about more than one thing shows them one after another, each with its own map. */
-export type WorkflowPart = { name: string; what: string; map: WorkflowMap };
+export type WorkflowPart = { name: string; what: string } & (
+  | { map: WorkflowMap; scene?: never }
+  /** Opt-in: a live scene (CallWait, QueueWait, WebWait, TlsWait, RaceWait, OrderWatch or OrderCount.tsx, by `kind`) in place of a map. */
+  | { scene: CallWaitSpec | QueueWaitSpec | WebWaitSpec | TlsWaitSpec | RaceWaitSpec | PromiseWaitSpec | SpofWaitSpec | ScaleWaitSpec | StateWaitSpec | CacheWaitSpec | CdnWaitSpec | BalanceWaitSpec | StageWaitSpec | OrderWatchSpec | OrderCountSpec; map?: never }
+);
 
 /** A system built from components, with its own story. The same four levels, camera and controls as every PrepWorkflow. */
 export type WorkflowMap = {
@@ -141,6 +195,10 @@ export type WorkflowMap = {
   nodes: Record<string, MapNode>;
   links: MapLink[];
   levels: [MapLevel, MapLevel, MapLevel, MapLevel];
+  /** Fewer than four levels: only this many tabs, and Next leads on after the last. The rest repeat it, unseen. */
+  views?: number;
+  /** A small heading over every level in the side panel, so two parts of a lesson are never mixed up. */
+  heading?: string;
   /** Node whose current visitor is named under the picture at the first two levels. */
   follow?: string;
   trips: MapTrip[];

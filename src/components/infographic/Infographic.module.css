@@ -827,6 +827,35 @@
   color: var(--muted);
 }
 
+/* when to use */
+.when {
+  display: grid;
+  gap: 10px;
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.when li {
+  padding: 10px 12px;
+  background: #fff;
+  border: 1.5px solid var(--ink);
+  border-radius: 10px;
+}
+.when li > b {
+  display: block;
+}
+.when span {
+  display: inline-block;
+  margin: 4px 0;
+  font: 800 13px var(--mono);
+  color: var(--tint-ink);
+}
+.when p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+}
+
 @media (max-width: 800px) {
   .panel {
     padding: 22px 18px 22px 24px;
@@ -862,4 +891,14 @@
   .qrow {
     grid-template-columns: 1fr;
   }
+}
+
+/* Inside a lesson overview the panels are as wide as the boxes above them. */
+:global([data-tone="light"]) .root {
+  max-width: none;
+}
+
+/* On a light (white) lesson overview, panels use the same cream as the other boxes. */
+:global([data-tone="light"]) .panel {
+  background: var(--card);
 }

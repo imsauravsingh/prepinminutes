@@ -1,0 +1,41 @@
+/* BalanceArt: order tokens inside the servers. Shared shapes come from ScaleArt.module.css and StateArt.module.css. */
+.job {
+  fill: var(--green);
+  stroke: var(--green-ink);
+  stroke-width: 1.6;
+}
+.heavy {
+  fill: var(--amber);
+  stroke: var(--amber-ink);
+  stroke-width: 2.2;
+}
+.done {
+  opacity: 0.3;
+}
+.num {
+  font-size: 11.5px;
+  font-weight: 800;
+  fill: var(--ink);
+}
+.count {
+  font-size: 12px;
+  font-weight: 700;
+  fill: var(--muted);
+}
+.countBad {
+  fill: var(--red-ink);
+}
+.sub {
+  font-size: 12px;
+  font-weight: 700;
+  fill: var(--muted);
+}
+.subBad {
+  fill: var(--red-ink);
+}
+.wireX {
+  fill: none;
+  stroke: var(--red-ink);
+  stroke-width: 3;
+  stroke-linecap: round;
+}

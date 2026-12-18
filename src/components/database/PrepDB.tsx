@@ -110,7 +110,12 @@ function Canvas({
   replay,
   onEnd,
   onOpen,
+  zoom,
+  fitAll,
 }: {
+  zoom?: number;
+  /** The camera always fits every table instead of following the changes. */
+  fitAll?: boolean;
   frames: DatabaseFrame[];
   stage: number;
   /** Changes when the query changes without changing the step. */
@@ -131,7 +136,7 @@ function Canvas({
   const scenes = useMemo(() => frames.map((_, i) => buildScene(frames, i, stacked)), [frames, stacked]);
   const dotted = [...new Set(scenes.flatMap((s) => s.dotted ?? []))];
   // A chain of tables is always read whole, so its camera fits everything instead of following.
-  const following = follow ?? (!dotted.length && (size?.tight ?? false));
+  const following = follow ?? (!fitAll && !dotted.length && (size?.tight ?? false));
   const nodes = useNodes(scenes, stage);
   const pairs = [
     ...new Set(
@@ -173,8 +178,9 @@ function Canvas({
   useLayoutEffect(() => {
     const db = engine.current!;
     db.follow = following;
+    db.maxFit = zoom ?? 1.2;
     db.aim(!!seen.current && !prefersReduced());
-  }, [following]);
+  }, [following, zoom]);
 
   useLayoutEffect(() => {
     const db = engine.current!;
@@ -408,7 +414,7 @@ export function PrepDB({
               </select>
             </label>
           ) : (
-            <strong>{scenario.title}</strong>
+            scenario.title && <strong>{scenario.title}</strong>
           )}
           {choice === 0 && spec.page && (
             <>
@@ -441,6 +447,8 @@ export function PrepDB({
           replay={replay}
           onEnd={onEnd}
           onOpen={setStage}
+          zoom={spec.plain?.zoom}
+          fitAll={spec.plain?.fitAll}
         />
         {!spec.plain && (
           <div

@@ -22,6 +22,8 @@ function dottedPath(from: Look, to: Look) {
 export class DbStage {
   speed = 1;
   follow = false;
+  /** Largest zoom the camera uses when it fits the scene. */
+  maxFit = 1.2;
   private looks = new Map<string, Look>();
   private scene?: Scene;
   private plan?: Plan;
@@ -95,7 +97,7 @@ export class DbStage {
   private look(box: Rect, animate: boolean) {
     const { clientWidth: w, clientHeight: h } = this.view;
     if (!w || !h) return;
-    const k = Math.min((w - 24) / box.w, (h - 20) / box.h, 1.2);
+    const k = Math.min((w - 24) / box.w, (h - 20) / box.h, this.maxFit);
     this.glide({ k, x: (w - box.w * k) / 2 - box.x * k, y: (h - box.h * k) / 2 - box.y * k }, animate);
   }
 

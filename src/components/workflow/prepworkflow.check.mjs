@@ -86,8 +86,10 @@ console.log("prepworkflow ok");
 // ---- component maps: every file in the lessons' workflows folders ----
 const folder = new URL("../../content/lessons/system-design/workflows/", import.meta.url);
 const maps = [];
-for (const file of readdirSync(folder).filter((f) => f.endsWith(".ts") && (!process.env.ONLY || f.includes(process.env.ONLY)))) {
-  const found = Object.values(await import(new URL(file, folder))).find((x) => x?.kind === "workflow-map");
+for (const file of readdirSync(folder).filter((f) => f.endsWith(".ts") && f !== "stageKit.ts" && f !== "cdn-decide.ts" && (!process.env.ONLY || f.includes(process.env.ONLY)))) {
+  const exported = Object.values(await import(new URL(file, folder)));
+  if (exported.some((x) => /-wait$|^order-/.test(x?.kind))) continue; // a live scene, checked with its lesson
+  const found = exported.find((x) => x?.kind === "workflow-map");
   assert(found, `${file} exports a map`);
   maps.push([file, found]);
 }
@@ -127,10 +129,19 @@ for (const [file, map] of maps) {
       const n = cells.count?.value ?? 0;
       assert(n >= 0, `${id} count is ${n}`);
       if (body?.type === "pool" || body?.type === "tokens") assert(n <= body.size, `${id} holds ${n}`);
-      if (body?.type === "slots") assert(cells.items?.value.split(" ").length <= body.size, `${id}: ${cells.items?.value}`);
+      if (body?.type === "slots" || body?.type === "pipe") assert((cells.items?.value.split(" ").filter(Boolean).length ?? 0) <= body.size, `${id}: ${cells.items?.value}`);
     }
   for (const tall of [false, true]) {
     const plan = new MapPlan(map, tall);
+    // Every line is drawn by the engine, so each one must work out: a line to a stage needs its number, not "back" or "reply".
+    for (const l of map.links) {
+      let ok = false;
+      try {
+        const path = plan.link(l.from, l.to);
+        ok = [0, 0.5, 1].every((t) => path.at(t).every(Number.isFinite));
+      } catch {}
+      assert(ok, `line ${l.from} > ${l.to} cannot be drawn, ${tall ? "tall" : "wide"}`);
+    }
     map.levels.forEach((level, i) => {
       const view = plan.views()[i];
       const inside = (id) => {
@@ -162,7 +173,7 @@ for (const [file, map] of maps) {
     for (const j of made.journeys)
       for (let t = j.trip.start; t < j.end; t += 0.05) assert(cardAt(plan, j, t, 30).at.every(Number.isFinite), j.trip.id);
   }
-  for (let level = 0; level < 4; level++) {
+  for (let level = 0; level < (map.views ?? 4); level++) {
     const story = mapStory(made, level);
     assert(story.length > 4, `level ${level + 1} has a story`);
     for (let i = 2; i < story.length; i++) assert(story[i].t - story[i - 1].t > 0.4, `level ${level + 1}: lines can be read`);

@@ -91,33 +91,56 @@
   background: var(--purple);
 }
 
+/* The step's numbers: one even row of labelled figures in the diagram's top-left corner. Label above, value below, regular
+   weight in the lesson font. On a phone: three columns. This is the one definition for every lesson. */
 .metrics {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  z-index: 3;
   display: flex;
-  gap: 8px;
-  margin-top: 14px;
   flex-wrap: wrap;
-}
-.metric {
-  min-width: 120px;
-  padding: 6px 10px 6px 12px;
+  width: fit-content;
+  max-width: calc(100% - 16px);
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  line-height: 1.3;
   border: 1.5px solid var(--line-2);
   border-radius: 8px;
-  background: #fff9f2;
-  position: relative;
+  background: rgba(255, 249, 242, 0.94);
+  pointer-events: none;
 }
-.metric small {
+.metric {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1px;
+  min-width: 96px;
+  max-width: 100%;
+  padding: 5px 12px;
+}
+.metric + .metric {
+  border-left: 1.5px solid var(--line);
+}
+.metric dt {
   display: flex;
   align-items: center;
   gap: 4px;
-  font-size: 9.5px;
-  letter-spacing: 0.06em;
+  font-size: 10.5px;
+  letter-spacing: 0.04em;
   color: var(--muted);
   text-transform: uppercase;
 }
-.metric b {
-  font-family: var(--font-lesson-mono), ui-monospace, monospace;
-  font-weight: 800;
+.metric dd {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
   font-size: 15px;
+  line-height: 1.2;
+  color: var(--ink);
+  overflow-wrap: break-word;
   transition: color 0.4s;
 }
 .bad::before,
@@ -125,29 +148,53 @@
 .good::before {
   content: "";
   position: absolute;
-  left: -1.5px;
-  top: 6px;
-  bottom: 6px;
+  inset: 0 auto 0 0;
   width: 3px;
-  border-radius: 2px;
+}
+.metric.bad,
+.metric.warn,
+.metric.good {
+  background: transparent;
 }
 .metric.bad::before {
   background: #e0674f;
 }
-.metric.bad b {
+.metric.bad dd {
   color: var(--red-ink);
 }
 .metric.warn::before {
   background: #e0a03a;
 }
-.metric.warn b {
+.metric.warn dd {
   color: #8a5a12;
 }
 .metric.good::before {
   background: #6fbf6f;
 }
-.metric.good b {
+.metric.good dd {
   color: var(--green-ink);
+}
+@media (max-width: 520px) {
+  .metrics {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    width: auto;
+  }
+  .metrics:has(.metric:nth-child(4)) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .metric {
+    min-width: 0;
+    padding: 6px 8px;
+  }
+  .metric dt {
+    align-items: flex-start;
+    font-size: 9.5px;
+    line-height: 1.25;
+  }
+  .metric dd {
+    font-size: 13.5px;
+  }
 }
 
 .stage {
@@ -159,16 +206,23 @@
   background: #f7efe4;
   border: 1.5px solid var(--line);
   min-height: 420px;
+  /* room under the floating figures box for content that sits in the flow (tabs, tables, cards) */
+  padding-top: var(--metrics-h, 0px);
+  box-sizing: border-box;
 }
 .stage:fullscreen {
   border-radius: 0;
 }
 .stage > svg {
   position: absolute;
-  inset: 0;
+  inset: var(--metrics-h, 0px) 0 0;
   width: 100%;
-  height: 100%;
+  height: calc(100% - var(--metrics-h, 0px));
   display: block;
+}
+.stage > :not(dl):not(svg):not(button):not([class*="stageBtns"]) {
+  /* a layer that covers the stage (PrepSim, scenes) also starts under the figures box */
+  top: var(--metrics-h, 0px);
 }
 .stageBtns {
   position: absolute;
@@ -774,10 +828,6 @@
   .sceneCard {
     padding: 14px 12px 10px;
   }
-  .metric {
-    min-width: 0;
-    flex: 1 1 40%;
-  }
   .callout {
     width: auto;
     left: 8px;
@@ -1270,6 +1320,15 @@
     height: 1020px;
   }
 }
+/* A scene with one short table: less empty space above and below it. */
+.root .dbStage.dbCompact {
+  height: 520px;
+}
+@media (max-width: 700px) {
+  .root .dbStage.dbCompact {
+    height: 540px;
+  }
+}
 @media (min-width: 1101px) {
   .root:not(:fullscreen) .sceneCard {
     min-height: 0;
@@ -1639,47 +1698,58 @@ button.bCard:hover {
 }
 .bFlips {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
-  gap: 10px;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr));
+  gap: 12px 10px;
+  padding-bottom: 4px;
 }
+/* Both faces share one grid cell, so a card is as tall as its longer side. Never position them absolutely. */
 .bFlip {
-  position: relative;
-  min-height: 112px;
+  display: grid;
+  min-width: 0;
   padding: 0;
   border: 0;
+  border-radius: 10px;
   background: none;
-  perspective: 700px;
+  perspective: 900px;
   text-align: left;
+}
+.bFlip:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 5px;
 }
 .bFront,
 .bBack {
-  position: absolute;
-  inset: 0;
+  grid-area: 1 / 1;
   display: flex;
   flex-direction: column;
-  justify-content: center;
-  gap: 4px;
-  padding: 12px;
+  gap: 6px;
+  min-width: 0;
+  min-height: 112px;
+  padding: 12px 14px;
   border: 1.5px solid var(--ink);
   border-radius: 10px;
-  background: #fff;
-  box-shadow: 2px 2px 0 rgba(42, 38, 34, 0.12);
+  box-shadow: 0 3px 0 var(--line), 0 3px 0 1.5px var(--ink);
+  overflow-wrap: break-word;
   backface-visibility: hidden;
   transition: transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
+.bFront {
+  background: #fff;
+}
 .bFront b {
   font-size: 14px;
+  line-height: 1.35;
 }
 .bFront small,
 .bBack small {
   color: var(--muted);
   font-size: 11px;
+  line-height: 1.35;
 }
 .bFront::after {
   content: "tap to turn";
-  position: absolute;
-  right: 10px;
-  bottom: 8px;
+  align-self: flex-end;
+  margin-top: auto;
   font-size: 10px;
   color: var(--muted);
 }
@@ -1687,9 +1757,14 @@ button.bCard:hover {
   transform: rotateY(180deg);
   background: #eef6e6;
 }
+.bBack small {
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--line-2);
+}
 .bBack b {
   font-size: 13px;
-  line-height: 1.35;
+  font-weight: 500;
+  line-height: 1.45;
 }
 .bTurned .bFront {
   transform: rotateY(-180deg);
@@ -1700,11 +1775,17 @@ button.bCard:hover {
 .bFlip:hover .bFront {
   background: var(--amber);
 }
+@media (prefers-reduced-motion: reduce) {
+  .bFront,
+  .bBack {
+    transition: none;
+  }
+}
 .bPick {
   display: flex;
   flex-direction: column;
   gap: 12px;
-  max-width: 620px;
+  max-width: none;
 }
 .bOpts,
 .focus > div {
@@ -1730,8 +1811,8 @@ button.bCard:hover {
 .bRows {
   margin: 0;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
-  gap: 8px;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 10px;
   animation: boardIn 0.3s ease-out;
 }
 .bRows > div {
@@ -1753,7 +1834,7 @@ button.bCard:hover {
 .bRows dd.bLong {
   font-family: inherit;
   font-weight: 700;
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.35;
 }
 .bRows .good {
@@ -1821,12 +1902,12 @@ button.bCard:hover {
   .bCmpHead {
     padding: 6px 7px;
     font-size: 12px;
-    overflow-wrap: anywhere;
+    overflow-wrap: break-word;
   }
   .bCmpRow .bCard {
     padding: 6px 7px;
     font-size: 12px;
-    overflow-wrap: anywhere;
+    overflow-wrap: break-word;
   }
 }
 
@@ -1869,7 +1950,7 @@ button.bCard:hover {
   background: var(--paper);
   font-family: var(--font-lesson-mono), ui-monospace, monospace;
   font-size: 12px;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
 }
 .brExample code.brShort {
   border: 1.5px solid var(--ink);
@@ -2211,11 +2292,72 @@ button.bCard:hover {
 .subPanel p {
   margin-bottom: 4px;
 }
+.subPanel .subFact {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr);
+  gap: 8px;
+  align-items: baseline;
+  padding: 6px 0;
+  border-top: 1px solid var(--line-2);
+  line-height: 1.4;
+}
 .subPanel .subFact span {
-  display: inline-block;
-  min-width: 56px;
-  margin-right: 6px;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
   color: var(--muted);
+}
+/* The takeaway line after the facts: set apart like the verdict in a board. */
+.subPanel .subFact + p:not(.subFact) {
+  margin: 8px 0 0;
+  padding: 8px 10px;
+  border-left: 3px solid var(--ink);
+  background: rgba(255, 255, 255, 0.7);
+  font-weight: 600;
+}
+.subPanel .subHtml p {
+  margin: 6px 0 0;
+  line-height: 1.45;
+}
+.subPanel .subHtml b {
+  display: inline;
+  margin: 0;
+  font-size: inherit;
+}
+.subPanel .subHtml p:first-child {
+  margin: 8px 0 0;
+  padding: 8px 10px;
+  border-left: 3px solid var(--ink);
+  background: rgba(255, 255, 255, 0.7);
+  font-weight: 600;
+}
+/* A query or command that goes with the point on screen. */
+.subCode {
+  margin-top: 8px;
+  border: 1.5px solid var(--ink);
+  border-radius: 8px;
+  background: #fff;
+  overflow: hidden;
+}
+.subCode small {
+  display: block;
+  padding: 3px 8px;
+  border-bottom: 1.5px solid var(--ink);
+  background: rgba(246, 226, 181, 0.6);
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.subCode pre {
+  margin: 0;
+  padding: 8px;
+  font-family: var(--font-lesson-mono), ui-monospace, monospace;
+  font-size: 11.5px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }
 .subDots {
   display: flex;
