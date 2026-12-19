@@ -201,6 +201,8 @@ export type WorkflowMap = {
   heading?: string;
   /** Node whose current visitor is named under the picture at the first two levels. */
   follow?: string;
+  /** Stage width (px) under which the tall phone layout is used. Default 660. */
+  tallBelow?: number;
   trips: MapTrip[];
   events: MapEvent[];
   begin: string;
