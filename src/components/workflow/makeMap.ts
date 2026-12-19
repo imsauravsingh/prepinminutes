@@ -216,6 +216,8 @@ export function makeMap(spec: {
   title: string;
   begin: string;
   follow?: string;
+  /** Stage width (px) under which the tall phone layout is used. Default 660. */
+  tallBelow?: number;
   nodes: Record<string, NodeSpec>;
   wide?: string[];
   tall?: string[];
@@ -280,6 +282,7 @@ export function makeMap(spec: {
     title: spec.title,
     begin: spec.begin,
     follow: spec.follow,
+    tallBelow: spec.tallBelow,
     nodes,
     links: spec.links.map((text): MapLink => {
       const [road, levels] = text.split("@");

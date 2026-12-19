@@ -12,6 +12,7 @@ const stack = (w: number, h: number) =>
 
 export const compareWorkflow = makeMap({
   title: "HTTP, TLS and HTTPS side by side",
+  tallBelow: 480,
   begin: "One login, three lanes. Watch them together.",
   nodes: {
     http: lane("HTTP: an open postcard", "page", {

@@ -103,6 +103,16 @@
   background-position: var(--dot-x, 0) var(--dot-y, 0);
   aspect-ratio: 8 / 5;
 }
+/* A map that sets its own tall threshold: the stage shape follows the layout JS picked, not the card width. */
+.stage[data-fit="wide"] {
+  aspect-ratio: 8 / 5;
+  max-height: none;
+}
+.stage[data-fit="tall"] {
+  aspect-ratio: 3 / 5;
+  max-height: 78svh;
+  width: 100%;
+}
 .svg {
   position: absolute;
   inset: 0;
