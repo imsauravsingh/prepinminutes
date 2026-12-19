@@ -105,6 +105,7 @@ const payment = node("Payment Service", "shield", "charges you");
 
 export const syncCompareWorkflow = makeMap({
   title: "Synchronous and asynchronous on one food order",
+  tallBelow: 480,
   begin: "One food order, the same Payment Service, two ways to call it.",
   nodes: {
     sync: lane("Synchronous"),

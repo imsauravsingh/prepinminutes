@@ -181,7 +181,8 @@ export function PrepWorkflow({
     setPinned(undefined);
   };
 
-  const tall = stage.w > 0 && stage.w < 660;
+  const tallBelow = (model.kind === "workflow-map" && model.spec.tallBelow) || 660;
+  const tall = stage.w > 0 && stage.w < tallBelow;
   const layout = tall ? LAYOUTS.tall : LAYOUTS.wide;
   const plan = model.kind === "workflow" ? undefined : tall ? model.tall : model.wide;
   const view = stage.w ? cameraAt(plan ? plan.views() : layout.views(worker), now.z, stage.w / stage.h) : undefined;
@@ -324,7 +325,7 @@ export function PrepWorkflow({
       <div className={styles.main}>
         <div className={styles.card}>
           {controls}
-          <div className={styles.stage} ref={stageRef} style={dots as CSSProperties}>
+          <div className={styles.stage} ref={stageRef} data-fit={tallBelow !== 660 ? (tall ? "tall" : "wide") : undefined} style={dots as CSSProperties}>
             {view && model.kind === "workflow-map" && (
               <MapScene map={model.spec} run={model.run} plan={plan!} t={now.t} z={now.z} view={view} stage={stage} part={lit} />
             )}
