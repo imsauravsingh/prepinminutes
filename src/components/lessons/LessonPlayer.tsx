@@ -142,7 +142,11 @@ export function LessonPlayer({ lesson, crumb, onFinish, finishLabel = "Start the
   // The block the panel is explaining (see LessonStep.explains): set on the step, else worked out from its data.
   const explained =
     s.explains ?? Object.keys(s.badges ?? {}).find((id) => s.show.includes(id)) ?? s.flows?.at(-1)?.to ?? s.show.at(-1);
-  const sceneTarget = explained && !s.board && !s.explain && !s.overview && !s.compare ? `[data-lesson-node="${explained}"]` : undefined;
+  const sceneTarget = s.database
+    ? '[data-kind="slab"]'
+    : explained && !s.board && !s.explain && !s.overview && !s.compare && !s.sim && !s.simChapters && !s.scene
+      ? `[data-lesson-node="${explained}"]`
+      : "[data-lesson-stage]"; // boards, cards, tables: the whole working area is the part being explained
   const showTrafficControls = !s.board && !s.explain && !s.overview && !s.compare;
   // metrics flash when their value differs from what was on screen a moment ago
   const [shown, setShown] = useState(s.metrics);
@@ -311,7 +315,7 @@ export function LessonPlayer({ lesson, crumb, onFinish, finishLabel = "Start the
       }}
       data-bubble-host=""
     >
-      {lightLesson && <PanelLink host={rootEl} target="[data-point-now]" fallback={sceneTarget} />}
+      {lightLesson && <PanelLink host={rootEl} target="[data-point-now]" fallback={sceneTarget} last={!!s.database} />}
       <section className={`${styles.card} ${styles.sceneCard}`}>
         <div className={styles.head}>
           <div>
@@ -413,7 +417,7 @@ export function LessonPlayer({ lesson, crumb, onFinish, finishLabel = "Start the
               {stageTools}
             </LessonBar>
           )}
-          <div className={`${styles.stage} ${s.database || s.simChapters?.some((c) => c.sim.kind === "database") ? styles.dbStage : ""} ${s.database?.plain?.compact ? styles.dbCompact : ""}`} ref={stageRef}>
+          <div data-lesson-stage="" className={`${styles.stage} ${s.database || s.simChapters?.some((c) => c.sim.kind === "database") ? styles.dbStage : ""} ${s.database?.plain?.compact ? styles.dbCompact : ""}`} ref={stageRef}>
             <svg aria-hidden={(s.explain || s.overview || s.compare) && !s.sceneTab ? true : undefined} style={s.overview && !intro && s.show.length === 0 ? { visibility: "hidden" } : undefined} ref={svgRef} preserveAspectRatio="xMidYMid meet" aria-label="Animated diagram" />
             {/* Only the numbers this step has; no box when it has none. */}
             {lesson.metricsSpec.some((m) => hasValue(s.metrics[m.id])) && (
