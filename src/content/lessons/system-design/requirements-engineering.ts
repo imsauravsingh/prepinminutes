@@ -17,7 +17,7 @@ const base = (s: Omit<LessonStep, "show" | "metrics"> & Partial<Pick<LessonStep,
 });
 
 /** A small drawing: a row of labelled boxes joined by arrows. */
-const pic = (label: string, fill: string, words: string[]) =>
+export const pic = (label: string, fill: string, words: string[]) =>
   `<svg viewBox="0 0 440 70" aria-label="${label}">${words
     .map(
       (w, i) =>
@@ -30,7 +30,7 @@ const pic = (label: string, fill: string, words: string[]) =>
     .join("")}</svg>`;
 
 type Chips = [label: string, tip: string][];
-const side = (
+export const side = (
   label: string,
   title: string,
   sub: string,
