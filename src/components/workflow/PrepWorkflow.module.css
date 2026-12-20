@@ -725,9 +725,11 @@
 .panel {
   margin-top: 18px;
   padding: 18px 20px;
-  border: 1.5px solid var(--line);
-  border-radius: 14px;
-  background: var(--card);
+  /* The explanation panel: the same comic-style box as the speech bubbles, in every PrepWorkflow lesson. */
+  border: 2px solid #2a2622;
+  border-radius: 18px;
+  background: #fff;
+  box-shadow: 3px 4px 0 #2a2622;
 }
 .panelIn {
   animation: rise 0.28s ease-out 0.06s both;
@@ -930,12 +932,4 @@
 }
 :global([data-tone="light"]) .stage .svg [data-box="floor"] {
   fill: #fff;
-}
-
-/* Comic style: the panel looks like the speech bubble, and a dotted line from the picture points at it. */
-.panel[data-comic-panel] {
-  background: #fff;
-  border: 2px solid #2a2622;
-  border-radius: 18px;
-  box-shadow: 3px 4px 0 #2a2622;
 }

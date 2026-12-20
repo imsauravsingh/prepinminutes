@@ -417,9 +417,11 @@
 .panel {
   margin-top: 18px;
   padding: 18px 20px;
-  border: 1.5px solid var(--line);
-  border-radius: 14px;
-  background: var(--card);
+  /* The explanation panel: the same comic-style box as the speech bubbles, in every PrepWorkflow lesson. */
+  border: 2px solid #2a2622;
+  border-radius: 18px;
+  background: #fff;
+  box-shadow: 3px 4px 0 #2a2622;
 }
 .kicker {
   font-weight: 700;
