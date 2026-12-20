@@ -39,6 +39,12 @@ export const AREA_BUCKETS_ENABLED = SHOW_ALL || process.env.NEXT_PUBLIC_ENABLE_A
  * ("Update setup", /dashboard?setup=true). Set NEXT_PUBLIC_ENABLE_SETUP="true" to make setup the first step again.
  */
 export const SETUP_REQUIRED = SHOW_ALL || process.env.NEXT_PUBLIC_ENABLE_SETUP === "true";
+/**
+ * PLAN_ENABLED: the My Plan page (/preparation-plan). Off for now: the plan needs the candidate's setup data, so it shows
+ * "coming soon". All Topics and Bookmarks under it stay open. Set NEXT_PUBLIC_ENABLE_PLAN="true" to bring it back.
+ */
+export const PLAN_ENABLED = SHOW_ALL || process.env.NEXT_PUBLIC_ENABLE_PLAN === "true";
+
 /** PRICING_ENABLED: the Pricing menu item and the Pricing section on the landing page. Off for now; set NEXT_PUBLIC_ENABLE_PRICING="true" to bring them back. */
 export const PRICING_ENABLED = SHOW_ALL || process.env.NEXT_PUBLIC_ENABLE_PRICING === "true";
 

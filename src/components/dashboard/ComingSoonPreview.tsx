@@ -4,6 +4,7 @@ import { AuthGate } from "@/components/dashboard/AuthGate";
 import { StudyRoom } from "@/components/dashboard/room/StudyRoom";
 import { EvaluationWorkspace } from "@/components/evaluation/EvaluationWorkspace";
 import { MockInterviewWorkspace } from "@/components/mock-interview/MockInterviewWorkspace";
+import { PlanSkeleton } from "@/components/preparation-plan/PlanOverviewWorkspace";
 import { PracticeHeader } from "@/components/practice/PracticeHeader";
 import { PrimaryCtaBar } from "@/components/practice/PrimaryCtaBar";
 import { RecentPracticeTable } from "@/components/practice/RecentPracticeTable";
@@ -15,9 +16,20 @@ import { RevisionWorkspace } from "@/components/revision/RevisionWorkspace";
  * with the "Coming soon" card on top. The page underneath is inert (no clicks, no keyboard focus) and makes no backend
  * or AI calls; anything added to these pages that loads data must be skipped here.
  */
-export type PreviewFeature = "practice" | "mock-interview" | "evaluation" | "revision";
+export type PreviewFeature = "plan" | "practice" | "mock-interview" | "evaluation" | "revision";
 
-const PREVIEWS: Record<PreviewFeature, { title: string; text: string; coming: string[]; page: React.ReactNode }> = {
+const PREVIEWS: Record<
+  PreviewFeature,
+  { title: string; text: string; coming: string[]; page: React.ReactNode; backHref?: string; backLabel?: string }
+> = {
+  plan: {
+    title: "My Plan",
+    text: "Your week-by-week roadmap, built from your setup.",
+    coming: ["A plan for your role and timeline", "Weeks and topics laid out for you", "Progress that updates as you finish topics"],
+    page: <PlanSkeleton />,
+    backHref: "/dashboard",
+    backLabel: "Back to My Focus",
+  },
   practice: {
     title: "Practice",
     text: "Practise questions picked from your plan, in every area.",
@@ -53,7 +65,7 @@ const PREVIEWS: Record<PreviewFeature, { title: string; text: string; coming: st
 
 /** The page and the card on it, without the frame around them. */
 export function ComingSoonBody({ feature }: { feature: PreviewFeature }) {
-  const { title, text, coming, page } = PREVIEWS[feature];
+  const { title, text, coming, page, backHref = "/preparation-plan", backLabel = "Back to my plan" } = PREVIEWS[feature];
   return (
     <div className="relative w-full">
       <div inert aria-hidden="true" className="pointer-events-none select-none opacity-60">
@@ -80,8 +92,8 @@ export function ComingSoonBody({ feature }: { feature: PreviewFeature }) {
           </ul>
           <p className="mt-4 text-sm font-semibold text-ink">We&rsquo;re working on this.</p>
           <p className="mt-1 text-[12.5px] text-ink-muted">The page behind shows sample data.</p>
-          <Link href="/preparation-plan" className="mt-4 inline-block rounded-full bg-brand px-5 py-2 text-sm font-semibold text-white">
-            Back to my plan
+          <Link href={backHref} className="mt-4 inline-block rounded-full bg-brand px-5 py-2 text-sm font-semibold text-white">
+            {backLabel}
           </Link>
         </section>
       </div>
