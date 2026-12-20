@@ -6,6 +6,7 @@ import type { RaceWaitSpec } from "@/components/workflow/mapTypes";
  */
 export const latencyCompareScene: RaceWaitSpec = {
   kind: "race-wait",
+  manual: true,
   title: "One food delivery kitchen, measured two ways",
   lanes: [
     { name: "Latency", what: "Stopwatch: how long ONE order takes" },
@@ -14,6 +15,7 @@ export const latencyCompareScene: RaceWaitSpec = {
   steps: [
     {
       name: "One order",
+      bubble: { title: "One order, calm kitchen", parts: [{ label: "Latency", text: "No line. The order goes straight through." }, { label: "Throughput", text: "10 orders come, 10 get done." }] },
       lanes: [
         {
           lines: [],
@@ -29,6 +31,7 @@ export const latencyCompareScene: RaceWaitSpec = {
     },
     {
       name: "More load",
+      bubble: { title: "When more orders come", parts: [{ label: "Latency", text: "A line builds, so your wait grows." }, { label: "Throughput", text: "Stuck at 20. That is all 2 workers can do." }] },
       lanes: [
         {
           lines: [],
@@ -44,6 +47,7 @@ export const latencyCompareScene: RaceWaitSpec = {
     },
     {
       name: "Add workers",
+      bubble: { title: "What more workers change", parts: [{ label: "Latency", text: "The wait is gone. The work still takes 6 s." }, { label: "Throughput", text: "Up from 20. All 30 get done." }] },
       differs: "They split here",
       lanes: [
         {
@@ -60,6 +64,7 @@ export const latencyCompareScene: RaceWaitSpec = {
     },
     {
       name: "Result",
+      bubble: { title: "What each one costs", parts: [{ label: "Latency", text: "Cost: to go below 6 s, make the work faster." }, { label: "Throughput", text: "Cost: 2 more workers to pay for." }] },
       lanes: [
         {
           lines: [],

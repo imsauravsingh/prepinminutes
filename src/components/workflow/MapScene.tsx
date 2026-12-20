@@ -141,7 +141,7 @@ export function MapScene({
     const oneRow = body?.type === "rows" && tall && (b.h - pad * 1.6 - 15 * u) / body.rows.length < 13 * u;
 
     return (
-      <g key={id} opacity={status === "off" ? o * 0.4 : o} data-node-state={status} data-lit={lit.has(id) || undefined}>
+      <g key={id} opacity={status === "off" ? o * 0.4 : o} data-map-node={id} data-node-state={status} data-lit={lit.has(id) || undefined}>
         {panel(b, 1, "node")}
         {small && Icon && <Icon x={b.x + b.w / 2 - 10} y={b.y + b.h / 2 - 10} width={20} height={20} data-icon="" />}
         {small && text({ x: b.x + b.w / 2, y: b.y + b.h + 14 * u, a: "middle" }, title, tall ? 0 : 1, { size: 11.5 })}

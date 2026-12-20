@@ -2403,6 +2403,7 @@ button.bCard:hover {
   margin: 1rem 0;
 }
 .drillBody {
+  position: relative;
   display: flex;
   gap: 14px;
 }
@@ -2451,5 +2452,25 @@ button.bCard:hover {
 /* A light overview page is white: the card and the overview. The drill-down keeps its own colours. */
 .sceneCard:has([data-tone="light"]),
 .sceneCard:has([data-tone="light"]) [data-tone="light"] {
+  background: #fff;
+}
+
+/* A lesson with a light overview is white all the way through, and its side panels are the comic-style bubble. */
+.root.lightLesson {
+  position: relative;
+}
+.lightLesson .card,
+.lightLesson .stage,
+.lightLesson .topCard,
+.lightLesson .board {
+  background: #fff;
+}
+.lightLesson .panel,
+.lightLesson .learn {
+  border: 2px solid #2a2622;
+  border-radius: 18px;
+  box-shadow: 3px 4px 0 #2a2622;
+}
+.lightLesson .subPanel {
   background: #fff;
 }

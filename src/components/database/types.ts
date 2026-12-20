@@ -22,6 +22,10 @@ export interface DatabaseFrame {
   layout?: "chain";
   /** Side-panel text for this frame (see `plain.stages`): paragraphs split by a blank line. */
   explain?: string;
+  /** With `plain.bubbles`: plain words in a comic-style speech bubble over the tables, pointing at the newest table. */
+  bubble?: string;
+  /** The table the side panel is explaining: the dotted line points to it. Defaults to the frame's last table. */
+  explains?: string;
   label: string;
   sql: string;
   note: string;
@@ -75,6 +79,10 @@ export interface DatabaseLesson {
     fitAll?: boolean;
     /** Database-type scenes: the lesson shows `frame.sql` in its side panel under this name (for example "Redis"; "" for none) and drops the speed buttons. */
     query?: string;
+    /** Show each frame's `bubble` as a speech bubble over the tables (needs a host that renders PrepDBBubble). */
+    bubbles?: boolean;
+    /** Label on the bubble (default "Client says"). */
+    bubbleWho?: string;
     picker: string;
     events: string;
     /**

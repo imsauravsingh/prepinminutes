@@ -686,7 +686,8 @@ export class LessonScene {
   private userView: number[] | null = null;
   private drag: { x: number; y: number; view: number[] } | null = null;
   private uid = Math.random().toString(36).slice(2, 7);
-  paused = false;
+  /** Starts paused: the reader presses Play (or steps with Next). Dots show one still frame meanwhile. */
+  paused = true;
 
   constructor(svg: SVGSVGElement, lesson: Lesson) {
     this.svg = svg;
@@ -790,7 +791,7 @@ export class LessonScene {
     const flat = n.shape === "zone" || n.shape === "panel" || n.shape === "queue" || n.shape === "ring";
     const g = el(
       "g",
-      { class: "node hidden" + (flat ? " flat " + n.shape : "") },
+      { class: "node hidden" + (flat ? " flat " + n.shape : ""), "data-lesson-node": n.id },
       n.shape === "zone" ? this.layers.zones : this.layers.nodes,
     );
     const body = el("g", { class: "body" }, g);
@@ -1091,7 +1092,7 @@ export class LessonScene {
       const path = el("path", { d: this.route(hit.link, hit.reversed), fill: "none", stroke: "none" }, this.layers.dots);
       const len = path.getTotalLength();
       const count = f.count || 3;
-      const dots = Array.from({ length: count }, (_, k) => ({ d: drawDot(this.layers.dots, f.kind), t: k / count }));
+      const dots = Array.from({ length: count }, (_, k) => ({ d: drawDot(this.layers.dots, f.kind), t: this.paused ? 0.2 + (0.6 * k) / Math.max(1, count) : k / count }));
       if (f.label) {
         const w = f.label.length * 7.1 + (f.labelIcon ? 16 : 0) + 20;
         const base = f.labelAt ?? 0.5;

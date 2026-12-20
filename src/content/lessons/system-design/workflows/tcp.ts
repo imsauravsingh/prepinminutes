@@ -98,6 +98,7 @@ const trips: MapTrip[] = [
 
 const map = makeMap({
   title: "TCP, placing a food order",
+  manual: true,
   begin: "You tap “Place order” in a food delivery app.",
   follow: "tcp",
   nodes: {
@@ -106,7 +107,7 @@ const map = makeMap({
       title: "TCP (on your phone)",
       short: "TCP",
       icon: "shield",
-      w: 340,
+      w: 460,
       show: [0, 3],
       body: {
         type: "stages",
@@ -119,10 +120,10 @@ const map = makeMap({
         ],
       },
     },
-    hello: { title: "Hello first", icon: "key", body: { type: "fact", text: "3 messages" }, show: [1, 1] },
-    seq: { title: "Order mark", icon: "page", body: { type: "fact", text: "1, 2, 3" }, show: [1, 1] },
-    ok: { title: "OK comes back", icon: "event", body: { type: "fact", text: "“got it”" }, show: [1, 1] },
-    copies: { title: "Waiting for OK", short: "No OK yet", icon: "timer", body: { type: "slots", size: 2 }, show: [1, 3] },
+    hello: { title: "Hello first", icon: "key", w: 112, body: { type: "fact", text: "3 messages" }, show: [1, 1] },
+    seq: { title: "Order mark", icon: "page", w: 112, body: { type: "fact", text: "1, 2, 3" }, show: [1, 1] },
+    ok: { title: "OK comes back", icon: "event", w: 112, body: { type: "fact", text: "“got it”" }, show: [1, 1] },
+    copies: { title: "Waiting for OK", short: "No OK yet", icon: "timer", w: 140, body: { type: "slots", size: 2 }, show: [1, 3] },
     resends: { title: "Sent again", icon: "chart", body: { type: "count", unit: "resent" }, show: [2, 3] },
     net: { title: "Internet", icon: "route", body: { type: "fact", text: "can lose data" }, show: [2, 3] },
     server: { title: "Order Service", icon: "service", body: { type: "count", unit: "received" }, show: [2, 3] },
@@ -135,9 +136,9 @@ const map = makeMap({
     },
     pay: { title: "Payment Service", short: "Payment", icon: "lock", body: { type: "fact", text: "takes money" }, show: [2, 3] },
   },
-  wide: ["app", "hello seq|tcp|ok copies / _|tcp|resends copies", "net", "order|server|pay"],
+  wide: ["app", "_|tcp|hello seq ok copies", "_|net|resends", "order|server|pay"],
   tall: ["app / hello seq", "tcp", "ok copies / resends copies", "net", "server order*2", "pay _*2"],
-  gaps: [44, 40],
+  gaps: [70, 40],
   links: [
     "app>tcp@3-4",
     "tcp>net",
@@ -151,6 +152,23 @@ const map = makeMap({
   ],
   trips,
   events: [at(31, "Order placed and paid. The lost message only made it a little late.")],
+  talks: [
+    { t: 0, at: "tcp" },
+    { t: 1, at: "tcp" },
+    { t: 4.65, at: "tcp" },
+    { t: 6.2, at: "tcp" },
+    { t: 9.2, at: "copies" },
+    { t: 12.85, at: "tcp" },
+    { t: 14.4, at: "copies" },
+    { t: 15.6, at: "net" },
+    { t: 16.6, at: "tcp" },
+    { t: 20.25, at: "tcp" },
+    { t: 22.2, at: "copies" },
+    { t: 26.05, at: "tcp" },
+    { t: 27.6, at: "server" },
+    { t: 28.9, at: "pay" },
+    { t: 31, at: "tcp" },
+  ],
   levels: [
     {
       name: "One order",

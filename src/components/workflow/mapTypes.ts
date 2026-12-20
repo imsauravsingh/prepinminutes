@@ -175,9 +175,11 @@ type RaceCell = {
 export type RaceWaitSpec = {
   kind: "race-wait";
   title: string;
+  /** Does not play by itself: it opens on the first moment, and Next, Step or Play go on. */
+  manual?: boolean;
   /** Two ways, or (opt-in) three: with three, a phone stacks the lanes under each moment. */
   lanes: { name: string; what: string }[];
-  steps: { name: string; differs?: string; lanes: RaceCell[] }[];
+  steps: { name: string; differs?: string; bubble?: { title: string; parts: { label: string; text: string }[] }; lanes: RaceCell[] }[];
   sections: { title: string; lines: string[] }[];
 };
 
@@ -201,6 +203,10 @@ export type WorkflowMap = {
   heading?: string;
   /** Node whose current visitor is named under the picture at the first two levels. */
   follow?: string;
+  /** Does not play by itself: Play or Step starts it. */
+  manual?: boolean;
+  /** Which node the dotted line from the picture to the side panel points at: the latest one at or before the clock. Also styles the panel as a bubble. */
+  talks?: { t: number; at?: string; show?: [number, number] }[];
   /** Stage width (px) under which the tall phone layout is used. Default 660. */
   tallBelow?: number;
   trips: MapTrip[];

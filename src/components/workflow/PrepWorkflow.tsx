@@ -5,13 +5,14 @@ import { Pause, Play, RotateCcw, StepForward, ZoomIn, ZoomOut } from "lucide-rea
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { LessonBar } from "@/components/lessons/LessonBar";
 import { cameraAt, LAYOUTS } from "./layout";
-import { buildMap, MapPlan, mapStory } from "./map";
+import { buildMap, MapPlan, mapStory, type MapRun } from "./map";
 import type { WorkflowMap } from "./mapTypes";
 import { MapScene } from "./MapScene";
 import { buildRun, storyOf } from "./run";
 import { cameraTime, clamp, inOut, mix, UI } from "./timing";
 import type { PartTarget, WorkflowLesson } from "./types";
 import { WorkflowScene } from "./WorkflowScene";
+import { PanelLink } from "./PanelLink";
 import styles from "./PrepWorkflow.module.css";
 
 const mono = JetBrains_Mono({ subsets: ["latin"], weight: ["500", "700"], variable: "--font-lesson-mono" });
@@ -20,6 +21,15 @@ export type After = { name: string; part?: boolean; go: () => void };
 type Glide = { from: number; to: number; at: number; length: number };
 
 /** What the player needs from either kind of lesson: its length, its status lines and its simulation. */
+/** The node the latest trip stop has reached by time `t`. */
+const latestStop = (run: MapRun, t: number) =>
+  run.journeys
+    .flatMap((j) => j.legs)
+    .filter((l) => l.arrive <= t + 0.001)
+    .sort((a, b) => a.arrive - b.arrive)
+    .at(-1)
+    ?.stop.at.split(".")[0];
+
 const modelOf = (spec: WorkflowLesson | WorkflowMap) =>
   spec.kind === "workflow"
     ? { kind: spec.kind, spec, run: buildRun(spec) }
@@ -46,7 +56,7 @@ export function PrepWorkflow({
   const last = count - 1;
   const heading = spec.kind === "workflow-map" ? spec.heading : undefined;
   const [worker, setWorker] = useState(1);
-  const [playing, setPlaying] = useState(true);
+  const [playing, setPlaying] = useState(false); // never plays by itself: Next steps, Play plays
   const [pinned, setPinned] = useState<number>();
   const [hovered, setHovered] = useState<number>();
   const [stage, setStage] = useState({ w: 0, h: 0 });
@@ -67,6 +77,12 @@ export function PrepWorkflow({
     () => (model.kind === "workflow" ? storyOf(model.run, level < 2 ? worker : undefined) : mapStory(model.run, level)),
     [model, level, worker],
   );
+  // The dotted line points at the part of the picture the story is at: set by hand (`talks`), or else the latest stop reached.
+  const talk =
+    model.kind === "workflow-map"
+      ? (model.spec.talks?.findLast((x) => x.t <= now.t + 0.001 && (!x.show || (level >= x.show[0] && level <= x.show[1]))) ??
+        (model.spec.talks ? undefined : { at: latestStop(model.run, now.t) }))
+      : undefined;
   const said = story.findLast((s) => s.t <= now.t + 0.001) ?? story[0];
 
   useEffect(() => {
@@ -289,6 +305,8 @@ export function PrepWorkflow({
   return (
     <div
       className={`${styles.root} ${mono.variable}`}
+      data-bubble-host=""
+      style={{ position: "relative" }}
       ref={root}
       // Space presses the focused button here; a lesson page would otherwise use it to pause.
       onKeyDown={(e) => e.key === " " && (e.target as HTMLElement).closest("button") && e.stopPropagation()}
@@ -351,7 +369,8 @@ export function PrepWorkflow({
         </div>
       </div>
 
-      <div className={styles.panel} role="tabpanel" id="wf-panel" aria-labelledby={count > 1 ? `wf-tab-${level}` : undefined}>
+      <PanelLink host={root.current} target={talk?.at ? `[data-map-node="${talk.at}"]` : undefined} />
+      <div className={styles.panel} data-comic-panel="" role="tabpanel" id="wf-panel" aria-labelledby={count > 1 ? `wf-tab-${level}` : undefined}>
         <div key={level} className={styles.panelIn}>
           {heading && <p className={styles.heading}>{heading}</p>}
           {count > 1 && (

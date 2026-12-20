@@ -232,6 +232,8 @@ export function makeMap(spec: {
   heading?: string;
   trips: MapTrip[];
   events?: MapEvent[];
+  talks?: WorkflowMap["talks"];
+  manual?: boolean;
 }): WorkflowMap {
   const [col, row] = spec.gaps ?? [GAP.col, GAP.row];
   const places = spec.places ?? {
@@ -283,6 +285,8 @@ export function makeMap(spec: {
     begin: spec.begin,
     follow: spec.follow,
     tallBelow: spec.tallBelow,
+    talks: spec.talks,
+    manual: spec.manual,
     nodes,
     links: spec.links.map((text): MapLink => {
       const [road, levels] = text.split("@");

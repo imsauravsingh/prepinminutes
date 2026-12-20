@@ -312,11 +312,31 @@ function calcTables(calc: Calc, at: number): DatabaseTable[] {
   });
 }
 
+/** One speech bubble per frame: the line you would say out loud in the interview. */
+const BUBBLES = [
+  "“Let me assume 10M daily users, 40 opens each, 100M new links a month, 500 B a link, kept 5 years. Does that sound fair?”",
+  "“I will work out five things: peak load, storage, bandwidth, cache and servers.” Saying the plan first shows you have one.",
+  "“10M users × 40 opens is 400M reads a day.” Easy to picture. Next I turn it into a per-second number.",
+  "“A day is about 100K seconds, so 400M ÷ 100K is about 4,000 reads a second.”",
+  "“100M new links a month ÷ 2.5M seconds is about 40 writes a second.” Reads to writes is 100 to 1, so a cache will help.",
+  "“Average is 4,040 a second. Peak is about 2.5 times that: 10K a second.” I size for the peak, not the average.",
+  "“100M links × 500 B is 50 GB of new data a month.” Only writes add data.",
+  "“Five years is 60 months, so 6B links × 500 B is about 3 TB for one copy.” The data is small.",
+  "“Keep 3 copies so one dead disk loses nothing: 9 TB.” Forgetting copies is the most common mistake.",
+  "“10K replies × 500 B is only 5 MB a second out.” The network is not a problem here. For video it would be.",
+  "“Cache the hot 20% of a day’s reads: 80M × 500 B is 40 GB.” It fits on one machine.",
+  "“One server takes about 5K a second, so 10K needs 2. Add a spare: 3 app servers.”",
+  "“9 TB ÷ 4 TB per machine is 2.25, so 3 database machines.” Always round up.",
+  "“About 10K requests a second, 9 TB, a 40 GB cache, 3 app servers and 3 database machines.” Numbers that lead to a decision.",
+];
+
 export const ESTIMATE_DRILL: DatabaseLesson = {
   kind: "database",
   title: "URL shortener: from a few guesses to machines",
   panel: "clean",
   plain: {
+    bubbles: true,
+    bubbleWho: "You say",
     picker: "Story",
     events: "Story so far",
     stages: [
@@ -334,6 +354,7 @@ export const ESTIMATE_DRILL: DatabaseLesson = {
         sql: "",
         note: calc.note,
         explain: calc.explain.join("\n\n"),
+        bubble: BUBBLES[at],
         tables: calcTables(calc, at),
       })) as [DatabaseFrame, ...DatabaseFrame[]],
     },

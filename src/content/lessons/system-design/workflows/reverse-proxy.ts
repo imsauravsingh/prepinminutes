@@ -123,6 +123,7 @@ const trips = [
 ];
 
 export const reverseProxyWorkflow = makeMap({
+  manual: true,
   title: "A reverse proxy, from one page to the whole site",
   begin: "Shoppers open pages of the shop.",
   follow: "proxy",
