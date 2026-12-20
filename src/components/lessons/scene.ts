@@ -790,7 +790,7 @@ export class LessonScene {
     const flat = n.shape === "zone" || n.shape === "panel" || n.shape === "queue" || n.shape === "ring";
     const g = el(
       "g",
-      { class: "node hidden" + (flat ? " flat " + n.shape : "") },
+      { class: "node hidden" + (flat ? " flat " + n.shape : ""), "data-lesson-node": n.id },
       n.shape === "zone" ? this.layers.zones : this.layers.nodes,
     );
     const body = el("g", { class: "body" }, g);

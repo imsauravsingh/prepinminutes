@@ -19,11 +19,14 @@ interface Line {
 export function PanelLink({
   host,
   target,
+  fallback,
   last,
   over,
 }: {
   host: HTMLElement | null;
   target?: string;
+  /** Used when `target` is not on screen. */
+  fallback?: string;
   /** Of several matches, the last one that is on screen. */
   last?: boolean;
   /** The line runs above the row the target is in, so it never crosses its neighbours. */
@@ -32,9 +35,11 @@ export function PanelLink({
   const [line, setLine] = useState<Line | null>(null);
 
   useEffect(() => {
-    if (!host || !target) return setLine(null);
+    if (!host || !(target || fallback)) return setLine(null);
     const place = () => {
-      const all = [...host.querySelectorAll<HTMLElement | SVGElement>(target)];
+      const find = (q?: string) => (q ? [...host.querySelectorAll<HTMLElement | SVGElement>(q)] : []);
+      let all = find(target);
+      if (!all.length) all = find(fallback);
       const seen = all.filter((n) => {
         const c = getComputedStyle(n);
         return c.visibility === "visible" && Number(c.opacity) > 0.3;
@@ -73,7 +78,7 @@ export function PanelLink({
       clearInterval(timer);
       window.removeEventListener("resize", place);
     };
-  }, [host, target, last, over]);
+  }, [host, target, fallback, last, over]);
 
   if (!host || !line) return null;
   return createPortal(

@@ -5,6 +5,8 @@ description: Design or redesign any comparison topic or comparison section (X vs
 
 # Comparison lesson
 
+**Design standard (always):** read `docs/LESSON-DESIGN-STANDARD.md` first. White background, bubble-style right panel, a data-driven dotted line from the part being explained into the panel (set `explains`, `data-point-now`, `talks` or the step target; never a one-off), paused by default, full-width diagrams, intro screens.
+
 Reference implementation: `src/content/lessons/system-design/sync-vs-async-communication.ts` with
 `workflows/sync-compare.ts`, `sync-call.ts`, `async-queue.ts` and `src/components/workflow/LiveScene.tsx`.
 

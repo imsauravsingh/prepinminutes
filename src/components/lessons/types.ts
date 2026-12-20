@@ -336,6 +336,11 @@ export interface LessonStep {
   overview?: ExplanationOverview;
   /** A candidate-paced explanation. Supply one or more cards in teaching order. */
   explain?: [ExplanationCard, ...ExplanationCard[]];
+  /**
+   * The block the side panel is explaining: a dotted line joins it to the panel. Optional; when left out it is worked out
+   * from the step (first badge, else where the last flow arrives, else the last block shown).
+   */
+  explains?: string;
   short: string;
   tag: "PROBLEM" | "TECHNIQUE" | "SOLUTION" | "RECAP";
   title: string;

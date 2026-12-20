@@ -105,6 +105,7 @@ export function LessonPlayer({ lesson, crumb, onFinish, finishLabel = "Start the
     metricsWatch.current.observe(el);
   }, []);
   const rootRef = useRef<HTMLDivElement>(null);
+  const [rootEl, setRootEl] = useState<HTMLDivElement | null>(null);
   const [isFull, setIsFull] = useState(false);
   const sceneRef = useRef<LessonScene | null>(null);
   const [cur, setCur] = useState(0);
@@ -138,6 +139,10 @@ export function LessonPlayer({ lesson, crumb, onFinish, finishLabel = "Start the
       }
     : cfg.view;
   const override = activeFocus ? s : cfg.override;
+  // The block the panel is explaining (see LessonStep.explains): set on the step, else worked out from its data.
+  const explained =
+    s.explains ?? Object.keys(s.badges ?? {}).find((id) => s.show.includes(id)) ?? s.flows?.at(-1)?.to ?? s.show.at(-1);
+  const sceneTarget = explained && !s.board && !s.explain && !s.overview && !s.compare ? `[data-lesson-node="${explained}"]` : undefined;
   const showTrafficControls = !s.board && !s.explain && !s.overview && !s.compare;
   // metrics flash when their value differs from what was on screen a moment ago
   const [shown, setShown] = useState(s.metrics);
@@ -300,10 +305,13 @@ export function LessonPlayer({ lesson, crumb, onFinish, finishLabel = "Start the
   return (
     <div
       className={`${styles.root} ${mono.variable} ${intro ? styles.overviewPage : ""} ${lightLesson ? styles.lightLesson : ""}`}
-      ref={rootRef}
+      ref={(el) => {
+        rootRef.current = el;
+        setRootEl(el);
+      }}
       data-bubble-host=""
     >
-      {lightLesson && <PanelLink host={rootRef.current} target="[data-point-now]" />}
+      {lightLesson && <PanelLink host={rootEl} target="[data-point-now]" fallback={sceneTarget} />}
       <section className={`${styles.card} ${styles.sceneCard}`}>
         <div className={styles.head}>
           <div>

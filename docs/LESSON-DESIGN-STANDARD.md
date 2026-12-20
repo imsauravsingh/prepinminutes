@@ -28,6 +28,18 @@ every topic. Judge new work against it before showing it to the owner.
 - PrepWorkflow maps follow the latest stop of the story automatically. Use `talks: [{ t, at }]` to choose the node by hand.
 - Phones: the panel sits under the picture and only the dot shows.
 
+## 3A. The line is data-driven, never per scene (rule)
+
+Every right-panel explanation must link to the part it explains, in every engine. Nobody writes a special case for one lesson.
+- Plain lessons (isometric scene): the step may set `explains: "<block id>"` (`LessonStep` in `types.ts`). If left out, it is
+  worked out: first badge, else where the last flow arrives, else the last block shown. Tap targets use the same rule through
+  their own `view`. Blocks carry `data-lesson-node`.
+- Boards and sub-steps: the row being explained carries `data-point-now`.
+- Workflow maps: `talks: [{t, at}]` sets the node; without it the latest reached stop is used. Nodes carry `data-map-node`.
+- Live scenes and compare views: the current step button (`aria-current="step"` or `data-step`) is the target.
+- A new engine or component must expose a target like this and mount `PanelLink`/`LinkToPanel` (host `data-bubble-host`,
+  panel `data-comic-panel`). It is not finished without it.
+
 ## 4. Paused by default
 
 - Nothing plays by itself. Compare views and maps open on their first moment (`manual: true`); **Next**, **Step** or **Play**
