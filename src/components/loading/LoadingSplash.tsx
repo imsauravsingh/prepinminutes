@@ -9,16 +9,15 @@ export function LoadingSplash() {
   const [leaving, setLeaving] = useState(false);
   const [gone, setGone] = useState(false);
 
+  // The page is already in the DOM, so once React has started (this effect runs) the content is ready: fade out after a
+  // short beat. Never wait for the window "load" event: a slow image or a dev-server request would keep the splash up.
   useEffect(() => {
-    const hide = () => window.setTimeout(() => setLeaving(true), 500);
-    let timer: number | undefined;
-    if (document.readyState === "complete") timer = hide();
-    else {
-      const onLoad = () => (timer = hide());
-      window.addEventListener("load", onLoad, { once: true });
-      return () => window.removeEventListener("load", onLoad);
-    }
-    return () => window.clearTimeout(timer);
+    const fade = window.setTimeout(() => setLeaving(true), 450);
+    const remove = window.setTimeout(() => setGone(true), 450 + 600); // does not rely on transitionend
+    return () => {
+      window.clearTimeout(fade);
+      window.clearTimeout(remove);
+    };
   }, []);
 
   if (gone) return null;
@@ -27,7 +26,6 @@ export function LoadingSplash() {
       className={`${styles.splash} ${leaving ? styles.leaving : ""}`}
       role="status"
       aria-label="Loading PrepInMinutes"
-      onTransitionEnd={() => leaving && setGone(true)}
     >
       <div className={styles.logo}>
         <i className={styles.ring} aria-hidden />

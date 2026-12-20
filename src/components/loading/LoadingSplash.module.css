@@ -11,6 +11,8 @@
   color: #2a2622;
   font-family: var(--font-geist-sans), system-ui, sans-serif;
   transition: opacity 0.35s ease;
+  /* Safety net: even if scripts never start, the splash goes away by itself. */
+  animation: autohide 0.3s ease 4s forwards;
 }
 .leaving {
   opacity: 0;
@@ -52,4 +54,7 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .ring, .logo > :global(img), .name { animation: none; }
+}
+@keyframes autohide {
+  to { opacity: 0; visibility: hidden; pointer-events: none; }
 }
