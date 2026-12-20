@@ -258,7 +258,7 @@ function CmpRow({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   return (
-    <div ref={ref} role="row" className={`${styles.bCmpRow} ${now ? styles.bCmpNow : ""}`}>
+    <div ref={ref} role="row" className={`${styles.bCmpRow} ${now ? styles.bCmpNow : ""}`} data-point-now={now || undefined}>
       {children}
     </div>
   );

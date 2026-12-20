@@ -2454,3 +2454,23 @@ button.bCard:hover {
 .sceneCard:has([data-tone="light"]) [data-tone="light"] {
   background: #fff;
 }
+
+/* A lesson with a light overview is white all the way through, and its side panels are the comic-style bubble. */
+.root.lightLesson {
+  position: relative;
+}
+.lightLesson .card,
+.lightLesson .stage,
+.lightLesson .topCard,
+.lightLesson .board {
+  background: #fff;
+}
+.lightLesson .panel,
+.lightLesson .learn {
+  border: 2px solid #2a2622;
+  border-radius: 18px;
+  box-shadow: 3px 4px 0 #2a2622;
+}
+.lightLesson .subPanel {
+  background: #fff;
+}

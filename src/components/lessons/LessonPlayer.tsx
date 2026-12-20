@@ -31,6 +31,7 @@ import { PrepCompare } from "./PrepCompare";
 import { ExchangeView } from "./ExchangeView";
 import { Board } from "./Board";
 import { subStepsOf } from "./subSteps";
+import { PanelLink } from "@/components/workflow/PanelLink";
 import { LessonBar } from "./LessonBar";
 import { firstIds } from "./reveal";
 import { PrepSim } from "@/components/sim/PrepSim";
@@ -118,6 +119,7 @@ export function LessonPlayer({ lesson, crumb, onFinish, finishLabel = "Start the
   // PrepFlow with Configuration: the authored step, or what the "Try it" settings make of it
   // Sub-steps: what is open inside the current step. A step that was never touched shows its starting state.
   const [subState, setSubState] = useState<{ step: number; opened: string[] } | null>(null);
+  const lightLesson = lesson.steps.some((st) => st.overview?.tone === "light");
   const subSteps = subStepsOf(lesson.steps[cur]);
   const opened = subState?.step === cur ? subState.opened : (subSteps?.initial ?? []);
   const setOpened = (ids: string[]) => setSubState({ step: cur, opened: ids });
@@ -296,7 +298,12 @@ export function LessonPlayer({ lesson, crumb, onFinish, finishLabel = "Start the
   );
 
   return (
-    <div className={`${styles.root} ${mono.variable} ${intro ? styles.overviewPage : ""}`} ref={rootRef}>
+    <div
+      className={`${styles.root} ${mono.variable} ${intro ? styles.overviewPage : ""} ${lightLesson ? styles.lightLesson : ""}`}
+      ref={rootRef}
+      data-bubble-host=""
+    >
+      {lightLesson && <PanelLink host={rootRef.current} target="[data-point-now]" />}
       <section className={`${styles.card} ${styles.sceneCard}`}>
         <div className={styles.head}>
           <div>
@@ -528,7 +535,7 @@ export function LessonPlayer({ lesson, crumb, onFinish, finishLabel = "Start the
       </section>
 
       {!intro && <aside className={styles.side}>
-        <div className={`${styles.card} ${styles.panel}`}>
+        <div className={`${styles.card} ${styles.panel}`} data-comic-panel="">
           <div className={styles.panelTop}>
             <span>
               STEP {cur + 1} / {total}
