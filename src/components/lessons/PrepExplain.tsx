@@ -148,12 +148,39 @@ export function PrepExplainOverview({
   overview,
   after,
   drill,
+  introPanel,
+  introBar,
 }: {
   overview: ExplanationOverview;
   after?: After;
   /** Shown directly under the heading. */
   drill?: ReactNode;
+  /** When set, only this one point of the infographic is shown (with `introBar`); the rest comes after the last one. */
+  introPanel?: number;
+  introBar?: ReactNode;
 }) {
+  if (introPanel !== undefined && overview.infographic) {
+    const one = { ...overview.infographic, panels: [overview.infographic.panels[introPanel]] };
+    return (
+      <section className={overview.tone === "light" ? `${styles.overview} ${styles.light}` : styles.overview} aria-label="Decision overview" data-tone={overview.tone}>
+        <header className={styles.overviewHeader}>
+          <p className={styles.count}>Decision overview</p>
+          <h3>{overview.title}</h3>
+          <p>{overview.context}</p>
+        </header>
+        {introBar}
+        <div onKeyDown={(e) => e.key === " " && e.stopPropagation()}>
+          <Infographic spec={one} from={introPanel + 1} />
+        </div>
+      </section>
+    );
+  }
+  const info = overview.infographic && (
+    // Space presses the focused button here; the lesson page would otherwise use it to pause.
+    <div onKeyDown={(e) => e.key === " " && e.stopPropagation()}>
+      <Infographic spec={overview.infographic} from={1} />
+    </div>
+  );
   return (
     <section className={overview.tone === "light" ? `${styles.overview} ${styles.light}` : styles.overview} aria-label="Decision overview" data-tone={overview.tone}>
       <header className={styles.overviewHeader}>
@@ -173,12 +200,7 @@ export function PrepExplainOverview({
           )}
         </section>
       )}
-      {overview.infographic && (
-        // Space presses the focused button here; the lesson page would otherwise use it to pause.
-        <div onKeyDown={(e) => e.key === " " && e.stopPropagation()}>
-          <Infographic spec={overview.infographic} from={1} />
-        </div>
-      )}
+      {!drill && info}
       {overview.options && <ComparisonGuide options={overview.options} />}
       {overview.comparisons && <CompareScenarios pairs={overview.comparisons} />}
       {!overview.options && <ol className={styles.overviewList}>

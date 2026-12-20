@@ -1,3 +1,5 @@
+import type { InfographicSpec } from "@/components/infographic/types";
+import { side } from "./requirements-engineering";
 import type { DatabaseFrame, DatabaseLesson, DatabaseTable } from "@/components/database/types";
 import type { BoardCard, Lesson, LessonStep } from "@/components/lessons/types";
 import { estimationView } from "@/components/lessons/rules/estimation";
@@ -338,6 +340,83 @@ export const ESTIMATE_DRILL: DatabaseLesson = {
   ],
 };
 
+/** The numbered points shown first on the "Start here" page, before the URL shortener drill. */
+export const ESTIMATION_INFOGRAPHIC: InfographicSpec = {
+  domain: "system-design",
+  slug: "back-of-envelope-estimation",
+  title: "Back-of-the-Envelope Estimation",
+  panels: [
+    {
+      kind: "split",
+      tint: "blue",
+      kicker: "WHAT IT IS",
+      title: "Estimation: a rough size, worked out in your head",
+      lead: "<b>Definition:</b> a back-of-the-envelope estimate is a quick, rough calculation of how big a system must be. Nobody needs the exact number. They need the right size, and to see how you got it. Tap any chip.",
+      sides: [
+        side("THE IDEA", "Simple sums, round numbers", "Done in two or three minutes.", "blue", "#cfe0f5", ["assume", "calculate", "size"], [
+          ["State your inputs", "Say them out loud: 100M new links a month, 100 reads for each."],
+          ["Round on purpose", "Use 100K for the seconds in a day, not 86,400. It is easy and close enough."],
+          ["Explain each step", "Each number has a reason the interviewer can check."],
+        ]),
+        side("WHAT YOU ESTIMATE", "The sizes a design needs", "High-level examples, in any system.", "blue", "#cfe0f5", ["traffic", "storage", "servers"], [
+          ["Traffic", "Requests a second: how many users hit the system, and when."],
+          ["Storage", "How much data you keep, for how many years, with copies."],
+          ["Bandwidth", "Data moving in and out each second."],
+          ["Cache size", "How much of the hot data fits in memory (often about 20%)."],
+          ["Servers", "How many machines handle the peak, plus a spare."],
+        ]),
+      ],
+    },
+    {
+      kind: "split",
+      tint: "pink",
+      kicker: "HOW YOU DO IT",
+      title: "Four steps, always in this order",
+      lead: "The same method works for any system. Learn the steps once, and the numbers are simple.",
+      sides: [
+        side("THE STEPS", "Assume, traffic, storage, machines", "From a few guesses to a size.", "pink", "#f5d3e1", ["assume", "traffic", "size"], [
+          ["1 Assume", "A few round inputs: users, actions each, size of one item, how long you keep it."],
+          ["2 Traffic", "Per day ÷ 100K gives per second. Then multiply by about 2.5 for the peak."],
+          ["3 Storage", "Items × size × years × copies."],
+          ["4 Machines", "Bandwidth, cache and servers come from the numbers above."],
+        ]),
+        side("NUMBERS TO KNOW", "A few to keep in your head", "They make the sums easy.", "pink", "#f5d3e1", ["1 day", "100K s", "12 a sec"], [
+          ["A day is about 100K seconds", "The exact figure is 86,400. Round it."],
+          ["A month is about 2.5M seconds", "30 days × 86,400 seconds."],
+          ["1M a day is about 12 a second", "1,000,000 ÷ 86,400 is about 12."],
+          ["Peak is about 2.5× the average", "Size for the busy hour, not the quiet one."],
+        ]),
+      ],
+    },
+    {
+      kind: "when",
+      tint: "pink",
+      kicker: "WHEN TO USE IT",
+      title: "Why and when to estimate",
+      columns: [
+        {
+          title: "Estimate when",
+          tint: "blue",
+          items: [
+            { place: "The interviewer asks how many servers", pick: "Estimate", why: "A worked number beats a guess." },
+            { place: "Choosing a database or a cache", pick: "Estimate", why: "Storage and traffic decide what fits." },
+            { place: "Deciding if you need sharding", pick: "Estimate", why: "One machine may be enough, or it may not." },
+          ],
+        },
+        {
+          title: "Do not, or not too far",
+          tint: "pink",
+          items: [
+            { place: "Chasing exact numbers", pick: "Stay rough", why: "Your inputs were guesses anyway." },
+            { place: "Silent maths", pick: "Talk aloud", why: "The steps matter more than the answer." },
+            { place: "Sizing for the average only", pick: "Use the peak", why: "Users arrive in the busy hour." },
+          ],
+        },
+      ],
+    },
+  ],
+};
+
 export const estimationLesson: Lesson = {
   slug: "back-of-envelope-estimation",
   title: "Back-of-the-Envelope Estimation",
@@ -445,6 +524,7 @@ export const estimationLesson: Lesson = {
       overview: {
         tone: "light",
         drill: ESTIMATE_DRILL,
+        infographic: ESTIMATION_INFOGRAPHIC,
         title: "What is a back-of-the-envelope estimate?",
         context:
           "A quick, rough calculation of how big a system must be: requests a second, storage, cache and servers. Nobody wants the exact number. They want the right size and to see how you got it.",

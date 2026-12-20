@@ -1,4 +1,5 @@
 import type { DatabaseFrame, DatabaseLesson, DatabaseScenario, DatabaseTable } from "@/components/database/types";
+import type { InfographicSpec } from "@/components/infographic/types";
 import type { BoardCard, Lesson, LessonStep } from "@/components/lessons/types";
 
 /*
@@ -14,6 +15,118 @@ const base = (s: Omit<LessonStep, "show" | "metrics"> & Partial<Pick<LessonStep,
   metrics: {},
   ...s,
 });
+
+/** A small drawing: a row of labelled boxes joined by arrows. */
+export const pic = (label: string, fill: string, words: string[]) =>
+  `<svg viewBox="0 0 440 70" aria-label="${label}">${words
+    .map(
+      (w, i) =>
+        `<rect x="${i * 115 + 4}" y="14" width="86" height="40" rx="9" fill="${fill}" stroke="#2a2622" stroke-width="1.5"/>` +
+        `<text x="${i * 115 + 47}" y="39" text-anchor="middle" font-size="14" font-weight="700">${w}</text>` +
+        (i < words.length - 1
+          ? `<path d="M${i * 115 + 93} 34h20m-7-6l7 6l-7 6" fill="none" stroke="#2a2622" stroke-width="2"/>`
+          : ""),
+    )
+    .join("")}</svg>`;
+
+type Chips = [label: string, tip: string][];
+export const side = (
+  label: string,
+  title: string,
+  sub: string,
+  tint: "blue" | "pink",
+  fill: string,
+  words: string[],
+  chips: Chips,
+) => ({
+  label,
+  title,
+  sub,
+  tint,
+  svg: pic(words.join(", "), fill, words),
+  chips: chips.map(([c, tip]) => ({ label: c, tip })),
+});
+
+/** The numbered points shown first on the "Start here" page, before the client example. */
+export const REQUIREMENTS_INFOGRAPHIC: InfographicSpec = {
+  domain: "system-design",
+  slug: "requirements-engineering",
+  title: "Functional & Non-Functional Requirements",
+  panels: [
+    {
+      kind: "split",
+      tint: "blue",
+      kicker: "FUNCTIONAL IN TWO LISTS",
+      title: "Functional: what the app does",
+      lead: "<b>Definition:</b> a functional requirement is something the app <b>does</b>: an action a user can take, or a feature it must have. Tap any chip.",
+      sides: [
+        side("THE IDEA", "Something a user can do", "A button or a screen.", "blue", "#cfe0f5", ["user", "action", "result"], [
+          ["“A user can…”", "If you can finish this sentence, it is functional."],
+          ["A feature", "You can point at it: a button, a screen, a step."],
+          ["Works or not", "It either does the job or it does not."],
+        ]),
+                side("EXAMPLES", "What counts as functional", "High-level examples, in any app.", "blue", "#cfe0f5", ["login", "search", "pay"], [
+          ["Sign up, log in", "Create an account, sign in, reset a password."],
+          ["Search and browse", "Find items, filter them, sort them, open one."],
+          ["Create, edit, delete", "Add an item to a cart, change an address, remove a post."],
+          ["Orders and payments", "Place an order, pay by card or UPI, get a receipt."],
+          ["Notifications", "Send an email or SMS when the order status changes."],
+          ["Admin and reports", "A manager can add a restaurant or export sales."],
+        ]),
+      ],
+    },
+    {
+      kind: "split",
+      tint: "pink",
+      kicker: "NON-FUNCTIONAL IN TWO LISTS",
+      title: "Non-functional: how well it does it",
+      lead: "<b>Definition:</b> a non-functional requirement is <b>how well</b> the app does its job: a quality, with a number you can test. Same app: the buttons work, but is it good enough? Tap any chip.",
+      sides: [
+        side("THE IDEA", "A quality with a number", "Not a new button.", "pink", "#f5d3e1", ["app", "quality", "number"], [
+          ["A quality", "Fast, always open, safe. It covers the whole app."],
+          ["Needs a number", "“Fast” means different things. “Under 2 seconds” can be tested."],
+          ["Pass or fail", "You measure it and say if the target is met."],
+        ]),
+                side("EXAMPLES", "What counts as non-functional", "High-level examples, in any app.", "pink", "#f5d3e1", ["speed", "uptime", "safe"], [
+          ["Performance", "Speed: the menu opens in under 2 seconds."],
+          ["Scalability", "Growth: it handles 10,000 orders an hour, and more later."],
+          ["Availability", "Uptime: it is up 99.9% of the month, most of all at dinner."],
+          ["Durability", "Saved data stays saved: a paid order survives a crash."],
+          ["Security", "Only the right person sees an account; card data is never plain text."],
+          ["Accessibility", "People using a screen reader or large text can use every screen."],
+          ["Usability", "A new user can place a first order without help."],
+          ["Maintainability", "The team can fix a bug or add a feature quickly and safely."],
+        ]),
+      ],
+    },
+    {
+      kind: "when",
+      tint: "pink",
+      kicker: "WHEN EACH ONE MATTERS",
+      title: "Which one, where?",
+      columns: [
+        {
+          title: "Functional matters when",
+          tint: "blue",
+          items: [
+            { place: "Deciding what to build", pick: "Functional", why: "The team needs the list of features first." },
+            { place: "Designing screens and APIs", pick: "Functional", why: "Each action becomes a screen or an API." },
+            { place: "Testing", pick: "Functional", why: "Each feature gets a pass or fail check." },
+          ],
+        },
+        {
+          title: "Non-functional matters when",
+          tint: "pink",
+          items: [
+            { place: "A dinner-time rush", pick: "Non-functional", why: "Many users at once decide how big to build." },
+            { place: "A server crashes", pick: "Non-functional", why: "Availability and durability decide what survives." },
+            { place: "Choosing the architecture", pick: "Non-functional", why: "Targets lead to a cache, replicas or more servers." },
+          ],
+        },
+      ],
+    },
+  ],
+};
 
 /** Step 2: statements to sort. Exported for the checks. */
 export const SORT_CARDS: BoardCard[] = [
@@ -411,6 +524,7 @@ export const requirementsLesson: Lesson = {
       overview: {
         tone: "light",
         drill: DRILL,
+        infographic: REQUIREMENTS_INFOGRAPHIC,
         title: "What is a functional requirement, and what is a non-functional one?",
         context:
           "A functional requirement is something the system must do: “a user can place an order”. A non-functional requirement is how well it must do it: “the menu loads in under 2 seconds”, “the service is available 24/7”.",
