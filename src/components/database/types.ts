@@ -24,6 +24,8 @@ export interface DatabaseFrame {
   explain?: string;
   /** With `plain.bubbles`: plain words in a comic-style speech bubble over the tables, pointing at the newest table. */
   bubble?: string;
+  /** The table the side panel is explaining: the dotted line points to it. Defaults to the frame's last table. */
+  explains?: string;
   label: string;
   sql: string;
   note: string;

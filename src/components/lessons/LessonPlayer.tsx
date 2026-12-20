@@ -143,7 +143,7 @@ export function LessonPlayer({ lesson, crumb, onFinish, finishLabel = "Start the
   const explained =
     s.explains ?? Object.keys(s.badges ?? {}).find((id) => s.show.includes(id)) ?? s.flows?.at(-1)?.to ?? s.show.at(-1);
   const sceneTarget = s.database
-    ? '[data-kind="slab"]'
+    ? '[data-kind="slab"][data-explained]'
     : explained && !s.board && !s.explain && !s.overview && !s.compare && !s.sim && !s.simChapters && !s.scene
       ? `[data-lesson-node="${explained}"]`
       : "[data-lesson-stage]"; // boards, cards, tables: the whole working area is the part being explained
@@ -315,7 +315,7 @@ export function LessonPlayer({ lesson, crumb, onFinish, finishLabel = "Start the
       }}
       data-bubble-host=""
     >
-      {lightLesson && <PanelLink host={rootEl} target="[data-point-now]" fallback={sceneTarget} last={!!s.database} />}
+      {lightLesson && <PanelLink host={rootEl} target="[data-point-now]" fallback={sceneTarget} last={!!s.database} clear={s.database ? '[data-kind="slab"],[data-kind="app"],[data-kind="card"],[data-kind="callout"]' : undefined} />}
       <section className={`${styles.card} ${styles.sceneCard}`}>
         <div className={styles.head}>
           <div>

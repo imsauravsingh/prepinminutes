@@ -22,6 +22,7 @@ export function PanelLink({
   fallback,
   last,
   over,
+  clear,
 }: {
   host: HTMLElement | null;
   target?: string;
@@ -29,6 +30,8 @@ export function PanelLink({
   fallback?: string;
   /** Of several matches, the last one that is on screen. */
   last?: boolean;
+  /** Other parts of the picture the line must never cross: when one is in the way, it runs over the top of them all. */
+  clear?: string;
   /** The line runs above the row the target is in, so it never crosses its neighbours. */
   over?: boolean;
 }) {
@@ -62,7 +65,26 @@ export function PanelLink({
       const next: Line = { link: side, dot: rel(dot), join: rel(join) };
       // Over the top of the picture, so the line never crosses a box.
       // Something in the page, not in a picture: its right edge faces the panel, so the line goes straight across.
-      if (side && over && !inSvg) next.via = { y: next.dot.y - 10, x: next.join.x - 14 };
+      const blockers = clear
+        ? [...host.querySelectorAll<HTMLElement>(clear)].filter((n) => {
+            if (n === spot || n.contains(spot) || spot.contains(n)) return false;
+            const c = getComputedStyle(n);
+            return c.visibility === "visible" && Number(c.opacity) > 0.05;
+          })
+        : [];
+      const inWay = blockers.filter((n) => {
+        const r = n.getBoundingClientRect();
+        return r.right > a.right - 2 && r.left < b.left && r.bottom > dot.y - 8 && r.top < dot.y + 8;
+      });
+      if (side && !inSvg && inWay.length) {
+        // Something sits between the part and the panel: go up from the part, over everything, then down to the panel.
+        const top = Math.min(a.top, ...blockers.map((n) => n.getBoundingClientRect().top));
+        const stage = host.querySelector<HTMLElement>("[data-lesson-stage]")?.getBoundingClientRect();
+        const run = Math.max(top - 12, (stage?.top ?? 0) + 4);
+        const dotTop = { x: (a.left + a.right) / 2, y: a.top };
+        next.dot = rel(dotTop);
+        next.via = { y: rel({ x: 0, y: run }).y, x: next.join.x - 14 };
+      } else if (side && over && !inSvg) next.via = { y: next.dot.y - 10, x: next.join.x - 14 };
       else if (side && !inSvg) next.join = { x: next.join.x, y: next.dot.y };
       else if (side) {
         const run = frame ? (low ? frame.bottom - 12 : frame.top + 12) : a.top - 30;
@@ -78,7 +100,7 @@ export function PanelLink({
       clearInterval(timer);
       window.removeEventListener("resize", place);
     };
-  }, [host, target, fallback, last, over]);
+  }, [host, target, fallback, last, over, clear]);
 
   if (!host || !line) return null;
   return createPortal(
