@@ -26,6 +26,7 @@ import { TryIt } from "./TryIt";
 import { PrepExplain, PrepExplainOverview } from "./PrepExplain";
 import { SimulationWalkthrough } from "./SimulationWalkthrough";
 import { PrepDB } from "@/components/database/PrepDB";
+import { PrepDBBubble } from "@/components/database/PrepDBBubble";
 import { PrepDBGuide } from "@/components/database/PrepDBGuide";
 import { PrepCompare } from "./PrepCompare";
 import { ExchangeView } from "./ExchangeView";
@@ -364,6 +365,7 @@ export function LessonPlayer({ lesson, crumb, onFinish, finishLabel = "Start the
                         <div className={styles.drillBox}>
                           {/* Always paused: only the reader moves it. */}
                           <PrepDB spec={intro.drill} paused speed={1} control={reveal} />
+                          {intro.drill.plain?.bubbles && <PrepDBBubble spec={intro.drill} here={opened.length - 1} />}
                         </div>
                       </div>
                       {intro.drill.plain?.stages && (

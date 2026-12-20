@@ -443,6 +443,24 @@ function chain(): DatabaseScenario {
       "You now have 5 actions (functional) and 5 qualities (non-functional). That is your requirement sheet.",
     ].join("\n\n"),
   ];
+  /** One speech bubble per frame: the client (or the engineer) says in plain words what the tables mean. */
+  const bubbles = [
+    "Hi! I run a food delivery business. These 8 lines are my wishes. I am not an engineer, so I say them in plain words.",
+    "Some of my wishes are things a person can DO in the app: order, pay, search. Engineers call these functional requirements.",
+    "Here are the 5 actions we pulled out of my wishes. This is the list the team will build.",
+    "I said “help find good food” (A1). So a user must be able to search by dish or restaurant.",
+    "“Let us order and pay” (A2) hides a few actions. First one: put items in a cart and change them.",
+    "Same wish (A2). Placing the order is the user saying yes to the cart. The restaurant now gets told.",
+    "Same wish again. Paying can fail on its own, so it is its own requirement.",
+    "I said “show where food is” (A3). So the user can follow the order until it arrives.",
+    "My other wishes are not buttons. They say HOW WELL the app must work: fast, always open, safe. These are non-functional.",
+    "Five qualities came from my other wishes. Each one needs a number, so we can test it.",
+    "“Do not make us wait” (A4). So the menu must open in under 2 seconds. A slow app loses orders.",
+    "“Work at dinner time” (A5). The app must be up 99.9% of the month. That still allows about 43 minutes down.",
+    "“We want to grow” (A6). It must handle 10,000 orders an hour without slowing down.",
+    "“Keep money safe” (A7). Only the right person sees an account. Card numbers are never plain text.",
+    "“Never lose an order” (A8). Once the app says yes, the order must survive a crash.",
+  ];
   const story: DatabaseScenario = {
     title: "Food delivery app",
     frames: [
@@ -470,7 +488,10 @@ function chain(): DatabaseScenario {
       ),
     ],
   };
-  story.frames.forEach((f, i) => (f.explain = explain[i]));
+  story.frames.forEach((f, i) => {
+    f.explain = explain[i];
+    f.bubble = bubbles[i];
+  });
   return story;
 }
 
@@ -479,6 +500,7 @@ export const DRILL: DatabaseLesson = {
   title: "Food delivery app: from client asks to requirements",
   panel: "clean",
   plain: {
+    bubbles: true,
     picker: "Story",
     events: "Story so far",
     stages: [

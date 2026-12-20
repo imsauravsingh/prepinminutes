@@ -1,0 +1,69 @@
+.layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 6;
+}
+.line {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.line path {
+  fill: none;
+  stroke: #2a2622;
+  stroke-width: 2;
+  stroke-dasharray: 5 4;
+}
+.line circle {
+  fill: #e5484d;
+  stroke: #fff;
+  stroke-width: 2;
+}
+.line .ring {
+  fill: none;
+  stroke: #e5484d;
+  stroke-width: 2;
+  opacity: 0.5;
+  animation: pulse 1.6s ease-out infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+@keyframes pulse {
+  from { transform: scale(0.6); opacity: 0.7; }
+  to { transform: scale(1.6); opacity: 0; }
+}
+.bubble {
+  position: absolute;
+  box-sizing: border-box;
+  padding: 10px 14px 12px;
+  background: #fff;
+  color: #2a2622;
+  border: 2px solid #2a2622;
+  border-radius: 18px;
+  box-shadow: 3px 4px 0 #2a2622;
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+.bubble[data-ready] {
+  opacity: 1;
+}
+.who {
+  display: block;
+  margin-bottom: 2px;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #e5484d;
+}
+.bubble p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.4;
+}
+@media (prefers-reduced-motion: reduce) {
+  .line .ring { animation: none; }
+}
