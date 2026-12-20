@@ -149,9 +149,20 @@ export function HeroScene() {
       img.src = frameSrc(i);
     };
     // A few parallel loaders keep the network busy without flooding it.
-    const cancelIdle = whenIdle(() => {
-      for (let k = 0; k < 4; k++) loadNext();
-    });
+    // They start only after the page itself has finished loading (and the loading logo is gone), so the 95 frames
+    // never hold the page back. A timer starts them anyway if the load event is late. Order and look are unchanged.
+    let cancelIdle = () => {};
+    let started = false;
+    const begin = () => {
+      if (started || cancelled) return;
+      started = true;
+      cancelIdle = whenIdle(() => {
+        for (let k = 0; k < 4; k++) loadNext();
+      });
+    };
+    const lateStart = window.setTimeout(begin, 5000);
+    if (document.readyState === "complete") begin();
+    else window.addEventListener("load", begin, { once: true });
 
     const nearestLoaded = (i: number) => {
       for (let d = 0; d < CHAR_FRAMES / 2; d++) {
@@ -389,6 +400,8 @@ export function HeroScene() {
     return () => {
       cancelled = true;
       cancelIdle();
+      window.clearTimeout(lateStart);
+      window.removeEventListener("load", begin);
       stop();
       io.disconnect();
       document.removeEventListener("visibilitychange", onVis);
