@@ -112,7 +112,7 @@ export function LessonPlayer({ lesson, crumb, onFinish, finishLabel = "Start the
   /** Intro points shown one by one before the drill: index of the one on screen. */
   const [introPanel, setIntroPanel] = useState(0);
   const [prev, setPrev] = useState(0);
-  const [paused, setPaused] = useState(false);
+  const [paused, setPaused] = useState(true); // never plays by itself: Next steps, Play plays
   const [walkthroughSpeed, setWalkthroughSpeed] = useState(1);
   const [simRun, setSimRun] = useState(0);
   const total = lesson.steps.length;

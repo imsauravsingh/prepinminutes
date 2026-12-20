@@ -41,12 +41,11 @@ export function RaceWait({ spec, before, after }: { spec: RaceWaitSpec; before?:
     setT(0);
     setPlaying(!calm());
   }, []);
-  // It plays by itself; with less motion the whole picture is there from the start.
+  // Opens on the first moment; with less motion the whole picture is there from the start.
   useEffect(() => {
     const first = requestAnimationFrame(() => {
       if (calm()) setT(total);
-      else if (spec.manual) setT(ends[0]);
-      else setPlaying(true);
+      else setT(ends[0]); // never plays by itself: Next steps, Play plays
     });
     return () => cancelAnimationFrame(first);
   }, [total, spec.manual, ends]);

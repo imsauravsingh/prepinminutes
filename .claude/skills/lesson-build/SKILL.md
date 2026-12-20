@@ -5,7 +5,7 @@ description: House rules for writing a PrepInMinutes Learn-tab lesson file — d
 
 # Lesson build
 
-**Design standard (always):** read `docs/LESSON-DESIGN-STANDARD.md` first. White background, bubble-style right panel, a data-driven dotted line from the part being explained into the panel (set `explains`, `data-point-now`, `talks` or the step target; never a one-off), paused by default, full-width diagrams, intro screens.
+**Design standard (always):** read `docs/LESSON-DESIGN-STANDARD.md` first. White background, bubble-style right panel, a data-driven dotted line from the part being explained into the panel (set `explains`, `data-point-now`, `talks` or the step target; never a one-off), paused by default (nothing autoplays), full-width diagrams, intro screens.
 
 - Lesson file: `src/content/lessons/<domain>/<slug>.ts`, exporting a `Lesson` (`src/components/lessons/types.ts`). Register it in `src/content/lessons/index.ts`.
 - **Plain data only**: no functions, JSX or imports of components. Logic lives in engines and is referenced by id (`config.rules: "estimation"`). This file will become JSON in the database later.

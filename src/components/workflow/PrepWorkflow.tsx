@@ -56,7 +56,7 @@ export function PrepWorkflow({
   const last = count - 1;
   const heading = spec.kind === "workflow-map" ? spec.heading : undefined;
   const [worker, setWorker] = useState(1);
-  const [playing, setPlaying] = useState(!(spec.kind === "workflow-map" && spec.manual));
+  const [playing, setPlaying] = useState(false); // never plays by itself: Next steps, Play plays
   const [pinned, setPinned] = useState<number>();
   const [hovered, setHovered] = useState<number>();
   const [stage, setStage] = useState({ w: 0, h: 0 });

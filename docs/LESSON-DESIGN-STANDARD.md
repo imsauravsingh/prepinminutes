@@ -46,6 +46,11 @@ Every right-panel explanation must link to the part it explains, in every engine
   moves on. Replay still plays from the start.
 - Interactive scenes (`*-wait`) already start paused and move on **Next**.
 
+**Rule (no exceptions):** nothing plays by itself, in any engine (scene, PrepWorkflow maps, RaceWait/live scenes, PrepDB, PrepSim,
+walkthroughs, Try It). The default state is paused on a still frame. "Next" or "Next point" steps through; "Play" plays;
+"Pause" pauses. Only an explicit click may start motion. A new engine must start paused. Check by opening the lesson and
+watching for 5 seconds without touching it: nothing may move.
+
 ## 5. Full-width diagrams
 
 - On laptop and desktop a diagram fills its container with no big side gaps: use the wide layout, and the tall layout only
