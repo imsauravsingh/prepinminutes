@@ -60,7 +60,7 @@ export function PrepDBBubble({ spec, here }: { spec: DatabaseLesson; here: numbe
   return (
     <>
       <div ref={bubble} className={styles.bubble} aria-live="polite">
-        <span className={styles.who}>Client says</span>
+        <span className={styles.who}>{spec.plain?.bubbleWho ?? "Client says"}</span>
         <p>{text}</p>
       </div>
       {host &&

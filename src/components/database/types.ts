@@ -79,6 +79,8 @@ export interface DatabaseLesson {
     query?: string;
     /** Show each frame's `bubble` as a speech bubble over the tables (needs a host that renders PrepDBBubble). */
     bubbles?: boolean;
+    /** Label on the bubble (default "Client says"). */
+    bubbleWho?: string;
     picker: string;
     events: string;
     /**
