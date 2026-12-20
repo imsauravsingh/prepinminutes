@@ -216,6 +216,28 @@ export type DashboardProgressResponse = {
   readinessScore: number;
 };
 
+export interface AdminMetrics {
+  success: boolean;
+  generatedAt: string;
+  users: { total: number; activeLast15Min: number; activeToday: number; activeLast7Days: number };
+  lessons: { completed: number; inProgress: number };
+  signupsPerDay: { date: string; count: number }[];
+  popularTopics: { slug: string; title: string; learners: number }[];
+  feedback: {
+    total: number;
+    averageRating: number | null;
+    items: {
+      id: string;
+      rating: number;
+      message: string;
+      pageUrl: string | null;
+      createdAt: string;
+      user: { id: string; email: string | null; fullName: string | null } | null;
+    }[];
+  };
+  links: { cloudflareWorkers: string; neon: string };
+}
+
 async function handleResponse<T>(res: Response): Promise<T> {
   const data = (await res.json().catch(() => ({}))) as Record<string, unknown>;
   if (!res.ok) {
@@ -1295,6 +1317,45 @@ export const backendApi = {
       message: string;
       user: Record<string, unknown>;
     }>(res);
+  },
+
+  /**
+   * POST /api/feedback (public; the signed-in user is attached by the backend)
+   */
+  async sendFeedback(input: { rating: number; message: string; pageUrl: string; website: string; turnstileToken: string }) {
+    const res = await fetch(`${API_BASE_URL}/api/feedback`, {
+      method: "POST",
+      headers: buildHeaders({}),
+      credentials: "include",
+      body: JSON.stringify(input),
+    });
+    return handleResponse<{ success: boolean }>(res);
+  },
+
+  /**
+   * GET /api/admin/feedback
+   */
+  async getAdminFeedback(params: { page: number; limit: number; rating?: string; q?: string; signedIn?: string }) {
+    const sp = new URLSearchParams({ page: String(params.page), limit: String(params.limit) });
+    if (params.rating) sp.set("rating", params.rating);
+    if (params.q) sp.set("q", params.q);
+    if (params.signedIn) sp.set("signedIn", params.signedIn);
+    const res = await fetch(`${API_BASE_URL}/api/admin/feedback?${sp}`, { method: "GET", credentials: "include" });
+    return handleResponse<{
+      success: boolean;
+      total: number;
+      page: number;
+      limit: number;
+      items: AdminMetrics["feedback"]["items"];
+    }>(res);
+  },
+
+  /**
+   * GET /api/admin/metrics
+   */
+  async getAdminMetrics(days = 14) {
+    const res = await fetch(`${API_BASE_URL}/api/admin/metrics?days=${days}`, { method: "GET", credentials: "include" });
+    return handleResponse<AdminMetrics>(res);
   },
 
   /**
