@@ -748,7 +748,7 @@ function DomainPanel({ area }: { area: PlanArea }) {
 }
 
 /** First visit only (later visits render from saved data straight away): the page's shape, shimmering. */
-function PlanSkeleton() {
+export function PlanSkeleton() {
   const bar = "animate-pulse rounded-full bg-[#efe7dd]";
   return (
     <div className="mx-auto flex w-full max-w-[1440px] flex-col gap-5" aria-busy="true" aria-label="Loading your plan">
