@@ -1,217 +1,263 @@
 import type { Metadata } from "next";
-import { NavBar } from "@/components/landing/NavBar";
-import { Footer } from "@/components/landing/Footer";
+import { LegalPage, LegalSub, LegalTable, type LegalSection } from "@/components/landing/LegalPage";
 
 export const metadata: Metadata = {
   title: "Privacy Policy | PrepInMinutes",
-  description:
-    "Learn how PrepInMinutes collects, uses, and protects your information.",
+  description: "What PrepInMinutes collects, why, and the choices you have.",
 };
 
-const sections = [
+const privacy = <a href="mailto:privacy@prepinminutes.com">privacy@prepinminutes.com</a>;
+const contact = <a href="mailto:contact@prepinminutes.com">contact@prepinminutes.com</a>;
+
+const sections: LegalSection[] = [
   {
-    title: "1. Information We Collect",
+    title: "1. Who we are",
     content: (
       <>
         <p>
-          We collect information you provide when you create an account or use
-          PrepInMinutes, including your name, email address, profile details,
-          target role, resume, job descriptions, practice responses, interview
-          feedback, and preparation progress.
+          PrepInMinutes is run by Saurav Kumar, an individual based in Bengaluru, India. If PrepInMinutes becomes a registered
+          company, we will update this section. We decide how and why your personal data is used. That makes us the “Data
+          Fiduciary” under India’s Digital Personal Data Protection Act, 2023 (DPDP Act), and the “controller” under the EU and
+          UK GDPR.
         </p>
-        <p>
-          We also receive basic technical information when you use the service,
-          such as device and browser information, approximate location, IP
-          address, and interactions with the product. Authentication is provided
-          by Clerk, which may collect and process account and sign-in
-          information on our behalf.
-        </p>
+        <p>Grievance Officer and privacy contact: Saurav Kumar, {privacy}. A postal address for legal notices is available on request.</p>
+        <p>You can reach us at this address from any country.</p>
       </>
     ),
   },
   {
-    title: "2. How We Use Information",
+    title: "2. Who can use PrepInMinutes",
+    content: (
+      <p>
+        PrepInMinutes is only for people aged 18 or older. PrepInMinutes is not designed for or directed at anyone under 18, and
+        we do not knowingly collect their personal data. By creating an account, you confirm that you are 18 or older. If we
+        learn that an account belongs to someone under 18, we will delete it and its data. If you think a person under 18 has
+        signed up, please email {privacy}.
+      </p>
+    ),
+  },
+  {
+    title: "3. What we collect",
     content: (
       <>
-        <p>We use information to:</p>
+        <LegalSub>Information you give us</LegalSub>
         <ul>
-          <li>
-            provide, personalize, and improve your interview preparation
-            journey;
-          </li>
-          <li>analyze your resume, target role, and job description;</li>
-          <li>
-            generate preparation plans, practice questions, recommendations, and
-            evaluations;
-          </li>
-          <li>maintain your account, authenticate you, and provide support;</li>
-          <li>
-            protect the service, prevent misuse, and troubleshoot technical
-            issues; and
-          </li>
-          <li>
-            understand product usage and improve reliability and performance.
-          </li>
+          <li>Account details: your name, email address and username. If you use a password, we store only a hashed version, never the password itself.</li>
+          <li>Google sign-in: if you sign in with Google, we receive your Google profile name, email address and profile picture. We do not receive your Google password, and we cannot see your Gmail, Drive or contacts.</li>
+          <li>Optional profile details: your target role, experience level and the settings you choose.</li>
+          <li>Messages: what you write to us when you contact support or send feedback.</li>
+        </ul>
+        <LegalSub>Information created as you use the service</LegalSub>
+        <ul>
+          <li>Study data: the topics you open and finish, your study plan and your progress.</li>
+        </ul>
+        <LegalSub>Information collected automatically</LegalSub>
+        <ul>
+          <li>Technical data: IP address, browser and device type, date and time of requests, and error logs. Our servers and hosting provider collect this to run and secure the service.</li>
+        </ul>
+        <LegalSub>What we do not collect</LegalSub>
+        <ul>
+          <li>Payment details. PrepInMinutes is free and has no paid plans yet.</li>
+          <li>Sensitive data such as health, religion or biometric data.</li>
+          <li>Analytics or advertising data. We do not use analytics or advertising tools at this time.</li>
+        </ul>
+      </>
+    ),
+  },
+  {
+    title: "4. How we use your data, and why",
+    content: (
+      <>
+        <LegalTable
+          head={["What we do", "Data used", "Legal basis (EU and UK)"]}
+          rows={[
+            ["Create your account and sign you in", "Account details", "Contract (to provide the service you asked for)"],
+            ["Save your progress and build your study plan", "Study data, optional profile details", "Contract"],
+            ["Send sign-in codes, password resets and important service notices", "Email address", "Contract"],
+            ["Keep the service secure, prevent abuse and fix errors", "Technical data", "Legitimate interests"],
+            ["Improve lessons, using combined or anonymised data", "Study data, technical data", "Legitimate interests"],
+            ["Meet legal obligations", "Only what the law requires", "Legal obligation"],
+          ]}
+        />
+        <p>
+          In India, we process your personal data with the consent you give when you create an account, and for the “legitimate
+          uses” the DPDP Act allows, such as meeting legal obligations. You can withdraw your consent at any time, as easily as
+          you gave it (see section 9). If you do, we will stop processing your data and close your account, because we cannot
+          run the service without it.
+        </p>
+        <p>We do not:</p>
+        <ul>
+          <li>sell your personal data;</li>
+          <li>use it for advertising or share it for cross-context behavioural advertising;</li>
+          <li>make decisions about you by automated means that have legal or similarly significant effects. Your study plan is a suggestion that you can change.</li>
+        </ul>
+        <p>We send marketing emails only if you choose to receive them, and you can unsubscribe at any time.</p>
+      </>
+    ),
+  },
+  {
+    title: "5. Who we share it with",
+    content: (
+      <>
+        <p>
+          We use these service providers to run PrepInMinutes. They process personal data only on our instructions, under
+          contract, and only to provide their service to us:
+        </p>
+        <ul>
+          <li>Google: sign-in with Google;</li>
+          <li>Resend: sending emails such as verification codes and password resets;</li>
+          <li>Cloudflare: hosting, content delivery and network security;</li>
+          <li>Neon: our database.</li>
+        </ul>
+        <p>We may also share personal data:</p>
+        <ul>
+          <li>when the law requires it, or to respond to a valid legal request;</li>
+          <li>to protect the rights, safety and security of our users, the public or PrepInMinutes;</li>
+          <li>with a buyer or successor if PrepInMinutes is merged, sold or reorganised. We will tell you before your data becomes subject to a different privacy policy.</li>
         </ul>
         <p>
-          We do not use your resume or practice responses to make employment
-          decisions about you. You are responsible for reviewing AI-generated
-          content before relying on it.
+          Features and the data they use. This table shows which features are live. Before we switch on a new feature, we
+          update this table to say what data it uses and who processes it, and we ask for your consent where the law requires
+          it.
         </p>
+        <LegalTable
+          head={["Feature", "Status", "Data used", "Processed by"]}
+          rows={[
+            ["Account and sign-in", "Live", "Account details, technical data", "Google (if you use Google sign-in), Cloudflare, Neon"],
+            ["Study progress and plans", "Live", "Study data, optional profile details", "Cloudflare, Neon"],
+            ["Emails (codes, resets, notices)", "Live", "Name, email address", "Resend"],
+            ["AI features", "Not live", "Described here before launch", "Named here before launch"],
+            ["Resume upload", "Not live", "Described here before launch", "Named here before launch"],
+            ["Voice features", "Not live", "Described here before launch", "Named here before launch"],
+            ["Usage analytics", "Not live", "Described here before launch", "Named here before launch"],
+            ["Paid plans", "Not live", "Described here before launch", "Named here before launch"],
+          ]}
+        />
       </>
     ),
   },
   {
-    title: "3. AI Processing",
-    content: (
-      <p>
-        PrepInMinutes uses AI systems to turn the information you provide into
-        personalized preparation content. Information sent to an AI provider is
-        used to provide the requested feature and handled under our agreements
-        with that provider. We do not sell your personal information or use your
-        private preparation content to train a general-purpose AI model without
-        your permission.
-      </p>
-    ),
-  },
-  {
-    title: "4. When We Share Information",
+    title: "6. Cookies and local storage",
     content: (
       <>
-        <p>We may share information with:</p>
-        <ul>
-          <li>
-            service providers that host, secure, authenticate, analyze, or
-            operate the service;
-          </li>
-          <li>
-            AI providers when needed to deliver requested product features;
-          </li>
-          <li>professional advisers, where reasonably necessary; and</li>
-          <li>
-            authorities or other parties when required by law or to protect
-            rights and safety.
-          </li>
-        </ul>
         <p>
-          We may also transfer information as part of a merger, acquisition,
-          financing, or sale of business assets. We do not sell personal
-          information.
+          We use only essential cookies: to keep you signed in and to protect the service. Our sign-in cookies have names
+          starting with “pim_” and last up to 7 days, or until you sign out. We also use your browser’s local storage to
+          remember your progress and settings. We do not use advertising, tracking or analytics cookies. Cloudflare, our
+          hosting provider, may also set security cookies that help block bots and attacks. If you block essential cookies,
+          sign-in may not work.
+        </p>
+        <p>
+          If we ever add non-essential cookies or analytics, we will update this policy first and ask for your consent where
+          the law requires it.
         </p>
       </>
     ),
   },
   {
-    title: "5. Data Retention and Security",
+    title: "7. How long we keep your data",
+    content: (
+      <ul>
+        <li>Account and study data: for as long as your account is active.</li>
+        <li>After you ask us to delete your account: we delete or anonymise your personal data within 30 days. Copies in backups are removed as those backups are routinely replaced.</li>
+        <li>Security and server logs: for as long as needed to keep the service secure, and for as long as the law requires.</li>
+        <li>Legal needs: we keep some data longer only where the law requires it, or to establish or defend legal claims.</li>
+      </ul>
+    ),
+  },
+  {
+    title: "8. International transfers",
     content: (
       <p>
-        We retain information for as long as needed to provide the service,
-        maintain your account, meet legal obligations, resolve disputes, and
-        enforce agreements. We use reasonable administrative, technical, and
-        organizational safeguards to protect information, but no internet
-        transmission or storage system can be guaranteed to be completely
-        secure.
+        PrepInMinutes is operated from India and is used worldwide. Our providers may process your data in countries other than
+        your own, including India, the United States and countries in the European Union. When we transfer data out of the EU,
+        EEA or UK, we rely on contractual safeguards such as the European Commission’s Standard Contractual Clauses and the UK
+        Addendum. You can ask us for more information about these safeguards.
       </p>
     ),
   },
   {
-    title: "6. Your Choices and Rights",
+    title: "9. Your rights",
+    content: (
+      <>
+        <p>Wherever you live, you can ask us to:</p>
+        <ul>
+          <li>give you access to your personal data and a summary of how we use it;</li>
+          <li>correct, complete or update it;</li>
+          <li>delete it;</li>
+          <li>give you a copy in a common, machine-readable format;</li>
+          <li>limit or object to how we use it;</li>
+          <li>withdraw any consent you have given.</li>
+        </ul>
+        <p>
+          How to ask: email {privacy} from the address linked to your account. Where the app offers a setting for a request,
+          such as deleting your account, you can use that instead. We will reply within 30 days. If we need more time where
+          the law allows, we will tell you why. We may ask you to confirm your identity first. Using your rights is free, and
+          we will not treat you worse for using them.
+        </p>
+        <p>If you are in India, you can also:</p>
+        <ul>
+          <li>nominate another person to exercise your rights if you die or become unable to do so;</li>
+          <li>raise a grievance with our Grievance Officer (see section 1). We will respond within 30 days. If you are not satisfied, you can complain to the Data Protection Board of India;</li>
+          <li>ask to read this policy in English or in any language listed in the Eighth Schedule to the Constitution of India.</li>
+        </ul>
+        <p>
+          If you are in the EU, EEA or UK, you can also complain to your local data protection authority. In the UK, this is
+          the Information Commissioner’s Office (ICO).
+        </p>
+        <p>
+          If you are in California or another US state with a privacy law, you can ask to know, access, correct or delete the
+          personal data we hold about you. We do not sell or share personal data as those laws define it, and we do not use
+          sensitive personal data. We honour Global Privacy Control (GPC) signals. You may use an authorised agent to make a
+          request; we may ask them for proof of authority.
+        </p>
+      </>
+    ),
+  },
+  {
+    title: "10. Security",
+    content: (
+      <>
+        <p>
+          We protect your data with HTTPS encryption, hashed passwords, access controls and the security measures of our
+          providers. No system is perfectly secure, so please use a strong, unique password. If you find a security issue in
+          PrepInMinutes, please report it to {privacy}.
+        </p>
+        <p>
+          If a personal data breach affects you, we will tell you and the relevant authorities, including the Data Protection
+          Board of India, as the law requires.
+        </p>
+      </>
+    ),
+  },
+  {
+    title: "11. Changes to this policy",
     content: (
       <p>
-        Depending on where you live, you may have rights to access, correct,
-        delete, export, or restrict the processing of your personal information.
-        You can also stop using the service at any time. To make a privacy
-        request, contact us at{" "}
-        <a href="mailto:privacy@prepinminutes.com">privacy@prepinminutes.com</a>
-        . We may need to verify your identity before completing a request.
+        When we change this policy, we will post the new version here with a new date. If a change is important, we will tell
+        you by email or in the app before it takes effect.
       </p>
     ),
   },
   {
-    title: "7. Cookies and Similar Technologies",
+    title: "12. Contact us",
     content: (
-      <p>
-        We and our service providers may use cookies or similar technologies
-        that are necessary for authentication, security, preferences, and basic
-        product functionality. Your browser may allow you to control cookies,
-        though disabling necessary cookies can affect the service.
-      </p>
-    ),
-  },
-  {
-    title: "8. Children’s Privacy",
-    content: (
-      <p>
-        PrepInMinutes is not intended for children under 13, and we do not
-        knowingly collect personal information from children under 13. If you
-        believe a child has provided us with personal information, please
-        contact us so we can take appropriate action.
-      </p>
-    ),
-  },
-  {
-    title: "9. Changes to This Policy",
-    content: (
-      <p>
-        We may update this Privacy Policy as the service changes. We will post
-        the updated version on this page and revise the date below. Your
-        continued use of PrepInMinutes after an update means the updated policy
-        applies to your use of the service.
-      </p>
-    ),
-  },
-  {
-    title: "10. Contact Us",
-    content: (
-      <p>
-        Questions about this Privacy Policy or our privacy practices can be sent
-        to{" "}
-        <a href="mailto:privacy@prepinminutes.com">privacy@prepinminutes.com</a>
-        .
-      </p>
+      <ul>
+        <li>Privacy questions and requests: {privacy}</li>
+        <li>Grievance Officer: Saurav Kumar, {privacy}</li>
+        <li>Feedback and general questions: {contact}</li>
+      </ul>
     ),
   },
 ];
 
 export default function PrivacyPolicyPage() {
   return (
-    <div className="flex flex-1 flex-col bg-[#fbf9f4]">
-      <NavBar />
-      <main className="flex-1 px-4 py-14 sm:px-6 sm:py-20 lg:px-[120px]">
-        <article className="mx-auto max-w-3xl rounded-2xl border border-line bg-white px-6 py-8 shadow-[0_18px_50px_rgba(30,28,26,0.05)] sm:px-10 sm:py-12 lg:px-14">
-          <div className="mb-10 border-b border-line pb-8">
-            <p className="mb-3 text-sm font-semibold uppercase tracking-[0.14em] text-brand">
-              Legal
-            </p>
-            <h1 className="font-display text-4xl font-extrabold tracking-tight text-ink sm:text-5xl">
-              Privacy Policy
-            </h1>
-            <p className="mt-4 text-sm text-ink-muted">
-              Last updated: September 8, 2026
-            </p>
-          </div>
-
-          <div className="space-y-9 text-[15px] leading-7 text-ink-muted [&_a]:font-medium [&_a]:text-brand [&_a]:underline [&_a]:underline-offset-4 [&_li]:ml-5 [&_li]:list-disc [&_li]:pl-2 [&_p+p]:mt-4 [&_ul]:mt-4 [&_ul]:space-y-2">
-            <p>
-              PrepInMinutes (&quot;PrepInMinutes,&quot; &quot;we,&quot;
-              &quot;us,&quot; or &quot;our&quot;) respects your privacy. This
-              Privacy Policy explains what information we collect, how we use
-              it, and the choices available to you when you use our website and
-              interview preparation platform.
-            </p>
-
-            {sections.map((section) => (
-              <section key={section.title}>
-                <h2 className="mb-3 font-display text-xl font-bold text-ink">
-                  {section.title}
-                </h2>
-                {section.content}
-              </section>
-            ))}
-          </div>
-        </article>
-      </main>
-      <Footer />
-    </div>
+    <LegalPage
+      title="Privacy Policy"
+      updated="20 December 2026"
+      intro="PrepInMinutes (“we”, “us”, “our”) is an online service that helps you prepare for technical interviews. This policy explains what personal data we collect, why we use it, who we share it with, and the choices and rights you have. You can read it without signing in."
+      sections={sections}
+    />
   );
 }
