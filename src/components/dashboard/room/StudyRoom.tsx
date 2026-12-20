@@ -26,7 +26,7 @@ import { useSetupStatus } from "@/hooks/useSetupStatus";
 import { BrandMark } from "@/components/BrandMark";
 import { toTitleCase } from "@/lib/format";
 import styles from "./StudyRoom.module.css";
-import { ALL_AREAS_ENABLED, INTERVIEWS_ENABLED, RESULTS_ENABLED } from "@/lib/features";
+import { ALL_AREAS_ENABLED, INTERVIEWS_ENABLED, PLAN_ENABLED, RESULTS_ENABLED } from "@/lib/features";
 
 export type RoomPhase = "setup" | "prepare";
 
@@ -68,6 +68,7 @@ const ALL_NAV: NavItem[] = [
 ];
 /** Menus whose feature is switched off (see src/lib/features.ts). They stay visible, marked "Soon", and open a preview. */
 const SOON_MENUS = new Set([
+  ...(PLAN_ENABLED ? [] : ["/preparation-plan"]),
   ...(INTERVIEWS_ENABLED ? [] : ["/mock-interview"]),
   ...(ALL_AREAS_ENABLED ? [] : ["/practice"]),
   ...(RESULTS_ENABLED ? [] : ["/evaluation", "/revision"]),
