@@ -1,6 +1,6 @@
 /* The live scenes use the lesson colours. The layout answers to the width of its own box, like PrepWorkflow. */
 .root {
-  --card: #fbf6ef;
+  --card: #fff;
   --ink: #2a2622;
   --muted: #6f665c;
   --line: #e2d6c6;
@@ -742,4 +742,8 @@
   .root .steps {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+}
+
+.root {
+  position: relative;
 }

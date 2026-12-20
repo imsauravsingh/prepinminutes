@@ -1,7 +1,7 @@
 /* PrepWorkflow uses the lesson colours. The layout answers to the width of its own box. */
 .root {
   --paper: #f4ebe0;
-  --card: #fbf6ef;
+  --card: #fff;
   --sheet: #fffaf3;
   --ink: #2a2622;
   --muted: #6f665c;
@@ -97,8 +97,8 @@
   overflow: hidden;
   border: 1.5px solid var(--line-2);
   border-radius: 14px;
-  background-color: #f7efe4;
-  background-image: radial-gradient(circle, #d9cbb7 1.1px, transparent 1.6px);
+  background-color: #fff;
+  background-image: none;
   background-size: var(--dot, 24px) var(--dot, 24px);
   background-position: var(--dot-x, 0) var(--dot-y, 0);
   aspect-ratio: 8 / 5;

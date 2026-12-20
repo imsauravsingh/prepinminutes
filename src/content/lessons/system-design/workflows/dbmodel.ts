@@ -5,6 +5,7 @@ import { down, fact, ok, plain, wait } from "./stageKit";
 /* Relational vs NoSQL. One job in every scene: the food app stores orders (a customer, a restaurant, some items). Numbers illustrative. */
 export const dbCompareScene: RaceWaitSpec = {
   kind: "race-wait",
+  manual: true,
   title: "The same food orders, stored two ways",
   lanes: [
     { name: "Relational (SQL)", what: "Tables of rows, linked by ids" },
@@ -13,6 +14,7 @@ export const dbCompareScene: RaceWaitSpec = {
   steps: [
     {
       name: "Store an order",
+      bubble: { title: "How an order is stored", parts: [{ label: "Relational (SQL)", text: "Each fact is stored once." }, { label: "NoSQL (document)", text: "The whole order sits in one place." }] },
       lanes: [
         {
           lines: [],
@@ -28,6 +30,7 @@ export const dbCompareScene: RaceWaitSpec = {
     },
     {
       name: "Show one order",
+      bubble: { title: "Reading one order", parts: [{ label: "Relational (SQL)", text: "Correct, but 3 lookups." }, { label: "NoSQL (document)", text: "One read. Fast, and it scales by key." }] },
       differs: "They split here",
       lanes: [
         {
@@ -44,6 +47,7 @@ export const dbCompareScene: RaceWaitSpec = {
     },
     {
       name: "Add a new field",
+      bubble: { title: "Adding a field later", parts: [{ label: "Relational (SQL)", text: "Careful, and planned ahead." }, { label: "NoSQL (document)", text: "No migration. The code must handle both shapes." }] },
       lanes: [
         {
           lines: [],
@@ -59,6 +63,7 @@ export const dbCompareScene: RaceWaitSpec = {
     },
     {
       name: "A new question",
+      bubble: { title: "A question nobody planned", parts: [{ label: "Relational (SQL)", text: "Any question, no redesign." }, { label: "NoSQL (document)", text: "Cost: design for your questions first." }] },
       differs: "They split again",
       lanes: [
         {

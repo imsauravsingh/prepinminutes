@@ -11,6 +11,7 @@ const stack = (w: number, h: number) =>
   Object.fromEntries(["http", "tls", "https"].map((id, i) => [id, { x: 0, y: i * (h + 10), w, h }]));
 
 export const compareWorkflow = makeMap({
+  manual: true,
   title: "HTTP, TLS and HTTPS side by side",
   tallBelow: 480,
   begin: "One login, three lanes. Watch them together.",

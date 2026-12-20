@@ -119,7 +119,7 @@ export function LessonPlayer({ lesson, crumb, onFinish, finishLabel = "Start the
   // PrepFlow with Configuration: the authored step, or what the "Try it" settings make of it
   // Sub-steps: what is open inside the current step. A step that was never touched shows its starting state.
   const [subState, setSubState] = useState<{ step: number; opened: string[] } | null>(null);
-  const lightLesson = lesson.steps.some((st) => st.overview?.tone === "light");
+  const lightLesson = true; // every lesson: white, bubble-style side panels, dotted line (see docs/LESSON-DESIGN-STANDARD.md)
   const subSteps = subStepsOf(lesson.steps[cur]);
   const opened = subState?.step === cur ? subState.opened : (subSteps?.initial ?? []);
   const setOpened = (ids: string[]) => setSubState({ step: cur, opened: ids });

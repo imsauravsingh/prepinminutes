@@ -5,7 +5,7 @@ import { Pause, Play, RotateCcw, StepForward, ZoomIn, ZoomOut } from "lucide-rea
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { LessonBar } from "@/components/lessons/LessonBar";
 import { cameraAt, LAYOUTS } from "./layout";
-import { buildMap, MapPlan, mapStory } from "./map";
+import { buildMap, MapPlan, mapStory, type MapRun } from "./map";
 import type { WorkflowMap } from "./mapTypes";
 import { MapScene } from "./MapScene";
 import { buildRun, storyOf } from "./run";
@@ -21,6 +21,15 @@ export type After = { name: string; part?: boolean; go: () => void };
 type Glide = { from: number; to: number; at: number; length: number };
 
 /** What the player needs from either kind of lesson: its length, its status lines and its simulation. */
+/** The node the latest trip stop has reached by time `t`. */
+const latestStop = (run: MapRun, t: number) =>
+  run.journeys
+    .flatMap((j) => j.legs)
+    .filter((l) => l.arrive <= t + 0.001)
+    .sort((a, b) => a.arrive - b.arrive)
+    .at(-1)
+    ?.stop.at.split(".")[0];
+
 const modelOf = (spec: WorkflowLesson | WorkflowMap) =>
   spec.kind === "workflow"
     ? { kind: spec.kind, spec, run: buildRun(spec) }
@@ -68,10 +77,11 @@ export function PrepWorkflow({
     () => (model.kind === "workflow" ? storyOf(model.run, level < 2 ? worker : undefined) : mapStory(model.run, level)),
     [model, level, worker],
   );
-  const talks = model.kind === "workflow-map" ? model.spec.talks : undefined;
+  // The dotted line points at the part of the picture the story is at: set by hand (`talks`), or else the latest stop reached.
   const talk =
     model.kind === "workflow-map"
-      ? model.spec.talks?.findLast((x) => x.t <= now.t + 0.001 && (!x.show || (level >= x.show[0] && level <= x.show[1])))
+      ? (model.spec.talks?.findLast((x) => x.t <= now.t + 0.001 && (!x.show || (level >= x.show[0] && level <= x.show[1]))) ??
+        (model.spec.talks ? undefined : { at: latestStop(model.run, now.t) }))
       : undefined;
   const said = story.findLast((s) => s.t <= now.t + 0.001) ?? story[0];
 
@@ -360,7 +370,7 @@ export function PrepWorkflow({
       </div>
 
       <PanelLink host={root.current} target={talk?.at ? `[data-map-node="${talk.at}"]` : undefined} />
-      <div className={styles.panel} data-comic-panel={talks ? "" : undefined} role="tabpanel" id="wf-panel" aria-labelledby={count > 1 ? `wf-tab-${level}` : undefined}>
+      <div className={styles.panel} data-comic-panel="" role="tabpanel" id="wf-panel" aria-labelledby={count > 1 ? `wf-tab-${level}` : undefined}>
         <div key={level} className={styles.panelIn}>
           {heading && <p className={styles.heading}>{heading}</p>}
           {count > 1 && (

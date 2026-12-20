@@ -33,7 +33,7 @@ export function CacheWait({ spec, before, after }: { spec: CacheWaitSpec; before
     setPlaying(!calm());
   }, []);
   useEffect(() => {
-    const first = requestAnimationFrame(start);
+    const first = requestAnimationFrame(() => setNow(calm() ? 99 : 0)); // opens paused: Next, or Play, moves on
     return () => cancelAnimationFrame(first);
   }, [start]);
   useEffect(() => {

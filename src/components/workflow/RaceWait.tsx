@@ -13,6 +13,7 @@ import type { After } from "./PrepWorkflow";
 import frame from "./LiveScene.module.css";
 import styles from "./RaceWait.module.css";
 import { ClientBubble } from "./ClientBubble";
+import { LinkToPanel } from "./PanelLink";
 
 const mono = JetBrains_Mono({ subsets: ["latin"], weight: ["700"], variable: "--font-lesson-mono" });
 /** Real seconds between two messages. */
@@ -233,7 +234,8 @@ export function RaceWait({ spec, before, after }: { spec: RaceWaitSpec; before?:
         </div>
       </div>
 
-      <aside className={frame.panel} aria-label={`${spec.lanes.map((l) => l.name).join(" and ")} compared`}>
+      <aside className={frame.panel} aria-label={`${spec.lanes.map((l) => l.name).join(" and ")} compared`} data-comic-panel="">
+        {!spec.steps[at]?.bubble && <LinkToPanel over target={`[data-step="${at}"]`} />}
         <ClientBubble who={spec.steps[at]?.bubble?.title} parts={spec.steps[at]?.bubble?.parts} over target={`[data-step="${at}"]`} />
         {spec.sections.map((part) => (
           <section key={part.title}>
