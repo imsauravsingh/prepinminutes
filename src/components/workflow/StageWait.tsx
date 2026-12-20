@@ -6,6 +6,7 @@
  */
 import { Check, Pause, Play, RotateCcw } from "lucide-react";
 import { Fragment, useCallback, useEffect, useMemo, useState, type CSSProperties } from "react";
+import { LinkToPanel } from "./PanelLink";
 import { LessonBar } from "@/components/lessons/LessonBar";
 import type { After } from "./PrepWorkflow";
 import { caseKey, caseLine, type StageBox, type StageWaitSpec } from "./stageRules";
@@ -34,7 +35,7 @@ export function StageWait({ spec, before, after }: { spec: StageWaitSpec; before
     setPlaying(!calm());
   }, []);
   useEffect(() => {
-    const first = requestAnimationFrame(start);
+    const first = requestAnimationFrame(() => setNow(calm() ? 99 : 0)); // opens paused: Next, or Play, moves on
     return () => cancelAnimationFrame(first);
   }, [start]);
   useEffect(() => {
@@ -80,6 +81,7 @@ export function StageWait({ spec, before, after }: { spec: StageWaitSpec; before
   return (
     <div
       className={frame.root}
+      data-bubble-host=""
       onKeyDown={(e) => e.key === " " && (e.target as HTMLElement).closest("button") && e.stopPropagation()}
     >
       <div className={frame.main}>
@@ -162,7 +164,8 @@ export function StageWait({ spec, before, after }: { spec: StageWaitSpec; before
         </div>
       </div>
 
-      <aside className={frame.panel} aria-label="What is happening">
+      <aside className={frame.panel} aria-label="What is happening" data-comic-panel="">
+        <LinkToPanel over target='[aria-current="step"]' />
         <p className={frame.kicker}>{spec.heading}</p>
         <p className={frame.case}>{line}</p>
         <div aria-live="polite">

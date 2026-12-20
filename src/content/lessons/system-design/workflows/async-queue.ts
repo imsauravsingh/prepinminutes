@@ -152,6 +152,7 @@ const queue = (title: string, from = 0, back?: boolean) => ({
 const box = (x: number, y: number, w: number, h: number) => ({ x, y, w, h });
 
 export const asyncQueueWorkflow = makeMap({
+  manual: true,
   heading: "Asynchronous",
   title: "Asynchronous work: email and kitchen ticket through a queue",
   begin: "Nothing here makes you wait. Messages carry the work.",

@@ -31,6 +31,7 @@ import { PrepCompare } from "./PrepCompare";
 import { ExchangeView } from "./ExchangeView";
 import { Board } from "./Board";
 import { subStepsOf } from "./subSteps";
+import { PanelLink } from "@/components/workflow/PanelLink";
 import { LessonBar } from "./LessonBar";
 import { firstIds } from "./reveal";
 import { PrepSim } from "@/components/sim/PrepSim";
@@ -104,13 +105,14 @@ export function LessonPlayer({ lesson, crumb, onFinish, finishLabel = "Start the
     metricsWatch.current.observe(el);
   }, []);
   const rootRef = useRef<HTMLDivElement>(null);
+  const [rootEl, setRootEl] = useState<HTMLDivElement | null>(null);
   const [isFull, setIsFull] = useState(false);
   const sceneRef = useRef<LessonScene | null>(null);
   const [cur, setCur] = useState(0);
   /** Intro points shown one by one before the drill: index of the one on screen. */
   const [introPanel, setIntroPanel] = useState(0);
   const [prev, setPrev] = useState(0);
-  const [paused, setPaused] = useState(false);
+  const [paused, setPaused] = useState(true); // never plays by itself: Next steps, Play plays
   const [walkthroughSpeed, setWalkthroughSpeed] = useState(1);
   const [simRun, setSimRun] = useState(0);
   const total = lesson.steps.length;
@@ -118,6 +120,7 @@ export function LessonPlayer({ lesson, crumb, onFinish, finishLabel = "Start the
   // PrepFlow with Configuration: the authored step, or what the "Try it" settings make of it
   // Sub-steps: what is open inside the current step. A step that was never touched shows its starting state.
   const [subState, setSubState] = useState<{ step: number; opened: string[] } | null>(null);
+  const lightLesson = true; // every lesson: white, bubble-style side panels, dotted line (see docs/LESSON-DESIGN-STANDARD.md)
   const subSteps = subStepsOf(lesson.steps[cur]);
   const opened = subState?.step === cur ? subState.opened : (subSteps?.initial ?? []);
   const setOpened = (ids: string[]) => setSubState({ step: cur, opened: ids });
@@ -136,6 +139,14 @@ export function LessonPlayer({ lesson, crumb, onFinish, finishLabel = "Start the
       }
     : cfg.view;
   const override = activeFocus ? s : cfg.override;
+  // The block the panel is explaining (see LessonStep.explains): set on the step, else worked out from its data.
+  const explained =
+    s.explains ?? Object.keys(s.badges ?? {}).find((id) => s.show.includes(id)) ?? s.flows?.at(-1)?.to ?? s.show.at(-1);
+  const sceneTarget = s.database
+    ? '[data-kind="slab"][data-explained]'
+    : explained && !s.board && !s.explain && !s.overview && !s.compare && !s.sim && !s.simChapters && !s.scene
+      ? `[data-lesson-node="${explained}"]`
+      : "[data-lesson-stage]"; // boards, cards, tables: the whole working area is the part being explained
   const showTrafficControls = !s.board && !s.explain && !s.overview && !s.compare;
   // metrics flash when their value differs from what was on screen a moment ago
   const [shown, setShown] = useState(s.metrics);
@@ -296,7 +307,15 @@ export function LessonPlayer({ lesson, crumb, onFinish, finishLabel = "Start the
   );
 
   return (
-    <div className={`${styles.root} ${mono.variable} ${intro ? styles.overviewPage : ""}`} ref={rootRef}>
+    <div
+      className={`${styles.root} ${mono.variable} ${intro ? styles.overviewPage : ""} ${lightLesson ? styles.lightLesson : ""}`}
+      ref={(el) => {
+        rootRef.current = el;
+        setRootEl(el);
+      }}
+      data-bubble-host=""
+    >
+      {lightLesson && <PanelLink host={rootEl} target="[data-point-now]" fallback={sceneTarget} last={!!s.database} clear={s.database ? '[data-kind="slab"],[data-kind="app"],[data-kind="card"],[data-kind="callout"]' : undefined} />}
       <section className={`${styles.card} ${styles.sceneCard}`}>
         <div className={styles.head}>
           <div>
@@ -341,6 +360,7 @@ export function LessonPlayer({ lesson, crumb, onFinish, finishLabel = "Start the
                 intro.drill && (
                   <div className={styles.drill}>
                     <div
+                      data-bubble-host
                       className={styles.drillBody}
                       // On phones the tables stack, so the box grows with them.
                       style={
@@ -397,7 +417,7 @@ export function LessonPlayer({ lesson, crumb, onFinish, finishLabel = "Start the
               {stageTools}
             </LessonBar>
           )}
-          <div className={`${styles.stage} ${s.database || s.simChapters?.some((c) => c.sim.kind === "database") ? styles.dbStage : ""} ${s.database?.plain?.compact ? styles.dbCompact : ""}`} ref={stageRef}>
+          <div data-lesson-stage="" className={`${styles.stage} ${s.database || s.simChapters?.some((c) => c.sim.kind === "database") ? styles.dbStage : ""} ${s.database?.plain?.compact ? styles.dbCompact : ""}`} ref={stageRef}>
             <svg aria-hidden={(s.explain || s.overview || s.compare) && !s.sceneTab ? true : undefined} style={s.overview && !intro && s.show.length === 0 ? { visibility: "hidden" } : undefined} ref={svgRef} preserveAspectRatio="xMidYMid meet" aria-label="Animated diagram" />
             {/* Only the numbers this step has; no box when it has none. */}
             {lesson.metricsSpec.some((m) => hasValue(s.metrics[m.id])) && (
@@ -527,7 +547,7 @@ export function LessonPlayer({ lesson, crumb, onFinish, finishLabel = "Start the
       </section>
 
       {!intro && <aside className={styles.side}>
-        <div className={`${styles.card} ${styles.panel}`}>
+        <div className={`${styles.card} ${styles.panel}`} data-comic-panel="">
           <div className={styles.panelTop}>
             <span>
               STEP {cur + 1} / {total}

@@ -8,6 +8,7 @@ import { Check, Pause, Play, RotateCcw } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState, type CSSProperties } from "react";
 import { LessonBar } from "@/components/lessons/LessonBar";
 import type { After } from "./PrepWorkflow";
+import { LinkToPanel } from "./PanelLink";
 import { CacheArt } from "./CacheArt";
 import { runCache, cacheFacts, cacheScene, type CacheWaitSpec } from "./cacheRules";
 import frame from "./LiveScene.module.css";
@@ -33,7 +34,7 @@ export function CacheWait({ spec, before, after }: { spec: CacheWaitSpec; before
     setPlaying(!calm());
   }, []);
   useEffect(() => {
-    const first = requestAnimationFrame(start);
+    const first = requestAnimationFrame(() => setNow(calm() ? 99 : 0)); // opens paused: Next, or Play, moves on
     return () => cancelAnimationFrame(first);
   }, [start]);
   useEffect(() => {
@@ -82,6 +83,7 @@ export function CacheWait({ spec, before, after }: { spec: CacheWaitSpec; before
   return (
     <div
       className={frame.root}
+      data-bubble-host=""
       onKeyDown={(e) => e.key === " " && (e.target as HTMLElement).closest("button") && e.stopPropagation()}
     >
       <div className={frame.main}>
@@ -167,7 +169,8 @@ export function CacheWait({ spec, before, after }: { spec: CacheWaitSpec; before
         </div>
       </div>
 
-      <aside className={frame.panel} aria-label="What is happening">
+      <aside className={frame.panel} aria-label="What is happening" data-comic-panel="">
+        <LinkToPanel over target='[aria-current="step"]' />
         <p className={frame.kicker}>{spec.heading}</p>
         <p className={frame.case}>{run.caseLine}</p>
         <div aria-live="polite">

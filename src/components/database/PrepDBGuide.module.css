@@ -134,3 +134,11 @@
     animation: none;
   }
 }
+
+/* `plain.bubbles`: the panel itself is the speech bubble. */
+.guide .card[data-comic-panel] {
+  background: #fff;
+  border: 2px solid #2a2622;
+  border-radius: 18px;
+  box-shadow: 3px 4px 0 #2a2622;
+}

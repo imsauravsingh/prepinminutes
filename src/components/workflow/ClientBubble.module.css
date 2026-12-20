@@ -1,0 +1,24 @@
+.parts {
+  display: grid;
+  gap: 8px;
+  margin-top: 4px;
+}
+.part {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.4;
+}
+.part b {
+  display: inline-block;
+  margin-right: 6px;
+  padding: 0 6px;
+  border-radius: 6px;
+  background: #2a2622;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+}
+.part[data-i="1"] b {
+  background: #e5484d;
+}

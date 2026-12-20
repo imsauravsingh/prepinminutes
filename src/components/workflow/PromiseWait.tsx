@@ -8,6 +8,7 @@
 import { JetBrains_Mono } from "next/font/google";
 import { Check, Pause, Play, RotateCcw, Smartphone } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState, type CSSProperties } from "react";
+import { LinkToPanel } from "./PanelLink";
 import { LessonBar } from "@/components/lessons/LessonBar";
 import type { After } from "./PrepWorkflow";
 import { allowed, CHARGES, copiesAfter, kind, runPromise, span, type Pick, type PromiseWaitSpec } from "./promiseRules";
@@ -35,7 +36,7 @@ export function PromiseWait({ spec, before, after }: { spec: PromiseWaitSpec; be
   }, []);
   // It plays by itself once; with less motion the finished picture is there from the start.
   useEffect(() => {
-    const first = requestAnimationFrame(start);
+    const first = requestAnimationFrame(() => setNow(calm() ? 99 : 0)); // opens paused: Next, or Play, moves on
     return () => cancelAnimationFrame(first);
   }, [start]);
   useEffect(() => {
@@ -91,6 +92,7 @@ export function PromiseWait({ spec, before, after }: { spec: PromiseWaitSpec; be
   return (
     <div
       className={`${frame.root} ${mono.variable}`}
+      data-bubble-host=""
       // Space presses the focused button here; a lesson page would otherwise use it to pause.
       onKeyDown={(e) => e.key === " " && (e.target as HTMLElement).closest("button") && e.stopPropagation()}
     >
@@ -155,7 +157,8 @@ export function PromiseWait({ spec, before, after }: { spec: PromiseWaitSpec; be
         </div>
       </div>
 
-      <aside className={frame.panel} aria-label="What is happening">
+      <aside className={frame.panel} aria-label="What is happening" data-comic-panel="">
+        <LinkToPanel over target='[aria-current="step"]' />
         <p className={frame.kicker}>{spec.heading}</p>
         <p className={frame.case}>{run.caseLine}</p>
         <div aria-live="polite">

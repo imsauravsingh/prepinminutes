@@ -248,6 +248,7 @@ function Canvas({
                 key={node.id}
                 data-node={node.id}
                 data-kind={node.kind}
+                data-explained={node.kind === "slab" && node.text === (frames[stage]?.explains ?? frames[stage]?.tables.at(-1)?.name) ? "" : undefined}
                 data-zone={node.zone}
                 data-state={node.state}
                 data-opens={node.opens}

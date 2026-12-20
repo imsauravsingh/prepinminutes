@@ -6,6 +6,7 @@
  * OrderWatch and OrderCount use it.
  */
 import { JetBrains_Mono } from "next/font/google";
+import { LinkToPanel } from "./PanelLink";
 import { Hourglass, Pause, Play, RotateCcw, StepForward } from "lucide-react";
 import { useCallback, useEffect, useState, type CSSProperties, type ReactNode } from "react";
 import { LessonBar } from "@/components/lessons/LessonBar";
@@ -196,6 +197,7 @@ export function LiveScene({
   return (
     <div
       className={`${styles.root} ${mono.variable}`}
+      data-bubble-host=""
       // Space presses the focused button here; a lesson page would otherwise use it to pause.
       onKeyDown={(e) => e.key === " " && (e.target as HTMLElement).closest("button") && e.stopPropagation()}
     >
@@ -301,7 +303,8 @@ export function LiveScene({
         </div>
       </div>
 
-      <aside className={styles.panel} aria-label="What is happening">
+      <aside className={styles.panel} aria-label="What is happening" data-comic-panel="">
+        <LinkToPanel over target='[aria-current="step"]' />
         <p className={styles.kicker}>{heading}</p>
         <p className={styles.case}>{caseLine}</p>
         <div aria-live="polite">

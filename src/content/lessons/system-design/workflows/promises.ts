@@ -7,6 +7,7 @@ import type { PromiseWaitSpec } from "@/components/workflow/promiseRules";
  */
 export const promiseCompareScene: RaceWaitSpec = {
   kind: "race-wait",
+  manual: true,
   title: "One food order. Three different ways it can fail.",
   lanes: [
     { name: "Availability", what: "Is it up now?" },
@@ -16,6 +17,7 @@ export const promiseCompareScene: RaceWaitSpec = {
   steps: [
     {
       name: "Send the order",
+      bubble: { title: "What each one promises", parts: [{ label: "Availability", text: "Order Service must answer." }, { label: "Reliability", text: "Payment Service must charge once." }, { label: "Durability", text: "The database must keep it." }] },
       lanes: [
         {
           lines: [],
@@ -36,6 +38,7 @@ export const promiseCompareScene: RaceWaitSpec = {
     },
     {
       name: "Something breaks",
+      bubble: { title: "When something breaks", parts: [{ label: "Availability", text: "The work cannot even start." }, { label: "Reliability", text: "It is up. The work is wrong." }, { label: "Durability", text: "It is up. The data is gone." }] },
       differs: "The break is here",
       lanes: [
         {
@@ -57,6 +60,7 @@ export const promiseCompareScene: RaceWaitSpec = {
     },
     {
       name: "What the customer sees",
+      bubble: { title: "Who notices, and when", parts: [{ label: "Availability", text: "You can see it at once." }, { label: "Reliability", text: "It can hide for days." }, { label: "Durability", text: "You only notice when you look." }] },
       lanes: [
         {
           lines: [],
@@ -77,6 +81,7 @@ export const promiseCompareScene: RaceWaitSpec = {
     },
     {
       name: "What comes back, what it costs",
+      bubble: { title: "What fixes it, and the price", parts: [{ label: "Availability", text: "Pay for spare servers." }, { label: "Reliability", text: "Pay in careful code." }, { label: "Durability", text: "Pay in extra copies." }] },
       lanes: [
         {
           lines: [],
