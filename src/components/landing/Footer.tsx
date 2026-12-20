@@ -68,7 +68,7 @@ export function Footer() {
             <a href="/privacy-policy" className="hover:text-ink">
               Privacy Policy
             </a>
-            <a href="#" className="hover:text-ink">
+            <a href="/terms" className="hover:text-ink">
               Terms of Service
             </a>
           </div>

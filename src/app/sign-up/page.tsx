@@ -619,7 +619,11 @@ function SignUpContent() {
         </p>
 
         <p className="text-[11px] text-ink-muted leading-relaxed">
-          By signing up, you agree to our{" "}
+          By signing up, you confirm you are 18 or older and agree to our{" "}
+          <Link href="/terms" className="font-medium text-ink underline">
+            Terms
+          </Link>{" "}
+          and{" "}
           <Link href="/privacy-policy" className="font-medium text-ink underline">
             Privacy Policy
           </Link>.

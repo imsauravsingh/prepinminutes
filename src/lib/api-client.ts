@@ -229,6 +229,7 @@ async function handleResponse<T>(res: Response): Promise<T> {
         currentPath.startsWith("/forgot-password") ||
         currentPath.startsWith("/reset-password") ||
         currentPath.startsWith("/privacy-policy") ||
+        currentPath.startsWith("/terms") ||
         currentPath.startsWith("/coming-soon") ||
         currentPath.startsWith("/admin");
 
