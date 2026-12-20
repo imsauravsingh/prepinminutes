@@ -1,5 +1,6 @@
+import { useEffect, useRef, useState } from "react";
 import styles from "./PrepDBGuide.module.css";
-import { PrepDBBubble } from "./PrepDBBubble";
+import { PanelLink } from "../workflow/PanelLink";
 import type { DatabaseLesson } from "./types";
 
 /**
@@ -28,11 +29,16 @@ export function PrepDBGuide({
   const from = stages[at]?.from ?? 0;
   const points = frames.slice(from, stages[at + 1]?.from ?? frames.length);
   const name = stages[at]?.label.replace(/^\d+\s*·\s*/, "");
+  // With `plain.bubbles`: the panel is the bubble, and a dotted line joins it to the newest table.
+  const own = useRef<HTMLElement>(null);
+  const [host, setHost] = useState<HTMLElement | null>(null);
+  useEffect(() => setHost(own.current?.closest<HTMLElement>("[data-bubble-host]") ?? null), []);
 
   return (
-    <aside className={styles.guide} aria-label="Where you are">
+    <aside className={styles.guide} aria-label="Where you are" ref={own}>
+      {spec.plain?.bubbles && <PanelLink host={host} target='[data-kind="slab"]' last />}
       <div>
-        <div className={styles.card}>
+        <div className={styles.card} data-comic-panel={spec.plain?.bubbles ? "" : undefined}>
           {(step !== undefined || tag) && (
             <div className={styles.top}>
               {step !== undefined && (
@@ -54,7 +60,6 @@ export function PrepDBGuide({
               ))}
             </div>
             {now && now.label !== name && <b>{now.label}</b>}
-            {spec.plain?.bubbles && <PrepDBBubble spec={spec} here={here} />}
             {now?.note && <p>{now.note}</p>}
             {now?.explain?.split("\n\n").map((text) => (
               <p key={text}>{text}</p>

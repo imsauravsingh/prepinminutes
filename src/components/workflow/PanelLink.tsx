@@ -16,13 +16,18 @@ interface Line {
  * A pulsing dot on the part of the picture that is being explained, joined by a dotted line to the side panel
  * (`[data-comic-panel]`) in the same host (`[data-bubble-host]`). Nothing is drawn when the part is not on screen.
  */
-export function PanelLink({ host, target }: { host: HTMLElement | null; target?: string }) {
+export function PanelLink({ host, target, last }: { host: HTMLElement | null; target?: string; /** Of several matches, the last one that is on screen. */ last?: boolean }) {
   const [line, setLine] = useState<Line | null>(null);
 
   useEffect(() => {
     if (!host || !target) return setLine(null);
     const place = () => {
-      const spot = host.querySelector<HTMLElement | SVGElement>(target);
+      const all = [...host.querySelectorAll<HTMLElement | SVGElement>(target)];
+      const seen = all.filter((n) => {
+        const c = getComputedStyle(n);
+        return c.visibility === "visible" && Number(c.opacity) > 0.3;
+      });
+      const spot = last ? seen.at(-1) : all[0];
       const panel = host.querySelector<HTMLElement>("[data-comic-panel]");
       if (!spot || !panel || Number(spot.getAttribute("opacity") ?? 1) < 0.3) return setLine(null);
       const area = host.getBoundingClientRect();
