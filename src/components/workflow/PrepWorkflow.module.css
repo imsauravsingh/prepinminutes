@@ -931,3 +931,11 @@
 :global([data-tone="light"]) .stage .svg [data-box="floor"] {
   fill: #fff;
 }
+
+/* Comic style: the panel looks like the speech bubble, and a dotted line from the picture points at it. */
+.panel[data-comic-panel] {
+  background: #fff;
+  border: 2px solid #2a2622;
+  border-radius: 18px;
+  box-shadow: 3px 4px 0 #2a2622;
+}

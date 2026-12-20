@@ -44,6 +44,7 @@ const trips: MapTrip[] = [
 
 const map = makeMap({
   title: "UDP, calling your delivery partner",
+  manual: true,
   begin: "You call the delivery partner from the app and say: “Come to the blue gate”.",
   follow: "udp",
   nodes: {
@@ -85,12 +86,20 @@ const map = makeMap({
       show: [2, 3],
     },
   },
-  wide: ["app", "port hello|udp|gone / _|udp|lost", "net", "server|partner|heard"],
+  wide: ["app", "_|udp|port hello gone", "_|net|lost", "server|partner|heard"],
   tall: ["app / port hello", "udp", "gone / lost", "net", "server _*2", "partner heard*2"],
-  gaps: [50, 40],
+  gaps: [70, 40],
   links: ["app>udp@3-4", "udp>net", "net>server", "server>partner", "port~udp.0", "hello~udp.1", "gone~udp.1", "partner~heard"],
   trips,
   events: [at(13, "“to the” never came. The call just goes on.")],
+  talks: [
+    { t: 0, at: "udp" },
+    { t: 1.6, at: "udp" },
+    { t: 5.5, at: "udp" },
+    { t: 6.6, at: "net" },
+    { t: 9.7, at: "udp" },
+    { t: 11.95, at: "partner" },
+  ],
   levels: [
     {
       name: "One word",

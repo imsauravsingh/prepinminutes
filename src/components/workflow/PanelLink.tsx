@@ -1,0 +1,74 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
+import styles from "../database/PrepDBBubble.module.css";
+
+interface Line {
+  link: boolean;
+  /** y of the run above the picture, and x of the run beside the panel. */
+  via?: { y: number; x: number };
+  dot: { x: number; y: number };
+  join: { x: number; y: number };
+}
+
+/**
+ * A pulsing dot on the part of the picture that is being explained, joined by a dotted line to the side panel
+ * (`[data-comic-panel]`) in the same host (`[data-bubble-host]`). Nothing is drawn when the part is not on screen.
+ */
+export function PanelLink({ host, target }: { host: HTMLElement | null; target?: string }) {
+  const [line, setLine] = useState<Line | null>(null);
+
+  useEffect(() => {
+    if (!host || !target) return setLine(null);
+    const place = () => {
+      const spot = host.querySelector<HTMLElement | SVGElement>(target);
+      const panel = host.querySelector<HTMLElement>("[data-comic-panel]");
+      if (!spot || !panel || Number(spot.getAttribute("opacity") ?? 1) < 0.3) return setLine(null);
+      const area = host.getBoundingClientRect();
+      const a = spot.getBoundingClientRect();
+      const b = panel.getBoundingClientRect();
+      const side = b.left >= a.right - 4; // the panel is beside the picture; on a narrow box it is below it
+      const frame = (spot as SVGElement).ownerSVGElement?.getBoundingClientRect();
+      // Parts in the lower half leave downwards, the rest upwards, so the line never crosses a box.
+      const low = !!frame && (a.top + a.bottom) / 2 > (frame.top + frame.bottom) / 2;
+      const dot = side ? { x: (a.left + a.right) / 2, y: low ? a.bottom : a.top } : { x: (a.left + a.right) / 2, y: a.bottom };
+      const y = Math.min(Math.max(dot.y, b.top + 24), b.bottom - 24);
+      const join = side ? { x: b.left, y } : { x: (b.left + b.right) / 2, y: b.top };
+      const rel = (p: { x: number; y: number }) => ({ x: Math.round(p.x - area.left), y: Math.round(p.y - area.top) });
+      const next: Line = { link: side, dot: rel(dot), join: rel(join) };
+      // Over the top of the picture, so the line never crosses a box.
+      if (side) {
+        const run = frame ? (low ? frame.bottom - 12 : frame.top + 12) : a.top - 30;
+        const y = rel({ x: 0, y: run }).y;
+        next.via = { y: low ? Math.max(y, next.dot.y + 8) : Math.min(y, next.dot.y - 8), x: next.join.x - 14 };
+      }
+      setLine((old) => (old && JSON.stringify(old) === JSON.stringify(next) ? old : next));
+    };
+    place();
+    const timer = setInterval(place, 150);
+    window.addEventListener("resize", place);
+    return () => {
+      clearInterval(timer);
+      window.removeEventListener("resize", place);
+    };
+  }, [host, target]);
+
+  if (!host || !line) return null;
+  return createPortal(
+    <svg className={styles.line} aria-hidden>
+      {line.link && (
+        <path
+          d={
+            line.via
+              ? `M${line.dot.x} ${line.dot.y}V${line.via.y}H${line.via.x}V${line.join.y}H${line.join.x}`
+              : `M${line.join.x} ${line.join.y}L${line.dot.x} ${line.dot.y}`
+          }
+        />
+      )}
+      <circle className={styles.ring} cx={line.dot.x} cy={line.dot.y} r="9" />
+      <circle cx={line.dot.x} cy={line.dot.y} r="5" />
+    </svg>,
+    host,
+  );
+}

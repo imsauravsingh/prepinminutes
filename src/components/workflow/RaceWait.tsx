@@ -12,6 +12,7 @@ import type { RaceWaitSpec } from "./mapTypes";
 import type { After } from "./PrepWorkflow";
 import frame from "./LiveScene.module.css";
 import styles from "./RaceWait.module.css";
+import { ClientBubble } from "./ClientBubble";
 
 const mono = JetBrains_Mono({ subsets: ["latin"], weight: ["700"], variable: "--font-lesson-mono" });
 /** Real seconds between two messages. */
@@ -43,10 +44,11 @@ export function RaceWait({ spec, before, after }: { spec: RaceWaitSpec; before?:
   useEffect(() => {
     const first = requestAnimationFrame(() => {
       if (calm()) setT(total);
+      else if (spec.manual) setT(ends[0]);
       else setPlaying(true);
     });
     return () => cancelAnimationFrame(first);
-  }, [total]);
+  }, [total, spec.manual, ends]);
   useEffect(() => {
     if (!playing) return;
     const next = setTimeout(
@@ -93,6 +95,8 @@ export function RaceWait({ spec, before, after }: { spec: RaceWaitSpec; before?:
   return (
     <div
       className={`${frame.root} ${mono.variable}`}
+      data-bubble-host=""
+      style={{ position: "relative" }}
       // Space presses the focused button here; a lesson page would otherwise use it to pause.
       onKeyDown={(e) => e.key === " " && (e.target as HTMLElement).closest("button") && e.stopPropagation()}
     >
@@ -136,6 +140,7 @@ export function RaceWait({ spec, before, after }: { spec: RaceWaitSpec; before?:
                   type="button"
                   className={styles.step}
                   style={place(s)}
+                  data-step={s}
                   aria-current={now ? "step" : undefined}
                   data-differs={moment.differs ? true : undefined}
                   onClick={() => open(s)}
@@ -229,6 +234,7 @@ export function RaceWait({ spec, before, after }: { spec: RaceWaitSpec; before?:
       </div>
 
       <aside className={frame.panel} aria-label={`${spec.lanes.map((l) => l.name).join(" and ")} compared`}>
+        <ClientBubble who={spec.steps[at]?.bubble?.title} parts={spec.steps[at]?.bubble?.parts} over target={`[data-step="${at}"]`} />
         {spec.sections.map((part) => (
           <section key={part.title}>
             <h3>{part.title}</h3>

@@ -12,6 +12,7 @@ import { buildRun, storyOf } from "./run";
 import { cameraTime, clamp, inOut, mix, UI } from "./timing";
 import type { PartTarget, WorkflowLesson } from "./types";
 import { WorkflowScene } from "./WorkflowScene";
+import { PanelLink } from "./PanelLink";
 import styles from "./PrepWorkflow.module.css";
 
 const mono = JetBrains_Mono({ subsets: ["latin"], weight: ["500", "700"], variable: "--font-lesson-mono" });
@@ -46,7 +47,7 @@ export function PrepWorkflow({
   const last = count - 1;
   const heading = spec.kind === "workflow-map" ? spec.heading : undefined;
   const [worker, setWorker] = useState(1);
-  const [playing, setPlaying] = useState(true);
+  const [playing, setPlaying] = useState(!(spec.kind === "workflow-map" && spec.manual));
   const [pinned, setPinned] = useState<number>();
   const [hovered, setHovered] = useState<number>();
   const [stage, setStage] = useState({ w: 0, h: 0 });
@@ -67,6 +68,11 @@ export function PrepWorkflow({
     () => (model.kind === "workflow" ? storyOf(model.run, level < 2 ? worker : undefined) : mapStory(model.run, level)),
     [model, level, worker],
   );
+  const talks = model.kind === "workflow-map" ? model.spec.talks : undefined;
+  const talk =
+    model.kind === "workflow-map"
+      ? model.spec.talks?.findLast((x) => x.t <= now.t + 0.001 && (!x.show || (level >= x.show[0] && level <= x.show[1])))
+      : undefined;
   const said = story.findLast((s) => s.t <= now.t + 0.001) ?? story[0];
 
   useEffect(() => {
@@ -289,6 +295,8 @@ export function PrepWorkflow({
   return (
     <div
       className={`${styles.root} ${mono.variable}`}
+      data-bubble-host=""
+      style={{ position: "relative" }}
       ref={root}
       // Space presses the focused button here; a lesson page would otherwise use it to pause.
       onKeyDown={(e) => e.key === " " && (e.target as HTMLElement).closest("button") && e.stopPropagation()}
@@ -351,7 +359,8 @@ export function PrepWorkflow({
         </div>
       </div>
 
-      <div className={styles.panel} role="tabpanel" id="wf-panel" aria-labelledby={count > 1 ? `wf-tab-${level}` : undefined}>
+      <PanelLink host={root.current} target={talk?.at ? `[data-map-node="${talk.at}"]` : undefined} />
+      <div className={styles.panel} data-comic-panel={talks ? "" : undefined} role="tabpanel" id="wf-panel" aria-labelledby={count > 1 ? `wf-tab-${level}` : undefined}>
         <div key={level} className={styles.panelIn}>
           {heading && <p className={styles.heading}>{heading}</p>}
           {count > 1 && (
