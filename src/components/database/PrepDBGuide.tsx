@@ -1,4 +1,5 @@
 import styles from "./PrepDBGuide.module.css";
+import { PrepDBBubble } from "./PrepDBBubble";
 import type { DatabaseLesson } from "./types";
 
 /**
@@ -53,6 +54,7 @@ export function PrepDBGuide({
               ))}
             </div>
             {now && now.label !== name && <b>{now.label}</b>}
+            {spec.plain?.bubbles && <PrepDBBubble spec={spec} here={here} />}
             {now?.note && <p>{now.note}</p>}
             {now?.explain?.split("\n\n").map((text) => (
               <p key={text}>{text}</p>
