@@ -17,6 +17,7 @@ import {
   Activity,
   Flame,
   LayoutDashboard,
+  MessageSquare,
 } from "lucide-react";
 import { backendApi } from "@/lib/api-client";
 
@@ -140,6 +141,18 @@ export default function AdminRootLayout({
       label: "Overview",
       icon: LayoutDashboard,
       active: pathname === "/admin",
+    },
+    {
+      href: "/admin/analytics",
+      label: "Users & Feedback",
+      icon: Activity,
+      active: pathname.startsWith("/admin/analytics"),
+    },
+    {
+      href: "/admin/feedback",
+      label: "Feedback",
+      icon: MessageSquare,
+      active: pathname.startsWith("/admin/feedback"),
     },
     {
       href: "/admin/curriculum",
