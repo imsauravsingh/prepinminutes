@@ -107,6 +107,8 @@ export function LessonPlayer({ lesson, crumb, onFinish, finishLabel = "Start the
   const [isFull, setIsFull] = useState(false);
   const sceneRef = useRef<LessonScene | null>(null);
   const [cur, setCur] = useState(0);
+  /** Intro points shown one by one before the drill: index of the one on screen. */
+  const [introPanel, setIntroPanel] = useState(0);
   const [prev, setPrev] = useState(0);
   const [paused, setPaused] = useState(false);
   const [walkthroughSpeed, setWalkthroughSpeed] = useState(1);
@@ -174,8 +176,13 @@ export function LessonPlayer({ lesson, crumb, onFinish, finishLabel = "Start the
     else go(cur + 1);
   };
 
+  /** On the diagram screen after the intro points: Back returns to the last intro point. */
+  const introPanels = cur === 0 && s.overview?.drill ? (s.overview.infographic?.panels.length ?? 0) : 0;
+  const backToIntro = introPanels > 0 && introPanel >= introPanels && !canStepBack;
+
   const back = () => {
-    if (canStepBack) setOpened(opened.slice(0, -1));
+    if (backToIntro) setIntroPanel(introPanels - 1);
+    else if (canStepBack) setOpened(opened.slice(0, -1));
     else go(cur - 1, true);
   };
 
@@ -246,7 +253,7 @@ export function LessonPlayer({ lesson, crumb, onFinish, finishLabel = "Start the
           : "Start again",
     onClick: finishing ? onFinish! : () => (isLast && !nextPoint ? go(0) : forward()),
   };
-  const backButton = { onClick: back, disabled: cur === 0 && !canStepBack };
+  const backButton = { onClick: back, disabled: cur === 0 && !canStepBack && !backToIntro };
 
   const stageTools = (
       <>
@@ -320,6 +327,16 @@ export function LessonPlayer({ lesson, crumb, onFinish, finishLabel = "Start the
             )}
             <PrepExplainOverview
               overview={intro}
+              introPanel={intro.drill && intro.infographic && introPanel < intro.infographic.panels.length ? introPanel : undefined}
+              introBar={
+                <LessonBar
+                  back={{ onClick: () => setIntroPanel((n) => Math.max(0, n - 1)), disabled: introPanel === 0 }}
+                  next={{
+                    label: introPanel + 1 < (intro.infographic?.panels.length ?? 0) ? "Next" : "Next: client example",
+                    onClick: () => setIntroPanel((n) => n + 1),
+                  }}
+                />
+              }
               drill={
                 intro.drill && (
                   <div className={styles.drill}>
