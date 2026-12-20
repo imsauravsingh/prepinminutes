@@ -42,8 +42,7 @@ async function serveAsset(env: Env, request: Request): Promise<Response> {
 
 const worker = {
   async fetch(request: Request, env: Env): Promise<Response> {
-    // The old coming-soon gate is gone. The launch countdown (src/components/launch/LaunchGate.tsx) now covers the
-    // site on every host until launch.
+    // The coming-soon gate and the launch countdown are gone: the site is open.
     return serveAsset(env, request);
   },
 };
