@@ -393,6 +393,8 @@ export interface LessonStep {
     buttonLabel?: string;
     title: string;
     subtitle?: string;
+    /** Optional 1-line summary chain shown above the numbered steps (e.g. ["Client", "TLS", "Service", "Client"]). */
+    chain?: string[];
     items: { badge?: string; label: string; detail: string; tone?: "ok" | "bad" | "warn" | "info" }[];
   };
   /** Optional kicker label shown above the promoted right-side heading. */

@@ -718,6 +718,20 @@ export function LessonPlayer({ lesson, crumb, onFinish, finishLabel = "Start the
                   Close ✕
                 </button>
               </div>
+              {s.flowOverview.chain && s.flowOverview.chain.length > 0 && (
+                <div className={styles.flowChain} aria-label="Flow order">
+                  {s.flowOverview.chain.map((step, i) => (
+                    <span key={`${step}-${i}`} style={{ display: "inline-flex", alignItems: "center", gap: 5 }}>
+                      <span className={styles.flowChainNode}>{step}</span>
+                      {i < s.flowOverview!.chain!.length - 1 && (
+                        <span className={styles.flowChainArrow} aria-hidden>
+                          →
+                        </span>
+                      )}
+                    </span>
+                  ))}
+                </div>
+              )}
               <ol className={styles.flowList}>
                 {s.flowOverview.items.map((item, idx) => (
                   <li key={item.label} className={styles.flowItem} data-tone={item.tone ?? "info"}>
