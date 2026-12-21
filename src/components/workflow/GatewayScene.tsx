@@ -701,6 +701,15 @@ const ROLE_INFO = [
     sub: "client side",
     where: "Sits beside the client, before the internet.",
     job: "Hides clients from websites (VPN, office filter, egress rules).",
+    tag: "Protects Clients",
+    pointers: [
+      { label: "Who Uses It", text: "Employees, schools, home users — sits on the CLIENT side." },
+      { label: "What It Hides", text: "Your real device IP address from public websites." },
+      { label: "Real Examples", text: "Company VPN, Squid proxy, corporate web filter." },
+      { label: "Main Jobs", text: "Block risky websites, log outbound traffic, bypass geo-blocks." },
+    ],
+    pro: "One central checkpoint protects & controls every user device going out.",
+    con: "Slows everyone down if overloaded; doesn't protect your backend APIs.",
     pal: PAL.client,
     icon: ICONS.shield,
     x: 158,
@@ -711,6 +720,15 @@ const ROLE_INFO = [
     sub: "1 app door",
     where: "Sits in front of your servers, facing the internet.",
     job: "Hides server IPs, ends TLS, compresses and caches static pages.",
+    tag: "Protects Servers",
+    pointers: [
+      { label: "Who Uses It", text: "Website owners — sits on the SERVER side facing users." },
+      { label: "What It Hides", text: "Your internal server IPs and port numbers from attackers." },
+      { label: "Real Examples", text: "Nginx, Caddy, HAProxy, Cloudflare edge." },
+      { label: "Main Jobs", text: "TLS/HTTPS termination, gzip compression, static file caching." },
+    ],
+    pro: "One hardened front door shields every backend machine inside your VPC.",
+    con: "Basic reverse proxies don't know per-user API plans, JWTs, or quotas.",
     pal: PAL.tls,
     icon: ICONS.lock,
     x: 274,
@@ -721,6 +739,15 @@ const ROLE_INFO = [
     sub: "pool spreader",
     where: "Sits in front of identical copies of one service.",
     job: "Spreads requests by health & load. Knows nothing about API quotas.",
+    tag: "Spreads Traffic",
+    pointers: [
+      { label: "Main Question", text: "“Which healthy copy of this exact service is least busy?”" },
+      { label: "How It Routes", text: "Round-robin, least connections, or consistent hashing." },
+      { label: "Real Examples", text: "AWS ALB / NLB, HAProxy, Kubernetes Service." },
+      { label: "Health Checks", text: "Automatically stops sending traffic to crashed instances." },
+    ],
+    pro: "Scales horizontally from 2 servers to 200 without users noticing.",
+    con: "Only picks a server — does NOT validate JWTs or throttle abusive API keys.",
     pal: PAL.route,
     icon: ICONS.split,
     x: 390,
@@ -731,6 +758,15 @@ const ROLE_INFO = [
     sub: "many services",
     where: "Front door of a microservice fleet.",
     job: "Routes by API path, verifies tokens, enforces rate limits & logs once.",
+    tag: "API Control Plane",
+    pointers: [
+      { label: "Main Question", text: "“Is this caller allowed, within quota, and which service?”" },
+      { label: "Path Routing", text: "/users/* → Users svc, /orders/* → Orders svc." },
+      { label: "Real Examples", text: "Kong, AWS API Gateway, Envoy, Apigee, Traefik." },
+      { label: "Cross-Cutting Jobs", text: "JWT auth, rate limiting (429), CORS, request IDs, tracing." },
+    ],
+    pro: "Write auth, rate limits, and logging ONCE instead of in 30 microservices.",
+    con: "Never put business logic here or it becomes a fragile 'God Gateway'!",
     pal: PAL.auth,
     icon: ICONS.auth,
     x: 506,
@@ -741,6 +777,15 @@ const ROLE_INFO = [
     sub: "per client",
     where: "Directly behind the gateway, one per client team.",
     job: "Shapes small payloads for Mobile and rich payloads for Web independently.",
+    tag: "Backend For Frontend",
+    pointers: [
+      { label: "Main Problem Solved", text: "Mobile needs tiny JSON; Web wants rich nested dashboard data." },
+      { label: "Ownership", text: "Each client team (iOS, Android, Web) owns its own small BFF." },
+      { label: "Real Examples", text: "Mobile BFF merges Orders + Loyalty in 1 call to save battery." },
+      { label: "Where It Sits", text: "Right behind the API gateway, calling internal microservices." },
+    ],
+    pro: "Mobile ships faster with tailored payloads without slowing down Web teams.",
+    con: "More small services to maintain — overkill for a single simple web app.",
     pal: PAL.bff,
     icon: ICONS.phone,
     x: 622,
@@ -819,11 +864,29 @@ export function GatewayRolesScene({ at, onPick }: { at: number; onPick?: (idx: n
         </svg>
       </div>
 
-      <div className={s.caption}>
-        <div>
-          <strong>{active.label}:</strong> {active.where} {active.job}
+      <div className={s.detailCard} role="region" aria-label={`${active.label} at a glance`}>
+        <div className={s.detailHead}>
+          <span className={s.detailTitle}>{active.label} — At a glance</span>
+          <span className={s.detailPill} data-tone={active.id}>
+            {active.tag}
+          </span>
         </div>
-        <span className={`${s.captionTag} ${s.tagBlue}`}>1 product can play many roles</span>
+        <div className={s.pointerGrid}>
+          {active.pointers.map((p) => (
+            <div key={p.label} className={s.pointerItem}>
+              <small>{p.label}</small>
+              <span>{p.text}</span>
+            </div>
+          ))}
+        </div>
+        <div className={s.proConRow}>
+          <div className={s.proBox}>
+            <b>✓ Big win:</b> {active.pro}
+          </div>
+          <div className={s.conBox}>
+            <b>⚠ Watch out:</b> {active.con}
+          </div>
+        </div>
       </div>
     </div>
   );

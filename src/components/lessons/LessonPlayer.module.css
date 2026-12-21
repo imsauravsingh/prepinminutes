@@ -927,6 +927,31 @@
   animation: held 1.3s ease-in-out infinite;
   animation-delay: inherit;
 }
+.stage :global(.topic-dot) {
+  animation: topic-flow 2.8s linear infinite;
+  animation-delay: inherit;
+}
+@keyframes topic-flow {
+  0% {
+    transform: translateX(-44px);
+    opacity: 0;
+  }
+  12% {
+    opacity: 1;
+  }
+  88% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateX(44px);
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .stage :global(.topic-dot) {
+    animation: none;
+  }
+}
 @keyframes held {
   0%,
   100% {

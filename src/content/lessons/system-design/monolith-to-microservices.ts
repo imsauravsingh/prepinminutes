@@ -1,12 +1,15 @@
 import type { ExchangeDiagram, Lesson, LessonStep } from "@/components/lessons/types";
-import type { LiveSim, TraceSim } from "@/components/sim/types";
 
 /*
- * Monolith to microservices. The candidate leaves able to say what splitting buys and costs, where to cut, how to migrate
- * with a strangler, and when to stay monolith.
- * Engines per step (owner's pattern): 1 overview · 2 diagram + focus (one DB vs DB per service is the lesson) · 3 exchanges + columns ·
- * 4 PrepSim live · 5 exchanges + explain · 6 PrepSim trace · 7 PrepCompare · 8 exchanges + explain recap.
- * All simulated numbers are illustrative.
+ * Monolith vs Microservices (CMP004).
+ * Follows the approved Proxies & API Gateway gold-standard format:
+ *   1 Three shapes        · Side-by-side Monolith / Modular Monolith / Microservices (promoteMoment + analogies)
+ *   2 One DB vs 3 DBs     · Live PrepFlow (autoPlay: true, promoteFocus, View full flow modal)
+ *   3 Strangler migration · 6-step animated traffic-split migration (data moves LAST!)
+ *   4 Split cost          · PrepFlow + Try It chaos simulator (rules: monolith, Slow down Inventory)
+ *   5 Choose              · Unified white comic PrepCompare (promoted: true)
+ *   6 Interview answer    · Reusable InterviewAnswerScene (whiteboard sketch, 30s pitch, follow-ups, say/avoid)
+ * All numbers are illustrative.
  */
 const base = (s: Omit<LessonStep, "show" | "metrics"> & Partial<Pick<LessonStep, "show" | "metrics">>): LessonStep => ({
   show: [],
@@ -14,167 +17,15 @@ const base = (s: Omit<LessonStep, "show" | "metrics"> & Partial<Pick<LessonStep,
   ...s,
 });
 
-export const SPLIT_COST_SIM: LiveSim = {
-  v: 1,
-  kind: "live",
-  title: "What a split changes at run time (all numbers illustrative)",
-  rate: 2,
-  scale: "1 dot ≈ 100 checkouts",
-  nodes: [
-    { id: "client", label: "Checkout", color: "client" },
-    { id: "orders", label: "Orders", sub: "calls inventory", color: "server" },
-    { id: "inventory", label: "Inventory", sub: "own service in network mode", color: "db" },
-  ],
-  paths: [
-    { id: "inproc", label: "In-process call", weight: 100, hops: ["client", "orders"], ms: 25, tone: "good" },
-    { id: "inprocSlow", label: "In-process, slow code", weight: 0, hops: ["client", "orders"], ms: 60, tone: "warn" },
-    { id: "net", label: "Network call, healthy", weight: 0, hops: ["client", "orders", "inventory"], ms: 90, tone: "good" },
-    {
-      id: "netSlow",
-      label: "Network, slow, no timeout",
-      weight: 0,
-      hops: ["client", "orders", "inventory"],
-      ms: 2500,
-      tone: "warn",
-    },
-    {
-      id: "netFail",
-      label: "Network, stuck then error",
-      weight: 0,
-      hops: ["client", "orders", "inventory"],
-      ms: 5000,
-      tone: "bad",
-    },
-    { id: "netFb", label: "Timeout, fallback answer", weight: 0, hops: ["client", "orders", "inventory"], ms: 520, tone: "warn" },
-    {
-      id: "netFbFail",
-      label: "Timeout, fallback also fails",
-      weight: 0,
-      hops: ["client", "orders", "inventory"],
-      ms: 520,
-      tone: "bad",
-    },
-  ],
-  counters: [
-    { label: "Request latency (avg ms)", value: "avg", warnAbove: 300 },
-    { label: "Error rate", value: { path: ["netFail", "netFbFail"], as: "pct" }, warnAbove: 5 },
-    {
-      label: "Checkouts that cross the network",
-      value: { path: ["net", "netSlow", "netFail", "netFb", "netFbFail"], as: "pct" },
-    },
-  ],
-  switches: [
-    {
-      id: "inproc",
-      label: "In-process call, healthy",
-      weights: { inproc: 100, inprocSlow: 0, net: 0, netSlow: 0, netFail: 0, netFb: 0, netFbFail: 0 },
-      note: "Orders calls inventory as a function call: about <b>25 ms</b> in total, <b>0%</b> errors, <b>0%</b> network calls.",
-    },
-    {
-      id: "inprocSlow",
-      label: "In-process, slow inventory code",
-      weights: { inproc: 0, inprocSlow: 100, net: 0, netSlow: 0, netFail: 0, netFb: 0, netFbFail: 0 },
-      note: "Slow code adds latency (about <b>60 ms</b>) but there is no network to fail: errors stay <b>0%</b>. The cost is elsewhere: one shared deploy.",
-    },
-    {
-      id: "net",
-      label: "Network call, healthy",
-      weights: { inproc: 0, inprocSlow: 0, net: 100, netSlow: 0, netFail: 0, netFb: 0, netFbFail: 0 },
-      note: "Same logic, now a call over the network: about <b>90 ms</b> and every checkout depends on a second service being reachable.",
-    },
-    {
-      id: "netSlow",
-      label: "Network, slow inventory, no timeout",
-      weights: { inproc: 0, inprocSlow: 0, net: 0, netSlow: 60, netFail: 40, netFb: 0, netFbFail: 0 },
-      note: "Orders waits on inventory with no limit. Latency climbs past <b>3,000 ms</b> and <b>40%</b> of checkouts end in errors as waiting requests pile up. This is the cascade.",
-    },
-    {
-      id: "netSlowFb",
-      label: "Network, slow inventory, timeout and fallback",
-      weights: { inproc: 0, inprocSlow: 0, net: 0, netSlow: 0, netFail: 0, netFb: 90, netFbFail: 10 },
-      note: "Orders gives up after <b>500 ms</b> and answers with a fallback (for example, assume in stock). Latency drops to about <b>520 ms</b> and errors fall to <b>10%</b>. Mechanics: see resilience topics.",
-    },
-  ],
-};
+const rpCard = (kind: "what" | "why" | "good" | "bad" | "tip", label: string, body: string) =>
+  `<div class="rp-card" data-kind="${kind}"><small>${label}</small>${body}</div>`;
+const rpFlow = (left: string, right: string, tone: "ok" | "bad" | "warn" | "info" = "info") =>
+  `<div class="rp-flow"><code>${left}</code><span aria-hidden="true">→</span><code${
+    tone === "ok" || tone === "bad" || tone === "warn" ? ` class="rp-out-${tone}"` : ""
+  }>${right}</code></div>`;
+const rpPill = (text: string, tone: "ok" | "bad" | "warn" | "info" = "info") =>
+  `<span class="rp-pill" data-tone="${tone}">${text}</span>`;
 
-export const MIGRATION_SIM: TraceSim = {
-  v: 1,
-  kind: "trace",
-  title: "Strangler migration of one capability (Reviews)",
-  vars: [
-    { id: "stage", label: "Stage", text: true },
-    { id: "traffic", label: "Traffic", text: true },
-    { id: "data", label: "Reviews data", text: true },
-    { id: "code", label: "Old code", text: true },
-  ],
-  frames: [
-    {
-      vars: { stage: "1 of 6: modular monolith", traffic: "100% monolith", data: "one shared DB", code: "Reviews is a module" },
-      hot: "stage",
-      note: "Start by enforcing module boundaries inside the one deployable. Reviews may only talk to others through a small interface. This alone is often enough.",
-    },
-    {
-      vars: {
-        stage: "2 of 6: add routing layer",
-        traffic: "100% via router to monolith",
-        data: "one shared DB",
-        code: "Reviews is a module",
-      },
-      hot: "traffic",
-      note: "Put a router in front (a box here; see api-gateway-reverse-proxy). Nothing changes for users yet, but now traffic can be steered per capability.",
-    },
-    {
-      vars: {
-        stage: "3 of 6: extract one service",
-        traffic: "100% via router to monolith",
-        data: "service reads the shared DB",
-        code: "Reviews is a module",
-      },
-      hot: "stage",
-      note: "Extract one low-coupling capability first: Reviews. The new service runs next to the monolith, unused. The monolith stays as the fallback.",
-    },
-    {
-      vars: {
-        stage: "4 of 6: route a slice",
-        traffic: "5% to Reviews, 95% monolith",
-        data: "service reads the shared DB",
-        code: "Reviews is a module",
-      },
-      hot: "traffic",
-      note: "Send 5% of traffic to the new service and watch errors and latency. If they worsen, the router sends it back. Raise the share step by step.",
-    },
-    {
-      vars: {
-        stage: "5 of 6: move its data",
-        traffic: "100% to Reviews",
-        data: "copy, dual write, verify, cut over",
-        code: "Reviews is a module",
-      },
-      hot: "data",
-      tone: "warn",
-      note: "Data moves last and carefully. Cost: for a sync period every write goes to both stores, they can drift, and you must verify them before the old copy is dropped.",
-    },
-    {
-      vars: {
-        stage: "6 of 6: retire old code",
-        traffic: "100% to Reviews",
-        data: "owned by Reviews only",
-        code: "deleted after a stable period",
-      },
-      hot: "code",
-      tone: "good",
-      note: "Only after the piece is proven do you delete the module. Then pick the next capability and repeat. Never a big-bang rewrite.",
-    },
-    {
-      vars: { stage: "Done, keep watching", traffic: "100% to Reviews", data: "owned by Reviews only", code: "deleted" },
-      hot: "stage",
-      tone: "warn",
-      note: "<b>Rollback trigger:</b> error rate or latency worse than the old baseline, so the router flips back. <b>Revisit trigger:</b> calls per request keep growing, or the team now deploys together anyway.",
-    },
-  ],
-};
-
-/** Message diagrams reused across steps: the shop's Orders, Payments, Inventory and Catalog. */
 const exchanges = {
   inproc: {
     name: "Monolith: function call",
@@ -184,18 +35,17 @@ const exchanges = {
       { direction: "send", label: "reserve(sku 42, qty 2) · same process" },
       { direction: "receive", label: "Reserved · same transaction as the order row" },
     ],
-    takeaway: "Nanoseconds, no network to fail, and one database transaction covers the order and the stock.",
+    takeaway: "Microseconds, no network to fail, and one database transaction covers both the order and stock.",
   },
   net: {
     name: "Microservices: network call",
     caller: "Orders service",
     service: "Inventory service",
     messages: [
-      { direction: "send", label: "POST /reservations · sku 42, qty 2, timeout 500 ms" },
-      { direction: "receive", label: "201 Created · or a timeout, a 503, or no answer" },
+      { direction: "send", label: "POST /reservations · timeout 500 ms" },
+      { direction: "receive", label: "201 Created · or a timeout, 503, or lost reply" },
     ],
-    takeaway:
-      "Milliseconds, and a new way to fail. The order and the reservation now commit in two databases, so no single transaction covers both.",
+    takeaway: "Milliseconds, plus network failures. Order and stock commit in two separate databases—no shared transaction.",
   },
   capability: {
     name: "Capability boundary",
@@ -203,519 +53,723 @@ const exchanges = {
     service: "Payments service",
     messages: [
       { direction: "send", label: "Charge order 42 · one call" },
-      { direction: "receive", label: "Charged · Payments wrote its own payments table" },
+      { direction: "receive", label: "Charged · Payments writes its own DB" },
     ],
-    takeaway: "One call per business action. Payments owns its data, so its team changes the schema without asking Orders.",
+    takeaway: "One clean call per business job. Payments owns its own database and deploys without asking Orders.",
   },
   chatty: {
-    name: "Nano-services",
+    name: "Distributed monolith trap",
     caller: "Orders service",
     service: "5 tiny services",
     messages: [
       { direction: "send", label: "getPrice, getTax, getDiscount, getStock, getShipping" },
-      { direction: "receive", label: "5 replies · the order waits for the slowest, and fails if any fails" },
+      { direction: "receive", label: "5 replies · waits for slowest; breaks if any fails" },
     ],
-    takeaway: "Latency and failure multiply with every hop. If they always deploy together, they are one service in five pieces.",
-  },
-  strangler: {
-    name: "Strangler router",
-    caller: "Router",
-    service: "Reviews service / monolith",
-    messages: [
-      { direction: "send", label: "5% of GET /reviews/* to the new Reviews service" },
-      { direction: "receive", label: "Errors above baseline? Route 100% back to the monolith" },
-    ],
-    takeaway: "The router makes every step reversible. Data moves last, after the new service has proven itself.",
+    takeaway: "Every extra network hop multiplies latency and failures. If all 5 deploy together, it is just a slow monolith!",
   },
 } satisfies Record<string, ExchangeDiagram>;
 
-const recapDiagrams: ExchangeDiagram[] = [
-  {
-    name: "Final design: modular monolith, extract only what hurts",
-    wide: true,
-    topology: {
-      width: 660,
-      height: 220,
-      nodes: [
-        [60, 110, "Users"],
-        [235, 110, "Router", "strangler facade"],
-        [420, 50, "Monolith", "orders · catalog"],
-        [420, 170, "Payments", "extracted"],
-        [590, 50, "Monolith DB"],
-        [590, 170, "Payments DB"],
-      ],
-      edges: [
-        [0, 1, "requests"],
-        [1, 2, "most paths"],
-        [1, 3, "/payments"],
-        [2, 4],
-        [3, 5],
-        [3, 2, "events", true],
-      ],
-      description:
-        "A router in front sends most paths to the modular monolith and only /payments to the extracted Payments service. Each owns its database, and Payments tells the monolith about changes with events.",
-    },
-    takeaway: "Start with clear module boundaries. Extract the part that needs its own scaling or release pace, behind a router.",
-  },
-  {
-    name: "Inside the monolith",
-    topology: {
-      nodes: [
-        [72, 86, "Orders module"],
-        [266, 86, "Payments module"],
-      ],
-      edges: [[0, 1, "call · µs"]],
-      description: "Inside one process, Orders calls Payments as a function and one transaction covers both.",
-    },
-    takeaway: "Fast and transactional, but one deploy for everything.",
-  },
-  {
-    name: "After the split",
-    topology: {
-      nodes: [
-        [65, 40, "Orders"],
-        [282, 40, "Payments"],
-        [65, 135, "Orders DB"],
-        [282, 135, "Payments DB"],
-      ],
-      edges: [
-        [0, 1, "HTTP · ms"],
-        [0, 2],
-        [1, 3],
-      ],
-      description: "After the split, Orders calls Payments over the network and each has its own database.",
-    },
-    takeaway: "Independent deploys, paid for with network failures and no shared transaction.",
-  },
-];
-
-const OVERVIEW = base({
-  short: "Start here",
-  tag: "PROBLEM",
-  title: "One deployable or many?",
-  overview: {
-    title: "How should a growing shop be structured?",
-    context:
-      "A shop sells products, takes payments and tracks stock. It started with five engineers and now has two hundred. One shape makes calls and transactions easy; the other makes releases and scaling independent. Ask what hurts today: load on one part, teams blocking each other, or neither.",
-    options: [
-      {
-        name: "Monolith",
-        interaction: "One codebase, one deployable, usually one database.",
-        useWhen: "A small team is still learning the domain.",
-        poorFit: "Many teams block each other on one release train.",
-        example: "Orders calls inventory as a function, and one transaction writes the order and the stock change.",
-        benefit: "Simple calls, one transaction, one log, one thing to run.",
-        cost: "Every change ships the whole app, and the whole app scales together.",
-        limitation: "Without discipline, modules reach into each other and the code tangles.",
-      },
-      {
-        name: "Modular monolith",
-        interaction: "One deployable with enforced module boundaries.",
-        useWhen: "You want clean boundaries now and the option to split later.",
-        poorFit: "One part needs ten times the capacity or a separate release cadence today.",
-        example: "Shopify runs a large modular monolith: modules talk only through small interfaces.",
-        benefit: "Most of the clarity of services with none of the network cost.",
-        cost: "Boundaries need tooling and review to stay enforced.",
-        limitation: "Still one release and one scaling unit.",
-      },
-      {
-        name: "Microservices",
-        interaction: "Independent deployables, each owning its data, calling over the network.",
-        useWhen: "Teams must ship on their own, or one capability scales very differently.",
-        poorFit: "A small team with no tracing, alerts or on-call practice.",
-        example: "Payments ships three times a day without waiting for the Catalog team.",
-        benefit: "Independent releases, independent scaling, contained failures.",
-        cost: "Network calls, partial failure, no cross-service transaction, more to operate.",
-        limitation: "A shared database or chatty calls turn it into a distributed monolith.",
-      },
-    ],
-    stages: [
-      { label: "Two shapes", summary: "One deployable and one DB, or many deployables each owning data." },
-      { label: "Trade-offs", summary: "Independence costs network failure, transactions and operations." },
-      { label: "Boundaries", summary: "Cut by business capability; never share a database." },
-      { label: "Migration", summary: "Strangle one capability at a time; move data last." },
-    ],
-    comparisons: [
-      {
-        label: "What hurts today",
-        question: "Is the pain load, teams, or nothing yet?",
-        cases: [
-          {
-            situation: "Three engineers are building an MVP. The domain changes every week.",
-            choice: "Modular monolith",
-            path: ["One codebase", "Enforced modules", "One deploy"],
-            benefit: "Fast changes and one transaction. Boundaries keep a later split possible.",
-            cost: "One release for everything, and a shared scaling limit later.",
-          },
-          {
-            situation: "Two hundred engineers wait on one release train every week.",
-            choice: "Split by capability",
-            path: ["Team per capability", "Own service + data", "Independent deploys"],
-            benefit: "Each team ships without waiting for the others.",
-            cost: "Sagas instead of transactions, distributed tracing and a platform team.",
-          },
-        ],
-        exercise: {
-          prompt:
-            "The MVP grows. Image resizing now uses ten times more CPU than everything else, but there are still only six engineers. What would you change?",
-          choices: [
-            {
-              label: "Extract only image resizing",
-              consequence:
-                "The hot part scales on its own and the rest stays simple. You accept one network hop and one more thing to run.",
-            },
-            {
-              label: "Split everything into services",
-              consequence: "Six engineers would run many pipelines and dashboards to solve a problem in one component.",
-            },
-            {
-              label: "Scale the whole monolith up",
-              consequence:
-                "It works for a while and costs no design effort, but you pay for capacity the other parts do not need.",
-            },
-          ],
-        },
-      },
-    ],
-  },
-  text: [
-    "A <b>monolith</b> ships as one deployable on one database. <b>Microservices</b> make each capability its own deployable that owns its data.",
-    "Neither is the modern default. Segment merged services back, and Amazon Prime Video moved one monitoring service back into a monolith. Compare the shapes, then try the scenario.",
-  ],
-  metrics: { deploys: ["1 or many"], dbs: ["1 or one each"] },
-  learned: 0,
-});
-
-const STRANGLER = base({
-  short: "Strangler",
-  tag: "TECHNIQUE",
-  title: "Migrate one piece at a time",
-  text: [
-    "The <b>strangler</b> approach grows the new system around the old one, capability by capability, until the old code can be removed. This sim has 7 frames: press the arrow to advance.",
-    "Watch the stage label, the traffic split and the data row. The data move is the risky bit, so it comes last and its cost is stated. A modular monolith first is also a fine place to stop.",
-  ],
-  learned: 4,
-  sim: MIGRATION_SIM,
-  metrics: { deploys: ["1 → 2, one slice at a time"], dbs: ["Data moves last"] },
-});
-
 export const monolithToMicroservicesLesson: Lesson = {
   slug: "monolith-to-microservices",
-  title: "Architecture Styles: Monolith to Microservices",
-  subtitle: "What splitting buys, what it costs, where to cut, and how to migrate without a rewrite.",
+  title: "Monolith vs Microservices",
+  subtitle: "One app or many small services — how to spot clean boundaries, avoid network traps, and migrate safely.",
   level: "Intermediate",
-  minutes: 12,
+  minutes: 10,
   nodes: [
-    { id: "orders", label: "Orders", shape: "hex", color: "server", icon: "server", u: 0, v: 0, size: 0.9 },
-    { id: "pay", label: "Payments", shape: "hex", color: "server", icon: "server", u: 7, v: 0, size: 0.9 },
-    { id: "cat", label: "Catalog", shape: "hex", color: "server", icon: "server", u: 14, v: 0, size: 0.9 },
-    { id: "odb", label: "DB", sub: "orders", shape: "cyl", color: "db", u: 0, v: 8, size: 0.9 },
-    { id: "pdb", label: "DB", sub: "payments", shape: "cyl", color: "db", u: 7, v: 8, size: 0.9 },
-    { id: "cdb", label: "DB", sub: "catalog", shape: "cyl", color: "db", u: 14, v: 8, size: 0.9 },
+    { id: "client", label: "Checkout", sub: "shoppers", shape: "crowd", color: "client", u: 0, v: 4, size: 1.0 },
+    { id: "mono", label: "Monolith", sub: "all modules", shape: "hex", color: "server", icon: "server", u: 8, v: 4, size: 1.05 },
+    { id: "mod", label: "Modular App", sub: "clean modules", shape: "hex", color: "dns", icon: "server", u: 8, v: 4, size: 1.08 },
+    { id: "mdb", label: "Shared DB", sub: "1 ACID tx", shape: "cyl", color: "db", icon: "db", u: 16, v: 4, size: 1.0 },
+    { id: "orders", label: "Orders svc", shape: "hex", color: "lb", icon: "server", u: 8, v: 1.5, size: 1.0 },
+    { id: "inv", label: "Inventory svc", shape: "hex", color: "server", icon: "server", u: 8, v: 9, size: 1.0 },
+    { id: "odb", label: "Orders DB", shape: "cyl", color: "db", icon: "db", u: 15.5, v: 1.5, size: 0.95 },
+    { id: "idb", label: "Stock DB", shape: "cyl", color: "db", icon: "db", u: 15.5, v: 9, size: 0.95 },
   ],
   links: [
+    { a: "client", b: "mono" },
+    { a: "mono", b: "mdb" },
+    { a: "client", b: "mod" },
+    { a: "mod", b: "mdb" },
+    { a: "client", b: "orders" },
+    { a: "orders", b: "inv", dash: true },
     { a: "orders", b: "odb" },
-    { a: "pay", b: "pdb" },
-    { a: "cat", b: "cdb" },
-    { a: "orders", b: "pay" },
-    { a: "pay", b: "cat" },
+    { a: "inv", b: "idb" },
   ],
   metricsSpec: [
-    { id: "deploys", label: "Deploys", icon: "server" },
-    { id: "dbs", label: "Databases", icon: "gauge" },
+    { id: "lat", label: "Checkout latency", icon: "timer" },
+    { id: "err", label: "Error rate", icon: "alert" },
+    { id: "hops", label: "Network calls", icon: "activity" },
   ],
+  config: {
+    rules: "monolith",
+    controls: [
+      {
+        id: "arch",
+        kind: "choice",
+        label: "Architecture",
+        help: "Compare one in-process app against two services calling over the network.",
+        options: [
+          { value: "mono", label: "Monolith" },
+          { value: "micro", label: "Microservices" },
+        ],
+      },
+      {
+        id: "timeout",
+        kind: "choice",
+        label: "Timeout & fallback",
+        help: "Cut off slow network calls after 500 ms instead of hanging forever.",
+        options: [
+          { value: "none", label: "No timeout" },
+          { value: "fb", label: "500 ms + fallback" },
+        ],
+      },
+      {
+        id: "slow",
+        kind: "event",
+        label: "Slow down Inventory",
+        help: "Simulate Inventory getting slow and watch how latency and errors react.",
+        icon: "warn",
+      },
+    ],
+  },
   learn: [
-    "A monolith is one deployable and usually one database. Microservices are independent deployables that each own their data.",
-    "Splitting buys independent deploys and scaling, and costs network failure, no shared transaction and more operations.",
-    "Cut by business capability and owned data. A shared database or chatty calls make a distributed monolith.",
-    "Migrate one capability at a time behind a router, move data last, and decide with the cost accepted.",
+    "Tell a monolith, modular monolith, and microservices apart cleanly",
+    "Explain why microservices trade speed and shared transactions for independent teams",
+    "Migrate safely with the Strangler Fig pattern — moving the database LAST",
+    "Spot a distributed monolith and prevent slow-service cascades with timeouts",
+    "Defend staying on a monolith (or modular monolith) when teams are small",
   ],
   steps: [
-    OVERVIEW,
     base({
-      short: "Two shapes",
-      tag: "TECHNIQUE",
-      title: "Same shop, two shapes",
-      show: ["orders", "pay", "cat", "odb", "pdb", "cdb"],
-      flows: [
-        { from: "orders", to: "pay", kind: "request", count: 1, speed: 0.4, label: "in-process calls" },
-        { from: "pay", to: "cat", kind: "request", count: 1, speed: 0.4 },
-        { from: "orders", to: "odb", kind: "lookup", count: 1, speed: 0.4 },
-      ],
-      badges: {
-        orders: { text: "all 3: one deploy", tone: "good" },
-        odb: { text: "one DB", tone: "good" },
+      short: "Three shapes",
+      tag: "PROBLEM",
+      title: "Three ways to structure your app",
+      scene: {
+        kind: "monolith-shapes",
+        fill: true,
+        expand: true,
+        promoteMoment: true,
+        sectionLabel: "Architecture shapes",
+        moments: [
+          {
+            label: "Monolith",
+            html: true,
+            text:
+              rpPill("Best for starting out", "ok") +
+              rpFlow("1 codebase", "1 deploy · 1 database") +
+              rpCard(
+                "tip",
+                "Think of it like…",
+                "A <b>single food truck</b>. One kitchen, one fridge, and one chef passes food instantly—super simple until 20 chefs try to squeeze inside.",
+              ) +
+              rpCard(
+                "what",
+                "What it is",
+                "All features (<b>Users</b>, <b>Orders</b>, <b>Payments</b>) live inside one running program (<i>one deployable</i>) and share one database.",
+              ) +
+              rpCard(
+                "why",
+                "Why it is great early on",
+                "Calling another feature is just a tiny <b>function call</b> (microseconds, never drops on Wi-Fi). One database <b>transaction</b> safely updates the order and stock together.",
+              ) +
+              rpCard(
+                "bad",
+                "When it starts to hurt",
+                "Every tiny fix requires re-deploying the whole app, and one slow feature can scale up the entire server bill.",
+              ),
+          },
+          {
+            label: "Modular Monolith",
+            html: true,
+            text:
+              rpPill("Sweet spot for most teams", "ok") +
+              rpFlow("Clean room walls", "Still 1 fast deploy", "ok") +
+              rpCard(
+                "tip",
+                "Think of it like…",
+                "A neat <b>restaurant kitchen with taped stations</b> (prep, grill, pastry) inside one building. Everyone stays organized, without building separate buildings.",
+              ) +
+              rpCard(
+                "what",
+                "What it is",
+                "Still <b>one app and one deploy</b>, but code is divided into strict rooms (modules). Orders can only talk to Payments through a clean public interface—never by peeking inside Payments' tables.",
+              ) +
+              rpCard(
+                "why",
+                "Why interviewers love this answer",
+                "You get clean boundaries and happy teams with <b>zero network latency</b>. If one room ever explodes with traffic later, lifting it out into its own service is easy!",
+              ) +
+              rpCard("good", "Real example", "Shopify famously runs one of the world's largest modular monoliths."),
+          },
+          {
+            label: "Microservices",
+            html: true,
+            text:
+              rpPill("For large orgs & scale", "warn") +
+              rpFlow("3 services", "Own deploy · Own DB · Network") +
+              rpCard(
+                "tip",
+                "Think of it like…",
+                "A <b>food court</b>. Separate stalls, own fridges, own staff, and independent hours—but if one stall needs sauce from another, someone has to walk across the room.",
+              ) +
+              rpCard(
+                "what",
+                "What it is",
+                "Users, Orders, and Payments run as <b>separate programs</b>, each with its <b>own private database</b>. They talk over the network (HTTP, gRPC, or events).",
+              ) +
+              rpCard(
+                "why",
+                "What you gain",
+                "Payments can scale to 10× servers during a sale without scaling Reviews, and each team ships code independently at its own speed.",
+              ) +
+              rpCard(
+                "bad",
+                "What you pay",
+                "Network calls can fail or hang, there is no single database transaction across services, and you need monitoring, discovery, and retries.",
+              ),
+          },
+        ],
       },
-      state: { pdb: "ghost", cdb: "ghost" },
-      metrics: { deploys: ["1", "good"], dbs: ["1", "good"] },
-      text: [
-        "A <b>monolith</b> is one codebase shipped as one deployable, usually on one database. Orders, payments and catalog call each other as plain function calls, and one transaction can touch all three. Simple calls and transactions are what it makes easy.",
-        "<b>Microservices</b> make each capability its own deployable that owns its data. Calls between them cross the network. Independent releases and independent scaling are what that makes easy.",
-        "Tap the two stages. Neither is the modern default: Shopify runs a large modular monolith, Segment merged services back, and Amazon Prime Video moved one monitoring service back into a monolith.",
-      ],
+      text: ["Pick a shape to see how the code, deploys, and databases change."],
       learned: 1,
+    }),
+    base({
+      short: "1 DB vs 3 DBs",
+      tag: "TECHNIQUE",
+      title: "In-process calls vs network calls",
+      show: ["client", "mono", "mdb"],
+      autoPlay: true,
+      promoteFocus: true,
+      sectionLabel: "Data & calls",
+      flowOverview: {
+        buttonLabel: "View full flow",
+        title: "Checkout Flow: Inside a Monolith vs Across Microservices",
+        subtitle: "Follow one customer clicking 'Place Order' to see what actually changes when you split the app.",
+        chain: ["Shopper", "Orders", "Inventory", "Database", "Shopper"],
+        items: [
+          {
+            badge: "Start · Shopper",
+            label: "Customer clicks 'Place Order'",
+            detail: "Your app asks the backend to save Order #42 and subtract 2 items from stock at the same time.",
+            tone: "info",
+          },
+          {
+            badge: "Monolith",
+            label: "1 function call + 1 ACID transaction",
+            detail: "Orders calls Inventory directly in memory (~25 ms total). Both the order row and stock deduction commit together in ONE database—either both succeed or neither does.",
+            tone: "ok",
+          },
+          {
+            badge: "Modular Monolith",
+            label: "Clean internal API + still 1 ACID DB",
+            detail: "Orders and Inventory talk through strict module interfaces inside ONE running app (~30 ms). You get tidy code boundaries with zero network calls or split-database headaches.",
+            tone: "ok",
+          },
+          {
+            badge: "Microservices",
+            label: "HTTP / gRPC call over the network",
+            detail: "Orders sends a network message to Inventory (~90 ms). Networks can drop, stall, or time out—so Orders now needs a timeout and retry rule.",
+            tone: "warn",
+          },
+          {
+            badge: "Two DBs",
+            label: "No single shared database transaction",
+            detail: "Orders writes Orders DB and Inventory writes Stock DB separately. If Stock fails halfway, you need a compensating undo step (a pattern called a Saga).",
+            tone: "bad",
+          },
+          {
+            badge: "Finish · Shopper",
+            label: "Customer gets confirmation (or clean fallback)",
+            detail: "Good microservice design handles partial failures gracefully so a slow Inventory service never freezes the whole checkout screen.",
+            tone: "ok",
+          },
+        ],
+      },
+      flows: [
+        { from: "client", to: "mono", kind: "request", count: 2, speed: 0.45, label: "in-process" },
+        { from: "mono", to: "mdb", kind: "request", count: 2, speed: 0.45, label: "1 ACID tx" },
+      ],
+      state: { mono: "ok", mdb: "ok" },
+      text: ["Watch how traffic and database ownership change when you split one app into separate services."],
+      learned: 2,
       focus: [
         {
           id: "mono",
-          label: "1 · Monolith",
+          label: "1 · Monolith (1 DB)",
+          title: "Monolith: Inside One Process (1 Shared DB)",
+          html: true,
           view: {
+            show: ["client", "mono", "mdb"],
             flows: [
-              { from: "orders", to: "pay", kind: "request", count: 1, speed: 0.4, label: "in-process calls" },
-              { from: "pay", to: "cat", kind: "request", count: 1, speed: 0.4 },
-              { from: "orders", to: "odb", kind: "lookup", count: 1, speed: 0.4 },
+              { from: "client", to: "mono", kind: "request", count: 2, speed: 0.45, label: "in-process" },
+              { from: "mono", to: "mdb", kind: "request", count: 2, speed: 0.45, label: "1 ACID tx" },
+            ],
+            badges: { mono: { text: "function call", tone: "good" } },
+            state: { mono: "ok", mdb: "ok" },
+          },
+          text:
+            rpPill("Fast & transactional", "ok") +
+            rpFlow("Orders", "reserve() in memory → 1 DB", "ok") +
+            rpCard(
+              "good",
+              "What happens",
+              "Orders calls Inventory like calling another function in the same file. Both save inside <b>1 ACID transaction</b> (an all-or-nothing database save).",
+            ) +
+            rpCard(
+              "why",
+              "Why it matters",
+              "Zero chance of saving an order without deducting stock—and virtually zero network delay or partial outage.",
+            ) +
+            rpCard("tip", "Main downside", "Code can get tangled fast, and teams share one release train."),
+        },
+        {
+          id: "modular",
+          label: "2 · Modular (1 DB)",
+          title: "Modular Monolith: Separate Rooms, 1 Shared DB",
+          html: true,
+          view: {
+            show: ["client", "mod", "mdb"],
+            flows: [
+              { from: "client", to: "mod", kind: "request", count: 2, speed: 0.45, label: "module API" },
+              { from: "mod", to: "mdb", kind: "request", count: 2, speed: 0.45, label: "1 ACID tx" },
+            ],
+            badges: { mod: { text: "clean walls · 1 deploy", tone: "good" } },
+            state: { mod: "ok", mdb: "ok" },
+          },
+          text:
+            rpPill("Sweet spot for most teams", "ok") +
+            rpFlow("Orders room", "Public API → Inventory room (1 DB)", "ok") +
+            rpCard(
+              "tip",
+              "Think of it like…",
+              "One house with <b>locked bedrooms</b>. Still one roof and one utility bill (1 deploy, 1 DB)—but Orders cannot sneak into Inventory's private tables!",
+            ) +
+            rpCard(
+              "what",
+              "What happens",
+              "Orders calls Inventory through a clean public interface inside the same app. You still get <b>1 ACID database transaction</b> and fast memory calls.",
+            ) +
+            rpCard("why", "Best upgrade path", "If one module ever explodes in traffic later, lifting it out into its own microservice is super easy!"),
+        },
+        {
+          id: "micro",
+          label: "3 · Microservices (2 DBs)",
+          title: "Microservices: Split Services (1 DB Each)",
+          html: true,
+          view: {
+            show: ["client", "orders", "inv", "odb", "idb"],
+            flows: [
+              { from: "client", to: "orders", kind: "request", count: 2, speed: 0.45 },
+              { from: "orders", to: "inv", kind: "lookup", count: 2, speed: 0.4, label: "network call" },
+              { from: "orders", to: "odb", kind: "request", count: 1, speed: 0.45 },
+              { from: "inv", to: "idb", kind: "request", count: 1, speed: 0.45 },
             ],
             badges: {
-              orders: { text: "all 3: one deploy", tone: "good" },
-              odb: { text: "one DB", tone: "good" },
+              orders: { text: "own DB + deploy", tone: "good" },
+              inv: { text: "separate DB", tone: "warn" },
             },
-            state: { pdb: "ghost", cdb: "ghost" },
-            metrics: { deploys: ["1", "good"], dbs: ["1", "good"] },
+            state: { orders: "ok", inv: "ok", odb: "ok", idb: "ok" },
           },
-          text: "One deployable holding all three, one database. Calls are function calls and one transaction covers everything.",
-        },
-        {
-          id: "split",
-          label: "2 · Microservices",
-          view: {
-            flows: [
-              { from: "orders", to: "pay", kind: "slow", count: 1, speed: 0.4, label: "network call" },
-              { from: "pay", to: "cat", kind: "slow", count: 1, speed: 0.4 },
-              { from: "orders", to: "odb", kind: "lookup", count: 1, speed: 0.4 },
-              { from: "pay", to: "pdb", kind: "lookup", count: 1, speed: 0.4 },
-              { from: "cat", to: "cdb", kind: "lookup", count: 1, speed: 0.4 },
-            ],
-            badges: { orders: { text: "deploy each alone", tone: "good" }, pdb: { text: "own DB each", tone: "good" } },
-            state: { pdb: "ok", cdb: "ok" },
-            metrics: { deploys: ["3", "warn"], dbs: ["3", "warn"] },
-          },
-          text: "Three services, three databases. The calls between them now cross the network and can fail.",
+          text:
+            rpPill("Independent · Harder data", "warn") +
+            rpFlow("Orders svc", "HTTP / gRPC → Inventory svc", "warn") +
+            rpCard(
+              "what",
+              "What happens",
+              "Each service owns its <b>own private database</b>. Orders can no longer run one SQL query joining the stock table—it must call Inventory's API over the network.",
+            ) +
+            rpCard(
+              "why",
+              "Why keep DBs separate?",
+              "If both services share one database, changing one column can secretly break the other team—you lose independent deploys!",
+            ) +
+            rpCard("tip", "New problem to solve", "If Inventory fails after Orders saved, use a <b>Saga</b> (step-by-step undo) or events to stay consistent."),
         },
       ],
     }),
     base({
-      short: "Gain and pay",
+      short: "Migration",
       tag: "TECHNIQUE",
-      title: "What splitting buys and what it costs",
-      text: [
-        "Compare the same call in both shapes, then open <b>Comparison table</b> and reveal one quality at a time. Microservices win on independent deploys, scaling and fault isolation. The monolith wins on data changes, debugging, call cost and operations.",
-        'Say both sides. The honest answer to "what are the downsides?" is network calls, partial failure, no cross-service transaction, harder debugging and more to operate.',
-      ],
-      learned: 2,
-      exchanges: [exchanges.inproc, exchanges.net],
-      metrics: { deploys: ["1 vs many"], dbs: ["1 vs one each"] },
-      board: {
-        mode: "columns",
-        columns: [
-          { id: "mono", label: "Monolith" },
-          { id: "micro", label: "Microservices" },
-          { id: "win", label: "Who wins" },
-        ],
-        cards: [
-          { id: "m1", text: "One release, all or nothing", col: "mono" },
-          { id: "s1", text: "Release each service alone", col: "micro" },
-          { id: "w1", text: "Microservices", col: "win" },
-          { id: "m2", text: "Scale the whole app together", col: "mono" },
-          { id: "s2", text: "Scale only the hot service", col: "micro" },
-          { id: "w2", text: "Microservices", col: "win" },
-          { id: "m3", text: "A bad bug can stop everything", col: "mono" },
-          { id: "s3", text: "A failure can stay contained", col: "micro" },
-          { id: "w3", text: "Microservices, if designed well", col: "win" },
-          { id: "m4", text: "One ACID transaction across data", col: "mono" },
-          { id: "s4", text: "No cross-service transaction", col: "micro" },
-          { id: "w4", text: "Monolith", col: "win" },
-          { id: "m5", text: "One log, one stack trace", col: "mono" },
-          { id: "s5", text: "Trace one request across services", col: "micro" },
-          { id: "w5", text: "Monolith", col: "win" },
-          { id: "m6", text: "Calls are in-process, fast, reliable", col: "mono" },
-          { id: "s6", text: "Calls cross a network and can fail", col: "micro" },
-          { id: "w6", text: "Monolith", col: "win" },
-          { id: "m7", text: "Teams share one release train", col: "mono" },
-          { id: "s7", text: "Teams ship on their own", col: "micro" },
-          { id: "w7", text: "Microservices, at large scale", col: "win" },
-          { id: "m8", text: "One thing to run and watch", col: "mono" },
-          { id: "s8", text: "Many pipelines, monitors, on-calls", col: "micro" },
-          { id: "w8", text: "Monolith", col: "win" },
-        ],
-        compare: {
-          rows: ["Deploy", "Scaling", "A failure", "A data change", "Debugging", "A call", "Team coordination", "Operations"],
-          reveal: true,
-          guided: true,
-          notes: [
-            "A one-line change redeploys everything in a monolith. Small, frequent releases per service are the main draw.",
-            "A monolith still scales horizontally behind a load balancer. Services let you scale only the hot part.",
-            "Isolation is only real if callers cope with a dead service. Otherwise failure spreads.",
-            "Across services you need a saga or a changed design (see saga-pattern-cqrs).",
-            "Distributed tracing is a real cost you must build.",
-            "A function call costs nanoseconds. A network call adds latency, timeouts and retries.",
-            "Conway's law: service boundaries tend to mirror team boundaries. It pays off when many teams block each other. Own stack per service is a plus; versioned APIs between services are a cost.",
-            "More services means more deploy pipelines, dashboards and on-call load.",
-          ],
-          summary: {
-            title: "Neither wins everywhere",
-            points: [
-              "Splitting buys deploy, scaling and team independence.",
-              "It costs data consistency, debugging and operations.",
-              "Four of eight qualities favour the monolith.",
-            ],
+      title: "Safe Migration: How to split an app without downtime",
+      scene: {
+        kind: "monolith-strangler",
+        fill: true,
+        expand: true,
+        promoteMoment: true,
+        sectionLabel: "Safe Migration (Strangler Fig)",
+        moments: [
+          {
+            label: "Migration 1: Separate One Feature Inside the App",
+            html: true,
+            text:
+              rpPill("Migration · Step 1 of 6 · Safe", "ok") +
+              rpFlow("Tangled app", "Clean Reviews folder", "ok") +
+              rpCard(
+                "tip",
+                "Think of it like…",
+                "Building a <b>brand-new bridge right beside an old bridge</b>—cars keep crossing safely while the new one goes up.",
+              ) +
+              rpCard(
+                "what",
+                "What happens",
+                "Before creating any new server, tidy up one small feature (like <b>Reviews</b>) inside the existing app so the rest of the code talks to it cleanly.",
+              ) +
+              rpCard("why", "Why not rewrite everything at once?", "Freezing new features for a year to rebuild the whole app usually causes huge bugs and delays."),
           },
-        },
+          {
+            label: "Migration 2: Add a Traffic Router in Front",
+            html: true,
+            text:
+              rpPill("Migration · Step 2 of 6 · Safe", "ok") +
+              rpFlow("Shoppers", "Router → 100% Old App") +
+              rpCard(
+                "what",
+                "What happens",
+                "Place a simple <b>traffic router</b> in front of the app. Today, 100% of shoppers still go to the old app—nothing changes for users.",
+              ) +
+              rpCard(
+                "why",
+                "Why this keeps you safe",
+                "The router becomes your <b>instant undo switch</b>. If the new service ever breaks later, flip users right back to the old app in seconds.",
+              ),
+          },
+          {
+            label: "Migration 3: Deploy the New Reviews Service",
+            html: true,
+            text:
+              rpPill("Migration · Step 3 of 6 · Standby", "ok") +
+              rpFlow("New Reviews svc", "0% live traffic yet") +
+              rpCard(
+                "what",
+                "What happens",
+                "Run the new <b>Reviews service</b> beside the old app. For now, it still reads the same database so you only test <b>one change at a time</b>.",
+              ) +
+              rpCard("why", "One change at a time", "Verify the new service works with test checks before sending real customers to it."),
+          },
+          {
+            label: "Migration 4: Send 5% of Users to the New Service",
+            html: true,
+            text:
+              rpPill("Migration · Step 4 of 6 · Reversible", "warn") +
+              rpFlow("Router", "95% old · 5% new Reviews", "warn") +
+              rpCard(
+                "what",
+                "What happens",
+                "Route just <b>5%</b> of <code>/reviews/*</code> shoppers to the new service (a small safety test called a <i>canary rollout</i>). Working cleanly? Raise to 25% → 50% → 100%.",
+              ) +
+              rpCard("tip", "Safety rule", "If errors or wait time go up, immediately flip the router back to 0% new!"),
+          },
+          {
+            label: "Migration 5: Move the Reviews Database Last",
+            html: true,
+            text:
+              rpPill("Migration · Step 5 of 6 · Highest care", "warn") +
+              rpFlow("Copy & verify data", "Own Reviews DB", "warn") +
+              rpCard(
+                "what",
+                "What happens",
+                "Copy old reviews into a brand-new <b>Reviews DB</b>. Temporarily save updates to both databases (<i>dual-write</i>), double-check the data matches, then switch over.",
+              ) +
+              rpCard("bad", "Why move the database LAST?", "Undo-ing bad code takes seconds; recovering lost or mismatched customer data is super painful."),
+          },
+          {
+            label: "Migration 6: Delete the Old Reviews Code",
+            html: true,
+            text:
+              rpPill("Migration · Step 6 of 6 · Complete", "ok") +
+              rpFlow("100% New svc", "Old code deleted", "ok") +
+              rpCard(
+                "good",
+                "Clean finish",
+                "Once the new Reviews service runs smoothly for a while, delete the old Reviews code and old tables from the monolith.",
+              ) +
+              rpCard("tip", "What next?", "Only repeat for another feature that actually needs to scale or deploy separately!"),
+          },
+        ],
       },
-    }),
-    base({
-      short: "Feel the cost",
-      tag: "TECHNIQUE",
-      title: "Make the call cross the network",
-      text: [
-        "Try the five switches in order and compare <b>Request latency</b>, <b>Error rate</b> and <b>Checkouts that cross the network</b>. Every number is illustrative.",
-        "Start with <b>In-process call, healthy</b>, then <b>Network call, healthy</b>: same logic, more latency and a new way to fail. Then <b>Network, slow inventory, no timeout</b>: latency and errors jump. Then <b>Network, slow inventory, timeout and fallback</b>: errors fall.",
-        "<b>In-process, slow inventory code</b> shows the contrast: slow, but no network failure. Retries and circuit breakers are named here only.",
-      ],
-      learned: 2,
-      sim: SPLIT_COST_SIM,
-      metrics: { deploys: ["Same logic"], dbs: ["Now a network hop"] },
-    }),
-    base({
-      short: "Where to cut",
-      tag: "TECHNIQUE",
-      title: "Good boundary or bad boundary?",
-      exchanges: [exchanges.capability, exchanges.chatty],
-      explain: [
-        {
-          label: "By capability",
-          question: "What makes Payments a good service?",
-          example:
-            "Payments owns the payments table and exposes one API: charge, refund, status. Orders calls it once per order.",
-          reasoning:
-            "One business capability, one owner, one reason to change. Its team can change its schema or release without asking anyone.",
-        },
-        {
-          label: "Shared database",
-          question: "Orders and Payments are separate services but share one database. Is that a split?",
-          example: "Payments renames a column. The Orders release that reads it must ship at the same time.",
-          reasoning:
-            "No. A shared database couples schemas and releases. You pay for network calls and get none of the independence: a distributed monolith.",
-        },
-        {
-          label: "By layer",
-          question: "Why not a UI service, a logic service and a DB service?",
-          example:
-            "Adding a gift-wrap option changes the screen, the rule and the table, so all three services change and deploy together.",
-          reasoning:
-            "Every feature crosses every layer. Cut along business capabilities so one feature usually lands in one service.",
-        },
-        {
-          label: "Too small",
-          question: "What about one service per function?",
-          example: "Placing an order calls price, tax, discount, stock and shipping services: five network hops.",
-          reasoning:
-            "Latency and failures multiply, and the pieces still deploy together. Start bigger; split later when the domain is clear. Reviews, with few dependencies and its own table, is a safe first extraction.",
-        },
-      ],
-      text: [
-        "Cut along <b>business capabilities</b> and let each service <b>own its data</b>. Do not cut along technical layers or into tiny functions.",
-        "Open <b>Worked example</b> and walk four proposed cuts. A bad cut gives a <b>distributed monolith</b>: services that share a database or must deploy together.",
-      ],
+      flowOverview: {
+        buttonLabel: "View full flow",
+        title: "Full Strangler Fig Migration (Safe, Reversible Order)",
+        subtitle: "Move one capability at a time—never pause the business for a big-bang rewrite.",
+        chain: ["Shoppers", "Router", "Canary 5%", "100% New svc", "Move DB Last", "Delete Old"],
+        items: [
+          { badge: "Step 1", label: "Clean boundaries inside monolith", detail: "Pick one low-risk feature (Reviews) and isolate its code behind a clear interface.", tone: "info" },
+          { badge: "Step 2", label: "Add a router in front", detail: "All traffic still goes to the monolith—now you have an instant undo switch.", tone: "info" },
+          { badge: "Step 3", label: "Build new service alongside", detail: "Deploy Reviews service at 0% traffic while still reading the old DB temporarily.", tone: "info" },
+          { badge: "Step 4", label: "Shift 5% → 50% → 100% traffic", detail: "Canary rollout: compare errors and latency. Anything worse? Flip right back to the monolith.", tone: "warn" },
+          { badge: "Step 5", label: "Move the database LAST", detail: "Backfill data, dual-write, verify zero mismatch, switch over, and only then cut the old DB link.", tone: "warn" },
+          { badge: "Step 6", label: "Delete the old code", detail: "After running stably, retire the old Reviews module from the monolith.", tone: "ok" },
+        ],
+      },
+      text: ["Step through the 6 safe stages to pull Reviews out of a running monolith."],
       learned: 3,
-      metrics: { deploys: ["One per capability"], dbs: ["Owned, not shared"] },
     }),
-    STRANGLER,
+    base({
+      short: "Split cost",
+      tag: "TECHNIQUE",
+      title: "Feel the network cost & cascade",
+      show: ["client", "mono", "mdb"],
+      promoteFocus: true,
+      sectionLabel: "Slow Inventory Test",
+      flows: [
+        { from: "client", to: "mono", kind: "request", count: 2, speed: 0.45, label: "in-process" },
+        { from: "mono", to: "mdb", kind: "request", count: 2, speed: 0.45, label: "1 ACID tx" },
+      ],
+      state: { mono: "ok", mdb: "ok" },
+      badges: { mono: { text: "function call · 25 ms", tone: "good" } },
+      flowOverview: {
+        buttonLabel: "View full flow",
+        title: "Why Slow Services Cause Cascades After Splitting",
+        subtitle: "The exact same bug behaves completely differently in memory vs over a network.",
+        chain: ["Slow Code", "Network Wait", "Threads Fill Up", "Cascade 40% Err", "Timeout + Fallback"],
+        items: [
+          { badge: "Monolith", label: "Slow code stays small (60 ms, 0% errors)", detail: "No network cable means no dropped packets or hanging sockets—users wait slightly longer, nothing crashes.", tone: "ok" },
+          { badge: "Modular", label: "Same safety + clean code (65 ms, 0% errors)", detail: "Still inside one process, so a slow Inventory module never hangs a network call or crashes checkout.", tone: "ok" },
+          { badge: "Cascade", label: "Microservices + No timeout = 40% errors!", detail: "Orders threads wait endlessly for hanging Inventory calls. Eventually Orders runs out of workers and crashes for everyone.", tone: "bad" },
+          { badge: "Fix", label: "500 ms timeout + fallback", detail: "Stop waiting after 500 ms and return a safe fallback (e.g. 'allow checkout, re-verify async'). Errors plunge from 40% → 10%.", tone: "warn" },
+        ],
+      },
+      text: ["Press Next to compare the exact same Inventory slowdown across every setup."],
+      learned: 4,
+      metrics: { lat: ["25 ms", "good"], err: ["0%", "good"], hops: ["0 (in-process)", "good"] },
+      focus: [
+        {
+          id: "mono-ok",
+          label: "1 · Monolith",
+          title: "Monolith: Healthy Baseline",
+          html: true,
+          view: {
+            show: ["client", "mono", "mdb"],
+            flows: [
+              { from: "client", to: "mono", kind: "request", count: 2, speed: 0.45, label: "in-process" },
+              { from: "mono", to: "mdb", kind: "request", count: 2, speed: 0.45, label: "1 ACID tx" },
+            ],
+            state: { mono: "ok", mdb: "ok" },
+            badges: { mono: { text: "function call · 25 ms", tone: "good" } },
+            metrics: { lat: ["25 ms", "good"], err: ["0%", "good"], hops: ["0 (in-process)", "good"] },
+          },
+          text:
+            rpPill("Baseline · Super fast", "ok") +
+            rpFlow("Checkout", "25 ms · 0% errors", "ok") +
+            rpCard("good", "What happens", "Everything runs inside one app. Calling Inventory is a tiny in-memory function call—no network, no timeout needed."),
+        },
+        {
+          id: "mono-slow",
+          label: "2 · Monolith (slow)",
+          title: "Monolith: Slow Inventory Code",
+          html: true,
+          view: {
+            show: ["client", "mono", "mdb"],
+            flows: [
+              { from: "client", to: "mono", kind: "slow", count: 2, speed: 0.3, label: "slow function" },
+              { from: "mono", to: "mdb", kind: "request", count: 2, speed: 0.4 },
+            ],
+            state: { mono: "busy", mdb: "ok" },
+            badges: { mono: { text: "slow code · 0% errors", tone: "warn" } },
+            metrics: { lat: ["60 ms", "good"], err: ["0%", "good"], hops: ["0 (in-process)", "good"] },
+          },
+          text:
+            rpPill("Slower · Still 0% errors", "ok") +
+            rpFlow("Slow Inventory", "60 ms · 0% errors", "ok") +
+            rpCard("what", "What happens", "Inventory gets slow. Shoppers wait a bit longer (60 ms), yet <b>zero requests fail</b> because there is no network hop to drop or hang."),
+        },
+        {
+          id: "modular-slow",
+          label: "3 · Modular (slow)",
+          title: "Modular Monolith: Slow Inventory Module",
+          html: true,
+          view: {
+            show: ["client", "mod", "mdb"],
+            flows: [
+              { from: "client", to: "mod", kind: "slow", count: 2, speed: 0.3, label: "slow module API" },
+              { from: "mod", to: "mdb", kind: "request", count: 2, speed: 0.4 },
+            ],
+            state: { mod: "busy", mdb: "ok" },
+            badges: { mod: { text: "clean walls · 0% errors", tone: "warn" } },
+            metrics: { lat: ["65 ms", "good"], err: ["0%", "good"], hops: ["0 (in-process)", "good"] },
+          },
+          text:
+            rpPill("Clean code · Still 0% errors", "ok") +
+            rpFlow("Slow module", "65 ms · 0% errors", "ok") +
+            rpCard("good", "Why Modular shines", "Even with strict walls between Orders and Inventory, calls stay <b>in memory</b>—you get clean code without paying for network failures!"),
+        },
+        {
+          id: "micro-notimeout",
+          label: "4 · Micro (no timeout)",
+          title: "Microservices: Slow Call With NO Timeout",
+          html: true,
+          view: {
+            show: ["client", "orders", "inv", "odb", "idb"],
+            flows: [
+              { from: "client", to: "orders", kind: "fail", count: 2, speed: 0.35 },
+              { from: "orders", to: "inv", kind: "fail", count: 2, speed: 0.25, label: "no timeout!" },
+              { from: "orders", to: "odb", kind: "request", count: 1, speed: 0.4 },
+              { from: "inv", to: "idb", kind: "slow", count: 1, speed: 0.3 },
+            ],
+            state: { orders: "busy", inv: "busy", odb: "ok", idb: "ok" },
+            badges: {
+              orders: { text: "cascade! 40% errors", tone: "bad", icon: "warn" },
+              inv: { text: "hanging · no cap", tone: "bad", icon: "warn" },
+            },
+            metrics: { lat: ["3,500 ms", "bad"], err: ["40%", "bad"], hops: ["1 hop (hanging)", "bad"] },
+          },
+          text:
+            rpPill("Cascade failure!", "bad") +
+            rpFlow("Hanging network call", "3,500 ms · 40% FAIL", "bad") +
+            rpCard("bad", "What broke!", "Now Inventory sits across the network. Without a timeout, Orders threads wait endlessly until Orders fills up and crashes checkout for <b>40% of shoppers</b>!"),
+        },
+        {
+          id: "micro-fallback",
+          label: "5 · Micro (+ fallback)",
+          title: "Microservices: 500 ms Timeout + Fallback",
+          html: true,
+          view: {
+            show: ["client", "orders", "inv", "odb", "idb"],
+            flows: [
+              { from: "client", to: "orders", kind: "request", count: 2, speed: 0.45 },
+              { from: "orders", to: "inv", kind: "slow", count: 2, speed: 0.35, label: "500 ms timeout" },
+              { from: "orders", to: "odb", kind: "request", count: 1, speed: 0.45 },
+              { from: "inv", to: "idb", kind: "slow", count: 1, speed: 0.35 },
+            ],
+            state: { orders: "ok", inv: "busy", odb: "ok", idb: "ok" },
+            badges: {
+              orders: { text: "500 ms cap + fallback", tone: "warn" },
+              inv: { text: "slow (contained)", tone: "warn" },
+            },
+            metrics: { lat: ["520 ms", "warn"], err: ["10%", "warn"], hops: ["1 hop (500 ms cap)", "warn"] },
+          },
+          text:
+            rpPill("Damage contained!", "warn") +
+            rpFlow("500 ms timeout", "520 ms · 10% errors", "warn") +
+            rpCard("good", "How to survive slow services", "Cut off hanging calls after <b>500 ms</b> and return a safe fallback (e.g. accept order, verify stock async). Errors drop sharply from <b>40% → 10%</b>!"),
+        },
+      ],
+    }),
     base({
       short: "Choose",
       tag: "SOLUTION",
-      title: "Stay, go modular, or split?",
+      title: "Monolith, modular monolith or microservices?",
+      promoteCompare: true,
+      sectionLabel: "Pick the right shape",
       compare: {
-        subject: "The shop",
-        question: "What signal do you actually see?",
+        subject: "Your team",
+        question: "Which architecture actually fits your situation?",
         cases: [
           {
-            title: "3-person MVP",
-            signal: "No load or team pressure",
-            bestFit: "Modular monolith",
-            situation: "Three engineers ship an MVP and the domain changes every week.",
-            rationale:
-              "Splitting now adds network and operations cost for nothing. Keep module boundaries so a later split is cheap.",
-            reconsider: "When one module needs its own scaling or its own team, extract that one.",
+            title: "5-person startup building v1",
+            signal: "Small team, requirements change weekly",
+            bestFit: "Monolith",
+            situation: "You are still finding out what customers want and ship fast with five engineers.",
+            rationale: "One codebase, one log, and one ACID database transaction let a tiny team move 3× faster without wasting time on network plumbing.",
+            reconsider: "When boundaries stabilize and teams step on each other's code, add module walls first.",
             exchange: exchanges.inproc,
           },
           {
-            title: "One hot component",
-            signal: "One part needs 10x capacity",
-            bestFit: "Extract that part",
-            situation: "Image resizing uses ten times more CPU than the rest of the app.",
-            rationale: "Extract only that capability and scale it alone. You accept one network call and its failure modes.",
-            reconsider: "If the extracted service keeps calling back into the monolith, the cut is in the wrong place.",
-            exchange: exchanges.net,
+            title: "40 engineers, clear domains",
+            signal: "Frequent merge conflicts, same traffic profile",
+            bestFit: "Modular monolith",
+            situation: "Teams bump into each other in one repo, yet no single feature needs 10× extra servers today.",
+            rationale: "Enforced internal module walls give clean ownership with zero network failures or distributed transaction headaches.",
+            reconsider: "When one module (like Payments or Search) needs its own scaling or daily deploys, extract just that module.",
+            exchange: exchanges.inproc,
           },
           {
-            title: "200 engineers blocked",
-            signal: "Teams wait on one release train",
-            bestFit: "Split by capability",
-            situation: "Every release needs sign-off from eight teams and ships once a week.",
-            rationale:
-              "Independent deploys fix team coordination. You accept sagas instead of transactions and a platform team (see saga-pattern-cqrs).",
-            reconsider: "If calls per request keep growing or teams deploy together anyway, merge services back.",
-            exchange: exchanges.strangler,
+            title: "Payments spikes 10× & needs isolation",
+            signal: "Different scale + separate release cadence",
+            bestFit: "Extract 1 service",
+            situation: "The Payments team needs strict security isolation, faster deploys, and independent scaling during big sales.",
+            rationale: "Extract Payments behind a router using the Strangler Fig pattern, giving it its own database and autoscaling rules.",
+            reconsider: "If Payments and Orders start needing constant back-and-forth sync calls, re-check where you drew the wall.",
+            exchange: exchanges.capability,
           },
           {
-            title: "No monitoring yet",
-            signal: "No tracing, alerts or on-call",
-            bestFit: "Delay the split",
-            situation: "The team wants services, but a failure today is found by customers.",
-            rationale: "Without tracing and alerts, a failure across services cannot be found. Build observability first.",
-            reconsider: "Once traces and alerts exist and a real split signal appears, start with one capability.",
+            title: "5 tiny services deployed together",
+            signal: "Shared DB & lockstep releases",
+            bestFit: "Merge them back!",
+            situation: "Pricing, Tax, Discount, Shipping, and Stock are 5 separate services—but one checkout calls all 5 and they always deploy together.",
+            rationale: "This is the classic <b>distributed monolith</b> anti-pattern: you paid every microservice cost (latency, outages) with zero independence.",
+            reconsider: "Merge tightly coupled services back into one cohesive service until real team or scaling pressure appears.",
+            exchange: exchanges.chatty,
           },
         ],
       },
-      text: [
-        "Choose from the signal, not from fashion. Select each situation to see what fits and the cost you accept.",
-        "The tempting answer in every case is a full split. Notice how often it is wrong.",
-      ],
-      learned: 4,
-      metrics: { deploys: ["Match the signal"], dbs: ["Name the cost"] },
+      text: ["Pick the simplest shape that solves today's real pain."],
+      learned: 5,
     }),
     base({
       short: "Interview answer",
       tag: "RECAP",
-      title: "A short answer that shows your reasoning",
-      exchanges: recapDiagrams,
-      explain: [
-        {
-          label: "Evidence",
-          question: "What changed when the call crossed the network?",
-          example:
-            "The same reserve call went from about 25 ms in-process to about 90 ms over the network. With a slow inventory and no timeout, latency passed 3,000 ms and 40% of checkouts failed (illustrative).",
-          reasoning:
-            "A split adds latency and a new failure mode. Timeouts and fallbacks bring errors down, but they are work you now own.",
+      title: "How to answer this in an interview",
+      scene: {
+        kind: "interview-answer",
+        fill: true,
+        expand: true,
+        moments: [
+          {
+            label: "Follow-up 1: Start monolith?",
+            text: "Yes—start with a modular monolith so you move fast with ACID transactions and zero network cost. Only split when team size, independent deploys, or uneven scaling truly justify it.",
+          },
+          {
+            label: "Follow-up 2: Safe migration",
+            text: "Use the Strangler Fig pattern: put a router in front, extract one capability behind it, canary shift 5% -> 100% traffic, and move the database LAST with dual-writes and verification.",
+          },
+          {
+            label: "Follow-up 3: Distributed monolith",
+            text: "That happens when teams split code into many services that still share a database or must deploy together—giving you all the network failures with none of the agility.",
+          },
+          {
+            label: "Follow-up 4: Shared transactions",
+            text: "With a database per service, you lose single ACID transactions. Use the Saga pattern (ordered steps with compensating undo actions) or async events to keep data eventually consistent.",
+          },
+        ],
+        answer: {
+          sketchTitle: "Sketch this evolution (start clean, extract only what hurts)",
+          sketch: [
+            { label: "Shoppers", sub: "web · mobile", tone: "client" },
+            { label: "Router", sub: "strangler facade", tone: "edge" },
+            { label: "Modular Monolith", sub: "most features", tone: "gw" },
+            { label: "Payments svc", sub: "extracted hot path", tone: "svc" },
+            { label: "Own DBs", sub: "+ async events", tone: "data" },
+          ],
+          pitch:
+            "I always start with a modular monolith—one deployable with strict internal boundaries—because it gives fast in-process calls and single ACID database transactions without network overhead. I only extract a microservice when one area genuinely needs independent scaling, security isolation, or its own team release speed. When splitting, I use the Strangler Fig pattern behind a router, canary-shift traffic slowly, move the database last, and handle cross-service transactions with Sagas or events.",
+          keywords: ["modular monolith first", "database per service", "Strangler Fig", "move DB last", "distributed monolith", "Saga / events"],
+          followUps: [
+            {
+              tag: "Judgment",
+              q: "Should a brand-new startup start with microservices?",
+              a: "No. Start with a modular monolith. Early requirements shift weekly—in-process calls and one shared DB let a small team iterate fast without paying for service discovery, retries, and distributed debugging.",
+            },
+            {
+              tag: "Migration",
+              q: "How would you split a live monolith without downtime?",
+              a: "Strangler Fig pattern: add a router in front, extract one low-risk module alongside it, shift 5% -> 100% traffic via canary monitoring, and migrate its database LAST using backfill + dual-writes before deleting old code.",
+            },
+            {
+              tag: "Anti-pattern",
+              q: "What is a distributed monolith?",
+              a: "Services deployed separately that still share one database or must always deploy together in lockstep. You suffer every distributed downside (latency, cascades, ops burden) with zero independent speed.",
+            },
+            {
+              tag: "Data",
+              q: "How do you keep Orders and Payments consistent without 1 shared DB?",
+              a: "Replace single-DB ACID transactions with the Saga pattern (e.g. Reserve Stock -> Charge Card -> Confirm; if Card fails, Release Stock) or publish durable events using the Outbox pattern.",
+            },
+          ],
+          sayThis: [
+            "Recommend a modular monolith by default and name the exact trigger to split.",
+            "Always emphasize 'database per service' and 'move the database last'.",
+            "Mention network failure trade-offs: timeouts, fallbacks, retries, and Sagas.",
+          ],
+          avoidThis: [
+            "Defaulting to 15 microservices for a small team or brand-new MVP.",
+            "Suggesting a 6-month 'big-bang rewrite' instead of incremental Strangler Fig.",
+            "Splitting app services while keeping every service querying the same shared DB tables.",
+          ],
         },
-        {
-          label: "Decision",
-          question: "Where would you start?",
-          example: "A modular monolith with enforced boundaries, one deployable and one database.",
-          reasoning:
-            "Split a capability only when team coordination or different scaling needs justify it, along business capabilities with each service owning its data.",
-        },
-        {
-          label: "Change the choice",
-          question: "What if one checkout must update orders and payments together?",
-          example: "Orders and Payments now live in different databases, so no single ACID transaction covers both.",
-          reasoning:
-            "Use a saga with compensating steps, or keep that data in one service. If the two always change together, they may belong in one service.",
-        },
-        {
-          label: "Interview answer",
-          question: "How would you say it in 30 seconds?",
-          example:
-            "“I’d start as a modular monolith. I’d split a capability only when teams block each other or one part scales very differently, cutting by business capability with each service owning its data.”",
-          reasoning:
-            "Add the cost and the path: “I accept network failure, no cross-service transactions and more operations. I’d migrate with a strangler, move data last, and roll back if errors pass the baseline.” Next: event-driven-pub-sub, service-discovery-health, saga-pattern-cqrs.",
-        },
-      ],
-      text: [
-        "“I would start as a modular monolith and split a capability only when team coordination or different scaling needs justify it, along business capabilities with each service owning its data.”",
-        "“I accept network failure, no cross-service transactions and more operations. I would migrate with a strangler, one piece at a time, and revisit if calls per request or deploy coupling grow.”",
-      ],
-      learned: 4,
-      metrics: { deploys: ["Signal first"], dbs: ["Owned per service"] },
+      },
+      text: ["Open with 'modular monolith first', then show exactly how and when to extract safely."],
+      learned: 5,
     }),
   ],
 };

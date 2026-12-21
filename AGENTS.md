@@ -7,3 +7,11 @@ This version has breaking changes — APIs, conventions, and file structure may 
 This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
 
 <!-- END:nextjs-agent-rules -->
+
+## System Design Lesson Upgrades (all AI editors)
+
+Before creating, reviewing, or upgrading any Intermediate, Advanced, or Practice System Design lesson, read:
+- `.agents/skills/intermediate-lesson-upgrade/SKILL.md` (mirrored at `.claude/skills/intermediate-lesson-upgrade/SKILL.md` for Claude Code)
+- `docs/LESSON-DESIGN-STANDARD.md`
+
+Follow the exact 6-step blueprint, white comic-bubble styling, bottom-routed `data-point-under` connectors, dynamic “At a glance” 4-pointer cards, fresher-first analogies, `InterviewAnswerScene`, and live browser checks documented there.

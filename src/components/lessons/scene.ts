@@ -461,6 +461,96 @@ function drawPanel(g: Element, x: number, y: number, n: LessonNode, c: PanelCont
   return { W, H };
 }
 
+/** Horizontal 3D transparent cylindrical Topic pipe with message dots flowing inside. */
+function shapeTopic(g: Element, x: number, y: number, s: number): Shape {
+  const hw = 58 * s; // half length
+  const ry = 23 * s; // tube radius
+  const rx = 10 * s; // end-cap horizontal radius
+  const leftX = x - hw;
+  const rightX = x + hw;
+
+  // Soft ground shadow underneath
+  el("ellipse", { cx: x, cy: y + ry + 11 * s, rx: hw + 4 * s, ry: 9 * s, fill: "rgba(42,38,34,0.10)" }, g);
+
+  // Inner back cylinder body (warm pastel orange-cream)
+  const bodyD = `M ${leftX} ${y - ry} H ${rightX} A ${rx} ${ry} 0 0 1 ${rightX} ${y + ry} H ${leftX} A ${rx} ${ry} 0 0 1 ${leftX} ${y - ry} Z`;
+  el("path", { d: bodyD, fill: "#fde7c9", stroke: INK, "stroke-width": 2, "stroke-linejoin": "round" }, g);
+
+  // Subtle internal vertical lane ribs for depth
+  [-24, 0, 24].forEach((dx) => {
+    const lx = x + dx * s;
+    el(
+      "path",
+      {
+        d: `M ${lx} ${y - ry + 2} A ${rx * 0.72} ${ry - 2} 0 0 1 ${lx} ${y + ry - 2}`,
+        fill: "none",
+        stroke: "rgba(180,126,64,0.28)",
+        "stroke-width": 1.3,
+        "stroke-dasharray": "3 3",
+      },
+      g,
+    );
+  });
+
+  // Left open mouth dark cavity
+  el("ellipse", { cx: leftX, cy: y, rx, ry, fill: "#f4c892", stroke: INK, "stroke-width": 2 }, g);
+  el("ellipse", { cx: leftX, cy: y, rx: rx * 0.62, ry: ry * 0.68, fill: "#d99d5d" }, g);
+
+  // Glowing message dots traveling INSIDE the cylinder
+  const dots = [
+    { dy: -7 * s, delay: "0s", fill: "#efa45f" },
+    { dy: 5 * s, delay: "-0.7s", fill: "#76c070" },
+    { dy: -2 * s, delay: "-1.4s", fill: "#5c86d6" },
+    { dy: 7 * s, delay: "-2.1s", fill: "#e89b8e" },
+  ];
+  dots.forEach((d) => {
+    el(
+      "circle",
+      {
+        cx: x,
+        cy: y + d.dy,
+        r: 5.5 * s,
+        fill: d.fill,
+        stroke: INK,
+        "stroke-width": 1.4,
+        class: "topic-dot",
+        style: `animation-delay:${d.delay}`,
+      },
+      g,
+    );
+  });
+
+  // Semi-transparent glossy glass front sheen + top highlight bar
+  const glassD = `M ${leftX} ${y - ry} H ${rightX} A ${rx} ${ry} 0 0 1 ${rightX} ${y + ry} H ${leftX} A ${rx} ${ry} 0 0 0 ${leftX} ${y - ry} Z`;
+  el("path", { d: glassD, fill: "rgba(255,248,236,0.30)", stroke: "none", "pointer-events": "none" }, g);
+  el(
+    "line",
+    {
+      x1: leftX + 6 * s,
+      y1: y - ry + 6.5 * s,
+      x2: rightX - 6 * s,
+      y2: y - ry + 6.5 * s,
+      stroke: "rgba(255,255,255,0.85)",
+      "stroke-width": 3.5 * s,
+      "stroke-linecap": "round",
+      "pointer-events": "none",
+    },
+    g,
+  );
+  // Crisp outer rim stroke & right exit mouth ring
+  el("path", { d: bodyD, fill: "none", stroke: INK, "stroke-width": 2.1, "stroke-linejoin": "round", "pointer-events": "none" }, g);
+  el("ellipse", { cx: rightX, cy: y, rx, ry, fill: "rgba(252,216,170,0.45)", stroke: INK, "stroke-width": 2, "pointer-events": "none" }, g);
+
+  return {
+    faces: [],
+    cx: x,
+    cy: y,
+    topY: y - ry,
+    halfW: hw + rx,
+    bottomY: y + ry,
+  };
+}
+
 /** Row of waiting messages along the u axis on a flat tray. */
 function drawQueue(g: Element, n: LessonNode, count: number) {
   g.innerHTML = "";
@@ -847,6 +937,10 @@ export class LessonScene {
     } else if (n.shape === "cyl") {
       shp = shapeCyl(body, x, y, 48 * s, 56 * s);
       r = 54 * s;
+    } else if (n.shape === "topic") {
+      shp = shapeTopic(body, x, y, s);
+      onTop = false;
+      r = 58 * s;
     } else if (n.shape === "crowd") {
       shp = shapeCrowd(body, x, y, s);
       onTop = false;
@@ -905,12 +999,24 @@ export class LessonScene {
     // blocks without a printed top (people, laptop, cylinder) show their name above
     // people and laptops show their name above; a cylinder gets a name pill beside it
     const name =
-      !onTop && (!flat || n.shape === "queue") && n.label ? el("text", { x, y: shp.topY - 12, class: "name" }, g) : null;
+      !onTop && (!flat || n.shape === "queue") && n.shape !== "topic" && n.label
+        ? el("text", { x, y: shp.topY - 12, class: "name" }, g)
+        : null;
     if (name) name.textContent = (n.label || "").replace("\n", " ");
     if (n.shape === "cyl" && n.label) {
       const text = n.label.replace("\n", " ");
       const w = text.length * 7.1 + 20;
       pill(g, x + shp.halfW + 12 + w / 2, shp.cy + 6, text, "pill name-pill");
+    }
+    if (n.shape === "topic" && n.label) {
+      const subY = shp.bottomY + 19;
+      const gLab = el("g", { class: "label" }, body);
+      const t = el("text", { x: shp.cx, y: subY, class: "name", "text-anchor": "middle" }, gLab);
+      t.textContent = n.label.replace("\n", " ");
+      if (n.sub) {
+        const sub = el("text", { x: shp.cx, y: subY + 13, class: "sub", "text-anchor": "middle" }, gLab);
+        sub.textContent = n.sub;
+      }
     }
     const capY = shp.bottomY + 22;
     const setCaption = (text?: string) => {
