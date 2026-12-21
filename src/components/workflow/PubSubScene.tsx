@@ -12,9 +12,51 @@ import { useState } from "react";
 import s from "./PubSubScene.module.css";
 
 const SHAPES = [
-  { id: "queue", title: "Work Queue", meta: "1 message → 1 worker finishes it" },
-  { id: "pubsub", title: "Pub/Sub Topic", meta: "1 fact → every subscriber gets a copy" },
-  { id: "log", title: "Retained Log", meta: "Saved tape → new readers replay history" },
+  {
+    id: "queue",
+    title: "Work Queue",
+    meta: "1 message → 1 worker finishes it",
+    heading: "Work Queue — At a glance",
+    tag: "1 Message → 1 Worker",
+    pointers: [
+      { label: "Who Gets It", text: "Exactly ONE worker from the pool grabs each job." },
+      { label: "After Finishing", text: "Job is deleted/acked so nobody runs it twice." },
+      { label: "Common Tools", text: "Amazon SQS, RabbitMQ, Celery, BullMQ." },
+      { label: "Best Fit For", text: "Image resizing, PDF invoices, email sending jobs." },
+    ],
+    pro: "Spreads heavy background jobs evenly and absorbs traffic spikes.",
+    con: "Once finished, no other service can see or replay that message.",
+  },
+  {
+    id: "pubsub",
+    title: "Pub/Sub Topic",
+    meta: "1 fact → every subscriber gets a copy",
+    heading: "Pub/Sub Topic — At a glance",
+    tag: "1 Fact → Many Copies",
+    pointers: [
+      { label: "Who Gets It", text: "EVERY subscribed service gets its own copy." },
+      { label: "Producer Coupling", text: "Sender knows only the topic — never the listeners." },
+      { label: "Common Tools", text: "Amazon SNS, Google Pub/Sub, Redis Pub/Sub, NATS." },
+      { label: "Best Fit For", text: "Fan-out events like OrderPlaced → Email + Stock + Stats." },
+    ],
+    pro: "Add a brand-new subscriber next month without changing the sender.",
+    con: "Plain pub/sub drops messages after delivery — no history replay.",
+  },
+  {
+    id: "log",
+    title: "Retained Log",
+    meta: "Saved tape → new readers replay history",
+    heading: "Retained Log — At a glance",
+    tag: "Saved & Replayable",
+    pointers: [
+      { label: "How It Stores", text: "Append-only numbered tape (#0, #1, #2…) kept on disk." },
+      { label: "Reader Progress", text: "Each service keeps its own bookmark (offset)." },
+      { label: "Common Tools", text: "Apache Kafka, Redpanda, Amazon Kinesis, Pulsar." },
+      { label: "Best Fit For", text: "Audit trails, analytics pipelines, rebuilding new DBs." },
+    ],
+    pro: "New services can start at #0 and replay months of history safely.",
+    con: "Uses more disk storage and needs careful schema compatibility.",
+  },
 ] as const;
 
 export function PubSubShapesScene({ at, onPick }: { at: number; onPick?: (idx: number) => void }) {
@@ -40,7 +82,14 @@ export function PubSubShapesScene({ at, onPick }: { at: number; onPick?: (idx: n
 
       <div className={s.grid3}>
         {/* 1. Work Queue */}
-        <button type="button" className={s.shapeCard} data-active={idx === 0} onClick={() => pick(0)}>
+        <button
+          type="button"
+          className={s.shapeCard}
+          data-active={idx === 0}
+          data-point-now={idx === 0 ? "" : undefined}
+          data-point-under={idx === 0 ? "" : undefined}
+          onClick={() => pick(0)}
+        >
           <div className={s.shapeHead}>
             <b>Work Queue</b>
             <span className={s.shapeBadge}>1 of 3</span>
@@ -74,7 +123,14 @@ export function PubSubShapesScene({ at, onPick }: { at: number; onPick?: (idx: n
         </button>
 
         {/* 2. Pub/Sub Topic */}
-        <button type="button" className={s.shapeCard} data-active={idx === 1} onClick={() => pick(1)}>
+        <button
+          type="button"
+          className={s.shapeCard}
+          data-active={idx === 1}
+          data-point-now={idx === 1 ? "" : undefined}
+          data-point-under={idx === 1 ? "" : undefined}
+          onClick={() => pick(1)}
+        >
           <div className={s.shapeHead}>
             <b>Pub/Sub</b>
             <span className={s.shapeBadge}>2 of 3</span>
@@ -107,7 +163,14 @@ export function PubSubShapesScene({ at, onPick }: { at: number; onPick?: (idx: n
         </button>
 
         {/* 3. Retained Log */}
-        <button type="button" className={s.shapeCard} data-active={idx === 2} onClick={() => pick(2)}>
+        <button
+          type="button"
+          className={s.shapeCard}
+          data-active={idx === 2}
+          data-point-now={idx === 2 ? "" : undefined}
+          data-point-under={idx === 2 ? "" : undefined}
+          onClick={() => pick(2)}
+        >
           <div className={s.shapeHead}>
             <b>Retained Log</b>
             <span className={s.shapeBadge}>3 of 3</span>
@@ -137,6 +200,32 @@ export function PubSubShapesScene({ at, onPick }: { at: number; onPick?: (idx: n
           </svg>
           <span className={s.shapeMeta}>{SHAPES[2].meta}</span>
         </button>
+      </div>
+
+      {/* Dynamic pointer summary below the 3 cards (clear gap above for the bottom-routed connector!) */}
+      <div className={s.detailCard} role="region" aria-label={SHAPES[idx].heading}>
+        <div className={s.detailHead}>
+          <span className={s.detailTitle}>{SHAPES[idx].heading}</span>
+          <span className={s.detailPill} data-tone={SHAPES[idx].id}>
+            {SHAPES[idx].tag}
+          </span>
+        </div>
+        <div className={s.pointerGrid}>
+          {SHAPES[idx].pointers.map((p) => (
+            <div key={p.label} className={s.pointerItem}>
+              <small>{p.label}</small>
+              <span>{p.text}</span>
+            </div>
+          ))}
+        </div>
+        <div className={s.proConRow}>
+          <div className={s.proBox}>
+            <b>✓ Big win:</b> {SHAPES[idx].pro}
+          </div>
+          <div className={s.conBox}>
+            <b>⚠ Watch out:</b> {SHAPES[idx].con}
+          </div>
+        </div>
       </div>
     </div>
   );
@@ -333,6 +422,15 @@ const RISKS = [
     goodTitle: "Fix: Idempotent consumer",
     goodFlow: "Check seen_ids table → evt-7 already inside → safely skip!",
     goodNote: "Save the event id in the same database transaction as the work so retries never run twice.",
+    tag: "At-Least-Once Trap",
+    pointers: [
+      { label: "Why It Happens", text: "Consumer crashes or drops network before its ACK reaches the broker." },
+      { label: "Key Fix", text: "Record every processed event_id inside the same DB transaction." },
+      { label: "Real Example", text: "Prevent charging a credit card twice when PaymentCharged retries." },
+      { label: "Interview Phrase", text: "“Assume at-least-once delivery; build idempotent consumers.”" },
+    ],
+    pro: "Zero double charges or duplicate emails even under retries.",
+    con: "Slightly extra storage/unique index for processed event IDs.",
   },
   {
     id: "order",
@@ -343,6 +441,15 @@ const RISKS = [
     goodTitle: "Fix: Partition by key",
     goodFlow: "Key = order_42 → ALL events for order 42 go into the exact same lane in order!",
     goodNote: "Order holds strictly inside one key/partition—while different orders still run in parallel.",
+    tag: "Per-Key Ordering",
+    pointers: [
+      { label: "Why It Happens", text: "Multiple partitions and workers process events in parallel." },
+      { label: "Key Fix", text: "Set partition key = order_id so one order stays in one lane." },
+      { label: "Real Example", text: "OrderPlaced → OrderPaid → OrderShipped always run in sequence." },
+      { label: "Interview Phrase", text: "“Brokers promise order per key/partition, not globally.”" },
+    ],
+    pro: "Strict order where it matters while keeping high parallel speed.",
+    con: "One super-busy key (hot partition) can lag behind other lanes.",
   },
   {
     id: "schema",
@@ -353,6 +460,15 @@ const RISKS = [
     goodTitle: "Fix: Additive changes only",
     goodFlow: "v2 adds optional `coupon?` → old consumers ignore it and keep humming ✓",
     goodNote: "Need a truly breaking change? Publish a new versioned topic (e.g. order.placed.v2) while migrating.",
+    tag: "Contract Safety",
+    pointers: [
+      { label: "Why It Happens", text: "Producer removes or renames a field old consumers still read." },
+      { label: "Key Fix", text: "Only add optional fields — never delete or rename in place." },
+      { label: "Real Example", text: "Add optional coupon_code instead of renaming total to amount." },
+      { label: "Interview Phrase", text: "“Decoupled in time, still coupled by the event schema contract.”" },
+    ],
+    pro: "Deploy producer updates without coordinating every consumer team.",
+    con: "Breaking changes need a versioned topic (v2) during migration.",
   },
 ] as const;
 
@@ -399,6 +515,31 @@ export function PubSubRisksScene({ at, onPick }: { at: number; onPick?: (idx: nu
             {r.goodFlow}
           </div>
           <p>{r.goodNote}</p>
+        </div>
+      </div>
+
+      <div className={s.detailCard} role="region" aria-label={`${r.label} quick checklist`}>
+        <div className={s.detailHead}>
+          <span className={s.detailTitle}>{r.label.replace(/^\d+\s*·\s*/, "")} — Rule of thumb</span>
+          <span className={s.detailPill} data-tone={r.id}>
+            {r.tag}
+          </span>
+        </div>
+        <div className={s.pointerGrid}>
+          {r.pointers.map((p) => (
+            <div key={p.label} className={s.pointerItem}>
+              <small>{p.label}</small>
+              <span>{p.text}</span>
+            </div>
+          ))}
+        </div>
+        <div className={s.proConRow}>
+          <div className={s.proBox}>
+            <b>✓ Big win:</b> {r.pro}
+          </div>
+          <div className={s.conBox}>
+            <b>⚠ Watch out:</b> {r.con}
+          </div>
         </div>
       </div>
     </div>

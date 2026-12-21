@@ -229,7 +229,7 @@ export const eventDrivenLesson: Lesson = {
         {
           id: "direct",
           label: "1 · Direct calls",
-          title: "Direct Calls (Tightly Coupled)",
+          title: "Direct Calls: Tightly Coupled (3 Waits)",
           html: true,
           view: {
             flows: [
@@ -253,7 +253,7 @@ export const eventDrivenLesson: Lesson = {
         {
           id: "publish",
           label: "2 · Publish 1 event",
-          title: "Publish Once to the Broker",
+          title: "Pub/Sub Topic: Publish Once (~5 ms)",
           html: true,
           view: {
             flows: [
@@ -281,7 +281,7 @@ export const eventDrivenLesson: Lesson = {
         {
           id: "fourth",
           label: "3 · Add Fraud svc",
-          title: "New Subscriber, Zero Producer Changes",
+          title: "New Subscriber: Zero Producer Changes",
           html: true,
           view: {
             flows: [
@@ -321,7 +321,7 @@ export const eventDrivenLesson: Lesson = {
         sectionLabel: "Independent lanes",
         moments: [
           {
-            label: "1 · Publish OrderPlaced",
+            label: "Fan-out 1: Publish OrderPlaced",
             html: true,
             text:
               rpPill("Producer wait: ~5 ms", "ok") +
@@ -334,7 +334,7 @@ export const eventDrivenLesson: Lesson = {
               rpCard("what", "What happens", "Orders publishes event <code>e-42</code> and immediately returns OK to the shopper."),
           },
           {
-            label: "2 · Broker Saves 3 Copies",
+            label: "Fan-out 2: Broker Saves 3 Copies",
             html: true,
             text:
               rpPill("Stored per subscriber", "info") +
@@ -346,7 +346,7 @@ export const eventDrivenLesson: Lesson = {
               ),
           },
           {
-            label: "3 · Email Acks Alone",
+            label: "Fan-out 3: Email Finishes & Acks Alone",
             html: true,
             text:
               rpPill("Per-subscriber ACK", "ok") +
@@ -358,7 +358,7 @@ export const eventDrivenLesson: Lesson = {
               ),
           },
           {
-            label: "4 · Inventory Goes Down!",
+            label: "Fan-out 4: Inventory Crashes — Others Keep Running!",
             html: true,
             text:
               rpPill("Isolated blast radius", "ok") +
@@ -375,7 +375,7 @@ export const eventDrivenLesson: Lesson = {
               ),
           },
           {
-            label: "5 · Inventory Restarts & Drains",
+            label: "Fan-out 5: Inventory Restarts & Drains Backlog",
             html: true,
             text:
               rpPill("Catching up", "warn") +
@@ -387,7 +387,7 @@ export const eventDrivenLesson: Lesson = {
               ),
           },
           {
-            label: "6 · All Caught Up",
+            label: "Fan-out 6: All 3 Subscribers Caught Up",
             html: true,
             text:
               rpPill("Eventual consistency ✓", "ok") +

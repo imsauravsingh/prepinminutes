@@ -193,7 +193,7 @@ export const serviceDiscoveryLesson: Lesson = {
         {
           id: "fixed",
           label: "1 · Fixed IPs",
-          title: "Hardcoded Addresses (Fragile)",
+          title: "Fixed IPs: Hardcoded Addresses (Fragile)",
           html: true,
           view: {
             flows: [
@@ -211,7 +211,7 @@ export const serviceDiscoveryLesson: Lesson = {
         {
           id: "replaced",
           label: "2 · Pod B moves!",
-          title: "Pod B Restarted at a New IP",
+          title: "Pod Moved: Old IP (.5) Fails!",
           html: true,
           view: {
             flows: [
@@ -232,7 +232,7 @@ export const serviceDiscoveryLesson: Lesson = {
         {
           id: "registry",
           label: "3 · Add a Registry",
-          title: "Look Up a Name, Not an IP",
+          title: "With Registry: Look Up a Name, Not an IP",
           html: true,
           view: {
             flows: [
@@ -265,7 +265,7 @@ export const serviceDiscoveryLesson: Lesson = {
         sectionLabel: "Registry lifecycle",
         moments: [
           {
-            label: "1 · Register on Startup",
+            label: "Lifecycle 1: Pod Registers on Startup",
             html: true,
             text:
               rpPill("t = 0 s · Live", "ok") +
@@ -273,7 +273,7 @@ export const serviceDiscoveryLesson: Lesson = {
               rpCard("what", "What happens", "When a pod starts up, it registers its IP under <code>payments</code> (either by itself or via the platform like Kubernetes)."),
           },
           {
-            label: "2 · Send Heartbeats",
+            label: "Lifecycle 2: Sends Heartbeats Every 5 s",
             html: true,
             text:
               rpPill("Every 5 s · TTL 15 s", "ok") +
@@ -286,7 +286,7 @@ export const serviceDiscoveryLesson: Lesson = {
               rpCard("what", "What is TTL?", "<b>Time To Live</b> (15 s = 3 missed heartbeats). Every beat refreshes the timer so healthy pods stay listed."),
           },
           {
-            label: "3 · Pod B Crashes Silently",
+            label: "Lifecycle 3: Pod B Crashes Silently",
             html: true,
             text:
               rpPill("Stale window begins!", "warn") +
@@ -294,7 +294,7 @@ export const serviceDiscoveryLesson: Lesson = {
               rpCard("bad", "Why can't it say goodbye?", "A killed process or unplugged server cannot send a delete message. The registry simply doesn't know yet!"),
           },
           {
-            label: "4 · Stale Lookup Window",
+            label: "Lifecycle 4: Stale Window (Dead Pod Listed)",
             html: true,
             text:
               rpPill("2 of 3 beats missed", "bad") +
@@ -306,7 +306,7 @@ export const serviceDiscoveryLesson: Lesson = {
               ),
           },
           {
-            label: "5 · TTL Expires → Evicted",
+            label: "Lifecycle 5: TTL Expires → Dead Pod Removed",
             html: true,
             text:
               rpPill("t = 15 s · Removed", "ok") +
@@ -314,7 +314,7 @@ export const serviceDiscoveryLesson: Lesson = {
               rpCard("good", "Back to healthy", "After the 3rd missed beat, the registry drops Pod B so new lookups return only healthy Pod A."),
           },
           {
-            label: "6 · Graceful Shutdown",
+            label: "Lifecycle 6: Graceful Stop (0 s Stale Window)",
             html: true,
             text:
               rpPill("0 s stale window!", "ok") +

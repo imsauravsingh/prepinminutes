@@ -12,9 +12,51 @@ import { useState } from "react";
 import s from "./DiscoveryScene.module.css";
 
 const STYLES = [
-  { id: "client", title: "Client-side", meta: "Caller asks registry, calls pod directly" },
-  { id: "server", title: "Server-side", meta: "Router / K8s Service picks a ready pod" },
-  { id: "dns", title: "DNS-based", meta: "Name resolves to cached IP list" },
+  {
+    id: "client",
+    title: "Client-side",
+    meta: "Caller asks registry, calls pod directly",
+    heading: "Client-side Discovery — At a glance",
+    tag: "Direct · No Proxy Hop",
+    pointers: [
+      { label: "Who Looks Up", text: "The calling service queries the registry itself." },
+      { label: "Load Balancing", text: "Caller picks which healthy IP to dial (round-robin, etc.)." },
+      { label: "Common Tools", text: "Netflix Eureka, HashiCorp Consul, ZooKeeper." },
+      { label: "Best Fit For", text: "Ultra-low latency fleets using one shared language/SDK." },
+    ],
+    pro: "Removes the extra network hop through a middle load balancer.",
+    con: "You must build and update discovery libraries in every language.",
+  },
+  {
+    id: "server",
+    title: "Server-side",
+    meta: "Router / K8s Service picks a ready pod",
+    heading: "Server-side Discovery — At a glance",
+    tag: "Most Popular Today",
+    pointers: [
+      { label: "Who Looks Up", text: "A router or Kubernetes Service resolves live pods." },
+      { label: "Load Balancing", text: "Built right into the router — skips unready pods." },
+      { label: "Common Tools", text: "Kubernetes Services, AWS ALB / Cloud Map, Envoy." },
+      { label: "Best Fit For", text: "Microservices in K8s / cloud using multiple languages." },
+    ],
+    pro: "Callers just dial one stable name (payments:8080) with zero SDKs.",
+    con: "Adds one tiny proxy hop, and the router itself must scale cleanly.",
+  },
+  {
+    id: "dns",
+    title: "DNS-based",
+    meta: "Name resolves to cached IP list",
+    heading: "DNS-based Discovery — At a glance",
+    tag: "Universal · Slow TTL",
+    pointers: [
+      { label: "Who Looks Up", text: "OS / runtime DNS resolver fetches IP addresses." },
+      { label: "Caching Rule", text: "Answers stay cached for the full TTL (e.g. 30 s)." },
+      { label: "Common Tools", text: "Route 53 private zones, CoreDNS, Consul DNS." },
+      { label: "Best Fit For", text: "Stable endpoints or clients with zero special libraries." },
+    ],
+    pro: "Works automatically with literally every language and legacy client.",
+    con: "Dead IPs stick around in OS/JVM DNS caches until the TTL expires.",
+  },
 ] as const;
 
 export function DiscoveryStylesScene({ at, onPick }: { at: number; onPick?: (idx: number) => void }) {
@@ -40,7 +82,14 @@ export function DiscoveryStylesScene({ at, onPick }: { at: number; onPick?: (idx
 
       <div className={s.grid3}>
         {/* 1. Client-side */}
-        <button type="button" className={s.styleCard} data-active={idx === 0} onClick={() => pick(0)}>
+        <button
+          type="button"
+          className={s.styleCard}
+          data-active={idx === 0}
+          data-point-now={idx === 0 ? "" : undefined}
+          data-point-under={idx === 0 ? "" : undefined}
+          onClick={() => pick(0)}
+        >
           <div className={s.styleHead}>
             <b>Client-side</b>
             <span className={s.styleBadge}>1 of 3</span>
@@ -70,7 +119,14 @@ export function DiscoveryStylesScene({ at, onPick }: { at: number; onPick?: (idx
         </button>
 
         {/* 2. Server-side */}
-        <button type="button" className={s.styleCard} data-active={idx === 1} onClick={() => pick(1)}>
+        <button
+          type="button"
+          className={s.styleCard}
+          data-active={idx === 1}
+          data-point-now={idx === 1 ? "" : undefined}
+          data-point-under={idx === 1 ? "" : undefined}
+          onClick={() => pick(1)}
+        >
           <div className={s.styleHead}>
             <b>Server-side</b>
             <span className={s.styleBadge}>2 of 3</span>
@@ -102,7 +158,14 @@ export function DiscoveryStylesScene({ at, onPick }: { at: number; onPick?: (idx
         </button>
 
         {/* 3. DNS-based */}
-        <button type="button" className={s.styleCard} data-active={idx === 2} onClick={() => pick(2)}>
+        <button
+          type="button"
+          className={s.styleCard}
+          data-active={idx === 2}
+          data-point-now={idx === 2 ? "" : undefined}
+          data-point-under={idx === 2 ? "" : undefined}
+          onClick={() => pick(2)}
+        >
           <div className={s.styleHead}>
             <b>DNS-based</b>
             <span className={s.styleBadge}>3 of 3</span>
@@ -126,6 +189,32 @@ export function DiscoveryStylesScene({ at, onPick }: { at: number; onPick?: (idx
           </svg>
           <span className={s.styleMeta}>{STYLES[2].meta}</span>
         </button>
+      </div>
+
+      {/* Dynamic pointer summary below the 3 cards (clear gap above for the bottom-routed connector!) */}
+      <div className={s.detailCard} role="region" aria-label={STYLES[idx].heading}>
+        <div className={s.detailHead}>
+          <span className={s.detailTitle}>{STYLES[idx].heading}</span>
+          <span className={s.detailPill} data-tone={STYLES[idx].id}>
+            {STYLES[idx].tag}
+          </span>
+        </div>
+        <div className={s.pointerGrid}>
+          {STYLES[idx].pointers.map((p) => (
+            <div key={p.label} className={s.pointerItem}>
+              <small>{p.label}</small>
+              <span>{p.text}</span>
+            </div>
+          ))}
+        </div>
+        <div className={s.proConRow}>
+          <div className={s.proBox}>
+            <b>✓ Big win:</b> {STYLES[idx].pro}
+          </div>
+          <div className={s.conBox}>
+            <b>⚠ Watch out:</b> {STYLES[idx].con}
+          </div>
+        </div>
       </div>
     </div>
   );
@@ -324,6 +413,15 @@ const PROBE_CASES = [
     symptom: "Pod B's threads froze forever. Waiting longer will never recover it.",
     live: { tone: "bad" as const, verdict: "FAIL (500)", action: "→ RESTART Pod B", why: "Only a fresh restart clears a deadlock or infinite loop." },
     ready: { tone: "warn" as const, verdict: "FAIL (503)", action: "→ Pause traffic", why: "While restarting, keep new requests off Pod B." },
+    tag: "Deadlock Rule",
+    pointers: [
+      { label: "What /livez Checks", text: "Is the server process alive and responding at all?" },
+      { label: "When It Fails", text: "Kubernetes kills and starts a fresh container copy." },
+      { label: "What Happens to Users", text: "Traffic routes only to healthy Pod A during restart." },
+      { label: "Interview Phrase", text: "“Liveness = restart me because I am unrecoverably stuck.”" },
+    ],
+    pro: "Recovers frozen processes automatically at 3 AM with no pager.",
+    con: "Too aggressive a threshold can restart pods during brief CPU spikes.",
   },
   {
     id: "warming",
@@ -331,6 +429,15 @@ const PROBE_CASES = [
     symptom: "Pod B just booted and needs 20 seconds to load its hot cache into RAM.",
     live: { tone: "ok" as const, verdict: "PASS (200)", action: "→ Do NOT restart!", why: "The process is totally healthy—restarting creates an endless boot loop!" },
     ready: { tone: "warn" as const, verdict: "FAIL (503)", action: "→ Hold back traffic", why: "Keep Pod B out of the load balancer until its cache is warm and ready." },
+    tag: "Warm-up Rule",
+    pointers: [
+      { label: "What /readyz Checks", text: "Is this pod ready to serve real user requests right now?" },
+      { label: "When It Fails", text: "Pod stays ALIVE, just skipped by the load balancer." },
+      { label: "Also Useful For", text: "Reloading config, draining before deploy, or full local queue." },
+      { label: "Interview Phrase", text: "“Readiness = pause my traffic, do NOT restart me.”" },
+    ],
+    pro: "Zero slow cold-start errors during rolling deploys and autoscales.",
+    con: "Forgetting /readyz sends live traffic straight into warming pods.",
   },
   {
     id: "dbblip",
@@ -338,6 +445,15 @@ const PROBE_CASES = [
     symptom: "The main Postgres database pauses for 8 seconds during failover.",
     live: { tone: "ok" as const, verdict: "PASS (200)", action: "→ Keep DB OUT of /livez!", why: "If /livez calls the DB, ALL 40 pods crash-restart at once and make the outage 10× worse!" },
     ready: { tone: "ok" as const, verdict: "Careful!", action: "→ Degrade if possible", why: "Failing /readyz on every pod pulls ALL capacity simultaneously—only fail if this pod alone can't serve." },
+    tag: "Fleet Safety Rule",
+    pointers: [
+      { label: "Classic Trap", text: "Making /livez run SELECT 1 on the shared database." },
+      { label: "Blast Radius", text: "One 5 s DB blip restarts ALL 40 healthy pods together!" },
+      { label: "Better Check", text: "Keep /livez cheap & local; add jitter so probes don't spike." },
+      { label: "Interview Phrase", text: "“Never put shared dependencies inside liveness checks.”" },
+    ],
+    pro: "Pods survive a brief DB failover and resume instantly when it's back.",
+    con: "Deep health checks turn small blips into 20-minute cascading outages.",
   },
 ] as const;
 
@@ -384,6 +500,31 @@ export function DiscoveryProbesScene({ at, onPick }: { at: number; onPick?: (idx
           </div>
           <div className={s.probeAction}>{c.ready.action}</div>
           <p className={s.probeWhy}>{c.ready.why}</p>
+        </div>
+      </div>
+
+      <div className={s.detailCard} role="region" aria-label={`${c.label} probe checklist`}>
+        <div className={s.detailHead}>
+          <span className={s.detailTitle}>{c.label.replace(/^\d+\s*·\s*/, "")} — Probe rule</span>
+          <span className={s.detailPill} data-tone={c.id}>
+            {c.tag}
+          </span>
+        </div>
+        <div className={s.pointerGrid}>
+          {c.pointers.map((p) => (
+            <div key={p.label} className={s.pointerItem}>
+              <small>{p.label}</small>
+              <span>{p.text}</span>
+            </div>
+          ))}
+        </div>
+        <div className={s.proConRow}>
+          <div className={s.proBox}>
+            <b>✓ Big win:</b> {c.pro}
+          </div>
+          <div className={s.conBox}>
+            <b>⚠ Watch out:</b> {c.con}
+          </div>
         </div>
       </div>
     </div>

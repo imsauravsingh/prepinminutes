@@ -100,6 +100,116 @@
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 10px;
+  margin-bottom: 18px;
+}
+
+.detailCard {
+  border: 2px solid #2a2622;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 3px 4px 0 #2a2622;
+  padding: 13px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  background-image: radial-gradient(rgba(42, 38, 34, 0.06) 1px, transparent 1px);
+  background-size: 18px 18px;
+}
+.detailHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-bottom: 8px;
+  border-bottom: 1.5px dashed #d6cfc4;
+}
+.detailTitle {
+  font-size: 13.5px;
+  font-weight: 800;
+  color: #2a2622;
+}
+.detailPill {
+  font-size: 10px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 2px 9px;
+  border-radius: 999px;
+  border: 1.3px solid #2a2622;
+  background: #fff3d6;
+  color: #6b4910;
+}
+.detailPill[data-tone="pubsub"],
+.detailPill[data-tone="dup"] {
+  background: #e2f2d7;
+  color: #244019;
+}
+.detailPill[data-tone="log"],
+.detailPill[data-tone="order"] {
+  background: #f2eaf9;
+  color: #5b3b96;
+}
+.detailPill[data-tone="schema"] {
+  background: #dfebf9;
+  color: #1e3568;
+}
+.pointerGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.pointerItem {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: 1.4px solid #e2d6c6;
+  background: #fff;
+}
+.pointerItem small {
+  font-size: 9.5px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #6f665c;
+}
+.pointerItem span {
+  font-size: 12px;
+  line-height: 1.38;
+  font-weight: 600;
+  color: #2a2622;
+}
+.proConRow {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.proBox,
+.conBox {
+  padding: 7px 10px;
+  border-radius: 10px;
+  font-size: 11.5px;
+  line-height: 1.4;
+  border: 1.4px solid;
+}
+.proBox {
+  background: #f5fbf0;
+  border-color: #9ec57f;
+  color: #244019;
+}
+.conBox {
+  background: #fdf3f1;
+  border-color: #e09a8e;
+  color: #7c271b;
+}
+
+@media (max-width: 720px) {
+  .pointerGrid,
+  .proConRow {
+    grid-template-columns: 1fr;
+  }
 }
 
 .shapeCard {
