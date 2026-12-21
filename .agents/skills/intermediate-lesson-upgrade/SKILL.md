@@ -15,7 +15,7 @@ Study any of these 4 completed, live-verified Intermediate lessons before starti
 | --- | --- | --- | --- |
 | **Proxies & API Gateway** | `src/content/lessons/system-design/api-gateway-reverse-proxy.ts` | `src/components/workflow/GatewayScene.tsx` | 5 isometric edge roles, 4-scenario pipeline (200/401/429/504), Thin vs God boundary |
 | **Monolith vs Microservices** | `src/content/lessons/system-design/monolith-to-microservices.ts` | `src/components/workflow/MonolithScene.tsx` | 3 shapes + `At a glance`, 3 DB setups (incl. Modular), 6-step Strangler migration, 5-step Slow Inventory walkthrough |
-| **Event-Driven & Pub/Sub** | `src/content/lessons/system-design/event-driven-pub-sub.ts` | `src/components/workflow/PubSubScene.tsx` | Queue vs Pub/Sub vs Log, 3-lane fan-out with Inventory DOWN, Risk vs Fix + rule card |
+| **Event-Driven & Pub/Sub** | `src/content/lessons/system-design/event-driven-pub-sub.ts` | `src/components/workflow/PubSubScene.tsx` | Queue vs Pub/Sub vs Log, **3D cylindrical `topic` pipe** with flowing dots, 3-lane 3D fan-out w/ Stock buffers, Risk/Fix SVGs, bespoke visual Choose (`#0..#4` tape) |
 | **Service Discovery** | `src/content/lessons/system-design/service-discovery-health.ts` | `src/components/workflow/DiscoveryScene.tsx` | Client/Server/DNS cards, live Registry table + 15 s TTL clock, `/livez` vs `/readyz` probe simulator |
 
 ## 2. Standard 6-Step Lesson Blueprint
@@ -40,10 +40,12 @@ Do **not** copy the same diagram across topics. Keep the **shell** identical and
    - Omit top-left `metrics` unless numbers genuinely change with interactive controls.
 
 3. **Step 3 — Bespoke Interactive Walkthrough (`TECHNIQUE`)**
-   - Build a topic-shaped visual mechanic (never reuse a generic box grid):
-     - Migration/Lifecycle → split bar, registry table, countdown clock bar
-     - Fan-out / Async → independent subscriber lanes with ACK badges & backlog pills
-     - Pipeline → multi-stage checkpoints walking through **every** scenario on `Next`
+   - Build a topic-shaped visual mechanic (never reuse a generic box grid or force a hexagon onto every concept!):
+     - **Pub/Sub Topics / Message Streams** → use the reusable **`shape: "topic"`** 3D transparent horizontal cylinder (`src/components/lessons/scene.ts`) with colored message dots flowing left → right *inside* the tube!
+     - **Migration / Lifecycle** → split bar, registry table, countdown clock bar
+     - **Fan-out / Async** → 3D Topic cylinder + visible per-subscriber held buffers (`[e-42] [e-43] [e-44]`) & ACK badges
+     - **Pipeline** → multi-stage checkpoints walking through **every** scenario on `Next`
+   - **Invent a new 3D shape when the topic demands it**: if an existing shape in `scene.ts` does not visually *feel* like the real-world concept (e.g., a topic is a pipe, not a hex; a queue is slots, not a diamond; a ring is a hash ring; a lock is a lease/token), add a new opt-in shape to `src/components/lessons/types.ts` + `scene.ts` (and run `npm run engines`), or draw a bespoke extruded SVG scene.
    - Use **plain, fresher-friendly** headings prefixed with the section name (e.g., `Migration 1: Separate One Feature Inside the App`, `Fan-out 4: Inventory Crashes — Others Keep Running!`, `Lifecycle 4: Stale Window (Dead Pod Listed)`). Avoid jargon like `"3D"` or `"Enforce Clean Walls First"`.
    - Include a **`flowOverview`** modal button if the step shows a multi-step flow.
    - Anchor `data-point-now=""` on the outer `.canvasCard` (not inside the middle of an SVG where lines can cross box labels).
@@ -51,11 +53,12 @@ Do **not** copy the same diagram across topics. Keep the **shell** identical and
 4. **Step 4 — Interactive Scenarios / Cost / Rules (`TECHNIQUE`)**
    - **Rule for `Next` button**: clicking the top green **`Next point (x/y) →`** button must walk through **every** configuration/scenario one by one (e.g., `Monolith` → `Monolith (slow)` → `Modular (slow)` → `Micro (no timeout)` → `Micro (+ fallback)`) before advancing to Step 5.
    - If using `PrepFlow` + `focus`, put live numeric **`metrics`** on the step **only** when those numbers visibly change per configuration.
-   - If using a side-by-side comparison scene (`Risk vs Fix`, `/livez` vs `/readyz`), include a compact **`— Rule of thumb`** / **`— Probe rule`** 4-pointer card underneath so candidates get instant takeaways with no wasted stage space.
+   - If using a side-by-side / stacked comparison scene (`Risk vs Fix`, `/livez` vs `/readyz`), **draw real visual SVG flow diagrams** showing *where* the failure hits and *where* the fix sits (not just monospace text strings!), and include a compact **`— Rule of thumb`** / **`— Probe rule`** 4-pointer card underneath so candidates get instant takeaways with no wasted stage space.
 
-5. **Step 5 — Decision Matrix (`SOLUTION`, `PrepCompare`)**
-   - Use unified white comic `PrepCompare` with **`promoteCompare: true`** (and `promoted: true` is handled automatically by `LessonPlayer` — no duplicate green summary `<article>`).
-   - Provide 4 crisp real-world scenarios, each with `signal`, `bestFit`, `situation`, `rationale`, `reconsider`, and a concise `exchange`.
+5. **Step 5 — Decision Matrix (`SOLUTION`)**
+   - Prefer a **topic-specific visual Choose scene** (like `PubSubChooseScene` in `PubSubScene.tsx`) whenever a generic `send`/`receive` ping-pong message flow would feel awkward or repetitive (for example, showing a `#0..#4` replayable tape for a Retained Log instead of a 2-line chat!).
+   - Otherwise, use unified white comic `PrepCompare` with **`promoteCompare: true`** (no duplicate green summary `<article>`).
+   - Provide 4 crisp real-world scenarios, each with `signal`, `bestFit`, `situation`, `rationale`, and `reconsider`.
 
 6. **Step 6 — Interview Answer (`RECAP`, `InterviewAnswerScene`)**
    - Set `scene: { kind: "interview-answer", fill: true, expand: true, moments: [...], answer: { sketchTitle, sketch, pitch, keywords, followUps, sayThis, avoidThis } }`.
@@ -92,6 +95,8 @@ const rpPill = (text: string, tone: "ok" | "bad" | "warn" | "info" = "info") =>
 - Borders & ink: `#2a2622` (`2px` solid), rounded corners `14–18px`, hard shadow `3px 4px 0 #2a2622`.
 - Pastels: blue `#dfebf9` / `#b9cdf7`, warm yellow `#fff3d6` / `#f3d48a`, orange `#fee6cc` / `#f2b27e`, green `#e2f2d7` / `#cfe5b8`, purple `#f2eaf9` / `#d9cbef`, pink `#fde9ef` / `#f1b5c6`, red alert `#fdf3f1` / `#f3c9c2`.
 - SVG DB cylinders: draw body with `<path d="M{x} {y} v{h} a{rx} {ry} 0 0 0 {2*rx} 0 v-{h} Z" />` + top `<ellipse>` so no rectangle seam cuts through cylinder labels.
+- SVG Topic / Stream cylinders: reuse `shape: "topic"` in `scene.ts` (transparent horizontal amber tube, dashed inner ribs, left open dark mouth, animated colored dots inside, glossy top highlight, `text-anchor="middle"` on centered labels underneath so they never cross diagonal wires).
+- **Topic-first 3D visual rule**: Do **not** lock every topic to the same fixed diagram. Design bespoke components/3D shapes whenever the concept calls for a distinct physical metaphor (pipe, queue slots, hash ring, lease timer, B-tree, shard buckets, circuit breaker switch, token bucket, etc.).
 
 ## 5. Implementation Workflow & Required Checks
 
