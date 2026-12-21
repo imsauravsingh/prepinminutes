@@ -501,19 +501,51 @@ export function PubSubFanoutScene({ at, onPick }: { at: number; onPick?: (idx: n
             badgeTone="ok"
           />
 
-          {/* Center 3D Topic Hub */}
-          <IsoNode
-            cx={260}
-            cy={152}
-            hw={54}
-            hh={26}
-            depth={18}
-            pal={ISO.orange}
-            label="OrderPlaced"
-            sub="Pub/Sub topic"
-            badge={st.topicBadge}
-            badgeTone={idx === 3 ? "warn" : "info"}
-          />
+          {/* Center 3D Cylindrical Topic Tube with message dots flowing inside */}
+          <g>
+            {/* Soft ground shadow */}
+            <ellipse cx="260" cy="186" rx="64" ry="8" fill="rgba(42,38,34,0.10)" />
+            {/* Topic status badge above cylinder */}
+            <g transform="translate(260, 118)">
+              <rect
+                x={-Math.max(36, st.topicBadge.length * 3.4 + 10)}
+                y={-9}
+                width={Math.max(72, st.topicBadge.length * 6.8 + 20)}
+                height={18}
+                rx={9}
+                fill={idx === 3 ? "#f3d48a" : "#dfebf9"}
+                stroke="#2a2622"
+                strokeWidth="1.4"
+              />
+              <text x="0" y="3.2" textAnchor="middle" fontSize="9.2" fontWeight="800" fill={idx === 3 ? "#6b4910" : "#1e3568"}>
+                {st.topicBadge}
+              </text>
+            </g>
+            {/* Inner cylinder body */}
+            <path d="M 206 134 H 314 A 11 24 0 0 1 314 182 H 206 A 11 24 0 0 1 206 134 Z" fill="#fde7c9" stroke="#2a2622" strokeWidth="2" strokeLinejoin="round" />
+            {/* Subtle internal divider rings */}
+            {[234, 260, 286].map((lx) => (
+              <path key={lx} d={`M ${lx} 136 A 8 22 0 0 1 ${lx} 180`} fill="none" stroke="rgba(180,126,64,0.32)" strokeWidth="1.3" strokeDasharray="3 3" />
+            ))}
+            {/* Open left mouth */}
+            <ellipse cx="206" cy="158" rx="11" ry="24" fill="#f4c892" stroke="#2a2622" strokeWidth="2" />
+            <ellipse cx="206" cy="158" rx="6.5" ry="15" fill="#d99d5d" />
+            {/* Message dots inside the cylinder */}
+            {[
+              { x: 224, y: 151, fill: "#efa45f" },
+              { x: 248, y: 164, fill: "#76c070" },
+              { x: 274, y: 154, fill: "#5c86d6" },
+              { x: 296, y: 165, fill: idx === 3 ? "#e89b8e" : "#f3d48a" },
+            ].map((d, di) => (
+              <circle key={di} cx={d.x} cy={d.y} r="6.2" fill={d.fill} stroke="#2a2622" strokeWidth="1.4" opacity={idx === 0 && di > 0 ? 0.25 : 1} />
+            ))}
+            {/* Glossy top sheen + right mouth rim */}
+            <line x1="214" y1="141" x2="306" y2="141" stroke="rgba(255,255,255,0.85)" strokeWidth="3.5" strokeLinecap="round" />
+            <ellipse cx="314" cy="158" rx="11" ry="24" fill="rgba(252,216,170,0.45)" stroke="#2a2622" strokeWidth="2" />
+            {/* Label underneath cylinder */}
+            <text x="260" y="201" textAnchor="middle" fontSize="11.5" fontWeight="800" fill="#7a3b0e">OrderPlaced</text>
+            <text x="260" y="213" textAnchor="middle" fontSize="9" fontWeight="600" fill="#6f665c">Topic cylinder</text>
+          </g>
         </svg>
         <div style={{ marginTop: 8, padding: "7px 11px", borderRadius: 10, background: "#f7f5f0", border: "1.4px solid #e2d6c6", fontSize: 12, fontWeight: 600, color: "#2a2622" }}>
           {st.caption}

@@ -77,7 +77,7 @@ export const eventDrivenLesson: Lesson = {
   minutes: 10,
   nodes: [
     { id: "order", label: "Orders svc", shape: "hex", color: "server", icon: "server", u: 0, v: 4, size: 1.0 },
-    { id: "broker", label: "OrderPlaced", sub: "Pub/Sub topic", shape: "hex", color: "lb", icon: "server", u: 7, v: 4, size: 1.12 },
+    { id: "broker", label: "OrderPlaced", sub: "Pub/Sub topic", shape: "topic", color: "lb", u: 7, v: 4, size: 1.08 },
     { id: "email", label: "Email svc", shape: "hex", color: "server", icon: "server", u: 16, v: -1, size: 0.88 },
     { id: "inv", label: "Stock svc", shape: "hex", color: "server", icon: "server", u: 16, v: 4, size: 0.88 },
     { id: "ana", label: "Stats svc", shape: "hex", color: "server", icon: "server", u: 16, v: 9, size: 0.88 },
