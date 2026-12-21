@@ -67,3 +67,14 @@ watching for 5 seconds without touching it: nothing may move.
 
 `npx tsc --noEmit`, then look at it in the browser at laptop width and at 375px: every step, every zoom level, Compare, and each
 tab. Report what was not checked.
+
+## 8. Intermediate, Advanced & Practice Gold Standard (Owner-approved)
+
+For upgrading Intermediate, Advanced, and Practice lessons in any AI coding editor, read `.agents/skills/intermediate-lesson-upgrade/SKILL.md` (also mirrored at `.claude/skills/intermediate-lesson-upgrade/SKILL.md`). Key additions on top of Sections 1–7:
+
+- **Step 1 cards**: Use `data-point-now=""` + `data-point-under=""` with a `30px` gap below the row so `PanelLink` drops underneath neighboring cards directly into the side bubble, above a dynamic **“At a glance”** 4-pointer card (`Big win` + `Watch out`).
+- **Continuous-flow `PrepFlow` step (Step 2)**: Opt-in `autoPlay: true` is approved on continuous-flow diagrams only; interactive steppers and pipelines remain paused by default. Include `flowOverview` (`View full flow →` modal, **Client → ... → Client** with a 1-line `chain` pill strip).
+- **Clear headings & fresher-first analogies**: Prefix step/focus titles clearly (`Monolith:`, `Migration 1:`, `Fan-out 4:`, `Lifecycle 4:`), avoid `"3D"` jargon, avoid literal backticks in plain JSX text, and use `rpPill` / `rpFlow` / `rpCard` (`"ok" | "bad" | "warn" | "info"` only).
+- **Next walks every config**: Every configuration/scenario inside a step (including slow/timeout/fallback cases) must advance one by one on `Next point` before moving to the next lesson step.
+- **Unified `Choose` & `Interview answer`**: Step 5 uses white comic `PrepCompare` (`promoteCompare: true`); Step 6 uses the reusable `InterviewAnswerScene` (`kind: "interview-answer"`, `expand: true`, no `data-point-now` on individual follow-up cards).
+- **Palette tokens**: Only use mapped pastel colors in `src/components/lessons/scene.ts` (`client`, `server`, `lb`, `cdn`, `dns`, `db`, `cache`); never invent unmapped tokens like `"edge"`.

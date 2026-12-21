@@ -1,0 +1,143 @@
+---
+name: intermediate-lesson-upgrade
+description: Build or upgrade any PrepInMinutes Intermediate, Advanced, or Practice System Design lesson to the owner-approved comic-bubble gold standard (white stage, bespoke topic-specific visuals, bottom-routed connectors, dynamic "At a glance" 4-pointer cards, fresher-first analogies, flowOverview modal, white comic PrepCompare, and InterviewAnswerScene). Use whenever creating, reviewing, or refactoring a System Design lesson.
+---
+
+# PrepInMinutes Lesson Upgrade Standard
+
+Works across any AI coding editor (Antigravity, Claude Code, Cursor, Codex, Windsurf). Always read `docs/LESSON-DESIGN-STANDARD.md` alongside this skill.
+
+## 1. Golden Reference Implementations
+
+Study any of these 4 completed, live-verified Intermediate lessons before starting a new topic:
+
+| Topic | Lesson file | Bespoke scene component | Signature visual |
+| --- | --- | --- | --- |
+| **Proxies & API Gateway** | `src/content/lessons/system-design/api-gateway-reverse-proxy.ts` | `src/components/workflow/GatewayScene.tsx` | 5 isometric edge roles, 4-scenario pipeline (200/401/429/504), Thin vs God boundary |
+| **Monolith vs Microservices** | `src/content/lessons/system-design/monolith-to-microservices.ts` | `src/components/workflow/MonolithScene.tsx` | 3 shapes + `At a glance`, 3 DB setups (incl. Modular), 6-step Strangler migration, 5-step Slow Inventory walkthrough |
+| **Event-Driven & Pub/Sub** | `src/content/lessons/system-design/event-driven-pub-sub.ts` | `src/components/workflow/PubSubScene.tsx` | Queue vs Pub/Sub vs Log, 3-lane fan-out with Inventory DOWN, Risk vs Fix + rule card |
+| **Service Discovery** | `src/content/lessons/system-design/service-discovery-health.ts` | `src/components/workflow/DiscoveryScene.tsx` | Client/Server/DNS cards, live Registry table + 15 s TTL clock, `/livez` vs `/readyz` probe simulator |
+
+## 2. Standard 6-Step Lesson Blueprint
+
+Do **not** copy the same diagram across topics. Keep the **shell** identical and make the **internal visuals** genuinely shaped like the topic:
+
+1. **Step 1 — Bespoke Concept Comparison (`PROBLEM`)**
+   - Skip clunky `Start here` / `Compare` overview pages copied from Fundamentals. Open directly on the topic's clearest visual comparison (3–5 clickable SVG cards or isometric blocks).
+   - Attach `data-point-now=""` **and** `data-point-under=""` to the active HTML card (or `anchor={idx === i}` in SVG `IsoBlock`) with at least `margin-bottom: 18px` + `gap: 12px` (`30px` open channel) so `PanelLink` drops straight down and runs underneath neighbors with **zero overlap**.
+   - Directly below that open channel, render a dynamic **`<Selection> — At a glance`** comic card containing:
+     - Header title + pastel status pill
+     - **4 scannable pointers** in a 2×2 grid (`<small>` uppercase label + crisp plain-English value, **no raw markdown backticks** in JSX strings!)
+     - Bottom 2-column strip: **`✓ Big win:`** (green `#f5fbf0`) and **`⚠ Watch out:`** (red `#fdf3f1`)
+   - Leave `autoPlay` off and omit top-left `metrics`.
+
+2. **Step 2 — Continuous Flow (`TECHNIQUE`, `PrepFlow`)**
+   - Use `show`, `flows`, `focus` (2–3 progressive views), **`autoPlay: true`** (the *only* step type allowed to auto-play), **`promoteFocus: true`**, and **`flowOverview`** (`View full flow →` modal).
+   - Prefix **every** focus `title` clearly with the concept name + colon (e.g., `Monolith: Inside One Process (1 Shared DB)`, `Modular Monolith: Separate Rooms, 1 Shared DB`, `Microservices: Split Services (1 DB Each)`).
+   - Only use valid pastel color tokens from `src/components/lessons/scene.ts`:
+     - `client` (`#b9cdf7` blue), `server` (`#a6c0f0` blue), `lb` (`#f2b27e` orange), `cdn` (`#bfe2a8` green), `dns` (`#f3d48a` warm yellow), `db` (`#d3c3f0` purple), `cache` (`#f1b5c6` pink).
+     - **Never** invent unmapped tokens like `"edge"` — they render dark/black with poor text contrast!
+   - Omit top-left `metrics` unless numbers genuinely change with interactive controls.
+
+3. **Step 3 — Bespoke Interactive Walkthrough (`TECHNIQUE`)**
+   - Build a topic-shaped visual mechanic (never reuse a generic box grid):
+     - Migration/Lifecycle → split bar, registry table, countdown clock bar
+     - Fan-out / Async → independent subscriber lanes with ACK badges & backlog pills
+     - Pipeline → multi-stage checkpoints walking through **every** scenario on `Next`
+   - Use **plain, fresher-friendly** headings prefixed with the section name (e.g., `Migration 1: Separate One Feature Inside the App`, `Fan-out 4: Inventory Crashes — Others Keep Running!`, `Lifecycle 4: Stale Window (Dead Pod Listed)`). Avoid jargon like `"3D"` or `"Enforce Clean Walls First"`.
+   - Include a **`flowOverview`** modal button if the step shows a multi-step flow.
+   - Anchor `data-point-now=""` on the outer `.canvasCard` (not inside the middle of an SVG where lines can cross box labels).
+
+4. **Step 4 — Interactive Scenarios / Cost / Rules (`TECHNIQUE`)**
+   - **Rule for `Next` button**: clicking the top green **`Next point (x/y) →`** button must walk through **every** configuration/scenario one by one (e.g., `Monolith` → `Monolith (slow)` → `Modular (slow)` → `Micro (no timeout)` → `Micro (+ fallback)`) before advancing to Step 5.
+   - If using `PrepFlow` + `focus`, put live numeric **`metrics`** on the step **only** when those numbers visibly change per configuration.
+   - If using a side-by-side comparison scene (`Risk vs Fix`, `/livez` vs `/readyz`), include a compact **`— Rule of thumb`** / **`— Probe rule`** 4-pointer card underneath so candidates get instant takeaways with no wasted stage space.
+
+5. **Step 5 — Decision Matrix (`SOLUTION`, `PrepCompare`)**
+   - Use unified white comic `PrepCompare` with **`promoteCompare: true`** (and `promoted: true` is handled automatically by `LessonPlayer` — no duplicate green summary `<article>`).
+   - Provide 4 crisp real-world scenarios, each with `signal`, `bestFit`, `situation`, `rationale`, `reconsider`, and a concise `exchange`.
+
+6. **Step 6 — Interview Answer (`RECAP`, `InterviewAnswerScene`)**
+   - Set `scene: { kind: "interview-answer", fill: true, expand: true, moments: [...], answer: { sketchTitle, sketch, pitch, keywords, followUps, sayThis, avoidThis } }`.
+   - Keep `data-point-now` **off** individual follow-up cards (already fixed globally in `InterviewAnswerScene.tsx`) so the connector never cuts across neighboring Q&A cards.
+   - Include: 5-node whiteboard sketch, speakable 30 s pitch + Copy button, 6 keyword pills, 4 rapid-fire follow-up cards, and 3 `sayThis` + 3 `avoidThis` bullets.
+
+## 3. Fresher-First Writing & Right-Panel Helpers
+
+Every dynamic right-side comic bubble (`promoteMoment: true` or `promoteFocus: true`) uses these exact HTML helpers (styled via `.promotedBody :global(.rp-*)` in `LessonPlayer.module.css`):
+
+```ts
+const rpCard = (kind: "what" | "why" | "good" | "bad" | "tip", label: string, body: string) =>
+  `<div class="rp-card" data-kind="${kind}"><small>${label}</small>${body}</div>`;
+const rpFlow = (left: string, right: string, tone: "ok" | "bad" | "warn" | "info" = "info") =>
+  `<div class="rp-flow"><code>${left}</code><span aria-hidden="true">→</span><code${
+    tone === "ok" || tone === "bad" || tone === "warn" ? ` class="rp-out-${tone}"` : ""
+  }>${right}</code></div>`;
+const rpPill = (text: string, tone: "ok" | "bad" | "warn" | "info" = "info") =>
+  `<span class="rp-pill" data-tone="${tone}">${text}</span>`;
+```
+
+**Important rules:**
+- `rpPill` tone accepts **only** `"ok" | "bad" | "warn" | "info"` (never `"good"`!).
+- Write for a **complete fresher**: always open hard concepts with a `tip` card titled **`Think of it like…`** using an everyday analogy (food truck, hotel front desk, deli counter, elevator button, DVR tape, etc.), and explain terms like *TTL*, *ACK*, *idempotent*, *canary*, *dual-write*, or *Saga* right where they first appear.
+- **No `"IN THIS SECTION"` box** inside promoted right panels — use crisp dynamic headings.
+- **No `"3D"` / meta-jargon** in candidate-facing titles or copy.
+- **No raw backticks** inside plain JSX text strings (use `<code>` only in HTML strings or plain text like `SELECT 1`, `/users/*`, `payments:8080`).
+- **Diagram labels stay short** (`Users svc`, `Orders svc`, `Stock svc`); full words belong in the right panel.
+- **`flowOverview` modal** always tells the story **`Client / Shopper → ... → Client / Done`** with a 1-line `chain?: string[]` pill strip.
+
+## 4. Visual Palette & Comic Card Tokens
+
+- Pure white stage (`#fff`), drafting dot grid (`radial-gradient(rgba(42,38,34,0.08) 1px, transparent 1px)`, `20px 20px`).
+- Borders & ink: `#2a2622` (`2px` solid), rounded corners `14–18px`, hard shadow `3px 4px 0 #2a2622`.
+- Pastels: blue `#dfebf9` / `#b9cdf7`, warm yellow `#fff3d6` / `#f3d48a`, orange `#fee6cc` / `#f2b27e`, green `#e2f2d7` / `#cfe5b8`, purple `#f2eaf9` / `#d9cbef`, pink `#fde9ef` / `#f1b5c6`, red alert `#fdf3f1` / `#f3c9c2`.
+- SVG DB cylinders: draw body with `<path d="M{x} {y} v{h} a{rx} {ry} 0 0 0 {2*rx} 0 v-{h} Z" />` + top `<ellipse>` so no rectangle seam cuts through cylinder labels.
+
+## 5. Implementation Workflow & Required Checks
+
+1. **Check engine demo dependencies first** before editing or removing exports from any lesson:
+   ```bash
+   rg -n "lessons/system-design/" engines/src/
+   ```
+   *(Known dependencies: `distributed-caching-redis`, `circuit-breaker-bulkhead`, `database-indexing-optimization`, `acid-transactions-consistency`, `auto-scaling-elasticity`.)*
+2. Create bespoke scene pair:
+   - `src/components/workflow/<Topic>Scene.module.css`
+   - `src/components/workflow/<Topic>Scene.tsx`
+3. Register scene `kind` values in `src/components/workflow/StepPicture.tsx`.
+4. Rewrite `src/content/lessons/system-design/<slug>.ts` and its `<slug>.check.mjs`.
+5. Remove `"<slug>"` from `MENU_SOON` in `src/lib/menuLabels.ts` (never touch `MENU_HIDDEN` unless requested).
+6. Run verification commands:
+   ```bash
+   node --no-warnings --import ./src/components/motion/test/ts-resolve.mjs src/content/lessons/system-design/<slug>.check.mjs
+   node --no-warnings --import ./src/components/motion/test/ts-resolve.mjs src/content/lessons/ready.check.mjs
+   npx tsc --noEmit
+   ```
+   If any shared component under `src/components/workflow/` (like `PanelLink.tsx`) or any lesson imported by `engines/src/*.tsx` changed, also run:
+   ```bash
+   npm run engines
+   ```
+7. **Live browser QA at `1280×800`** before committing:
+   - Zero console errors.
+   - Click every card, pill, focus toggle, `Next point` button, `View full flow →` modal, and `Choose` branch.
+   - Verify dotted connectors never cross sibling cards or text labels, right-side comic bubble never overflows/clips, no stray top-left `metrics`, `autoPlay` active **only** on Step 2, and `Interview answer` expands fully with zero clipping.
+   - Verify zero unmapped dark node colors and zero literal backticks in rendered UI text.
+8. Commit cleanly on your feature branch and push only when verified (one logical lesson or requested polish batch per commit).
+
+## 6. Intermediate Curriculum Queue
+
+- **Hidden (do not touch)**: `tradeoffs-technology-selection`, `api-communication-fundamentals`, `data-serialization-schema`
+- **Completed & verified**: `api-gateway-reverse-proxy`, `monolith-to-microservices`, `event-driven-pub-sub`, `service-discovery-health`
+- **Remaining (13 in `MENU_SOON`)**:
+  1. `message-queues-async-processing`
+  2. `acid-transactions-consistency` *(check `engines/src/prepdb.tsx`)*
+  3. `database-indexing-optimization` *(check `engines/src/prepdb.tsx`)*
+  4. `block-file-object-storage`
+  5. `distributed-caching-redis` *(check `engines/src/walkthrough.tsx` & `prepsim.tsx`)*
+  6. `rate-limiting-admission-control`
+  7. `circuit-breaker-bulkhead` *(check `engines/src/prepexplain.tsx` & `prepcompare.tsx`)*
+  8. `authn-authz-identity`
+  9. `latency-throughput-slos`
+  10. `fault-tolerance-failover`
+  11. `backpressure-load-shedding`
+  12. `observability-logs-metrics-tracing`
+  13. `auto-scaling-elasticity` *(check `engines/src/exchange.tsx`)*
