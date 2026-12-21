@@ -219,10 +219,13 @@ export type LessonBoard =
 export interface StepFocus {
   id: string;
   label: string;
+  /** Optional promoted title for the right-side bubble panel. */
+  title?: string;
   /** Changes applied to the step while this target is on. */
   view: Partial<Pick<LessonStep, "show" | "badges" | "state" | "flows" | "captions" | "metrics">>;
-  /** Line shown under the targets while this one is on. */
+  /** Line (or rich HTML cards when `html: true`) shown for this target. */
   text: string;
+  html?: boolean;
 }
 
 export interface ExplanationCard {
@@ -379,6 +382,23 @@ export interface LessonStep {
   board?: LessonBoard;
   /** Tap targets over the diagram (the first one starts on). */
   focus?: StepFocus[];
+  /** Promote the active focus view directly into the right-side bubble panel (no "IN THIS SECTION" box). */
+  promoteFocus?: boolean;
+  /** Promote the active PrepCompare case directly into the right-side bubble panel. */
+  promoteCompare?: boolean;
+  /** Auto-play traffic dots on arrival (opt-in only for continuous flow diagrams like Front door). */
+  autoPlay?: boolean;
+  /** Optional "View full flow" button + modal overview inside the right-side bubble panel. */
+  flowOverview?: {
+    buttonLabel?: string;
+    title: string;
+    subtitle?: string;
+    /** Optional 1-line summary chain shown above the numbered steps (e.g. ["Client", "TLS", "Service", "Client"]). */
+    chain?: string[];
+    items: { badge?: string; label: string; detail: string; tone?: "ok" | "bad" | "warn" | "info" }[];
+  };
+  /** Optional kicker label shown above the promoted right-side heading. */
+  sectionLabel?: string;
   /** PrepSim: a simulation drawn in the stage instead of the diagram. */
   database?: DatabaseLesson;
   sim?: SimSpec;

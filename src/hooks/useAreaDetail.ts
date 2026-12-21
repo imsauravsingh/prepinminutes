@@ -113,7 +113,8 @@ export function useAreaDetail(slug: string) {
   const [plan, setPlan] = useState<Record<string, unknown> | null>(null);
   const [hierarchy, setHierarchy] = useState<CurriculumHierarchyResponse | null>(() => {
     if (typeof window === "undefined") return null;
-    return readJSON<CachedItem<CurriculumHierarchyResponse>>(`${HIERARCHY_CACHE_PREFIX}${slug}`)?.data ?? null;
+    const cached = readJSON<CachedItem<CurriculumHierarchyResponse>>(`${HIERARCHY_CACHE_PREFIX}${slug}`)?.data ?? null;
+    return cached ? withMenuLabels(cached) : null;
   });
   const [practiced, setPracticed] = useState<Set<string>>(new Set());
   const [progressMap, setProgressMap] = useState<Record<string, { status: string; score: number | null }>>({});

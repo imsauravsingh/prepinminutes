@@ -20,7 +20,7 @@ const MENU_LABELS: Record<string, string> = {
   "tradeoffs-technology-selection": "Design Trade-offs",
   "api-communication-fundamentals": "API Protocols",
   "data-serialization-schema": "Serialization & Schemas",
-  "api-gateway-reverse-proxy": "API Gateway & Reverse Proxy",
+  "api-gateway-reverse-proxy": "Proxies & API Gateway",
   "monolith-to-microservices": "Monolith vs Microservices",
   "event-driven-pub-sub": "Event-Driven & Pub/Sub",
   "service-discovery-health": "Service Discovery",
@@ -91,24 +91,35 @@ const MENU_LABELS: Record<string, string> = {
 };
 
 export function withMenuLabels(h: CurriculumHierarchyResponse): CurriculumHierarchyResponse {
+  const categories = h.categories
+    .map((c) => ({
+      ...c,
+      topics: c.topics
+        .filter((t) => !MENU_HIDDEN.has(t.slug))
+        .map((t) => (MENU_LABELS[t.slug] ? { ...t, title: MENU_LABELS[t.slug] } : t)),
+    }))
+    .filter((c) => c.topics.length > 0);
   return {
     ...h,
-    categories: h.categories.map((c) => ({
-      ...c,
-      topics: c.topics.map((t) => (MENU_LABELS[t.slug] ? { ...t, title: MENU_LABELS[t.slug] } : t)),
-    })),
+    categories,
+    sections: h.sections?.filter((s) => categories.some((c) => c.section?.slug === s.slug)),
   };
 }
+
+/**
+ * Topics hidden from the menu and learning path for now (their lesson files remain intact).
+ */
+export const MENU_HIDDEN: ReadonlySet<string> = new Set([
+  "tradeoffs-technology-selection",
+  "api-communication-fundamentals",
+  "data-serialization-schema",
+]);
 
 /**
  * Topics the left menu shows as "Soon" even though a lesson exists (Intermediate, until each one is reviewed).
  * Delete a slug from this list to open that topic in the menu. The dashboard list is not affected.
  */
 export const MENU_SOON: ReadonlySet<string> = new Set([
-  "tradeoffs-technology-selection",
-  "api-communication-fundamentals",
-  "data-serialization-schema",
-  "api-gateway-reverse-proxy",
   "monolith-to-microservices",
   "event-driven-pub-sub",
   "service-discovery-health",

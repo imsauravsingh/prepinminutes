@@ -4,6 +4,10 @@
   gap: 12px;
   margin-bottom: 22px;
 }
+/* Three parts stay on one row on laptop widths instead of wrapping 2 + 1. */
+.parts:has(> :nth-child(3)) {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr));
+}
 /* Four parts stay on one row where they fit, else two by two. */
 .parts:has(> :nth-child(4)) {
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));

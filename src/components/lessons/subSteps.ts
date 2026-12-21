@@ -122,6 +122,21 @@ function contentSteps(step: LessonStep): SubSteps | null {
     );
   }
   if (step.compare) {
+    if ("promoteCompare" in step && step.promoteCompare) {
+      return inOrder(
+        step.compare.cases.map((c) => ({
+          label: `${c.title}`,
+          detail:
+            `<span class="rp-pill" data-tone="ok">${c.bestFit}</span>` +
+            `<div class="rp-flow"><code>${c.signal}</code><span aria-hidden="true">→</span><code class="rp-out-ok">${c.bestFit}</code></div>` +
+            `<div class="rp-card" data-kind="what"><small>Scenario</small>${c.situation}</div>` +
+            `<div class="rp-card" data-kind="good"><small>Why it fits</small>${c.rationale}</div>` +
+            `<div class="rp-card" data-kind="tip"><small>Reconsider when</small>${c.reconsider}</div>`,
+          html: true,
+        })),
+        1,
+      );
+    }
     return inOrder(
       step.compare.cases.map((c) => ({
         label: c.title,
@@ -135,11 +150,15 @@ function contentSteps(step: LessonStep): SubSteps | null {
     );
   }
   if (step.database) return inOrder(databasePoints(step.database), 1);
-  if (step.scene) return inOrder(step.scene.moments.map((m) => ({ label: m.label, detail: m.text })), 1);
+  if (step.scene)
+    return inOrder(
+      step.scene.moments.map((m) => ({ label: m.label, detail: m.text, ...("html" in m && m.html ? { html: true } : {}) })),
+      1,
+    );
   if (step.sim?.kind === "trace") return inOrder(simPoints(step.sim), 1);
   if (step.focus) {
     return inOrder(
-      step.focus.map((f) => ({ label: f.label, detail: f.text })),
+      step.focus.map((f) => ({ label: f.title ?? f.label, detail: f.text, ...(f.html ? { html: true } : {}) })),
       1,
     );
   }

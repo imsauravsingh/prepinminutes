@@ -1,0 +1,253 @@
+/* Reusable Interview Answer cheatsheet card.
+ * Pure white stage, #2a2622 2px outlines, hard comic shadow, PrepInMinutes pastel palette.
+ */
+.wrap {
+  position: relative;
+  z-index: 4;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 2px 4px 5px 2px;
+  box-sizing: border-box;
+  color: #2a2622;
+}
+
+.pitchCard {
+  background: #f5fbf0;
+  border: 2px solid #3d6b26;
+  border-radius: 16px;
+  box-shadow: 3px 4px 0 #3d6b26;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.pitchHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.pitchLabel {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #2a4a1b;
+}
+
+.copyBtn {
+  border: 1.5px solid #2a2622;
+  background: #fff;
+  color: #2a2622;
+  border-radius: 999px;
+  padding: 3px 10px;
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 140ms ease, background-color 140ms ease;
+}
+.copyBtn:hover {
+  background: #cfe5b8;
+  transform: translateY(-1px);
+}
+
+.pitchText {
+  margin: 0;
+  font-size: 14.5px;
+  line-height: 1.55;
+  color: #1e1c1a;
+  font-weight: 500;
+}
+
+.keywords {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.kw {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 9px;
+  border-radius: 999px;
+  border: 1.5px solid #3d6b26;
+  background: #fff;
+  color: #2a4a1b;
+}
+
+/* Whiteboard sketch bar */
+.sketchCard {
+  background: #fff;
+  border: 2px solid #2a2622;
+  border-radius: 16px;
+  box-shadow: 3px 3px 0 #2a2622;
+  padding: 10px 14px;
+  background-image: radial-gradient(rgba(42, 38, 34, 0.08) 1px, transparent 1px);
+  background-size: 18px 18px;
+}
+.sketchLabel {
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #6f665c;
+  margin-bottom: 8px;
+}
+.sketchRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+.sketchNode {
+  border: 1.8px solid #2a2622;
+  border-radius: 10px;
+  padding: 6px 11px;
+  background: #fff;
+  box-shadow: 2px 2px 0 #2a2622;
+  text-align: center;
+  min-width: 82px;
+}
+.sketchNode b {
+  display: block;
+  font-size: 12px;
+  line-height: 1.25;
+}
+.sketchNode small {
+  display: block;
+  font-size: 10px;
+  color: #6f665c;
+  line-height: 1.25;
+}
+.toneClient { background: #dfebf9; }
+.toneEdge { background: #fee6cc; }
+.toneGw { background: #fde9ef; }
+.toneSvc { background: #e2f2d7; }
+.toneData { background: #f2eaf9; }
+.arrow {
+  font-size: 15px;
+  font-weight: 800;
+  color: #6f665c;
+}
+
+/* Rapid-fire Q&A cards */
+.sectionTitle {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #6f665c;
+  margin: 2px 0 -6px;
+}
+
+.qaGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.qaCard {
+  text-align: left;
+  border: 2px solid #d6cfc4;
+  border-radius: 14px;
+  background: #fff;
+  padding: 11px 13px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  transition: transform 140ms ease, border-color 140ms ease, box-shadow 140ms ease;
+}
+.qaCard:hover {
+  border-color: #2a2622;
+  transform: translateY(-1px);
+}
+.qaCard[data-active="true"] {
+  border-color: #2a2622;
+  background: #fffdf7;
+  box-shadow: 3px 3px 0 #2a2622;
+}
+.qaQ {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #2a2622;
+  line-height: 1.35;
+}
+.qaA {
+  font-size: 12.5px;
+  line-height: 1.48;
+  color: #3f3a34;
+}
+.qaHint {
+  font-size: 11px;
+  font-weight: 600;
+  color: #6f665c;
+}
+.qaTag {
+  align-self: flex-start;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  padding: 1px 7px;
+  border-radius: 999px;
+  border: 1.2px solid #2a2622;
+  background: #f6e2b5;
+}
+
+/* Say this vs Avoid this */
+.signalGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.signalBox {
+  border: 1.8px solid #2a2622;
+  border-radius: 14px;
+  padding: 11px 13px;
+  background: #fff;
+}
+.signalGood {
+  background: #f6fbf2;
+  border-color: #3d6b26;
+}
+.signalBad {
+  background: #fef4f2;
+  border-color: #a8402f;
+}
+.signalBox h4 {
+  margin: 0 0 6px;
+  font-size: 11.5px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.signalGood h4 { color: #2a4a1b; }
+.signalBad h4 { color: #7c271b; }
+.signalBox ul {
+  margin: 0;
+  padding-left: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 12.5px;
+  line-height: 1.4;
+}
+
+@media (max-width: 700px) {
+  .qaGrid,
+  .signalGrid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .copyBtn,
+  .qaCard {
+    transition: none;
+  }
+}

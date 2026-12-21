@@ -1,0 +1,314 @@
+/* Shared 3D-isometric stage styling for API Gateway & Reverse Proxy scenes.
+ * Strictly follows PrepInMinutes tokens and docs/LESSON-DESIGN-STANDARD.md:
+ * white stage, #2a2622 2px outlines, hard comic shadows, pastel isometric palette.
+ */
+.wrap {
+  position: relative;
+  z-index: 4;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 2px 4px 5px 2px;
+  box-sizing: border-box;
+  color: #2a2622;
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.scenarioGroup {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.pill {
+  border: 1.5px solid #cdbfab;
+  background: #fff;
+  color: #2a2622;
+  border-radius: 999px;
+  padding: 5px 12px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 140ms ease, background-color 140ms ease, border-color 140ms ease, box-shadow 140ms ease;
+}
+.pill:hover {
+  border-color: #2a2622;
+  transform: translateY(-1px);
+}
+.pill[aria-pressed="true"] {
+  border-color: #2a2622;
+  box-shadow: 2px 2px 0 #2a2622;
+}
+.pillOk[aria-pressed="true"] {
+  background: #cfe5b8;
+  color: #2a4a1b;
+}
+.pillWarn[aria-pressed="true"] {
+  background: #f6e2b5;
+  color: #6b4910;
+}
+.pillBad[aria-pressed="true"] {
+  background: #f3c9c2;
+  color: #7c271b;
+}
+
+.hint {
+  font-size: 11.5px;
+  color: #6f665c;
+  font-weight: 500;
+}
+
+.canvasCard {
+  position: relative;
+  width: 100%;
+  box-sizing: border-box;
+  background: #fff;
+  border: 2px solid #2a2622;
+  border-radius: 18px;
+  box-shadow: 3px 4px 0 #2a2622;
+  padding: 12px 12px 10px;
+  overflow: hidden;
+  /* Subtle isometric drafting dot grid for architectural depth */
+  background-image: radial-gradient(rgba(42, 38, 34, 0.08) 1px, transparent 1px);
+  background-size: 20px 20px;
+}
+
+.svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.block {
+  cursor: pointer;
+  transition: transform 240ms cubic-bezier(0.2, 0.7, 0.2, 1), opacity 220ms ease;
+}
+.block:hover {
+  transform: translateY(-3px);
+}
+.blockActive {
+  transform: translateY(-6px);
+}
+.blockDim {
+  opacity: 0.42;
+}
+
+.packet {
+  transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1), opacity 220ms ease;
+  pointer-events: none;
+}
+
+.pulseRing {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: gw-ring 1.8s ease-out infinite;
+}
+
+@keyframes gw-ring {
+  0% {
+    transform: scale(0.85);
+    opacity: 0.75;
+  }
+  100% {
+    transform: scale(1.45);
+    opacity: 0;
+  }
+}
+
+.flowDash {
+  stroke-dasharray: 6 6;
+}
+
+.caption {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+  border: 1.5px solid #e2d6c6;
+  border-radius: 12px;
+  background: #fff;
+  font-size: 13px;
+  line-height: 1.5;
+}
+.caption strong {
+  color: #2a2622;
+}
+.captionTag {
+  flex-shrink: 0;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  padding: 3px 9px;
+  border-radius: 999px;
+  border: 1.5px solid #2a2622;
+  background: #f6e2b5;
+}
+.tagOk {
+  background: #cfe5b8;
+  color: #2a4a1b;
+}
+.tagBad {
+  background: #f3c9c2;
+  color: #7c271b;
+}
+.tagWarn {
+  background: #f6e2b5;
+  color: #6b4910;
+}
+.tagBlue {
+  background: #dce8fa;
+  color: #24407d;
+}
+
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+.metric {
+  border: 1.5px solid #e2d6c6;
+  border-radius: 12px;
+  background: #fff;
+  padding: 8px 12px;
+}
+.metric dt {
+  font-size: 10.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #6f665c;
+  margin-bottom: 2px;
+}
+.metric dd {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: #2a2622;
+}
+.metric[data-tone="good"] {
+  border-color: #9ec57f;
+  background: #f5fbf0;
+}
+.metric[data-tone="good"] dd {
+  color: #3d6b26;
+}
+.metric[data-tone="bad"] {
+  border-color: #e09a8e;
+  background: #fdf3f1;
+}
+.metric[data-tone="bad"] dd {
+  color: #a8402f;
+}
+.metric[data-tone="warn"] {
+  border-color: #e2c179;
+  background: #fffaf0;
+}
+.metric[data-tone="warn"] dd {
+  color: #8f6216;
+}
+
+/* Split toggle inside Boundary scene */
+.boundaryGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.boundaryBox {
+  border: 2px solid #2a2622;
+  border-radius: 16px;
+  background: #fff;
+  padding: 12px;
+  box-shadow: 3px 3px 0 #2a2622;
+  cursor: pointer;
+  transition: transform 160ms ease, box-shadow 160ms ease;
+}
+.boundaryBox:hover {
+  transform: translateY(-2px);
+}
+.boundaryBox[data-active="true"] {
+  box-shadow: 4px 5px 0 #2a2622;
+}
+.boundaryBox[data-kind="good"][data-active="true"] {
+  background: #f6fbf2;
+  border-color: #3d6b26;
+  box-shadow: 4px 5px 0 #3d6b26;
+}
+.boundaryBox[data-kind="bad"][data-active="true"] {
+  background: #fef4f2;
+  border-color: #a8402f;
+  box-shadow: 4px 5px 0 #a8402f;
+}
+.boundaryHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.boundaryHead h4 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+}
+.chipList {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 8px;
+}
+.chip {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1.5px solid #2a2622;
+  background: #fff;
+}
+.chipBad {
+  background: #f3c9c2;
+  color: #7c271b;
+}
+.chipGood {
+  background: #cfe5b8;
+  color: #2a4a1b;
+}
+.chipWarn {
+  background: #f6e2b5;
+  color: #6b4910;
+}
+
+@media (max-width: 700px) {
+  .metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .boundaryGrid {
+    grid-template-columns: 1fr;
+  }
+  .caption {
+    flex-direction: column;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .block,
+  .packet,
+  .pill,
+  .boundaryBox {
+    transition: none;
+  }
+  .pulseRing {
+    animation: none;
+  }
+}
