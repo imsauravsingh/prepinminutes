@@ -419,7 +419,7 @@ export function LessonPlayer({ lesson, crumb, onFinish, finishLabel = "Start the
           )}
           <div
             data-lesson-stage=""
-            className={`${styles.stage} ${s.database || s.simChapters?.some((c) => c.sim.kind === "database") ? styles.dbStage : ""} ${s.database?.plain?.compact ? styles.dbCompact : ""} ${s.scene && (s.scene.kind === "interview-answer" || ("expand" in s.scene && s.scene.expand)) ? styles.autoStage : ""}`}
+            className={`${styles.stage} ${s.database || s.simChapters?.some((c) => c.sim.kind === "database") ? styles.dbStage : ""} ${s.database?.plain?.compact ? styles.dbCompact : ""} ${s.compare || (s.scene && (s.scene.kind === "interview-answer" || ("expand" in s.scene && s.scene.expand))) ? styles.autoStage : ""}`}
             ref={stageRef}
           >
             <svg
@@ -427,7 +427,7 @@ export function LessonPlayer({ lesson, crumb, onFinish, finishLabel = "Start the
               style={
                 ((s.overview && !intro) || s.scene || s.board || s.sim || s.simChapters || s.database || s.compare || s.explain) &&
                 s.show.length === 0
-                  ? { visibility: "hidden", pointerEvents: "none" }
+                  ? { display: "none" }
                   : undefined
               }
               ref={svgRef}
@@ -508,7 +508,7 @@ export function LessonPlayer({ lesson, crumb, onFinish, finishLabel = "Start the
                 </button>
               ))}
             </div>
-            <p key={activeFocus.id}>{activeFocus.text}</p>
+            <p key={activeFocus.id}>{activeFocus.html ? activeFocus.title ?? activeFocus.label : activeFocus.text}</p>
           </div>
         )}
         <TryIt cfg={cfg} paused={paused} />
@@ -584,23 +584,30 @@ export function LessonPlayer({ lesson, crumb, onFinish, finishLabel = "Start the
             className={`${styles.textIn} ${styles.guideIn}`}
             style={{ "--slide": `${cur >= prev ? 16 : -16}px` } as CSSProperties}
           >
-            {s.scene && "promoteMoment" in s.scene && s.scene.promoteMoment && subSteps && point ? (
+            {((s.scene && "promoteMoment" in s.scene && s.scene.promoteMoment) || (s.focus && s.promoteFocus) || (s.compare && s.promoteCompare)) && subSteps && point ? (
               <>
                 <div className={styles.subDots} aria-hidden style={{ marginBottom: 10 }}>
                   {subSteps.points.map((p) => (
                     <i key={p.id} className={p.id === point.id ? styles.subAt : opened.includes(p.id) ? styles.subSeen : ""} />
                   ))}
                 </div>
-                <p style={{ fontSize: 11, fontWeight: 700, letterSpacing: "0.06em", color: "var(--muted)", margin: "0 0 2px", textTransform: "uppercase" }}>
-                  {opened.length} of {subSteps.points.length} · Proxy &amp; edge roles
-                </p>
-                <h2>{point.label}</h2>
-                {point.detail &&
-                  (point.html ? (
-                    <div className={styles.subHtml} dangerouslySetInnerHTML={{ __html: point.detail }} />
-                  ) : (
-                    <p>{point.detail}</p>
-                  ))}
+                <div key={point.id} className={styles.promotedWrap} aria-live="polite">
+                  <p className={styles.promotedKicker}>
+                    <span>
+                      {(s.scene && "sectionLabel" in s.scene && s.scene.sectionLabel) || s.sectionLabel || s.short}
+                    </span>
+                    <span>
+                      {opened.length} of {subSteps.points.length}
+                    </span>
+                  </p>
+                  <h2 className={styles.promotedTitle}>{point.label}</h2>
+                  {point.detail &&
+                    (point.html ? (
+                      <div className={styles.promotedBody} dangerouslySetInnerHTML={{ __html: point.detail }} />
+                    ) : (
+                      <p>{point.detail}</p>
+                    ))}
+                </div>
               </>
             ) : (
               <>

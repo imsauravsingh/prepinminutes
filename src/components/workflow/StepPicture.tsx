@@ -25,10 +25,31 @@ export type StepScene =
   | { kind: "decide"; fill?: boolean; moments: { label: string; text: string }[]; cases: DecideCase[] }
   /** The Cache-Control journey: each moment shows one stage under one header. */
   | { kind: "cdn-ttl"; fill?: boolean; moments: { label: string; text: string; stage: TtlStage; header: Header }[] }
-  /** API Gateway 3D isometric scenes (pipeline, roles, thin-vs-god boundary). */
-  | { kind: "gateway-pipeline"; fill?: boolean; expand?: boolean; moments: { label: string; text: string }[] }
-  | { kind: "gateway-roles"; fill?: boolean; expand?: boolean; promoteMoment?: boolean; moments: { label: string; text: string; html?: boolean }[] }
-  | { kind: "gateway-boundary"; fill?: boolean; expand?: boolean; moments: { label: string; text: string }[] }
+  /** API Gateway interactive scenes (pipeline, roles, thin-vs-god boundary). */
+  | {
+      kind: "gateway-pipeline";
+      fill?: boolean;
+      expand?: boolean;
+      promoteMoment?: boolean;
+      sectionLabel?: string;
+      moments: { label: string; text: string; html?: boolean }[];
+    }
+  | {
+      kind: "gateway-roles";
+      fill?: boolean;
+      expand?: boolean;
+      promoteMoment?: boolean;
+      sectionLabel?: string;
+      moments: { label: string; text: string; html?: boolean }[];
+    }
+  | {
+      kind: "gateway-boundary";
+      fill?: boolean;
+      expand?: boolean;
+      promoteMoment?: boolean;
+      sectionLabel?: string;
+      moments: { label: string; text: string; html?: boolean }[];
+    }
   /** Reusable interview-answer cheatsheet (whiteboard sketch, 30s pitch, follow-ups, do/don't). */
   | { kind: "interview-answer"; fill?: boolean; expand?: boolean; moments: { label: string; text: string }[]; answer: InterviewAnswerSpec };
 type Fact = { name: string; value: string; bad?: boolean };

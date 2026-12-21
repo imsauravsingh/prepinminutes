@@ -20,9 +20,19 @@ export function PrepCompare({ comparison, control }: { comparison: ComparisonSpe
         <div className={styles.root}>{subject}</div>
         <div className={styles.branches} role="group" aria-label="Explore a scenario">
           {cases.map((item, index) => (
-            <button key={item.title} type="button" aria-pressed={selected === index}
-              onClick={() => { setSelected(index); setPlaythrough(run => run + 1); }}
-              onKeyDown={event => { if (event.key === " ") event.stopPropagation(); }}>
+            <button
+              key={item.title}
+              type="button"
+              aria-pressed={selected === index}
+              data-point-now={selected === index ? "" : undefined}
+              onClick={() => {
+                setSelected(index);
+                setPlaythrough((run) => run + 1);
+              }}
+              onKeyDown={(event) => {
+                if (event.key === " ") event.stopPropagation();
+              }}
+            >
               <span className={styles.job}><strong>{item.title}</strong><small>{item.signal}</small></span>
               <span aria-hidden="true" className={styles.link}><i /></span>
               <b className={styles.protocol}>{item.bestFit}</b>

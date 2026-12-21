@@ -70,11 +70,14 @@ ok("only step 5 (Cost) displays the top-left metrics strip", () => {
   });
 });
 
-ok("steps 1, 3, 4: 3D scenes have moments for Next stepping; step 1 promotes role title; step 3 walks all 4 scenarios", () => {
+ok("steps 1, 3, 4: promote dynamic titles with no '3D' jargon in candidate headings", () => {
   assert.equal(L.steps[0].scene.moments.length, 5);
   assert.equal(L.steps[0].scene.promoteMoment, true);
   assert.equal(L.steps[2].scene.moments.length, 17);
+  assert.equal(L.steps[2].scene.promoteMoment, true);
   assert.equal(L.steps[3].scene.moments.length, 2);
+  assert.equal(L.steps[3].scene.promoteMoment, true);
+  for (const s of L.steps) assert.ok(!/\b3D\b/i.test(s.title), `Remove 3D jargon from title: ${s.title}`);
 });
 
 ok("step 5: Try It uses api-gateway rules with replicas, work, and kill controls", () => {
