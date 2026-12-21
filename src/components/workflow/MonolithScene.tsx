@@ -12,9 +12,54 @@ import { useState } from "react";
 import s from "./MonolithScene.module.css";
 
 const SHAPES = [
-  { id: "mono", title: "Monolith", badge: "1 app · 1 DB", meta: "Fast function calls · One shared deploy" },
-  { id: "modular", title: "Modular Monolith", badge: "Clean walls", meta: "Separate modules · Still 1 fast deploy" },
-  { id: "micro", title: "Microservices", badge: "3 apps · 3 DBs", meta: "Independent deploys · Network calls" },
+  {
+    id: "mono",
+    title: "Monolith",
+    badge: "1 app · 1 DB",
+    meta: "Fast function calls · One shared deploy",
+    heading: "Monolith — At a glance",
+    tag: "1 Deploy · 1 DB",
+    pointers: [
+      { label: "Deploy & Servers", text: "1 single codebase deployed as one running app." },
+      { label: "How Features Talk", text: "Direct in-memory function calls (microseconds)." },
+      { label: "Database Setup", text: "1 shared database — easy all-or-nothing saves." },
+      { label: "Best Fit For", text: "Small teams, MVPs, and fast early shipping." },
+    ],
+    pro: "Simple to build, debug, test, and run on day one.",
+    con: "One tiny change redeploys the whole app; slow code scales everything.",
+  },
+  {
+    id: "modular",
+    title: "Modular Monolith",
+    badge: "Clean walls",
+    meta: "Separate modules · Still 1 fast deploy",
+    heading: "Modular Monolith — At a glance",
+    tag: "1 Deploy · Clean Walls",
+    pointers: [
+      { label: "Deploy & Servers", text: "Still 1 single deploy, but tidy internal folders." },
+      { label: "How Features Talk", text: "Strict public interfaces (zero network lag)." },
+      { label: "Database Setup", text: "1 shared DB — each module owns its own tables." },
+      { label: "Best Fit For", text: "Growing teams wanting order without network bugs." },
+    ],
+    pro: "Clean team boundaries with zero microservice failure overhead.",
+    con: "All modules still share one release train and server scaling.",
+  },
+  {
+    id: "micro",
+    title: "Microservices",
+    badge: "3 apps · 3 DBs",
+    meta: "Independent deploys · Network calls",
+    heading: "Microservices — At a glance",
+    tag: "3 Deploys · 3 DBs",
+    pointers: [
+      { label: "Deploy & Servers", text: "Separate apps that ship on independent schedules." },
+      { label: "How Features Talk", text: "HTTP / gRPC / Events over the network (add timeouts!)." },
+      { label: "Database Setup", text: "Database per service — no cross-service SQL joins." },
+      { label: "Best Fit For", text: "Large orgs or hot paths needing 10× solo scaling." },
+    ],
+    pro: "Scale Payments alone and let teams deploy without blocking each other.",
+    con: "Network hops can hang, fail, or need retries, tracing, and Sagas.",
+  },
 ] as const;
 
 export function MonolithShapesScene({ at, onPick }: { at: number; onPick?: (idx: number) => void }) {
@@ -38,9 +83,16 @@ export function MonolithShapesScene({ at, onPick }: { at: number; onPick?: (idx:
         <span className={s.hint}>Click a shape or press Next</span>
       </div>
 
-      <div className={s.grid3} data-point-now="">
+      <div className={s.grid3}>
         {/* 1. Monolith */}
-        <button type="button" className={s.shapeCard} data-active={idx === 0} onClick={() => pick(0)}>
+        <button
+          type="button"
+          className={s.shapeCard}
+          data-active={idx === 0}
+          data-point-now={idx === 0 ? "" : undefined}
+          data-point-under={idx === 0 ? "" : undefined}
+          onClick={() => pick(0)}
+        >
           <div className={s.shapeHead}>
             <b>Monolith</b>
             <span className={s.shapeBadge}>1 of 3</span>
@@ -72,7 +124,14 @@ export function MonolithShapesScene({ at, onPick }: { at: number; onPick?: (idx:
         </button>
 
         {/* 2. Modular Monolith */}
-        <button type="button" className={s.shapeCard} data-active={idx === 1} onClick={() => pick(1)}>
+        <button
+          type="button"
+          className={s.shapeCard}
+          data-active={idx === 1}
+          data-point-now={idx === 1 ? "" : undefined}
+          data-point-under={idx === 1 ? "" : undefined}
+          onClick={() => pick(1)}
+        >
           <div className={s.shapeHead}>
             <b>Modular</b>
             <span className={s.shapeBadge}>2 of 3</span>
@@ -105,7 +164,14 @@ export function MonolithShapesScene({ at, onPick }: { at: number; onPick?: (idx:
         </button>
 
         {/* 3. Microservices */}
-        <button type="button" className={s.shapeCard} data-active={idx === 2} onClick={() => pick(2)}>
+        <button
+          type="button"
+          className={s.shapeCard}
+          data-active={idx === 2}
+          data-point-now={idx === 2 ? "" : undefined}
+          data-point-under={idx === 2 ? "" : undefined}
+          onClick={() => pick(2)}
+        >
           <div className={s.shapeHead}>
             <b>Microservices</b>
             <span className={s.shapeBadge}>3 of 3</span>
@@ -144,6 +210,32 @@ export function MonolithShapesScene({ at, onPick }: { at: number; onPick?: (idx:
           </svg>
           <span className={s.shapeMeta}>{SHAPES[2].meta}</span>
         </button>
+      </div>
+
+      {/* Key pointer takeaways below the 3 cards (leaves clear gap above for the bottom-routed connector!) */}
+      <div className={s.detailCard} role="region" aria-label={SHAPES[idx].heading}>
+        <div className={s.detailHead}>
+          <span className={s.detailTitle}>{SHAPES[idx].heading}</span>
+          <span className={s.detailPill} data-tone={SHAPES[idx].id}>
+            {SHAPES[idx].tag}
+          </span>
+        </div>
+        <div className={s.pointerGrid}>
+          {SHAPES[idx].pointers.map((p) => (
+            <div key={p.label} className={s.pointerItem}>
+              <small>{p.label}</small>
+              <span>{p.text}</span>
+            </div>
+          ))}
+        </div>
+        <div className={s.proConRow}>
+          <div className={s.proBox}>
+            <b>✓ Big win:</b> {SHAPES[idx].pro}
+          </div>
+          <div className={s.conBox}>
+            <b>⚠ Watch out:</b> {SHAPES[idx].con}
+          </div>
+        </div>
       </div>
     </div>
   );
