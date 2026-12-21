@@ -319,50 +319,115 @@ export const apiGatewayLesson: Lesson = {
             html: true,
             text:
               rpPill("Client side · Outbound") +
-              rpFlow("User laptop", "Website sees proxy IP") +
-              rpCard("what", "What it does", "Sits beside the <b>client</b> before the open internet to filter, log, or anonymize outbound traffic.") +
-              rpCard("why", "Why it matters", "Websites never learn the real user's IP address—great for privacy, egress rules, and blocking risky sites.") +
-              rpCard("tip", "Real examples", "Corporate firewalls, office web filters, and VPN gateways."),
+              rpFlow("Your laptop", "Website sees proxy IP") +
+              rpCard(
+                "tip",
+                "Think of it like…",
+                "Asking a <b>friend</b> to buy a book for you online. The bookstore only sees your friend's name and address—never yours.",
+              ) +
+              rpCard(
+                "what",
+                "What it does",
+                "Sits on the <b>user's side</b> (before the open internet). Every website you visit sees the proxy's <b>IP address</b> (your computer's internet street address) instead of your real device.",
+              ) +
+              rpCard(
+                "why",
+                "Why companies use it",
+                "Protects user privacy, blocks risky websites at school or work, and checks outgoing traffic before it leaves the office network.",
+              ) +
+              rpCard("good", "Real examples", "VPN apps, college/office Wi-Fi web filters, and corporate firewalls."),
           },
           {
             label: "Reverse proxy",
             html: true,
             text:
               rpPill("Server side · Inbound", "warn") +
-              rpFlow("Internet", "One door → private app") +
-              rpCard("what", "What it does", "Sits in front of <b>your servers</b>. Terminates HTTPS (TLS), compresses replies, and caches static pages.") +
-              rpCard("why", "Why it matters", "Hides private server IPs and keeps raw internet traffic off your application server.") +
-              rpCard("tip", "Real examples", "NGINX, HAProxy, Caddy, or Cloudflare in front of a web app."),
+              rpFlow("Any user", "Front desk → hidden app server") +
+              rpCard(
+                "tip",
+                "Think of it like…",
+                "A building's <b>front reception desk</b>. Visitors talk to the desk in the lobby instead of walking straight into private office rooms.",
+              ) +
+              rpCard(
+                "what",
+                "What it does",
+                "Sits in front of <b>your servers</b>. It handles <b>HTTPS / TLS</b> (the browser padlock that scrambles data so hackers cannot read it on the wire), shrinks big files (compression), and saves repeat pages (caching).",
+              ) +
+              rpCard(
+                "why",
+                "Why it matters",
+                "Attackers never see your real server's private IP address, and your app server stays focused on running your code instead of doing security lock math.",
+              ) +
+              rpCard("good", "Real examples", "NGINX, HAProxy, Caddy, or Cloudflare sitting in front of a website."),
           },
           {
             label: "Load balancer",
             html: true,
             text:
               rpPill("Pool spreader · Scaling", "ok") +
-              rpFlow("Traffic spike", "Healthy copies (1, 2, 3)") +
-              rpCard("what", "What it does", "Spreads requests across <b>identical instances</b> of one service using round robin or least connections.") +
-              rpCard("why", "Why it matters", "Health checks remove dead machines automatically so one crash never breaks users.") +
-              rpCard("tip", "Key boundary", "It knows health and load—not API tokens, user quotas, or version rules."),
+              rpFlow("1,000 shoppers", "Split across Server 1, 2, 3") +
+              rpCard(
+                "tip",
+                "Think of it like…",
+                "A <b>restaurant host</b> who watches which tables and waiters are free and seats the next guest there so no single waiter gets overwhelmed.",
+              ) +
+              rpCard(
+                "what",
+                "What it does",
+                "Spreads incoming requests across <b>identical copies</b> of the same app (for example, 3 copies of the Orders server). Common rules: take turns (<i>round robin</i>) or pick the least busy one.",
+              ) +
+              rpCard(
+                "why",
+                "Why it matters",
+                "It runs periodic <b>health checks</b> (tiny 'are you alive?' pings). If Server 2 crashes, new users are quietly sent to Servers 1 and 3—zero downtime.",
+              ) +
+              rpCard("bad", "What it does NOT know", "User login tokens, per-customer speed limits, or which API path belongs to which team."),
           },
           {
             label: "API gateway",
             html: true,
             text:
               rpPill("Edge front door · Microservices", "ok") +
-              rpFlow("api.shop.com", "TLS · Auth · Limit → Orders") +
-              rpCard("what", "What it does", "One API-aware front door for <b>many services</b>. Runs TLS, path routing, token checks, rate limits, and logging once.") +
-              rpCard("why", "Why it matters", "Bad requests stop at the edge (401/429) before backend services waste CPU or database connections.") +
-              rpCard("tip", "Real examples", "Kong, Envoy Gateway, AWS API Gateway. Keep business logic out!"),
+              rpFlow("api.shop.com", "Check ID → Route to right service") +
+              rpCard(
+                "tip",
+                "Think of it like…",
+                "An <b>airport entrance</b>. Every traveler goes through one door where security checks your passport, checks bag limits, and points you to Gate A, B, or C.",
+              ) +
+              rpCard(
+                "what",
+                "What it does",
+                "A smart reverse proxy for apps split into <b>many small services</b> (Users, Orders, Payments). It handles <b>TLS</b> (HTTPS lock), reads the URL path to pick the right service, checks login <b>tokens</b> (digital ID cards), applies <b>rate limits</b> (speed caps), and logs every call in one place.",
+              ) +
+              rpCard(
+                "why",
+                "Why it matters",
+                "Fake or spammy requests get turned away right at the door—returning <b>401</b> (not logged in) or <b>429</b> (too many requests)—before your databases waste any energy.",
+              ) +
+              rpCard("good", "Real examples", "Kong, Envoy Gateway, AWS API Gateway. Keep business logic (like prices) out of it!"),
           },
           {
             label: "BFF (Backend for Frontend)",
             html: true,
             text:
               rpPill("Per client team · Shaping") +
-              rpFlow("Mobile app", "Small payload from Mobile BFF") +
-              rpCard("what", "What it does", "A slim gateway dedicated to <b>one client type</b> (Mobile BFF vs Web BFF) behind the shared API gateway.") +
-              rpCard("why", "Why it matters", "Mobile ships weekly with compact responses while Web stays rich—no team waits on another.") +
-              rpCard("tip", "Trade-off", "One extra service to run and slight code duplication, worth it when teams block each other."),
+              rpFlow("Mobile app", "Small reply from Mobile BFF") +
+              rpCard(
+                "tip",
+                "Think of it like…",
+                "Having <b>two concierges</b>: one gives fast, short directions to callers in a hurry (phones), and the other hands a full map and brochure to lobby guests (desktop web).",
+              ) +
+              rpCard(
+                "what",
+                "What it does",
+                "A small helper gateway built for <b>one screen type</b>—a <i>Mobile BFF</i> and a <i>Web BFF</i>—sitting behind the shared API gateway.",
+              ) +
+              rpCard(
+                "why",
+                "Why it matters",
+                "Phones have smaller screens and slower networks, so they get smaller JSON responses and ship updates weekly without waiting on the web team.",
+              ) +
+              rpCard("tip", "Trade-off to mention", "You run one extra small service per client type, which adds slight maintenance—only add a BFF once client teams start slowing each other down."),
           },
         ],
       },
@@ -391,8 +456,40 @@ export const apiGatewayLesson: Lesson = {
         "Compare direct calls, a single gateway front door, and two replicated gateways.",
       ],
       learned: 2,
+      autoPlay: true,
       promoteFocus: true,
       sectionLabel: "Front door architecture",
+      flowOverview: {
+        buttonLabel: "View full flow",
+        title: "Full Front Door Journey",
+        subtitle: "How apps evolve from calling every server directly to a fault-tolerant gateway pair.",
+        items: [
+          {
+            badge: "Direct calls",
+            label: "Clients know every service address",
+            detail: "Web and mobile apps talk separately to Users, Orders, and Payments. Each team repeats HTTPS locks, login checks, and spam limits.",
+            tone: "bad",
+          },
+          {
+            badge: "1 gateway",
+            label: "One public front door (api.shop.com)",
+            detail: "Apps call one address. The gateway handles HTTPS/TLS, login tokens, rate limits, and logs once—then routes traffic to the right service.",
+            tone: "ok",
+          },
+          {
+            badge: "The catch",
+            label: "A single gateway is a single point of failure",
+            detail: "If that one machine crashes or restarts, shoppers cannot reach ANY service—even while Users, Orders, and Payments are healthy.",
+            tone: "warn",
+          },
+          {
+            badge: "2+ replicas",
+            label: "Two stateless copies for high availability",
+            detail: "Running 2+ identical gateways in separate power zones means if Gateway 1 dies, traffic drains smoothly to Gateway 2 with no full outage.",
+            tone: "ok",
+          },
+        ],
+      },
       focus: [
         {
           id: "direct",
@@ -414,9 +511,17 @@ export const apiGatewayLesson: Lesson = {
           text:
             rpPill("Anti-pattern at scale", "bad") +
             rpFlow("Clients", "3 separate service hosts", "bad") +
-            rpCard("bad", "What happens", "Web and mobile apps must know separate URLs for <b>Users service</b>, <b>Orders service</b>, and <b>Payments service</b>.") +
-            rpCard("why", "Why it hurts", "Every service duplicates TLS certificates, authentication, rate limiting, and logging. Moving a service breaks clients.") +
-            rpCard("tip", "When it is OK", "Only for tiny prototypes with one or two internal services."),
+            rpCard(
+              "bad",
+              "What happens",
+              "Your mobile app and website have to memorize <b>3 different addresses</b> (one each for Users, Orders, and Payments).",
+            ) +
+            rpCard(
+              "why",
+              "Why it hurts as you grow",
+              "Every single team has to copy-paste the same HTTPS lock (<b>TLS</b>), login checks (<b>auth</b>), and spam limits. Worse, moving one server breaks old mobile apps.",
+            ) +
+            rpCard("tip", "When it is fine", "Only for small learning projects or prototypes with 1–2 services."),
         },
         {
           id: "gateway",
@@ -440,9 +545,21 @@ export const apiGatewayLesson: Lesson = {
           text:
             rpPill("Recommended front door", "ok") +
             rpFlow("api.shop.com", "Users · Orders · Payments", "ok") +
-            rpCard("good", "What happens", "Clients talk to <b>one public address</b>. TLS, token checks, rate limits, and logging run once at the gateway.") +
-            rpCard("why", "Why it matters", "Backend services stay focused on business logic, and teams can rename or split services behind the door safely.") +
-            rpCard("tip", "Watch the catch", "A single gateway instance adds one hop and becomes a single point of failure."),
+            rpCard(
+              "good",
+              "What happens",
+              "Apps only call <b>one public address</b> (<code>api.shop.com</code>). The gateway checks security (HTTPS lock, login token, speed limit) <b>once</b>, then passes the request on.",
+            ) +
+            rpCard(
+              "why",
+              "Why it matters",
+              "Users, Orders, and Payments teams can focus purely on their features—and rename or split internal servers without breaking the app.",
+            ) +
+            rpCard(
+              "tip",
+              "Watch the catch",
+              "If this single gateway crashes, nobody can reach any service. That is called a <b>single point of failure</b> (fixed next!).",
+            ),
         },
         {
           id: "replicated",
@@ -467,9 +584,21 @@ export const apiGatewayLesson: Lesson = {
           text:
             rpPill("Production ready · HA", "ok") +
             rpFlow("Traffic", "Gateway 1 + Gateway 2", "ok") +
-            rpCard("good", "What happens", "Two or more <b>stateless</b> gateway copies run side by side across availability zones behind a load balancer.") +
-            rpCard("why", "Why it matters", "If Gateway 1 crashes or deploys, health checks drain traffic to Gateway 2 so every API stays online.") +
-            rpCard("tip", "Say in an interview", "Load balancing internals are covered in <b>Load Balancers</b>—always mention 2+ replicas!"),
+            rpCard(
+              "good",
+              "What happens",
+              "You run <b>2 or more identical copies</b> (replicas) in separate buildings/power zones (<i>availability zones</i>). They are <b>stateless</b>—they save no user data inside them, so either copy can serve anyone.",
+            ) +
+            rpCard(
+              "why",
+              "Why it matters",
+              "If Gateway 1 crashes or restarts during an update, traffic automatically flows through Gateway 2 so shoppers never notice an outage.",
+            ) +
+            rpCard(
+              "tip",
+              "Say in an interview",
+              "Always pair 'API gateway' with '<b>2+ stateless replicas</b>'. Load balancing details are covered in <b>Load Balancers</b>.",
+            ),
         },
       ],
     }),
@@ -490,18 +619,34 @@ export const apiGatewayLesson: Lesson = {
             html: true,
             text:
               rpPill("200 OK · Happy path", "ok") +
-              rpFlow("GET /orders/42", "Bearer token attached") +
-              rpCard("what", "What happens", "The mobile app calls <b>one public domain</b> instead of knowing separate internal hosts for Users, Orders, or Payments.") +
-              rpCard("why", "Why it matters", "Teams can move, rename, or split services behind the gateway without breaking mobile apps."),
+              rpFlow("GET /orders/42", "Digital ID token attached") +
+              rpCard(
+                "what",
+                "What happens",
+                "A shopper opens Order #42 on their phone. The app sends a request to <b>one public web address</b> along with a login <b>token</b> (a signed digital ID card proving they logged in).",
+              ) +
+              rpCard(
+                "why",
+                "Why it matters",
+                "The phone never needs to know which internal server runs Users, Orders, or Payments—only the front door.",
+              ),
           },
           {
-            label: "TLS Termination",
+            label: "TLS Termination (Unlock HTTPS)",
             html: true,
             text:
               rpPill("200 OK · Step 1 of 5", "ok") +
-              rpFlow("HTTPS (encrypted)", "Plain HTTP inside VPC") +
-              rpCard("what", "What happens", "The gateway decrypts HTTPS once using your SSL certificate and inspects headers.") +
-              rpCard("why", "Why it matters", "Certificates rotate in one place instead of updating every microservice."),
+              rpFlow("HTTPS (locked)", "Plain HTTP inside cloud") +
+              rpCard(
+                "what",
+                "What happens",
+                "Data travels across the public internet scrambled inside <b>HTTPS / TLS</b> (the browser padlock). Here, the gateway unlocks it using your SSL certificate so it can read the URL and headers.",
+              ) +
+              rpCard(
+                "why",
+                "Why it matters",
+                "Think of opening a sealed envelope at the mailroom instead of making every desk carry its own safe key. Certificates renew in <b>one place</b>.",
+              ),
           },
           {
             label: "Route Matching",
@@ -509,26 +654,50 @@ export const apiGatewayLesson: Lesson = {
             text:
               rpPill("200 OK · Step 2 of 5", "ok") +
               rpFlow("/orders/*", "Orders service", "ok") +
-              rpCard("what", "What happens", "Path rules match <code>/orders/42</code> to the Orders team's service—headers can also steer canary or v2 traffic.") +
-              rpCard("why", "Why it matters", "Clients stay decoupled from internal service addresses and deploy versions."),
+              rpCard(
+                "what",
+                "What happens",
+                "The gateway reads the path <code>/orders/42</code> and looks up a small routing table: anything starting with <code>/orders</code> goes to the <b>Orders service</b>.",
+              ) +
+              rpCard(
+                "why",
+                "Why it matters",
+                "Like a mall directory board—you can even send 5% of visitors to a new <i>v2</i> Orders server to test it safely (canary release).",
+              ),
           },
           {
             label: "Token Check (Auth)",
             html: true,
             text:
               rpPill("200 OK · Step 3 of 5", "ok") +
-              rpFlow("Valid JWT", "Allowed forward", "ok") +
-              rpCard("what", "What happens", "Verifies the token signature and expiry at the door—this is a <b>coarse</b> identity check.") +
-              rpCard("tip", "Interview nuance", "Orders service must still check <i>ownership</i>: can user 7 actually read order 42?"),
+              rpFlow("Valid JWT", "Identity confirmed", "ok") +
+              rpCard(
+                "what",
+                "What happens",
+                "The gateway verifies the caller's <b>JWT</b> (a tamper-proof digital ID pass signed by your login server) has not expired or been forged.",
+              ) +
+              rpCard(
+                "tip",
+                "Beginner rule to remember",
+                "The gateway checks <b>who you are</b> (logged in). Orders service still checks <b>what you own</b>—can User #7 really view Order #42?",
+              ),
           },
           {
-            label: "Rate Limiting",
+            label: "Rate Limiting (Speed Cap)",
             html: true,
             text:
               rpPill("200 OK · Step 4 of 5", "ok") +
-              rpFlow("Tokens: 3 → 2", "Under quota", "ok") +
-              rpCard("what", "What happens", "Consumes 1 token from this caller's bucket. Because tokens remain, the request proceeds.") +
-              rpCard("why", "Why it matters", "Protects downstream databases from noisy partners and accidental retry storms."),
+              rpFlow("Bucket: 3 → 2 tokens", "Under limit", "ok") +
+              rpCard(
+                "what",
+                "What happens",
+                "Imagine every caller gets a small bucket of <b>3 coins (tokens)</b> that slowly refills. Each request drops 1 coin. With 2 left, this shopper passes right through.",
+              ) +
+              rpCard(
+                "why",
+                "Why it matters",
+                "Stops a buggy script or angry bot from firing 10,000 requests/second and slowing down the site for real shoppers.",
+              ),
           },
           {
             label: "Forward & 200 OK",
@@ -536,8 +705,16 @@ export const apiGatewayLesson: Lesson = {
             text:
               rpPill("200 OK · Complete", "ok") +
               rpFlow("Orders service", "200 OK (~28 ms)", "ok") +
-              rpCard("good", "Result", "Calls a healthy Orders instance with a <b>3 s timeout</b> (illustrative), compresses the reply, and returns 200 OK.") +
-              rpCard("tip", "Note on internal calls", "External (north-south) traffic uses the gateway. Service-to-service (east-west) calls skip it."),
+              rpCard(
+                "good",
+                "Result",
+                "The gateway passes the request to a healthy Orders server with a <b>3-second timer (timeout)</b>, shrinks the reply for faster mobile downloads, and sends <b>200 OK</b> (success!) back to the phone.",
+              ) +
+              rpCard(
+                "tip",
+                "Outside vs inside traffic",
+                "Outside-to-inside calls (<i>north-south</i>) use this gateway. Internal service-to-service calls (<i>east-west</i>) usually talk directly without it.",
+              ),
           },
           // 401 · No token (4 frames)
           {
@@ -545,27 +722,47 @@ export const apiGatewayLesson: Lesson = {
             html: true,
             text:
               rpPill("401 · No token", "bad") +
-              rpFlow("GET /orders/42", "No Authorization header", "warn") +
-              rpCard("what", "What happens", "An unauthenticated script hits the same public endpoint without a bearer token.") +
-              rpCard("why", "Why it matters", "Watch how early the gateway stops it compared to letting it hit the backend."),
+              rpFlow("GET /orders/42", "No ID token", "warn") +
+              rpCard(
+                "what",
+                "What happens",
+                "Someone (or a script) asks for a private order <b>without logging in</b>—there is no digital ID token in the request header.",
+              ) +
+              rpCard(
+                "why",
+                "Why it matters",
+                "Watch how early the gateway stops this bad request before it wastes backend database work.",
+              ),
           },
           {
-            label: "TLS Still Decrypts",
+            label: "TLS Still Decrypts First",
             html: true,
             text:
               rpPill("401 · Step 1 of 3", "warn") +
-              rpFlow("HTTPS", "Headers readable") +
-              rpCard("what", "What happens", "The gateway completes TLS first—only after decrypting can it read the URL path and headers.") +
-              rpCard("why", "Why it matters", "Authentication checks always happen after TLS termination."),
+              rpFlow("HTTPS unlocked", "Headers now readable") +
+              rpCard(
+                "what",
+                "What happens",
+                "Even bad requests arrive inside HTTPS encryption. The gateway has to unlock the envelope first before it can see that the ID token is missing.",
+              ) +
+              rpCard("why", "Order always matters", "TLS decryption always runs before route and auth checks."),
           },
           {
             label: "Protected Route Matched",
             html: true,
             text:
               rpPill("401 · Step 2 of 3", "warn") +
-              rpFlow("/orders/*", "Auth required", "warn") +
-              rpCard("what", "What happens", "The route rule marks <code>/orders/*</code> as private, so it must pass the token gate.") +
-              rpCard("why", "Why it matters", "Public endpoints like <code>/health</code> or <code>/login</code> can bypass auth explicitly."),
+              rpFlow("/orders/*", "Login required", "warn") +
+              rpCard(
+                "what",
+                "What happens",
+                "The routing table sees <code>/orders/*</code> is marked <b>private</b>, meaning visitors must show a valid login pass.",
+              ) +
+              rpCard(
+                "why",
+                "Not every URL is locked",
+                "Public pages like <code>/login</code>, <code>/signup</code>, or <code>/health</code> skip the auth check on purpose.",
+              ),
           },
           {
             label: "401 · Blocked at the Door",
@@ -573,8 +770,16 @@ export const apiGatewayLesson: Lesson = {
             text:
               rpPill("401 Unauthorized · Blocked", "bad") +
               rpFlow("Missing token", "401 (Orders skipped)", "bad") +
-              rpCard("bad", "Rejected immediately", "The gateway answers <b>401 Unauthorized</b> itself in ~4 ms (illustrative). Rate limiter and Orders service are <b>never touched</b>.") +
-              rpCard("good", "Why interviewers love this", "Bad traffic costs almost zero CPU and zero database connections downstream."),
+              rpCard(
+                "bad",
+                "Stopped immediately",
+                "<b>401</b> means <i>'Who are you? Please log in first.'</i> The gateway answers in ~4 ms (illustrative). The rate limiter and Orders service are <b>never even woken up</b>.",
+              ) +
+              rpCard(
+                "good",
+                "Why this is huge",
+                "If bots flood your login-only URLs, your database stays calm and fast for real paying customers.",
+              ),
           },
           // 429 · Rate limited (3 frames)
           {
@@ -583,17 +788,33 @@ export const apiGatewayLesson: Lesson = {
             text:
               rpPill("429 · Rate limited", "warn") +
               rpFlow("4th rapid call", "0 / 3 tokens left", "warn") +
-              rpCard("what", "What happens", "A valid partner already spent its 3-call burst quota and fires another request immediately.") +
-              rpCard("why", "Why it matters", "Even legitimate clients can accidentally knock over a service with a tight retry loop."),
+              rpCard(
+                "what",
+                "What happens",
+                "A real partner app already used all <b>3 coins (tokens)</b> in its burst bucket and immediately sends a 4th request before the bucket refills.",
+              ) +
+              rpCard(
+                "why",
+                "Not just hackers!",
+                "Even friendly customer apps can accidentally cause outages if a bug triggers an endless retry loop.",
+              ),
           },
           {
             label: "Auth Passes (Valid Caller)",
             html: true,
             text:
-              rpPill("429 · Valid token", "warn") +
-              rpFlow("JWT verified", "Still faces quota") +
-              rpCard("what", "What happens", "TLS, routing, and token check all succeed—this is <b>not</b> an auth failure (401).") +
-              rpCard("why", "Why it matters", "401 means 'who are you?'. 429 means 'we know you, slow down'."),
+              rpPill("429 · Valid ID card", "warn") +
+              rpFlow("Token valid", "Still checked for speed") +
+              rpCard(
+                "what",
+                "What happens",
+                "HTTPS unlock, route match, and ID token check all succeed—we <b>know</b> who this caller is.",
+              ) +
+              rpCard(
+                "why",
+                "401 vs 429 made simple",
+                "<b>401</b> = <i>'I don't know who you are.'</i><br/><b>429</b> = <i>'I know you, please slow down!'</i>",
+              ),
           },
           {
             label: "429 · Request Shed",
@@ -601,8 +822,16 @@ export const apiGatewayLesson: Lesson = {
             text:
               rpPill("429 Too Many Requests", "bad") +
               rpFlow("Bucket 0 / 3", "429 + Retry-After", "bad") +
-              rpCard("bad", "Throttled at the edge", "The gateway rejects with <b>429</b> and a <code>Retry-After</code> hint so well-behaved clients back off.") +
-              rpCard("good", "Backend stays calm", "Orders service keeps serving healthy shoppers with normal latency."),
+              rpCard(
+                "bad",
+                "Asked to wait",
+                "The gateway rejects the extra call with <b>429</b> and a polite <code>Retry-After</code> note telling the app how many seconds to wait before trying again.",
+              ) +
+              rpCard(
+                "good",
+                "Backend stays healthy",
+                "Orders service keeps answering normal shoppers smoothly instead of crashing under one noisy partner.",
+              ),
           },
           // 504 · Slow service (4 frames)
           {
@@ -610,36 +839,68 @@ export const apiGatewayLesson: Lesson = {
             html: true,
             text:
               rpPill("504 · Slow service", "bad") +
-              rpFlow("POST /payments", "Payments DB stalled", "warn") +
-              rpCard("what", "What happens", "A completely legitimate customer tries to pay while the Payments service is hanging.") +
-              rpCard("why", "Why it matters", "Without timeouts, slow backends tie up every open gateway connection and cause a total outage."),
+              rpFlow("POST /payments", "Payments DB frozen", "warn") +
+              rpCard(
+                "what",
+                "What happens",
+                "A real logged-in customer clicks <b>Pay Now</b> at the exact moment the Payments database freezes or runs super slowly.",
+              ) +
+              rpCard(
+                "why",
+                "Why waiting forever breaks apps",
+                "If the gateway waits endlessly for Payments, every open connection fills up like a traffic jam—freezing the rest of your website too!",
+              ),
           },
           {
             label: "All Edge Checks Pass",
             html: true,
             text:
               rpPill("504 · Edge OK", "warn") +
-              rpFlow("TLS · Route · Auth · Limit", "Passed") +
-              rpCard("what", "What happens", "The request is valid and under quota, so the gateway forwards it to Payments.") +
-              rpCard("why", "Why it matters", "A gateway cannot prevent a downstream bug—its job is to contain the blast radius."),
+              rpFlow("TLS · Route · Auth · Limit", "All passed") +
+              rpCard(
+                "what",
+                "What happens",
+                "This customer did nothing wrong—every security and speed check passed, so the gateway forwards the payment call.",
+              ) +
+              rpCard(
+                "why",
+                "Containment matters",
+                "A gateway cannot fix a broken database, but it <b>can</b> keep one slow service from sinking the entire site.",
+              ),
           },
           {
             label: "Waiting on a 3 s Timer",
             html: true,
             text:
               rpPill("504 · Timer running", "warn") +
-              rpFlow("Payments hanging…", "Timeout at 3,000 ms", "warn") +
-              rpCard("why", "Why timeouts matter", "Every upstream call needs a strict deadline so one slow service cannot exhaust gateway threads.") +
-              rpCard("tip", "Production tip", "Pair timeouts with circuit breakers so repeated stalls fail fast instead of waiting 3 s every time."),
+              rpFlow("Payments hanging…", "Deadline: 3,000 ms", "warn") +
+              rpCard(
+                "why",
+                "Why every call needs a timeout",
+                "Like hanging up if nobody answers the phone after 3 rings. A strict deadline frees the gateway worker to serve other shoppers.",
+              ) +
+              rpCard(
+                "tip",
+                "What teams add next",
+                "<b>Circuit breakers</b> (covered later): if Payments stalls repeatedly, fail fast immediately instead of waiting 3 s each time.",
+              ),
           },
           {
             label: "504 · Upstream Timeout",
             html: true,
             text:
               rpPill("504 Gateway Timeout", "bad") +
-              rpFlow("3 s expired", "Clean 504 returned", "bad") +
-              rpCard("bad", "Cut off cleanly", "The gateway cancels waiting and returns <b>504 Gateway Timeout</b> so the client can show a retry message.") +
-              rpCard("good", "Key distinction", "502 = upstream crashed/unreachable. <b>504</b> = upstream stayed alive but took too long."),
+              rpFlow("3 s expired", "Clean 504 sent back", "bad") +
+              rpCard(
+                "bad",
+                "Cut off cleanly",
+                "The timer hits zero, so the gateway stops waiting and sends <b>504 Gateway Timeout</b> so the app can say <i>'Payment took too long, please try again.'</i>",
+              ) +
+              rpCard(
+                "good",
+                "502 vs 504 made simple",
+                "<b>502</b> = server crashed or could not be reached.<br/><b>504</b> = server was alive, just too slow to reply in time.",
+              ),
           },
         ],
       },
@@ -647,6 +908,49 @@ export const apiGatewayLesson: Lesson = {
         "Walk every request scenario from <b>200 OK</b> to <b>401</b>, <b>429</b>, and <b>504</b>.",
       ],
       learned: 3,
+      flowOverview: {
+        buttonLabel: "View full flow",
+        title: "Full Request Pipeline (End-to-End)",
+        subtitle: "Every external request passes through the same 5 edge checks in order—plus the 3 common failure paths.",
+        items: [
+          {
+            badge: "Step 1",
+            label: "TLS Termination (Unlock HTTPS)",
+            detail: "Decrypts the browser padlock once at the front door so the gateway can inspect the URL and headers, and certificates renew in one place.",
+            tone: "info",
+          },
+          {
+            badge: "Step 2",
+            label: "Route Matching",
+            detail: "Matches the URL path (like /orders/42) to its owning service (Orders service) so apps never hardcode internal server names.",
+            tone: "info",
+          },
+          {
+            badge: "Step 3 · 401",
+            label: "Token Check (Auth)",
+            detail: "Checks the digital ID card (JWT). Missing or expired? Returns 401 Unauthorized right here—Orders service is never touched.",
+            tone: "bad",
+          },
+          {
+            badge: "Step 4 · 429",
+            label: "Rate Limiting (Speed Cap)",
+            detail: "Checks if this caller still has coins (tokens) in its bucket. Empty? Returns 429 Too Many Requests + Retry-After before spikes hit the DB.",
+            tone: "warn",
+          },
+          {
+            badge: "Step 5 · 200",
+            label: "Forward & 200 OK",
+            detail: "Sends the safe request to a healthy backend with a strict 3-second timer, compresses the response, and returns 200 OK to the phone.",
+            tone: "ok",
+          },
+          {
+            badge: "Timeout · 504",
+            label: "Slow Service Cutoff",
+            detail: "If Payments freezes past 3 s, the gateway cancels waiting and returns a clean 504 Gateway Timeout instead of hanging every connection.",
+            tone: "bad",
+          },
+        ],
+      },
       note: {
         type: "tip",
         title: "Edge, not everywhere",
@@ -669,20 +973,44 @@ export const apiGatewayLesson: Lesson = {
             html: true,
             text:
               rpPill("Recommended pattern", "ok") +
-              rpFlow("Gateway", "TLS · Route · Auth · Limit") +
-              rpCard("good", "Keep in the gateway", "Shared jobs that never change with business rules: TLS, path routing, coarse token checks, rate limits, and logging.") +
-              rpCard("why", "Keep in each service", "Pricing, coupons, validation, and per-record permissions (e.g. can user 7 view order 42?).") +
-              rpCard("tip", "Team speed", "Orders and Payments deploy independently without waiting on a central gateway team."),
+              rpFlow("Gateway", "Security & traffic only") +
+              rpCard(
+                "good",
+                "Keep in the gateway (same for every request)",
+                "HTTPS lock (<b>TLS</b>), steering URLs to services (<i>routing</i>), checking if a user is logged in, capping request speed (<i>rate limiting</i>), and saving request logs.",
+              ) +
+              rpCard(
+                "why",
+                "Keep inside each service (business rules)",
+                "Discounts, taxes, coupon math, and data ownership checks—for example, <i>'Does Order #42 actually belong to User #7?'</i>",
+              ) +
+              rpCard(
+                "tip",
+                "Why teams love this",
+                "The Orders team can change a Friday sale price without touching the gateway or risking the Payments API.",
+              ),
           },
           {
             label: "God Gateway (Anti-Pattern)",
             html: true,
             text:
               rpPill("Avoid in interviews", "bad") +
-              rpFlow("All teams", "Bottlenecked on 1 deploy", "bad") +
-              rpCard("bad", "What goes wrong", "Cramming pricing, tax, validation, or DB calls into the gateway creates a single bloated bottleneck.") +
-              rpCard("why", "Blast radius", "One bad gateway deploy breaks <b>every</b> API at once—and heavy aggregation waits on the slowest backend call.") +
-              rpCard("tip", "Clean escape hatch", "If client teams need custom payloads, add a <b>BFF</b> per client behind the thin gateway."),
+              rpFlow("All teams", "Stuck behind 1 giant gateway", "bad") +
+              rpCard(
+                "bad",
+                "What goes wrong",
+                "Putting pricing, tax rules, coupon validation, or database queries directly into the gateway turns it into an overloaded <b>'god gateway'</b>.",
+              ) +
+              rpCard(
+                "why",
+                "Real-world impact",
+                "Every team waits in line for one gateway team to deploy changes—and <b>one tiny bug breaks every API at once</b>. Also, if the gateway merges 3 slow calls, everyone waits for the slowest one.",
+              ) +
+              rpCard(
+                "tip",
+                "Clean escape hatch",
+                "If mobile and web teams need different shapes of data, add a dedicated <b>BFF</b> behind the thin gateway instead of bloating it.",
+              ),
           },
         ],
       },
@@ -690,6 +1018,37 @@ export const apiGatewayLesson: Lesson = {
         "Rule: <b>edge concerns yes, business logic no</b>.",
       ],
       learned: 4,
+      flowOverview: {
+        buttonLabel: "View full flow",
+        title: "Thin Gateway vs God Gateway",
+        subtitle: "How to decide in 5 seconds whether a feature belongs in the gateway or inside a service.",
+        items: [
+          {
+            badge: "YES · Edge",
+            label: "Shared by every API, no business rules",
+            detail: "HTTPS locks (TLS), URL routing, coarse login checks, rate limits, request logging, and clean 401/429/504 errors belong at the gateway.",
+            tone: "ok",
+          },
+          {
+            badge: "NO · Service",
+            label: "Rules that change every sprint or read DB data",
+            detail: "Prices, discounts, coupons, taxes, and ownership ('Does Order #42 belong to User #7?') stay inside the owning service.",
+            tone: "info",
+          },
+          {
+            badge: "MAYBE · BFF",
+            label: "Shaping payloads per screen type",
+            detail: "If Mobile needs small replies and Web needs rich ones, put a slim Backend-for-Frontend behind the thin gateway instead of bloating it.",
+            tone: "warn",
+          },
+          {
+            badge: "Avoid",
+            label: "The 'God Gateway' trap",
+            detail: "Putting business code in the gateway forces every team to wait on one deployment pipeline—and one tiny bug breaks every API at once.",
+            tone: "bad",
+          },
+        ],
+      },
     }),
     base({
       short: "Cost",
@@ -712,9 +1071,42 @@ export const apiGatewayLesson: Lesson = {
           text: "Crash Gateway 1 with 1 replica, then switch to 2 replicas and watch traffic fail over.",
         },
       },
+      flowOverview: {
+        buttonLabel: "View full flow",
+        title: "Four Real Costs of an API Gateway",
+        subtitle: "Whenever you recommend a gateway in an interview, volunteer its costs and fixes right away.",
+        items: [
+          {
+            badge: "Cost 1",
+            label: "One extra network hop (~5 ms)",
+            detail: "Every request stops at the gateway before reaching the app. Keep the gateway close to services and lightweight so overhead stays tiny.",
+            tone: "info",
+          },
+          {
+            badge: "Cost 2",
+            label: "Single point of failure (SPOF)",
+            detail: "One gateway crashing drops success to 0% even if every service is alive. Fix: run 2+ stateless copies across separate power zones.",
+            tone: "bad",
+          },
+          {
+            badge: "Cost 3",
+            label: "Bottleneck under heavy work",
+            detail: "Doing big JSON merges or slow lookups inside the gateway spikes latency (40–150 ms illustrative). Fix: keep it thin and scale horizontally.",
+            tone: "warn",
+          },
+          {
+            badge: "Cost 4",
+            label: "Logic creep (God gateway)",
+            detail: "Teams slowly sneak business rules into the gateway until deploys slow down. Fix: enforce edge-only ownership and add BFFs when needed.",
+            tone: "bad",
+          },
+        ],
+      },
       text: [
-        "Four costs: an <b>extra hop</b>, a <b>single point of failure</b> unless replicated, a <b>bottleneck</b>, and <b>logic creep</b>. All numbers are <b>illustrative</b>.",
-        "Use the controls under the diagram: press <b>Crash Gateway 1</b> with <b>1 replica</b> (0% success, 3,000 ms timeout), then switch to <b>2 replicas</b> (98% success) and toggle <b>Heavy aggregation</b> (40–150 ms).",
+        "Every tool has trade-offs! Four things an API gateway costs (all numbers <b>illustrative</b>):",
+        "<b>1 · Extra hop (~5 ms):</b> every call pauses briefly at the gateway before reaching your app.",
+        "<b>2 · Single point of failure:</b> press <b>Crash Gateway 1</b> with <b>1 replica</b>—success drops to <b>0%</b> while services stay healthy.",
+        "<b>3 · Heavy work bottleneck &amp; fix:</b> toggle <b>Heavy aggregation</b> (40–150 ms), then switch to <b>2 replicas</b> (98% survive a crash) and keep the gateway thin.",
       ],
       learned: 5,
       metrics: { addr: ["1/1 GW up", "good"], edge: ["5 ms", "good"], risk: ["100% OK", "good"] },
@@ -733,39 +1125,39 @@ export const apiGatewayLesson: Lesson = {
             title: "One monolith needs HTTPS",
             signal: "One backend, nothing to route",
             bestFit: "Reverse proxy",
-            situation: "The shop is still one app. It needs TLS, cached images and compression.",
+            situation: "The shop runs as one single app (a monolith). It only needs HTTPS locks, cached images, and file compression.",
             rationale:
-              "A plain reverse proxy does all three. A full gateway would add moving parts with nothing to route between.",
-            reconsider: "When the monolith splits into services with different owners, move to a gateway.",
+              "A plain reverse proxy (like NGINX) does all three quickly. A full API gateway would add extra complexity with nothing to route between.",
+            reconsider: "Once the app splits into separate services owned by different teams, upgrade to an API gateway.",
             exchange: exchanges.proxy,
           },
           {
             title: "Public API, many services",
             signal: "Shared edge rules for many teams",
             bestFit: "API gateway",
-            situation: "Partners call twelve services with API keys and per-key rate limits.",
-            rationale: "Token checks, limits and logging in one place, and partners know one address. Run 2+ replicas.",
-            reconsider: "If one client type starts needing its own payloads, add a BFF behind the gateway.",
+            situation: "Outside partners call twelve different services using API keys (secret caller IDs) and per-key speed limits.",
+            rationale: "Token checks, rate limits, and logging happen once at one address, protecting every service. Run 2+ copies for safety.",
+            reconsider: "If mobile and web start needing completely different response shapes, add a BFF behind the gateway.",
             exchange: exchanges.gateway,
           },
           {
             title: "Mobile and web differ",
             signal: "Different payloads and release speeds",
             bestFit: "Gateway + BFF",
-            situation: "The mobile team ships weekly and needs small responses; the web team needs rich ones.",
+            situation: "The mobile team ships weekly and wants tiny, fast responses; the web team wants big, detailed desktop data.",
             rationale:
-              "Each team owns its BFF; the shared gateway keeps TLS and limits. You accept more services and some duplicate code.",
-            reconsider: "If both clients converge on the same responses, fold the BFFs back into one API.",
+              "Each team owns its own small BFF (helper gateway), while the shared API gateway still handles HTTPS locks and rate limits.",
+            reconsider: "If both apps end up needing the exact same data shape, merge the BFFs back into one API to reduce upkeep.",
             exchange: exchanges.bff,
           },
           {
             title: "Orders calls Payments",
             signal: "Internal east-west traffic",
             bestFit: "Direct or mesh",
-            situation: "Orders charges a payment for every order inside the cluster.",
+            situation: "Inside your private cloud, the Orders service calls the Payments service to charge a shopper's card.",
             rationale:
-              "Routing internal calls through the edge gateway adds a hop and a bottleneck. Use direct calls or a mesh for mTLS and retries.",
-            reconsider: "If an internal API becomes public, expose it through the gateway.",
+              "Sending internal (east-west) calls out through the public edge gateway adds a pointless hop and bottleneck. Let services talk directly—or via a service mesh (invisible sidecar helpers for encrypted mTLS and retries).",
+            reconsider: "If an internal service is ever exposed to outside customers, route it through the public API gateway.",
             exchange: exchanges.internal,
           },
         ],

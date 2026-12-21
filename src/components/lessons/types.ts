@@ -386,6 +386,15 @@ export interface LessonStep {
   promoteFocus?: boolean;
   /** Promote the active PrepCompare case directly into the right-side bubble panel. */
   promoteCompare?: boolean;
+  /** Auto-play traffic dots on arrival (opt-in only for continuous flow diagrams like Front door). */
+  autoPlay?: boolean;
+  /** Optional "View full flow" button + modal overview inside the right-side bubble panel. */
+  flowOverview?: {
+    buttonLabel?: string;
+    title: string;
+    subtitle?: string;
+    items: { badge?: string; label: string; detail: string; tone?: "ok" | "bad" | "warn" | "info" }[];
+  };
   /** Optional kicker label shown above the promoted right-side heading. */
   sectionLabel?: string;
   /** PrepSim: a simulation drawn in the stage instead of the diagram. */

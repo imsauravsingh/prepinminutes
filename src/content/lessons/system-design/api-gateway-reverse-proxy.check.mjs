@@ -54,12 +54,23 @@ ok("shown nodes exist, at most 3 labels per view, text sizes", () => {
   for (const l of L.links) assert.ok(nodes.has(l.a) && nodes.has(l.b));
 });
 
-ok("step 2: direct, single gateway, and replicated gateway views (no redundant top metrics)", () => {
+ok("step 2: direct, single gateway, and replicated gateway views (autoPlay only here, no redundant top metrics)", () => {
   const [d, g, r] = L.steps[1].focus;
   assert.equal(d.view.flows.filter((f) => f.to !== "gw").length, 3);
   assert.equal(d.view.metrics, undefined);
   assert.ok(g.view.show.includes("gw"));
   assert.ok(r.view.show.includes("gw2"));
+  L.steps.forEach((s, i) => {
+    if (i === 1) assert.equal(s.autoPlay, true, "Front door should auto-play");
+    else assert.ok(!s.autoPlay, `Step ${i + 1} (${s.short}) should stay paused by default`);
+  });
+});
+
+ok("flowOverview modal exists on Front door, Pipeline, Boundary, and Cost", () => {
+  for (const idx of [1, 2, 3, 4]) {
+    const fo = L.steps[idx].flowOverview;
+    assert.ok(fo && fo.items.length >= 4, `Step ${idx + 1} missing flowOverview`);
+  }
 });
 
 ok("only step 5 (Cost) displays the top-left metrics strip", () => {

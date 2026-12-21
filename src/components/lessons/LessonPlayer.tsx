@@ -115,6 +115,7 @@ export function LessonPlayer({ lesson, crumb, onFinish, finishLabel = "Start the
   const [paused, setPaused] = useState(true); // never plays by itself: Next steps, Play plays
   const [walkthroughSpeed, setWalkthroughSpeed] = useState(1);
   const [simRun, setSimRun] = useState(0);
+  const [flowOpen, setFlowOpen] = useState(false);
   const total = lesson.steps.length;
   const cfg = useLessonConfig(lesson, cur, paused);
   // PrepFlow with Configuration: the authored step, or what the "Try it" settings make of it
@@ -161,6 +162,9 @@ export function LessonPlayer({ lesson, crumb, onFinish, finishLabel = "Start the
     sceneRef.current = scene;
     const m = window.location.hash.match(/step-(\d+)/);
     const start = m ? Math.min(total - 1, Math.max(0, parseInt(m[1], 10) - 1)) : 0;
+    const shouldPlay = Boolean(lesson.steps[start]?.autoPlay);
+    scene.paused = !shouldPlay;
+    setPaused(!shouldPlay);
     setCur(start);
     return () => scene.destroy();
   }, [lesson, total]);
@@ -169,8 +173,12 @@ export function LessonPlayer({ lesson, crumb, onFinish, finishLabel = "Start the
     (i: number, atEnd = false) => {
       const n = Math.max(0, Math.min(total - 1, i));
       const target = subStepsOf(lesson.steps[n]);
+      const shouldPlay = Boolean(lesson.steps[n]?.autoPlay);
       // arriving backwards shows the step fully opened, so Back retraces what Next did
       setSubState(target ? { step: n, opened: atEnd ? target.points.map((p) => p.id) : target.initial } : null);
+      setFlowOpen(false);
+      setPaused(!shouldPlay);
+      if (sceneRef.current) sceneRef.current.paused = !shouldPlay;
       setPrev(cur);
       setCur(n);
       try {
@@ -202,8 +210,9 @@ export function LessonPlayer({ lesson, crumb, onFinish, finishLabel = "Start the
 
   // one place draws the diagram: the step, plus any "Try it" changes
   useEffect(() => {
+    if (sceneRef.current) sceneRef.current.paused = paused;
     sceneRef.current?.go(cur, override);
-  }, [cur, override, lesson]);
+  }, [cur, override, lesson, paused]);
 
   const togglePause = useCallback(() => {
     setPaused((p) => {
@@ -222,6 +231,10 @@ export function LessonPlayer({ lesson, crumb, onFinish, finishLabel = "Start the
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape" && flowOpen) {
+        setFlowOpen(false);
+        return;
+      }
       const t = e.target as HTMLElement | null;
       if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.isContentEditable)) return;
       if (e.key === "ArrowRight" && !ownArrows) forward();
@@ -460,7 +473,7 @@ export function LessonPlayer({ lesson, crumb, onFinish, finishLabel = "Start the
               </dl>
             )}
             {s.overview && !intro && <PrepExplainOverview overview={s.overview} />}
-            {s.compare && <PrepCompare key={cur} comparison={s.compare} control={reveal} />}
+            {s.compare && <PrepCompare key={cur} comparison={s.compare} control={reveal} promoted={Boolean(s.promoteCompare)} />}
             {s.exchanges ? (
               <ExchangeView key={cur} current={reveal ? (point?.id ?? "") : undefined} diagrams={s.exchanges} sceneLabel={s.sceneTab} activityLabel={s.board ? "Comparison table" : "Worked example"}>
                 {s.explain && <PrepExplain cards={s.explain} control={reveal} />}
@@ -678,10 +691,50 @@ export function LessonPlayer({ lesson, crumb, onFinish, finishLabel = "Start the
               </div>
             )}
           </div>
+          {s.flowOverview && (
+            <button type="button" className={styles.flowBtn} onClick={() => setFlowOpen(true)}>
+              {s.flowOverview.buttonLabel ?? "View full flow"} →
+            </button>
+          )}
           <p className={styles.keys}>
             <kbd>←</kbd> <kbd>→</kbd> step · <kbd>R</kbd> replay · <kbd>Space</kbd> pause
           </p>
         </div>
+        {flowOpen && s.flowOverview && (
+          <div
+            className={styles.flowScrim}
+            role="dialog"
+            aria-modal="true"
+            aria-label={s.flowOverview.title}
+            onClick={() => setFlowOpen(false)}
+          >
+            <div className={styles.flowModal} onClick={(e) => e.stopPropagation()}>
+              <div className={styles.flowModalHead}>
+                <div>
+                  <h3>{s.flowOverview.title}</h3>
+                  {s.flowOverview.subtitle && <p>{s.flowOverview.subtitle}</p>}
+                </div>
+                <button type="button" className={styles.flowClose} onClick={() => setFlowOpen(false)}>
+                  Close ✕
+                </button>
+              </div>
+              <ol className={styles.flowList}>
+                {s.flowOverview.items.map((item, idx) => (
+                  <li key={item.label} className={styles.flowItem} data-tone={item.tone ?? "info"}>
+                    <span className={styles.flowNum}>{idx + 1}</span>
+                    <div>
+                      <div className={styles.flowItemTitle}>
+                        <span>{item.label}</span>
+                        {item.badge && <span className={styles.flowBadge}>{item.badge}</span>}
+                      </div>
+                      <p>{item.detail}</p>
+                    </div>
+                  </li>
+                ))}
+              </ol>
+            </div>
+          </div>
+        )}
         <div className={`${styles.card} ${styles.learn}`}>
           <h6>YOU&apos;LL LEARN</h6>
           <ul>
