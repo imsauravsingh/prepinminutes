@@ -28,7 +28,7 @@ ok("6 distinct steps, Three shapes first, Interview answer last", () => {
     "scene:monolith-shapes",
     "diagram",
     "scene:monolith-strangler",
-    "tryit",
+    "diagram",
     "compare",
     "scene:interview-answer",
   ]);
@@ -65,9 +65,27 @@ ok("flowOverview modals include chain strips on Steps 2, 3, and 4", () => {
   }
 });
 
-ok("Step 3 Strangler has 6 stages moving DB last; Step 6 covers Saga + distributed monolith", () => {
+ok("Step 2 shows Monolith, Modular Monolith, Microservices with clear prefixes", () => {
+  const titles = L.steps[1].focus.map((f) => f.title);
+  assert.equal(titles.length, 3);
+  assert.match(titles[0], /^Monolith:/);
+  assert.match(titles[1], /^Modular Monolith:/);
+  assert.match(titles[2], /^Microservices:/);
+});
+
+ok("Step 4 walks through all 5 cost configurations on Next", () => {
+  const focus = L.steps[3].focus;
+  assert.equal(focus.length, 5);
+  assert.deepEqual(
+    focus.map((f) => f.id),
+    ["mono-ok", "mono-slow", "modular-slow", "micro-notimeout", "micro-fallback"],
+  );
+});
+
+ok("Step 3 Strangler has 6 Migration stages moving DB last; Step 6 covers Saga + distributed monolith", () => {
   assert.equal(L.steps[2].scene.moments.length, 6);
-  assert.match(L.steps[2].scene.moments[4].label, /Database LAST/i);
+  for (const m of L.steps[2].scene.moments) assert.match(m.label, /^Migration \d+:/);
+  assert.match(L.steps[2].scene.moments[4].label, /Database Last/i);
   const ans = L.steps[5].scene.answer;
   assert.equal(ans.followUps.length, 4);
   assert.match(JSON.stringify(ans), /distributed monolith/i);

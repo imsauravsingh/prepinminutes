@@ -78,6 +78,7 @@ export const monolithToMicroservicesLesson: Lesson = {
   nodes: [
     { id: "client", label: "Checkout", sub: "shoppers", shape: "crowd", color: "client", u: 0, v: 4, size: 1.0 },
     { id: "mono", label: "Monolith", sub: "all modules", shape: "hex", color: "server", icon: "server", u: 8, v: 4, size: 1.05 },
+    { id: "mod", label: "Modular App", sub: "clean modules", shape: "hex", color: "dns", icon: "server", u: 8, v: 4, size: 1.08 },
     { id: "mdb", label: "Shared DB", sub: "1 ACID tx", shape: "cyl", color: "db", icon: "db", u: 16, v: 4, size: 1.0 },
     { id: "orders", label: "Orders svc", shape: "hex", color: "lb", icon: "server", u: 8, v: 1.5, size: 1.0 },
     { id: "inv", label: "Inventory svc", shape: "hex", color: "server", icon: "server", u: 8, v: 9, size: 1.0 },
@@ -87,6 +88,8 @@ export const monolithToMicroservicesLesson: Lesson = {
   links: [
     { a: "client", b: "mono" },
     { a: "mono", b: "mdb" },
+    { a: "client", b: "mod" },
+    { a: "mod", b: "mdb" },
     { a: "client", b: "orders" },
     { a: "orders", b: "inv", dash: true },
     { a: "orders", b: "odb" },
@@ -257,9 +260,15 @@ export const monolithToMicroservicesLesson: Lesson = {
             tone: "ok",
           },
           {
-            badge: "Split",
+            badge: "Modular Monolith",
+            label: "Clean internal API + still 1 ACID DB",
+            detail: "Orders and Inventory talk through strict module interfaces inside ONE running app (~30 ms). You get tidy code boundaries with zero network calls or split-database headaches.",
+            tone: "ok",
+          },
+          {
+            badge: "Microservices",
             label: "HTTP / gRPC call over the network",
-            detail: "In microservices, Orders sends a network message to Inventory (~90 ms). Networks can drop, stall, or time out—so Orders now needs a timeout and retry rule.",
+            detail: "Orders sends a network message to Inventory (~90 ms). Networks can drop, stall, or time out—so Orders now needs a timeout and retry rule.",
             tone: "warn",
           },
           {
@@ -287,7 +296,7 @@ export const monolithToMicroservicesLesson: Lesson = {
         {
           id: "mono",
           label: "1 · Monolith (1 DB)",
-          title: "Inside One Process (1 Shared DB)",
+          title: "Monolith: Inside One Process (1 Shared DB)",
           html: true,
           view: {
             show: ["client", "mono", "mdb"],
@@ -311,12 +320,41 @@ export const monolithToMicroservicesLesson: Lesson = {
               "Why it matters",
               "Zero chance of saving an order without deducting stock—and virtually zero network delay or partial outage.",
             ) +
-            rpCard("tip", "Main downside", "Teams share one release train and scale the entire app together."),
+            rpCard("tip", "Main downside", "Code can get tangled fast, and teams share one release train."),
+        },
+        {
+          id: "modular",
+          label: "2 · Modular (1 DB)",
+          title: "Modular Monolith: Separate Rooms, 1 Shared DB",
+          html: true,
+          view: {
+            show: ["client", "mod", "mdb"],
+            flows: [
+              { from: "client", to: "mod", kind: "request", count: 2, speed: 0.45, label: "module API" },
+              { from: "mod", to: "mdb", kind: "request", count: 2, speed: 0.45, label: "1 ACID tx" },
+            ],
+            badges: { mod: { text: "clean walls · 1 deploy", tone: "good" } },
+            state: { mod: "ok", mdb: "ok" },
+          },
+          text:
+            rpPill("Sweet spot for most teams", "ok") +
+            rpFlow("Orders room", "Public API → Inventory room (1 DB)", "ok") +
+            rpCard(
+              "tip",
+              "Think of it like…",
+              "One house with <b>locked bedrooms</b>. Still one roof and one utility bill (1 deploy, 1 DB)—but Orders cannot sneak into Inventory's private tables!",
+            ) +
+            rpCard(
+              "what",
+              "What happens",
+              "Orders calls Inventory through a clean public interface inside the same app. You still get <b>1 ACID database transaction</b> and fast memory calls.",
+            ) +
+            rpCard("why", "Best upgrade path", "If one module ever explodes in traffic later, lifting it out into its own microservice is super easy!"),
         },
         {
           id: "micro",
-          label: "2 · Microservices (2 DBs)",
-          title: "Split Services (Database per Service)",
+          label: "3 · Microservices (2 DBs)",
+          title: "Microservices: Split Services (1 DB Each)",
           html: true,
           view: {
             show: ["client", "orders", "inv", "odb", "idb"],
@@ -350,22 +388,22 @@ export const monolithToMicroservicesLesson: Lesson = {
       ],
     }),
     base({
-      short: "Strangler migration",
+      short: "Migration",
       tag: "TECHNIQUE",
-      title: "How to migrate safely without a rewrite",
+      title: "Safe Migration: How to split an app without downtime",
       scene: {
         kind: "monolith-strangler",
         fill: true,
         expand: true,
         promoteMoment: true,
-        sectionLabel: "Strangler Fig pattern",
+        sectionLabel: "Safe Migration (Strangler Fig)",
         moments: [
           {
-            label: "1 · Enforce Clean Walls First",
+            label: "Migration 1: Separate One Feature Inside the App",
             html: true,
             text:
-              rpPill("Step 1 of 6 · Safe", "ok") +
-              rpFlow("Tangled app", "Clean Reviews module", "ok") +
+              rpPill("Migration · Step 1 of 6 · Safe", "ok") +
+              rpFlow("Tangled app", "Clean Reviews folder", "ok") +
               rpCard(
                 "tip",
                 "Think of it like…",
@@ -374,78 +412,78 @@ export const monolithToMicroservicesLesson: Lesson = {
               rpCard(
                 "what",
                 "What happens",
-                "Start inside the monolith! Put clean walls around one low-risk feature (like <b>Reviews</b>) so other code only calls it through a tiny interface.",
+                "Before creating any new server, tidy up one small feature (like <b>Reviews</b>) inside the existing app so the rest of the code talks to it cleanly.",
               ) +
-              rpCard("why", "Why never do a big-bang rewrite?", "Freezing features for 12 months to rewrite everything usually fails or introduces huge bugs all at once."),
+              rpCard("why", "Why not rewrite everything at once?", "Freezing new features for a year to rebuild the whole app usually causes huge bugs and delays."),
           },
           {
-            label: "2 · Put a Router in Front",
+            label: "Migration 2: Add a Traffic Router in Front",
             html: true,
             text:
-              rpPill("Step 2 of 6 · Safe", "ok") +
-              rpFlow("Shoppers", "Router → 100% Monolith") +
+              rpPill("Migration · Step 2 of 6 · Safe", "ok") +
+              rpFlow("Shoppers", "Router → 100% Old App") +
               rpCard(
                 "what",
                 "What happens",
-                "Add a tiny traffic <b>router / reverse proxy</b> in front. Right now, 100% of shoppers still go to the monolith—nothing visibly changes.",
+                "Place a simple <b>traffic router</b> in front of the app. Today, 100% of shoppers still go to the old app—nothing changes for users.",
               ) +
               rpCard(
                 "why",
-                "Why this unlocks safety",
-                "The router becomes your <b>instant undo switch</b>. If anything breaks later, flip the dial back to 100% monolith in seconds.",
+                "Why this keeps you safe",
+                "The router becomes your <b>instant undo switch</b>. If the new service ever breaks later, flip users right back to the old app in seconds.",
               ),
           },
           {
-            label: "3 · Deploy Empty Reviews Service",
+            label: "Migration 3: Deploy the New Reviews Service",
             html: true,
             text:
-              rpPill("Step 3 of 6 · Standby", "ok") +
+              rpPill("Migration · Step 3 of 6 · Standby", "ok") +
               rpFlow("New Reviews svc", "0% live traffic yet") +
               rpCard(
                 "what",
                 "What happens",
-                "Build and deploy the new <b>Reviews service</b> beside the monolith. Temporarily, it reads the shared DB so you only change <b>one risky thing at a time</b>.",
+                "Run the new <b>Reviews service</b> beside the old app. For now, it still reads the same database so you only test <b>one change at a time</b>.",
               ) +
-              rpCard("why", "One risk at a time", "Test the new code with zero real users first, then shift traffic slowly."),
+              rpCard("why", "One change at a time", "Verify the new service works with test checks before sending real customers to it."),
           },
           {
-            label: "4 · Shift 5% Traffic (Canary)",
+            label: "Migration 4: Send 5% of Users to the New Service",
             html: true,
             text:
-              rpPill("Step 4 of 6 · Reversible", "warn") +
+              rpPill("Migration · Step 4 of 6 · Reversible", "warn") +
               rpFlow("Router", "95% old · 5% new Reviews", "warn") +
               rpCard(
                 "what",
                 "What happens",
-                "Send just <b>5%</b> of <code>/reviews/*</code> requests to the new service and watch errors and speed (<i>canary rollout</i>). Good? Raise to 25% → 50% → 100%.",
+                "Route just <b>5%</b> of <code>/reviews/*</code> shoppers to the new service (a small safety test called a <i>canary rollout</i>). Working cleanly? Raise to 25% → 50% → 100%.",
               ) +
-              rpCard("tip", "Rollback trigger", "If errors or latency spike above the old baseline, immediately flip back to 0% new!"),
+              rpCard("tip", "Safety rule", "If errors or wait time go up, immediately flip the router back to 0% new!"),
           },
           {
-            label: "5 · Move the Database LAST",
+            label: "Migration 5: Move the Reviews Database Last",
             html: true,
             text:
-              rpPill("Step 5 of 6 · Highest care", "warn") +
-              rpFlow("Dual-write & verify", "Own Reviews DB", "warn") +
+              rpPill("Migration · Step 5 of 6 · Highest care", "warn") +
+              rpFlow("Copy & verify data", "Own Reviews DB", "warn") +
               rpCard(
                 "what",
                 "What happens",
-                "Copy historical reviews to a new <b>Reviews DB</b>. During sync, write updates to both DBs (<i>dual-write</i>), compare row counts to verify zero drift, then switch reads over.",
+                "Copy old reviews into a brand-new <b>Reviews DB</b>. Temporarily save updates to both databases (<i>dual-write</i>), double-check the data matches, then switch over.",
               ) +
-              rpCard("bad", "Why data moves last", "Rolling back bad code takes seconds; rolling back lost or mismatched database rows is painfully hard."),
+              rpCard("bad", "Why move the database LAST?", "Undo-ing bad code takes seconds; recovering lost or mismatched customer data is super painful."),
           },
           {
-            label: "6 · Retire Old Module",
+            label: "Migration 6: Delete the Old Reviews Code",
             html: true,
             text:
-              rpPill("Step 6 of 6 · Complete", "ok") +
+              rpPill("Migration · Step 6 of 6 · Complete", "ok") +
               rpFlow("100% New svc", "Old code deleted", "ok") +
               rpCard(
                 "good",
                 "Clean finish",
-                "After a stable soak period, delete the old Reviews module and drop its old tables from the monolith DB.",
+                "Once the new Reviews service runs smoothly for a while, delete the old Reviews code and old tables from the monolith.",
               ) +
-              rpCard("tip", "What next?", "Only repeat for the next feature that actually hurts—many teams stop after extracting 2–3 hot services!"),
+              rpCard("tip", "What next?", "Only repeat for another feature that actually needs to scale or deploy separately!"),
           },
         ],
       },
@@ -471,19 +509,14 @@ export const monolithToMicroservicesLesson: Lesson = {
       tag: "TECHNIQUE",
       title: "Feel the network cost & cascade",
       show: ["client", "mono", "mdb"],
+      promoteFocus: true,
+      sectionLabel: "Slow Inventory Test",
       flows: [
         { from: "client", to: "mono", kind: "request", count: 2, speed: 0.45, label: "in-process" },
         { from: "mono", to: "mdb", kind: "request", count: 2, speed: 0.45, label: "1 ACID tx" },
       ],
       state: { mono: "ok", mdb: "ok" },
       badges: { mono: { text: "function call · 25 ms", tone: "good" } },
-      config: {
-        set: { arch: "mono", timeout: "none" },
-        try: {
-          control: "slow",
-          text: "Slow down Inventory in Monolith first, then switch to Microservices with No timeout vs 500 ms + fallback!",
-        },
-      },
       flowOverview: {
         buttonLabel: "View full flow",
         title: "Why Slow Services Cause Cascades After Splitting",
@@ -491,19 +524,126 @@ export const monolithToMicroservicesLesson: Lesson = {
         chain: ["Slow Code", "Network Wait", "Threads Fill Up", "Cascade 40% Err", "Timeout + Fallback"],
         items: [
           { badge: "Monolith", label: "Slow code stays small (60 ms, 0% errors)", detail: "No network cable means no dropped packets or hanging sockets—users wait slightly longer, nothing crashes.", tone: "ok" },
-          { badge: "Split · OK", label: "Normal network hop (~90 ms)", detail: "Even when healthy, adding one HTTP hop makes checkout noticeably slower than an in-memory function call.", tone: "info" },
-          { badge: "Cascade", label: "No timeout = 40% checkout errors!", detail: "Orders threads wait endlessly for hanging Inventory calls. Eventually Orders runs out of workers and crashes for everyone.", tone: "bad" },
+          { badge: "Modular", label: "Same safety + clean code (65 ms, 0% errors)", detail: "Still inside one process, so a slow Inventory module never hangs a network call or crashes checkout.", tone: "ok" },
+          { badge: "Cascade", label: "Microservices + No timeout = 40% errors!", detail: "Orders threads wait endlessly for hanging Inventory calls. Eventually Orders runs out of workers and crashes for everyone.", tone: "bad" },
           { badge: "Fix", label: "500 ms timeout + fallback", detail: "Stop waiting after 500 ms and return a safe fallback (e.g. 'allow checkout, re-verify async'). Errors plunge from 40% → 10%.", tone: "warn" },
         ],
       },
-      text: [
-        "All numbers are <b>illustrative</b>. Compare the exact same Inventory slowdown before and after splitting:",
-        "<b>1 · Monolith + slow Inventory:</b> ~60 ms, <b>0% errors</b> (no network to fail).",
-        "<b>2 · Microservices + no timeout:</b> hanging calls pile up—latency spikes to <b>3,500 ms</b> and <b>40% error out</b> (a <i>cascade</i>).",
-        "<b>3 · Fix (500 ms + fallback):</b> stop waiting early so checkout recovers to <b>520 ms</b> and <b>10% errors</b>.",
-      ],
+      text: ["Press Next to compare the exact same Inventory slowdown across every setup."],
       learned: 4,
       metrics: { lat: ["25 ms", "good"], err: ["0%", "good"], hops: ["0 (in-process)", "good"] },
+      focus: [
+        {
+          id: "mono-ok",
+          label: "1 · Monolith",
+          title: "Monolith: Healthy Baseline",
+          html: true,
+          view: {
+            show: ["client", "mono", "mdb"],
+            flows: [
+              { from: "client", to: "mono", kind: "request", count: 2, speed: 0.45, label: "in-process" },
+              { from: "mono", to: "mdb", kind: "request", count: 2, speed: 0.45, label: "1 ACID tx" },
+            ],
+            state: { mono: "ok", mdb: "ok" },
+            badges: { mono: { text: "function call · 25 ms", tone: "good" } },
+            metrics: { lat: ["25 ms", "good"], err: ["0%", "good"], hops: ["0 (in-process)", "good"] },
+          },
+          text:
+            rpPill("Baseline · Super fast", "ok") +
+            rpFlow("Checkout", "25 ms · 0% errors", "ok") +
+            rpCard("good", "What happens", "Everything runs inside one app. Calling Inventory is a tiny in-memory function call—no network, no timeout needed."),
+        },
+        {
+          id: "mono-slow",
+          label: "2 · Monolith (slow)",
+          title: "Monolith: Slow Inventory Code",
+          html: true,
+          view: {
+            show: ["client", "mono", "mdb"],
+            flows: [
+              { from: "client", to: "mono", kind: "slow", count: 2, speed: 0.3, label: "slow function" },
+              { from: "mono", to: "mdb", kind: "request", count: 2, speed: 0.4 },
+            ],
+            state: { mono: "busy", mdb: "ok" },
+            badges: { mono: { text: "slow code · 0% errors", tone: "warn" } },
+            metrics: { lat: ["60 ms", "good"], err: ["0%", "good"], hops: ["0 (in-process)", "good"] },
+          },
+          text:
+            rpPill("Slower · Still 0% errors", "ok") +
+            rpFlow("Slow Inventory", "60 ms · 0% errors", "ok") +
+            rpCard("what", "What happens", "Inventory gets slow. Shoppers wait a bit longer (60 ms), yet <b>zero requests fail</b> because there is no network hop to drop or hang."),
+        },
+        {
+          id: "modular-slow",
+          label: "3 · Modular (slow)",
+          title: "Modular Monolith: Slow Inventory Module",
+          html: true,
+          view: {
+            show: ["client", "mod", "mdb"],
+            flows: [
+              { from: "client", to: "mod", kind: "slow", count: 2, speed: 0.3, label: "slow module API" },
+              { from: "mod", to: "mdb", kind: "request", count: 2, speed: 0.4 },
+            ],
+            state: { mod: "busy", mdb: "ok" },
+            badges: { mod: { text: "clean walls · 0% errors", tone: "warn" } },
+            metrics: { lat: ["65 ms", "good"], err: ["0%", "good"], hops: ["0 (in-process)", "good"] },
+          },
+          text:
+            rpPill("Clean code · Still 0% errors", "ok") +
+            rpFlow("Slow module", "65 ms · 0% errors", "ok") +
+            rpCard("good", "Why Modular shines", "Even with strict walls between Orders and Inventory, calls stay <b>in memory</b>—you get clean code without paying for network failures!"),
+        },
+        {
+          id: "micro-notimeout",
+          label: "4 · Micro (no timeout)",
+          title: "Microservices: Slow Call With NO Timeout",
+          html: true,
+          view: {
+            show: ["client", "orders", "inv", "odb", "idb"],
+            flows: [
+              { from: "client", to: "orders", kind: "fail", count: 2, speed: 0.35 },
+              { from: "orders", to: "inv", kind: "fail", count: 2, speed: 0.25, label: "no timeout!" },
+              { from: "orders", to: "odb", kind: "request", count: 1, speed: 0.4 },
+              { from: "inv", to: "idb", kind: "slow", count: 1, speed: 0.3 },
+            ],
+            state: { orders: "busy", inv: "busy", odb: "ok", idb: "ok" },
+            badges: {
+              orders: { text: "cascade! 40% errors", tone: "bad", icon: "warn" },
+              inv: { text: "hanging · no cap", tone: "bad", icon: "warn" },
+            },
+            metrics: { lat: ["3,500 ms", "bad"], err: ["40%", "bad"], hops: ["1 hop (hanging)", "bad"] },
+          },
+          text:
+            rpPill("Cascade failure!", "bad") +
+            rpFlow("Hanging network call", "3,500 ms · 40% FAIL", "bad") +
+            rpCard("bad", "What broke!", "Now Inventory sits across the network. Without a timeout, Orders threads wait endlessly until Orders fills up and crashes checkout for <b>40% of shoppers</b>!"),
+        },
+        {
+          id: "micro-fallback",
+          label: "5 · Micro (+ fallback)",
+          title: "Microservices: 500 ms Timeout + Fallback",
+          html: true,
+          view: {
+            show: ["client", "orders", "inv", "odb", "idb"],
+            flows: [
+              { from: "client", to: "orders", kind: "request", count: 2, speed: 0.45 },
+              { from: "orders", to: "inv", kind: "slow", count: 2, speed: 0.35, label: "500 ms timeout" },
+              { from: "orders", to: "odb", kind: "request", count: 1, speed: 0.45 },
+              { from: "inv", to: "idb", kind: "slow", count: 1, speed: 0.35 },
+            ],
+            state: { orders: "ok", inv: "busy", odb: "ok", idb: "ok" },
+            badges: {
+              orders: { text: "500 ms cap + fallback", tone: "warn" },
+              inv: { text: "slow (contained)", tone: "warn" },
+            },
+            metrics: { lat: ["520 ms", "warn"], err: ["10%", "warn"], hops: ["1 hop (500 ms cap)", "warn"] },
+          },
+          text:
+            rpPill("Damage contained!", "warn") +
+            rpFlow("500 ms timeout", "520 ms · 10% errors", "warn") +
+            rpCard("good", "How to survive slow services", "Cut off hanging calls after <b>500 ms</b> and return a safe fallback (e.g. accept order, verify stock async). Errors drop sharply from <b>40% → 10%</b>!"),
+        },
+      ],
     }),
     base({
       short: "Choose",

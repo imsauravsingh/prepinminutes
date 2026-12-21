@@ -38,9 +38,9 @@ export function MonolithShapesScene({ at, onPick }: { at: number; onPick?: (idx:
         <span className={s.hint}>Click a shape or press Next</span>
       </div>
 
-      <div className={s.grid3}>
+      <div className={s.grid3} data-point-now="">
         {/* 1. Monolith */}
-        <button type="button" className={s.shapeCard} data-active={idx === 0} data-point-now={idx === 0 ? "" : undefined} onClick={() => pick(0)}>
+        <button type="button" className={s.shapeCard} data-active={idx === 0} onClick={() => pick(0)}>
           <div className={s.shapeHead}>
             <b>Monolith</b>
             <span className={s.shapeBadge}>1 of 3</span>
@@ -72,7 +72,7 @@ export function MonolithShapesScene({ at, onPick }: { at: number; onPick?: (idx:
         </button>
 
         {/* 2. Modular Monolith */}
-        <button type="button" className={s.shapeCard} data-active={idx === 1} data-point-now={idx === 1 ? "" : undefined} onClick={() => pick(1)}>
+        <button type="button" className={s.shapeCard} data-active={idx === 1} onClick={() => pick(1)}>
           <div className={s.shapeHead}>
             <b>Modular</b>
             <span className={s.shapeBadge}>2 of 3</span>
@@ -105,7 +105,7 @@ export function MonolithShapesScene({ at, onPick }: { at: number; onPick?: (idx:
         </button>
 
         {/* 3. Microservices */}
-        <button type="button" className={s.shapeCard} data-active={idx === 2} data-point-now={idx === 2 ? "" : undefined} onClick={() => pick(2)}>
+        <button type="button" className={s.shapeCard} data-active={idx === 2} onClick={() => pick(2)}>
           <div className={s.shapeHead}>
             <b>Microservices</b>
             <span className={s.shapeBadge}>3 of 3</span>
@@ -152,12 +152,12 @@ export function MonolithShapesScene({ at, onPick }: { at: number; onPick?: (idx:
 /* ---------- 2. STRANGLER FIG MIGRATION (6 safe steps) ---------- */
 
 const STRANGLER_STAGES = [
-  { label: "1 · Modular", oldPct: 100, newPct: 0, router: false, svc: false, ownDb: false, retired: false, stage: "1 of 6", db: "Shared DB", risk: "Low", tone: "good" as const },
-  { label: "2 · Router", oldPct: 100, newPct: 0, router: true, svc: false, ownDb: false, retired: false, stage: "2 of 6", db: "Shared DB", risk: "Low", tone: "good" as const },
-  { label: "3 · Extract", oldPct: 100, newPct: 0, router: true, svc: true, ownDb: false, retired: false, stage: "3 of 6", db: "Shared DB", risk: "Low", tone: "good" as const },
-  { label: "4 · Slice 5%", oldPct: 95, newPct: 5, router: true, svc: true, ownDb: false, retired: false, stage: "4 of 6", db: "Shared DB", risk: "Reversible", tone: "warn" as const },
-  { label: "5 · Move DB", oldPct: 0, newPct: 100, router: true, svc: true, ownDb: true, retired: false, stage: "5 of 6", db: "Dual-write → Own", risk: "Careful!", tone: "warn" as const },
-  { label: "6 · Retire old", oldPct: 0, newPct: 100, router: true, svc: true, ownDb: true, retired: true, stage: "6 of 6", db: "Reviews DB only", risk: "Done", tone: "good" as const },
+  { label: "1 · Separate feature", oldPct: 100, newPct: 0, router: false, svc: false, ownDb: false, retired: false, stage: "1 of 6", db: "Shared DB", risk: "Low", tone: "good" as const },
+  { label: "2 · Add router", oldPct: 100, newPct: 0, router: true, svc: false, ownDb: false, retired: false, stage: "2 of 6", db: "Shared DB", risk: "Low", tone: "good" as const },
+  { label: "3 · New service", oldPct: 100, newPct: 0, router: true, svc: true, ownDb: false, retired: false, stage: "3 of 6", db: "Shared DB", risk: "Low", tone: "good" as const },
+  { label: "4 · Test 5%", oldPct: 95, newPct: 5, router: true, svc: true, ownDb: false, retired: false, stage: "4 of 6", db: "Shared DB", risk: "Reversible", tone: "warn" as const },
+  { label: "5 · Move DB last", oldPct: 0, newPct: 100, router: true, svc: true, ownDb: true, retired: false, stage: "5 of 6", db: "Dual-write → Own", risk: "Careful!", tone: "warn" as const },
+  { label: "6 · Delete old", oldPct: 0, newPct: 100, router: true, svc: true, ownDb: true, retired: true, stage: "6 of 6", db: "Reviews DB only", risk: "Done", tone: "good" as const },
 ];
 
 export function MonolithStranglerScene({ at, onPick }: { at: number; onPick?: (idx: number) => void }) {
@@ -192,7 +192,7 @@ export function MonolithStranglerScene({ at, onPick }: { at: number; onPick?: (i
         </div>
       </div>
 
-      <div className={s.canvasCard}>
+      <div className={s.canvasCard} data-point-now="">
         <svg className={s.svg} viewBox="0 0 680 236" role="img" aria-label="Strangler fig migration moving Reviews out of the monolith">
           {/* Users */}
           <rect x="24" y="84" width="96" height="58" rx="14" fill="#dfebf9" stroke="#2a2622" strokeWidth="2" />
@@ -218,7 +218,6 @@ export function MonolithStranglerScene({ at, onPick }: { at: number; onPick?: (i
           <text x="234" y="126" textAnchor="middle" fontSize="10" fill="#6f665c">
             {st.router ? `${st.newPct}% → new` : "no router yet"}
           </text>
-          {st.router && idx === 1 && <circle cx="234" cy="158" r="1.5" fill="transparent" data-point-now="" />}
 
           {/* Route to Monolith */}
           <path d="M290 100 C330 100, 330 58, 366 58" fill="none" stroke={st.oldPct > 0 ? "#2f4f9a" : "#cdbfab"} strokeWidth={st.oldPct > 0 ? 3 : 2} strokeDasharray={st.oldPct > 0 ? undefined : "5 4"} />
@@ -238,7 +237,6 @@ export function MonolithStranglerScene({ at, onPick }: { at: number; onPick?: (i
               <text x="484" y="72" textAnchor="middle" fontSize="9.5" fill="#6f665c">removed</text>
             </>
           )}
-          {idx === 0 && <circle cx="446" cy="14" r="1.5" fill="transparent" data-point-now="" />}
 
           {/* Route to New Reviews Service */}
           <path d="M290 128 C330 128, 330 174, 366 174" fill="none" stroke={st.newPct > 0 ? "#3d6b26" : "#cdbfab"} strokeWidth={st.newPct > 0 ? 3 : 2} strokeDasharray={st.newPct > 0 ? undefined : "5 4"} />
@@ -259,7 +257,6 @@ export function MonolithStranglerScene({ at, onPick }: { at: number; onPick?: (i
           <text x="446" y="187" textAnchor="middle" fontSize="10" fill={st.svc ? "#3d6b26" : "#8b8176"}>
             {st.svc ? `${st.newPct}% live traffic` : "added in step 3"}
           </text>
-          {(idx === 2 || idx === 3 || idx === 5) && <circle cx="446" cy="220" r="1.5" fill="transparent" data-point-now="" />}
 
           {/* Databases */}
           <line x1="526" y1="58" x2="564" y2="58" stroke="#2a2622" strokeWidth="2" />
@@ -293,7 +290,6 @@ export function MonolithStranglerScene({ at, onPick }: { at: number; onPick?: (i
             {st.ownDb ? "owned here!" : "moved last"}
           </text>
           {st.ownDb && <line x1="526" y1="174" x2="564" y2="174" stroke="#2a2622" strokeWidth="2.2" />}
-          {idx === 4 && <circle cx="612" cy="214" r="1.5" fill="transparent" data-point-now="" />}
         </svg>
       </div>
 
