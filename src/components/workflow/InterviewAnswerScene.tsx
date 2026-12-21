@@ -96,7 +96,6 @@ export function InterviewAnswerScene({ spec, at, onPick }: { spec: InterviewAnsw
               type="button"
               className={s.qaCard}
               data-active={isActive}
-              data-point-now={isActive ? "" : undefined}
               onClick={() => {
                 setManual({ at, idx: i });
                 onPick?.(i);
