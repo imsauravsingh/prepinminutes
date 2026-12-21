@@ -417,8 +417,23 @@ export function LessonPlayer({ lesson, crumb, onFinish, finishLabel = "Start the
               {stageTools}
             </LessonBar>
           )}
-          <div data-lesson-stage="" className={`${styles.stage} ${s.database || s.simChapters?.some((c) => c.sim.kind === "database") ? styles.dbStage : ""} ${s.database?.plain?.compact ? styles.dbCompact : ""}`} ref={stageRef}>
-            <svg aria-hidden={(s.explain || s.overview || s.compare) && !s.sceneTab ? true : undefined} style={s.overview && !intro && s.show.length === 0 ? { visibility: "hidden" } : undefined} ref={svgRef} preserveAspectRatio="xMidYMid meet" aria-label="Animated diagram" />
+          <div
+            data-lesson-stage=""
+            className={`${styles.stage} ${s.database || s.simChapters?.some((c) => c.sim.kind === "database") ? styles.dbStage : ""} ${s.database?.plain?.compact ? styles.dbCompact : ""} ${s.scene && (s.scene.kind === "interview-answer" || ("expand" in s.scene && s.scene.expand)) ? styles.autoStage : ""}`}
+            ref={stageRef}
+          >
+            <svg
+              aria-hidden={(s.explain || s.overview || s.compare || s.scene) && !s.sceneTab ? true : undefined}
+              style={
+                ((s.overview && !intro) || s.scene || s.board || s.sim || s.simChapters || s.database || s.compare || s.explain) &&
+                s.show.length === 0
+                  ? { visibility: "hidden", pointerEvents: "none" }
+                  : undefined
+              }
+              ref={svgRef}
+              preserveAspectRatio="xMidYMid meet"
+              aria-label="Animated diagram"
+            />
             {/* Only the numbers this step has; no box when it has none. */}
             {lesson.metricsSpec.some((m) => hasValue(s.metrics[m.id])) && (
               <dl ref={fitMetrics} className={styles.metrics}>
@@ -459,7 +474,7 @@ export function LessonPlayer({ lesson, crumb, onFinish, finishLabel = "Start the
             )}
             {s.database && <PrepDB key={`${cur}-${simRun}`} spec={s.database} paused={paused} speed={walkthroughSpeed} standalone control={reveal} />}
             {s.simChapters && <SimulationWalkthrough key={cur} chapters={s.simChapters} paused={paused} replay={simRun} speed={walkthroughSpeed} control={reveal} />}
-            {s.scene && <StepPicture scene={s.scene} at={Math.max(0, opened.length - 1)} />}
+            {s.scene && <StepPicture scene={s.scene} at={Math.max(0, opened.length - 1)} onPick={(idx) => setOpened(firstIds(idx + 1))} />}
             {s.sim && <PrepSim key={`${cur}-${simRun}`} sim={s.sim} paused={paused} control={reveal} />}
             {s.callout && (
               <div key={cur} className={`${styles.callout} ${styles[s.callout.pos || "br"]}`}>
@@ -498,7 +513,17 @@ export function LessonPlayer({ lesson, crumb, onFinish, finishLabel = "Start the
         )}
         <TryIt cfg={cfg} paused={paused} />
 
-        {!lesson.noLegend && intro?.tone !== "light" && (
+        {!lesson.noLegend &&
+          intro?.tone !== "light" &&
+          !s.board &&
+          !s.sim &&
+          !s.simChapters &&
+          !s.database &&
+          !s.compare &&
+          !s.explain &&
+          !s.scene &&
+          !s.exchanges &&
+          s.show.length > 0 && (
           <div className={styles.legend}>
             <span>
               <Dot kind="request" />
@@ -559,42 +584,64 @@ export function LessonPlayer({ lesson, crumb, onFinish, finishLabel = "Start the
             className={`${styles.textIn} ${styles.guideIn}`}
             style={{ "--slide": `${cur >= prev ? 16 : -16}px` } as CSSProperties}
           >
-            <h2>{s.title}</h2>
-            {s.text.map((p, k) => (
-              <p key={k} dangerouslySetInnerHTML={{ __html: p }} />
-            ))}
-            {subSteps && (
-              <div className={styles.subPanel} aria-live="polite">
-                <h6>
-                  IN THIS SECTION · {opened.length} of {subSteps.points.length}
-                </h6>
-                <div className={styles.subDots} aria-hidden>
+            {s.scene && "promoteMoment" in s.scene && s.scene.promoteMoment && subSteps && point ? (
+              <>
+                <div className={styles.subDots} aria-hidden style={{ marginBottom: 10 }}>
                   {subSteps.points.map((p) => (
-                    <i key={p.id} className={p.id === point?.id ? styles.subAt : opened.includes(p.id) ? styles.subSeen : ""} />
+                    <i key={p.id} className={p.id === point.id ? styles.subAt : opened.includes(p.id) ? styles.subSeen : ""} />
                   ))}
                 </div>
-                {point ? (
-                  <>
-                    <b>{point.label}</b>
-                    {point.facts?.map(([name, value]) => (
-                      <p key={name} className={styles.subFact}>
-                        <span>{name}</span>
-                        {value}
-                      </p>
-                    ))}
-                    {point.detail &&
-                      (point.html ? <div className={styles.subHtml} dangerouslySetInnerHTML={{ __html: point.detail }} /> : <p>{point.detail}</p>)}
-                    {point.code && (
-                      <div className={styles.subCode}>
-                        <small>{point.codeLabel}</small>
-                        <pre>{point.code}</pre>
-                      </div>
+                <p style={{ fontSize: 11, fontWeight: 700, letterSpacing: "0.06em", color: "var(--muted)", margin: "0 0 2px", textTransform: "uppercase" }}>
+                  {opened.length} of {subSteps.points.length} · Proxy &amp; edge roles
+                </p>
+                <h2>{point.label}</h2>
+                {point.detail &&
+                  (point.html ? (
+                    <div className={styles.subHtml} dangerouslySetInnerHTML={{ __html: point.detail }} />
+                  ) : (
+                    <p>{point.detail}</p>
+                  ))}
+              </>
+            ) : (
+              <>
+                <h2>{s.title}</h2>
+                {s.text.map((p, k) => (
+                  <p key={k} dangerouslySetInnerHTML={{ __html: p }} />
+                ))}
+                {subSteps && (
+                  <div className={styles.subPanel} aria-live="polite">
+                    <h6>
+                      IN THIS SECTION · {opened.length} of {subSteps.points.length}
+                    </h6>
+                    <div className={styles.subDots} aria-hidden>
+                      {subSteps.points.map((p) => (
+                        <i key={p.id} className={p.id === point?.id ? styles.subAt : opened.includes(p.id) ? styles.subSeen : ""} />
+                      ))}
+                    </div>
+                    {point ? (
+                      <>
+                        <b>{point.label}</b>
+                        {point.facts?.map(([name, value]) => (
+                          <p key={name} className={styles.subFact}>
+                            <span>{name}</span>
+                            {value}
+                          </p>
+                        ))}
+                        {point.detail &&
+                          (point.html ? <div className={styles.subHtml} dangerouslySetInnerHTML={{ __html: point.detail }} /> : <p>{point.detail}</p>)}
+                        {point.code && (
+                          <div className={styles.subCode}>
+                            <small>{point.codeLabel}</small>
+                            <pre>{point.code}</pre>
+                          </div>
+                        )}
+                      </>
+                    ) : (
+                      <p>Press Next to go through them one at a time.</p>
                     )}
-                  </>
-                ) : (
-                  <p>Press Next to go through them one at a time.</p>
+                  </div>
                 )}
-              </div>
+              </>
             )}
             {s.note && (
               <div className={`${styles.note} ${styles[s.note.type]}`}>

@@ -19,7 +19,7 @@ import { syncCallWorkflow } from "@/content/lessons/system-design/workflows/sync
 import { releaseWorkflow } from "@/components/workflow/releaseWorkflow";
 import { tcpWorkflow } from "@/content/lessons/system-design/workflows/tcp";
 import { udpWorkflow } from "@/content/lessons/system-design/workflows/udp";
-import { apiGatewayLesson } from "@/content/lessons/system-design/api-gateway-reverse-proxy";
+import { syncAsyncLesson } from "@/content/lessons/system-design/sync-vs-async-communication";
 import { apiGatewayWorkflow } from "@/content/lessons/system-design/workflows/api-gateway";
 import { reverseProxyWorkflow } from "@/content/lessons/system-design/workflows/reverse-proxy";
 import { asyncQueueWorkflow } from "@/content/lessons/system-design/workflows/async-queue";
@@ -221,6 +221,6 @@ counter, durability = copies on shelves in three zones. Used by: Availability, R
         </div>
       ),
     },
-    player("Inside a lesson", "How a candidate sees it.", pick(apiGatewayLesson, "API gateway", (s) => s.overview?.workflow)),
+    player("Inside a lesson", "How a candidate sees it.", pick(syncAsyncLesson, "Sync vs async", (s) => s.overview?.workflow)),
   ]),
 });

@@ -10,6 +10,7 @@ import { httpRules } from "./http";
 import { scalingRules } from "./scaling";
 import { availabilityRules } from "./availability";
 import { cacheRules } from "./cache";
+import { apiGatewayRules } from "./api-gateway";
 
 /** Rules modules by id (a lesson's `config.rules`). */
 const RULES: Record<string, RulesModule<unknown>> = {
@@ -24,6 +25,7 @@ const RULES: Record<string, RulesModule<unknown>> = {
   scaling: scalingRules as unknown as RulesModule<unknown>,
   availability: availabilityRules as unknown as RulesModule<unknown>,
   cache: cacheRules as unknown as RulesModule<unknown>,
+  "api-gateway": apiGatewayRules as unknown as RulesModule<unknown>,
 };
 
 export function getRules(id: string | undefined): RulesModule<unknown> | null {

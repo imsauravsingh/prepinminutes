@@ -210,6 +210,12 @@
   padding-top: var(--metrics-h, 0px);
   box-sizing: border-box;
 }
+.stage.autoStage {
+  flex: none;
+  height: auto;
+  min-height: 0;
+  overflow: visible;
+}
 .stage:fullscreen {
   border-radius: 0;
 }
@@ -1333,9 +1339,13 @@
   .root:not(:fullscreen) .sceneCard {
     min-height: 0;
   }
-  .root:not(:fullscreen) .stage {
+  .root:not(:fullscreen) .stage:not(.autoStage) {
     flex: none;
     height: var(--prepflow-stage-h);
+  }
+  .root:not(:fullscreen) .stage.autoStage {
+    flex: none;
+    height: auto;
   }
   .root:not(:fullscreen) .side {
     height: 0;

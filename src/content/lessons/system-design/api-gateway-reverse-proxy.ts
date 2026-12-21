@@ -1,14 +1,17 @@
 import type { ExchangeDiagram, Lesson, LessonStep } from "@/components/lessons/types";
 import type { LiveSim, TraceSim } from "@/components/sim/types";
-import { apiGatewayWorkflow } from "./workflows/api-gateway";
-import { reverseProxyWorkflow } from "./workflows/reverse-proxy";
 
 /*
- * API Gateway & Reverse Proxy Architecture (CMP002). The candidate leaves able to say why one front door exists, tell reverse proxy,
- * load balancer, gateway and BFF apart, walk a request through the gateway pipeline, say what belongs in the gateway, state its costs
- * and what mitigates each, and choose proxy only, gateway or gateway plus BFF for a scenario.
- * Engines per step (owner's pattern): 1 overview · 2 diagram + focus (topology is the lesson) · 3 exchanges + columns · 4 PrepSim trace ·
- * 5 exchanges + explain · 6 PrepSim live · 7 PrepCompare · 8 exchanges + explain recap.
+ * Proxies & API Gateway (CMP002): Forward proxy, Reverse proxy, Load balancer, API gateway, and BFF.
+ * Clean 7-step flow with distinct 3D-isometric visuals on a pure white stage, comic-bubble right panel,
+ * and PanelLink dotted connector, paused by default:
+ *   1 Five roles        · 3D network-edge lineup (Forward → Reverse → LB → API GW → BFF)
+ *   2 Front door        · 3D isometric PrepFlow with 3 focus views (Direct → Single GW → Replicated GW)
+ *   3 Pipeline          · 3D isometric 6-gate animated highway (200 / 401 / 429 / 504 scenarios)
+ *   4 Boundary          · 3D isometric Thin Gateway vs God Gateway side-by-side contrast
+ *   5 Cost              · 3D isometric PrepFlow + Try It simulator (1 vs 2 replicas, Light vs Heavy, Crash GW 1)
+ *   6 Choose            · PrepCompare decision branches
+ *   7 Interview answer  · Whiteboard sketch, 30s elevator pitch, rapid-fire follow-ups, say/avoid checklist
  * All numbers are illustrative.
  */
 const base = (s: Omit<LessonStep, "show" | "metrics"> & Partial<Pick<LessonStep, "show" | "metrics">>): LessonStep => ({
@@ -217,208 +220,23 @@ const exchanges = {
   },
 } satisfies Record<string, ExchangeDiagram>;
 
-const recapDiagrams: ExchangeDiagram[] = [
-  {
-    name: "Final design: one front door, logic stays in services",
-    wide: true,
-    topology: {
-      width: 600,
-      height: 220,
-      nodes: [
-        [70, 60, "Web app"],
-        [70, 160, "Mobile app"],
-        [270, 110, "API gateway", "TLS · auth · limits · 2+"],
-        [500, 40, "Orders"],
-        [500, 110, "Payments"],
-        [500, 180, "Catalog"],
-      ],
-      edges: [
-        [0, 2, "HTTPS"],
-        [1, 2, "HTTPS"],
-        [2, 3, "/orders"],
-        [2, 4, "/pay"],
-        [2, 5, "/catalog"],
-      ],
-      description:
-        "Web and mobile clients call one API gateway, run as at least two replicas. It does TLS, coarse auth and rate limits, then routes by path to the Orders, Payments and Catalog services.",
-    },
-    takeaway: "Clients know one address. Edge work happens once; pricing and per-record permissions stay in the services.",
-  },
-  {
-    name: "Rejected at the edge",
-    topology: {
-      nodes: [
-        [65, 40, "Client"],
-        [282, 40, "Gateway", "checks token"],
-        [282, 135, "Orders", "never called"],
-      ],
-      edges: [
-        [0, 1, "no token → 401"],
-        [1, 2, "not forwarded", true],
-      ],
-      description: "A request without a token is answered 401 by the gateway and never reaches the Orders service.",
-    },
-    takeaway: "Bad requests stop at the door, so services spend nothing on them.",
-  },
-  {
-    name: "Mobile BFF aggregates",
-    topology: {
-      nodes: [
-        [52, 86, "Mobile"],
-        [172, 86, "Mobile BFF"],
-        [292, 30, "Orders"],
-        [292, 86, "Profile"],
-        [292, 142, "Stock"],
-      ],
-      edges: [
-        [0, 1, "1 call"],
-        [1, 2],
-        [1, 3],
-        [1, 4],
-      ],
-      description:
-        "The phone makes one call to its backend-for-frontend, which calls Orders, Profile and Stock and returns one shaped response.",
-    },
-    takeaway: "One round trip over the mobile network; the fan-out happens inside the data centre.",
-  },
-];
-
-const OVERVIEW = base({
-  short: "Start here",
-  tag: "PROBLEM",
-  title: "Clients should not know every service",
-  overview: {
-    title: "What should sit in front of your services?",
-    context:
-      "A shop has a website, a mobile app and partners calling its API. Behind them run Users, Orders and Payments, each owned by a different team. Each piece in front of them does a different job. Ask how many backends there are, who calls them, and whether different clients need different responses.",
-    workflow: [
-      {
-        name: "API gateway",
-        what: "One front door for many services. It knows the APIs, so it checks tokens and limits.",
-        map: apiGatewayWorkflow,
-      },
-      {
-        name: "Reverse proxy",
-        what: "One front door for one app. It hides the server, opens HTTPS and saves pages.",
-        map: reverseProxyWorkflow,
-      },
-    ],
-    options: [
-      {
-        name: "Reverse proxy",
-        interaction: "Hides servers behind one address; ends TLS, caches, compresses.",
-        useWhen: "One backend, or a few, needs TLS, caching and compression.",
-        poorFit: "Many services need per-API rules such as rate limits per client.",
-        example: "NGINX in front of the shop’s one app server serves cached pages and ends HTTPS.",
-        benefit: "Simple, fast and well understood.",
-        cost: "Knows hosts and paths, not API meaning, so policy per API is manual.",
-        limitation: "Adds a hop and needs its own redundancy.",
-      },
-      {
-        name: "Load balancer",
-        interaction: "Spreads requests over identical instances of one service.",
-        useWhen: "One service runs on several identical instances.",
-        poorFit: "Requests must go to different services based on the API path.",
-        example: "Four Orders instances share traffic; one fails its health check and stops receiving requests.",
-        benefit: "More capacity and survives an instance failure.",
-        cost: "Health checks and capacity to run.",
-        limitation: "It does not know about tokens, quotas or API versions.",
-      },
-      {
-        name: "API gateway",
-        interaction: "Routes by API and applies edge policy for many services.",
-        useWhen: "Many services and many clients share TLS, auth checks, rate limits and logging.",
-        poorFit: "A single monolith with nothing to route between.",
-        example: "GET /orders/42 goes to Orders after the gateway checks the token and the caller’s rate limit.",
-        benefit: "One front door; shared edge work done once.",
-        cost: "Every request pays an extra hop, and it must run as 2+ replicas.",
-        limitation: "Business rules creep in unless the team keeps it thin.",
-      },
-      {
-        name: "BFF",
-        interaction: "A gateway built for one client type.",
-        useWhen: "Mobile and web need different payloads and different release speeds.",
-        poorFit: "All clients want the same responses.",
-        example: "The mobile BFF returns a small home screen; the web BFF returns a richer one.",
-        benefit: "Each client team shapes its responses without blocking others.",
-        cost: "More services to run, and some duplicated code.",
-        limitation: "Still sits behind the shared gateway for TLS and limits.",
-      },
-    ],
-    stages: [
-      { label: "Front door", summary: "One address for clients instead of one per service." },
-      { label: "Roles", summary: "Proxy, load balancer, gateway and BFF overlap; name the job." },
-      { label: "Pipeline", summary: "TLS, route, edge checks, forward, response, error mapping." },
-      { label: "Boundary", summary: "Edge concerns in, business logic out." },
-      { label: "Cost", summary: "Extra hop, single point of failure, bottleneck, logic creep." },
-    ],
-    comparisons: [
-      {
-        label: "One backend or many",
-        question: "How much does the front door need to understand?",
-        cases: [
-          {
-            situation: "A shop runs one monolith. It needs HTTPS, cached images and compression.",
-            choice: "Reverse proxy",
-            path: ["Browser", "NGINX", "Monolith"],
-            benefit: "TLS, caching and compression with very little to operate.",
-            cost: "No per-API policy. When services multiply, routing rules grow by hand.",
-          },
-          {
-            situation: "Twelve services, three client types and partners with rate limits per API key.",
-            choice: "API gateway",
-            path: ["Client", "Gateway checks", "Owning service"],
-            benefit: "Token checks, limits and logs in one place, and clients know one address.",
-            cost: "An extra hop and a component that must never go down. Run 2+ replicas.",
-          },
-        ],
-        exercise: {
-          prompt:
-            "The mobile team now ships weekly and needs smaller responses than the website. The gateway team reviews every change. What would you change?",
-          choices: [
-            {
-              label: "Add a mobile BFF",
-              consequence:
-                "The mobile team owns its payloads and ships on its own schedule. You run one more service and some code is duplicated between BFFs.",
-            },
-            {
-              label: "Add if-mobile rules in the gateway",
-              consequence:
-                "It works today, but the gateway now holds client logic and every mobile change waits for the gateway team.",
-            },
-            {
-              label: "Let mobile call services directly",
-              consequence:
-                "The app needs every service address again and each service repeats token checks and limits. You lose the front door.",
-            },
-          ],
-        },
-      },
-    ],
-  },
-  text: [
-    "Without a front door, web and mobile clients must know <b>every service address</b>, and each service repeats TLS, auth checks, logging and rate limits.",
-    "Compare the four pieces that can sit in front of services, then try the scenario. Real examples: NGINX, Envoy, Kong and cloud API gateways.",
-  ],
-  metrics: { addr: ["One per service", "bad"], edge: ["Copied per service"], risk: ["Moved service breaks clients"] },
-  learned: 0,
-});
-
 export const apiGatewayLesson: Lesson = {
   slug: "api-gateway-reverse-proxy",
-  title: "API Gateway & Reverse Proxy Architecture",
-  subtitle: "One front door for many services: what it does, what stays out, and what it costs.",
+  title: "Proxies & API Gateway",
+  subtitle: "Forward proxy, reverse proxy, load balancer, API gateway, and BFF — where each sits, how requests flow, and what breaks.",
   level: "Intermediate",
-  minutes: 11,
+  minutes: 10,
   nodes: [
     { id: "client", label: "Clients", sub: "web + mobile", shape: "crowd", color: "client", u: 0, v: 4, size: 1.0 },
-    { id: "gw", label: "API gateway", shape: "hex", color: "lb", icon: "server", u: 7, v: 4, size: 1.0 },
-    { id: "users", label: "Users service", shape: "hex", color: "server", icon: "server", u: 14, v: -2, size: 0.9 },
-    { id: "orders", label: "Orders service", shape: "hex", color: "server", icon: "server", u: 14, v: 4, size: 0.9 },
-    { id: "pay", label: "Payments service", shape: "hex", color: "server", icon: "server", u: 14, v: 10, size: 0.9 },
+    { id: "gw", label: "Gateway 1", sub: "primary", shape: "hex", color: "lb", icon: "server", u: 7, v: 2, size: 1.0 },
+    { id: "gw2", label: "Gateway 2", sub: "replica", shape: "hex", color: "lb", icon: "server", u: 7, v: 8, size: 1.0 },
+    { id: "users", label: "Users svc", shape: "hex", color: "server", icon: "server", u: 14, v: -2, size: 1.0 },
+    { id: "orders", label: "Orders svc", shape: "hex", color: "server", icon: "server", u: 14, v: 4, size: 1.0 },
+    { id: "pay", label: "Pay svc", shape: "hex", color: "server", icon: "server", u: 14, v: 10, size: 1.0 },
   ],
   links: [
     { a: "client", b: "gw" },
+    { a: "client", b: "gw2" },
     // All three direct calls leave the clients on one line, then branch off.
     { a: "client", b: "users", branch: true },
     { a: "client", b: "orders" },
@@ -426,11 +244,46 @@ export const apiGatewayLesson: Lesson = {
     { a: "gw", b: "users", via: [[7, -2]] },
     { a: "gw", b: "orders" },
     { a: "gw", b: "pay", via: [[7, 10]] },
+    { a: "gw2", b: "users", via: [[10.5, -2]] },
+    { a: "gw2", b: "orders" },
+    { a: "gw2", b: "pay", via: [[7, 10]] },
   ],
+  config: {
+    rules: "api-gateway",
+    controls: [
+      {
+        id: "replicas",
+        kind: "choice",
+        label: "Gateway replicas",
+        help: "Run 1 copy (SPOF) or 2 active copies behind a load balancer.",
+        options: [
+          { value: "1", label: "1 replica" },
+          { value: "2", label: "2 replicas" },
+        ],
+      },
+      {
+        id: "work",
+        kind: "choice",
+        label: "Gateway work",
+        help: "Keep it thin (routing + auth) or pile on heavy aggregation.",
+        options: [
+          { value: "light", label: "Light routing" },
+          { value: "heavy", label: "Heavy aggregation" },
+        ],
+      },
+      {
+        id: "kill",
+        kind: "event",
+        label: "Crash Gateway 1",
+        help: "Take down the primary copy and watch traffic and success rate.",
+        icon: "warn",
+      },
+    ],
+  },
   metricsSpec: [
-    { id: "addr", label: "Addresses clients know", icon: "server" },
-    { id: "edge", label: "Edge work", icon: "activity" },
-    { id: "risk", label: "Watch for", icon: "alert" },
+    { id: "addr", label: "Replicas up", icon: "server" },
+    { id: "edge", label: "Added latency", icon: "timer" },
+    { id: "risk", label: "Success rate", icon: "activity" },
   ],
   learn: [
     "Say why one entry point beats clients calling every service",
@@ -441,7 +294,63 @@ export const apiGatewayLesson: Lesson = {
     "Choose proxy only, gateway or gateway plus BFF for a scenario",
   ],
   steps: [
-    OVERVIEW,
+    base({
+      short: "Five roles",
+      tag: "PROBLEM",
+      title: "Where each proxy role sits",
+      scene: {
+        kind: "gateway-roles",
+        fill: true,
+        expand: true,
+        promoteMoment: true,
+        moments: [
+          {
+            label: "Forward proxy",
+            html: true,
+            text:
+              "<p>A <b>forward proxy</b> sits beside the <b>client</b>, before the open internet. Websites see the proxy's IP address, not the real user's device.</p>" +
+              "<p><b>Main job:</b> protect, filter, or anonymize outbound client traffic (e.g. corporate firewalls, office web filters, VPN gateways).</p>" +
+              "<p><b>What it knows:</b> which websites users try to visit and company access rules—nothing about your backend services.</p>",
+          },
+          {
+            label: "Reverse proxy",
+            html: true,
+            text:
+              "<p>A <b>reverse proxy</b> sits in front of <b>your servers</b>, facing the internet. Clients talk to one public address and never see your private server IPs.</p>" +
+              "<p><b>Main job:</b> terminate HTTPS (TLS), compress responses, cache static pages, and shield app servers from raw internet traffic.</p>" +
+              "<p><b>Real examples:</b> NGINX, HAProxy, Caddy, or Cloudflare sitting in front of an app server.</p>",
+          },
+          {
+            label: "Load balancer",
+            html: true,
+            text:
+              "<p>A <b>load balancer</b> spreads incoming requests across <b>identical copies</b> of the same service (e.g. 4 Orders servers) so no single machine gets overwhelmed.</p>" +
+              "<p><b>Main job:</b> track server health checks and balance load (round robin, least connections). Dead instances are skipped automatically.</p>" +
+              "<p><b>Key limit:</b> it does not understand API meanings like tokens, user quotas, or version routing.</p>",
+          },
+          {
+            label: "API gateway",
+            html: true,
+            text:
+              "<p>An <b>API gateway</b> is an API-aware front door for <b>many microservices</b> (Users, Orders, Payments). One public domain routes each path to its owning team.</p>" +
+              "<p><b>Main job:</b> run shared edge checks once—TLS, path routing, coarse token verification, rate limits, logging, and clean 401/429/504 errors.</p>" +
+              "<p><b>Real examples:</b> Kong, Envoy Gateway, AWS API Gateway, Apigee. <i>Tip: keep business logic out!</i></p>",
+          },
+          {
+            label: "BFF (Backend for Frontend)",
+            html: true,
+            text:
+              "<p>A <b>BFF</b> is a slim gateway built for <b>one client type</b> (Mobile BFF vs Web BFF), sitting directly behind the shared API gateway.</p>" +
+              "<p><b>Main job:</b> shape responses to each screen—small, fast payloads for phones; richer payloads for desktop—so client teams ship independently.</p>" +
+              "<p><b>Cost:</b> one extra service to operate and a bit of duplicated code, worth it when teams start blocking each other.</p>",
+          },
+        ],
+      },
+      text: [
+        "Candidates mix up <b>forward proxy</b>, <b>reverse proxy</b>, <b>load balancer</b>, <b>API gateway</b>, and <b>BFF</b>. Click any 3D block or press <b>Next</b> to explore each role.",
+      ],
+      learned: 1,
+    }),
     base({
       short: "Front door",
       tag: "TECHNIQUE",
@@ -458,12 +367,13 @@ export const apiGatewayLesson: Lesson = {
         users: { text: "own TLS + auth", tone: "bad" },
         pay: { text: "own TLS + auth", tone: "bad" },
       },
-      metrics: { addr: ["3", "bad"], edge: ["Copied per service"], risk: ["Moved service breaks clients"] },
       text: [
-        "Tap <b>1 · Direct calls</b>: three addresses, and every service repeats TLS and auth. Tap <b>2 · Via the gateway</b>: one address, and the edge work happens once.",
-        "Tap the two stages. Load balancing itself is in load-balancers-traffic.",
+        "<b>1 · Direct calls:</b> clients must know all three service addresses, and Users, Orders, and Payments each repeat TLS and authentication.",
+        "<b>2 · Via the gateway:</b> clients talk to one front door, so TLS, auth, and rate limiting run once before traffic reaches your services.",
+        "<b>3 · Two replicas:</b> a single gateway is a single point of failure, so run two or more stateless replicas to stay online during crashes.",
+        "Load balancing itself is covered in <b>Load Balancers</b>.",
       ],
-      learned: 1,
+      learned: 2,
       focus: [
         {
           id: "direct",
@@ -479,7 +389,6 @@ export const apiGatewayLesson: Lesson = {
               users: { text: "own TLS + auth", tone: "bad" },
               pay: { text: "own TLS + auth", tone: "bad" },
             },
-            metrics: { addr: ["3", "bad"], edge: ["Copied per service"], risk: ["Moved service breaks clients"] },
           },
           text: "Three addresses, and the same edge work copied into every service.",
         },
@@ -499,78 +408,66 @@ export const apiGatewayLesson: Lesson = {
               orders: { text: "business logic only", tone: "good" },
             },
             state: { gw: "ok" },
-            metrics: { addr: ["1", "good"], edge: ["Done once"], risk: ["Extra hop"] },
           },
           text: "One address for clients. Routing and shared edge work live in one place. The answer to give: one front door for routing and shared edge concerns.",
         },
-      ],
-    }),
-    base({
-      short: "Four roles",
-      tag: "TECHNIQUE",
-      title: "Proxy, load balancer or gateway?",
-      exchanges: [exchanges.proxy, exchanges.gateway],
-      text: [
-        "The names overlap, so say what each is <b>for</b>. A reverse proxy hides servers. A load balancer spreads traffic over identical instances. A gateway routes by API and applies edge policy for many services. A BFF is a gateway for one client type.",
-        "<b>One product can play several roles.</b> NGINX or Envoy can be a reverse proxy, a load balancer and a gateway at once. Open <b>Comparison table</b> and reveal one role at a time.",
-      ],
-      learned: 2,
-      board: {
-        mode: "columns",
-        prompt: "Five roles: where it sits, main job, what it knows about",
-        columns: [
-          { id: "where", label: "Sits where" },
-          { id: "job", label: "Main job" },
-          { id: "knows", label: "Knows about" },
-        ],
-        cards: [
-          { id: "w1", text: "Client side, before the internet", col: "where" },
-          { id: "w2", text: "In front of servers", col: "where" },
-          { id: "w3", text: "In front of one server pool", col: "where" },
-          { id: "w4", text: "Edge, in front of many services", col: "where" },
-          { id: "w5", text: "Edge, one per client type", col: "where" },
-          { id: "j1", text: "Hides clients from servers", col: "job" },
-          { id: "j2", text: "Hides servers, ends TLS, caches", col: "job" },
-          { id: "j3", text: "Spreads load over identical instances", col: "job" },
-          { id: "j4", text: "Routes by API, applies edge policy", col: "job" },
-          { id: "j5", text: "Shapes payloads for one client", col: "job" },
-          { id: "k1", text: "Which sites clients visit", col: "knows" },
-          { id: "k2", text: "Hosts and paths, not meaning", col: "knows" },
-          { id: "k3", text: "Instance health and load", col: "knows" },
-          { id: "k4", text: "Routes, clients, API policies", col: "knows" },
-          { id: "k5", text: "That client's screens and needs", col: "knows" },
-        ],
-        compare: {
-          rows: ["Forward proxy", "Reverse proxy", "Load balancer", "API gateway", "BFF"],
-          reveal: true,
-          guided: true,
-          notes: [
-            "Company or VPN proxy. Servers see the proxy, not the client.",
-            "Clients see one address, not your servers. NGINX is a common one.",
-            "Same code on every instance, so it only needs health and load.",
-            "Adds API-aware routing, edge checks and optional aggregation. Kong and cloud gateways are examples.",
-            "One gateway per client type, so mobile and web get different payloads.",
-          ],
-          summary: {
-            title: "Overlap, not rivalry",
-            points: [
-              "One product (NGINX, Envoy) can be proxy, load balancer and gateway.",
-              "Gateway = reverse proxy + API awareness. Load balancer = spreading load.",
-              "Typical edge order: CDN, then load balancer, then gateway, then services.",
+        {
+          id: "replicated",
+          label: "3 · Two replicas",
+          view: {
+            show: ["client", "gw", "gw2", "users", "orders", "pay"],
+            flows: [
+              { from: "client", to: "gw", kind: "request", count: 1, speed: 0.45 },
+              { from: "client", to: "gw2", kind: "request", count: 1, speed: 0.45 },
+              { from: "gw", to: "users", kind: "request", count: 1, speed: 0.45 },
+              { from: "gw", to: "orders", kind: "request", count: 1, speed: 0.45 },
+              { from: "gw2", to: "pay", kind: "request", count: 1, speed: 0.45 },
             ],
+            badges: {
+              gw: { text: "active replica 1", tone: "good" },
+              gw2: { text: "active replica 2", tone: "good" },
+            },
+            state: { gw: "ok", gw2: "ok" },
           },
+          text: "A single gateway is a single point of failure. Running 2+ stateless replicas keeps every API alive if one crashes.",
         },
-      },
-      metrics: { addr: ["1"], edge: ["Name the job"], risk: ["Confusing the roles"] },
+      ],
     }),
     base({
       short: "Pipeline",
       tag: "TECHNIQUE",
-      title: "What happens to one request?",
-      sim: PIPELINE_SIM,
+      title: "One request through the 3D edge pipeline",
+      scene: {
+        kind: "gateway-pipeline",
+        fill: true,
+        expand: true,
+        moments: [
+          // 200 OK · Happy path (6 frames)
+          { label: "200 OK · Client", text: "Mobile sends HTTPS GET /orders/42 with a valid bearer token to the single gateway address." },
+          { label: "200 OK · 1 · TLS", text: "The gateway terminates TLS so Users, Orders, and Payments speak plain HTTP inside the private network." },
+          { label: "200 OK · 2 · Route", text: "Matches /orders/* to the Orders service. No client needs to know internal service hosts." },
+          { label: "200 OK · 3 · Auth", text: "Verifies the token signature (coarse check). Orders still verifies whether this user owns order 42." },
+          { label: "200 OK · 4 · Rate limit", text: "Token bucket drops from 3 to 2. Under limit, so the request is allowed forward." },
+          { label: "200 OK · 5 · Forward", text: "Calls a healthy Orders instance with a 3 s timeout (illustrative) and returns 200 OK." },
+          // 401 · No token (4 frames)
+          { label: "401 · Client", text: "A script sends GET /orders/42 with no Authorization token." },
+          { label: "401 · 1 · TLS", text: "HTTPS still decrypts cleanly at the gateway so headers can be checked." },
+          { label: "401 · 2 · Route", text: "Matches /orders/* — a route that requires authentication." },
+          { label: "401 · 3 · Auth blocked", text: "Missing token! Gateway returns 401 Unauthorized immediately. Rate limiter and Orders service are never touched." },
+          // 429 · Rate limited (3 frames)
+          { label: "429 · Burst", text: "A partner already spent all 3 tokens and fires a 4th request right away." },
+          { label: "429 · Auth passed", text: "TLS, route matching, and token signature all pass — the caller is valid, just too noisy." },
+          { label: "429 · Limit shed", text: "Bucket is 0 / 3! Gateway rejects with 429 Too Many Requests before the spike hits Orders service." },
+          // 504 · Slow service (4 frames)
+          { label: "504 · Client", text: "A valid checkout call arrives during a Payments service database stall." },
+          { label: "504 · Edge checks OK", text: "TLS, route, token, and rate limit all pass cleanly." },
+          { label: "504 · Waiting", text: "Gateway forwards to Payments service with a 3 s timeout (illustrative). Payments hangs without replying." },
+          { label: "504 · Timeout returned", text: "Timer expires! Gateway cuts the call and returns a clean 504 Gateway Timeout so the client can recover." },
+        ],
+      },
       text: [
-        "The gateway runs a fixed pipeline: <b>TLS, route, edge checks, forward, response, error path</b>. Press the arrow to step through <b>7 frames</b>.",
-        "Watch <b>Service reached?</b>. At frame 4 the gateway answers <b>401</b> and Orders is never touched: bad traffic dies early. At the end a backend times out and the gateway returns a clean <b>504</b>.",
+        "Every request walks the same edge pipeline: <b>TLS → Route → Auth → Rate limit → Forward</b>. Press <b>Next</b> to walk <b>all 4 scenarios</b> start to end.",
+        "Watch bad traffic bounce back at the door in <b>401 · No token</b> and <b>429 · Rate limited</b>, and see how a 3 s timeout protects clients in <b>504 · Slow service</b>.",
       ],
       learned: 3,
       note: {
@@ -578,62 +475,59 @@ export const apiGatewayLesson: Lesson = {
         title: "Edge, not everywhere",
         text: "The gateway handles north-south traffic from outside. Calls between services (east-west) usually go direct or through a service mesh.",
       },
-      metrics: { addr: ["1"], edge: ["TLS → route → checks"], risk: ["Timeouts"] },
     }),
     base({
       short: "Boundary",
       tag: "TECHNIQUE",
-      title: "What belongs in the gateway?",
-      exchanges: [exchanges.rejected, exchanges.aggregate],
-      explain: [
-        {
-          label: "Edge work",
-          question: "Which jobs are the same for every request?",
-          example:
-            "TLS, routing by path, request logging, a coarse token check, rate limits per client and REST-to-gRPC translation.",
-          reasoning:
-            "None of them depends on what an order or a payment means, and doing them once protects every service before it spends work. They belong at the gateway.",
-        },
-        {
-          label: "Aggregation",
-          question: "Can the gateway merge three calls into one screen?",
-          example: "The mobile order screen needs the buyer from Users, the order from Orders and the status from Payments.",
-          reasoning:
-            "Allowed, but the reply is only as fast as the slowest call, so set timeouts. Keep it to merging. If shaping grows per client, move it to a BFF.",
-        },
-        {
-          label: "Business rules",
-          question: "Why not put pricing or order validation there too?",
-          example: "Pricing changes every sprint and validation depends on order data owned by the Orders team.",
-          reasoning:
-            "Every team would then wait on the gateway team, and one deploy could break all APIs. That is a god gateway. Keep business rules in the owning service.",
-        },
-        {
-          label: "Permissions",
-          question: "If the gateway checked the token, is the user allowed to see order 42?",
-          example: "A valid token belongs to user 7. Order 42 belongs to user 9.",
-          reasoning:
-            "The gateway only knows the token is valid. Only the Orders service knows who owns order 42, so it still checks per-record access.",
-        },
-      ],
+      title: "Thin gateway vs God gateway",
+      scene: {
+        kind: "gateway-boundary",
+        fill: true,
+        expand: true,
+        moments: [
+          {
+            label: "Thin gateway (edge only)",
+            text: "Keep shared edge concerns in the gateway: TLS, path routing, coarse token checks, rate limits and logs. Pricing and per-record permissions stay inside Orders and Payments.",
+          },
+          {
+            label: "God gateway (logic creep)",
+            text: "Cramming pricing, coupons, validation or DB rules into the gateway creates a god gateway: one deploy breaks all teams and everyone waits on the gateway team. Remember aggregation waits on the slowest backend call.",
+          },
+        ],
+      },
       text: [
-        "Rule: <b>edge concerns yes, business logic no</b>. If every request needs it and it does not depend on what the business means, it can live at the gateway.",
-        "Open <b>Worked example</b> and walk the four cases. Aggregation is the grey zone that turns into logic creep.",
+        "Rule: <b>edge concerns yes, business logic no</b>. Click either 3D card to compare a sleek, decoupled gateway against an overloaded <b>god gateway</b>.",
+        "Per-record ownership (can user 7 view order 42?) and pricing rules belong in the owning service.",
       ],
       learned: 4,
-      metrics: { addr: ["1"], edge: ["Edge only"], risk: ["Logic creep"] },
     }),
     base({
       short: "Cost",
       tag: "TECHNIQUE",
-      title: "What does the gateway cost?",
-      sim: GATEWAY_COST_SIM,
+      title: "Break the gateway: replicas & heavy work",
+      show: ["client", "gw", "users", "orders", "pay"],
+      flows: [
+        { from: "client", to: "gw", kind: "request", count: 3, speed: 0.45 },
+        { from: "gw", to: "users", kind: "request", count: 1, speed: 0.45 },
+        { from: "gw", to: "orders", kind: "request", count: 2, speed: 0.45 },
+        { from: "gw", to: "pay", kind: "request", count: 1, speed: 0.45 },
+      ],
+      state: { gw: "ok", users: "ok", orders: "ok", pay: "ok" },
+      badges: { gw: { text: "thin · 5 ms", tone: "good" } },
+      meters: { gw: 32 },
+      config: {
+        set: { replicas: "1", work: "light" },
+        try: {
+          control: "kill",
+          text: "Crash Gateway 1 with 1 replica, then switch to 2 replicas and watch traffic fail over.",
+        },
+      },
       text: [
-        "Four costs: an <b>extra hop</b>, a <b>single point of failure</b> unless replicated, a <b>bottleneck</b>, and <b>logic creep</b>. Every number is <b>illustrative</b>.",
-        "Flip <b>1 replica, gateway fails</b> and compare <b>Success rate</b> with <b>2 replicas, one fails</b>. Then compare <b>Added latency</b> for heavy work on one and two replicas. Fixes: 2+ replicas behind a load balancer, keep it thin, and a BFF if one team blocks the rest.",
+        "Four costs: an <b>extra hop</b>, a <b>single point of failure</b> unless replicated, a <b>bottleneck</b>, and <b>logic creep</b>. All numbers are <b>illustrative</b>.",
+        "Use the controls under the 3D diagram: press <b>Crash Gateway 1</b> with <b>1 replica</b> (0% success, 3,000 ms timeout), then switch to <b>2 replicas</b> (98% success) and toggle <b>Heavy aggregation</b> (40–150 ms).",
       ],
       learned: 5,
-      metrics: { addr: ["1"], edge: ["Keep it thin"], risk: ["SPOF + extra hop"] },
+      metrics: { addr: ["1/1 GW up", "good"], edge: ["5 ms", "good"], risk: ["100% OK", "good"] },
     }),
     base({
       short: "Choose",
@@ -689,49 +583,84 @@ export const apiGatewayLesson: Lesson = {
         "Select each kind of traffic to see what fits and what would change the answer.",
       ],
       learned: 6,
-      metrics: { addr: ["Fit the traffic"], edge: ["Simplest that works"], risk: ["Name the cost"] },
     }),
     base({
       short: "Interview answer",
       tag: "RECAP",
-      title: "A short answer that shows your reasoning",
-      exchanges: recapDiagrams,
-      explain: [
-        {
-          label: "Evidence",
-          question: "What problem did the front door solve?",
-          example:
-            "Web and mobile clients knew three service addresses, and each service repeated TLS, token checks and rate limits.",
-          reasoning: "One address for clients and edge work done once. Moving a service no longer breaks any client.",
+      title: "How to answer this in an interview",
+      scene: {
+        kind: "interview-answer",
+        fill: true,
+        expand: true,
+        moments: [
+          {
+            label: "Follow-up 1: Roles",
+            text: "Forward proxy hides clients. Reverse proxy hides servers and ends TLS. Load balancer spreads identical copies. API gateway adds API routing, auth and limits. BFF shapes payloads per client.",
+          },
+          {
+            label: "Follow-up 2: Single point of failure",
+            text: "A single gateway takes every API offline when it crashes. Always run 2+ stateless replicas across availability zones behind a load balancer with health checks.",
+          },
+          {
+            label: "Follow-up 3: Business logic",
+            text: "Never put pricing, coupons, or per-record ownership in the gateway. That creates a god gateway that blocks every team and breaks all APIs on one bad deploy.",
+          },
+          {
+            label: "Follow-up 4: East-west calls",
+            text: "Do not route service-to-service traffic through the edge gateway. Use direct internal calls or a service mesh for mTLS, retries, and discovery.",
+          },
+        ],
+        answer: {
+          sketchTitle: "Sketch this flow first (north-south edge order)",
+          sketch: [
+            { label: "Clients", sub: "web · mobile", tone: "client" },
+            { label: "CDN / LB", sub: "health · scale", tone: "edge" },
+            { label: "2+ Gateways", sub: "TLS · auth · limit", tone: "gw" },
+            { label: "BFF (optional)", sub: "per client", tone: "edge" },
+            { label: "Services", sub: "Orders · Pay", tone: "svc" },
+          ],
+          pitch:
+            "A forward proxy hides clients, a reverse proxy hides servers and ends TLS, and an API gateway is an API-aware reverse proxy that gives clients one front door to many services. It handles shared edge concerns—TLS, path routing, coarse token checks, rate limits, logging, and clean 401/429/504 errors—once, before services spend work. Because it adds one hop and can become a single point of failure, I run 2+ stateless replicas behind a load balancer and keep business logic and per-record permissions inside the owning services.",
+          keywords: ["one front door", "edge concerns only", "401 / 429 / 504", "2+ replicas", "no god gateway", "north-south vs east-west"],
+          followUps: [
+            {
+              tag: "Distinction",
+              q: "What is the difference between a forward proxy, reverse proxy, load balancer, and API gateway?",
+              a: "Forward proxy sits beside the client (hides users). Reverse proxy sits in front of servers (hides IPs, ends TLS). Load balancer spreads load across identical copies. API gateway adds API-aware routing, auth, and quotas across multiple services. One tool like NGINX or Envoy can play several roles.",
+            },
+            {
+              tag: "Reliability",
+              q: "What happens if your API gateway crashes?",
+              a: "With 1 replica, every API goes dark (0% success, 3 s timeouts) even while all backend services stay healthy. Run 2+ stateless replicas across availability zones behind a load balancer so traffic drains automatically.",
+            },
+            {
+              tag: "Boundary",
+              q: "Should pricing or 'can user 7 view order 42?' live in the gateway?",
+              a: "No. The gateway checks only whether the token is valid (coarse auth). Pricing and per-record ownership depend on domain data and change every sprint—putting them in the gateway creates a coupled 'god gateway' bottleneck.",
+            },
+            {
+              tag: "Traffic shape",
+              q: "Should Orders call Payments through the API gateway?",
+              a: "No. The edge gateway is for external north-south traffic. Internal east-west calls go directly via service discovery or a service mesh (mTLS, retries, timeouts) so you avoid an extra edge hop and blast radius.",
+            },
+          ],
+          sayThis: [
+            "Name the exact job first (TLS, auth, rate limit, routing), not just the vendor name.",
+            "Always pair the gateway with its cost: +1 hop, SPOF unless 2+ replicas, logic creep.",
+            "Call out BFF when mobile and web teams need different payloads and release speeds.",
+          ],
+          avoidThis: [
+            "Saying 'we only need one API gateway' without mentioning replication or failover.",
+            "Putting business validation, pricing, or DB lookups inside the gateway.",
+            "Routing internal service-to-service calls back out through the public edge gateway.",
+          ],
         },
-        {
-          label: "Decision",
-          question: "What goes in the gateway?",
-          example: "TLS, routing by path, coarse auth, rate limits, logging and clean errors such as 401, 429 and 504.",
-          reasoning: "Edge concerns only. Pricing, validation and per-record permissions stay in the owning services.",
-        },
-        {
-          label: "Change the choice",
-          question: "What if the gateway goes down, or one team blocks the rest?",
-          example: "With one replica, a crash takes every API offline even though every service is healthy.",
-          reasoning:
-            "Run 2+ replicas behind a load balancer and keep the gateway thin. If client teams wait on each other, add a BFF per client type.",
-        },
-        {
-          label: "Interview answer",
-          question: "How would you say it in 30 seconds?",
-          example:
-            "“An API gateway is a reverse proxy that is API-aware. It gives clients one front door, ends TLS, routes by path, runs coarse auth and rate limits, and returns clean errors.”",
-          reasoning:
-            "Add the cost: “It is an extra hop and a possible single point of failure, so I run 2+ replicas and keep business logic in services.” Next topics: rate limiting, authentication and service discovery.",
-        },
-      ],
+      },
       text: [
-        "“An API gateway is a reverse proxy that is API-aware: one front door that ends TLS, routes by path, runs coarse edge checks and returns clean errors.”",
-        "“It costs an extra hop, so I run 2+ replicas behind a load balancer, keep business logic in services, and add a BFF per client type if teams block each other.”",
+        "Lead with the <b>30-second pitch</b>, sketch the north-south edge order, and volunteer the <b>trade-offs</b> before the interviewer has to ask.",
+        "Step through the <b>4 follow-up questions</b> on the left—these are the exact probes interviewers use to separate memorized definitions from production experience.",
       ],
       learned: 6,
-      metrics: { addr: ["1"], edge: ["Edge only"], risk: ["Replicas + thin"] },
     }),
   ],
 };

@@ -135,7 +135,11 @@ function contentSteps(step: LessonStep): SubSteps | null {
     );
   }
   if (step.database) return inOrder(databasePoints(step.database), 1);
-  if (step.scene) return inOrder(step.scene.moments.map((m) => ({ label: m.label, detail: m.text })), 1);
+  if (step.scene)
+    return inOrder(
+      step.scene.moments.map((m) => ({ label: m.label, detail: m.text, ...("html" in m && m.html ? { html: true } : {}) })),
+      1,
+    );
   if (step.sim?.kind === "trace") return inOrder(simPoints(step.sim), 1);
   if (step.focus) {
     return inOrder(

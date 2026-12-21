@@ -11,6 +11,8 @@ import frame from "./LiveScene.module.css";
 import shared from "./PromiseWait.module.css";
 import styles from "./ScaleWait.module.css";
 import { KeyScene, TtlScene } from "./CdnExplain";
+import { GatewayBoundaryScene, GatewayPipelineScene, GatewayRolesScene } from "./GatewayScene";
+import { InterviewAnswerScene, type InterviewAnswerSpec } from "./InterviewAnswerScene";
 import { PimDecide } from "../decide/PimDecide";
 import type { DecideCase } from "../decide/decideRules";
 import type { Header, TtlStage } from "./cdnExplainRules";
@@ -22,7 +24,13 @@ export type StepScene =
   /** PIM Decide: incidents as Problem, Why, Fix stories (src/components/decide). */
   | { kind: "decide"; fill?: boolean; moments: { label: string; text: string }[]; cases: DecideCase[] }
   /** The Cache-Control journey: each moment shows one stage under one header. */
-  | { kind: "cdn-ttl"; fill?: boolean; moments: { label: string; text: string; stage: TtlStage; header: Header }[] };
+  | { kind: "cdn-ttl"; fill?: boolean; moments: { label: string; text: string; stage: TtlStage; header: Header }[] }
+  /** API Gateway 3D isometric scenes (pipeline, roles, thin-vs-god boundary). */
+  | { kind: "gateway-pipeline"; fill?: boolean; expand?: boolean; moments: { label: string; text: string }[] }
+  | { kind: "gateway-roles"; fill?: boolean; expand?: boolean; promoteMoment?: boolean; moments: { label: string; text: string; html?: boolean }[] }
+  | { kind: "gateway-boundary"; fill?: boolean; expand?: boolean; moments: { label: string; text: string }[] }
+  /** Reusable interview-answer cheatsheet (whiteboard sketch, 30s pitch, follow-ups, do/don't). */
+  | { kind: "interview-answer"; fill?: boolean; expand?: boolean; moments: { label: string; text: string }[]; answer: InterviewAnswerSpec };
 type Fact = { name: string; value: string; bad?: boolean };
 
 type Node = { n: number; st: "accepting" | "draining" | "stopped" };
@@ -84,7 +92,7 @@ function DrainArt({ at }: { at: number }) {
   );
 }
 
-export function StepPicture({ scene, at }: { scene: StepScene; at: number }) {
+export function StepPicture({ scene, at, onPick }: { scene: StepScene; at: number; onPick?: (idx: number) => void }) {
   const i = Math.min(Math.max(0, at), scene.moments.length - 1);
   if (scene.kind === "cdn-key") {
     const m = scene.moments[i];
@@ -95,6 +103,10 @@ export function StepPicture({ scene, at }: { scene: StepScene; at: number }) {
     const m = scene.moments[i];
     return <TtlScene stage={m.stage} header={m.header} fill={scene.fill} />;
   }
+  if (scene.kind === "gateway-pipeline") return <GatewayPipelineScene at={i} onPick={onPick} />;
+  if (scene.kind === "gateway-roles") return <GatewayRolesScene at={i} onPick={onPick} />;
+  if (scene.kind === "gateway-boundary") return <GatewayBoundaryScene at={i} />;
+  if (scene.kind === "interview-answer") return <InterviewAnswerScene spec={scene.answer} at={i} onPick={onPick} />;
   const f = DRAIN[Math.min(i, DRAIN.length - 1)];
   const facts: Fact[] = [
     { name: "Node A connections", value: fmt(f.a.n) },
