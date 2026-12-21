@@ -16,6 +16,7 @@ import { MonolithShapesScene, MonolithStranglerScene } from "./MonolithScene";
 import { PubSubChooseScene, PubSubFanoutScene, PubSubRisksScene, PubSubShapesScene } from "./PubSubScene";
 import { DiscoveryLifecycleScene, DiscoveryProbesScene, DiscoveryStylesScene } from "./DiscoveryScene";
 import { QueueChooseScene, QueueDlqScene, QueueShapesScene, QueueVisibilityScene } from "./QueueScene";
+import { StorageChooseScene, StorageDurabilityScene, StorageMultipartScene, StorageTypesScene } from "./StorageScene";
 import { InterviewAnswerScene, type InterviewAnswerSpec } from "./InterviewAnswerScene";
 import { PimDecide } from "../decide/PimDecide";
 import type { DecideCase } from "../decide/decideRules";
@@ -163,6 +164,39 @@ export type StepScene =
       promoteMoment?: boolean;
       sectionLabel?: string;
       moments: { label: string; text: string; html?: boolean }[];
+    }
+  /** Block, File & Object Storage interactive scenes. */
+  | {
+      kind: "storage-types";
+      fill?: boolean;
+      expand?: boolean;
+      promoteMoment?: boolean;
+      sectionLabel?: string;
+      moments: { label: string; text: string; html?: boolean }[];
+    }
+  | {
+      kind: "storage-multipart";
+      fill?: boolean;
+      expand?: boolean;
+      promoteMoment?: boolean;
+      sectionLabel?: string;
+      moments: { label: string; text: string; html?: boolean }[];
+    }
+  | {
+      kind: "storage-durability";
+      fill?: boolean;
+      expand?: boolean;
+      promoteMoment?: boolean;
+      sectionLabel?: string;
+      moments: { label: string; text: string; html?: boolean }[];
+    }
+  | {
+      kind: "storage-choose";
+      fill?: boolean;
+      expand?: boolean;
+      promoteMoment?: boolean;
+      sectionLabel?: string;
+      moments: { label: string; text: string; html?: boolean }[];
     };
 type Fact = { name: string; value: string; bad?: boolean };
 
@@ -253,6 +287,10 @@ export function StepPicture({ scene, at, onPick }: { scene: StepScene; at: numbe
   if (scene.kind === "queue-visibility") return <QueueVisibilityScene at={i} onPick={onPick} />;
   if (scene.kind === "queue-dlq") return <QueueDlqScene at={i} onPick={onPick} />;
   if (scene.kind === "queue-choose") return <QueueChooseScene at={i} onPick={onPick} />;
+  if (scene.kind === "storage-types") return <StorageTypesScene at={i} onPick={onPick} />;
+  if (scene.kind === "storage-multipart") return <StorageMultipartScene at={i} onPick={onPick} />;
+  if (scene.kind === "storage-durability") return <StorageDurabilityScene at={i} onPick={onPick} />;
+  if (scene.kind === "storage-choose") return <StorageChooseScene at={i} onPick={onPick} />;
   const f = DRAIN[Math.min(i, DRAIN.length - 1)];
   const facts: Fact[] = [
     { name: "Node A connections", value: fmt(f.a.n) },
