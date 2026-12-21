@@ -77,7 +77,7 @@ export const eventDrivenLesson: Lesson = {
   minutes: 10,
   nodes: [
     { id: "order", label: "Orders svc", shape: "hex", color: "server", icon: "server", u: 0, v: 4, size: 1.0 },
-    { id: "broker", label: "Broker", sub: "OrderPlaced", shape: "queue", color: "lb", u: 7, v: 4, size: 1.0 },
+    { id: "broker", label: "OrderPlaced", sub: "Pub/Sub topic", shape: "hex", color: "lb", icon: "server", u: 7, v: 4, size: 1.12 },
     { id: "email", label: "Email svc", shape: "hex", color: "server", icon: "server", u: 16, v: -1, size: 0.88 },
     { id: "inv", label: "Stock svc", shape: "hex", color: "server", icon: "server", u: 16, v: 4, size: 0.88 },
     { id: "ana", label: "Stats svc", shape: "hex", color: "server", icon: "server", u: 16, v: 9, size: 0.88 },
@@ -491,47 +491,52 @@ export const eventDrivenLesson: Lesson = {
       short: "Choose",
       tag: "SOLUTION",
       title: "Direct call, topic, queue or log?",
-      promoteCompare: true,
-      sectionLabel: "Pick the right tool",
-      compare: {
-        subject: "Your message",
-        question: "Who needs it, and do they need a reply right now?",
-        cases: [
+      scene: {
+        kind: "pubsub-choose",
+        fill: true,
+        expand: true,
+        promoteMoment: true,
+        sectionLabel: "Pick the right tool",
+        moments: [
           {
-            title: "Show live price in cart",
-            signal: "Caller needs reply right now",
-            bestFit: "Direct call",
-            situation: "The shopper must see the exact current price before clicking Pay.",
-            rationale: "Events give no immediate answer. A simple HTTP/gRPC query returns the price in the same request.",
-            reconsider: "If a 5-second stale price is OK, cache updates from PriceChanged events instead.",
-            exchange: exchanges.query,
+            label: "Direct Call: Live Price in Cart",
+            html: true,
+            text:
+              rpPill("Direct call", "info") +
+              rpFlow("Cart", "GET /price → ₹1,200 now", "ok") +
+              rpCard("what", "Scenario", "The shopper must see the exact current price before clicking Pay.") +
+              rpCard("good", "Why it fits", "Events give no immediate answer. A simple HTTP/gRPC query returns the price in the same request.") +
+              rpCard("tip", "Reconsider when", "If a 5-second stale price is okay, cache updates from PriceChanged events instead."),
           },
           {
-            title: "Order placed (3+ reactors)",
-            signal: "Many react, zero replies needed",
-            bestFit: "Pub/sub topic",
-            situation: "Email, Stock, Stats—and soon Fraud—all react whenever an order is placed.",
-            rationale: "One publish keeps checkout fast and lets new teams subscribe without touching Orders svc.",
-            reconsider: "If Orders must confirm stock BEFORE answering the user, use a direct call or Saga.",
-            exchange: exchanges.fanout,
+            label: "Pub/Sub Topic: Order Placed (3+ Reactors)",
+            html: true,
+            text:
+              rpPill("Pub/Sub topic", "ok") +
+              rpFlow("Orders svc", "OrderPlaced → 3 copies", "ok") +
+              rpCard("what", "Scenario", "Email, Stock, Stats—and soon Fraud—all react whenever an order is placed.") +
+              rpCard("good", "Why it fits", "One publish keeps checkout fast (~5 ms) and lets new teams subscribe without touching Orders svc.") +
+              rpCard("tip", "Reconsider when", "If Orders must confirm stock BEFORE answering the user, use a direct call or Saga."),
           },
           {
-            title: "Resize uploaded photos",
-            signal: "Workers share heavy jobs",
-            bestFit: "Work queue",
-            situation: "Three background workers resize every photo uploaded by users.",
-            rationale: "A queue hands each job to exactly ONE worker. Pub/sub would waste 3× CPU resizing the same photo.",
-            reconsider: "If other services also need to know a photo arrived, publish PhotoUploaded too.",
-            exchange: exchanges.work,
+            label: "Work Queue: Resize Uploaded Photos",
+            html: true,
+            text:
+              rpPill("Work queue", "warn") +
+              rpFlow("Upload svc", "Queue → 1 worker only", "ok") +
+              rpCard("what", "Scenario", "Three background workers resize every photo uploaded by users.") +
+              rpCard("good", "Why it fits", "A queue hands each job to exactly ONE worker. Pub/sub would waste 3× CPU resizing the same photo.") +
+              rpCard("tip", "Reconsider when", "If other services also need to know a photo arrived, publish PhotoUploaded too."),
           },
           {
-            title: "Audit & future replay",
-            signal: "New services need history",
-            bestFit: "Retained log",
-            situation: "Auditors and future analytics pipelines need to read every order event since launch.",
-            rationale: "A retained log (Kafka) keeps numbered history so any new reader can replay from offset 0.",
-            reconsider: "If nobody ever replays old messages, a plain topic or queue is cheaper and simpler.",
-            exchange: exchanges.log,
+            label: "Retained Log: Audit & Future Replay",
+            html: true,
+            text:
+              rpPill("Retained log", "info") +
+              rpFlow("New Audit svc", "Rewinds to offset #0", "ok") +
+              rpCard("what", "Scenario", "Auditors and future analytics pipelines need to read every order event since launch.") +
+              rpCard("good", "Why it fits", "A retained log (Kafka) keeps numbered history (#0, #1, #2…) so any new reader can replay everything from the start.") +
+              rpCard("tip", "Reconsider when", "If nobody ever replays old messages, a plain topic or queue is cheaper and simpler."),
           },
         ],
       },

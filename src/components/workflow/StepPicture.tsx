@@ -13,7 +13,7 @@ import styles from "./ScaleWait.module.css";
 import { KeyScene, TtlScene } from "./CdnExplain";
 import { GatewayBoundaryScene, GatewayPipelineScene, GatewayRolesScene } from "./GatewayScene";
 import { MonolithShapesScene, MonolithStranglerScene } from "./MonolithScene";
-import { PubSubFanoutScene, PubSubRisksScene, PubSubShapesScene } from "./PubSubScene";
+import { PubSubChooseScene, PubSubFanoutScene, PubSubRisksScene, PubSubShapesScene } from "./PubSubScene";
 import { DiscoveryLifecycleScene, DiscoveryProbesScene, DiscoveryStylesScene } from "./DiscoveryScene";
 import { InterviewAnswerScene, type InterviewAnswerSpec } from "./InterviewAnswerScene";
 import { PimDecide } from "../decide/PimDecide";
@@ -91,6 +91,14 @@ export type StepScene =
     }
   | {
       kind: "pubsub-risks";
+      fill?: boolean;
+      expand?: boolean;
+      promoteMoment?: boolean;
+      sectionLabel?: string;
+      moments: { label: string; text: string; html?: boolean }[];
+    }
+  | {
+      kind: "pubsub-choose";
       fill?: boolean;
       expand?: boolean;
       promoteMoment?: boolean;
@@ -203,6 +211,7 @@ export function StepPicture({ scene, at, onPick }: { scene: StepScene; at: numbe
   if (scene.kind === "pubsub-shapes") return <PubSubShapesScene at={i} onPick={onPick} />;
   if (scene.kind === "pubsub-fanout") return <PubSubFanoutScene at={i} onPick={onPick} />;
   if (scene.kind === "pubsub-risks") return <PubSubRisksScene at={i} onPick={onPick} />;
+  if (scene.kind === "pubsub-choose") return <PubSubChooseScene at={i} onPick={onPick} />;
   if (scene.kind === "discovery-styles") return <DiscoveryStylesScene at={i} onPick={onPick} />;
   if (scene.kind === "discovery-lifecycle") return <DiscoveryLifecycleScene at={i} onPick={onPick} />;
   if (scene.kind === "discovery-probes") return <DiscoveryProbesScene at={i} onPick={onPick} />;

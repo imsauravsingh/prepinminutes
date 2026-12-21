@@ -22,7 +22,7 @@ ok("6 distinct steps, Broker shapes first, Interview answer last", () => {
   assert.equal(L.steps[3].short, "Event risks");
   assert.equal(L.steps[3].scene?.kind, "pubsub-risks");
   assert.equal(L.steps[4].short, "Choose");
-  assert.equal(L.steps[4].promoteCompare, true);
+  assert.equal(L.steps[4].scene?.kind, "pubsub-choose");
   assert.equal(L.steps[5].tag, "RECAP");
   assert.equal(L.steps[5].scene?.kind, "interview-answer");
 });
