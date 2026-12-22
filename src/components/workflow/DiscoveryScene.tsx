@@ -627,6 +627,7 @@ function IsoSlab({
   dashed = false,
   dim = false,
   active = false,
+  pointNow = false,
   accent = "#2f4f9a",
   icon,
   title,
@@ -650,6 +651,7 @@ function IsoSlab({
   dashed?: boolean;
   dim?: boolean;
   active?: boolean;
+  pointNow?: boolean;
   accent?: string;
   icon: Icon3DName;
   title: string;
@@ -716,6 +718,7 @@ function IsoSlab({
       <text x={cx} y={cy + hh + depth + 29} textAnchor="middle" fontSize="9.8" fontWeight="700" fill={subColor}>
         {sub}
       </text>
+      {pointNow && <rect data-point-now="" x={cx - 1} y={cy + hh + depth + 35} width="2" height="2" fill="transparent" />}
     </g>
   );
 }
@@ -728,6 +731,7 @@ function IsoCylinder({
   ry = 18,
   h = 40,
   active = false,
+  pointNow = false,
   enabled = true,
   title,
   sub,
@@ -741,6 +745,7 @@ function IsoCylinder({
   ry?: number;
   h?: number;
   active?: boolean;
+  pointNow?: boolean;
   enabled?: boolean;
   title: string;
   sub: string;
@@ -786,6 +791,7 @@ function IsoCylinder({
         strokeDasharray={enabled ? undefined : "5 4"}
       />
       <ellipse
+        data-point-now={pointNow ? "" : undefined}
         cx={cx}
         cy={cy}
         rx={rx}
@@ -836,45 +842,24 @@ export function DiscoveryJourneyScene({ at, onPick }: { at: number; onPick?: (id
 
   return (
     <div className={s.wrap}>
-      <div className={s.controls}>
-        <div className={s.pillGroup} role="group" aria-label="End-to-end discovery step">
-          {JOURNEY_STEPS.map((item, i) => (
-            <button key={item.label} type="button" className={s.pill} aria-pressed={idx === i} onClick={() => pick(i)}>
-              {item.label}
-            </button>
-          ))}
-        </div>
-      </div>
-
-      <div className={s.canvasCard} data-point-now="" onClick={() => setPinned(null)}>
-        {/* Start-to-end flow tracker + subtle hover tip hint */}
-        <div className={s.journeyStrip} style={{ justifyContent: "space-between" }}>
-          <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 5 }}>
-            <span style={{ fontSize: 10, textTransform: "uppercase", letterSpacing: "0.05em", color: "#8b8176", marginRight: 2 }}>
-              Full flow:
-            </span>
-            {FLOW_STAGES.map((label, si) => (
-              <span key={label} style={{ display: "inline-flex", alignItems: "center", gap: 5 }}>
-                <span
-                  className={s.journeyChip}
-                  data-state={si === idx ? (idx === 1 ? "bad" : "active") : si < idx ? "done" : undefined}
-                >
-                  {label}
-                </span>
-                {si < FLOW_STAGES.length - 1 && <span className={s.journeyArrow} aria-hidden>→</span>}
-              </span>
-            ))}
-          </div>
-          <span style={{ fontSize: 10.5, fontWeight: 700, color: "#6f665c" }}>
-            Hover/click any block for data
-          </span>
+      {/* Open borderless isometric 3D stage matching Monolith Step 2 */}
+      <div className={s.openStage} onClick={() => setPinned(null)}>
+        {/* Top-left metrics inside the diagram header + subtle hover hint */}
+        <div className={s.stageTopRow}>
+          <dl className={s.headerMetrics}>
+            <div className={s.headerMetric}><dt>Lookup key</dt><dd>{st.lookupKey}</dd></div>
+            <div className={s.headerMetric} data-tone={isBroken ? "warn" : "good"}><dt>Healthy pods</dt><dd>{st.healthy}</dd></div>
+            <div className={s.headerMetric} data-tone={isBroken ? "bad" : "good"}><dt>Failed calls</dt><dd>{st.failed}</dd></div>
+            <div className={s.headerMetric} data-tone={hasReg ? "good" : "warn"}><dt>Config edits</dt><dd>{st.edits}</dd></div>
+          </dl>
+          <span className={s.stageHint}>Hover/click any block for data</span>
         </div>
 
         {/* Clean Isometric 3D Stage (mirrors Monolith Step 2 look + hover tooltips!) */}
         <div className={s.isoStageWrap}>
           <svg
             className={s.svg}
-            viewBox="0 0 760 356"
+            viewBox="0 0 760 374"
             role="img"
             aria-label="Clean isometric 3D service discovery diagram — hover or click Checkout, Registry, or Pods to inspect live JSON payloads"
           >
@@ -995,7 +980,7 @@ export function DiscoveryJourneyScene({ at, onPick }: { at: number; onPick?: (id
               </>
             )}
 
-            {/* TRUE Isometric 3D Blocks */}
+            {/* TRUE Isometric 3D Blocks — active node carries data-point-now so PanelLink ALWAYS connects cleanly into the right panel */}
             <IsoSlab
               cx={134}
               cy={178}
@@ -1012,6 +997,7 @@ export function DiscoveryJourneyScene({ at, onPick }: { at: number; onPick?: (id
               titleColor="#1e3568"
               subColor={isBroken ? "#a8402f" : "#2f4f9a"}
               active={activeTipId === "checkout"}
+              pointNow={idx === 0}
               ariaLabel="Inspect Checkout service live data"
               onHover={() => setHovered("checkout")}
               onLeave={() => setHovered(null)}
@@ -1026,6 +1012,7 @@ export function DiscoveryJourneyScene({ at, onPick }: { at: number; onPick?: (id
               h={38}
               enabled={hasReg}
               active={activeTipId === "registry" || idx === 2 || idx === 3}
+              pointNow={idx === 2 || idx === 3}
               title="Registry"
               sub={hasReg ? (isScaled ? "4 live IPs" : ".4, .9 UP") : "(not used yet)"}
               onHover={() => setHovered("registry")}
@@ -1072,6 +1059,7 @@ export function DiscoveryJourneyScene({ at, onPick }: { at: number; onPick?: (id
               titleColor={isBroken ? "#7c271b" : "#244019"}
               subColor={isBroken ? "#a8402f" : "#3d6b26"}
               active={activeTipId === "podB" || isBroken || idx === 4}
+              pointNow={idx === 1 || idx === 4}
               ariaLabel="Inspect Pod B live data"
               onHover={() => setHovered("podB")}
               onLeave={() => setHovered(null)}
@@ -1097,6 +1085,7 @@ export function DiscoveryJourneyScene({ at, onPick }: { at: number; onPick?: (id
                   titleColor="#244019"
                   subColor="#3d6b26"
                   active={activeTipId === "podC"}
+                  pointNow={idx === 5}
                   ariaLabel="Inspect Pod C live data"
                   onHover={() => setHovered("podC")}
                   onLeave={() => setHovered(null)}
@@ -1183,18 +1172,33 @@ export function DiscoveryJourneyScene({ at, onPick }: { at: number; onPick?: (id
             </div>
           )}
         </div>
-
-        <div style={{ marginTop: 8, padding: "7px 12px", borderRadius: 10, background: "#f7f5f0", border: "1.4px solid #e2d6c6", fontSize: 12, fontWeight: 600 }}>
-          {st.note}
-        </div>
       </div>
 
-      <dl className={s.metrics}>
-        <div className={s.metric}><dt>Lookup key</dt><dd>{st.lookupKey}</dd></div>
-        <div className={s.metric} data-tone={isBroken ? "warn" : "good"}><dt>Healthy pods</dt><dd>{st.healthy}</dd></div>
-        <div className={s.metric} data-tone={isBroken ? "bad" : "good"}><dt>Failed calls</dt><dd>{st.failed}</dd></div>
-        <div className={s.metric} data-tone={hasReg ? "good" : "warn"}><dt>Config edits</dt><dd>{st.edits}</dd></div>
-      </dl>
+      {/* 6 scenario pills moved BELOW the diagram (matches Monolith Step 2 footer bar!) */}
+      <div className={s.footerBar}>
+        <div className={s.pillGroup} role="group" aria-label="End-to-end discovery step">
+          {JOURNEY_STEPS.map((item, i) => (
+            <button
+              key={item.label}
+              type="button"
+              className={s.footerPill}
+              data-tone={i === 1 ? "bad" : i >= 4 ? "good" : undefined}
+              aria-pressed={idx === i}
+              onClick={() => pick(i)}
+            >
+              {item.label}
+            </button>
+          ))}
+        </div>
+        <div className={s.footerNote}>{st.note}</div>
+      </div>
+
+      <div className={s.dotLegend} aria-hidden>
+        <span><i className={s.legDot} style={{ background: "#5c86d6" }} />request</span>
+        <span><i className={s.legDot} style={{ background: "#f3d48a" }} />heartbeat / lookup</span>
+        <span><i className={s.legDot} style={{ background: "#76c070" }} />register / healthy</span>
+        <span><i className={s.legDot} style={{ background: "#e87a6a" }} />failed call</span>
+      </div>
     </div>
   );
 }

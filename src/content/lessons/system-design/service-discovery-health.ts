@@ -148,13 +148,19 @@ export const serviceDiscoveryLesson: Lesson = {
               rpCard(
                 "tip",
                 "Think of it like…",
-                "Writing your friend's phone number on a <b>sticky note</b>. Works great until they buy a new SIM card!",
+                "Writing your friend's phone number on a <b>sticky note</b>. It works fine today—until they buy a new SIM card and never tell you!",
               ) +
               rpCard(
                 "what",
-                "What happens",
-                "Checkout stores raw IP addresses right inside its config file. Fine for 2 static VMs, terrible in cloud/Kubernetes where pods restart constantly.",
-              ),
+                "What happens here",
+                "Checkout keeps a hardcoded list of raw server IP addresses inside its own config file (click <b>Checkout svc</b> on the diagram to see the exact JSON).",
+              ) +
+              rpCard(
+                "why",
+                "Why it matters",
+                "Fine for 2 static office VMs that stay on all year. Completely breaks down in cloud/Kubernetes where pods restart and get brand-new IPs every day.",
+              ) +
+              rpCard("bad", "Main downside", "Adding, moving, or replacing even ONE payment server forces someone to manually edit and redeploy Checkout."),
           },
           {
             label: "Step 2: Pod B Restarts — Old IP Fails!",
@@ -163,9 +169,19 @@ export const serviceDiscoveryLesson: Lesson = {
               rpPill("50% requests fail!", "bad") +
               rpFlow("Checkout", "Dials dead 10.0.0.5 → ECONNREFUSED", "bad") +
               rpCard(
+                "tip",
+                "Think of it like…",
+                "Calling your friend's <b>old disconnected number</b> while they are standing right down the street with a new phone.",
+              ) +
+              rpCard(
                 "bad",
-                "Why it broke",
-                "A deploy replaced Pod B at a brand-new IP (<code>10.0.0.9:8080</code>). Because Checkout's <code>config.json</code> is stale, half of all payments crash until a human edits and redeploys Checkout!",
+                "What just broke",
+                "A deploy or crash replaced Pod B at a brand-new IP (<code>10.0.0.9:8080</code>). Because Checkout's <code>config.json</code> is still stuck on <code>.5</code>, half of all customer payments fail with <b>ECONNREFUSED</b>!",
+              ) +
+              rpCard(
+                "why",
+                "Why it hurts real users",
+                "Pod A (<code>.4</code>) keeps succeeding while Pod B (<code>.5</code>) drops every request—so shoppers see random checkout errors until a human edits and redeploys Checkout.",
               ),
           },
           {
@@ -175,9 +191,19 @@ export const serviceDiscoveryLesson: Lesson = {
               rpPill("Auto-register + heartbeat", "ok") +
               rpFlow("Pod B (.9)", "POST /register → Registry", "ok") +
               rpCard(
+                "tip",
+                "Think of it like…",
+                "Checking into a <b>hotel lobby directory</b> the moment you arrive—now the front desk knows exactly which room (IP) you're in!",
+              ) +
+              rpCard(
                 "what",
-                "What data gets stored?",
-                "The Registry stores a live phonebook mapping <code>payments</code> → list of <b>IP:port</b>, <b>health status</b>, <b>zone</b>, and <b>TTL countdown</b>.",
+                "What gets saved",
+                "On startup, Pod B sends <code>POST /register</code> to the golden Registry cylinder (click <b>Registry</b> to view its live table): service name <code>payments</code>, IP:port, zone, and a <b>15 s TTL</b> heartbeat clock.",
+              ) +
+              rpCard(
+                "good",
+                "Big win",
+                "Zero humans touched any config file! Both <code>.4</code> and <code>.9</code> now keep themselves fresh by sending heartbeats every 5 seconds.",
               ),
           },
           {
@@ -187,9 +213,19 @@ export const serviceDiscoveryLesson: Lesson = {
               rpPill("Name, never raw IP!", "ok") +
               rpFlow("GET /lookup?name=payments", "[.4, .9] (2 ms)", "ok") +
               rpCard(
+                "tip",
+                "Think of it like…",
+                "Searching <b>'Mom'</b> in your phone contacts instead of memorizing 10 random digits.",
+              ) +
+              rpCard(
+                "what",
+                "What happens",
+                "Checkout stops storing raw IPs and simply asks the Registry for the logical name <code>payments</code>. The Registry replies with every healthy IP (<code>.4</code> and <code>.9</code>).",
+              ) +
+              rpCard(
                 "good",
-                "Golden rule",
-                "Checkout asks for the logical name <code>payments</code> instead of memorizing temporary IP addresses. It also caches the result briefly (e.g. 10 s) so it doesn't hit the Registry on every call.",
+                "Smart caching rule",
+                "Checkout caches that answer locally for ~10 s so it doesn't hit the Registry on every single customer order—faster AND protects the Registry from traffic spikes!",
               ),
           },
           {
@@ -200,8 +236,13 @@ export const serviceDiscoveryLesson: Lesson = {
               rpFlow("Checkout", "POST 10.0.0.9:8080/charge → 200 OK", "ok") +
               rpCard(
                 "what",
-                "Discovery + Load Balancing",
-                "<b>Service Discovery</b> gives Checkout the list of live candidates (<code>.4</code> and <code>.9</code>). <b>Load Balancing</b> (e.g. round-robin) picks one healthy pod to send the charge request!",
+                "Discovery vs Load Balancing",
+                "Interviewers love this clean split: <b>Service Discovery</b> gives Checkout the list of healthy candidates (<code>.4</code>, <code>.9</code>). <b>Load Balancing</b> (e.g. round-robin) picks ONE pod for this request.",
+              ) +
+              rpCard(
+                "good",
+                "What the user feels",
+                "Zero failed orders, zero manual config edits, and instant routing straight to the new Pod B (click <b>Pod B</b> to inspect the <code>200 OK</code> payload).",
               ),
           },
           {
@@ -211,9 +252,19 @@ export const serviceDiscoveryLesson: Lesson = {
               rpPill("Effortless scaling ✓", "ok") +
               rpFlow("Pods C & D boot", "Auto-register → Checkout uses all 4", "ok") +
               rpCard(
+                "tip",
+                "Think of it like…",
+                "A restaurant opening <b>2 extra checkout counters</b> during a dinner rush—customers automatically split across all 4 without memorizing counter numbers.",
+              ) +
+              rpCard(
                 "good",
                 "Why every cloud uses this",
                 "During a flash sale, autoscaling adds <code>.12</code> and <code>.14</code>. They register in ~100 ms and immediately receive traffic—<b>zero config edits, zero Checkout redeploys!</b>",
+              ) +
+              rpCard(
+                "why",
+                "Interview takeaway",
+                "Whether you run 2 pods or 400 pods, callers only ever know ONE stable name: <code>payments</code>.",
               ),
           },
         ],
