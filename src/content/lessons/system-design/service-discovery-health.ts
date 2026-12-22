@@ -83,9 +83,13 @@ export const serviceDiscoveryLesson: Lesson = {
               rpCard(
                 "what",
                 "What it is",
-                "The calling service queries a registry (like <b>Consul</b> or <b>Eureka</b>) to get live IPs, picks one itself (load balancing), and connects directly.",
+                "The calling service asks a registry (like <b>Consul</b> or <b>Eureka</b>) for live IPs, picks one itself (taking turns — called <i>load balancing</i>), and connects straight to that pod.",
               ) +
-              rpCard("bad", "Trade-off", "Every programming language in your company needs a smart lookup library and caching logic."),
+              rpCard(
+                "bad",
+                "Trade-off",
+                "Every programming language your teams use (Python, Java, Go) needs a helper library (SDK) to look up and cache those IPs.",
+              ),
           },
           {
             label: "Server-side Discovery",
@@ -103,7 +107,11 @@ export const serviceDiscoveryLesson: Lesson = {
                 "What it is",
                 "Callers send traffic to one stable address (like <code>payments:8080</code>). A load balancer or <b>Kubernetes Service</b> looks up ready pods and forwards the call.",
               ) +
-              rpCard("good", "Big win", "Callers stay completely simple—zero discovery SDK needed in any language!"),
+              rpCard(
+                "good",
+                "Big win",
+                "Callers stay completely simple—no extra helper code (SDK) needed in Python, Java, Go, or anything else!",
+              ),
           },
           {
             label: "DNS-based Discovery",
@@ -121,7 +129,11 @@ export const serviceDiscoveryLesson: Lesson = {
                 "What it is",
                 "A DNS server returns IP addresses with a <b>TTL</b> (cache timer, e.g. 30 s). Works with literally every client without extra code.",
               ) +
-              rpCard("bad", "Watch out", "Operating systems and JVMs aggressively cache DNS answers—so dead IPs stay around until the TTL expires."),
+              rpCard(
+                "bad",
+                "Watch out",
+                "Computers and Java apps aggressively remember (cache) old DNS answers—so dead IPs keep getting dialed until the TTL timer expires.",
+              ),
           },
         ],
       },
@@ -176,7 +188,7 @@ export const serviceDiscoveryLesson: Lesson = {
               rpCard(
                 "bad",
                 "What just broke",
-                "A deploy or crash replaced Pod B at a brand-new IP (<code>10.0.0.9:8080</code>). Because Checkout's <code>config.json</code> is still stuck on <code>.5</code>, half of all customer payments fail with <b>ECONNREFUSED</b>!",
+                "A deploy or crash replaced Pod B at a brand-new IP (<code>10.0.0.9:8080</code>). Because Checkout's <code>config.json</code> is still stuck on <code>.5</code>, half of all customer payments fail with <b>ECONNREFUSED</b> (<i>“nobody is listening here!”</i>).",
               ) +
               rpCard(
                 "why",
@@ -235,9 +247,14 @@ export const serviceDiscoveryLesson: Lesson = {
               rpPill("200 OK · 0% errors", "ok") +
               rpFlow("Checkout", "POST 10.0.0.9:8080/charge → 200 OK", "ok") +
               rpCard(
+                "tip",
+                "Think of it like…",
+                "<b>Service Discovery</b> is Google Maps showing you which pizza shops are open right now. <b>Load Balancing</b> is picking one shop to order from!",
+              ) +
+              rpCard(
                 "what",
                 "Discovery vs Load Balancing",
-                "Interviewers love this clean split: <b>Service Discovery</b> gives Checkout the list of healthy candidates (<code>.4</code>, <code>.9</code>). <b>Load Balancing</b> (e.g. round-robin) picks ONE pod for this request.",
+                "Checkout gets the live list (<code>.4</code>, <code>.9</code>) from discovery, then uses <b>round-robin</b> (taking turns: A, B, A, B) to pick one pod for this request.",
               ) +
               rpCard(
                 "good",
@@ -347,6 +364,11 @@ export const serviceDiscoveryLesson: Lesson = {
               rpPill("Stale window begins!", "warn") +
               rpFlow("Pod B dead", "Still listed in Registry!", "bad") +
               rpCard(
+                "tip",
+                "Think of it like…",
+                "Unplugging a friend's Wi-Fi router—they disappear without getting a chance to text you <i>“bye!”</i>",
+              ) +
+              rpCard(
                 "bad",
                 "Why can't it say goodbye?",
                 "If a server loses power, runs out of memory, or crashes hard, the dead program <b>cannot send a delete message</b>. The Registry simply hasn't noticed yet!",
@@ -363,6 +385,11 @@ export const serviceDiscoveryLesson: Lesson = {
             text:
               rpPill("2 of 3 beats missed", "bad") +
               rpFlow("GET payments", "Returns dead Pod B!", "bad") +
+              rpCard(
+                "tip",
+                "Think of it like…",
+                "A shop that closed 5 minutes ago, but nobody flipped the door sign from <b>OPEN</b> to <b>CLOSED</b> yet!",
+              ) +
               rpCard(
                 "what",
                 "What is a stale window?",
@@ -388,7 +415,7 @@ export const serviceDiscoveryLesson: Lesson = {
               rpCard(
                 "tip",
                 "Classic trade-off",
-                "A super-short TTL (e.g. 2 s) catches crashes faster, but risks falsely kicking out live pods during brief GC pauses or network blips!",
+                "A super-short TTL (e.g. 2 s) catches crashes faster, but risks falsely kicking out live pods during tiny 1-second memory cleanups or Wi-Fi blips!",
               ),
           },
           {
@@ -447,7 +474,11 @@ export const serviceDiscoveryLesson: Lesson = {
                 "Think of it like…",
                 "<b>Liveness</b> checks if you're unconscious (call an ambulance / restart). <b>Readiness</b> checks if you're busy cooking (don't seat new guests yet).",
               ) +
-              rpCard("what", "When to fail /livez", "Only when the process itself is unrecoverably stuck—like a deadlock or frozen event loop."),
+              rpCard(
+                "what",
+                "When to fail /livez",
+                "Only when the app itself is unrecoverably stuck—like a <b>deadlock</b> (two tasks frozen waiting on each other forever) where waiting will never fix it.",
+              ),
           },
           {
             label: "Warming Cache → Hold Traffic",
@@ -474,11 +505,20 @@ export const serviceDiscoveryLesson: Lesson = {
               rpPill("Classic trap!", "bad") +
               rpFlow("DB blip + deep /livez", "ALL pods restart together!", "bad") +
               rpCard(
+                "tip",
+                "Think of it like…",
+                "Firing <b>all 40 cashiers</b> just because the store's card machine lost Wi-Fi for 8 seconds—it makes the line 10× worse!",
+              ) +
+              rpCard(
                 "bad",
                 "Why deep checks cause outages",
-                "If every pod's <code>/livez</code> queries Postgres, a 5-second DB hiccup crash-restarts your ENTIRE fleet at once—turning a blip into a 20-minute outage!",
+                "If every pod's <code>/livez</code> queries Postgres, a tiny DB hiccup crash-restarts your ENTIRE fleet at once—turning an 8 s blip into a 20-minute outage!",
               ) +
-              rpCard("tip", "Best practice", "Keep <code>/livez</code> fast & local (just 'can my process handle a ping?'). Check tuning thresholds + add jitter so checks don't spike together."),
+              rpCard(
+                "good",
+                "Best practice",
+                "Keep <code>/livez</code> fast &amp; local (just <i>“can my app reply to a ping?”</i>), and add <b>jitter</b> (small random delays) so all 40 pods don't ping at the exact same second.",
+              ),
           },
         ],
       },
@@ -518,7 +558,8 @@ export const serviceDiscoveryLesson: Lesson = {
                 "Think of it like…",
                 "Saving the phone numbers of <b>3 office desks</b> that never move. You don't need a full call-center directory!",
               ) +
-              rpCard("what", "Why DNS wins here", "Zero extra servers to run or monitor when IPs barely ever change."),
+              rpCard("what", "Why DNS wins here", "Zero extra servers to run or monitor when IPs barely ever change.") +
+              rpCard("why", "When to upgrade later", "Once you start deploying daily or autoscaling servers up and down, switch to platform discovery."),
           },
           {
             label: "Case 2: Kubernetes With Autoscaling",
@@ -531,7 +572,8 @@ export const serviceDiscoveryLesson: Lesson = {
                 "Think of it like…",
                 "Calling a <b>hotel front desk</b>. You dial one easy number and they connect you to whichever staff member is free!",
               ) +
-              rpCard("good", "Big win", "Kubernetes tracks every booting/dying pod automatically — zero discovery code inside your app."),
+              rpCard("good", "Big win", "Kubernetes tracks every booting/dying pod automatically — zero discovery code inside your app.") +
+              rpCard("why", "Beginner tip", "This is the default choice for almost every modern microservice interview unless there's a multi-cloud reason not to."),
           },
           {
             label: "Case 3: Multi-Region, 20 Teams",
@@ -540,11 +582,20 @@ export const serviceDiscoveryLesson: Lesson = {
               rpPill("Zero extra proxy hop", "ok") +
               rpFlow("Caller SDK", "Ask Consul → dial nearest pod directly", "ok") +
               rpCard(
+                "tip",
+                "Think of it like…",
+                "Keeping a live map on your own dashboard so you drive straight to the closest open store—no middle receptionist hop!",
+              ) +
+              rpCard(
                 "what",
                 "When to use this",
-                "When services span multiple clouds and you want the lowest possible latency with no middle load balancer hop.",
+                "When services run across multiple clouds/regions and you need ultra-low latency with zero extra proxy hop.",
               ) +
-              rpCard("bad", "Watch out", "Every language your teams use needs the registry lookup SDK."),
+              rpCard(
+                "bad",
+                "Watch out",
+                "Every programming language your teams use needs a discovery helper library (SDK) to talk to Consul or Eureka.",
+              ),
           },
           {
             label: "Case 4: Registry Goes Down!",
@@ -557,7 +608,8 @@ export const serviceDiscoveryLesson: Lesson = {
                 "Think of it like…",
                 "Even if Google Contacts is down for 2 minutes, you can still dial friends from your <b>Recent Calls</b> list!",
               ) +
-              rpCard("good", "Life-saving rule", "Never turn a brief Registry blip into a total app outage. Keep serving from cached healthy IPs."),
+              rpCard("good", "Life-saving rule", "Never turn a brief Registry blip into a total app outage. Keep serving from cached healthy IPs until the Registry returns.") +
+              rpCard("bad", "When to stop trusting cache", "If the Registry stays dead for hours and many pods moved, stop retrying stale IPs and fail fast cleanly."),
           },
         ],
       },
@@ -633,7 +685,7 @@ export const serviceDiscoveryLesson: Lesson = {
               rpCard(
                 "what",
                 "Say this in simple words",
-                "<i>“Failing <b>/livez</b> restarts a frozen container (like a deadlock). Failing <b>/readyz</b> keeps the pod alive and just pauses user traffic while it loads its cache or finishes active orders before deploy.”</i>",
+                "<i>“Failing <b>/livez</b> restarts a frozen container (like a deadlock — two tasks stuck waiting on each other). Failing <b>/readyz</b> keeps the pod alive and just pauses user traffic while it loads its cache or finishes active orders before deploy.”</i>",
               ) +
               rpCard(
                 "bad",
@@ -677,7 +729,7 @@ export const serviceDiscoveryLesson: Lesson = {
               rpCard(
                 "what",
                 "Say this in simple words",
-                "<i>“Two safety nets: first, run multiple copies of the Registry (Raft quorum) so one crash doesn't kill it. Second, Checkout keeps calling its 40-second saved list of healthy pods until the Registry comes back.”</i>",
+                "<i>“Two safety nets: first, run multiple backup copies of the Registry (they stay in sync so one crash never loses the phonebook). Second, Checkout keeps calling its 40-second saved list of healthy pods until the Registry comes back.”</i>",
               ) +
               rpCard(
                 "bad",
