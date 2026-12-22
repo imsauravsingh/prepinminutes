@@ -23,6 +23,7 @@ import {
   DiscoveryStylesScene,
 } from "./DiscoveryScene";
 import { QueueChooseScene, QueueDlqScene, QueueShapesScene, QueueVisibilityScene } from "./QueueScene";
+import { AcidChooseScene, AcidInterviewScene, AcidMvccScene, AcidPillarsScene, AcidTransferScene } from "./AcidScene";
 import { StorageChooseScene, StorageDurabilityScene, StorageMultipartScene, StorageTypesScene } from "./StorageScene";
 import { InterviewAnswerScene, type InterviewAnswerSpec } from "./InterviewAnswerScene";
 import { PimDecide } from "../decide/PimDecide";
@@ -228,6 +229,47 @@ export type StepScene =
       promoteMoment?: boolean;
       sectionLabel?: string;
       moments: { label: string; text: string; html?: boolean }[];
+    }
+  /** ACID & Transactions interactive 3D scenes. */
+  | {
+      kind: "acid-pillars";
+      fill?: boolean;
+      expand?: boolean;
+      promoteMoment?: boolean;
+      sectionLabel?: string;
+      moments: { label: string; text: string; html?: boolean }[];
+    }
+  | {
+      kind: "acid-transfer";
+      fill?: boolean;
+      expand?: boolean;
+      promoteMoment?: boolean;
+      sectionLabel?: string;
+      moments: { label: string; text: string; html?: boolean }[];
+    }
+  | {
+      kind: "acid-mvcc";
+      fill?: boolean;
+      expand?: boolean;
+      promoteMoment?: boolean;
+      sectionLabel?: string;
+      moments: { label: string; text: string; html?: boolean }[];
+    }
+  | {
+      kind: "acid-choose";
+      fill?: boolean;
+      expand?: boolean;
+      promoteMoment?: boolean;
+      sectionLabel?: string;
+      moments: { label: string; text: string; html?: boolean }[];
+    }
+  | {
+      kind: "acid-interview";
+      fill?: boolean;
+      expand?: boolean;
+      promoteMoment?: boolean;
+      sectionLabel?: string;
+      moments: { label: string; text: string; html?: boolean }[];
     };
 type Fact = { name: string; value: string; bad?: boolean };
 
@@ -325,6 +367,11 @@ export function StepPicture({ scene, at, onPick }: { scene: StepScene; at: numbe
   if (scene.kind === "storage-multipart") return <StorageMultipartScene at={i} onPick={onPick} />;
   if (scene.kind === "storage-durability") return <StorageDurabilityScene at={i} onPick={onPick} />;
   if (scene.kind === "storage-choose") return <StorageChooseScene at={i} onPick={onPick} />;
+  if (scene.kind === "acid-pillars") return <AcidPillarsScene at={i} onPick={onPick} />;
+  if (scene.kind === "acid-transfer") return <AcidTransferScene at={i} onPick={onPick} />;
+  if (scene.kind === "acid-mvcc") return <AcidMvccScene at={i} onPick={onPick} />;
+  if (scene.kind === "acid-choose") return <AcidChooseScene at={i} onPick={onPick} />;
+  if (scene.kind === "acid-interview") return <AcidInterviewScene at={i} onPick={onPick} />;
   const f = DRAIN[Math.min(i, DRAIN.length - 1)];
   const facts: Fact[] = [
     { name: "Node A connections", value: fmt(f.a.n) },

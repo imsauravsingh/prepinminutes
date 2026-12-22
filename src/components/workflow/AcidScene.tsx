@@ -1,0 +1,1185 @@
+"use client";
+
+/*
+ * Bespoke interactive 3D scenes for ACID & Transactions:
+ *   - AcidPillarsScene:   Step 1 — 4 ACID pillars + bottom-routed connector + dynamic "At a glance" card
+ *   - AcidTransferScene:  Step 2 — Open isometric 3D bank transfer w/ top-left metrics, flicker-free tooltips & bottom pills
+ *   - AcidMvccScene:      Step 4 — Visual MVCC row versions (v1 vs v2) + 4 Isolation Levels matrix (stepped 1..7)
+ *   - AcidChooseScene:    Step 5 — Bespoke 3D decision diagrams for 4 real-world concurrency cases
+ *   - AcidInterviewScene: Step 6 — Full interactive Interview Whiteboard synced 1-to-1 with right panel + dynamic anchors
+ *
+ * Uses 5 custom 3D pastel clay icons in public/icons/acid/ (42 KB total).
+ * Strictly follows docs/INTERMEDIATE_LESSONS_MASTER_BLUEPRINT.md.
+ */
+import { useState } from "react";
+import s from "./AcidScene.module.css";
+
+type AcidIcon = "vault" | "ledger" | "snapshot" | "wal" | "buyer";
+
+const ICON_3D: Record<AcidIcon, string> = {
+  vault: "/icons/acid/vault.jpg",
+  ledger: "/icons/acid/ledger.jpg",
+  snapshot: "/icons/acid/snapshot.jpg",
+  wal: "/icons/acid/wal.jpg",
+  buyer: "/icons/acid/buyer.jpg",
+};
+
+function Icon3D({ name, size = 28, medallion = false }: { name: AcidIcon; size?: number; medallion?: boolean }) {
+  const img = (
+    <img src={ICON_3D[name]} alt="" aria-hidden width={size} height={size} className={s.icon3d} style={{ width: size, height: size }} />
+  );
+  if (!medallion) return img;
+  return <span className={s.iconMedallion}>{img}</span>;
+}
+
+function SvgCard3D({
+  x,
+  y,
+  w,
+  h,
+  topFill = "#fff",
+  lipFill = "#cfc7bb",
+  stroke = "#2a2622",
+  dashed = false,
+  dim = false,
+  icon,
+  iconSize = 34,
+  title,
+  titleColor = "#2a2622",
+  titleSize = 12,
+  sub,
+  subColor = "#4f473f",
+  subSize = 9.5,
+  extra,
+}: {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  topFill?: string;
+  lipFill?: string;
+  stroke?: string;
+  dashed?: boolean;
+  dim?: boolean;
+  icon: AcidIcon;
+  iconSize?: number;
+  title: string;
+  titleColor?: string;
+  titleSize?: number;
+  sub?: string;
+  subColor?: string;
+  subSize?: number;
+  extra?: string;
+}) {
+  const rx = 14;
+  const depth = 6;
+  const pad = 9;
+  const textX = x + pad + iconSize + 10 + (w - pad - iconSize - 16) / 2;
+  const midY = y + h / 2;
+  return (
+    <g opacity={dim ? 0.45 : 1}>
+      <rect x={x} y={y + depth} width={w} height={h} rx={rx} fill={lipFill} stroke={dashed ? "#b8ab9a" : stroke} strokeWidth={dashed ? 1.5 : 1.9} strokeDasharray={dashed ? "5 4" : undefined} />
+      <rect x={x} y={y} width={w} height={h} rx={rx} fill={topFill} stroke={stroke} strokeWidth={2.2} strokeDasharray={dashed ? "5 4" : undefined} />
+      <rect x={x + pad} y={midY - iconSize / 2 - 2} width={iconSize + 4} height={iconSize + 4} rx="9" fill="#fff" stroke="#e2d6c6" strokeWidth="1.3" />
+      <image href={ICON_3D[icon]} x={x + pad + 2} y={midY - iconSize / 2} width={iconSize} height={iconSize} className={s.svgIcon3d} />
+      <text x={textX} y={sub ? (extra ? midY - 12 : midY - 5) : midY + 4} textAnchor="middle" fontSize={titleSize} fontWeight="800" fill={titleColor}>
+        {title}
+      </text>
+      {sub && (
+        <text x={textX} y={extra ? midY + 5 : midY + 12} textAnchor="middle" fontSize={subSize} fontWeight="700" fill={subColor}>
+          {sub}
+        </text>
+      )}
+      {extra && (
+        <text x={textX} y={midY + 19} textAnchor="middle" fontSize={subSize - 0.8} fontWeight="600" fill="#6f665c">
+          {extra}
+        </text>
+      )}
+    </g>
+  );
+}
+
+/** True isometric 3D diamond slab matching Monolith Step 2 / Service Discovery Step 2 aesthetic. */
+function IsoSlab({
+  cx,
+  cy,
+  hw = 58,
+  hh = 28,
+  depth = 20,
+  top,
+  left,
+  right,
+  stroke = "#2a2622",
+  active = false,
+  pointNow = false,
+  accent = "#2f4f9a",
+  icon,
+  title,
+  sub,
+  titleColor = "#2a2622",
+  subColor = "#4f473f",
+  onHover,
+  onLeave,
+  onClick,
+  ariaLabel,
+}: {
+  cx: number;
+  cy: number;
+  hw?: number;
+  hh?: number;
+  depth?: number;
+  top: string;
+  left: string;
+  right: string;
+  stroke?: string;
+  active?: boolean;
+  pointNow?: boolean;
+  accent?: string;
+  icon: AcidIcon;
+  title: string;
+  sub: string;
+  titleColor?: string;
+  subColor?: string;
+  onHover?: () => void;
+  onLeave?: () => void;
+  onClick?: () => void;
+  ariaLabel: string;
+}) {
+  const topP = `M ${cx} ${cy - hh} L ${cx + hw} ${cy} L ${cx} ${cy + hh} L ${cx - hw} ${cy} Z`;
+  const leftP = `M ${cx - hw} ${cy} L ${cx} ${cy + hh} L ${cx} ${cy + hh + depth} L ${cx - hw} ${cy + depth} Z`;
+  const rightP = `M ${cx} ${cy + hh} L ${cx + hw} ${cy} L ${cx + hw} ${cy + depth} L ${cx} ${cy + hh + depth} Z`;
+  const sil = `M ${cx} ${cy - hh} L ${cx + hw} ${cy} L ${cx + hw} ${cy + depth} L ${cx} ${cy + hh + depth} L ${cx - hw} ${cy + depth} L ${cx - hw} ${cy} Z`;
+  const shadow = `M ${cx} ${cy - hh + depth + 10} L ${cx + hw + 2} ${cy + depth + 10} L ${cx} ${cy + hh + depth + 10} L ${cx - hw - 2} ${cy + depth + 10} Z`;
+  return (
+    <g
+      className={s.isoNode}
+      data-focused={active ? "true" : undefined}
+      onMouseEnter={onHover}
+      onMouseLeave={onLeave}
+      onPointerEnter={onHover}
+      onPointerLeave={onLeave}
+      onClick={(e) => {
+        e.stopPropagation();
+        onClick?.();
+      }}
+      role="button"
+      tabIndex={0}
+      aria-label={ariaLabel}
+      onFocus={onHover}
+      onBlur={onLeave}
+      onKeyDown={(e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          onClick?.();
+        }
+      }}
+    >
+      <path d={shadow} fill="rgba(42,38,34,0.10)" />
+      {active && <ellipse cx={cx} cy={cy + depth + 4} rx={hw + 8} ry={hh + 6} fill="none" stroke={accent} strokeWidth="2.4" className={s.pulseHalo} />}
+      <path d={leftP} fill={left} />
+      <path d={rightP} fill={right} />
+      <path d={topP} fill={top} />
+      <path d={`M ${cx - hw + 5} ${cy} L ${cx} ${cy - hh + 3} L ${cx + hw - 5} ${cy}`} fill="none" stroke="rgba(255,255,255,0.78)" strokeWidth="1.6" strokeLinecap="round" />
+      <path d={sil} fill="none" stroke={stroke} strokeWidth={active ? 2.6 : 2} strokeLinejoin="round" />
+      <image href={ICON_3D[icon]} x={cx - 14} y={cy - 18} width="28" height="28" className={s.svgIcon3d} />
+      <text x={cx} y={cy + hh + depth + 16} textAnchor="middle" fontSize="11.8" fontWeight="800" fill={titleColor}>
+        {title}
+      </text>
+      <text x={cx} y={cy + hh + depth + 29} textAnchor="middle" fontSize="9.8" fontWeight="700" fill={subColor}>
+        {sub}
+      </text>
+      {pointNow && <rect data-point-now="" x={cx - 1} y={cy + hh + depth + 35} width="2" height="2" fill="transparent" />}
+    </g>
+  );
+}
+
+function IsoCylinder({
+  cx,
+  cy,
+  rx = 50,
+  ry = 17,
+  h = 38,
+  active = false,
+  pointNow = false,
+  title,
+  sub,
+  topFill = "#f2eaf9",
+  bodyFill = "#d3c3f0",
+  ink = "#5b3b96",
+  icon = "wal",
+  onHover,
+  onLeave,
+  onClick,
+}: {
+  cx: number;
+  cy: number;
+  rx?: number;
+  ry?: number;
+  h?: number;
+  active?: boolean;
+  pointNow?: boolean;
+  title: string;
+  sub: string;
+  topFill?: string;
+  bodyFill?: string;
+  ink?: string;
+  icon?: AcidIcon;
+  onHover?: () => void;
+  onLeave?: () => void;
+  onClick?: () => void;
+}) {
+  return (
+    <g
+      className={s.isoNode}
+      data-focused={active ? "true" : undefined}
+      onMouseEnter={onHover}
+      onMouseLeave={onLeave}
+      onPointerEnter={onHover}
+      onPointerLeave={onLeave}
+      onClick={(e) => {
+        e.stopPropagation();
+        onClick?.();
+      }}
+      role="button"
+      tabIndex={0}
+      aria-label={`Inspect ${title}`}
+      onFocus={onHover}
+      onBlur={onLeave}
+      onKeyDown={(e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          onClick?.();
+        }
+      }}
+    >
+      <ellipse cx={cx} cy={cy + h + 11} rx={rx + 2} ry={ry} fill="rgba(42,38,34,0.10)" />
+      {active && <ellipse cx={cx} cy={cy + h + 4} rx={rx + 8} ry={ry + 6} fill="none" stroke={ink} strokeWidth="2.4" className={s.pulseHalo} />}
+      <path d={`M ${cx - rx} ${cy} v${h} a${rx} ${ry} 0 0 0 ${rx * 2} 0 v-${h} Z`} fill={bodyFill} stroke="#2a2622" strokeWidth={active ? 2.6 : 2} />
+      <ellipse data-point-now={pointNow ? "" : undefined} cx={cx} cy={cy} rx={rx} ry={ry} fill={topFill} stroke="#2a2622" strokeWidth={active ? 2.6 : 2} />
+      <image href={ICON_3D[icon]} x={cx - 14} y={cy - 14} width="28" height="28" className={s.svgIcon3d} />
+      <text x={cx} y={cy + h + ry + 15} textAnchor="middle" fontSize="11.8" fontWeight="800" fill="#2a2622">
+        {title}
+      </text>
+      <text x={cx} y={cy + h + ry + 28} textAnchor="middle" fontSize="9.8" fontWeight="700" fill={ink}>
+        {sub}
+      </text>
+    </g>
+  );
+}
+
+/* ---------- 1. STEP 1: FOUR ACID PILLARS + BOTTOM-ROUTED CONNECTOR ---------- */
+
+const PILLARS = [
+  {
+    id: "a",
+    letter: "A",
+    title: "Atomicity",
+    icon: "vault" as const,
+    meta: "All steps succeed, or NONE do",
+    tag: "All or Nothing",
+    pointers: [
+      { label: "Simple Promise", text: "A multi-step task behaves like one unbreakable action." },
+      { label: "Real Example", text: "Debit Alice ₹500 AND credit Bob ₹500 — never just one!" },
+      { label: "If Power Cuts Mid-Way", text: "Database rolls back Alice's debit automatically." },
+      { label: "How DB Does It", text: "Undo log reverses every unfinished change on crash." },
+    ],
+    pro: "Never leaves money floating in thin air after a crash.",
+    con: "Does NOT cover separate databases (use a Saga across services).",
+  },
+  {
+    id: "c",
+    letter: "C",
+    title: "Consistency",
+    icon: "ledger" as const,
+    meta: "Rules stay true before & after",
+    tag: "No Broken Rules",
+    pointers: [
+      { label: "Simple Promise", text: "Data starts valid and ends valid — zero illegal states." },
+      { label: "DB Rules Enforced", text: "UNIQUE email, CHECK balance ≥ 0, foreign keys." },
+      { label: "Who Helps", text: "Both DB constraints AND your app's own business rules." },
+      { label: "Real Example", text: "Total cash of Alice + Bob stays ₹1,000 before & after transfer." },
+    ],
+    pro: "Rejects bad writes automatically before they corrupt your tables.",
+    con: "DB only knows the rules you tell it — add CHECK & UNIQUE constraints!",
+  },
+  {
+    id: "i",
+    letter: "I",
+    title: "Isolation",
+    icon: "snapshot" as const,
+    meta: "Overlapping users don't collide",
+    tag: "No Messy Collisions",
+    pointers: [
+      { label: "Simple Promise", text: "Two users running at once don't see half-finished edits." },
+      { label: "Why It Matters", text: "Stops double-selling the last ticket or losing a deposit." },
+      { label: "Cheapest Control", text: "4 isolation levels let you trade safety vs speed." },
+      { label: "Postgres Secret", text: "Default Read Committed still allows Lost Update & Write Skew!" },
+    ],
+    pro: "Prevents sneaky race-condition bugs under heavy traffic.",
+    con: "Stricter isolation adds retries or slows overlapping writers.",
+  },
+  {
+    id: "d",
+    letter: "D",
+    title: "Durability",
+    icon: "wal" as const,
+    meta: "Committed = saved forever",
+    tag: "Survives Power Cuts",
+    pointers: [
+      { label: "Simple Promise", text: "Once the DB says COMMIT OK, a crash cannot erase it." },
+      { label: "How DB Does It", text: "Writes changes to disk log (WAL) BEFORE replying OK." },
+      { label: "When Power Returns", text: "DB replays the WAL log to restore every committed row." },
+      { label: "Real Example", text: "Order confirmation email only goes out AFTER WAL flush." },
+    ],
+    pro: "Users can trust “Payment received!” even if the server reboots 1 ms later.",
+    con: "If a single disk dies completely, you still need backups / replicas.",
+  },
+] as const;
+
+export function AcidPillarsScene({ at, onPick }: { at: number; onPick?: (idx: number) => void }) {
+  const [manual, setManual] = useState<{ at: number; idx: number } | null>(null);
+  const idx = Math.min(Math.max(0, manual && manual.at === at ? manual.idx : at), PILLARS.length - 1);
+  const p = PILLARS[idx];
+  const pick = (i: number) => {
+    setManual({ at, idx: i });
+    onPick?.(i);
+  };
+
+  return (
+    <div className={s.wrap}>
+      <div className={s.controls}>
+        <div className={s.pillGroup} role="group" aria-label="Choose an ACID pillar">
+          {PILLARS.map((item, i) => (
+            <button key={item.id} type="button" className={s.pill} aria-pressed={idx === i} onClick={() => pick(i)}>
+              {item.letter} · {item.title}
+            </button>
+          ))}
+        </div>
+        <span className={s.hint}>Click a letter or press Next</span>
+      </div>
+
+      <div className={s.grid4}>
+        {PILLARS.map((item, i) => (
+          <button
+            key={item.id}
+            type="button"
+            className={s.pillarCard}
+            data-active={idx === i}
+            data-point-now={idx === i ? "" : undefined}
+            data-point-under={idx === i ? "" : undefined}
+            onClick={() => pick(i)}
+          >
+            <div className={s.pillarHead}>
+              <Icon3D name={item.icon} size={34} medallion />
+              <span className={s.pillarLetter}>{item.letter}</span>
+            </div>
+            <b>{item.title}</b>
+            <span className={s.pillarMeta}>{item.meta}</span>
+          </button>
+        ))}
+      </div>
+
+      <div className={s.detailCard} role="region" aria-label={`${p.title} at a glance`}>
+        <div className={s.detailHead}>
+          <span className={s.detailTitle}>{p.title} — At a glance</span>
+          <span className={s.detailPill} data-tone={p.id}>{p.tag}</span>
+        </div>
+        <div className={s.pointerGrid}>
+          {p.pointers.map((pt) => (
+            <div key={pt.label} className={s.pointerItem}>
+              <small>{pt.label}</small>
+              <span>{pt.text}</span>
+            </div>
+          ))}
+        </div>
+        <div className={s.proConRow}>
+          <div className={s.proBox}><b>✓ Big win:</b> {p.pro}</div>
+          <div className={s.conBox}><b>⚠ Watch out:</b> {p.con}</div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ---------- 2. STEP 2: OPEN ISOMETRIC 3D TRANSFER + HOVER/CLICK TOOLTIPS ---------- */
+
+type TxNodeId = "client" | "db" | "wal";
+interface TxTip {
+  owner: "buyer" | "ledger" | "wal" | "bad";
+  title: string;
+  tone: "ok" | "bad" | "warn";
+  desc: string;
+  data: string;
+}
+
+const TX_STEPS: {
+  label: string;
+  alice: string;
+  bob: string;
+  status: string;
+  walText: string;
+  tone: "good" | "warn" | "bad";
+  note: string;
+  point: TxNodeId;
+  tips: Record<TxNodeId, TxTip>;
+}[] = [
+  {
+    label: "1 · Begin TX",
+    alice: "₹1,000",
+    bob: "₹0",
+    status: "OPEN",
+    walText: "waiting",
+    tone: "good",
+    point: "client",
+    note: "A transfer is two updates wrapped in ONE transaction (BEGIN … COMMIT). Hover or click any 3D block for live SQL!",
+    tips: {
+      client: { owner: "buyer", title: "App · BEGIN Transaction", tone: "ok", desc: "Starts one unbreakable unit of work.", data: `BEGIN;\n-- Sending ₹500: Alice → Bob` },
+      db: { owner: "ledger", title: "Accounts DB · Starting State", tone: "ok", desc: "Total money = ₹1,000 before we touch anything.", data: `Alice: ₹1,000\nBob:   ₹0\nTotal: ₹1,000 ✓` },
+      wal: { owner: "wal", title: "WAL Disk · Empty", tone: "ok", desc: "Nothing written yet because no row changed.", data: `[wal #100] (idle)` },
+    },
+  },
+  {
+    label: "2 · Debit Alice",
+    alice: "₹500 (temp)",
+    bob: "₹0",
+    status: "UNCOMMITTED",
+    walText: "logged",
+    tone: "warn",
+    point: "db",
+    note: "Step 1 of 2: Alice drops to ₹500 inside this transaction — nobody else sees this temporary edit yet!",
+    tips: {
+      client: { owner: "buyer", title: "App · UPDATE #1 Sent", tone: "warn", desc: "Sent debit SQL; still inside open TX.", data: `UPDATE accounts\nSET balance = balance - 500\nWHERE user = 'Alice';` },
+      db: { owner: "ledger", title: "Accounts DB · Uncommitted!", tone: "warn", desc: "Only this session sees ₹500. Others still see ₹1,000!", data: `Alice: ₹500 (uncommitted)\nBob:   ₹0\nTotal: ₹500 (incomplete!)` },
+      wal: { owner: "wal", title: "WAL Disk · Undo Record", tone: "ok", desc: "Saves old value so DB can undo if power cuts.", data: `[wal #101] Alice: 1000 → 500\nstatus: PENDING` },
+    },
+  },
+  {
+    label: "3 · Credit Bob",
+    alice: "₹500 (temp)",
+    bob: "₹500 (temp)",
+    status: "READY",
+    walText: "2 ops logged",
+    tone: "warn",
+    point: "db",
+    note: "Step 2 of 2: Bob climbs to ₹500. Both rows add up to ₹1,000 again — ready to lock in permanently!",
+    tips: {
+      client: { owner: "buyer", title: "App · UPDATE #2 Sent", tone: "ok", desc: "Both SQL statements succeeded; calling COMMIT next.", data: `UPDATE accounts\nSET balance = balance + 500\nWHERE user = 'Bob';` },
+      db: { owner: "ledger", title: "Accounts DB · Valid Total", tone: "ok", desc: "Consistency rule holds: ₹500 + ₹500 = ₹1,000!", data: `Alice: ₹500 (temp)\nBob:   ₹500 (temp)\nTotal: ₹1,000 ✓` },
+      wal: { owner: "wal", title: "WAL Disk · Both Logged", tone: "ok", desc: "Both changes buffered sequentially before COMMIT.", data: `[wal #101] Alice: 1000 → 500\n[wal #102] Bob:      0 → 500` },
+    },
+  },
+  {
+    label: "4 · Power Cut!",
+    alice: "₹1,000 ✓",
+    bob: "₹0 ✓",
+    status: "ROLLED BACK",
+    walText: "reverted",
+    tone: "bad",
+    point: "wal",
+    note: "Atomicity saves the day! Server crashed before COMMIT — DB reads WAL undo log and restores Alice back to ₹1,000!",
+    tips: {
+      client: { owner: "bad", title: "App · Connection Dropped!", tone: "bad", desc: "Never received COMMIT OK, so app can safely retry.", data: `✕ POWER CUT before COMMIT!\nClient gets error — no half-transfer!` },
+      db: { owner: "ledger", title: "Accounts DB · Rolled Back!", tone: "ok", desc: "Undid Alice's debit cleanly. Zero money lost!", data: `Alice: ₹1,000 (restored ✓)\nBob:   ₹0\nTotal: ₹1,000 ✓` },
+      wal: { owner: "wal", title: "WAL Disk · No COMMIT Found", tone: "bad", desc: "On reboot, DB sees PENDING with no COMMIT → UNDO!", data: `[wal #101] PENDING (no commit!)\n→ ROLLBACK Alice → ₹1,000` },
+    },
+  },
+  {
+    label: "5 · Commit Saved ✓",
+    alice: "₹500 ✓",
+    bob: "₹500 ✓",
+    status: "COMMITTED",
+    walText: "flushed to disk",
+    tone: "good",
+    point: "wal",
+    note: "Durability promise: WAL flushes to disk FIRST, THEN DB replies COMMIT OK — even a crash 1 ms later keeps Bob's ₹500!",
+    tips: {
+      client: { owner: "buyer", title: "App · COMMIT OK!", tone: "ok", desc: "Safe to send receipt email & SMS now.", data: `COMMIT;\n← OK (flushed to disk ✓)` },
+      db: { owner: "ledger", title: "Accounts DB · Visible to All", tone: "ok", desc: "Both edits appear together to every other user.", data: `Alice: ₹500 (committed ✓)\nBob:   ₹500 (committed ✓)\nTotal: ₹1,000 ✓` },
+      wal: { owner: "wal", title: "WAL Disk · Durable!", tone: "ok", desc: "fsync() guarantees bytes are safe on physical disk.", data: `[wal #101] Alice: 1000 → 500\n[wal #102] Bob:      0 → 500\n[wal #103] COMMIT (SAVED ✓)` },
+    },
+  },
+];
+
+const TX_TIP_POS: Record<TxNodeId, { left: string; top: string }> = {
+  client: { left: "3%", top: "14%" },
+  db: { left: "34%", top: "42%" },
+  wal: { left: "56%", top: "14%" },
+};
+
+export function AcidTransferScene({ at, onPick }: { at: number; onPick?: (idx: number) => void }) {
+  const [manual, setManual] = useState<{ at: number; idx: number } | null>(null);
+  const [hovered, setHovered] = useState<TxNodeId | null>(null);
+  const [pinned, setPinned] = useState<TxNodeId | null>(null);
+  const idx = Math.min(Math.max(0, manual && manual.at === at ? manual.idx : at), TX_STEPS.length - 1);
+  const st = TX_STEPS[idx];
+  const pick = (i: number) => {
+    setManual({ at, idx: i });
+    setPinned(null);
+    onPick?.(i);
+  };
+
+  // Pinned tooltip ALWAYS wins over hover (zero flicker!)
+  const activeTipId = pinned ?? hovered;
+  const activeTip = activeTipId ? st.tips[activeTipId] : null;
+  const isCrash = idx === 3;
+  const isCommit = idx === 4;
+
+  return (
+    <div className={s.wrap}>
+      <div className={s.openStage} onClick={() => setPinned(null)}>
+        <div className={s.stageTopRow}>
+          <dl className={s.headerMetrics}>
+            <div className={s.headerMetric}><dt>Alice</dt><dd>{st.alice}</dd></div>
+            <div className={s.headerMetric}><dt>Bob</dt><dd>{st.bob}</dd></div>
+            <div className={s.headerMetric} data-tone={st.tone}><dt>TX status</dt><dd>{st.status}</dd></div>
+            <div className={s.headerMetric} data-tone={isCommit ? "good" : isCrash ? "bad" : undefined}><dt>WAL disk</dt><dd>{st.walText}</dd></div>
+          </dl>
+          <span className={s.stageHint}>Hover/click any block for SQL</span>
+        </div>
+
+        <div className={s.isoStageWrap}>
+          <svg className={s.svg} viewBox="0 0 760 286" role="img" aria-label="Isometric 3D bank transfer diagram showing App Client, Accounts DB, and WAL Disk Log across Begin, Debit, Credit, Power Cut Rollback, and Commit">
+            <defs>
+              <path id="ac-c-db" d="M 192 156 L 320 156" />
+              <path id="ac-db-wal" d="M 440 156 L 548 156" />
+              <path id="ac-wal-db" d="M 548 142 C 492 102, 466 102, 424 134" />
+            </defs>
+            <path d="M 60 156 L 380 28 L 700 156 L 380 274 Z" fill="rgba(247,245,240,0.65)" stroke="#e6dfd3" strokeWidth="1.2" strokeDasharray="4 6" />
+
+            <use href="#ac-c-db" stroke={isCrash ? "#a8402f" : isCommit ? "#3d6b26" : "#d07b3a"} strokeWidth="2.8" className={s.wireFlow} />
+            <use href="#ac-db-wal" stroke={isCommit ? "#3d6b26" : isCrash ? "#a8402f" : "#5b3b96"} strokeWidth={isCommit || isCrash ? 3.2 : 2.3} className={s.wireFlow} />
+            {isCrash && <use href="#ac-wal-db" fill="none" stroke="#a8402f" strokeWidth="2.6" className={s.wireFlow} />}
+
+            {/* Animated dots painted BEFORE pills */}
+            <circle r="6" fill={isCrash ? "#e87a6a" : isCommit ? "#76c070" : "#f2b27e"} stroke="#2a2622" strokeWidth="1.4">
+              <animateMotion dur="1.7s" repeatCount="indefinite"><mpath href="#ac-c-db" /></animateMotion>
+            </circle>
+            {(idx >= 1) && (
+              <circle r="5.8" fill={isCommit ? "#76c070" : isCrash ? "#e87a6a" : "#d3c3f0"} stroke="#2a2622" strokeWidth="1.4">
+                <animateMotion dur="1.6s" begin="-0.5s" repeatCount="indefinite"><mpath href="#ac-db-wal" /></animateMotion>
+              </circle>
+            )}
+            {isCrash && (
+              <circle r="6" fill="#e87a6a" stroke="#7c271b" strokeWidth="1.4">
+                <animateMotion dur="1.5s" begin="-0.3s" repeatCount="indefinite"><mpath href="#ac-wal-db" /></animateMotion>
+              </circle>
+            )}
+
+            <IsoSlab
+              cx={134}
+              cy={142}
+              hw={58}
+              hh={28}
+              depth={20}
+              top="#fee6cc"
+              left="#f9c697"
+              right="#eba96f"
+              accent="#9a4f17"
+              icon="buyer"
+              title="App Client"
+              sub={isCommit ? "COMMIT OK ✓" : isCrash ? "crash! retry" : "Alice → Bob"}
+              titleColor="#7a3b0e"
+              subColor={isCrash ? "#a8402f" : "#9a4f17"}
+              active={activeTipId === "client"}
+              pointNow={st.point === "client"}
+              ariaLabel="Inspect App Client SQL"
+              onHover={() => setHovered("client")}
+              onLeave={() => setHovered(null)}
+              onClick={() => setPinned((p) => (p === "client" ? null : "client"))}
+            />
+
+            <IsoSlab
+              cx={380}
+              cy={142}
+              hw={62}
+              hh={30}
+              depth={22}
+              top={isCrash ? "#fce0dc" : isCommit ? "#cfe5b8" : "#e2f2d7"}
+              left={isCrash ? "#f3b7ae" : isCommit ? "#b0d594" : "#c3e1b2"}
+              right={isCrash ? "#e4968a" : isCommit ? "#93c072" : "#a7cf92"}
+              stroke={isCrash ? "#a8402f" : "#2a2622"}
+              accent={isCrash ? "#a8402f" : "#3d6b26"}
+              icon="ledger"
+              title="Accounts DB"
+              sub={`A: ${st.alice.split(" ")[0]} · B: ${st.bob.split(" ")[0]}`}
+              titleColor={isCrash ? "#7c271b" : "#244019"}
+              subColor={isCrash ? "#a8402f" : "#3d6b26"}
+              active={activeTipId === "db"}
+              pointNow={st.point === "db"}
+              ariaLabel="Inspect Accounts DB table"
+              onHover={() => setHovered("db")}
+              onLeave={() => setHovered(null)}
+              onClick={() => setPinned((p) => (p === "db" ? null : "db"))}
+            />
+
+            <IsoCylinder
+              cx={608}
+              cy={124}
+              rx={52}
+              ry={18}
+              h={40}
+              active={activeTipId === "wal"}
+              pointNow={st.point === "wal"}
+              title="WAL Disk Log"
+              sub={isCommit ? "fsync saved ✓" : isCrash ? "undo replay!" : "append-only"}
+              icon="wal"
+              onHover={() => setHovered("wal")}
+              onLeave={() => setHovered(null)}
+              onClick={() => setPinned((p) => (p === "wal" ? null : "wal"))}
+            />
+
+            {/* Crisp wire pills drawn LAST */}
+            <g transform="translate(256, 156)">
+              <rect x="-50" y="-11" width="100" height="22" rx="11" fill={isCrash ? "#f3c9c2" : isCommit ? "#cfe5b8" : "#fff3d6"} stroke="#2a2622" strokeWidth="1.5" />
+              <text y="3.5" textAnchor="middle" fontSize="9.2" fontWeight="800" fill="#2a2622">
+                {idx === 0 ? "BEGIN;" : idx === 1 ? "Alice −500" : idx === 2 ? "Bob +500" : isCrash ? "✕ crashed!" : "COMMIT OK ✓"}
+              </text>
+            </g>
+            <g transform="translate(494, 156)">
+              <rect x="-46" y="-11" width="92" height="22" rx="11" fill={isCommit ? "#cfe5b8" : "#f2eaf9"} stroke="#2a2622" strokeWidth="1.5" />
+              <text y="3.5" textAnchor="middle" fontSize="9" fontWeight="800" fill="#2a2622">
+                {isCommit ? "fsync ✓" : isCrash ? "no commit!" : "log write"}
+              </text>
+            </g>
+            {isCrash && (
+              <g transform="translate(486, 98)">
+                <rect x="-66" y="-11" width="132" height="22" rx="11" fill="#f3c9c2" stroke="#a8402f" strokeWidth="1.6" />
+                <text y="3.5" textAnchor="middle" fontSize="9.2" fontWeight="800" fill="#7c271b">↺ ROLLBACK Alice</text>
+              </g>
+            )}
+          </svg>
+
+          {activeTip && activeTipId && (
+            <div
+              className={s.isoTooltip}
+              data-owner={activeTip.owner}
+              style={{ ...TX_TIP_POS[activeTipId], pointerEvents: pinned ? "auto" : "none" }}
+              onClick={(e) => e.stopPropagation()}
+              role="tooltip"
+            >
+              <div className={s.isoTipHead}>
+                <span className={s.isoTipTitle}>
+                  <Icon3D name={activeTip.owner === "bad" ? "vault" : activeTip.owner} size={17} />
+                  {activeTip.title}
+                </span>
+                {pinned && (
+                  <button type="button" className={s.isoTipClose} aria-label="Close tooltip" onClick={() => setPinned(null)}>
+                    ×
+                  </button>
+                )}
+              </div>
+              <div className={s.isoTipDesc}>{activeTip.desc}</div>
+              <pre className={s.dataPre} data-tone={activeTip.tone}>{activeTip.data}</pre>
+            </div>
+          )}
+        </div>
+      </div>
+
+      <div className={s.footerBar}>
+        <div className={s.pillGroup} role="group" aria-label="Transaction transfer step">
+          {TX_STEPS.map((item, i) => (
+            <button
+              key={item.label}
+              type="button"
+              className={s.footerPill}
+              data-tone={i === 3 ? "bad" : i === 4 ? "good" : undefined}
+              aria-pressed={idx === i}
+              onClick={() => pick(i)}
+            >
+              {item.label}
+            </button>
+          ))}
+        </div>
+        <div className={s.footerNote}>{st.note}</div>
+      </div>
+
+      <div className={s.dotLegend} aria-hidden>
+        <span><i className={s.legDot} style={{ background: "#f2b27e" }} />SQL update</span>
+        <span><i className={s.legDot} style={{ background: "#d3c3f0" }} />WAL append</span>
+        <span><i className={s.legDot} style={{ background: "#76c070" }} />committed / durable</span>
+        <span><i className={s.legDot} style={{ background: "#e87a6a" }} />power cut / rollback</span>
+      </div>
+    </div>
+  );
+}
+
+/* ---------- 3. STEP 4: MVCC ROW VERSIONS + 4 ISOLATION LEVELS ---------- */
+
+const MVCC_STEPS = [
+  { id: "v1", label: "1 · Reader takes v1", note: "T1 opens a snapshot and reads price = ₹10 (v1). Think of it like saving a photo of the page!" },
+  { id: "v2", label: "2 · Writer adds v2", note: "T2 updates price to ₹20. Instead of erasing v1, the DB writes a brand-new version card (v2) right next to it!" },
+  { id: "noblock", label: "3 · Zero blocking!", note: "T1 keeps reading v1 (₹10) while T2 commits v2 (₹20). Readers NEVER wait for writers!" },
+  { id: "ru", label: "4 · Read Uncommitted", note: "Cheapest & riskiest: allows ALL 5 bugs — even reading half-finished uncommitted edits (Dirty Read)!" },
+  { id: "rc", label: "5 · Read Committed (PG)", note: "Postgres default! Stops Dirty Reads, but Non-repeatable, Phantom, Lost Update & Write Skew can still happen." },
+  { id: "rr", label: "6 · Repeatable Read (MySQL)", note: "MySQL InnoDB default! Uses a snapshot so your reads never shift mid-TX. Write Skew can still slip past!" },
+  { id: "ser", label: "7 · Serializable", note: "Strictest safety: stops ALL 5 bugs! Trade-off: slower throughput and callers must retry aborted transactions." },
+] as const;
+
+const LEVELS = [
+  { id: "ru", name: "Read Uncommitted", dirty: false, nonrep: false, phantom: false, lost: false, skew: false },
+  { id: "rc", name: "Read Committed (PG)", dirty: true, nonrep: false, phantom: false, lost: false, skew: false },
+  { id: "rr", name: "Repeatable Read (MySQL)", dirty: true, nonrep: true, phantom: true, lost: true, skew: false },
+  { id: "ser", name: "Serializable", dirty: true, nonrep: true, phantom: true, lost: true, skew: true },
+] as const;
+
+export function AcidMvccScene({ at, onPick }: { at: number; onPick?: (idx: number) => void }) {
+  const [manual, setManual] = useState<{ at: number; idx: number } | null>(null);
+  const idx = Math.min(Math.max(0, manual && manual.at === at ? manual.idx : at), MVCC_STEPS.length - 1);
+  const st = MVCC_STEPS[idx];
+  const pick = (i: number) => {
+    setManual({ at, idx: i });
+    onPick?.(i);
+  };
+  const showMvcc = idx <= 2;
+  const activeLevelId = idx >= 3 ? LEVELS[idx - 3].id : null;
+
+  return (
+    <div className={s.wrap}>
+      <div className={s.controls}>
+        <div className={s.pillGroup} role="group" aria-label="MVCC and Isolation level step">
+          {MVCC_STEPS.map((item, i) => (
+            <button key={item.id} type="button" className={s.pill} aria-pressed={idx === i} onClick={() => pick(i)}>
+              {item.label}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div className={s.openStage}>
+        {showMvcc ? (
+          <svg className={s.svg} viewBox="0 0 760 220" role="img" aria-label="MVCC row versions diagram showing Reader T1 reading v1 while Writer T2 appends v2 with zero blocking">
+            <defs>
+              <path id="mv-r" d="M 196 72 L 326 72" />
+              <path id="mv-w" d="M 196 156 L 326 156" />
+            </defs>
+            <use href="#mv-r" stroke="#2f4f9a" strokeWidth="2.8" className={s.wireFlow} />
+            {idx >= 1 && <use href="#mv-w" stroke="#3d6b26" strokeWidth="2.8" className={s.wireFlow} />}
+            <circle r="6" fill="#5c86d6" stroke="#2a2622" strokeWidth="1.4"><animateMotion dur="1.6s" repeatCount="indefinite"><mpath href="#mv-r" /></animateMotion></circle>
+            {idx >= 1 && <circle r="6" fill="#76c070" stroke="#2a2622" strokeWidth="1.4"><animateMotion dur="1.6s" begin="-0.5s" repeatCount="indefinite"><mpath href="#mv-w" /></animateMotion></circle>}
+
+            <SvgCard3D x={20} y={40} w={176} h={64} topFill="#dfebf9" lipFill="#a9c2e6" icon="snapshot" iconSize={34} title="Reader (T1)" titleColor="#1e3568" titleSize={12.5} sub="snapshot @ start" subColor="#2f4f9a" subSize={9.6} />
+            <SvgCard3D x={20} y={124} w={176} h={64} topFill="#fee6cc" lipFill="#e4ae7c" icon="buyer" iconSize={34} title="Writer (T2)" titleColor="#7a3b0e" titleSize={12.5} sub={idx >= 1 ? "writes new row" : "idle"} subColor="#9a4f17" subSize={9.6} />
+
+            {/* Version v1 */}
+            <SvgCard3D x={326} y={38} w={218} h={68} topFill="#dfebf9" lipFill="#a9c2e6" icon="snapshot" iconSize={34} title="Row v1 · ₹10" titleColor="#1e3568" titleSize={13} sub="created by tx #10" subColor="#2f4f9a" subSize={9.6} extra="kept for Reader T1 ✓" />
+            {/* Version v2 */}
+            <SvgCard3D
+              x={326}
+              y={122}
+              w={218}
+              h={68}
+              topFill={idx >= 1 ? "#cfe5b8" : "#f2efe9"}
+              lipFill={idx >= 1 ? "#9ac27b" : "#d8d1c6"}
+              dashed={idx === 0}
+              dim={idx === 0}
+              icon="ledger"
+              iconSize={34}
+              title={idx >= 1 ? "Row v2 · ₹20" : "Row v2 (none yet)"}
+              titleColor={idx >= 1 ? "#244019" : "#8b8176"}
+              titleSize={13}
+              sub={idx === 2 ? "COMMITTED ✓" : idx === 1 ? "new copy (no overwrite!)" : "waiting for T2"}
+              subColor={idx >= 1 ? "#3d6b26" : "#8b8176"}
+              subSize={9.6}
+            />
+
+            <rect x="572" y="64" width="168" height="92" rx="14" fill="#f5fbf0" stroke="#3d6b26" strokeWidth="2" />
+            <text x="656" y="96" textAnchor="middle" fontSize="12" fontWeight="800" fill="#244019">MVCC Result</text>
+            <text x="656" y="116" textAnchor="middle" fontSize="10.2" fontWeight="700" fill="#3d6b26">
+              {idx === 0 ? "T1 sees v1 (₹10)" : idx === 1 ? "v1 untouched!" : "0 waits! Both win ✓"}
+            </text>
+            <text x="656" y="136" textAnchor="middle" fontSize="9.2" fill="#4f473f">old versions cleaned later</text>
+
+            {/* Dynamic SVG anchor */}
+            <rect data-point-now="" x={idx === 1 ? "435" : "544"} y={idx === 1 ? "194" : "72"} width="2" height="2" fill="transparent" />
+          </svg>
+        ) : (
+          <div style={{ overflowX: "auto" }} data-point-now="">
+            <table className={s.matrixTable} aria-label="Isolation levels versus concurrency bugs">
+              <thead>
+                <tr>
+                  <th>Isolation level</th>
+                  <th>Dirty read</th>
+                  <th>Non-rep.</th>
+                  <th>Phantom</th>
+                  <th>Lost update</th>
+                  <th>Write skew</th>
+                </tr>
+              </thead>
+              <tbody>
+                {LEVELS.map((lv) => (
+                  <tr key={lv.id} className={s.matrixRow} data-active={activeLevelId === lv.id}>
+                    <td>{lv.name}</td>
+                    <td><span className={lv.dirty ? s.badgeOk : s.badgeBad}>{lv.dirty ? "BLOCKED ✓" : "SURVIVES"}</span></td>
+                    <td><span className={lv.nonrep ? s.badgeOk : s.badgeBad}>{lv.nonrep ? "BLOCKED ✓" : "SURVIVES"}</span></td>
+                    <td><span className={lv.phantom ? s.badgeOk : s.badgeBad}>{lv.phantom ? "BLOCKED ✓" : "SURVIVES"}</span></td>
+                    <td><span className={lv.lost ? s.badgeOk : s.badgeBad}>{lv.lost ? "BLOCKED ✓" : "SURVIVES"}</span></td>
+                    <td><span className={lv.skew ? s.badgeOk : s.badgeBad}>{lv.skew ? "BLOCKED ✓" : "SURVIVES"}</span></td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+        <div style={{ marginTop: 8, padding: "7px 11px", borderRadius: 10, background: "#f7f5f0", border: "1.4px solid #e2d6c6", fontSize: 12, fontWeight: 600 }}>
+          {st.note}
+        </div>
+      </div>
+
+      <div className={s.detailCard}>
+        <div className={s.detailHead}>
+          <span className={s.detailTitle}>{showMvcc ? "MVCC (Multi-Version Concurrency) — Rule of thumb" : "Isolation Levels — Rule of thumb"}</span>
+          <span className={s.detailPill} data-tone="mvcc">{showMvcc ? "Readers Never Block" : "Pay Only For Safety Needed"}</span>
+        </div>
+        <div className={s.pointerGrid}>
+          <div className={s.pointerItem}><small>Everyday Analogy</small><span>{showMvcc ? "Google Docs version history — readers see v1 while editors save v2." : "4 door-lock strengths: open latch → locked room → vault."}</span></div>
+          <div className={s.pointerItem}><small>Default in Postgres</small><span>Read Committed (stops Dirty Reads only — watch Lost Updates!).</span></div>
+          <div className={s.pointerItem}><small>Default in MySQL</small><span>Repeatable Read (InnoDB keeps one snapshot per transaction).</span></div>
+          <div className={s.pointerItem}><small>Garbage Cleanup</small><span>Old MVCC rows are cleaned by VACUUM once no reader needs them.</span></div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ---------- 4. STEP 5: BESPOKE 3D CHOOSE SCENE FOR ACID ---------- */
+
+const ACID_CHOOSE = [
+  {
+    id: "ticket",
+    num: "Case 1",
+    icon: "vault" as const,
+    title: "Last ticket sold twice",
+    bestFit: "Atomic UPDATE",
+    plainWhy: "Instead of reading stock=1 in app code and writing 0 later, let Postgres check & subtract in ONE atomic line: UPDATE seats SET qty = qty - 1 WHERE qty > 0!",
+    switchWhen: "If you need multi-row checks first, use SELECT … FOR UPDATE or a version column.",
+    chain: ["T1 & T2 click Buy", "1 Atomic SQL", "T1 gets ticket · T2 sold out ✓"],
+  },
+  {
+    id: "report",
+    num: "Case 2",
+    icon: "snapshot" as const,
+    title: "Report while writes run",
+    bestFit: "MVCC Snapshot",
+    plainWhy: "Finance wants a consistent end-of-day sum without pausing checkout. REPEATABLE READ gives the report a frozen photo (v1) while live orders keep writing v2!",
+    switchWhen: "If reports take minutes, send them to a read replica so primary stays fast.",
+    chain: ["Report starts", "Reads frozen v1", "Live orders write v2 ✓"],
+  },
+  {
+    id: "doctor",
+    num: "Case 3",
+    icon: "ledger" as const,
+    title: "≥ 1 doctor on call",
+    bestFit: "SERIALIZABLE / Lock",
+    plainWhy: "Alice updates her row; Bob updates his row — no row overlaps! Only SERIALIZABLE (or locking the shift row FOR UPDATE) catches Write Skew so 0 doctors never happens.",
+    switchWhen: "Always add retry logic in app code when SERIALIZABLE aborts one competing TX.",
+    chain: ["Alice & Bob leave", "DB detects skew", "1 succeeds · 1 retries ✓"],
+  },
+  {
+    id: "saga",
+    num: "Case 4",
+    icon: "wal" as const,
+    title: "Money across 2 services",
+    bestFit: "Saga + Outbox",
+    plainWhy: "Orders DB and Payments DB are separate computers. Blocking both with 2-phase locks hurts uptime — instead commit Step 1, publish an event via Outbox, and undo if Step 2 fails!",
+    switchWhen: "If both tables actually live in ONE Postgres DB, keep it simple: 1 local transaction!",
+    chain: ["Orders DB commits", "Outbox → Event", "Undo step if Payment fails ✓"],
+  },
+] as const;
+
+export function AcidChooseScene({ at, onPick }: { at: number; onPick?: (idx: number) => void }) {
+  const [manual, setManual] = useState<{ at: number; idx: number } | null>(null);
+  const idx = Math.min(Math.max(0, manual && manual.at === at ? manual.idx : at), ACID_CHOOSE.length - 1);
+  const ch = ACID_CHOOSE[idx];
+  const pick = (i: number) => {
+    setManual({ at, idx: i });
+    onPick?.(i);
+  };
+
+  return (
+    <div className={s.wrap}>
+      <div className={s.chooseGrid} role="group" aria-label="Choose a transaction scenario">
+        {ACID_CHOOSE.map((c, i) => (
+          <button
+            key={c.id}
+            type="button"
+            className={s.chooseCard}
+            data-active={idx === i}
+            data-point-now={idx === i ? "" : undefined}
+            data-point-under={idx === i ? "" : undefined}
+            onClick={() => pick(i)}
+          >
+            <div className={s.chooseTop}>
+              <Icon3D name={c.icon} size={28} medallion />
+              <span className={s.chooseNum}>{c.num}</span>
+            </div>
+            <div className={s.chooseTitle}>{c.title}</div>
+            <div className={s.chooseFit}>→ {c.bestFit}</div>
+          </button>
+        ))}
+      </div>
+
+      <div className={s.openStage}>
+        <div className={s.journeyStrip}>
+          <span style={{ fontSize: 10, textTransform: "uppercase", letterSpacing: "0.05em", color: "#8b8176", marginRight: 2 }}>Winner:</span>
+          {ch.chain.map((step, si) => (
+            <span key={step} style={{ display: "inline-flex", alignItems: "center", gap: 5 }}>
+              <span className={s.journeyChip} data-state={si === ch.chain.length - 1 ? "active" : "done"}>{step}</span>
+              {si < ch.chain.length - 1 && <span className={s.journeyArrow} aria-hidden>→</span>}
+            </span>
+          ))}
+        </div>
+
+        <svg className={s.svg} viewBox="0 0 760 166" role="img" aria-label={`Winning architecture diagram for ${ch.title}`}>
+          <defs>
+            <path id="ac-ch-1" d="M 192 84 L 284 84" />
+            <path id="ac-ch-2" d="M 476 84 L 552 84" />
+          </defs>
+          <use href="#ac-ch-1" stroke="#3d6b26" strokeWidth="2.8" className={s.wireFlow} />
+          <use href="#ac-ch-2" stroke="#3d6b26" strokeWidth="2.8" className={s.wireFlow} />
+          <circle r="6" fill="#76c070" stroke="#2a2622" strokeWidth="1.4"><animateMotion dur="1.6s" repeatCount="indefinite"><mpath href="#ac-ch-1" /></animateMotion></circle>
+          <circle r="6" fill="#76c070" stroke="#2a2622" strokeWidth="1.4"><animateMotion dur="1.6s" begin="-0.6s" repeatCount="indefinite"><mpath href="#ac-ch-2" /></animateMotion></circle>
+
+          {ch.id === "ticket" && (
+            <>
+              <SvgCard3D x={18} y={48} w={174} h={72} topFill="#fee6cc" lipFill="#e4ae7c" icon="buyer" iconSize={34} title="T1 & T2 Buy" titleColor="#7a3b0e" titleSize={12.2} sub="same instant!" />
+              <SvgCard3D x={284} y={42} w={192} h={84} topFill="#fff3d6" lipFill="#e4be6c" icon="vault" iconSize={38} title="Atomic UPDATE" titleColor="#6b4910" titleSize={12.2} sub="WHERE qty > 0" extra="1 row lock" />
+              <SvgCard3D x={552} y={48} w={190} h={72} topFill="#e2f2d7" lipFill="#aacf94" icon="ledger" iconSize={34} title="T1 Wins · 0 Left" titleColor="#244019" titleSize={12} sub="T2 gets Sold Out ✓" subColor="#3d6b26" />
+            </>
+          )}
+          {ch.id === "report" && (
+            <>
+              <SvgCard3D x={18} y={48} w={174} h={72} topFill="#dfebf9" lipFill="#a9c2e6" icon="snapshot" iconSize={34} title="Report TX" titleColor="#1e3568" titleSize={12.2} sub="REPEATABLE READ" />
+              <SvgCard3D x={284} y={42} w={192} h={84} topFill="#dfebf9" lipFill="#a9c2e6" icon="snapshot" iconSize={38} title="MVCC Photo (v1)" titleColor="#1e3568" titleSize={12.2} sub="frozen view" extra="writes go to v2" />
+              <SvgCard3D x={552} y={48} w={190} h={72} topFill="#e2f2d7" lipFill="#aacf94" icon="ledger" iconSize={34} title="Exact Sum ✓" titleColor="#244019" titleSize={12.2} sub="0 blocking!" subColor="#3d6b26" />
+            </>
+          )}
+          {ch.id === "doctor" && (
+            <>
+              <SvgCard3D x={18} y={48} w={174} h={72} topFill="#fee6cc" lipFill="#e4ae7c" icon="buyer" iconSize={34} title="Alice & Bob" titleColor="#7a3b0e" titleSize={12.2} sub="different rows!" />
+              <SvgCard3D x={284} y={42} w={192} h={84} topFill="#f2eaf9" lipFill="#c3afe4" icon="vault" iconSize={38} title="SERIALIZABLE" titleColor="#5b3b96" titleSize={12.2} sub="catches Write Skew" extra="or lock shift row" />
+              <SvgCard3D x={552} y={48} w={190} h={72} topFill="#e2f2d7" lipFill="#aacf94" icon="ledger" iconSize={34} title="1 Stays On Call" titleColor="#244019" titleSize={12} sub="Rule Protected ✓" subColor="#3d6b26" />
+            </>
+          )}
+          {ch.id === "saga" && (
+            <>
+              <SvgCard3D x={18} y={48} w={174} h={72} topFill="#e2f2d7" lipFill="#aacf94" icon="ledger" iconSize={34} title="Orders DB" titleColor="#244019" titleSize={12.2} sub="commit local TX" />
+              <SvgCard3D x={284} y={42} w={192} h={84} topFill="#f2eaf9" lipFill="#c3afe4" icon="wal" iconSize={38} title="Outbox + Event" titleColor="#5b3b96" titleSize={12.2} sub="reliable delivery" extra="no blocking 2PC" />
+              <SvgCard3D x={552} y={48} w={190} h={72} topFill="#fff3d6" lipFill="#e4be6c" icon="vault" iconSize={34} title="Undo if Failed" titleColor="#6b4910" titleSize={12} sub="Saga compensation ✓" subColor="#3d6b26" />
+            </>
+          )}
+        </svg>
+
+        <div className={s.chooseVerdict}>
+          <div className={s.verdictBox} data-tone="good"><small>Why pick {ch.bestFit}?</small>{ch.plainWhy}</div>
+          <div className={s.verdictBox} data-tone="warn"><small>When to switch later</small>{ch.switchWhen}</div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ---------- 5. STEP 6: INTERACTIVE INTERVIEW WHITEBOARD (1-to-1 synced + dynamic anchors) ---------- */
+
+type AcidWbMode = "full" | "dirtylost" | "mvcc" | "pgdefault" | "saga";
+
+const ACID_WB_MODES: { id: AcidWbMode; label: string; tone?: "bad" | "warn"; say: string }[] = [
+  {
+    id: "full",
+    label: "Full flow (①→④)",
+    say: "Start on the left: “T1/T2 send BEGIN…COMMIT (①). DB enforces rules & checks locks (②), MVCC keeps snapshots so readers never wait (③), and WAL saves to disk before replying OK (④).”",
+  },
+  {
+    id: "dirtylost",
+    label: "Q1 · Dirty vs Lost",
+    tone: "warn",
+    say: "Point at T1 & T2 → Accounts DB: “Dirty read = reading someone else's UNCOMMITTED edit. Lost update = both commit, but the second write silently erases the first!”",
+  },
+  {
+    id: "mvcc",
+    label: "Q2 · How MVCC works",
+    tone: "warn",
+    say: "Point at MVCC Versions: “Instead of overwriting rows, DB keeps v1 for readers and writes v2 for writers — zero blocking!”",
+  },
+  {
+    id: "pgdefault",
+    label: "Q3 · Postgres default",
+    tone: "bad",
+    say: "Point at Accounts DB: “Postgres defaults to Read Committed — it stops Dirty Reads, NOT Lost Updates or Write Skew! Use atomic UPDATE or FOR UPDATE for money.”",
+  },
+  {
+    id: "saga",
+    label: "Q4 · Two services?",
+    tone: "warn",
+    say: "Point at the Saga / Outbox box: “Across two separate databases, skip slow 2PC locks. Use a local TX + Outbox event + undo step (Saga) if step 2 fails!”",
+  },
+];
+
+const ACID_FOLLOWUPS: { mode: AcidWbMode; tag: string; q: string; a: string }[] = [
+  { mode: "dirtylost", tag: "Q1 · Bugs", q: "What's the difference between a Dirty Read and a Lost Update?", a: "Dirty Read sees a change that was never committed (and might roll back). Lost Update happens when two users both commit, and the second overwrite wipes out the first!" },
+  { mode: "mvcc", tag: "Q2 · MVCC", q: "How do readers avoid waiting for writers in Postgres?", a: "MVCC keeps old row copies (v1) alongside new ones (v2). Readers see their starting snapshot (v1) while writers safely commit v2 — zero blocking!" },
+  { mode: "pgdefault", tag: "Q3 · Defaults", q: "Does Postgres default isolation protect my wallet balance?", a: "No! Default Read Committed only stops Dirty Reads. For bank balances or last tickets, use atomic UPDATE ... WHERE balance >= 100 or SELECT FOR UPDATE." },
+  { mode: "saga", tag: "Q4 · Distributed", q: "How do you keep Orders DB and Payments DB consistent?", a: "Don't lock both DBs together (2PC). Commit Orders locally + write an Outbox event, then charge Payments — and run a compensating undo step (Saga) if payment fails." },
+];
+
+const ACID_PITCH =
+  "A transaction wraps multiple database steps into one all-or-nothing promise called ACID: Atomicity rolls everything back on a crash, Consistency enforces rules like balance >= 0, Isolation prevents overlapping users from colliding, and Durability flushes a Write-Ahead Log (WAL) to disk before replying OK. Under the hood, databases use MVCC—keeping old row versions (v1) alongside new ones (v2)—so readers never block writers. In interviews I always point out that Postgres defaults to Read Committed, which still allows Lost Updates and Write Skew—so for money or the last ticket I use an atomic conditional UPDATE or row lock, and across two separate services I use a Saga with an Outbox instead of slow two-phase locks.";
+
+export function AcidInterviewScene({ at, onPick }: { at: number; onPick?: (idx: number) => void }) {
+  const [manual, setManual] = useState<{ at: number; idx: number } | null>(null);
+  const [copied, setCopied] = useState(false);
+  const modeIdx = Math.min(Math.max(0, manual && manual.at === at ? manual.idx : at), ACID_WB_MODES.length - 1);
+  const mode: AcidWbMode = ACID_WB_MODES[modeIdx].id;
+  const meta = ACID_WB_MODES[modeIdx];
+
+  const selectMode = (i: number) => {
+    setManual({ at, idx: i });
+    onPick?.(i);
+  };
+
+  const isFull = mode === "full";
+  const isDL = mode === "dirtylost";
+  const isMvcc = mode === "mvcc";
+  const isPg = mode === "pgdefault";
+  const isSaga = mode === "saga";
+
+  return (
+    <div className={s.wrap}>
+      <div className={s.openStage}>
+        <div className={s.stageTopRow} style={{ alignItems: "center" }}>
+          <span style={{ fontSize: 10.5, fontWeight: 800, letterSpacing: "0.05em", textTransform: "uppercase", color: "#6f665c" }}>
+            Interview Whiteboard — click a question to spotlight it
+          </span>
+          <div className={s.wbTabs} role="group" aria-label="Spotlight ACID interview question">
+            {ACID_WB_MODES.map((m, mi) => (
+              <button key={m.id} type="button" className={s.wbTab} data-tone={m.tone} aria-pressed={mode === m.id} onClick={() => selectMode(mi)}>
+                {m.label}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <svg className={s.svg} viewBox="0 0 760 320" role="img" aria-label="Interactive ACID interview whiteboard linking Clients T1 and T2, Accounts DB, MVCC Versions, WAL Disk Log, and Saga/Outbox">
+          <defs>
+            <path id="awb-c-db" d="M 164 148 L 284 148" />
+            <path id="awb-db-mv" d="M 404 114 C 446 72, 488 64, 536 62" />
+            <path id="awb-db-wal" d="M 404 182 C 446 226, 488 238, 536 240" />
+            <path id="awb-db-saga" d="M 432 148 L 536 148" />
+          </defs>
+          <path d="M 48 152 L 380 20 L 712 152 L 380 296 Z" fill="rgba(247,245,240,0.6)" stroke="#e6dfd3" strokeWidth="1.2" strokeDasharray="4 6" />
+
+          <use href="#awb-c-db" stroke={isPg || isDL ? "#a8402f" : "#d07b3a"} strokeWidth={isDL || isPg ? 3.2 : 2.5} opacity={isFull || isDL || isPg ? 1 : 0.3} className={isFull || isDL || isPg ? s.wireFlow : undefined} />
+          <use href="#awb-db-mv" fill="none" stroke="#2f4f9a" strokeWidth={isMvcc ? 3.2 : 2.3} opacity={isFull || isMvcc ? 1 : 0.25} className={isFull || isMvcc ? s.wireFlow : undefined} />
+          <use href="#awb-db-wal" fill="none" stroke="#5b3b96" strokeWidth={isFull ? 2.5 : 2} opacity={isFull ? 1 : 0.25} className={isFull ? s.wireFlow : undefined} />
+          <use href="#awb-db-saga" stroke={isSaga ? "#3d6b26" : "#cdbfab"} strokeWidth={isSaga ? 3.2 : 2} opacity={isFull || isSaga ? 1 : 0.28} className={isSaga ? s.wireFlow : undefined} strokeDasharray={isSaga ? undefined : "4 5"} />
+
+          {(isFull || isDL || isPg) && <circle r="6" fill={isPg ? "#e87a6a" : "#f2b27e"} stroke="#2a2622" strokeWidth="1.4"><animateMotion dur="1.6s" repeatCount="indefinite"><mpath href="#awb-c-db" /></animateMotion></circle>}
+          {(isFull || isMvcc) && <circle r="5.8" fill="#5c86d6" stroke="#2a2622" strokeWidth="1.4"><animateMotion dur="1.7s" begin="-0.5s" repeatCount="indefinite"><mpath href="#awb-db-mv" /></animateMotion></circle>}
+          {isFull && <circle r="5.5" fill="#d3c3f0" stroke="#2a2622" strokeWidth="1.3"><animateMotion dur="1.8s" begin="-0.8s" repeatCount="indefinite"><mpath href="#awb-db-wal" /></animateMotion></circle>}
+          {isSaga && <circle r="6.2" fill="#76c070" stroke="#2a2622" strokeWidth="1.4"><animateMotion dur="1.5s" repeatCount="indefinite"><mpath href="#awb-db-saga" /></animateMotion></circle>}
+
+          <SvgCard3D x={20} y={114} w={144} h={68} topFill="#fee6cc" lipFill="#e4ae7c" icon="buyer" iconSize={32} title="T1 & T2" titleColor="#7a3b0e" titleSize={12} sub={isDL ? "overlap race!" : "BEGIN…COMMIT"} subColor={isDL ? "#a8402f" : "#9a4f17"} subSize={9} dim={isMvcc || isSaga} />
+          <SvgCard3D x={284} y={110} w={148} h={76} topFill={isPg ? "#fce0dc" : "#e2f2d7"} lipFill={isPg ? "#e49e93" : "#aacf94"} stroke={isPg ? "#a8402f" : "#2a2622"} icon="ledger" iconSize={34} title="Accounts DB" titleColor={isPg ? "#7c271b" : "#244019"} titleSize={12} sub={isPg ? "PG Read Commit!" : "ACID rules + locks"} subColor={isPg ? "#a8402f" : "#3d6b26"} subSize={8.8} />
+          <SvgCard3D x={536} y={26} w={196} h={66} topFill="#dfebf9" lipFill="#a9c2e6" icon="snapshot" iconSize={32} title="MVCC Versions" titleColor="#1e3568" titleSize={11.8} sub="v1 (read) · v2 (write)" subColor="#2f4f9a" subSize={9.2} dim={isDL || isPg || isSaga} />
+          <SvgCard3D x={536} y={116} w={196} h={66} topFill={isSaga ? "#cfe5b8" : "#fff3d6"} lipFill={isSaga ? "#9ac27b" : "#e4be6c"} stroke={isSaga ? "#3d6b26" : "#2a2622"} icon="vault" iconSize={32} title="Saga + Outbox" titleColor={isSaga ? "#244019" : "#6b4910"} titleSize={11.8} sub={isSaga ? "undo if step 2 fails ✓" : "across 2 services"} subColor={isSaga ? "#3d6b26" : "#8f6216"} subSize={9} dim={isDL || isMvcc || isPg} />
+          <SvgCard3D x={536} y={208} w={196} h={66} topFill="#f2eaf9" lipFill="#c3afe4" icon="wal" iconSize={32} title="WAL Disk Log" titleColor="#5b3b96" titleSize={11.8} sub="fsync before OK ✓" subColor="#5b3b96" subSize={9.2} dim={isDL || isMvcc || isPg || isSaga} />
+
+          {/* Numbered badges on Full flow */}
+          {isFull && (
+            <>
+              <g transform="translate(222, 134)"><circle r="11" fill="#fee6cc" stroke="#2a2622" strokeWidth="1.6" /><text y="3.8" textAnchor="middle" fontSize="10" fontWeight="800" fill="#7a3b0e">1</text></g>
+              <g transform="translate(358, 96)"><circle r="11" fill="#cfe5b8" stroke="#2a2622" strokeWidth="1.6" /><text y="3.8" textAnchor="middle" fontSize="10" fontWeight="800" fill="#244019">2</text></g>
+              <g transform="translate(476, 68)"><circle r="11" fill="#dfebf9" stroke="#2a2622" strokeWidth="1.6" /><text y="3.8" textAnchor="middle" fontSize="10" fontWeight="800" fill="#1e3568">3</text></g>
+              <g transform="translate(476, 232)"><circle r="11" fill="#f2eaf9" stroke="#2a2622" strokeWidth="1.6" /><text y="3.8" textAnchor="middle" fontSize="10" fontWeight="800" fill="#5b3b96">4</text></g>
+            </>
+          )}
+          {isPg && (
+            <g transform="translate(358, 224)"><rect x="-126" y="-11" width="252" height="22" rx="11" fill="#f3c9c2" stroke="#a8402f" strokeWidth="1.6" /><text y="3.5" textAnchor="middle" fontSize="9.2" fontWeight="800" fill="#7c271b">Use atomic UPDATE or FOR UPDATE for money!</text></g>
+          )}
+          {isDL && (
+            <g transform="translate(222, 118)"><rect x="-64" y="-11" width="128" height="22" rx="11" fill="#fff3d6" stroke="#b7852b" strokeWidth="1.5" /><text y="3.5" textAnchor="middle" fontSize="9" fontWeight="800" fill="#6b4910">read vs write bug</text></g>
+          )}
+
+          {/* Dynamic anchors moving to the EXACT explained component on every tab! */}
+          {isFull && <rect data-point-now="" x="634" y="24" width="2" height="2" fill="transparent" />}
+          {isDL && <rect data-point-now="" x="92" y="190" width="2" height="2" fill="transparent" />}
+          {isMvcc && <rect data-point-now="" x="734" y="59" width="2" height="2" fill="transparent" />}
+          {isPg && <rect data-point-now="" x="358" y="106" width="2" height="2" fill="transparent" />}
+          {isSaga && <rect data-point-now="" x="734" y="149" width="2" height="2" fill="transparent" />}
+        </svg>
+
+        <div className={s.wbSayBar} data-tone={meta.tone}>
+          <b>Say while pointing:</b> {meta.say}
+        </div>
+      </div>
+
+      <div style={{ fontSize: 10.5, fontWeight: 800, letterSpacing: "0.05em", textTransform: "uppercase", color: "#6f665c", marginTop: 2 }}>
+        Tap any interview question to see the answer &amp; highlight it on the whiteboard
+      </div>
+      <div className={s.qaGrid}>
+        {ACID_FOLLOWUPS.map((f, i) => {
+          const isActive = mode === f.mode;
+          const isRevealed = isActive || i + 1 <= modeIdx;
+          return (
+            <button key={f.q} type="button" className={s.qaCard} data-active={isActive} onClick={() => selectMode(i + 1)}>
+              <span className={s.qaTag}>{f.tag}</span>
+              <span className={s.qaQ}>{f.q}</span>
+              {isRevealed ? <span className={s.qaA}>{f.a}</span> : <span className={s.qaHint}>Tap to reveal &amp; spotlight diagram</span>}
+            </button>
+          );
+        })}
+      </div>
+
+      <div className={s.intPitch}>
+        <div className={s.intPitchHead}>
+          <span className={s.intPitchLabel}>Say this out loud in 30 seconds (fresher-friendly)</span>
+          <button
+            type="button"
+            className={s.copyBtn}
+            onClick={() => {
+              try {
+                navigator.clipboard?.writeText(ACID_PITCH);
+                setCopied(true);
+                setTimeout(() => setCopied(false), 1600);
+              } catch {
+                // ignore
+              }
+            }}
+          >
+            {copied ? "Copied!" : "Copy answer"}
+          </button>
+        </div>
+        <p className={s.intPitchText}>“{ACID_PITCH}”</p>
+        <div className={s.kwRow}>
+          {["all-or-nothing (A)", "WAL log (D)", "MVCC snapshots", "Read Committed default", "atomic UPDATE", "Saga + Outbox"].map((kw) => (
+            <span key={kw} className={s.kwPill}>{kw}</span>
+          ))}
+        </div>
+      </div>
+
+      <div className={s.storyGrid}>
+        <div className={s.storyCard} data-step="1"><span className={s.storyBadge}>Step 1 · Promise</span><b>Explain A-C-I-D</b><span>All-or-nothing, valid rules, no user collisions, saved safely on disk.</span></div>
+        <div className={s.storyCard} data-step="2"><span className={s.storyBadge}>Step 2 · Reality</span><b>MVCC &amp; PG default</b><span>Readers read v1 while writers add v2. Default Read Committed still misses Lost Updates!</span></div>
+        <div className={s.storyCard} data-step="3"><span className={s.storyBadge}>Step 3 · Pick the fix</span><b>Cheapest safe tool</b><span>Atomic UPDATE for counters, FOR UPDATE for invariants, Saga across 2 services.</span></div>
+      </div>
+
+      <div className={s.signalGrid}>
+        <div className={`${s.signalBox} ${s.signalGood}`}>
+          <h4>Say this (easy wins)</h4>
+          <ul>
+            <li>“Postgres defaults to Read Committed — it stops Dirty Reads, NOT Lost Updates.”</li>
+            <li>“MVCC keeps row v1 for readers and v2 for writers so reads don't block writes.”</li>
+            <li>“Across two separate DBs, use Saga + Outbox instead of slow two-phase locks.”</li>
+          </ul>
+        </div>
+        <div className={`${s.signalBox} ${s.signalBad}`}>
+          <h4>Avoid this (common traps)</h4>
+          <ul>
+            <li>Saying “just wrap it in BEGIN…COMMIT” without checking isolation level!</li>
+            <li>Assuming Serializable is free (it adds aborts and requires app retries).</li>
+            <li>Proposing distributed 2PC locks between microservices for ordinary orders.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  );
+}
