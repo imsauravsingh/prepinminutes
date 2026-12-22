@@ -2418,52 +2418,86 @@ export function DiscoveryChooseScene({ at, onPick }: { at: number; onPick?: (idx
   );
 }
 
-/* ---------- 5. BESPOKE FRESHER-FIRST INTERVIEW ANSWER SCENE (Step 6) ---------- */
+/* ---------- 5. BESPOKE INTERACTIVE WHITEBOARD INTERVIEW ANSWER SCENE (Step 6) ---------- */
+
+type WbMode = "full" | "stale" | "probes" | "db" | "outage";
+
+const WB_MODES: { id: WbMode; label: string; tone?: "bad" | "warn"; say: string }[] = [
+  {
+    id: "full",
+    label: "Full flow (①→④)",
+    say: "Start on the left: “Checkout calls one stable name (payments). Pods register & beat into Registry (①), router gets only ready pods (②–③), and Kubelet skips warming Pod C (④).”",
+  },
+  {
+    id: "stale",
+    label: "Q1 · Stale window",
+    tone: "warn",
+    say: "Point at Pod B → Registry: “If Pod B crashes silently, Registry still lists it until the 15 s TTL hits 0. So Checkout uses short timeouts and retries on healthy Pod A!”",
+  },
+  {
+    id: "probes",
+    label: "Q2 · /livez vs /readyz",
+    tone: "warn",
+    say: "Point at Kubelet → Pod C: “/livez asks ‘are you stuck?’ (fail = restart). /readyz asks ‘ready for users?’ (fail = pause traffic while warming cache, do NOT restart!).”",
+  },
+  {
+    id: "db",
+    label: "Q3 · DB in /livez?",
+    tone: "bad",
+    say: "Point at the red cut line above Postgres: “NEVER check Postgres inside /livez! One 8 s DB hiccup would fail every pod together and restart the entire fleet at once.”",
+  },
+  {
+    id: "outage",
+    label: "Q4 · Registry down!",
+    tone: "warn",
+    say: "Point at the green bypass arrow: “If Registry disappears for 2 minutes, Checkout keeps calling healthy Pods A & B from its 40 s local cache — zero outage!”",
+  },
+];
 
 const SD_STORY = [
-  { step: "1", badge: "Step 1 · The problem", title: "IPs keep changing", body: "In the cloud, servers crash and restart with new IP addresses. Hardcoding them breaks your app fast." },
-  { step: "2", badge: "Step 2 · The phonebook", title: "Call by NAME, not IP", body: "Every pod registers itself in a phonebook (Registry) and sends heartbeats. Callers just ask for 'payments'." },
-  { step: "3", badge: "Step 3 · Stay safe", title: "Health checks + Cache", body: "Liveness restarts stuck apps; Readiness pauses traffic. Plus callers cache the last good list if Registry blips!" },
-] as const;
-
-const SD_SKETCH = [
-  { icon: "caller" as const, label: "Checkout", sub: "cached fallback", bg: "#dfebf9" },
-  { icon: "router" as const, label: "payments Svc", sub: "stable name", bg: "#fee6cc" },
-  { icon: "registry" as const, label: "Registry", sub: "heartbeat + TTL", bg: "#fff3d6" },
-  { icon: "pod" as const, label: "Pod A & B", sub: "/readyz 200 ✓", bg: "#e2f2d7" },
-  { icon: "kubelet" as const, label: "Pod C", sub: "/readyz 503 skip", bg: "#f2eaf9" },
+  { step: "1", badge: "Step 1 · Problem", title: "IPs keep changing", body: "In the cloud, servers restart with new IP addresses. Hardcoding them breaks your app fast." },
+  { step: "2", badge: "Step 2 · Phonebook", title: "Call by NAME, not IP", body: "Every pod registers in Registry and sends heartbeats. Callers just ask for payments." },
+  { step: "3", badge: "Step 3 · Stay safe", title: "Probes + Local cache", body: "Liveness restarts stuck apps; Readiness holds traffic. Cache keeps traffic flowing if Registry blips!" },
 ] as const;
 
 const SD_PITCH =
   "Think of service discovery like your phone's contacts list. In the cloud, pods restart with new IP addresses every day, so services never memorize raw IPs—they call a stable name like 'payments'. Each pod signs into a Registry and taps a heartbeat every 5 seconds to prove it's alive. If a pod crashes silently, there's a short stale window until its TTL expires, which callers survive using timeouts and retries. In Kubernetes, I pick server-side discovery so callers stay simple. For health checks, /livez restarts a frozen app, /readyz just pauses traffic while warming up—and I never check the database inside /livez, or one small DB hiccup could restart the entire fleet!";
 
-const SD_FOLLOWUPS = [
+const SD_FOLLOWUPS: { mode: WbMode; tag: string; q: string; a: string }[] = [
   {
-    tag: "Stale window",
+    mode: "stale",
+    tag: "Q1 · Stale window",
     q: "If a pod crashes right now, does the Registry know immediately?",
-    a: "Not right away! A crashed pod can't say goodbye, so it stays in the list until its TTL timer runs out (say 15 s). That's why callers always add short timeouts and retry another pod.",
+    a: "Not right away! A crashed pod can't say goodbye, so it stays listed until its TTL timer runs out (15 s). Callers absorb that with short timeouts and retry on Pod A.",
   },
   {
-    tag: "Health checks",
+    mode: "probes",
+    tag: "Q2 · Health checks",
     q: "How would you explain /livez vs /readyz to a beginner?",
-    a: "Liveness (/livez) asks 'Are you completely frozen?' — failing it restarts the pod. Readiness (/readyz) asks 'Can you take guests right now?' — failing it just skips traffic while it warms up or drains.",
+    a: "Liveness (/livez) asks 'Are you completely frozen?' — fail = restart. Readiness (/readyz) asks 'Can you take guests now?' — fail = pause traffic while warming up or draining.",
   },
   {
-    tag: "Big trap",
+    mode: "db",
+    tag: "Q3 · Big trap",
     q: "Should /livez run SELECT 1 on Postgres?",
-    a: "No! If Postgres pauses for 8 seconds, EVERY pod fails /livez together and Kubernetes restarts your whole fleet at once — turning a tiny blip into a huge outage.",
+    a: "No! If Postgres pauses for 8 seconds, EVERY pod fails /livez together and Kubernetes restarts your entire fleet at once — turning a tiny blip into a huge outage.",
   },
   {
-    tag: "Backup plan",
+    mode: "outage",
+    tag: "Q4 · Backup plan",
     q: "What if the Service Registry itself goes down?",
-    a: "Two layers: run multiple copies of the Registry (like Raft quorum), AND have callers keep using their last saved list of healthy IPs until the Registry comes back.",
+    a: "Run multiple copies of the Registry (Raft quorum), AND have callers keep using their last saved list of healthy IPs (local cache) until the Registry recovers.",
   },
-] as const;
+];
 
 export function DiscoveryInterviewScene({ at, onPick }: { at: number; onPick?: (idx: number) => void }) {
   const [manual, setManual] = useState<{ at: number; idx: number } | null>(null);
+  const [wbOverride, setWbOverride] = useState<WbMode | null>(null);
   const [copied, setCopied] = useState(false);
   const activeIdx = Math.min(Math.max(0, manual && manual.at === at ? manual.idx : at), SD_FOLLOWUPS.length - 1);
+  // Default whiteboard shows Full flow on initial view; clicking any tab or Q&A card highlights that exact path!
+  const mode: WbMode = wbOverride ?? (manual ? SD_FOLLOWUPS[activeIdx].mode : "full");
+  const modeMeta = WB_MODES.find((m) => m.id === mode) ?? WB_MODES[0];
 
   const handleCopy = () => {
     try {
@@ -2475,36 +2509,183 @@ export function DiscoveryInterviewScene({ at, onPick }: { at: number; onPick?: (
     }
   };
 
+  const selectQa = (i: number) => {
+    setManual({ at, idx: i });
+    setWbOverride(SD_FOLLOWUPS[i].mode);
+    onPick?.(i);
+  };
+
+  const isFull = mode === "full";
+  const isStale = mode === "stale";
+  const isProbes = mode === "probes";
+  const isDb = mode === "db";
+  const isOutage = mode === "outage";
+
   return (
     <div className={s.wrap}>
-      {/* 1. Whiteboard sketch using real 3D clay icons */}
-      <div className={s.canvasCard} data-point-now="">
-        <div style={{ fontSize: 10.5, fontWeight: 800, letterSpacing: "0.05em", textTransform: "uppercase", color: "#6f665c", marginBottom: 9 }}>
-          Draw these 5 boxes on the whiteboard (left → right)
+      {/* 1. Open Isometric Interactive Whiteboard Diagram (highlights every Q&A right inside the drawing!) */}
+      <div className={s.openStage}>
+        <div className={s.stageTopRow} style={{ alignItems: "center" }}>
+          <span style={{ fontSize: 10.5, fontWeight: 800, letterSpacing: "0.05em", textTransform: "uppercase", color: "#6f665c" }}>
+            Interview Whiteboard — click a question to spotlight it
+          </span>
+          <div className={s.wbTabs} role="group" aria-label="Spotlight interview scenario on whiteboard">
+            {WB_MODES.map((m) => (
+              <button
+                key={m.id}
+                type="button"
+                className={s.wbTab}
+                data-tone={m.tone}
+                aria-pressed={mode === m.id}
+                onClick={() => setWbOverride(m.id)}
+              >
+                {m.label}
+              </button>
+            ))}
+          </div>
         </div>
-        <div className={s.intSketchRow}>
-          {SD_SKETCH.map((n, i) => (
-            <div key={n.label} style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
-              <div className={s.intSketchNode} style={{ background: n.bg }}>
-                <Icon3D name={n.icon} size={32} medallion />
-                <b>{n.label}</b>
-                <small>{n.sub}</small>
-              </div>
-              {i < SD_SKETCH.length - 1 && <span style={{ fontSize: 15, fontWeight: 800, color: "#6f665c" }} aria-hidden>→</span>}
-            </div>
-          ))}
+
+        <svg
+          className={s.svg}
+          viewBox="0 0 760 328"
+          role="img"
+          aria-label="Full end-to-end interactive interview whiteboard for Service Discovery linking Checkout, payments Service, Registry, Kubelet, Postgres DB, and Pods A, B, and C"
+        >
+          <defs>
+            <path id="wb-c-svc" d="M 152 146 L 238 146" />
+            <path id="wb-reg-svc" d="M 358 84 C 318 96, 304 108, 294 118" />
+            <path id="wb-svc-a" d="M 350 132 C 420 104, 468 74, 540 58" />
+            <path id="wb-svc-b" d="M 352 150 L 540 150" />
+            <path id="wb-svc-c" d="M 350 166 C 420 198, 468 226, 540 242" />
+            <path id="wb-a-reg" d="M 540 48 C 482 44, 456 50, 412 56" />
+            <path id="wb-b-reg" d="M 540 138 C 482 114, 452 84, 410 72" />
+            <path id="wb-k-c" d="M 416 250 L 540 254" />
+            <path id="wb-retry-a" d="M 148 122 C 254 14, 428 14, 542 42" />
+            <path id="wb-cache-ab" d="M 148 176 C 244 218, 418 214, 542 162" />
+          </defs>
+
+          {/* Subtle isometric floor guide */}
+          <path d="M 46 156 L 380 18 L 714 156 L 380 302 Z" fill="rgba(247,245,240,0.6)" stroke="#e6dfd3" strokeWidth="1.2" strokeDasharray="4 6" />
+
+          {/* Wires: dimmed subtly when another Q&A scenario is spotlighted */}
+          <use href="#wb-c-svc" stroke={isOutage ? "#cdbfab" : "#2f4f9a"} strokeWidth={isFull ? 2.8 : 2} opacity={isFull || isStale ? 1 : 0.35} className={isFull || isStale ? s.wireFlow : undefined} />
+          <use href="#wb-reg-svc" fill="none" stroke={isOutage ? "#a8402f" : "#8f6216"} strokeWidth="2.2" opacity={isFull || isStale ? 1 : 0.25} className={isFull ? s.wireFlow : undefined} strokeDasharray={isOutage ? "4 5" : undefined} />
+          <use href="#wb-svc-a" fill="none" stroke="#3d6b26" strokeWidth={isFull || isStale ? 2.8 : 2} opacity={isFull || isStale ? 1 : 0.3} className={isFull || isStale ? s.wireFlow : undefined} />
+          <use href="#wb-svc-b" stroke={isStale ? "#a8402f" : "#3d6b26"} strokeWidth={isStale ? 3 : 2.5} opacity={isFull || isStale ? 1 : 0.28} className={isFull || isStale ? s.wireFlow : undefined} />
+          <use href="#wb-svc-c" fill="none" stroke="#cdbfab" strokeWidth="2" strokeDasharray="4 5" opacity={isFull || isProbes ? 1 : 0.25} />
+          <use href="#wb-a-reg" fill="none" stroke="#c9b27a" strokeWidth="1.9" opacity={isFull || isStale ? 1 : 0.22} className={isFull ? s.wireFlow : undefined} />
+          <use href="#wb-b-reg" fill="none" stroke={isStale ? "#a8402f" : "#8f6216"} strokeWidth={isStale ? 2.6 : 2} strokeDasharray={isStale ? "4 5" : undefined} opacity={isFull || isStale ? 1 : 0.25} className={isFull ? s.wireFlow : undefined} />
+          <use href="#wb-k-c" stroke={isProbes ? "#b7852b" : "#8f6216"} strokeWidth={isProbes ? 3.2 : 2.2} opacity={isFull || isProbes ? 1 : 0.28} className={isFull || isProbes ? s.wireFlow : undefined} />
+
+          {/* Special Q1 retry arc + Q4 cache bypass arc */}
+          {isStale && <use href="#wb-retry-a" fill="none" stroke="#3d6b26" strokeWidth="3" className={s.wireFlow} />}
+          {isOutage && <use href="#wb-cache-ab" fill="none" stroke="#3d6b26" strokeWidth="3.4" className={s.wireFlow} />}
+
+          {/* Animated packet dots */}
+          {isFull && (
+            <>
+              <circle r="5.6" fill="#5c86d6" stroke="#2a2622" strokeWidth="1.4"><animateMotion dur="1.7s" repeatCount="indefinite"><mpath href="#wb-c-svc" /></animateMotion></circle>
+              <circle r="5.4" fill="#76c070" stroke="#2a2622" strokeWidth="1.4"><animateMotion dur="1.6s" begin="-0.3s" repeatCount="indefinite"><mpath href="#wb-svc-a" /></animateMotion></circle>
+              <circle r="5.4" fill="#76c070" stroke="#2a2622" strokeWidth="1.4"><animateMotion dur="1.6s" begin="-0.9s" repeatCount="indefinite"><mpath href="#wb-svc-b" /></animateMotion></circle>
+              <circle r="5" fill="#f3d48a" stroke="#2a2622" strokeWidth="1.3"><animateMotion dur="2s" begin="-0.6s" repeatCount="indefinite"><mpath href="#wb-b-reg" /></animateMotion></circle>
+              <circle r="5" fill="#f3d48a" stroke="#6b4910" strokeWidth="1.3"><animateMotion dur="1.6s" begin="-0.4s" repeatCount="indefinite"><mpath href="#wb-k-c" /></animateMotion></circle>
+            </>
+          )}
+          {isStale && (
+            <>
+              <circle r="6.5" fill="#e87a6a" stroke="#7c271b" strokeWidth="1.5"><animateMotion dur="1.4s" repeatCount="indefinite" keyPoints="0;0.82;0.82" keyTimes="0;0.72;1" calcMode="linear"><mpath href="#wb-svc-b" /></animateMotion></circle>
+              <circle r="6" fill="#76c070" stroke="#2a2622" strokeWidth="1.4"><animateMotion dur="1.8s" begin="-0.5s" repeatCount="indefinite"><mpath href="#wb-retry-a" /></animateMotion></circle>
+            </>
+          )}
+          {isProbes && (
+            <>
+              <circle r="6" fill="#76c070" stroke="#2a2622" strokeWidth="1.4"><animateMotion dur="1.5s" repeatCount="indefinite"><mpath href="#wb-k-c" /></animateMotion></circle>
+              <circle r="5.6" fill="#f3d48a" stroke="#6b4910" strokeWidth="1.4"><animateMotion dur="1.5s" begin="-0.75s" repeatCount="indefinite"><mpath href="#wb-k-c" /></animateMotion></circle>
+            </>
+          )}
+          {isOutage && (
+            <circle r="6.5" fill="#76c070" stroke="#2a2622" strokeWidth="1.5"><animateMotion dur="1.6s" repeatCount="indefinite"><mpath href="#wb-cache-ab" /></animateMotion></circle>
+          )}
+
+          {/* Q3 Cut barrier between Kubelet and Postgres DB */}
+          <g opacity={isDb ? 1 : 0.45}>
+            <line x1="254" y1="254" x2="314" y2="254" stroke={isDb ? "#a8402f" : "#b8ab9a"} strokeWidth={isDb ? 2.6 : 1.6} strokeDasharray="5 4" />
+            <rect x="216" y="236" width="106" height="22" rx="11" fill={isDb ? "#f3c9c2" : "#faf9f6"} stroke={isDb ? "#a8402f" : "#cdbfab"} strokeWidth="1.5" />
+            <text x="269" y="250.5" textAnchor="middle" fontSize="8.8" fontWeight="800" fill={isDb ? "#7c271b" : "#6f665c"}>
+              {isDb ? "✂ NO DB in /livez!" : "✂ separate"}
+            </text>
+          </g>
+
+          {/* Nodes (with real 3D clay icons!) */}
+          <SvgCard3D x={22} y={114} w={132} h={64} topFill="#dfebf9" lipFill="#a9c2e6" icon="caller" iconSize={30} title="Checkout" titleColor="#1e3568" titleSize={11.8} sub={isOutage ? "40 s cache ✓" : "calls name"} subColor={isOutage ? "#3d6b26" : "#2f4f9a"} subSize={9.2} dim={isDb || isProbes} />
+          <SvgCard3D x={238} y={114} w={122} h={64} topFill="#fee6cc" lipFill="#e4ae7c" icon="router" iconSize={28} title="Svc Router" titleColor="#7a3b0e" titleSize={11} sub="payments:8080" subColor="#9a4f17" subSize={8.8} dim={isDb || isOutage || isProbes} />
+          <SvgCard3D x={306} y={24} w={138} h={62} topFill={isOutage ? "#fce0dc" : "#fff3d6"} lipFill={isOutage ? "#e49e93" : "#e4be6c"} stroke={isOutage ? "#a8402f" : "#2a2622"} dashed={isOutage} icon="registry" iconSize={30} title={isOutage ? "Registry ✕" : "Registry"} titleColor={isOutage ? "#7c271b" : "#6b4910"} titleSize={11.4} sub={isStale ? "lists B (15s TTL)" : isOutage ? "DOWN (2 min)" : "beats + TTL"} subColor={isOutage || isStale ? "#a8402f" : "#8f6216"} subSize={8.8} dim={isDb || isProbes} />
+
+          {/* Bottom row: Postgres DB (Q3) + Kubelet (Q2) */}
+          <SvgCard3D x={88} y={228} w={134} h={62} topFill={isDb ? "#fce0dc" : "#f2eaf9"} lipFill={isDb ? "#e49e93" : "#c3afe4"} stroke={isDb ? "#a8402f" : "#2a2622"} icon="database" iconSize={30} title="Postgres DB" titleColor={isDb ? "#7c271b" : "#2a2622"} titleSize={11.2} sub={isDb ? "8 s failover!" : "app data only"} subColor={isDb ? "#a8402f" : "#5b3b96"} subSize={8.8} dim={isStale || isOutage} />
+          <SvgCard3D x={312} y={228} w={122} h={62} topFill="#fff3d6" lipFill="#e4be6c" stroke={isProbes || isDb ? "#3d6b26" : "#2a2622"} icon="kubelet" iconSize={30} title="Kubelet" titleColor="#6b4910" titleSize={11.4} sub={isDb ? "local ping ✓" : "/livez · /readyz"} subColor={isDb ? "#3d6b26" : "#8f6216"} subSize={8.8} dim={isStale || isOutage} />
+
+          {/* Right column: Pods A, B, C */}
+          <SvgCard3D x={540} y={24} w={196} h={62} topFill="#e2f2d7" lipFill="#aacf94" icon="pod" iconSize={32} title="Pod A · .4" titleColor="#244019" titleSize={12} sub={isDb ? "survives blip ✓" : "/readyz 200 ✓"} subColor="#3d6b26" subSize={9.4} dim={isProbes} />
+          <SvgCard3D x={540} y={118} w={196} h={64} topFill={isStale ? "#fce0dc" : "#e2f2d7"} lipFill={isStale ? "#e49e93" : "#aacf94"} stroke={isStale ? "#a8402f" : "#2a2622"} icon="pod" iconSize={32} title="Pod B · .9" titleColor={isStale ? "#7c271b" : "#244019"} titleSize={12} sub={isStale ? "✕ silent crash!" : isDb ? "survives blip ✓" : "/readyz 200 ✓"} subColor={isStale ? "#a8402f" : "#3d6b26"} subSize={9.4} dim={isProbes} />
+          <SvgCard3D x={540} y={214} w={196} h={66} topFill={isProbes ? "#fffaf0" : "#f2efe9"} lipFill={isProbes ? "#e4be6c" : "#d8d1c6"} stroke={isProbes ? "#b7852b" : "#b8ab9a"} dashed={!isProbes} icon="pod" iconSize={32} title="Pod C (warming)" titleColor="#6b4910" titleSize={11.8} sub={isProbes ? "/livez 200 · /readyz 503" : "skipped (503)"} subColor="#8f6216" subSize={9} dim={isStale || isOutage} />
+
+          {/* Numbered whiteboard step badges (Full flow) OR spotlight pills (Q1–Q4) */}
+          {isFull && (
+            <>
+              <g transform="translate(468, 92)"><circle r="11" fill="#cfe5b8" stroke="#2a2622" strokeWidth="1.6" /><text y="3.8" textAnchor="middle" fontSize="10" fontWeight="800" fill="#244019">1</text></g>
+              <g transform="translate(306, 98)"><circle r="11" fill="#fff3d6" stroke="#2a2622" strokeWidth="1.6" /><text y="3.8" textAnchor="middle" fontSize="10" fontWeight="800" fill="#6b4910">2</text></g>
+              <g transform="translate(196, 134)"><circle r="11" fill="#dfebf9" stroke="#2a2622" strokeWidth="1.6" /><text y="3.8" textAnchor="middle" fontSize="10" fontWeight="800" fill="#1e3568">3</text></g>
+              <g transform="translate(476, 238)"><circle r="11" fill="#fee6cc" stroke="#2a2622" strokeWidth="1.6" /><text y="3.8" textAnchor="middle" fontSize="10" fontWeight="800" fill="#7a3b0e">4</text></g>
+            </>
+          )}
+          {isStale && (
+            <>
+              <g transform="translate(220, 22)"><rect x="-78" y="-11" width="156" height="22" rx="11" fill="#cfe5b8" stroke="#3d6b26" strokeWidth="1.6" /><text y="3.5" textAnchor="middle" fontSize="9.2" fontWeight="800" fill="#244019">timeout + retry → Pod A ✓</text></g>
+              <g transform="translate(476, 96)"><rect x="-54" y="-11" width="108" height="21" rx="10.5" fill="#f3c9c2" stroke="#a8402f" strokeWidth="1.5" /><text y="3.5" textAnchor="middle" fontSize="9" fontWeight="800" fill="#7c271b">✕ no beat (2/3)</text></g>
+            </>
+          )}
+          {isProbes && (
+            <g transform="translate(478, 224)"><rect x="-62" y="-11" width="124" height="22" rx="11" fill="#cfe5b8" stroke="#3d6b26" strokeWidth="1.5" /><text y="3.5" textAnchor="middle" fontSize="9" fontWeight="800" fill="#244019">keep alive · hold traffic</text></g>
+          )}
+          {isDb && (
+            <g transform="translate(380, 308)"><rect x="-132" y="-11" width="264" height="22" rx="11" fill="#cfe5b8" stroke="#3d6b26" strokeWidth="1.6" /><text y="3.5" textAnchor="middle" fontSize="9.5" fontWeight="800" fill="#244019">✓ Local /livez saves all 40 pods during DB blip</text></g>
+          )}
+          {isOutage && (
+            <g transform="translate(352, 200)"><rect x="-102" y="-11" width="204" height="22" rx="11" fill="#cfe5b8" stroke="#3d6b26" strokeWidth="1.6" /><text y="3.5" textAnchor="middle" fontSize="9.5" fontWeight="800" fill="#244019">local 40 s cache bypasses Registry ✓</text></g>
+          )}
+
+          {/* Precise anchor so PanelLink plugs straight into right-side comic bubble */}
+          <rect data-point-now="" x="738" y="146" width="2" height="2" fill="transparent" />
+        </svg>
+
+        <div className={s.wbSayBar} data-tone={modeMeta.tone}>
+          <b>Say while pointing:</b> {modeMeta.say}
         </div>
       </div>
 
-      {/* 2. Fresher-first 3-step story framework */}
-      <div className={s.storyGrid}>
-        {SD_STORY.map((st) => (
-          <div key={st.step} className={s.storyCard} data-step={st.step}>
-            <span className={s.storyBadge}>{st.badge}</span>
-            <b>{st.title}</b>
-            <span>{st.body}</span>
-          </div>
-        ))}
+      {/* 2. Interactive 4 Q&A cards — clicking ANY card ALSO spotlights it on the whiteboard above! */}
+      <div style={{ fontSize: 10.5, fontWeight: 800, letterSpacing: "0.05em", textTransform: "uppercase", color: "#6f665c", marginTop: 2 }}>
+        Tap any interview question to see the answer &amp; highlight it on the whiteboard
+      </div>
+      <div className={s.qaGrid}>
+        {SD_FOLLOWUPS.map((f, i) => {
+          const isActive = mode === f.mode || (isFull && i === activeIdx);
+          const isRevealed = isActive || i <= activeIdx || (manual !== null && manual.idx === i);
+          return (
+            <button
+              key={f.q}
+              type="button"
+              className={s.qaCard}
+              data-active={mode === f.mode}
+              onClick={() => selectQa(i)}
+            >
+              <span className={s.qaTag}>{f.tag}</span>
+              <span className={s.qaQ}>{f.q}</span>
+              {isRevealed ? <span className={s.qaA}>{f.a}</span> : <span className={s.qaHint}>Tap to reveal &amp; spotlight diagram</span>}
+            </button>
+          );
+        })}
       </div>
 
       {/* 3. Speakable 30-second plain-English answer */}
@@ -2523,31 +2704,15 @@ export function DiscoveryInterviewScene({ at, onPick }: { at: number; onPick?: (
         </div>
       </div>
 
-      {/* 4. 4 everyday follow-up Q&As */}
-      <div style={{ fontSize: 10.5, fontWeight: 800, letterSpacing: "0.05em", textTransform: "uppercase", color: "#6f665c", marginTop: 2 }}>
-        Likely interviewer follow-ups (click or press Next)
-      </div>
-      <div className={s.qaGrid}>
-        {SD_FOLLOWUPS.map((f, i) => {
-          const isActive = i === activeIdx;
-          const isRevealed = i <= activeIdx || (manual !== null && manual.idx === i);
-          return (
-            <button
-              key={f.q}
-              type="button"
-              className={s.qaCard}
-              data-active={isActive}
-              onClick={() => {
-                setManual({ at, idx: i });
-                onPick?.(i);
-              }}
-            >
-              <span className={s.qaTag}>{f.tag}</span>
-              <span className={s.qaQ}>{f.q}</span>
-              {isRevealed ? <span className={s.qaA}>{f.a}</span> : <span className={s.qaHint}>Tap to reveal simple answer</span>}
-            </button>
-          );
-        })}
+      {/* 4. Compact 3-step story framework */}
+      <div className={s.storyGrid}>
+        {SD_STORY.map((st) => (
+          <div key={st.step} className={s.storyCard} data-step={st.step}>
+            <span className={s.storyBadge}>{st.badge}</span>
+            <b>{st.title}</b>
+            <span>{st.body}</span>
+          </div>
+        ))}
       </div>
 
       {/* 5. Say this vs Avoid this */}

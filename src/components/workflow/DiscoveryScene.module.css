@@ -1185,6 +1185,67 @@
   color: #4f473f;
   font-weight: 600;
 }
+/* Interactive whiteboard lens tabs inside Step 6 (Interview answer) */
+.wbTabs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.wbTab {
+  border: 1.5px solid #d6cfc4;
+  background: #fff;
+  color: #4f473f;
+  border-radius: 999px;
+  padding: 4px 10px;
+  font-size: 11px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: border-color 140ms ease, background-color 140ms ease, box-shadow 140ms ease;
+}
+.wbTab:hover {
+  border-color: #2a2622;
+  color: #2a2622;
+}
+.wbTab[aria-pressed="true"] {
+  border-color: #2a2622;
+  background: #cfe5b8;
+  color: #244019;
+  box-shadow: 2px 2px 0 #2a2622;
+}
+.wbTab[aria-pressed="true"][data-tone="bad"] {
+  background: #f3c9c2;
+  color: #7c271b;
+}
+.wbTab[aria-pressed="true"][data-tone="warn"] {
+  background: #f6e2b5;
+  color: #6b4910;
+}
+.wbSayBar {
+  margin-top: 6px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: #f5fbf0;
+  border: 1.5px solid #9ec57f;
+  font-size: 12px;
+  font-weight: 600;
+  color: #244019;
+  line-height: 1.42;
+}
+.wbSayBar[data-tone="bad"] {
+  background: #fdf3f1;
+  border-color: #e09a8e;
+  color: #7c271b;
+}
+.wbSayBar[data-tone="warn"] {
+  background: #fffaf0;
+  border-color: #e2c179;
+  color: #6b4910;
+}
+.wbSayBar b {
+  font-weight: 800;
+}
+
 @keyframes tip-pop {
   from {
     opacity: 0;
