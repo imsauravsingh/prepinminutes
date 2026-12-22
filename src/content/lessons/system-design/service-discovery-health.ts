@@ -164,94 +164,108 @@ export const serviceDiscoveryLesson: Lesson = {
     base({
       short: "Why discovery",
       tag: "TECHNIQUE",
-      title: "Why not just hardcode the IP address?",
-      show: ["caller", "reg", "a", "b"],
-      autoPlay: true,
-      promoteFocus: true,
-      sectionLabel: "Names vs IPs",
-      flowOverview: {
-        buttonLabel: "View full flow",
-        title: "Full Journey: When a Pod Restarts at a New IP",
-        subtitle: "Watch why hardcoded IP addresses fail on every cloud deploy or autoscale event.",
-        chain: ["Checkout", "Old IP (.5) Fails", "Pod B Registers (.9)", "Lookup 'payments'", "Call Succeeds"],
-        items: [
-          { badge: "Problem", label: "Pod B restarts with a brand-new IP (.9)", detail: "In containers and autoscaling, IPs are temporary—every deploy replaces pods with new addresses.", tone: "bad" },
-          { badge: "Register", label: "New Pod B registers in the Registry", detail: "Pod B checks in: 'Hi, I'm payments, reach me at 10.0.0.9!' and sends regular heartbeats.", tone: "info" },
-          { badge: "Lookup", label: "Checkout asks for 'payments' by name", detail: "Instead of memorizing .4 and .5, Checkout looks up the logical service name.", tone: "info" },
-          { badge: "Connect", label: "Call routes cleanly to live Pod B (.9)", detail: "Zero manual config edits, zero redeploys when scaling from 4 pods to 40!", tone: "ok" },
+      title: "Why discovery: end-to-end flow & real registry data",
+      scene: {
+        kind: "discovery-journey",
+        fill: true,
+        expand: true,
+        promoteMoment: true,
+        sectionLabel: "End-to-end journey",
+        moments: [
+          {
+            label: "Step 1: Fixed IPs in Config (Fragile)",
+            html: true,
+            text:
+              rpPill("Works only if IPs never change", "warn") +
+              rpFlow("Checkout config.json", "10.0.0.4, 10.0.0.5") +
+              rpCard(
+                "tip",
+                "Think of it like…",
+                "Writing your friend's phone number on a <b>sticky note</b>. Works great until they buy a new SIM card!",
+              ) +
+              rpCard(
+                "what",
+                "What happens",
+                "Checkout stores raw IP addresses right inside its config file. Fine for 2 static VMs, terrible in cloud/Kubernetes where pods restart constantly.",
+              ),
+          },
+          {
+            label: "Step 2: Pod B Restarts — Old IP Fails!",
+            html: true,
+            text:
+              rpPill("50% requests fail!", "bad") +
+              rpFlow("Checkout", "Dials dead 10.0.0.5 → ECONNREFUSED", "bad") +
+              rpCard(
+                "bad",
+                "Why it broke",
+                "A deploy replaced Pod B at a brand-new IP (<code>10.0.0.9:8080</code>). Because Checkout's <code>config.json</code> is stale, half of all payments crash until a human edits and redeploys Checkout!",
+              ),
+          },
+          {
+            label: "Step 3: Pod B Registers in the Registry",
+            html: true,
+            text:
+              rpPill("Auto-register + heartbeat", "ok") +
+              rpFlow("Pod B (.9)", "POST /register → Registry", "ok") +
+              rpCard(
+                "what",
+                "What data gets stored?",
+                "The Registry stores a live phonebook mapping <code>payments</code> → list of <b>IP:port</b>, <b>health status</b>, <b>zone</b>, and <b>TTL countdown</b>.",
+              ),
+          },
+          {
+            label: "Step 4: Checkout Looks Up by Name",
+            html: true,
+            text:
+              rpPill("Name, never raw IP!", "ok") +
+              rpFlow("GET /lookup?name=payments", "[.4, .9] (2 ms)", "ok") +
+              rpCard(
+                "good",
+                "Golden rule",
+                "Checkout asks for the logical name <code>payments</code> instead of memorizing temporary IP addresses. It also caches the result briefly (e.g. 10 s) so it doesn't hit the Registry on every call.",
+              ),
+          },
+          {
+            label: "Step 5: Pick Healthy Pod & Call It",
+            html: true,
+            text:
+              rpPill("200 OK · 0% errors", "ok") +
+              rpFlow("Checkout", "POST 10.0.0.9:8080/charge → 200 OK", "ok") +
+              rpCard(
+                "what",
+                "Discovery + Load Balancing",
+                "<b>Service Discovery</b> gives Checkout the list of live candidates (<code>.4</code> and <code>.9</code>). <b>Load Balancing</b> (e.g. round-robin) picks one healthy pod to send the charge request!",
+              ),
+          },
+          {
+            label: "Step 6: Autoscale 2 → 4 Pods (0 Edits!)",
+            html: true,
+            text:
+              rpPill("Effortless scaling ✓", "ok") +
+              rpFlow("Pods C & D boot", "Auto-register → Checkout uses all 4", "ok") +
+              rpCard(
+                "good",
+                "Why every cloud uses this",
+                "During a flash sale, autoscaling adds <code>.12</code> and <code>.14</code>. They register in ~100 ms and immediately receive traffic—<b>zero config edits, zero Checkout redeploys!</b>",
+              ),
+          },
         ],
       },
-      flows: [
-        { from: "caller", to: "a", kind: "request", count: 1, speed: 0.45 },
-        { from: "caller", to: "b", kind: "request", count: 1, speed: 0.45 },
-      ],
-      badges: { caller: { text: "fixed: .4 & .5", tone: "bad" } },
-      state: { reg: "ghost" },
-      text: ["Toggle the 3 stages to watch hardcoded IPs break and a Registry save the call."],
+      flowOverview: {
+        buttonLabel: "View full flow",
+        title: "Full Journey: Start-to-End Service Discovery With Live Data",
+        subtitle: "Watch how a real request resolves 'payments' to a healthy IP — even as pods restart and autoscale.",
+        chain: ["Old IP Fails", "Pod Registers (.9)", "GET /lookup", "Call .9 (200 OK)", "Autoscale ×4"],
+        items: [
+          { badge: "Problem", label: "Pod B restarts with a brand-new IP (.9)", detail: "Hardcoded configs keep dialing dead .5 → 50% ECONNREFUSED errors!", tone: "bad" },
+          { badge: "Register", label: "New Pod B sends POST /registry/register", detail: "Stores service name, IP:port, zone, status=UP, and ttl_sec=15.", tone: "info" },
+          { badge: "Lookup", label: "Checkout asks GET /lookup?name=payments", detail: "Registry replies with [10.0.0.4:8080, 10.0.0.9:8080] plus cache_ttl_sec=10.", tone: "info" },
+          { badge: "Connect", label: "Checkout picks .9 (round-robin) → 200 OK", detail: "Discovery finds candidates; load balancing chooses one.", tone: "ok" },
+          { badge: "Scale", label: "Flash sale adds Pods C & D (.12, .14)", detail: "Zero config edits or redeploys on Checkout — ever!", tone: "ok" },
+        ],
+      },
+      text: ["Step through 1→6 to trace the full diagram, live Registry JSON, and request/response payloads."],
       learned: 2,
-      focus: [
-        {
-          id: "fixed",
-          label: "1 · Fixed IPs",
-          title: "Fixed IPs: Hardcoded Addresses (Fragile)",
-          html: true,
-          view: {
-            flows: [
-              { from: "caller", to: "a", kind: "request", count: 1, speed: 0.45 },
-              { from: "caller", to: "b", kind: "request", count: 1, speed: 0.45 },
-            ],
-            badges: { caller: { text: "fixed: .4 & .5", tone: "bad" } },
-            state: { reg: "ghost" },
-          },
-          text:
-            rpPill("Works only if nothing moves", "warn") +
-            rpFlow("Checkout config", "10.0.0.4, 10.0.0.5") +
-            rpCard("what", "What happens", "Checkout keeps IP addresses baked into its config file. Fine for 2 static VMs that never restart."),
-        },
-        {
-          id: "replaced",
-          label: "2 · Pod B moves!",
-          title: "Pod Moved: Old IP (.5) Fails!",
-          html: true,
-          view: {
-            flows: [
-              { from: "caller", to: "a", kind: "request", count: 1, speed: 0.45 },
-              { from: "caller", to: "b", kind: "fail", count: 2, speed: 0.45, label: "call to .5 fails!" },
-            ],
-            badges: {
-              caller: { text: "still dials .5", tone: "bad" },
-              b: { text: "now 10.0.0.9", tone: "warn" },
-            },
-            state: { reg: "ghost", b: "down" },
-          },
-          text:
-            rpPill("Broken deploy!", "bad") +
-            rpFlow("Checkout", "Dials dead .5 → FAIL", "bad") +
-            rpCard("bad", "Why it broke", "A deploy or crash replaced Pod B at <code>10.0.0.9</code>. Nobody told Checkout, so 50% of payments now crash!"),
-        },
-        {
-          id: "registry",
-          label: "3 · Add a Registry",
-          title: "With Registry: Look Up a Name, Not an IP",
-          html: true,
-          view: {
-            flows: [
-              { from: "b", to: "reg", kind: "lookup", count: 1, speed: 0.45 },
-              { from: "caller", to: "reg", kind: "lookup", count: 1, speed: 0.45, label: "lookup: payments" },
-              { from: "caller", to: "b", kind: "request", count: 2, speed: 0.45 },
-            ],
-            badges: {
-              reg: { text: "payments: .4, .9", tone: "good" },
-              b: { text: "registered .9", tone: "good" },
-            },
-            state: { reg: "ok", b: "ok" },
-          },
-          text:
-            rpPill("Self-healing lookup", "ok") +
-            rpFlow("payments", "Registry → [.4, .9]", "ok") +
-            rpCard("good", "Golden rule", "Pod B registers its new IP automatically. Callers only know the name <code>payments</code>—never temporary IP addresses."),
-        },
-      ],
     }),
     base({
       short: "Heartbeat & TTL",

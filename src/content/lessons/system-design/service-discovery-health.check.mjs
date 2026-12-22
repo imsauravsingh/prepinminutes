@@ -39,9 +39,11 @@ ok("all shown nodes and flow endpoints exist, no '3D' jargon", () => {
   }
 });
 
-ok("autoPlay only on Step 2 (Why discovery); no stray top-left metrics", () => {
-  assert.equal(L.steps[1].autoPlay, true);
+ok("Step 2 uses interactive 6-step DiscoveryJourneyScene; no stray top-left metrics", () => {
+  assert.equal(L.steps[1].scene?.kind, "discovery-journey");
+  assert.equal(L.steps[1].scene.moments.length, 6);
   assert.equal(L.steps[0].autoPlay, undefined);
+  assert.equal(L.steps[1].autoPlay, undefined);
   assert.equal(L.steps[2].autoPlay, undefined);
   for (const s of L.steps) assert.equal(Object.keys(s.metrics ?? {}).length, 0, s.short);
 });

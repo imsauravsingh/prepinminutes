@@ -14,7 +14,7 @@ import { KeyScene, TtlScene } from "./CdnExplain";
 import { GatewayBoundaryScene, GatewayPipelineScene, GatewayRolesScene } from "./GatewayScene";
 import { MonolithShapesScene, MonolithStranglerScene } from "./MonolithScene";
 import { PubSubChooseScene, PubSubFanoutScene, PubSubRisksScene, PubSubShapesScene } from "./PubSubScene";
-import { DiscoveryLifecycleScene, DiscoveryProbesScene, DiscoveryStylesScene } from "./DiscoveryScene";
+import { DiscoveryJourneyScene, DiscoveryLifecycleScene, DiscoveryProbesScene, DiscoveryStylesScene } from "./DiscoveryScene";
 import { QueueChooseScene, QueueDlqScene, QueueShapesScene, QueueVisibilityScene } from "./QueueScene";
 import { StorageChooseScene, StorageDurabilityScene, StorageMultipartScene, StorageTypesScene } from "./StorageScene";
 import { InterviewAnswerScene, type InterviewAnswerSpec } from "./InterviewAnswerScene";
@@ -110,6 +110,14 @@ export type StepScene =
   /** Service Discovery & Health Checking interactive scenes. */
   | {
       kind: "discovery-styles";
+      fill?: boolean;
+      expand?: boolean;
+      promoteMoment?: boolean;
+      sectionLabel?: string;
+      moments: { label: string; text: string; html?: boolean }[];
+    }
+  | {
+      kind: "discovery-journey";
       fill?: boolean;
       expand?: boolean;
       promoteMoment?: boolean;
@@ -281,6 +289,7 @@ export function StepPicture({ scene, at, onPick }: { scene: StepScene; at: numbe
   if (scene.kind === "pubsub-risks") return <PubSubRisksScene at={i} onPick={onPick} />;
   if (scene.kind === "pubsub-choose") return <PubSubChooseScene at={i} onPick={onPick} />;
   if (scene.kind === "discovery-styles") return <DiscoveryStylesScene at={i} onPick={onPick} />;
+  if (scene.kind === "discovery-journey") return <DiscoveryJourneyScene at={i} onPick={onPick} />;
   if (scene.kind === "discovery-lifecycle") return <DiscoveryLifecycleScene at={i} onPick={onPick} />;
   if (scene.kind === "discovery-probes") return <DiscoveryProbesScene at={i} onPick={onPick} />;
   if (scene.kind === "queue-shapes") return <QueueShapesScene at={i} onPick={onPick} />;

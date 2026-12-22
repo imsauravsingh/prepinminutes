@@ -185,9 +185,66 @@
   color: #7c271b;
 }
 
+.dataGrid {
+  display: grid;
+  grid-template-columns: 1.15fr 1fr;
+  gap: 10px;
+  margin-top: 10px;
+}
+.dataBox {
+  border: 1.6px solid #2a2622;
+  border-radius: 12px;
+  background: #fff;
+  padding: 9px 11px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.dataHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 10px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #6f665c;
+  border-bottom: 1.2px dashed #d6cfc4;
+  padding-bottom: 4px;
+}
+.dataPre {
+  margin: 0;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 10.6px;
+  line-height: 1.45;
+  white-space: pre-wrap;
+  word-break: break-word;
+  color: #2a2622;
+  background: #faf9f6;
+  border: 1.2px solid #e2d6c6;
+  border-radius: 8px;
+  padding: 7px 8px;
+}
+.dataPre[data-tone="ok"] {
+  background: #f5fbf0;
+  border-color: #9ec57f;
+  color: #244019;
+}
+.dataPre[data-tone="bad"] {
+  background: #fdf3f1;
+  border-color: #e09a8e;
+  color: #7c271b;
+}
+.dataPre[data-tone="warn"] {
+  background: #fffaf0;
+  border-color: #e2c179;
+  color: #6b4910;
+}
+
 @media (max-width: 720px) {
   .pointerGrid,
-  .proConRow {
+  .proConRow,
+  .dataGrid {
     grid-template-columns: 1fr;
   }
 }

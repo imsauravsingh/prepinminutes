@@ -3,6 +3,7 @@
 /*
  * Bespoke interactive visual scenes for Service Discovery & Health Checking:
  *   - DiscoveryStylesScene:    3 side-by-side styles (Client-Side, Server-Side, DNS-Based)
+ *   - DiscoveryJourneyScene:   End-to-end 6-step discovery diagram with live Registry JSON data & request/response payloads
  *   - DiscoveryLifecycleScene: Live Registry Table + Heartbeat TTL countdown meter (register → crash → stale → TTL expire → graceful stop)
  *   - DiscoveryProbesScene:    Interactive /livez vs /readyz probe simulator (Deadlock, Warming cache, DB blip!)
  *
@@ -216,6 +217,339 @@ export function DiscoveryStylesScene({ at, onPick }: { at: number; onPick?: (idx
           </div>
         </div>
       </div>
+    </div>
+  );
+}
+
+/* ---------- 1B. END-TO-END DISCOVERY JOURNEY WITH LIVE DATA (Step 2) ---------- */
+
+const JOURNEY_STEPS = [
+  {
+    label: "1 · Fixed IPs",
+    leftTitle: "Static config.json (manual)",
+    leftTone: "warn" as const,
+    leftData: `{
+  "payments_urls": [
+    "10.0.0.4:8080",
+    "10.0.0.5:8080"
+  ]
+}`,
+    rightTitle: "Request from Checkout",
+    rightTone: "ok" as const,
+    rightData: `POST 10.0.0.5:8080/charge
+→ 200 OK (22 ms)
+
+Works only while IPs never change.`,
+    lookupKey: "hardcoded IP",
+    healthy: "2 pods",
+    failed: "0%",
+    edits: "Manual per change",
+    note: "Without service discovery, every caller stores raw IP addresses inside its own config file.",
+  },
+  {
+    label: "2 · Pod B Moves!",
+    leftTitle: "Static config.json (STALE!)",
+    leftTone: "bad" as const,
+    leftData: `{
+  "payments_urls": [
+    "10.0.0.4:8080",
+    "10.0.0.5:8080"  // ← DEAD!
+  ]
+}`,
+    rightTitle: "Checkout calls dead IP",
+    rightTone: "bad" as const,
+    rightData: `POST 10.0.0.5:8080/charge
+✕ ECONNREFUSED (timeout!)
+
+New Pod B is at 10.0.0.9 —
+nobody told Checkout!`,
+    lookupKey: "stale IP (.5)",
+    healthy: "1 of 2",
+    failed: "50%!",
+    edits: "Redeploy needed",
+    note: "A deploy or crash replaced Pod B at a new IP (10.0.0.9). Checkout still dials .5, so half of all orders fail!",
+  },
+  {
+    label: "3 · Register (.9)",
+    leftTitle: "Live Registry record",
+    leftTone: "ok" as const,
+    leftData: `"payments": [
+  { "ip": "10.0.0.4:8080", "status": "UP", "ttl": "14s" },
+  { "ip": "10.0.0.9:8080", "status": "UP", "ttl": "15s" }
+]`,
+    rightTitle: "Pod B → Registry",
+    rightTone: "ok" as const,
+    rightData: `POST /registry/register
+{
+  "service": "payments",
+  "addr": "10.0.0.9:8080",
+  "zone": "us-east-1b",
+  "ttl_sec": 15
+}`,
+    lookupKey: "service: payments",
+    healthy: "2 live",
+    failed: "0%",
+    edits: "0 manual edits",
+    note: "When Pod B boots at 10.0.0.9, it registers its name, IP, port, zone, and TTL in the Service Registry.",
+  },
+  {
+    label: "4 · Lookup Name",
+    leftTitle: "Live Registry record",
+    leftTone: "ok" as const,
+    leftData: `"payments": [
+  { "ip": "10.0.0.4:8080", "status": "UP", "zone": "1a" },
+  { "ip": "10.0.0.9:8080", "status": "UP", "zone": "1b" }
+]`,
+    rightTitle: "Checkout → Registry Lookup",
+    rightTone: "ok" as const,
+    rightData: `GET /registry/lookup?name=payments
+← 200 OK (2 ms)
+{
+  "instances": ["10.0.0.4:8080", "10.0.0.9:8080"],
+  "cache_ttl_sec": 10
+}`,
+    lookupKey: "payments (name)",
+    healthy: "2 returned",
+    failed: "0%",
+    edits: "0 manual edits",
+    note: "Checkout asks the Registry for the logical name payments and receives the fresh list of healthy endpoints.",
+  },
+  {
+    label: "5 · Call Pod B",
+    leftTitle: "Checkout local cache",
+    leftTone: "ok" as const,
+    leftData: `{
+  "service": "payments",
+  "picked": "10.0.0.9:8080",
+  "strategy": "round-robin"
+}`,
+    rightTitle: "Checkout → Pod B (.9)",
+    rightTone: "ok" as const,
+    rightData: `POST 10.0.0.9:8080/charge
+{ "order_id": 42, "amount": 1200 }
+← 200 OK (24 ms)
+{ "status": "charged", "pod": "B" }`,
+    lookupKey: "payments → .9",
+    healthy: "2 live",
+    failed: "0%",
+    edits: "0 manual edits",
+    note: "Checkout load-balances to healthy Pod B (10.0.0.9) and completes the payment cleanly!",
+  },
+  {
+    label: "6 · Autoscale ×4",
+    leftTitle: "Registry auto-updated!",
+    leftTone: "ok" as const,
+    leftData: `"payments": [
+  "10.0.0.4:8080 (UP)",
+  "10.0.0.9:8080 (UP)",
+  "10.0.0.12:8080 (NEW ✓)",
+  "10.0.0.14:8080 (NEW ✓)"
+]`,
+    rightTitle: "Zero Checkout changes!",
+    rightTone: "ok" as const,
+    rightData: `Pods C & D boot during flash sale
+→ auto-register in 100 ms
+→ Checkout automatically spreads
+  traffic across all 4 live pods!`,
+    lookupKey: "payments (4 pods)",
+    healthy: "4 live",
+    failed: "0%",
+    edits: "0 edits ever ✓",
+    note: "Scale from 2 pods to 40 pods and back — Checkout only ever calls the name payments!",
+  },
+];
+
+export function DiscoveryJourneyScene({ at, onPick }: { at: number; onPick?: (idx: number) => void }) {
+  const [manual, setManual] = useState<{ at: number; idx: number } | null>(null);
+  const idx = Math.min(Math.max(0, manual && manual.at === at ? manual.idx : at), JOURNEY_STEPS.length - 1);
+  const st = JOURNEY_STEPS[idx];
+  const pick = (i: number) => {
+    setManual({ at, idx: i });
+    onPick?.(i);
+  };
+
+  const hasReg = idx >= 2;
+  const isBroken = idx === 1;
+  const isScaled = idx === 5;
+
+  return (
+    <div className={s.wrap}>
+      <div className={s.controls}>
+        <div className={s.pillGroup} role="group" aria-label="End-to-end discovery step">
+          {JOURNEY_STEPS.map((item, i) => (
+            <button key={item.label} type="button" className={s.pill} aria-pressed={idx === i} onClick={() => pick(i)}>
+              {item.label}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div className={s.canvasCard} data-point-now="">
+        <svg className={s.svg} viewBox="0 0 700 218" role="img" aria-label="End-to-end service discovery diagram with Checkout, Registry, and Payments pods">
+          {/* Caller (Checkout) */}
+          <rect x="20" y="76" width="128" height="66" rx="14" fill="#dfebf9" stroke="#2a2622" strokeWidth="2.2" />
+          <text x="84" y="102" textAnchor="middle" fontSize="12.5" fontWeight="800" fill="#1e3568">Checkout svc</text>
+          <text x="84" y="118" textAnchor="middle" fontSize="9.5" fontWeight="700" fill={isBroken ? "#a8402f" : "#2f4f9a"}>
+            {idx < 2 ? "config: [.4, .5]" : "calls 'payments'"}
+          </text>
+          <text x="84" y="132" textAnchor="middle" fontSize="8.8" fill="#4f473f">
+            {idx === 4 ? "picked .9 ✓" : idx === 5 ? "spreads ×4" : idx === 1 ? "dials dead .5!" : "API caller"}
+          </text>
+
+          {/* Service Registry (center) */}
+          <path
+            d="M 248 26 v56 a56 12 0 0 0 112 0 v-56 Z"
+            fill={hasReg ? "#f3d48a" : "#f2efe9"}
+            stroke={hasReg ? "#2a2622" : "#b8ab9a"}
+            strokeWidth={hasReg ? 2.2 : 1.6}
+            strokeDasharray={hasReg ? undefined : "5 4"}
+          />
+          <ellipse
+            cx="304"
+            cy="26"
+            rx="56"
+            ry="12"
+            fill={hasReg ? "#fff3d6" : "#f7f5f0"}
+            stroke={hasReg ? "#2a2622" : "#b8ab9a"}
+            strokeWidth={hasReg ? 2.2 : 1.6}
+            strokeDasharray={hasReg ? undefined : "5 4"}
+          />
+          <text x="304" y="57" textAnchor="middle" fontSize="11.5" fontWeight="800" fill={hasReg ? "#6b4910" : "#8b8176"}>
+            Registry
+          </text>
+          <text x="304" y="72" textAnchor="middle" fontSize="8.8" fontWeight="700" fill={hasReg ? "#6b4910" : "#8b8176"}>
+            {hasReg ? (isScaled ? "4 live IPs" : "payments: .4, .9") : "(not used yet)"}
+          </text>
+
+          {/* Wire: Checkout <-> Registry lookup (Step 4+) */}
+          <path
+            d="M 148 92 C 194 92, 198 60, 248 60"
+            fill="none"
+            stroke={idx === 3 ? "#3d6b26" : hasReg ? "#8f6216" : "#d6cfc4"}
+            strokeWidth={idx === 3 ? 3 : 2}
+            strokeDasharray={hasReg ? undefined : "4 4"}
+          />
+          {hasReg && (
+            <g transform="translate(198, 52)">
+              <rect x="-46" y="-10" width="92" height="19" rx="9.5" fill={idx === 3 ? "#cfe5b8" : "#fff3d6"} stroke="#2a2622" strokeWidth="1.3" />
+              <text x="0" y="3" textAnchor="middle" fontSize="8.8" fontWeight="800" fill="#2a2622">
+                {idx === 3 ? "2. GET /lookup ✓" : "GET payments"}
+              </text>
+            </g>
+          )}
+
+          {/* Direct wires Checkout -> Pods */}
+          <path
+            d="M 148 109 L 478 46"
+            fill="none"
+            stroke={idx === 0 || idx === 1 || idx === 5 ? "#2f4f9a" : "#c7beb2"}
+            strokeWidth={idx === 0 || idx === 5 ? 2.4 : 1.8}
+          />
+          <path
+            d="M 148 118 L 478 122"
+            fill="none"
+            stroke={isBroken ? "#a8402f" : idx === 4 || idx === 5 ? "#3d6b26" : "#2f4f9a"}
+            strokeWidth={isBroken || idx === 4 ? 3 : 2}
+            strokeDasharray={isBroken ? "6 4" : undefined}
+          />
+          {isBroken && (
+            <g transform="translate(310, 120)">
+              <rect x="-58" y="-10" width="116" height="20" rx="10" fill="#f3c9c2" stroke="#a8402f" strokeWidth="1.5" />
+              <text x="0" y="3.5" textAnchor="middle" fontSize="9.2" fontWeight="800" fill="#7c271b">✕ .5 refused (50% fail)</text>
+            </g>
+          )}
+          {idx === 4 && (
+            <g transform="translate(310, 120)">
+              <rect x="-66" y="-10" width="132" height="20" rx="10" fill="#cfe5b8" stroke="#3d6b26" strokeWidth="1.5" />
+              <text x="0" y="3.5" textAnchor="middle" fontSize="9.2" fontWeight="800" fill="#244019">3. POST .9 → 200 OK ✓</text>
+            </g>
+          )}
+
+          {/* Wire: Pod B -> Registry register (Step 3+) */}
+          <path
+            d="M 478 104 C 414 104, 412 62, 360 62"
+            fill="none"
+            stroke={idx === 2 ? "#3d6b26" : hasReg ? "#8f6216" : "#d6cfc4"}
+            strokeWidth={idx === 2 ? 3 : 2}
+            strokeDasharray={hasReg ? undefined : "4 4"}
+          />
+          {idx >= 2 && (
+            <g transform="translate(422, 66)">
+              <rect x="-48" y="-10" width="96" height="19" rx="9.5" fill={idx === 2 ? "#cfe5b8" : "#fff3d6"} stroke="#2a2622" strokeWidth="1.3" />
+              <text x="0" y="3" textAnchor="middle" fontSize="8.6" fontWeight="800" fill="#2a2622">
+                {idx === 2 ? "1. POST /register" : "heartbeat 5 s"}
+              </text>
+            </g>
+          )}
+
+          {/* Pod A */}
+          <rect x="478" y="20" width="200" height="48" rx="12" fill="#e2f2d7" stroke="#2a2622" strokeWidth="2" />
+          <text x="578" y="42" textAnchor="middle" fontSize="11.5" fontWeight="800" fill="#244019">Pod A · 10.0.0.4:8080</text>
+          <text x="578" y="57" textAnchor="middle" fontSize="9" fontWeight="700" fill="#3d6b26">UP · zone us-east-1a</text>
+
+          {/* Pod B */}
+          <rect
+            x="478"
+            y="92"
+            width="200"
+            height="54"
+            rx="12"
+            fill={isBroken ? "#fce0dc" : idx === 4 ? "#cfe5b8" : "#e2f2d7"}
+            stroke={isBroken ? "#a8402f" : "#2a2622"}
+            strokeWidth={isBroken || idx === 4 ? 2.4 : 2}
+          />
+          <text x="578" y="114" textAnchor="middle" fontSize="11.5" fontWeight="800" fill={isBroken ? "#7c271b" : "#244019"}>
+            {idx === 0 ? "Pod B · 10.0.0.5:8080" : "Pod B · 10.0.0.9:8080"}
+          </text>
+          <text x="578" y="131" textAnchor="middle" fontSize="9" fontWeight="700" fill={isBroken ? "#a8402f" : "#3d6b26"}>
+            {isBroken ? "Old .5 died! Now on .9" : idx === 0 ? "UP · hardcoded" : idx === 2 ? "registered .9 ✓" : "UP · zone us-east-1b"}
+          </text>
+
+          {/* Pods C & D (autoscale step 6) */}
+          {isScaled && (
+            <>
+              <path d="M 148 128 C 300 184, 380 184, 478 184" fill="none" stroke="#3d6b26" strokeWidth="2.4" />
+              <path d="M 478 184 C 420 184, 392 98, 360 72" fill="none" stroke="#8f6216" strokeWidth="1.8" strokeDasharray="4 3" />
+              <rect x="478" y="160" width="96" height="44" rx="10" fill="#cfe5b8" stroke="#3d6b26" strokeWidth="2" />
+              <text x="526" y="180" textAnchor="middle" fontSize="10" fontWeight="800" fill="#244019">Pod C · .12</text>
+              <text x="526" y="194" textAnchor="middle" fontSize="8.5" fontWeight="700" fill="#3d6b26">NEW · UP ✓</text>
+
+              <rect x="582" y="160" width="96" height="44" rx="10" fill="#cfe5b8" stroke="#3d6b26" strokeWidth="2" />
+              <text x="630" y="180" textAnchor="middle" fontSize="10" fontWeight="800" fill="#244019">Pod D · .14</text>
+              <text x="630" y="194" textAnchor="middle" fontSize="8.5" fontWeight="700" fill="#3d6b26">NEW · UP ✓</text>
+            </>
+          )}
+        </svg>
+
+        {/* Real Live Data Inspector below the diagram */}
+        <div className={s.dataGrid}>
+          <div className={s.dataBox}>
+            <div className={s.dataHead}>
+              <span>{st.leftTitle}</span>
+              <span>data</span>
+            </div>
+            <pre className={s.dataPre} data-tone={st.leftTone}>{st.leftData}</pre>
+          </div>
+          <div className={s.dataBox}>
+            <div className={s.dataHead}>
+              <span>{st.rightTitle}</span>
+              <span>wire</span>
+            </div>
+            <pre className={s.dataPre} data-tone={st.rightTone}>{st.rightData}</pre>
+          </div>
+        </div>
+
+        <div style={{ marginTop: 9, padding: "7px 11px", borderRadius: 10, background: "#f7f5f0", border: "1.4px solid #e2d6c6", fontSize: 12, fontWeight: 600 }}>
+          {st.note}
+        </div>
+      </div>
+
+      <dl className={s.metrics}>
+        <div className={s.metric}><dt>Lookup key</dt><dd>{st.lookupKey}</dd></div>
+        <div className={s.metric} data-tone={isBroken ? "warn" : "good"}><dt>Healthy pods</dt><dd>{st.healthy}</dd></div>
+        <div className={s.metric} data-tone={isBroken ? "bad" : "good"}><dt>Failed calls</dt><dd>{st.failed}</dd></div>
+        <div className={s.metric} data-tone={hasReg ? "good" : "warn"}><dt>Config edits</dt><dd>{st.edits}</dd></div>
+      </dl>
     </div>
   );
 }
