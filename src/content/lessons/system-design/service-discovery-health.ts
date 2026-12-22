@@ -399,7 +399,18 @@ export const serviceDiscoveryLesson: Lesson = {
           },
         ],
       },
-      text: ["Click each scenario to see whether Kubernetes should restart the pod or just pause traffic."],
+      flowOverview: {
+        buttonLabel: "View full flow",
+        title: "Liveness (/livez) vs Readiness (/readyz) Decision Guide",
+        subtitle: "One simple question decides everything: should Kubernetes restart this pod, or just stop sending it traffic?",
+        chain: ["Kubelet Probes", "Deadlock → Restart", "Warming → Hold Traffic", "DB Blip → Keep Local"],
+        items: [
+          { badge: "Deadlock", label: "/livez fails (500) → KILL & RESTART Pod B", detail: "Threads are frozen forever; only a fresh container recovers it.", tone: "bad" },
+          { badge: "Warm-up", label: "/livez 200, /readyz 503 → HOLD traffic", detail: "Pod is healthy, just loading RAM cache. Never restart a warming pod!", tone: "warn" },
+          { badge: "DB Blip", label: "Never run SELECT 1 inside /livez", detail: "An 8 s Postgres failover would restart ALL 40 healthy pods at once!", tone: "ok" },
+        ],
+      },
+      text: ["Click each scenario to see the live diagram of what Kubelet checks and how traffic reacts."],
       learned: 4,
     }),
     base({

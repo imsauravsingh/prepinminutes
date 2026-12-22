@@ -224,7 +224,7 @@ export function DiscoveryStylesScene({ at, onPick }: { at: number; onPick?: (idx
 /* ---------- 1B. END-TO-END DISCOVERY JOURNEY WITH LIVE DATA (Step 2) ---------- */
 
 /** Small inline SVG icons matching the exact shapes in the diagram so users link data cards to components instantly. */
-function OwnerIcon({ kind }: { kind: "registry" | "checkout" | "pod" | "bad" }) {
+function OwnerIcon({ kind }: { kind: "registry" | "checkout" | "pod" | "bad" | "kubelet" | "db" }) {
   if (kind === "registry") {
     return (
       <svg width="13" height="13" viewBox="0 0 16 16" aria-hidden style={{ flexShrink: 0 }}>
@@ -238,6 +238,22 @@ function OwnerIcon({ kind }: { kind: "registry" | "checkout" | "pod" | "bad" }) 
       <svg width="13" height="13" viewBox="0 0 16 16" aria-hidden style={{ flexShrink: 0 }}>
         <rect x="2" y="3" width="12" height="10" rx="2.5" fill="#bcd3ef" stroke="#2a2622" strokeWidth="1.4" />
         <path d="M5 8h6M8.5 5.5 11 8l-2.5 2.5" stroke="#1e3568" strokeWidth="1.4" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
+    );
+  }
+  if (kind === "kubelet") {
+    return (
+      <svg width="13" height="13" viewBox="0 0 16 16" aria-hidden style={{ flexShrink: 0 }}>
+        <circle cx="8" cy="8" r="6" fill="#fff3d6" stroke="#2a2622" strokeWidth="1.4" />
+        <path d="M4.5 8h2l1.2-2.8 1.6 5.6 1.2-2.8h1.5" stroke="#8f6216" strokeWidth="1.4" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
+    );
+  }
+  if (kind === "db") {
+    return (
+      <svg width="13" height="13" viewBox="0 0 16 16" aria-hidden style={{ flexShrink: 0 }}>
+        <path d="M 2.5 4.2 v7.6 a5.5 2 0 0 0 11 0 v-7.6 Z" fill="#d3c3f0" stroke="#2a2622" strokeWidth="1.4" />
+        <ellipse cx="8" cy="4.2" rx="5.5" ry="2" fill="#f2eaf9" stroke="#2a2622" strokeWidth="1.4" />
       </svg>
     );
   }
@@ -770,27 +786,32 @@ export function DiscoveryJourneyScene({ at, onPick }: { at: number; onPick?: (id
   );
 }
 
-/* ---------- 2. HEARTBEAT & TTL LIFECYCLE (6 stages) ---------- */
+/* ---------- 2. HEARTBEAT & TTL LIFECYCLE (6 stages with animated flow diagram) ---------- */
+
+const LC_STAGES = ["1 · Register", "2 · Heartbeat", "3 · Crash!", "4 · Stale", "5 · TTL Evict", "6 · Graceful Stop"];
 
 const LIFECYCLE = [
   {
     label: "1 · Register",
-    timePct: 5,
+    timePct: 6,
     timeText: "t = 0 s",
+    ttlLeft: "15 s",
     tone: "good" as const,
     rows: [
-      { addr: "10.0.0.4 (Pod A)", status: "alive", tag: "ok" as const },
-      { addr: "10.0.0.5 (Pod B)", status: "registered", tag: "ok" as const },
+      { addr: "10.0.0.4 (Pod A)", status: "alive · 15 s", tag: "ok" as const },
+      { addr: "10.0.0.5 (Pod B)", status: "registered · 15 s", tag: "ok" as const },
     ],
     callerGets: "A, B",
     missed: "0 / 3",
     window: "Fresh",
     risk: "None",
+    explain: "When Pod B boots, it introduces itself to the Registry (POST /register) and gets a 15 s TTL lease.",
   },
   {
     label: "2 · Heartbeat",
     timePct: 33,
     timeText: "t = 5 s (beat ✓)",
+    ttlLeft: "15 s ↻",
     tone: "good" as const,
     rows: [
       { addr: "10.0.0.4 (Pod A)", status: "renewed · 15 s", tag: "ok" as const },
@@ -800,62 +821,71 @@ const LIFECYCLE = [
     missed: "0 / 3",
     window: "Healthy",
     risk: "None",
+    explain: "Every 5 seconds each healthy pod taps the Registry on the shoulder (“Still here!”) to reset its 15 s clock.",
   },
   {
     label: "3 · B Crashes!",
-    timePct: 40,
+    timePct: 44,
     timeText: "t = 6 s (B died silently)",
+    ttlLeft: "9 s left",
     tone: "warn" as const,
     rows: [
-      { addr: "10.0.0.4 (Pod A)", status: "alive", tag: "ok" as const },
+      { addr: "10.0.0.4 (Pod A)", status: "alive · 15 s", tag: "ok" as const },
       { addr: "10.0.0.5 (Pod B)", status: "STILL LISTED!", tag: "bad" as const },
     ],
     callerGets: "A, B (dead!)",
     missed: "1 / 3",
     window: "Stale starts",
     risk: "Some fails",
+    explain: "A killed pod cannot say goodbye! So the Registry still thinks Pod B is alive and keeps sending callers to dead .5.",
   },
   {
     label: "4 · Stale Window",
-    timePct: 72,
+    timePct: 78,
     timeText: "t = 12 s (2 missed beats)",
+    ttlLeft: "3 s left!",
     tone: "bad" as const,
     rows: [
-      { addr: "10.0.0.4 (Pod A)", status: "alive", tag: "ok" as const },
+      { addr: "10.0.0.4 (Pod A)", status: "alive · 15 s", tag: "ok" as const },
       { addr: "10.0.0.5 (Pod B)", status: "STALE · 3 s left", tag: "bad" as const },
     ],
     callerGets: "A, B (dead!)",
     missed: "2 / 3",
     window: "3 s remaining",
     risk: "High!",
+    explain: "Until the 15 s timer hits zero, Checkout keeps getting dead .5—that is why callers need short timeouts + retry on Pod A!",
   },
   {
     label: "5 · TTL Expires",
     timePct: 100,
     timeText: "t = 15 s (evicted!)",
+    ttlLeft: "0 s (evicted)",
     tone: "good" as const,
     rows: [
-      { addr: "10.0.0.4 (Pod A)", status: "alive", tag: "ok" as const },
+      { addr: "10.0.0.4 (Pod A)", status: "alive · 15 s", tag: "ok" as const },
       { addr: "10.0.0.5 (Pod B)", status: "removed", tag: "gone" as const },
     ],
     callerGets: "A only ✓",
     missed: "3 / 3",
     window: "Closed",
     risk: "Retries cover",
+    explain: "3 missed heartbeats (15 s) pass with silence. The Registry evicts Pod B automatically—all new lookups return Pod A only!",
   },
   {
     label: "6 · Graceful Stop",
     timePct: 0,
     timeText: "t = 0 s stale window!",
+    ttlLeft: "deregistered",
     tone: "good" as const,
     rows: [
-      { addr: "10.0.0.4 (Pod A)", status: "alive", tag: "ok" as const },
+      { addr: "10.0.0.4 (Pod A)", status: "alive · 15 s", tag: "ok" as const },
       { addr: "10.0.0.5 (Pod B)", status: "self-deregistered", tag: "gone" as const },
     ],
     callerGets: "A only ✓",
     missed: "n/a",
     window: "0 s stale!",
     risk: "Zero drops",
+    explain: "During planned deploys, Pod B removes itself FIRST (DELETE /deregister), finishes in-flight requests, and only then shuts down—0 failed calls!",
   },
 ];
 
@@ -867,6 +897,11 @@ export function DiscoveryLifecycleScene({ at, onPick }: { at: number; onPick?: (
     setManual({ at, idx: i });
     onPick?.(i);
   };
+
+  const isStale = idx === 2 || idx === 3;
+  const isEvicted = idx === 4;
+  const isGraceful = idx === 5;
+  const bAlive = idx <= 1;
 
   return (
     <div className={s.wrap}>
@@ -880,37 +915,332 @@ export function DiscoveryLifecycleScene({ at, onPick }: { at: number; onPick?: (
         </div>
       </div>
 
-      <div className={s.canvasCard}>
-        <div className={s.tableGrid}>
-          <div className={s.tableCard}>
-            <div className={s.tableHead}>
-              <span>Registry Entry: payments</span>
-              <span>TTL = 15 s</span>
+      <div className={s.canvasCard} data-point-now="">
+        {/* Full start-to-end lifecycle tracker */}
+        <div className={s.journeyStrip} aria-label="Heartbeat and TTL lifecycle tracker">
+          <span style={{ fontSize: 10, textTransform: "uppercase", letterSpacing: "0.05em", color: "#8b8176", marginRight: 2 }}>
+            Full flow:
+          </span>
+          {LC_STAGES.map((label, si) => (
+            <span key={label} style={{ display: "inline-flex", alignItems: "center", gap: 5 }}>
+              <span
+                className={s.journeyChip}
+                data-state={si === idx ? (isStale ? "bad" : "active") : si < idx ? "done" : undefined}
+              >
+                {label}
+              </span>
+              {si < LC_STAGES.length - 1 && <span className={s.journeyArrow} aria-hidden>→</span>}
+            </span>
+          ))}
+        </div>
+
+        {/* Animated SVG Lifecycle Diagram */}
+        <svg className={s.svg} viewBox="0 0 760 250" role="img" aria-label="Animated heartbeat and TTL lifecycle showing Checkout, Registry, Pod A, and Pod B across register, heartbeat, crash, stale window, TTL expiry, and graceful stop">
+          <defs>
+            {/* Checkout -> Pod A routed cleanly underneath Registry cylinder */}
+            <path id="sd-lc-a" d="M 168 128 L 404 128 C 446 128, 466 48, 508 48" />
+            <path id="sd-lc-b" d="M 168 148 L 508 168" />
+            <path id="sd-lc-lookup" d="M 168 110 C 218 110, 224 68, 274 68" />
+            <path id="sd-lc-reg-a" d="M 508 58 C 462 58, 456 58, 412 58" />
+            <path id="sd-lc-reg-b" d="M 508 152 C 454 152, 452 78, 412 78" />
+          </defs>
+
+          {/* Ambient heartbeat Pod A -> Registry */}
+          <use href="#sd-lc-reg-a" fill="none" stroke="#c9b27a" strokeWidth="1.9" className={s.wireFlow} />
+
+          {/* Wire: Checkout <-> Registry lookup */}
+          <use
+            href="#sd-lc-lookup"
+            fill="none"
+            stroke={isStale ? "#a8402f" : "#8f6216"}
+            strokeWidth={isStale ? 2.6 : 2.1}
+            className={s.wireFlow}
+          />
+
+          {/* Wire: Checkout -> Pod A (clean underneath Registry!) */}
+          <use
+            href="#sd-lc-a"
+            fill="none"
+            stroke={isEvicted || isGraceful ? "#3d6b26" : "#2f4f9a"}
+            strokeWidth={isEvicted || isGraceful ? 3.2 : 2.3}
+            className={s.wireFlow}
+          />
+
+          {/* Wire: Checkout -> Pod B (active while listed in Registry!) */}
+          {bAlive && (
+            <use href="#sd-lc-b" fill="none" stroke="#2f4f9a" strokeWidth="2.4" className={s.wireFlow} />
+          )}
+          {isStale && (
+            <use href="#sd-lc-b" fill="none" stroke="#a8402f" strokeWidth="3.2" className={s.wireFlow} />
+          )}
+          {(isEvicted || isGraceful) && (
+            <use href="#sd-lc-b" fill="none" stroke="#cdbfab" strokeWidth="1.8" strokeDasharray="4 5" />
+          )}
+
+          {/* Wire: Pod B -> Registry */}
+          {bAlive && (
+            <use
+              href="#sd-lc-reg-b"
+              fill="none"
+              stroke="#3d6b26"
+              strokeWidth={idx === 0 || idx === 1 ? 3.2 : 2.2}
+              className={s.wireFlow}
+            />
+          )}
+          {isStale && (
+            <use href="#sd-lc-reg-b" fill="none" stroke="#c9b27a" strokeWidth="2" strokeDasharray="4 6" opacity="0.55" />
+          )}
+          {isGraceful && (
+            <use href="#sd-lc-reg-b" fill="none" stroke="#2f4f9a" strokeWidth="3.1" className={s.wireFlow} />
+          )}
+
+          {/* Checkout Caller */}
+          <rect x="20" y="92" width="148" height="84" rx="16" fill="#dfebf9" stroke="#2a2622" strokeWidth="2.4" />
+          <text x="94" y="122" textAnchor="middle" fontSize="14.5" fontWeight="800" fill="#1e3568">Checkout svc</text>
+          <text x="94" y="142" textAnchor="middle" fontSize="10.8" fontWeight="700" fill={isStale ? "#a8402f" : "#2f4f9a"}>
+            gets: [{st.callerGets}]
+          </text>
+          <text x="94" y="159" textAnchor="middle" fontSize="9.8" fill="#4f473f">
+            {isStale ? "retries Pod A on fail" : isGraceful ? "0 failed orders!" : "calls payments"}
+          </text>
+
+          {/* Pulsing halo on Registry during Register / Stale / Evict */}
+          {(idx === 0 || isStale || isGraceful) && (
+            <rect
+              x="266"
+              y="14"
+              width="154"
+              height="104"
+              rx="24"
+              fill="none"
+              stroke={isStale ? "#b7852b" : isGraceful ? "#2f4f9a" : "#3d6b26"}
+              strokeWidth="2.6"
+              className={s.pulseHalo}
+            />
+          )}
+
+          {/* Registry cylinder */}
+          <path d="M 274 32 v66 a69 14 0 0 0 138 0 v-66 Z" fill="#f3d48a" stroke="#2a2622" strokeWidth="2.4" />
+          <ellipse cx="343" cy="32" rx="69" ry="14" fill="#fff3d6" stroke="#2a2622" strokeWidth="2.4" />
+          <text x="343" y="66" textAnchor="middle" fontSize="14" fontWeight="800" fill="#6b4910">Registry</text>
+          <text x="343" y="84" textAnchor="middle" fontSize="10.5" fontWeight="700" fill={isStale ? "#a8402f" : "#6b4910"}>
+            {isEvicted || isGraceful ? "payments: [A]" : "payments: [A, B]"}
+          </text>
+          <text x="343" y="99" textAnchor="middle" fontSize="9.5" fontWeight="800" fill={isStale ? "#7c271b" : "#8f6216"}>
+            B TTL: {st.ttlLeft}
+          </text>
+
+          {/* Pod A (always healthy) */}
+          <rect x="508" y="22" width="232" height="68" rx="14" fill="#e2f2d7" stroke="#2a2622" strokeWidth="2.2" />
+          <text x="624" y="49" textAnchor="middle" fontSize="13.5" fontWeight="800" fill="#244019">Pod A · 10.0.0.4</text>
+          <text x="624" y="69" textAnchor="middle" fontSize="10.5" fontWeight="700" fill="#3d6b26">
+            {isEvicted || isGraceful ? "♥ UP · handles 100% traffic" : "♥ UP · beats every 5 s"}
+          </text>
+
+          {/* Pulsing halo on Pod B when crashing / stale / graceful */}
+          {(isStale || isGraceful) && (
+            <rect
+              x="500"
+              y="128"
+              width="248"
+              height="92"
+              rx="18"
+              fill="none"
+              stroke={isStale ? "#a8402f" : "#2f4f9a"}
+              strokeWidth="2.8"
+              className={s.pulseHalo}
+            />
+          )}
+
+          {/* Pod B (transforms per lifecycle stage!) */}
+          <rect
+            x="508"
+            y="136"
+            width="232"
+            height="76"
+            rx="14"
+            fill={isStale ? "#fce0dc" : isEvicted ? "#f2efe9" : isGraceful ? "#dfebf9" : "#e2f2d7"}
+            stroke={isStale ? "#a8402f" : isEvicted ? "#b8ab9a" : isGraceful ? "#2f4f9a" : "#2a2622"}
+            strokeWidth={isEvicted ? 2 : 2.5}
+            strokeDasharray={isEvicted ? "6 4" : undefined}
+          />
+          <text
+            x="624"
+            y="165"
+            textAnchor="middle"
+            fontSize="13.5"
+            fontWeight="800"
+            fill={isStale ? "#7c271b" : isEvicted ? "#8b8176" : isGraceful ? "#1e3568" : "#244019"}
+          >
+            Pod B · 10.0.0.5
+          </text>
+          <text
+            x="624"
+            y="185"
+            textAnchor="middle"
+            fontSize="10.5"
+            fontWeight="700"
+            fill={isStale ? "#a8402f" : isEvicted ? "#8b8176" : isGraceful ? "#2f4f9a" : "#3d6b26"}
+          >
+            {idx === 0 && "Booted → sending register"}
+            {idx === 1 && "♥ Alive → sending beat every 5 s"}
+            {idx === 2 && "✕ CRASHED! (silent death)"}
+            {idx === 3 && "✕ DEAD — 2 beats missed!"}
+            {idx === 4 && "Evicted from Registry ✓"}
+            {idx === 5 && "Draining active calls → exit"}
+          </text>
+          {isStale && (
+            <text x="624" y="201" textAnchor="middle" fontSize="9.5" fontWeight="800" fill="#a8402f">
+              cannot send DELETE /deregister
+            </text>
+          )}
+          {isGraceful && (
+            <text x="624" y="201" textAnchor="middle" fontSize="9.5" fontWeight="800" fill="#2f4f9a">
+              tells Registry goodbye first!
+            </text>
+          )}
+
+          {/* Small status text directly below diagram */}
+          <text x="380" y="238" textAnchor="middle" fontSize="11" fontWeight="700" fill={isStale ? "#a8402f" : "#6f665c"}>
+            {idx === 0 && "TTL lease = 15 s (3 × 5 s heartbeat interval)"}
+            {idx === 1 && "Each beat resets the countdown back to 15 s so healthy pods stay listed"}
+            {idx === 2 && "Because Pod B vanished silently, Registry has NOT removed it yet!"}
+            {idx === 3 && "Stale window = gap between real crash (t=6s) and TTL expiry (t=15s)"}
+            {idx === 4 && "At t = 15 s, TTL hits 0 → Registry removes dead .5 automatically"}
+            {idx === 5 && "Planned shutdown skips the stale window completely (0 s!)"}
+          </text>
+
+          {/* Animated packet dots painted BEFORE pills so labels stay crisp */}
+          <circle r="5.2" fill="#f3d48a" stroke="#2a2622" strokeWidth="1.3">
+            <animateMotion dur="2.6s" begin="0.8s" repeatCount="indefinite">
+              <mpath href="#sd-lc-reg-a" />
+            </animateMotion>
+          </circle>
+          <circle r="6.4" fill={isEvicted || isGraceful ? "#76c070" : "#5c86d6"} stroke="#2a2622" strokeWidth="1.5">
+            <animateMotion dur={isEvicted || isGraceful ? "1.6s" : "2.1s"} repeatCount="indefinite">
+              <mpath href="#sd-lc-a" />
+            </animateMotion>
+          </circle>
+          {bAlive && (
+            <>
+              <circle r="6.6" fill="#76c070" stroke="#2a2622" strokeWidth="1.5">
+                <animateMotion dur={idx === 0 ? "1.4s" : "1.8s"} repeatCount="indefinite">
+                  <mpath href="#sd-lc-reg-b" />
+                </animateMotion>
+              </circle>
+              <circle r="6.2" fill="#5c86d6" stroke="#2a2622" strokeWidth="1.4">
+                <animateMotion dur="2.1s" begin="0.6s" repeatCount="indefinite">
+                  <mpath href="#sd-lc-b" />
+                </animateMotion>
+              </circle>
+            </>
+          )}
+          {isStale && (
+            <>
+              <circle r="7" fill="#e87a6a" stroke="#7c271b" strokeWidth="1.6">
+                <animateMotion dur="1.5s" repeatCount="indefinite" keyPoints="0;0.82;0.82" keyTimes="0;0.72;1" calcMode="linear">
+                  <mpath href="#sd-lc-b" />
+                </animateMotion>
+              </circle>
+              <circle r="6.2" fill="#e87a6a" stroke="#7c271b" strokeWidth="1.5">
+                <animateMotion dur="1.5s" begin="0.75s" repeatCount="indefinite" keyPoints="0;0.82;0.82" keyTimes="0;0.72;1" calcMode="linear">
+                  <mpath href="#sd-lc-b" />
+                </animateMotion>
+              </circle>
+            </>
+          )}
+          {isGraceful && (
+            <circle r="6.8" fill="#5c86d6" stroke="#2a2622" strokeWidth="1.5">
+              <animateMotion dur="1.5s" repeatCount="indefinite">
+                <mpath href="#sd-lc-reg-b" />
+              </animateMotion>
+            </circle>
+          )}
+
+          {/* Crisp wire pills drawn LAST */}
+          <g transform="translate(216, 62)">
+            <rect x="-54" y="-11.5" width="108" height="22" rx="11" fill={isStale ? "#f3c9c2" : "#fff3d6"} stroke={isStale ? "#a8402f" : "#2a2622"} strokeWidth="1.5" />
+            <text x="0" y="3.5" textAnchor="middle" fontSize="9.8" fontWeight="800" fill={isStale ? "#7c271b" : "#2a2622"}>
+              {isStale ? "stale: [A, B!]" : isEvicted || isGraceful ? "returns [A ✓]" : "returns [A, B]"}
+            </text>
+          </g>
+          {bAlive && (
+            <g transform="translate(460, 102)">
+              <rect x="-56" y="-11.5" width="112" height="22" rx="11" fill="#cfe5b8" stroke="#3d6b26" strokeWidth="1.5" />
+              <text x="0" y="3.5" textAnchor="middle" fontSize="9.6" fontWeight="800" fill="#244019">
+                {idx === 0 ? "POST /register" : "♥ beat (reset 15 s)"}
+              </text>
+            </g>
+          )}
+          {isStale && (
+            <g transform="translate(460, 102)">
+              <rect x="-56" y="-11.5" width="112" height="22" rx="11" fill="#f3c9c2" stroke="#a8402f" strokeWidth="1.6" />
+              <text x="0" y="3.5" textAnchor="middle" fontSize="9.6" fontWeight="800" fill="#7c271b">
+                {idx === 2 ? "✕ no beat (1/3)" : "✕ no beat (2/3)"}
+              </text>
+            </g>
+          )}
+          {isGraceful && (
+            <g transform="translate(458, 102)">
+              <rect x="-64" y="-11.5" width="128" height="22" rx="11" fill="#dfebf9" stroke="#2f4f9a" strokeWidth="1.6" />
+              <text x="0" y="3.5" textAnchor="middle" fontSize="9.6" fontWeight="800" fill="#1e3568">
+                1. DELETE /deregister
+              </text>
+            </g>
+          )}
+          {isStale && (
+            <g transform="translate(338, 160)">
+              <rect x="-78" y="-12" width="156" height="23" rx="11.5" fill="#f3c9c2" stroke="#a8402f" strokeWidth="1.8" />
+              <text x="0" y="3.8" textAnchor="middle" fontSize="10" fontWeight="800" fill="#7c271b">
+                {idx === 2 ? "✕ .5 dead · fails until TTL" : "✕ STALE! 3 s left on clock"}
+              </text>
+            </g>
+          )}
+          {(isEvicted || isGraceful) && (
+            <g transform="translate(338, 160)">
+              <rect x="-74" y="-11.5" width="148" height="22" rx="11" fill="#f2efe9" stroke="#8b8176" strokeWidth="1.4" />
+              <text x="0" y="3.5" textAnchor="middle" fontSize="9.8" fontWeight="800" fill="#6f665c">
+                {isEvicted ? "no traffic (evicted ✓)" : "0 s stale · drained ✓"}
+              </text>
+            </g>
+          )}
+        </svg>
+
+        {/* Data Cards with matching component owner icons */}
+        <div className={s.dataGrid}>
+          <div className={s.dataBox} data-owner="registry">
+            <div className={s.dataHead}>
+              <span>Registry Entry · TTL 15 s</span>
+              <span className={s.ownerBadge} data-owner="registry">
+                <OwnerIcon kind="registry" />
+                Inside Registry
+              </span>
             </div>
-            {st.rows.map((r) => (
-              <div key={r.addr} className={s.regRow} data-tone={r.tag === "ok" ? "ok" : r.tag === "bad" ? "bad" : "gone"}>
-                <span className={s.regAddr}>{r.addr}</span>
-                <span className={s.regTag} data-tone={r.tag === "ok" ? undefined : r.tag}>
-                  {r.status}
-                </span>
-              </div>
-            ))}
+            <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+              {st.rows.map((r) => (
+                <div key={r.addr} className={s.regRow} data-tone={r.tag === "ok" ? "ok" : r.tag === "bad" ? "bad" : "gone"}>
+                  <span className={s.regAddr}>{r.addr}</span>
+                  <span className={s.regTag} data-tone={r.tag === "ok" ? undefined : r.tag}>
+                    {r.status}
+                  </span>
+                </div>
+              ))}
+            </div>
           </div>
 
-          <div className={s.tableCard}>
-            <div className={s.tableHead}>
+          <div className={s.dataBox} data-owner={isStale ? "bad" : "checkout"}>
+            <div className={s.dataHead}>
               <span>Caller Lookup Result</span>
-              <span>{st.timeText}</span>
+              <span className={s.ownerBadge} data-owner={isStale ? "bad" : "checkout"}>
+                <OwnerIcon kind={isStale ? "bad" : "checkout"} />
+                {isStale ? "Stale Lookup!" : "Inside Checkout"}
+              </span>
             </div>
-            <div style={{ fontSize: 13.5, fontWeight: 800, color: idx === 2 || idx === 3 ? "#a8402f" : "#244019", padding: "6px 0" }}>
+            <div style={{ fontSize: 13.5, fontWeight: 800, color: isStale ? "#a8402f" : "#244019" }}>
               GET payments → [{st.callerGets}]
             </div>
-            <div style={{ fontSize: 11.5, color: "#6f665c", lineHeight: 1.4 }}>
-              {idx === 2 || idx === 3
-                ? "Because a crashed pod can't say goodbye, callers briefly receive a dead IP until the TTL clock runs out."
-                : idx === 5
-                  ? "On a normal deploy shutdown, the pod removes itself FIRST and finishes in-flight requests—zero failed calls!"
-                  : "Heartbeats run every 5 seconds. Missing 3 in a row triggers automatic removal from the registry."}
+            <div style={{ fontSize: 11.5, color: "#4f473f", lineHeight: 1.45 }}>
+              {st.explain}
             </div>
           </div>
         </div>
@@ -937,7 +1267,7 @@ export function DiscoveryLifecycleScene({ at, onPick }: { at: number; onPick?: (
           <dt>Missed beats</dt>
           <dd>{st.missed}</dd>
         </div>
-        <div className={s.metric} data-tone={idx === 2 || idx === 3 ? "bad" : "good"}>
+        <div className={s.metric} data-tone={isStale ? "bad" : "good"}>
           <dt>Caller gets</dt>
           <dd>{st.callerGets}</dd>
         </div>
@@ -954,13 +1284,14 @@ export function DiscoveryLifecycleScene({ at, onPick }: { at: number; onPick?: (
   );
 }
 
-/* ---------- 3. LIVENESS (/livez) vs READINESS (/readyz) ---------- */
+/* ---------- 3. LIVENESS (/livez) vs READINESS (/readyz) WITH ANIMATED DIAGRAMS ---------- */
 
 const PROBE_CASES = [
   {
     id: "deadlock",
     label: "1 · Stuck deadlock",
-    symptom: "Pod B's threads froze forever. Waiting longer will never recover it.",
+    flowChain: ["Kubelet pings Pod B", "/livez → 500!", "↻ Restart Pod B", "Users stay on Pod A"],
+    symptom: "Pod B's threads froze forever in a deadlock. Waiting longer will never recover it.",
     live: { tone: "bad" as const, verdict: "FAIL (500)", action: "→ RESTART Pod B", why: "Only a fresh restart clears a deadlock or infinite loop." },
     ready: { tone: "warn" as const, verdict: "FAIL (503)", action: "→ Pause traffic", why: "While restarting, keep new requests off Pod B." },
     tag: "Deadlock Rule",
@@ -976,6 +1307,7 @@ const PROBE_CASES = [
   {
     id: "warming",
     label: "2 · Warming cache",
+    flowChain: ["Pod B boots", "/livez 200 (keep)", "/readyz 503 (hold)", "Cache warm → join ✓"],
     symptom: "Pod B just booted and needs 20 seconds to load its hot cache into RAM.",
     live: { tone: "ok" as const, verdict: "PASS (200)", action: "→ Do NOT restart!", why: "The process is totally healthy—restarting creates an endless boot loop!" },
     ready: { tone: "warn" as const, verdict: "FAIL (503)", action: "→ Hold back traffic", why: "Keep Pod B out of the load balancer until its cache is warm and ready." },
@@ -992,6 +1324,7 @@ const PROBE_CASES = [
   {
     id: "dbblip",
     label: "3 · Shared DB blip",
+    flowChain: ["DB blips 8 s", "BAD: kills 40 pods", "GOOD: local /livez", "Survives ✓"],
     symptom: "The main Postgres database pauses for 8 seconds during failover.",
     live: { tone: "ok" as const, verdict: "PASS (200)", action: "→ Keep DB OUT of /livez!", why: "If /livez calls the DB, ALL 40 pods crash-restart at once and make the outage 10× worse!" },
     ready: { tone: "ok" as const, verdict: "Careful!", action: "→ Degrade if possible", why: "Failing /readyz on every pod pulls ALL capacity simultaneously—only fail if this pod alone can't serve." },
@@ -1029,14 +1362,268 @@ export function DiscoveryProbesScene({ at, onPick }: { at: number; onPick?: (idx
         <span className={s.hint}>Click a scenario or press Next</span>
       </div>
 
-      <div style={{ padding: "9px 12px", border: "1.6px solid #2a2622", borderRadius: 12, background: "#fff", fontSize: 12.5, fontWeight: 700, color: "#2a2622" }}>
-        Scenario: <span style={{ fontWeight: 500 }}>{c.symptom}</span>
+      <div className={s.canvasCard} data-point-now="">
+        {/* Scenario flow tracker */}
+        <div className={s.journeyStrip} aria-label="Probe scenario flow">
+          <span style={{ fontSize: 10, textTransform: "uppercase", letterSpacing: "0.05em", color: "#8b8176", marginRight: 2 }}>
+            What happens:
+          </span>
+          {c.flowChain.map((stepText, si) => (
+            <span key={stepText} style={{ display: "inline-flex", alignItems: "center", gap: 5 }}>
+              <span
+                className={s.journeyChip}
+                data-state={
+                  idx === 0 && si === 1
+                    ? "bad"
+                    : idx === 2 && si === 1
+                      ? "bad"
+                      : si === c.flowChain.length - 1
+                        ? "active"
+                        : "done"
+                }
+              >
+                {stepText}
+              </span>
+              {si < c.flowChain.length - 1 && <span className={s.journeyArrow} aria-hidden>→</span>}
+            </span>
+          ))}
+        </div>
+
+        {/* Scenario 1: Stuck Deadlock */}
+        {idx === 0 && (
+          <svg className={s.svg} viewBox="0 0 760 250" role="img" aria-label="Stuck deadlock scenario: Kubelet fails /livez on frozen Pod B and restarts it while Load Balancer keeps user traffic safe on Pod A">
+            <defs>
+              <path id="sd-pr-a" d="M 164 132 C 254 132, 344 54, 476 54" />
+              <path id="sd-pr-b" d="M 164 156 L 476 174" />
+              <path id="sd-pr-live" d="M 358 106 L 476 144" />
+              <path id="sd-pr-ready" d="M 358 122 L 476 184" />
+            </defs>
+
+            {/* Traffic wires */}
+            <use href="#sd-pr-a" fill="none" stroke="#3d6b26" strokeWidth="3.2" className={s.wireFlow} />
+            <use href="#sd-pr-b" fill="none" stroke="#cdbfab" strokeWidth="2" strokeDasharray="5 5" />
+
+            {/* Kubelet probe wires */}
+            <use href="#sd-pr-live" fill="none" stroke="#a8402f" strokeWidth="3" className={s.wireFlow} />
+            <use href="#sd-pr-ready" fill="none" stroke="#b7852b" strokeWidth="2.4" className={s.wireFlow} />
+
+            {/* Users / Load Balancer */}
+            <rect x="20" y="102" width="144" height="82" rx="16" fill="#dfebf9" stroke="#2a2622" strokeWidth="2.4" />
+            <text x="92" y="132" textAnchor="middle" fontSize="14" fontWeight="800" fill="#1e3568">Users / LB</text>
+            <text x="92" y="151" textAnchor="middle" fontSize="10.5" fontWeight="700" fill="#3d6b26">100% → Pod A</text>
+            <text x="92" y="167" textAnchor="middle" fontSize="9.8" fill="#4f473f">Pod B skipped</text>
+
+            {/* Kubelet (orchestrator health checker) */}
+            <rect x="234" y="76" width="124" height="72" rx="15" fill="#fff3d6" stroke="#2a2622" strokeWidth="2.4" />
+            <text x="296" y="104" textAnchor="middle" fontSize="13.5" fontWeight="800" fill="#6b4910">Kubelet</text>
+            <text x="296" y="121" textAnchor="middle" fontSize="9.8" fontWeight="700" fill="#8f6216">health checker</text>
+            <text x="296" y="135" textAnchor="middle" fontSize="9.2" fill="#6b4910">pings every 5 s</text>
+
+            {/* Pod A (healthy) */}
+            <rect x="476" y="20" width="260" height="68" rx="14" fill="#e2f2d7" stroke="#2a2622" strokeWidth="2.2" />
+            <text x="606" y="48" textAnchor="middle" fontSize="13.5" fontWeight="800" fill="#244019">Pod A · Serving Users ✓</text>
+            <text x="606" y="67" textAnchor="middle" fontSize="10.5" fontWeight="700" fill="#3d6b26">/livez 200 · /readyz 200</text>
+
+            {/* Pulsing red alert halo on Pod B */}
+            <rect x="468" y="110" width="276" height="106" rx="18" fill="none" stroke="#a8402f" strokeWidth="2.8" className={s.pulseHalo} />
+
+            {/* Pod B (Deadlocked inside!) */}
+            <rect x="476" y="118" width="260" height="90" rx="14" fill="#fce0dc" stroke="#a8402f" strokeWidth="2.6" />
+            <text x="580" y="144" textAnchor="middle" fontSize="13.5" fontWeight="800" fill="#7c271b">Pod B · FROZEN</text>
+            {/* Visual deadlock loop inside Pod B */}
+            <rect x="492" y="156" width="84" height="36" rx="7" fill="#fff" stroke="#a8402f" strokeWidth="1.5" />
+            <text x="534" y="171" textAnchor="middle" fontSize="9.2" fontWeight="800" fill="#7c271b">Thread A</text>
+            <text x="534" y="184" textAnchor="middle" fontSize="8.5" fill="#a8402f">waits on B</text>
+            <path d="M 578 168 L 598 168 M 598 180 L 578 180" stroke="#a8402f" strokeWidth="2" />
+            <rect x="600" y="156" width="84" height="36" rx="7" fill="#fff" stroke="#a8402f" strokeWidth="1.5" />
+            <text x="642" y="171" textAnchor="middle" fontSize="9.2" fontWeight="800" fill="#7c271b">Thread B</text>
+            <text x="642" y="184" textAnchor="middle" fontSize="8.5" fill="#a8402f">waits on A</text>
+            {/* Restart icon circle on right */}
+            <g transform="translate(708, 162)">
+              <circle r="18" fill="#a8402f" stroke="#2a2622" strokeWidth="1.8" />
+              <g className={s.spinSlow}>
+                <path d="M -7 -2 A 8 8 0 1 1 -5 6" fill="none" stroke="#fff" strokeWidth="2.4" strokeLinecap="round" />
+                <polygon points="-10,-1 -4,-1 -7,-7" fill="#fff" />
+              </g>
+            </g>
+
+            {/* Animated packets painted before pills */}
+            <circle r="6.5" fill="#76c070" stroke="#2a2622" strokeWidth="1.5">
+              <animateMotion dur="1.7s" repeatCount="indefinite"><mpath href="#sd-pr-a" /></animateMotion>
+            </circle>
+            <circle r="6" fill="#e87a6a" stroke="#7c271b" strokeWidth="1.5">
+              <animateMotion dur="1.4s" repeatCount="indefinite"><mpath href="#sd-pr-live" /></animateMotion>
+            </circle>
+            <circle r="5.5" fill="#f3d48a" stroke="#6b4910" strokeWidth="1.4">
+              <animateMotion dur="1.8s" begin="0.5s" repeatCount="indefinite"><mpath href="#sd-pr-ready" /></animateMotion>
+            </circle>
+
+            {/* Crisp pills */}
+            <g transform="translate(416, 122)">
+              <rect x="-56" y="-11.5" width="112" height="22" rx="11" fill="#f3c9c2" stroke="#a8402f" strokeWidth="1.6" />
+              <text x="0" y="3.5" textAnchor="middle" fontSize="9.6" fontWeight="800" fill="#7c271b">/livez → 500!</text>
+            </g>
+            <g transform="translate(416, 178)">
+              <rect x="-56" y="-11.5" width="112" height="22" rx="11" fill="#fff3d6" stroke="#b7852b" strokeWidth="1.5" />
+              <text x="0" y="3.5" textAnchor="middle" fontSize="9.6" fontWeight="800" fill="#6b4910">/readyz → 503</text>
+            </g>
+            <g transform="translate(606, 232)">
+              <rect x="-98" y="-12" width="196" height="23" rx="11.5" fill="#f3c9c2" stroke="#a8402f" strokeWidth="1.8" />
+              <text x="0" y="3.8" textAnchor="middle" fontSize="10" fontWeight="800" fill="#7c271b">↻ Action: KILL &amp; RESTART Pod B</text>
+            </g>
+          </svg>
+        )}
+
+        {/* Scenario 2: Warming Cache */}
+        {idx === 1 && (
+          <svg className={s.svg} viewBox="0 0 760 250" role="img" aria-label="Warming cache scenario: Pod B is healthy so /livez returns 200 OK while /readyz returns 503 to hold traffic until its RAM cache finishes loading">
+            <defs>
+              <path id="sd-wm-a" d="M 164 132 C 254 132, 344 54, 476 54" />
+              <path id="sd-wm-b" d="M 164 156 L 476 174" />
+              <path id="sd-wm-live" d="M 358 106 L 476 144" />
+              <path id="sd-wm-ready" d="M 358 122 L 476 184" />
+            </defs>
+
+            <use href="#sd-wm-a" fill="none" stroke="#3d6b26" strokeWidth="3.2" className={s.wireFlow} />
+            <use href="#sd-wm-b" fill="none" stroke="#b7852b" strokeWidth="2.2" strokeDasharray="5 5" />
+            <use href="#sd-wm-live" fill="none" stroke="#3d6b26" strokeWidth="2.8" className={s.wireFlow} />
+            <use href="#sd-wm-ready" fill="none" stroke="#b7852b" strokeWidth="2.8" className={s.wireFlow} />
+
+            {/* Users / Load Balancer */}
+            <rect x="20" y="102" width="144" height="82" rx="16" fill="#dfebf9" stroke="#2a2622" strokeWidth="2.4" />
+            <text x="92" y="132" textAnchor="middle" fontSize="14" fontWeight="800" fill="#1e3568">Users / LB</text>
+            <text x="92" y="151" textAnchor="middle" fontSize="10.5" fontWeight="700" fill="#3d6b26">100% → Pod A</text>
+            <text x="92" y="167" textAnchor="middle" fontSize="9.8" fill="#8f6216">holds Pod B traffic</text>
+
+            {/* Kubelet */}
+            <rect x="234" y="76" width="124" height="72" rx="15" fill="#fff3d6" stroke="#2a2622" strokeWidth="2.4" />
+            <text x="296" y="104" textAnchor="middle" fontSize="13.5" fontWeight="800" fill="#6b4910">Kubelet</text>
+            <text x="296" y="121" textAnchor="middle" fontSize="9.8" fontWeight="700" fill="#8f6216">health checker</text>
+            <text x="296" y="135" textAnchor="middle" fontSize="9.2" fill="#6b4910">keeps Pod B alive</text>
+
+            {/* Pod A */}
+            <rect x="476" y="20" width="260" height="68" rx="14" fill="#e2f2d7" stroke="#2a2622" strokeWidth="2.2" />
+            <text x="606" y="48" textAnchor="middle" fontSize="13.5" fontWeight="800" fill="#244019">Pod A · Serving Users ✓</text>
+            <text x="606" y="67" textAnchor="middle" fontSize="10.5" fontWeight="700" fill="#3d6b26">cache hot · handles live traffic</text>
+
+            {/* Gate icon stopping user traffic on wire to Pod B */}
+            <g transform="translate(260, 162)">
+              <rect x="-34" y="-11" width="68" height="21" rx="10.5" fill="#fff3d6" stroke="#b7852b" strokeWidth="1.6" />
+              <text x="0" y="3.5" textAnchor="middle" fontSize="9.2" fontWeight="800" fill="#6b4910">⊘ HOLD</text>
+            </g>
+
+            {/* Pod B (Warming Cache with animated bar!) */}
+            <rect x="476" y="118" width="260" height="90" rx="14" fill="#fffaf0" stroke="#b7852b" strokeWidth="2.6" />
+            <text x="606" y="144" textAnchor="middle" fontSize="13.5" fontWeight="800" fill="#6b4910">Pod B · Healthy, Warming Up</text>
+            <text x="606" y="162" textAnchor="middle" fontSize="10" fontWeight="700" fill="#8f6216">Loading hot RAM cache (20 s)…</text>
+            <rect x="502" y="172" width="208" height="18" rx="9" fill="#f2efe9" stroke="#2a2622" strokeWidth="1.6" />
+            <rect x="504" y="174" width="204" height="14" rx="7" fill="#b9dea0" className={s.cacheLoadBar} />
+            <text x="606" y="185" textAnchor="middle" fontSize="9" fontWeight="800" fill="#244019">RAM cache warming…</text>
+
+            {/* Animated packets */}
+            <circle r="6.5" fill="#76c070" stroke="#2a2622" strokeWidth="1.5">
+              <animateMotion dur="1.7s" repeatCount="indefinite"><mpath href="#sd-wm-a" /></animateMotion>
+            </circle>
+            <circle r="6" fill="#76c070" stroke="#2a2622" strokeWidth="1.4">
+              <animateMotion dur="1.5s" repeatCount="indefinite"><mpath href="#sd-wm-live" /></animateMotion>
+            </circle>
+            <circle r="5.8" fill="#f3d48a" stroke="#6b4910" strokeWidth="1.4">
+              <animateMotion dur="1.7s" begin="0.5s" repeatCount="indefinite"><mpath href="#sd-wm-ready" /></animateMotion>
+            </circle>
+
+            {/* Pills */}
+            <g transform="translate(416, 122)">
+              <rect x="-58" y="-11.5" width="116" height="22" rx="11" fill="#cfe5b8" stroke="#3d6b26" strokeWidth="1.6" />
+              <text x="0" y="3.5" textAnchor="middle" fontSize="9.6" fontWeight="800" fill="#244019">/livez → 200 OK</text>
+            </g>
+            <g transform="translate(416, 178)">
+              <rect x="-58" y="-11.5" width="116" height="22" rx="11" fill="#fff3d6" stroke="#b7852b" strokeWidth="1.6" />
+              <text x="0" y="3.5" textAnchor="middle" fontSize="9.6" fontWeight="800" fill="#6b4910">/readyz → 503</text>
+            </g>
+            <g transform="translate(606, 232)">
+              <rect x="-112" y="-12" width="224" height="23" rx="11.5" fill="#fff3d6" stroke="#b7852b" strokeWidth="1.8" />
+              <text x="0" y="3.8" textAnchor="middle" fontSize="10" fontWeight="800" fill="#6b4910">DO NOT RESTART — wait until cache is hot!</text>
+            </g>
+          </svg>
+        )}
+
+        {/* Scenario 3: Shared DB Blip (Side-by-side BAD vs GOOD blast radius!) */}
+        {idx === 2 && (
+          <svg className={s.svg} viewBox="0 0 760 258" role="img" aria-label="Shared DB blip comparison: BAD deep /livez restarts all 40 pods simultaneously versus GOOD local /livez keeps all pods alive until DB returns">
+            {/* LEFT PANEL: BAD (deep /livez checks DB) */}
+            <rect x="14" y="10" width="356" height="236" rx="16" fill="#fdf6f4" stroke="#a8402f" strokeWidth="2.2" />
+            <rect x="30" y="22" width="188" height="24" rx="12" fill="#f3c9c2" stroke="#a8402f" strokeWidth="1.5" />
+            <text x="124" y="38" textAnchor="middle" fontSize="10.5" fontWeight="800" fill="#7c271b">✕ BAD: /livez runs SELECT 1</text>
+
+            {/* Shared DB cylinder (left) */}
+            <path d="M 142 74 v34 a50 11 0 0 0 100 0 v-34 Z" fill="#f3c9c2" stroke="#a8402f" strokeWidth="2.2" />
+            <ellipse cx="192" cy="74" rx="50" ry="11" fill="#fce0dc" stroke="#a8402f" strokeWidth="2.2" />
+            <text x="192" y="95" textAnchor="middle" fontSize="11.5" fontWeight="800" fill="#7c271b">Postgres DB</text>
+            <text x="192" y="109" textAnchor="middle" fontSize="9.2" fontWeight="700" fill="#a8402f">8 s failover!</text>
+
+            {/* Failure fan-out lines to ALL 4 pod groups */}
+            <path d="M 164 118 L 62 152" stroke="#a8402f" strokeWidth="2.2" className={s.wireFlow} />
+            <path d="M 182 118 L 148 152" stroke="#a8402f" strokeWidth="2.2" className={s.wireFlow} />
+            <path d="M 202 118 L 236 152" stroke="#a8402f" strokeWidth="2.2" className={s.wireFlow} />
+            <path d="M 222 118 L 322 152" stroke="#a8402f" strokeWidth="2.2" className={s.wireFlow} />
+
+            {/* 4 pod tiles ALL crashing! */}
+            {[28, 114, 200, 286].map((x, pi) => (
+              <g key={x}>
+                <rect x={x} y="152" width="72" height="46" rx="9" fill="#fce0dc" stroke="#a8402f" strokeWidth="2" />
+                <text x={x + 36} y="172" textAnchor="middle" fontSize="10" fontWeight="800" fill="#7c271b">
+                  {pi === 3 ? "…Pod 40" : `Pod ${pi + 1}`}
+                </text>
+                <text x={x + 36} y="188" textAnchor="middle" fontSize="8.8" fontWeight="800" fill="#a8402f">↻ RESTART!</text>
+              </g>
+            ))}
+
+            <rect x="44" y="210" width="296" height="24" rx="12" fill="#a8402f" />
+            <text x="192" y="226" textAnchor="middle" fontSize="10.2" fontWeight="800" fill="#fff">ALL 40 pods crash → 20 min fleet outage!</text>
+
+            {/* RIGHT PANEL: GOOD (shallow/local /livez) */}
+            <rect x="390" y="10" width="356" height="236" rx="16" fill="#f5fbf0" stroke="#3d6b26" strokeWidth="2.2" />
+            <rect x="406" y="22" width="198" height="24" rx="12" fill="#cfe5b8" stroke="#3d6b26" strokeWidth="1.5" />
+            <text x="505" y="38" textAnchor="middle" fontSize="10.5" fontWeight="800" fill="#244019">✓ GOOD: Local /livez only</text>
+
+            {/* Shared DB cylinder (right) */}
+            <path d="M 518 74 v34 a50 11 0 0 0 100 0 v-34 Z" fill="#d3c3f0" stroke="#2a2622" strokeWidth="2.2" />
+            <ellipse cx="568" cy="74" rx="50" ry="11" fill="#f2eaf9" stroke="#2a2622" strokeWidth="2.2" />
+            <text x="568" y="95" textAnchor="middle" fontSize="11.5" fontWeight="800" fill="#2a2622">Postgres DB</text>
+            <text x="568" y="109" textAnchor="middle" fontSize="9.2" fontWeight="700" fill="#a8402f">8 s failover!</text>
+
+            {/* Cut barrier badge: NO /livez wire to DB */}
+            <rect x="462" y="125" width="212" height="20" rx="10" fill="#fff" stroke="#3d6b26" strokeWidth="1.5" strokeDasharray="4 3" />
+            <text x="568" y="138.5" textAnchor="middle" fontSize="9.2" fontWeight="800" fill="#3d6b26">✂ /livez does NOT query Postgres</text>
+
+            {/* 4 pod tiles ALL staying alive! */}
+            {[404, 490, 576, 662].map((x, pi) => (
+              <g key={x}>
+                <rect x={x} y="152" width="72" height="46" rx="9" fill="#e2f2d7" stroke="#3d6b26" strokeWidth="2" />
+                <text x={x + 36} y="172" textAnchor="middle" fontSize="10" fontWeight="800" fill="#244019">
+                  {pi === 3 ? "…Pod 40" : `Pod ${pi + 1}`}
+                </text>
+                <text x={x + 36} y="188" textAnchor="middle" fontSize="8.8" fontWeight="800" fill="#3d6b26">200 · ALIVE</text>
+              </g>
+            ))}
+
+            <rect x="420" y="210" width="296" height="24" rx="12" fill="#3d6b26" />
+            <text x="568" y="226" textAnchor="middle" fontSize="10.2" fontWeight="800" fill="#fff">Pods survive blip &amp; resume in 8 s ✓</text>
+          </svg>
+        )}
+
+        <div style={{ marginTop: 9, padding: "8px 11px", borderRadius: 10, background: "#f7f5f0", border: "1.4px solid #e2d6c6", fontSize: 12, fontWeight: 600 }}>
+          <b style={{ color: "#2a2622" }}>Scenario:</b> {c.symptom}
+        </div>
       </div>
 
       <div className={s.probeGrid}>
         <div className={s.probeCard} data-tone={c.live.tone}>
           <div className={s.probeHead}>
-            <span className={s.probePath}>GET /livez (Liveness)</span>
+            <span className={s.probePath} style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
+              <OwnerIcon kind={idx === 2 ? "db" : "kubelet"} />
+              GET /livez (Liveness)
+            </span>
             <span className={s.probeVerdict}>{c.live.verdict}</span>
           </div>
           <div className={s.probeAction}>{c.live.action}</div>
@@ -1045,7 +1632,10 @@ export function DiscoveryProbesScene({ at, onPick }: { at: number; onPick?: (idx
 
         <div className={s.probeCard} data-tone={c.ready.tone}>
           <div className={s.probeHead}>
-            <span className={s.probePath}>GET /readyz (Readiness)</span>
+            <span className={s.probePath} style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
+              <OwnerIcon kind="kubelet" />
+              GET /readyz (Readiness)
+            </span>
             <span className={s.probeVerdict}>{c.ready.verdict}</span>
           </div>
           <div className={s.probeAction}>{c.ready.action}</div>
