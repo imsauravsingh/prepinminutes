@@ -576,32 +576,114 @@ export const serviceDiscoveryLesson: Lesson = {
         sectionLabel: "Fresher cheat sheet",
         moments: [
           {
-            label: "Tip 1: Start With the Problem",
+            label: "Full Flow: How to Explain It Start to End",
             html: true,
             text:
-              rpPill("Always open simple", "ok") +
-              rpCard("tip", "In normal words", "Start with <i>“In the cloud, servers restart with new IP addresses every minute, so hardcoding IPs breaks immediately.”</i>"),
+              rpPill("Start simple · 30 seconds", "ok") +
+              rpFlow("Checkout", "payments name → Registry → Ready Pods", "ok") +
+              rpCard(
+                "tip",
+                "Think of it like…",
+                "Your phone's <b>Contacts list</b>. Friends change SIM cards (new IP addresses), so you call the name <i>‘Payments’</i>—never a hardcoded 10-digit number!",
+              ) +
+              rpCard(
+                "what",
+                "3-step order to speak",
+                "<b>1)</b> In the cloud, pods restart with new IPs.<br/><b>2)</b> Each pod signs into a Registry and taps a heartbeat every 5 s.<br/><b>3)</b> Callers look up the name, skip unready pods, and cache the list as backup.",
+              ) +
+              rpCard(
+                "why",
+                "Why interviewers love this",
+                "You explained <i>why</i> it exists before throwing out tools like Consul, etcd, or Kubernetes!",
+              ),
           },
           {
-            label: "Tip 2: Give the Phonebook Analogy",
+            label: "Q1: Does Registry Know Right Away When a Pod Crashes?",
             html: true,
             text:
-              rpPill("Instant clarity", "ok") +
-              rpCard("what", "Memory trick", "Say: <b>“Think of a Service Registry like a phone's contacts list.”</b> You call the name <code>payments</code>, never a raw number."),
+              rpPill("Stale window · 15 s TTL", "warn") +
+              rpFlow("Pod B crashes", "Wait 15 s → Retry Pod A ✓", "ok") +
+              rpCard(
+                "tip",
+                "Think of it like…",
+                "Your friend's phone battery dies during a call. You don't know immediately—you wait a few seconds before realizing they disappeared!",
+              ) +
+              rpCard(
+                "what",
+                "Say this in simple words",
+                "<i>“No, not right away! A crashed pod can't say goodbye, so it stays in the phonebook until its 15-second TTL clock runs out. During that small gap, Checkout uses a short timeout and retries healthy Pod A.”</i>",
+              ) +
+              rpCard(
+                "bad",
+                "Common fresher trap",
+                "Never say “the Registry removes it instantly.” A silent crash ALWAYS creates a brief stale window!",
+              ),
           },
           {
-            label: "Tip 3: Explain the 15 s Stale Gap",
+            label: "Q2: Explain /livez vs /readyz Simply",
             html: true,
             text:
-              rpPill("Shows real depth", "warn") +
-              rpCard("why", "Why interviewers love this", "Mention that a crashed pod can't say goodbye — so callers need short timeouts + retries until its TTL expires!"),
+              rpPill("Restart vs Pause Traffic", "warn") +
+              rpFlow("/livez fail", "RESTART · /readyz fail → HOLD", "ok") +
+              rpCard(
+                "tip",
+                "Think of it like…",
+                "A restaurant chef! <b>Liveness (/livez)</b> asks <i>‘Did the chef faint?’</i> (call help / restart). <b>Readiness (/readyz)</b> asks <i>‘Is the kitchen warmed up?’</i> (don't seat guests yet, keep them working!).",
+              ) +
+              rpCard(
+                "what",
+                "Say this in simple words",
+                "<i>“Failing <b>/livez</b> restarts a frozen container (like a deadlock). Failing <b>/readyz</b> keeps the pod alive and just pauses user traffic while it loads its cache or finishes active orders before deploy.”</i>",
+              ) +
+              rpCard(
+                "bad",
+                "Common fresher trap",
+                "Tying cache warm-up to <code>/livez</code> traps your pod in an endless crash-restart loop!",
+              ),
           },
           {
-            label: "Tip 4: Nail /livez vs /readyz",
+            label: "Q3: Should /livez Check Postgres?",
             html: true,
             text:
-              rpPill("Classic final question", "ok") +
-              rpCard("good", "One-line rule", "<b>/livez = restart me</b> (stuck). <b>/readyz = pause my traffic</b> (warming up). Never check Postgres inside /livez!"),
+              rpPill("Big interview trap!", "bad") +
+              rpFlow("DB blip + deep /livez", "ALL 40 pods crash!", "bad") +
+              rpCard(
+                "tip",
+                "Think of it like…",
+                "Imagine firing <b>all 40 cashiers</b> just because the store's card machine lost Wi-Fi for 8 seconds! Nobody is broken—firing everyone makes the line way worse.",
+              ) +
+              rpCard(
+                "what",
+                "Say this in simple words",
+                "<i>“Never! If every pod runs <code>SELECT 1</code> on Postgres inside <code>/livez</code>, one tiny 8-second DB blip fails ALL 40 pods together and restarts your entire fleet at once. Keep <code>/livez</code> fast and local!”</i>",
+              ) +
+              rpCard(
+                "good",
+                "Extra credit phrase",
+                "Mention adding <b>jitter</b> (small random delay between checks) so 40 pods don't ping at the exact same millisecond.",
+              ),
+          },
+          {
+            label: "Q4: What If the Service Registry Goes Down?",
+            html: true,
+            text:
+              rpPill("Backup plan · Zero outage", "ok") +
+              rpFlow("Registry DOWN", "40 s local cache → Pod A & B ✓", "ok") +
+              rpCard(
+                "tip",
+                "Think of it like…",
+                "Even if Google Contacts stops syncing for 2 minutes, you can still call people from your <b>Recent Calls</b> list! The friends (pods) are still alive.",
+              ) +
+              rpCard(
+                "what",
+                "Say this in simple words",
+                "<i>“Two safety nets: first, run multiple copies of the Registry (Raft quorum) so one crash doesn't kill it. Second, Checkout keeps calling its 40-second saved list of healthy pods until the Registry comes back.”</i>",
+              ) +
+              rpCard(
+                "bad",
+                "Common fresher trap",
+                "Never fail every customer request just because the phonebook blinked for 2 minutes!",
+              ),
           },
         ],
       },

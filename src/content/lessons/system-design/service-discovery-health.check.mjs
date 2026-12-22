@@ -59,7 +59,7 @@ ok("Step 5 & 6 use bespoke DiscoveryChooseScene and DiscoveryInterviewScene", ()
   assert.equal(L.steps[4].scene?.kind, "discovery-choose");
   assert.equal(L.steps[4].scene.moments.length, 4);
   assert.equal(L.steps[5].scene?.kind, "discovery-interview");
-  assert.equal(L.steps[5].scene.moments.length, 4);
+  assert.equal(L.steps[5].scene.moments.length, 5);
 });
 
 console.log(`${n} checks passed`);

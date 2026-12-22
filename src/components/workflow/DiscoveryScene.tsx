@@ -2492,12 +2492,11 @@ const SD_FOLLOWUPS: { mode: WbMode; tag: string; q: string; a: string }[] = [
 
 export function DiscoveryInterviewScene({ at, onPick }: { at: number; onPick?: (idx: number) => void }) {
   const [manual, setManual] = useState<{ at: number; idx: number } | null>(null);
-  const [wbOverride, setWbOverride] = useState<WbMode | null>(null);
   const [copied, setCopied] = useState(false);
-  const activeIdx = Math.min(Math.max(0, manual && manual.at === at ? manual.idx : at), SD_FOLLOWUPS.length - 1);
-  // Default whiteboard shows Full flow on initial view; clicking any tab or Q&A card highlights that exact path!
-  const mode: WbMode = wbOverride ?? (manual ? SD_FOLLOWUPS[activeIdx].mode : "full");
-  const modeMeta = WB_MODES.find((m) => m.id === mode) ?? WB_MODES[0];
+  // 1-to-1 sync with Step 6 right-panel moments: 0 = Full flow, 1..4 = Q1..Q4!
+  const modeIdx = Math.min(Math.max(0, manual && manual.at === at ? manual.idx : at), WB_MODES.length - 1);
+  const mode: WbMode = WB_MODES[modeIdx].id;
+  const modeMeta = WB_MODES[modeIdx];
 
   const handleCopy = () => {
     try {
@@ -2509,10 +2508,14 @@ export function DiscoveryInterviewScene({ at, onPick }: { at: number; onPick?: (
     }
   };
 
-  const selectQa = (i: number) => {
+  const selectMode = (i: number) => {
     setManual({ at, idx: i });
-    setWbOverride(SD_FOLLOWUPS[i].mode);
     onPick?.(i);
+  };
+
+  const selectQa = (qi: number) => {
+    // Q1..Q4 map to whiteboard/moment indices 1..4
+    selectMode(qi + 1);
   };
 
   const isFull = mode === "full";
@@ -2530,14 +2533,14 @@ export function DiscoveryInterviewScene({ at, onPick }: { at: number; onPick?: (
             Interview Whiteboard — click a question to spotlight it
           </span>
           <div className={s.wbTabs} role="group" aria-label="Spotlight interview scenario on whiteboard">
-            {WB_MODES.map((m) => (
+            {WB_MODES.map((m, mi) => (
               <button
                 key={m.id}
                 type="button"
                 className={s.wbTab}
                 data-tone={m.tone}
                 aria-pressed={mode === m.id}
-                onClick={() => setWbOverride(m.id)}
+                onClick={() => selectMode(mi)}
               >
                 {m.label}
               </button>
@@ -2670,14 +2673,14 @@ export function DiscoveryInterviewScene({ at, onPick }: { at: number; onPick?: (
       </div>
       <div className={s.qaGrid}>
         {SD_FOLLOWUPS.map((f, i) => {
-          const isActive = mode === f.mode || (isFull && i === activeIdx);
-          const isRevealed = isActive || i <= activeIdx || (manual !== null && manual.idx === i);
+          const isActive = mode === f.mode;
+          const isRevealed = isActive || i + 1 <= modeIdx;
           return (
             <button
               key={f.q}
               type="button"
               className={s.qaCard}
-              data-active={mode === f.mode}
+              data-active={isActive}
               onClick={() => selectQa(i)}
             >
               <span className={s.qaTag}>{f.tag}</span>

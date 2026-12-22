@@ -64,8 +64,11 @@ Do **not** copy the same diagram across topics. Keep the **shell** identical and
    - Pair clickable scenario cards (`data-point-now=""` + `data-point-under=""`) with a crisp animated diagram of the *winning* architecture, plus plain-English **"Why pick this?"** and **"When to switch later"** boxes.
    - Only fall back to white comic `PrepCompare` (`promoteCompare: true`) when a topic truly has no meaningful visual distinction between choices.
 
-6. **Step 6 — Fresher-First Interview Answer (`RECAP`)**
-   - Prefer a **bespoke fresher-first interview scene** when the topic benefits from custom 3D icons in the whiteboard sketch or a custom 3-step story framework (like `DiscoveryInterviewScene`: 3D clay whiteboard strip → 3-step everyday story → plain-English 30 s pitch + Copy button → 4 click-to-reveal follow-up Q&As → Say This / Avoid This).
+6. **Step 6 — Fresher-First Interactive Interview Whiteboard (`RECAP`)**
+   - Build a **full end-to-end interactive whiteboard diagram** where every follow-up question (`Full flow`, `Q1..Q4`) has a **1-to-1 matching right-panel moment** (`moments.length === 1 + followUps.length`).
+   - Clicking ANY top whiteboard tab, Q&A card below, or top `Next point` button MUST keep **both the spotlighted diagram path AND the right-side comic bubble 100% in sync** (never let `Q4` show a `/livez` tip!).
+   - Every right-panel card for a fresher MUST include: `rpPill` + `rpFlow` + **`Think of it like…`** (everyday analogy) + **`Say this in simple words`** (natural spoken answer) + **`Why interviewers ask this`** or **`Common fresher trap`** — never a thin 1-line stub!
+   - Include a **`Say while pointing:`** callout bar inside the whiteboard, a speakable 30 s pitch + Copy button, 3-step simple story, and Say This / Avoid This.
    - Otherwise use `InterviewAnswerScene` (`scene: { kind: "interview-answer", fill: true, expand: true, moments: [...], answer: {...} }`) with **everyday fresher-first spoken language** (no buzzword walls!), keeping `data-point-now` **off** individual follow-up cards.
 
 ## 3. Fresher-First Writing, 3D Icons & Right-Panel Helpers
