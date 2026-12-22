@@ -385,7 +385,22 @@ export function DiscoveryJourneyScene({ at, onPick }: { at: number; onPick?: (id
       </div>
 
       <div className={s.canvasCard} data-point-now="">
-        <svg className={s.svg} viewBox="0 0 700 218" role="img" aria-label="End-to-end service discovery diagram with Checkout, Registry, and Payments pods">
+        <svg className={s.svg} viewBox="0 0 700 218" role="img" aria-label="Animated end-to-end service discovery diagram with Checkout, Registry, and Payments pods">
+          <defs>
+            <path id="sd-p-a" d="M 148 109 L 478 46" />
+            <path id="sd-p-b" d="M 148 118 L 478 122" />
+            <path id="sd-p-b-rev" d="M 478 122 L 148 118" />
+            <path id="sd-p-lookup" d="M 148 92 C 194 92, 198 60, 248 60" />
+            <path id="sd-p-lookup-rev" d="M 248 60 C 198 60, 194 92, 148 92" />
+            <path id="sd-p-reg-b" d="M 478 104 C 414 104, 412 62, 360 62" />
+            <path id="sd-p-reg-a" d="M 478 44 C 414 44, 412 52, 360 52" />
+            <path id="sd-p-c" d="M 148 128 C 300 184, 380 184, 478 184" />
+            <path id="sd-p-reg-c" d="M 478 184 C 420 184, 392 98, 360 72" />
+          </defs>
+
+          {/* Subtle ambient heartbeat wire from Pod A to Registry when Registry active */}
+          {hasReg && <use href="#sd-p-reg-a" fill="none" stroke="#c9b27a" strokeWidth="1.5" className={s.wireFlow} />}
+
           {/* Caller (Checkout) */}
           <rect x="20" y="76" width="128" height="66" rx="14" fill="#dfebf9" stroke="#2a2622" strokeWidth="2.2" />
           <text x="84" y="102" textAnchor="middle" fontSize="12.5" fontWeight="800" fill="#1e3568">Checkout svc</text>
@@ -395,6 +410,11 @@ export function DiscoveryJourneyScene({ at, onPick }: { at: number; onPick?: (id
           <text x="84" y="132" textAnchor="middle" fontSize="8.8" fill="#4f473f">
             {idx === 4 ? "picked .9 ✓" : idx === 5 ? "spreads ×4" : idx === 1 ? "dials dead .5!" : "API caller"}
           </text>
+
+          {/* Active pulsing halo around Registry during Register / Lookup */}
+          {(idx === 2 || idx === 3) && (
+            <rect x="242" y="10" width="124" height="90" rx="22" fill="none" stroke="#3d6b26" strokeWidth="2.5" className={s.pulseHalo} />
+          )}
 
           {/* Service Registry (center) */}
           <path
@@ -422,70 +442,60 @@ export function DiscoveryJourneyScene({ at, onPick }: { at: number; onPick?: (id
           </text>
 
           {/* Wire: Checkout <-> Registry lookup (Step 4+) */}
-          <path
-            d="M 148 92 C 194 92, 198 60, 248 60"
+          <use
+            href="#sd-p-lookup"
             fill="none"
             stroke={idx === 3 ? "#3d6b26" : hasReg ? "#8f6216" : "#d6cfc4"}
             strokeWidth={idx === 3 ? 3 : 2}
+            className={idx === 3 ? s.wireFlow : undefined}
             strokeDasharray={hasReg ? undefined : "4 4"}
           />
-          {hasReg && (
-            <g transform="translate(198, 52)">
-              <rect x="-46" y="-10" width="92" height="19" rx="9.5" fill={idx === 3 ? "#cfe5b8" : "#fff3d6"} stroke="#2a2622" strokeWidth="1.3" />
-              <text x="0" y="3" textAnchor="middle" fontSize="8.8" fontWeight="800" fill="#2a2622">
-                {idx === 3 ? "2. GET /lookup ✓" : "GET payments"}
-              </text>
-            </g>
-          )}
 
           {/* Direct wires Checkout -> Pods */}
-          <path
-            d="M 148 109 L 478 46"
+          <use
+            href="#sd-p-a"
             fill="none"
             stroke={idx === 0 || idx === 1 || idx === 5 ? "#2f4f9a" : "#c7beb2"}
             strokeWidth={idx === 0 || idx === 5 ? 2.4 : 1.8}
+            className={idx === 0 || idx === 1 || idx === 5 ? s.wireFlow : undefined}
           />
-          <path
-            d="M 148 118 L 478 122"
+          <use
+            href="#sd-p-b"
             fill="none"
             stroke={isBroken ? "#a8402f" : idx === 4 || idx === 5 ? "#3d6b26" : "#2f4f9a"}
             strokeWidth={isBroken || idx === 4 ? 3 : 2}
-            strokeDasharray={isBroken ? "6 4" : undefined}
+            className={idx === 0 || isBroken || idx === 4 || idx === 5 ? s.wireFlow : undefined}
           />
-          {isBroken && (
-            <g transform="translate(310, 120)">
-              <rect x="-58" y="-10" width="116" height="20" rx="10" fill="#f3c9c2" stroke="#a8402f" strokeWidth="1.5" />
-              <text x="0" y="3.5" textAnchor="middle" fontSize="9.2" fontWeight="800" fill="#7c271b">✕ .5 refused (50% fail)</text>
-            </g>
-          )}
-          {idx === 4 && (
-            <g transform="translate(310, 120)">
-              <rect x="-66" y="-10" width="132" height="20" rx="10" fill="#cfe5b8" stroke="#3d6b26" strokeWidth="1.5" />
-              <text x="0" y="3.5" textAnchor="middle" fontSize="9.2" fontWeight="800" fill="#244019">3. POST .9 → 200 OK ✓</text>
-            </g>
-          )}
 
           {/* Wire: Pod B -> Registry register (Step 3+) */}
-          <path
-            d="M 478 104 C 414 104, 412 62, 360 62"
+          <use
+            href="#sd-p-reg-b"
             fill="none"
             stroke={idx === 2 ? "#3d6b26" : hasReg ? "#8f6216" : "#d6cfc4"}
             strokeWidth={idx === 2 ? 3 : 2}
+            className={idx >= 2 ? s.wireFlow : undefined}
             strokeDasharray={hasReg ? undefined : "4 4"}
           />
-          {idx >= 2 && (
-            <g transform="translate(422, 66)">
-              <rect x="-48" y="-10" width="96" height="19" rx="9.5" fill={idx === 2 ? "#cfe5b8" : "#fff3d6"} stroke="#2a2622" strokeWidth="1.3" />
-              <text x="0" y="3" textAnchor="middle" fontSize="8.6" fontWeight="800" fill="#2a2622">
-                {idx === 2 ? "1. POST /register" : "heartbeat 5 s"}
-              </text>
-            </g>
-          )}
 
           {/* Pod A */}
           <rect x="478" y="20" width="200" height="48" rx="12" fill="#e2f2d7" stroke="#2a2622" strokeWidth="2" />
           <text x="578" y="42" textAnchor="middle" fontSize="11.5" fontWeight="800" fill="#244019">Pod A · 10.0.0.4:8080</text>
           <text x="578" y="57" textAnchor="middle" fontSize="9" fontWeight="700" fill="#3d6b26">UP · zone us-east-1a</text>
+
+          {/* Pulsing alert / success halo on Pod B */}
+          {(isBroken || idx === 4) && (
+            <rect
+              x="472"
+              y="86"
+              width="212"
+              height="66"
+              rx="16"
+              fill="none"
+              stroke={isBroken ? "#a8402f" : "#3d6b26"}
+              strokeWidth="2.5"
+              className={s.pulseHalo}
+            />
+          )}
 
           {/* Pod B */}
           <rect
@@ -507,9 +517,9 @@ export function DiscoveryJourneyScene({ at, onPick }: { at: number; onPick?: (id
 
           {/* Pods C & D (autoscale step 6) */}
           {isScaled && (
-            <>
-              <path d="M 148 128 C 300 184, 380 184, 478 184" fill="none" stroke="#3d6b26" strokeWidth="2.4" />
-              <path d="M 478 184 C 420 184, 392 98, 360 72" fill="none" stroke="#8f6216" strokeWidth="1.8" strokeDasharray="4 3" />
+            <g className={s.podEnter}>
+              <use href="#sd-p-c" fill="none" stroke="#3d6b26" strokeWidth="2.4" className={s.wireFlow} />
+              <use href="#sd-p-reg-c" fill="none" stroke="#8f6216" strokeWidth="1.8" className={s.wireFlow} />
               <rect x="478" y="160" width="96" height="44" rx="10" fill="#cfe5b8" stroke="#3d6b26" strokeWidth="2" />
               <text x="526" y="180" textAnchor="middle" fontSize="10" fontWeight="800" fill="#244019">Pod C · .12</text>
               <text x="526" y="194" textAnchor="middle" fontSize="8.5" fontWeight="700" fill="#3d6b26">NEW · UP ✓</text>
@@ -517,7 +527,128 @@ export function DiscoveryJourneyScene({ at, onPick }: { at: number; onPick?: (id
               <rect x="582" y="160" width="96" height="44" rx="10" fill="#cfe5b8" stroke="#3d6b26" strokeWidth="2" />
               <text x="630" y="180" textAnchor="middle" fontSize="10" fontWeight="800" fill="#244019">Pod D · .14</text>
               <text x="630" y="194" textAnchor="middle" fontSize="8.5" fontWeight="700" fill="#3d6b26">NEW · UP ✓</text>
+            </g>
+          )}
+
+          {/* Live animated glowing packet dots travelling along each active path */}
+          {(idx === 0 || idx === 1 || idx === 5) && (
+            <circle r="5.5" fill="#5c86d6" stroke="#2a2622" strokeWidth="1.4">
+              <animateMotion dur="1.8s" repeatCount="indefinite">
+                <mpath href="#sd-p-a" />
+              </animateMotion>
+            </circle>
+          )}
+          {idx === 0 && (
+            <circle r="5.5" fill="#5c86d6" stroke="#2a2622" strokeWidth="1.4">
+              <animateMotion dur="1.8s" begin="0.9s" repeatCount="indefinite">
+                <mpath href="#sd-p-b" />
+              </animateMotion>
+            </circle>
+          )}
+          {isBroken && (
+            <g>
+              <circle r="6" fill="#e87a6a" stroke="#7c271b" strokeWidth="1.5">
+                <animateMotion dur="1.5s" repeatCount="indefinite" keyPoints="0;0.78;0.78" keyTimes="0;0.7;1" calcMode="linear">
+                  <mpath href="#sd-p-b" />
+                </animateMotion>
+              </circle>
+              <circle r="5.5" fill="#e87a6a" stroke="#7c271b" strokeWidth="1.5">
+                <animateMotion dur="1.5s" begin="0.75s" repeatCount="indefinite" keyPoints="0;0.78;0.78" keyTimes="0;0.7;1" calcMode="linear">
+                  <mpath href="#sd-p-b" />
+                </animateMotion>
+              </circle>
+            </g>
+          )}
+          {idx >= 2 && (
+            <circle r="5.5" fill={idx === 2 ? "#76c070" : "#f3d48a"} stroke="#2a2622" strokeWidth="1.4">
+              <animateMotion dur={idx === 2 ? "1.4s" : "2.4s"} repeatCount="indefinite">
+                <mpath href="#sd-p-reg-b" />
+              </animateMotion>
+            </circle>
+          )}
+          {hasReg && (
+            <circle r="4.5" fill="#f3d48a" stroke="#2a2622" strokeWidth="1.2">
+              <animateMotion dur="2.6s" begin="1.1s" repeatCount="indefinite">
+                <mpath href="#sd-p-reg-a" />
+              </animateMotion>
+            </circle>
+          )}
+          {idx === 3 && (
+            <>
+              <circle r="5.8" fill="#5c86d6" stroke="#2a2622" strokeWidth="1.4">
+                <animateMotion dur="1.8s" repeatCount="indefinite">
+                  <mpath href="#sd-p-lookup" />
+                </animateMotion>
+              </circle>
+              <circle r="5.8" fill="#76c070" stroke="#2a2622" strokeWidth="1.4">
+                <animateMotion dur="1.8s" begin="0.9s" repeatCount="indefinite">
+                  <mpath href="#sd-p-lookup-rev" />
+                </animateMotion>
+              </circle>
             </>
+          )}
+          {idx === 4 && (
+            <>
+              <circle r="6" fill="#5c86d6" stroke="#2a2622" strokeWidth="1.4">
+                <animateMotion dur="2.0s" repeatCount="indefinite">
+                  <mpath href="#sd-p-b" />
+                </animateMotion>
+              </circle>
+              <circle r="6" fill="#76c070" stroke="#2a2622" strokeWidth="1.4">
+                <animateMotion dur="2.0s" begin="1.0s" repeatCount="indefinite">
+                  <mpath href="#sd-p-b-rev" />
+                </animateMotion>
+              </circle>
+            </>
+          )}
+          {isScaled && (
+            <>
+              <circle r="5.5" fill="#76c070" stroke="#2a2622" strokeWidth="1.4">
+                <animateMotion dur="1.7s" begin="0.3s" repeatCount="indefinite">
+                  <mpath href="#sd-p-b" />
+                </animateMotion>
+              </circle>
+              <circle r="5.5" fill="#76c070" stroke="#2a2622" strokeWidth="1.4">
+                <animateMotion dur="1.7s" begin="0.6s" repeatCount="indefinite">
+                  <mpath href="#sd-p-c" />
+                </animateMotion>
+              </circle>
+              <circle r="4.5" fill="#f3d48a" stroke="#2a2622" strokeWidth="1.2">
+                <animateMotion dur="2.2s" begin="0.4s" repeatCount="indefinite">
+                  <mpath href="#sd-p-reg-c" />
+                </animateMotion>
+              </circle>
+            </>
+          )}
+
+          {/* Wire pills drawn LAST so packets glide smoothly underneath crisp labels */}
+          {hasReg && (
+            <g transform="translate(198, 52)">
+              <rect x="-46" y="-10" width="92" height="19" rx="9.5" fill={idx === 3 ? "#cfe5b8" : "#fff3d6"} stroke="#2a2622" strokeWidth="1.3" />
+              <text x="0" y="3" textAnchor="middle" fontSize="8.8" fontWeight="800" fill="#2a2622">
+                {idx === 3 ? "2. GET /lookup ✓" : "GET payments"}
+              </text>
+            </g>
+          )}
+          {idx >= 2 && (
+            <g transform="translate(422, 66)">
+              <rect x="-48" y="-10" width="96" height="19" rx="9.5" fill={idx === 2 ? "#cfe5b8" : "#fff3d6"} stroke="#2a2622" strokeWidth="1.3" />
+              <text x="0" y="3" textAnchor="middle" fontSize="8.6" fontWeight="800" fill="#2a2622">
+                {idx === 2 ? "1. POST /register" : "heartbeat 5 s"}
+              </text>
+            </g>
+          )}
+          {isBroken && (
+            <g transform="translate(310, 120)">
+              <rect x="-58" y="-10" width="116" height="20" rx="10" fill="#f3c9c2" stroke="#a8402f" strokeWidth="1.5" />
+              <text x="0" y="3.5" textAnchor="middle" fontSize="9.2" fontWeight="800" fill="#7c271b">✕ .5 refused (50% fail)</text>
+            </g>
+          )}
+          {idx === 4 && (
+            <g transform="translate(310, 120)">
+              <rect x="-66" y="-10" width="132" height="20" rx="10" fill="#cfe5b8" stroke="#3d6b26" strokeWidth="1.5" />
+              <text x="0" y="3.5" textAnchor="middle" fontSize="9.2" fontWeight="800" fill="#244019">3. POST .9 → 200 OK ✓</text>
+            </g>
           )}
         </svg>
 
