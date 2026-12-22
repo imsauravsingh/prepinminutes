@@ -364,178 +364,475 @@ function SvgCard3D({
 
 const FLOW_STAGES = ["1 · Static", "2 · Crash", "3 · Register", "4 · Lookup", "5 · Call", "6 · Scale ×4"];
 
-const JOURNEY_STEPS = [
+type JourneyNodeId = "checkout" | "registry" | "podA" | "podB" | "podC" | "podD";
+
+interface NodeTip {
+  owner: "registry" | "checkout" | "pod" | "bad";
+  title: string;
+  tone: "ok" | "bad" | "warn";
+  desc: string;
+  data: string;
+}
+
+const JOURNEY_STEPS: {
+  label: string;
+  lookupKey: string;
+  healthy: string;
+  failed: string;
+  edits: string;
+  note: string;
+  tips: Record<JourneyNodeId, NodeTip>;
+}[] = [
   {
     label: "1 · Fixed IPs",
-    leftOwner: "checkout" as const,
-    leftOwnerLabel: "Inside Checkout",
-    leftTitle: "Static config.json",
-    leftTone: "warn" as const,
-    leftData: `{
-  "payments_urls": [
-    "10.0.0.4:8080",
-    "10.0.0.5:8080"
-  ]
-}`,
-    rightOwner: "checkout" as const,
-    rightOwnerLabel: "Checkout → Pod B",
-    rightTitle: "Direct IP Call",
-    rightTone: "ok" as const,
-    rightData: `POST 10.0.0.5:8080/charge
-→ 200 OK (22 ms)
-
-Works only while IPs never change.`,
     lookupKey: "hardcoded IP",
     healthy: "2 pods",
     failed: "0%",
     edits: "Manual per change",
-    note: "Start here: without service discovery, Checkout stores raw IP addresses right inside its own config file.",
+    note: "Start here: without service discovery, Checkout stores raw IP addresses right inside its own config file. Hover or click any 3D block to inspect its live data.",
+    tips: {
+      checkout: {
+        owner: "checkout",
+        title: "Checkout · Static config.json",
+        tone: "warn",
+        desc: "Raw IPs are hardcoded directly inside Checkout.",
+        data: `{\n  "payments_urls": [\n    "10.0.0.4:8080",\n    "10.0.0.5:8080"\n  ]\n}`,
+      },
+      registry: {
+        owner: "registry",
+        title: "Registry · Not Used Yet",
+        tone: "warn",
+        desc: "No central phonebook yet — every change requires editing configs by hand.",
+        data: `(empty — callers memorize raw IPs)`,
+      },
+      podA: {
+        owner: "pod",
+        title: "Pod A · 10.0.0.4:8080",
+        tone: "ok",
+        desc: "Healthy payment server in zone us-east-1a.",
+        data: `POST 10.0.0.4:8080/charge\n← 200 OK (21 ms)`,
+      },
+      podB: {
+        owner: "pod",
+        title: "Pod B · 10.0.0.5:8080",
+        tone: "ok",
+        desc: "Works only as long as Pod B keeps IP .5 forever!",
+        data: `POST 10.0.0.5:8080/charge\n← 200 OK (22 ms)`,
+      },
+      podC: { owner: "pod", title: "Pod C", tone: "ok", desc: "Not started yet.", data: "(scaled out in Step 6)" },
+      podD: { owner: "pod", title: "Pod D", tone: "ok", desc: "Not started yet.", data: "(scaled out in Step 6)" },
+    },
   },
   {
     label: "2 · Pod B Moves!",
-    leftOwner: "bad" as const,
-    leftOwnerLabel: "Inside Checkout",
-    leftTitle: "Stale config.json",
-    leftTone: "bad" as const,
-    leftData: `{
-  "payments_urls": [
-    "10.0.0.4:8080",
-    "10.0.0.5:8080"  // ← DEAD!
-  ]
-}`,
-    rightOwner: "bad" as const,
-    rightOwnerLabel: "Checkout → Dead .5",
-    rightTitle: "Connection Refused",
-    rightTone: "bad" as const,
-    rightData: `POST 10.0.0.5:8080/charge
-✕ ECONNREFUSED (timeout!)
-
-New Pod B is at 10.0.0.9 —
-nobody told Checkout!`,
     lookupKey: "stale IP (.5)",
     healthy: "1 of 2",
     failed: "50%!",
     edits: "Redeploy needed",
-    note: "A deploy or crash replaced Pod B at a new IP (10.0.0.9). Checkout still dials .5, so half of all orders fail!",
+    note: "A deploy replaced Pod B at a new IP (10.0.0.9). Checkout still dials dead .5 — half of all orders fail!",
+    tips: {
+      checkout: {
+        owner: "bad",
+        title: "Checkout · Stale config.json",
+        tone: "bad",
+        desc: "Still points to old IP .5 — nobody told Checkout!",
+        data: `{\n  "payments_urls": [\n    "10.0.0.4:8080",\n    "10.0.0.5:8080" // ← DEAD!\n  ]\n}`,
+      },
+      registry: {
+        owner: "registry",
+        title: "Registry · Still Not Used",
+        tone: "warn",
+        desc: "Without a Registry, there is nowhere for the new Pod B to announce .9.",
+        data: `(still disabled — 50% traffic fails)`,
+      },
+      podA: {
+        owner: "pod",
+        title: "Pod A · 10.0.0.4:8080",
+        tone: "ok",
+        desc: "Still healthy — the half of orders sent here succeed.",
+        data: `POST 10.0.0.4:8080/charge\n← 200 OK (23 ms)`,
+      },
+      podB: {
+        owner: "bad",
+        title: "Pod B · Moved to .9!",
+        tone: "bad",
+        desc: "Checkout dials dead .5 and gets connection refused.",
+        data: `POST 10.0.0.5:8080/charge\n✕ ECONNREFUSED (timeout!)\n\nReal pod is now at 10.0.0.9:8080`,
+      },
+      podC: { owner: "pod", title: "Pod C", tone: "ok", desc: "Not started yet.", data: "(scaled out in Step 6)" },
+      podD: { owner: "pod", title: "Pod D", tone: "ok", desc: "Not started yet.", data: "(scaled out in Step 6)" },
+    },
   },
   {
     label: "3 · Register (.9)",
-    leftOwner: "registry" as const,
-    leftOwnerLabel: "Inside Registry",
-    leftTitle: "Live Registry Table",
-    leftTone: "ok" as const,
-    leftData: `"payments": [
-  { "ip": "10.0.0.4:8080", "status": "UP", "ttl": "14s" },
-  { "ip": "10.0.0.9:8080", "status": "UP", "ttl": "15s" }
-]`,
-    rightOwner: "pod" as const,
-    rightOwnerLabel: "Pod B → Registry",
-    rightTitle: "POST /register",
-    rightTone: "ok" as const,
-    rightData: `POST /registry/register
-{
-  "service": "payments",
-  "addr": "10.0.0.9:8080",
-  "zone": "us-east-1b",
-  "ttl_sec": 15
-}`,
     lookupKey: "service: payments",
     healthy: "2 live",
     failed: "0%",
     edits: "0 manual edits",
-    note: "Flow 1 of 3: When Pod B boots at 10.0.0.9, it registers its name, IP, port, zone, and TTL inside the Registry cylinder.",
+    note: "Flow 1 of 3: When Pod B boots at 10.0.0.9, it registers itself inside the golden Registry cylinder.",
+    tips: {
+      checkout: {
+        owner: "checkout",
+        title: "Checkout · Switched to Name",
+        tone: "ok",
+        desc: "No raw IPs anymore — only stores the name payments.",
+        data: `"payments_service": "payments"`,
+      },
+      registry: {
+        owner: "registry",
+        title: "Inside Registry · Live Table",
+        tone: "ok",
+        desc: "Stores healthy IP:port pairs with a 15 s heartbeat TTL.",
+        data: `"payments": [\n  { "ip": "10.0.0.4:8080", "ttl": "14s" },\n  { "ip": "10.0.0.9:8080", "ttl": "15s" }\n]`,
+      },
+      podA: {
+        owner: "pod",
+        title: "Pod A · Sending Heartbeat",
+        tone: "ok",
+        desc: "Refreshes its lease every 5 seconds.",
+        data: `POST /registry/heartbeat\n{ "addr": "10.0.0.4:8080" }`,
+      },
+      podB: {
+        owner: "pod",
+        title: "Pod B · POST /register",
+        tone: "ok",
+        desc: "Announces its brand-new IP automatically on boot!",
+        data: `POST /registry/register\n{\n  "service": "payments",\n  "addr": "10.0.0.9:8080",\n  "zone": "us-east-1b",\n  "ttl_sec": 15\n}`,
+      },
+      podC: { owner: "pod", title: "Pod C", tone: "ok", desc: "Not started yet.", data: "(scaled out in Step 6)" },
+      podD: { owner: "pod", title: "Pod D", tone: "ok", desc: "Not started yet.", data: "(scaled out in Step 6)" },
+    },
   },
   {
     label: "4 · Lookup Name",
-    leftOwner: "registry" as const,
-    leftOwnerLabel: "Inside Registry",
-    leftTitle: "Live Registry Table",
-    leftTone: "ok" as const,
-    leftData: `"payments": [
-  { "ip": "10.0.0.4:8080", "status": "UP", "zone": "1a" },
-  { "ip": "10.0.0.9:8080", "status": "UP", "zone": "1b" }
-]`,
-    rightOwner: "checkout" as const,
-    rightOwnerLabel: "Checkout → Registry",
-    rightTitle: "GET /lookup Response",
-    rightTone: "ok" as const,
-    rightData: `GET /registry/lookup?name=payments
-← 200 OK (2 ms)
-{
-  "instances": ["10.0.0.4:8080", "10.0.0.9:8080"],
-  "cache_ttl_sec": 10
-}`,
     lookupKey: "payments (name)",
     healthy: "2 returned",
     failed: "0%",
     edits: "0 manual edits",
-    note: "Flow 2 of 3: Checkout asks the Registry for the logical name payments and receives the fresh list of healthy endpoints.",
+    note: "Flow 2 of 3: Checkout asks the Registry for payments and gets back the fresh list of healthy endpoints.",
+    tips: {
+      checkout: {
+        owner: "checkout",
+        title: "Checkout · GET /lookup",
+        tone: "ok",
+        desc: "Looks up the logical name and caches the list for 10 s.",
+        data: `GET /registry/lookup?name=payments\n← 200 OK (2 ms)\n{\n  "instances": ["10.0.0.4", "10.0.0.9"],\n  "cache_ttl_sec": 10\n}`,
+      },
+      registry: {
+        owner: "registry",
+        title: "Inside Registry · Live Table",
+        tone: "ok",
+        desc: "Returns only UP instances across both zones.",
+        data: `"payments": [\n  { "ip": "10.0.0.4:8080", "status": "UP" },\n  { "ip": "10.0.0.9:8080", "status": "UP" }\n]`,
+      },
+      podA: {
+        owner: "pod",
+        title: "Pod A · Ready",
+        tone: "ok",
+        desc: "Included in the lookup response.",
+        data: `status: UP · zone us-east-1a`,
+      },
+      podB: {
+        owner: "pod",
+        title: "Pod B · Ready",
+        tone: "ok",
+        desc: "Included automatically at its new IP .9!",
+        data: `status: UP · zone us-east-1b`,
+      },
+      podC: { owner: "pod", title: "Pod C", tone: "ok", desc: "Not started yet.", data: "(scaled out in Step 6)" },
+      podD: { owner: "pod", title: "Pod D", tone: "ok", desc: "Not started yet.", data: "(scaled out in Step 6)" },
+    },
   },
   {
     label: "5 · Call Pod B",
-    leftOwner: "checkout" as const,
-    leftOwnerLabel: "Inside Checkout",
-    leftTitle: "Local Cached Choice",
-    leftTone: "ok" as const,
-    leftData: `{
-  "service": "payments",
-  "picked": "10.0.0.9:8080",
-  "strategy": "round-robin"
-}`,
-    rightOwner: "pod" as const,
-    rightOwnerLabel: "Checkout → Pod B",
-    rightTitle: "POST /charge (200 OK)",
-    rightTone: "ok" as const,
-    rightData: `POST 10.0.0.9:8080/charge
-{ "order_id": 42, "amount": 1200 }
-← 200 OK (24 ms)
-{ "status": "charged", "pod": "B" }`,
     lookupKey: "payments → .9",
     healthy: "2 live",
     failed: "0%",
     edits: "0 manual edits",
-    note: "Flow 3 of 3: Checkout load-balances to healthy Pod B (10.0.0.9) and completes the payment cleanly!",
+    note: "Flow 3 of 3: Checkout load-balances directly to healthy Pod B (10.0.0.9) and completes the charge cleanly!",
+    tips: {
+      checkout: {
+        owner: "checkout",
+        title: "Checkout · Cached Choice",
+        tone: "ok",
+        desc: "Discovery gave candidates; round-robin picked .9.",
+        data: `{\n  "service": "payments",\n  "picked": "10.0.0.9:8080",\n  "strategy": "round-robin"\n}`,
+      },
+      registry: {
+        owner: "registry",
+        title: "Inside Registry · Healthy",
+        tone: "ok",
+        desc: "Not even hit on every call thanks to 10 s local cache.",
+        data: `"payments": ["10.0.0.4", "10.0.0.9"]\n(all UP · heartbeats healthy)`,
+      },
+      podA: {
+        owner: "pod",
+        title: "Pod A · Standby Ready",
+        tone: "ok",
+        desc: "Takes the next round-robin request cleanly.",
+        data: `status: UP · 10.0.0.4:8080`,
+      },
+      podB: {
+        owner: "pod",
+        title: "Pod B · POST /charge",
+        tone: "ok",
+        desc: "Charge succeeds immediately at the new IP .9!",
+        data: `POST 10.0.0.9:8080/charge\n{ "order_id": 42, "amount": 1200 }\n← 200 OK (24 ms)`,
+      },
+      podC: { owner: "pod", title: "Pod C", tone: "ok", desc: "Not started yet.", data: "(scaled out in Step 6)" },
+      podD: { owner: "pod", title: "Pod D", tone: "ok", desc: "Not started yet.", data: "(scaled out in Step 6)" },
+    },
   },
   {
     label: "6 · Autoscale ×4",
-    leftOwner: "registry" as const,
-    leftOwnerLabel: "Inside Registry",
-    leftTitle: "Auto-Updated Table (×4)",
-    leftTone: "ok" as const,
-    leftData: `"payments": [
-  "10.0.0.4:8080 (UP)",
-  "10.0.0.9:8080 (UP)",
-  "10.0.0.12:8080 (NEW ✓)",
-  "10.0.0.14:8080 (NEW ✓)"
-]`,
-    rightOwner: "checkout" as const,
-    rightOwnerLabel: "Checkout (Unchanged)",
-    rightTitle: "Zero Config Edits!",
-    rightTone: "ok" as const,
-    rightData: `Pods C & D boot during flash sale
-→ auto-register in Registry (100 ms)
-→ Checkout automatically spreads
-  traffic across all 4 live pods!`,
     lookupKey: "payments (4 pods)",
     healthy: "4 live",
     failed: "0%",
     edits: "0 edits ever ✓",
     note: "Scale from 2 pods to 40 pods and back — Checkout only ever calls the name payments!",
+    tips: {
+      checkout: {
+        owner: "checkout",
+        title: "Checkout · Zero Config Edits!",
+        tone: "ok",
+        desc: "Traffic spreads automatically across all 4 pods.",
+        data: `Pods C & D auto-registered (100 ms)\n→ Checkout spreads load across 4 IPs\n→ 0 redeploys needed!`,
+      },
+      registry: {
+        owner: "registry",
+        title: "Inside Registry · Auto-Updated (×4)",
+        tone: "ok",
+        desc: "Both brand-new flash-sale pods appear instantly.",
+        data: `"payments": [\n  "10.0.0.4:8080 (UP)",\n  "10.0.0.9:8080 (UP)",\n  "10.0.0.12:8080 (NEW ✓)",\n  "10.0.0.14:8080 (NEW ✓)"\n]`,
+      },
+      podA: { owner: "pod", title: "Pod A · .4", tone: "ok", desc: "Handling 25% of flash-sale traffic.", data: `UP · zone us-east-1a` },
+      podB: { owner: "pod", title: "Pod B · .9", tone: "ok", desc: "Handling 25% of flash-sale traffic.", data: `UP · zone us-east-1b` },
+      podC: { owner: "pod", title: "Pod C · .12 (NEW)", tone: "ok", desc: "Auto-registered on boot during flash sale!", data: `POST /register → 10.0.0.12:8080\nstatus: NEW · UP ✓` },
+      podD: { owner: "pod", title: "Pod D · .14 (NEW)", tone: "ok", desc: "Auto-registered on boot during flash sale!", data: `POST /register → 10.0.0.14:8080\nstatus: NEW · UP ✓` },
+    },
   },
 ];
 
+/** Clean true-isometric 3D extruded diamond slab matching Monolith Step 2 / scene.ts aesthetic. */
+function IsoSlab({
+  cx,
+  cy,
+  hw = 58,
+  hh = 30,
+  depth = 20,
+  top,
+  left,
+  right,
+  stroke = "#2a2622",
+  dashed = false,
+  dim = false,
+  active = false,
+  accent = "#2f4f9a",
+  icon,
+  title,
+  sub,
+  titleColor = "#2a2622",
+  subColor = "#4f473f",
+  onHover,
+  onLeave,
+  onClick,
+  ariaLabel,
+}: {
+  cx: number;
+  cy: number;
+  hw?: number;
+  hh?: number;
+  depth?: number;
+  top: string;
+  left: string;
+  right: string;
+  stroke?: string;
+  dashed?: boolean;
+  dim?: boolean;
+  active?: boolean;
+  accent?: string;
+  icon: Icon3DName;
+  title: string;
+  sub: string;
+  titleColor?: string;
+  subColor?: string;
+  onHover: () => void;
+  onLeave: () => void;
+  onClick: () => void;
+  ariaLabel: string;
+}) {
+  const topP = `M ${cx} ${cy - hh} L ${cx + hw} ${cy} L ${cx} ${cy + hh} L ${cx - hw} ${cy} Z`;
+  const leftP = `M ${cx - hw} ${cy} L ${cx} ${cy + hh} L ${cx} ${cy + hh + depth} L ${cx - hw} ${cy + depth} Z`;
+  const rightP = `M ${cx} ${cy + hh} L ${cx + hw} ${cy} L ${cx + hw} ${cy + depth} L ${cx} ${cy + hh + depth} Z`;
+  const sil = `M ${cx} ${cy - hh} L ${cx + hw} ${cy} L ${cx + hw} ${cy + depth} L ${cx} ${cy + hh + depth} L ${cx - hw} ${cy + depth} L ${cx - hw} ${cy} Z`;
+  const shadow = `M ${cx} ${cy - hh + depth + 11} L ${cx + hw + 2} ${cy + depth + 11} L ${cx} ${cy + hh + depth + 11} L ${cx - hw - 2} ${cy + depth + 11} Z`;
+
+  return (
+    <g
+      className={s.isoNode}
+      data-focused={active ? "true" : undefined}
+      opacity={dim ? 0.55 : 1}
+      onMouseEnter={onHover}
+      onMouseLeave={onLeave}
+      onPointerEnter={onHover}
+      onPointerLeave={onLeave}
+      onClick={(e) => {
+        e.stopPropagation();
+        onClick();
+      }}
+      role="button"
+      tabIndex={0}
+      aria-label={ariaLabel}
+      onFocus={onHover}
+      onBlur={onLeave}
+      onKeyDown={(e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          onClick();
+        }
+      }}
+    >
+      <path d={shadow} fill="rgba(42,38,34,0.10)" />
+      {active && (
+        <ellipse cx={cx} cy={cy + depth + 4} rx={hw + 9} ry={hh + 7} fill="none" stroke={accent} strokeWidth="2.4" className={s.pulseHalo} />
+      )}
+      <path d={leftP} fill={left} />
+      <path d={rightP} fill={right} />
+      <path d={topP} fill={top} />
+      <path
+        d={`M ${cx - hw + 5} ${cy} L ${cx} ${cy - hh + 3} L ${cx + hw - 5} ${cy}`}
+        fill="none"
+        stroke="rgba(255,255,255,0.78)"
+        strokeWidth="1.6"
+        strokeLinecap="round"
+      />
+      <path d={sil} fill="none" stroke={stroke} strokeWidth={active ? 2.6 : 2} strokeLinejoin="round" strokeDasharray={dashed ? "5 4" : undefined} />
+      {/* Tiny crisp 3D clay icon floating right on the top diamond face */}
+      <image href={ICON_3D[icon]} x={cx - 14} y={cy - 19} width="28" height="28" className={s.svgIcon3d} />
+      {/* Clean label directly underneath slab */}
+      <text x={cx} y={cy + hh + depth + 16} textAnchor="middle" fontSize="11.8" fontWeight="800" fill={titleColor}>
+        {title}
+      </text>
+      <text x={cx} y={cy + hh + depth + 29} textAnchor="middle" fontSize="9.8" fontWeight="700" fill={subColor}>
+        {sub}
+      </text>
+    </g>
+  );
+}
+
+/** True isometric 3D stacked cylinder for the Service Registry. */
+function IsoCylinder({
+  cx,
+  cy,
+  rx = 52,
+  ry = 18,
+  h = 40,
+  active = false,
+  enabled = true,
+  title,
+  sub,
+  onHover,
+  onLeave,
+  onClick,
+}: {
+  cx: number;
+  cy: number;
+  rx?: number;
+  ry?: number;
+  h?: number;
+  active?: boolean;
+  enabled?: boolean;
+  title: string;
+  sub: string;
+  onHover: () => void;
+  onLeave: () => void;
+  onClick: () => void;
+}) {
+  const stroke = enabled ? "#2a2622" : "#b8ab9a";
+  return (
+    <g
+      className={s.isoNode}
+      data-focused={active ? "true" : undefined}
+      opacity={enabled ? 1 : 0.62}
+      onMouseEnter={onHover}
+      onMouseLeave={onLeave}
+      onPointerEnter={onHover}
+      onPointerLeave={onLeave}
+      onClick={(e) => {
+        e.stopPropagation();
+        onClick();
+      }}
+      role="button"
+      tabIndex={0}
+      aria-label={`Inspect ${title}`}
+      onFocus={onHover}
+      onBlur={onLeave}
+      onKeyDown={(e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          onClick();
+        }
+      }}
+    >
+      <ellipse cx={cx} cy={cy + h + 11} rx={rx + 2} ry={ry} fill="rgba(42,38,34,0.10)" />
+      {active && (
+        <ellipse cx={cx} cy={cy + h + 4} rx={rx + 9} ry={ry + 6} fill="none" stroke="#8f6216" strokeWidth="2.5" className={s.pulseHalo} />
+      )}
+      <path
+        d={`M ${cx - rx} ${cy} v${h} a${rx} ${ry} 0 0 0 ${rx * 2} 0 v-${h} Z`}
+        fill={enabled ? "#f3d48a" : "#ece8e1"}
+        stroke={stroke}
+        strokeWidth={active ? 2.6 : 2}
+        strokeDasharray={enabled ? undefined : "5 4"}
+      />
+      <ellipse
+        cx={cx}
+        cy={cy}
+        rx={rx}
+        ry={ry}
+        fill={enabled ? "#fff3d6" : "#f7f5f0"}
+        stroke={stroke}
+        strokeWidth={active ? 2.6 : 2}
+        strokeDasharray={enabled ? undefined : "5 4"}
+      />
+      <image href={ICON_3D.registry} x={cx - 15} y={cy - 15} width="30" height="30" className={s.svgIcon3d} />
+      <text x={cx} y={cy + h + ry + 15} textAnchor="middle" fontSize="12" fontWeight="800" fill={enabled ? "#6b4910" : "#8b8176"}>
+        {title}
+      </text>
+      <text x={cx} y={cy + h + ry + 28} textAnchor="middle" fontSize="9.8" fontWeight="700" fill={enabled ? "#8f6216" : "#8b8176"}>
+        {sub}
+      </text>
+    </g>
+  );
+}
+
+/** Coordinates for clean tooltip placement inside the white stage card (in % of card width/height). */
+const TIP_POS: Record<JourneyNodeId, { left: string; top: string }> = {
+  checkout: { left: "3%", top: "14%" },
+  registry: { left: "58%", top: "10%" },
+  podA: { left: "36%", top: "10%" },
+  podB: { left: "36%", top: "40%" },
+  podC: { left: "18%", top: "42%" },
+  podD: { left: "38%", top: "42%" },
+};
+
 export function DiscoveryJourneyScene({ at, onPick }: { at: number; onPick?: (idx: number) => void }) {
   const [manual, setManual] = useState<{ at: number; idx: number } | null>(null);
+  const [hovered, setHovered] = useState<JourneyNodeId | null>(null);
+  const [pinned, setPinned] = useState<JourneyNodeId | null>(null);
   const idx = Math.min(Math.max(0, manual && manual.at === at ? manual.idx : at), JOURNEY_STEPS.length - 1);
   const st = JOURNEY_STEPS[idx];
   const pick = (i: number) => {
     setManual({ at, idx: i });
+    setPinned(null);
     onPick?.(i);
   };
 
   const hasReg = idx >= 2;
   const isBroken = idx === 1;
   const isScaled = idx === 5;
+  const activeTipId = hovered ?? pinned;
+  const activeTip = activeTipId ? st.tips[activeTipId] : null;
 
   return (
     <div className={s.wrap}>
@@ -549,364 +846,345 @@ export function DiscoveryJourneyScene({ at, onPick }: { at: number; onPick?: (id
         </div>
       </div>
 
-      <div className={s.canvasCard} data-point-now="">
-        {/* Start-to-end flow tracker right inside the diagram card */}
-        <div className={s.journeyStrip} aria-label="Start to end flow tracker">
-          <span style={{ fontSize: 10, textTransform: "uppercase", letterSpacing: "0.05em", color: "#8b8176", marginRight: 2 }}>
-            Full flow:
-          </span>
-          {FLOW_STAGES.map((label, si) => (
-            <span key={label} style={{ display: "inline-flex", alignItems: "center", gap: 5 }}>
-              <span
-                className={s.journeyChip}
-                data-state={si === idx ? (idx === 1 ? "bad" : "active") : si < idx ? "done" : undefined}
-              >
-                {label}
-              </span>
-              {si < FLOW_STAGES.length - 1 && <span className={s.journeyArrow} aria-hidden>→</span>}
+      <div className={s.canvasCard} data-point-now="" onClick={() => setPinned(null)}>
+        {/* Start-to-end flow tracker + subtle hover tip hint */}
+        <div className={s.journeyStrip} style={{ justifyContent: "space-between" }}>
+          <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 5 }}>
+            <span style={{ fontSize: 10, textTransform: "uppercase", letterSpacing: "0.05em", color: "#8b8176", marginRight: 2 }}>
+              Full flow:
             </span>
-          ))}
+            {FLOW_STAGES.map((label, si) => (
+              <span key={label} style={{ display: "inline-flex", alignItems: "center", gap: 5 }}>
+                <span
+                  className={s.journeyChip}
+                  data-state={si === idx ? (idx === 1 ? "bad" : "active") : si < idx ? "done" : undefined}
+                >
+                  {label}
+                </span>
+                {si < FLOW_STAGES.length - 1 && <span className={s.journeyArrow} aria-hidden>→</span>}
+              </span>
+            ))}
+          </div>
+          <span style={{ fontSize: 10.5, fontWeight: 700, color: "#6f665c" }}>
+            Hover/click any block for data
+          </span>
         </div>
 
-        <svg className={s.svg} viewBox="0 0 760 278" role="img" aria-label="Expanded animated end-to-end service discovery diagram with Checkout, Registry, and Payments pods">
-          <defs>
-            <path id="sd-p-a" d="M 170 124 L 398 124 C 444 124, 466 36, 506 36" />
-            <path id="sd-p-b" d="M 170 144 L 506 146" />
-            <path id="sd-p-b-rev" d="M 506 146 L 170 144" />
-            <path id="sd-p-lookup" d="M 170 112 C 224 112, 224 68, 274 68" />
-            <path id="sd-p-lookup-rev" d="M 274 68 C 224 68, 224 112, 170 112" />
-            <path id="sd-p-reg-b" d="M 506 126 C 454 126, 454 70, 412 70" />
-            <path id="sd-p-reg-a" d="M 506 48 C 460 48, 456 58, 412 58" />
-            <path id="sd-p-c" d="M 170 158 C 324 232, 414 232, 506 232" />
-            <path id="sd-p-reg-c" d="M 506 232 C 446 232, 434 116, 412 82" />
-          </defs>
+        {/* Clean Isometric 3D Stage (mirrors Monolith Step 2 look + hover tooltips!) */}
+        <div className={s.isoStageWrap}>
+          <svg
+            className={s.svg}
+            viewBox="0 0 760 356"
+            role="img"
+            aria-label="Clean isometric 3D service discovery diagram — hover or click Checkout, Registry, or Pods to inspect live JSON payloads"
+          >
+            <defs>
+              {/* Soft isometric floor grid diamond lines for subtle 3D stage feel */}
+              <path id="sd-iso-a" d="M 192 178 C 280 202, 412 198, 550 78" />
+              <path id="sd-iso-b" d="M 194 184 L 548 172" />
+              <path id="sd-iso-b-rev" d="M 548 172 L 194 184" />
+              <path id="sd-iso-lookup" d="M 184 166 C 234 128, 266 96, 316 86" />
+              <path id="sd-iso-lookup-rev" d="M 316 86 C 266 96, 234 128, 184 166" />
+              <path id="sd-iso-reg-a" d="M 548 72 L 420 76" />
+              <path id="sd-iso-reg-b" d="M 552 152 C 492 122, 456 96, 418 90" />
+              <path id="sd-iso-c" d="M 192 198 C 262 252, 312 280, 368 282" />
+              <path id="sd-iso-d" d="M 192 192 C 314 248, 468 250, 560 280" />
+            </defs>
 
-          {/* Subtle ambient heartbeat wire from Pod A to Registry when Registry active */}
-          {hasReg && <use href="#sd-p-reg-a" fill="none" stroke="#c9b27a" strokeWidth="1.8" className={s.wireFlow} />}
+            {/* Subtle ambient isometric floor guide lines */}
+            <path d="M 80 186 L 380 32 L 690 186 L 380 320 Z" fill="rgba(247,245,240,0.65)" stroke="#e6dfd3" strokeWidth="1.2" strokeDasharray="4 6" />
 
-          {/* Caller (Checkout) — 3D extruded card + clay icon */}
-          <SvgCard3D
-            x={16}
-            y={90}
-            w={154}
-            h={86}
-            topFill="#dfebf9"
-            lipFill="#a9c2e6"
-            icon="caller"
-            iconSize={36}
-            title="Checkout"
-            titleColor="#1e3568"
-            titleSize={13.5}
-            sub={idx < 2 ? "config: [.4, .5]" : "calls payments"}
-            subColor={isBroken ? "#a8402f" : "#2f4f9a"}
-            subSize={10}
-            extra={idx === 4 ? "picked .9 ✓" : idx === 5 ? "spreads ×4" : idx === 1 ? "dials dead .5!" : "API caller"}
-          />
-
-          {/* Active pulsing halo around Registry during Register / Lookup */}
-          {(idx === 2 || idx === 3) && (
-            <rect x="262" y="10" width="166" height="106" rx="20" fill="none" stroke="#3d6b26" strokeWidth="2.8" className={s.pulseHalo} />
-          )}
-
-          {/* Service Registry — 3D extruded card + real 3D clay cylinder icon */}
-          <SvgCard3D
-            x={268}
-            y={18}
-            w={154}
-            h={90}
-            topFill={hasReg ? "#fff3d6" : "#f2efe9"}
-            lipFill={hasReg ? "#e4be6c" : "#dcd5c9"}
-            stroke={hasReg ? "#2a2622" : "#b8ab9a"}
-            dashed={!hasReg}
-            icon="registry"
-            iconSize={46}
-            title="Registry"
-            titleColor={hasReg ? "#6b4910" : "#8b8176"}
-            titleSize={13.5}
-            sub={hasReg ? (isScaled ? "4 live IPs" : "payments: .4, .9") : "(not used yet)"}
-            subColor={hasReg ? "#8f6216" : "#8b8176"}
-            subSize={9.6}
-            dim={!hasReg}
-          />
-
-          {/* Wire: Checkout <-> Registry lookup (Step 4+) */}
-          <use
-            href="#sd-p-lookup"
-            fill="none"
-            stroke={idx === 3 ? "#3d6b26" : hasReg ? "#8f6216" : "#d6cfc4"}
-            strokeWidth={idx === 3 ? 3.2 : 2.2}
-            className={idx === 3 ? s.wireFlow : undefined}
-            strokeDasharray={hasReg ? undefined : "4 4"}
-          />
-
-          {/* Direct wires Checkout -> Pods */}
-          <use
-            href="#sd-p-a"
-            fill="none"
-            stroke={idx === 0 || idx === 1 || idx === 5 ? "#2f4f9a" : "#c7beb2"}
-            strokeWidth={idx === 0 || idx === 5 ? 2.8 : 2}
-            className={idx === 0 || idx === 1 || idx === 5 ? s.wireFlow : undefined}
-          />
-          <use
-            href="#sd-p-b"
-            fill="none"
-            stroke={isBroken ? "#a8402f" : idx === 4 || idx === 5 ? "#3d6b26" : "#2f4f9a"}
-            strokeWidth={isBroken || idx === 4 ? 3.4 : 2.4}
-            className={idx === 0 || isBroken || idx === 4 || idx === 5 ? s.wireFlow : undefined}
-          />
-
-          {/* Wire: Pod B -> Registry register (Step 3+) */}
-          <use
-            href="#sd-p-reg-b"
-            fill="none"
-            stroke={idx === 2 ? "#3d6b26" : hasReg ? "#8f6216" : "#d6cfc4"}
-            strokeWidth={idx === 2 ? 3.2 : 2.2}
-            className={idx >= 2 ? s.wireFlow : undefined}
-            strokeDasharray={hasReg ? undefined : "4 4"}
-          />
-
-          {/* Pod A — 3D extruded card + clay pod icon */}
-          <SvgCard3D
-            x={506}
-            y={18}
-            w={234}
-            h={64}
-            topFill="#e2f2d7"
-            lipFill="#aacf94"
-            icon="pod"
-            iconSize={36}
-            title="Pod A · 10.0.0.4:8080"
-            titleColor="#244019"
-            titleSize={12.4}
-            sub="UP · zone us-east-1a"
-            subColor="#3d6b26"
-            subSize={10}
-          />
-
-          {/* Pulsing alert / success halo on Pod B */}
-          {(isBroken || idx === 4) && (
-            <rect
-              x="498"
-              y="102"
-              width="250"
-              height="86"
-              rx="18"
+            {/* Connecting wires */}
+            {hasReg && <use href="#sd-iso-reg-a" fill="none" stroke="#c9b27a" strokeWidth="1.9" className={s.wireFlow} />}
+            <use
+              href="#sd-iso-lookup"
               fill="none"
-              stroke={isBroken ? "#a8402f" : "#3d6b26"}
-              strokeWidth="2.8"
-              className={s.pulseHalo}
+              stroke={idx === 3 ? "#3d6b26" : hasReg ? "#8f6216" : "#d6cfc4"}
+              strokeWidth={idx === 3 ? 3.2 : 2.1}
+              className={idx === 3 ? s.wireFlow : undefined}
+              strokeDasharray={hasReg ? undefined : "4 5"}
             />
-          )}
+            <use
+              href="#sd-iso-a"
+              fill="none"
+              stroke={idx === 0 || idx === 1 || idx === 5 ? "#2f4f9a" : "#c7beb2"}
+              strokeWidth={idx === 0 || idx === 5 ? 2.8 : 1.9}
+              className={idx === 0 || idx === 1 || idx === 5 ? s.wireFlow : undefined}
+            />
+            <use
+              href="#sd-iso-b"
+              fill="none"
+              stroke={isBroken ? "#a8402f" : idx === 4 || idx === 5 ? "#3d6b26" : "#2f4f9a"}
+              strokeWidth={isBroken || idx === 4 ? 3.4 : 2.3}
+              className={idx === 0 || isBroken || idx === 4 || idx === 5 ? s.wireFlow : undefined}
+            />
+            <use
+              href="#sd-iso-reg-b"
+              fill="none"
+              stroke={idx === 2 ? "#3d6b26" : hasReg ? "#8f6216" : "#d6cfc4"}
+              strokeWidth={idx === 2 ? 3.2 : 2.1}
+              className={idx >= 2 ? s.wireFlow : undefined}
+              strokeDasharray={hasReg ? undefined : "4 5"}
+            />
+            {isScaled && (
+              <>
+                <use href="#sd-iso-c" fill="none" stroke="#3d6b26" strokeWidth="2.4" className={s.wireFlow} />
+                <use href="#sd-iso-d" fill="none" stroke="#3d6b26" strokeWidth="2.2" className={s.wireFlow} />
+              </>
+            )}
 
-          {/* Pod B — 3D extruded card + clay pod icon */}
-          <SvgCard3D
-            x={506}
-            y={110}
-            w={234}
-            h={68}
-            topFill={isBroken ? "#fce0dc" : idx === 4 ? "#cfe5b8" : "#e2f2d7"}
-            lipFill={isBroken ? "#e49e93" : idx === 4 ? "#9fc480" : "#aacf94"}
-            stroke={isBroken ? "#a8402f" : "#2a2622"}
-            strokeWidth={isBroken || idx === 4 ? 2.6 : 2.2}
-            icon="pod"
-            iconSize={38}
-            title={idx === 0 ? "Pod B · 10.0.0.5:8080" : "Pod B · 10.0.0.9:8080"}
-            titleColor={isBroken ? "#7c271b" : "#244019"}
-            titleSize={12.4}
-            sub={isBroken ? "Old .5 died! Now on .9" : idx === 0 ? "UP · hardcoded" : idx === 2 ? "registered .9 ✓" : "UP · zone us-east-1b"}
-            subColor={isBroken ? "#a8402f" : "#3d6b26"}
-            subSize={10}
-          />
+            {/* Animated packets (painted before status pills so pills stay razor crisp) */}
+            {(idx === 0 || idx === 1 || idx === 5) && (
+              <circle r="6" fill="#5c86d6" stroke="#2a2622" strokeWidth="1.4">
+                <animateMotion dur="1.9s" repeatCount="indefinite"><mpath href="#sd-iso-a" /></animateMotion>
+              </circle>
+            )}
+            {idx === 0 && (
+              <circle r="6" fill="#5c86d6" stroke="#2a2622" strokeWidth="1.4">
+                <animateMotion dur="1.9s" begin="-0.9s" repeatCount="indefinite"><mpath href="#sd-iso-b" /></animateMotion>
+              </circle>
+            )}
+            {isBroken && (
+              <>
+                <circle r="6.8" fill="#e87a6a" stroke="#7c271b" strokeWidth="1.5">
+                  <animateMotion dur="1.5s" repeatCount="indefinite" keyPoints="0;0.78;0.78" keyTimes="0;0.7;1" calcMode="linear"><mpath href="#sd-iso-b" /></animateMotion>
+                </circle>
+                <circle r="6.2" fill="#e87a6a" stroke="#7c271b" strokeWidth="1.5">
+                  <animateMotion dur="1.5s" begin="-0.75s" repeatCount="indefinite" keyPoints="0;0.78;0.78" keyTimes="0;0.7;1" calcMode="linear"><mpath href="#sd-iso-b" /></animateMotion>
+                </circle>
+              </>
+            )}
+            {idx >= 2 && (
+              <circle r="6.2" fill={idx === 2 ? "#76c070" : "#f3d48a"} stroke="#2a2622" strokeWidth="1.4">
+                <animateMotion dur={idx === 2 ? "1.4s" : "2.3s"} repeatCount="indefinite"><mpath href="#sd-iso-reg-b" /></animateMotion>
+              </circle>
+            )}
+            {hasReg && (
+              <circle r="5" fill="#f3d48a" stroke="#2a2622" strokeWidth="1.2">
+                <animateMotion dur="2.5s" begin="-1.1s" repeatCount="indefinite"><mpath href="#sd-iso-reg-a" /></animateMotion>
+              </circle>
+            )}
+            {idx === 3 && (
+              <>
+                <circle r="6.5" fill="#5c86d6" stroke="#2a2622" strokeWidth="1.4">
+                  <animateMotion dur="1.7s" repeatCount="indefinite"><mpath href="#sd-iso-lookup" /></animateMotion>
+                </circle>
+                <circle r="6.5" fill="#76c070" stroke="#2a2622" strokeWidth="1.4">
+                  <animateMotion dur="1.7s" begin="-0.85s" repeatCount="indefinite"><mpath href="#sd-iso-lookup-rev" /></animateMotion>
+                </circle>
+              </>
+            )}
+            {idx === 4 && (
+              <>
+                <circle r="6.6" fill="#5c86d6" stroke="#2a2622" strokeWidth="1.4">
+                  <animateMotion dur="1.9s" repeatCount="indefinite"><mpath href="#sd-iso-b" /></animateMotion>
+                </circle>
+                <circle r="6.6" fill="#76c070" stroke="#2a2622" strokeWidth="1.4">
+                  <animateMotion dur="1.9s" begin="-0.95s" repeatCount="indefinite"><mpath href="#sd-iso-b-rev" /></animateMotion>
+                </circle>
+              </>
+            )}
+            {isScaled && (
+              <>
+                <circle r="5.8" fill="#76c070" stroke="#2a2622" strokeWidth="1.4">
+                  <animateMotion dur="1.7s" begin="-0.4s" repeatCount="indefinite"><mpath href="#sd-iso-c" /></animateMotion>
+                </circle>
+                <circle r="5.8" fill="#76c070" stroke="#2a2622" strokeWidth="1.4">
+                  <animateMotion dur="1.9s" begin="-0.8s" repeatCount="indefinite"><mpath href="#sd-iso-d" /></animateMotion>
+                </circle>
+              </>
+            )}
 
-          {/* Pods C & D (autoscale step 6) */}
-          {isScaled && (
-            <g className={s.podEnter}>
-              <use href="#sd-p-c" fill="none" stroke="#3d6b26" strokeWidth="2.6" className={s.wireFlow} />
-              <use href="#sd-p-reg-c" fill="none" stroke="#8f6216" strokeWidth="2" className={s.wireFlow} />
-              <SvgCard3D
-                x={506}
-                y={198}
-                w={114}
-                h={58}
-                topFill="#cfe5b8"
-                lipFill="#9ac27b"
-                stroke="#3d6b26"
-                icon="pod"
-                iconSize={26}
-                title="Pod C"
-                titleColor="#244019"
-                titleSize={11.5}
-                sub=".12 · UP ✓"
-                subColor="#3d6b26"
-                subSize={9.2}
-              />
-              <SvgCard3D
-                x={626}
-                y={198}
-                w={114}
-                h={58}
-                topFill="#cfe5b8"
-                lipFill="#9ac27b"
-                stroke="#3d6b26"
-                icon="pod"
-                iconSize={26}
-                title="Pod D"
-                titleColor="#244019"
-                titleSize={11.5}
-                sub=".14 · UP ✓"
-                subColor="#3d6b26"
-                subSize={9.2}
-              />
-            </g>
-          )}
+            {/* TRUE Isometric 3D Blocks */}
+            <IsoSlab
+              cx={134}
+              cy={178}
+              hw={60}
+              hh={30}
+              depth={22}
+              top="#dfebf9"
+              left="#bcd3ef"
+              right="#9fbce2"
+              accent="#2f4f9a"
+              icon="caller"
+              title="Checkout svc"
+              sub={idx < 2 ? "config: [.4, .5]" : "calls payments"}
+              titleColor="#1e3568"
+              subColor={isBroken ? "#a8402f" : "#2f4f9a"}
+              active={activeTipId === "checkout"}
+              ariaLabel="Inspect Checkout service live data"
+              onHover={() => setHovered("checkout")}
+              onLeave={() => setHovered(null)}
+              onClick={() => setPinned((p) => (p === "checkout" ? null : "checkout"))}
+            />
 
-          {/* Live animated glowing packet dots travelling along each active path */}
-          {(idx === 0 || idx === 1 || idx === 5) && (
-            <circle r="6.5" fill="#5c86d6" stroke="#2a2622" strokeWidth="1.5">
-              <animateMotion dur="1.8s" repeatCount="indefinite">
-                <mpath href="#sd-p-a" />
-              </animateMotion>
-            </circle>
-          )}
-          {idx === 0 && (
-            <circle r="6.5" fill="#5c86d6" stroke="#2a2622" strokeWidth="1.5">
-              <animateMotion dur="1.8s" begin="-0.9s" repeatCount="indefinite">
-                <mpath href="#sd-p-b" />
-              </animateMotion>
-            </circle>
-          )}
-          {isBroken && (
-            <g>
-              <circle r="7" fill="#e87a6a" stroke="#7c271b" strokeWidth="1.6">
-                <animateMotion dur="1.5s" repeatCount="indefinite" keyPoints="0;0.78;0.78" keyTimes="0;0.7;1" calcMode="linear">
-                  <mpath href="#sd-p-b" />
-                </animateMotion>
-              </circle>
-              <circle r="6.5" fill="#e87a6a" stroke="#7c271b" strokeWidth="1.6">
-                <animateMotion dur="1.5s" begin="-0.75s" repeatCount="indefinite" keyPoints="0;0.78;0.78" keyTimes="0;0.7;1" calcMode="linear">
-                  <mpath href="#sd-p-b" />
-                </animateMotion>
-              </circle>
-            </g>
-          )}
-          {idx >= 2 && (
-            <circle r="6.5" fill={idx === 2 ? "#76c070" : "#f3d48a"} stroke="#2a2622" strokeWidth="1.5">
-              <animateMotion dur={idx === 2 ? "1.4s" : "2.4s"} repeatCount="indefinite">
-                <mpath href="#sd-p-reg-b" />
-              </animateMotion>
-            </circle>
-          )}
-          {hasReg && (
-            <circle r="5.2" fill="#f3d48a" stroke="#2a2622" strokeWidth="1.3">
-              <animateMotion dur="2.6s" begin="-1.1s" repeatCount="indefinite">
-                <mpath href="#sd-p-reg-a" />
-              </animateMotion>
-            </circle>
-          )}
-          {idx === 3 && (
-            <>
-              <circle r="6.8" fill="#5c86d6" stroke="#2a2622" strokeWidth="1.5">
-                <animateMotion dur="1.8s" repeatCount="indefinite">
-                  <mpath href="#sd-p-lookup" />
-                </animateMotion>
-              </circle>
-              <circle r="6.8" fill="#76c070" stroke="#2a2622" strokeWidth="1.5">
-                <animateMotion dur="1.8s" begin="-0.9s" repeatCount="indefinite">
-                  <mpath href="#sd-p-lookup-rev" />
-                </animateMotion>
-              </circle>
-            </>
-          )}
-          {idx === 4 && (
-            <>
-              <circle r="7" fill="#5c86d6" stroke="#2a2622" strokeWidth="1.5">
-                <animateMotion dur="2.0s" repeatCount="indefinite">
-                  <mpath href="#sd-p-b" />
-                </animateMotion>
-              </circle>
-              <circle r="7" fill="#76c070" stroke="#2a2622" strokeWidth="1.5">
-                <animateMotion dur="2.0s" begin="-1.0s" repeatCount="indefinite">
-                  <mpath href="#sd-p-b-rev" />
-                </animateMotion>
-              </circle>
-            </>
-          )}
-          {isScaled && (
-            <>
-              <circle r="6.2" fill="#76c070" stroke="#2a2622" strokeWidth="1.5">
-                <animateMotion dur="1.7s" begin="-0.3s" repeatCount="indefinite">
-                  <mpath href="#sd-p-b" />
-                </animateMotion>
-              </circle>
-              <circle r="6.2" fill="#76c070" stroke="#2a2622" strokeWidth="1.5">
-                <animateMotion dur="1.7s" begin="-0.6s" repeatCount="indefinite">
-                  <mpath href="#sd-p-c" />
-                </animateMotion>
-              </circle>
-              <circle r="5.2" fill="#f3d48a" stroke="#2a2622" strokeWidth="1.3">
-                <animateMotion dur="2.2s" begin="-0.4s" repeatCount="indefinite">
-                  <mpath href="#sd-p-reg-c" />
-                </animateMotion>
-              </circle>
-            </>
-          )}
+            <IsoCylinder
+              cx={368}
+              cy={62}
+              rx={52}
+              ry={18}
+              h={38}
+              enabled={hasReg}
+              active={activeTipId === "registry" || idx === 2 || idx === 3}
+              title="Registry"
+              sub={hasReg ? (isScaled ? "4 live IPs" : ".4, .9 UP") : "(not used yet)"}
+              onHover={() => setHovered("registry")}
+              onLeave={() => setHovered(null)}
+              onClick={() => setPinned((p) => (p === "registry" ? null : "registry"))}
+            />
 
-          {/* Wire pills drawn LAST so packets glide smoothly underneath crisp labels */}
-          {hasReg && (
-            <g transform="translate(216, 60)">
-              <rect x="-56" y="-12" width="112" height="23" rx="11.5" fill={idx === 3 ? "#cfe5b8" : "#fff3d6"} stroke="#2a2622" strokeWidth="1.5" />
-              <text x="0" y="3.8" textAnchor="middle" fontSize="10" fontWeight="800" fill="#2a2622">
-                {idx === 3 ? "2. GET /lookup ✓" : "GET payments"}
-              </text>
-            </g>
-          )}
-          {idx >= 2 && (
-            <g transform="translate(462, 95)">
-              <rect x="-48" y="-11.5" width="96" height="22" rx="11" fill={idx === 2 ? "#cfe5b8" : "#fff3d6"} stroke="#2a2622" strokeWidth="1.5" />
-              <text x="0" y="3.5" textAnchor="middle" fontSize="9.2" fontWeight="800" fill="#2a2622">
-                {idx === 2 ? "1. POST /reg" : "heartbeat 5 s"}
-              </text>
-            </g>
-          )}
-          {isBroken && (
-            <g transform="translate(338, 146)">
-              <rect x="-72" y="-12" width="144" height="24" rx="12" fill="#f3c9c2" stroke="#a8402f" strokeWidth="1.8" />
-              <text x="0" y="4" textAnchor="middle" fontSize="10.5" fontWeight="800" fill="#7c271b">✕ .5 refused (50% fail)</text>
-            </g>
-          )}
-          {idx === 4 && (
-            <g transform="translate(338, 146)">
-              <rect x="-80" y="-12" width="160" height="24" rx="12" fill="#cfe5b8" stroke="#3d6b26" strokeWidth="1.8" />
-              <text x="0" y="4" textAnchor="middle" fontSize="10.5" fontWeight="800" fill="#244019">3. POST .9 → 200 OK ✓</text>
-            </g>
-          )}
-        </svg>
+            <IsoSlab
+              cx={608}
+              cy={66}
+              hw={56}
+              hh={26}
+              depth={18}
+              top="#e2f2d7"
+              left="#c3e1b2"
+              right="#a7cf92"
+              accent="#3d6b26"
+              icon="pod"
+              title="Pod A · .4"
+              sub="UP · zone 1a"
+              titleColor="#244019"
+              subColor="#3d6b26"
+              active={activeTipId === "podA"}
+              ariaLabel="Inspect Pod A live data"
+              onHover={() => setHovered("podA")}
+              onLeave={() => setHovered(null)}
+              onClick={() => setPinned((p) => (p === "podA" ? null : "podA"))}
+            />
 
-        {/* Real Live Data Inspector with matching component icons & top accent color */}
-        <div className={s.dataGrid}>
-          <div className={s.dataBox} data-owner={st.leftOwner}>
-            <div className={s.dataHead}>
-              <span>{st.leftTitle}</span>
-              <span className={s.ownerBadge} data-owner={st.leftOwner}>
-                <OwnerIcon kind={st.leftOwner} />
-                {st.leftOwnerLabel}
-              </span>
+            <IsoSlab
+              cx={608}
+              cy={168}
+              hw={56}
+              hh={26}
+              depth={18}
+              top={isBroken ? "#fce0dc" : idx === 4 ? "#cfe5b8" : "#e2f2d7"}
+              left={isBroken ? "#f3b7ae" : idx === 4 ? "#b0d594" : "#c3e1b2"}
+              right={isBroken ? "#e4968a" : idx === 4 ? "#93c072" : "#a7cf92"}
+              stroke={isBroken ? "#a8402f" : "#2a2622"}
+              accent={isBroken ? "#a8402f" : "#3d6b26"}
+              icon="pod"
+              title={idx === 0 ? "Pod B · .5" : "Pod B · .9"}
+              sub={isBroken ? "old .5 dead!" : idx === 2 ? "registered ✓" : "UP · zone 1b"}
+              titleColor={isBroken ? "#7c271b" : "#244019"}
+              subColor={isBroken ? "#a8402f" : "#3d6b26"}
+              active={activeTipId === "podB" || isBroken || idx === 4}
+              ariaLabel="Inspect Pod B live data"
+              onHover={() => setHovered("podB")}
+              onLeave={() => setHovered(null)}
+              onClick={() => setPinned((p) => (p === "podB" ? null : "podB"))}
+            />
+
+            {isScaled && (
+              <g className={s.podEnter}>
+                <IsoSlab
+                  cx={418}
+                  cy={284}
+                  hw={48}
+                  hh={21}
+                  depth={15}
+                  top="#cfe5b8"
+                  left="#b0d594"
+                  right="#93c072"
+                  stroke="#3d6b26"
+                  accent="#3d6b26"
+                  icon="pod"
+                  title="Pod C · .12"
+                  sub="NEW · UP ✓"
+                  titleColor="#244019"
+                  subColor="#3d6b26"
+                  active={activeTipId === "podC"}
+                  ariaLabel="Inspect Pod C live data"
+                  onHover={() => setHovered("podC")}
+                  onLeave={() => setHovered(null)}
+                  onClick={() => setPinned((p) => (p === "podC" ? null : "podC"))}
+                />
+                <IsoSlab
+                  cx={608}
+                  cy={284}
+                  hw={48}
+                  hh={21}
+                  depth={15}
+                  top="#cfe5b8"
+                  left="#b0d594"
+                  right="#93c072"
+                  stroke="#3d6b26"
+                  accent="#3d6b26"
+                  icon="pod"
+                  title="Pod D · .14"
+                  sub="NEW · UP ✓"
+                  titleColor="#244019"
+                  subColor="#3d6b26"
+                  active={activeTipId === "podD"}
+                  ariaLabel="Inspect Pod D live data"
+                  onHover={() => setHovered("podD")}
+                  onLeave={() => setHovered(null)}
+                  onClick={() => setPinned((p) => (p === "podD" ? null : "podD"))}
+                />
+              </g>
+            )}
+
+            {/* Status pills painted LAST over wires */}
+            {hasReg && (
+              <g transform="translate(242, 114)">
+                <rect x="-54" y="-11" width="108" height="22" rx="11" fill={idx === 3 ? "#cfe5b8" : "#fff3d6"} stroke="#2a2622" strokeWidth="1.5" />
+                <text x="0" y="3.5" textAnchor="middle" fontSize="9.6" fontWeight="800" fill="#2a2622">
+                  {idx === 3 ? "2. GET /lookup ✓" : "GET payments"}
+                </text>
+              </g>
+            )}
+            {idx >= 2 && (
+              <g transform="translate(490, 120)">
+                <rect x="-52" y="-11" width="104" height="22" rx="11" fill={idx === 2 ? "#cfe5b8" : "#fff3d6"} stroke="#2a2622" strokeWidth="1.5" />
+                <text x="0" y="3.5" textAnchor="middle" fontSize="9.5" fontWeight="800" fill="#2a2622">
+                  {idx === 2 ? "1. POST /reg" : "heartbeat 5 s"}
+                </text>
+              </g>
+            )}
+            {isBroken && (
+              <g transform="translate(368, 178)">
+                <rect x="-74" y="-12" width="148" height="24" rx="12" fill="#f3c9c2" stroke="#a8402f" strokeWidth="1.8" />
+                <text x="0" y="4" textAnchor="middle" fontSize="10.2" fontWeight="800" fill="#7c271b">✕ .5 refused (50% fail)</text>
+              </g>
+            )}
+            {idx === 4 && (
+              <g transform="translate(368, 178)">
+                <rect x="-78" y="-12" width="156" height="24" rx="12" fill="#cfe5b8" stroke="#3d6b26" strokeWidth="1.8" />
+                <text x="0" y="4" textAnchor="middle" fontSize="10.2" fontWeight="800" fill="#244019">3. POST .9 → 200 OK ✓</text>
+              </g>
+            )}
+          </svg>
+
+          {/* Clean Hover / Click Data Tooltip Popover (saves huge vertical space!) */}
+          {activeTip && activeTipId && (
+            <div
+              className={s.isoTooltip}
+              data-owner={activeTip.owner}
+              style={TIP_POS[activeTipId]}
+              onClick={(e) => e.stopPropagation()}
+              role="tooltip"
+            >
+              <div className={s.isoTipHead}>
+                <span className={s.isoTipTitle}>
+                  <OwnerIcon kind={activeTip.owner} />
+                  {activeTip.title}
+                </span>
+                {pinned && (
+                  <button type="button" className={s.isoTipClose} aria-label="Close tooltip" onClick={() => setPinned(null)}>
+                    ×
+                  </button>
+                )}
+              </div>
+              <div className={s.isoTipDesc}>{activeTip.desc}</div>
+              <pre className={s.dataPre} data-tone={activeTip.tone}>{activeTip.data}</pre>
             </div>
-            <pre className={s.dataPre} data-tone={st.leftTone}>{st.leftData}</pre>
-          </div>
-          <div className={s.dataBox} data-owner={st.rightOwner}>
-            <div className={s.dataHead}>
-              <span>{st.rightTitle}</span>
-              <span className={s.ownerBadge} data-owner={st.rightOwner}>
-                <OwnerIcon kind={st.rightOwner} />
-                {st.rightOwnerLabel}
-              </span>
-            </div>
-            <pre className={s.dataPre} data-tone={st.rightTone}>{st.rightData}</pre>
-          </div>
+          )}
         </div>
 
-        <div style={{ marginTop: 9, padding: "7px 11px", borderRadius: 10, background: "#f7f5f0", border: "1.4px solid #e2d6c6", fontSize: 12, fontWeight: 600 }}>
+        <div style={{ marginTop: 8, padding: "7px 12px", borderRadius: 10, background: "#f7f5f0", border: "1.4px solid #e2d6c6", fontSize: 12, fontWeight: 600 }}>
           {st.note}
         </div>
       </div>
