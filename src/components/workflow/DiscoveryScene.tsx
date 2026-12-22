@@ -837,7 +837,8 @@ export function DiscoveryJourneyScene({ at, onPick }: { at: number; onPick?: (id
   const hasReg = idx >= 2;
   const isBroken = idx === 1;
   const isScaled = idx === 5;
-  const activeTipId = hovered ?? pinned;
+  // Pinned tooltip ALWAYS wins over hover so moving the mouse never flickers or swaps a pinned card!
+  const activeTipId = pinned ?? hovered;
   const activeTip = activeTipId ? st.tips[activeTipId] : null;
 
   return (
@@ -1152,7 +1153,7 @@ export function DiscoveryJourneyScene({ at, onPick }: { at: number; onPick?: (id
             <div
               className={s.isoTooltip}
               data-owner={activeTip.owner}
-              style={TIP_POS[activeTipId]}
+              style={{ ...TIP_POS[activeTipId], pointerEvents: pinned ? "auto" : "none" }}
               onClick={(e) => e.stopPropagation()}
               role="tooltip"
             >
@@ -1332,7 +1333,7 @@ export function DiscoveryLifecycleScene({ at, onPick }: { at: number; onPick?: (
         </div>
       </div>
 
-      <div className={s.canvasCard} data-point-now="">
+      <div className={s.canvasCard}>
         {/* Full start-to-end lifecycle tracker */}
         <div className={s.journeyStrip} aria-label="Heartbeat and TTL lifecycle tracker">
           <span style={{ fontSize: 10, textTransform: "uppercase", letterSpacing: "0.05em", color: "#8b8176", marginRight: 2 }}>
@@ -1547,6 +1548,14 @@ export function DiscoveryLifecycleScene({ at, onPick }: { at: number; onPick?: (
             {idx === 4 && "At t = 15 s, TTL hits 0 → Registry removes dead .5 automatically"}
             {idx === 5 && "Planned shutdown skips the stale window completely (0 s!)"}
           </text>
+
+          {/* Precise SVG anchor so PanelLink ALWAYS plugs cleanly into the right-side bubble on all 6 substeps! */}
+          {(idx === 0 || idx === 1 || idx === 4) && (
+            <rect data-point-now="" x="344" y="16" width="2" height="2" fill="transparent" />
+          )}
+          {(idx === 2 || idx === 3 || idx === 5) && (
+            <rect data-point-now="" x="623" y="220" width="2" height="2" fill="transparent" />
+          )}
 
           {/* Animated packet dots painted BEFORE pills so labels stay crisp */}
           <circle r="5.2" fill="#f3d48a" stroke="#2a2622" strokeWidth="1.3">

@@ -301,8 +301,22 @@ export const serviceDiscoveryLesson: Lesson = {
             html: true,
             text:
               rpPill("t = 0 s · Live", "ok") +
-              rpFlow("Pod A & B", "Register name 'payments'") +
-              rpCard("what", "What happens", "When a pod starts up, it registers its IP under <code>payments</code> (either by itself or via the platform like Kubernetes)."),
+              rpFlow("Pod A & B", "POST /register → payments") +
+              rpCard(
+                "tip",
+                "Think of it like…",
+                "Checking in at the front desk when you start your shift—so the manager knows you're open for work!",
+              ) +
+              rpCard(
+                "what",
+                "What happens",
+                "When a pod boots up, it registers its IP address under the service name <code>payments</code> (either by itself or automatically through Kubernetes). It also gets a <b>15 s TTL timer</b>.",
+              ) +
+              rpCard(
+                "good",
+                "Why it helps",
+                "No human ever types IP addresses into a spreadsheet or config file—new servers simply announce themselves!",
+              ),
           },
           {
             label: "Lifecycle 2: Sends Heartbeats Every 5 s",
@@ -313,9 +327,18 @@ export const serviceDiscoveryLesson: Lesson = {
               rpCard(
                 "tip",
                 "Think of it like…",
-                "Tapping your friend's shoulder every 5 seconds saying <i>'Still here!'</i> If you stop tapping for 15 seconds, they assume you left.",
+                "Tapping your friend's shoulder every 5 seconds saying <i>“Still here!”</i> If you stop tapping for 15 seconds, they assume you went home.",
               ) +
-              rpCard("what", "What is TTL?", "<b>Time To Live</b> (15 s = 3 missed heartbeats). Every beat refreshes the timer so healthy pods stay listed."),
+              rpCard(
+                "what",
+                "What is TTL?",
+                "<b>TTL (Time To Live)</b> is a countdown clock (here: 15 s = 3 missed heartbeats). Every beat refreshes it back to 15 s so healthy pods stay listed.",
+              ) +
+              rpCard(
+                "why",
+                "Why 3× the interval?",
+                "Waiting for 3 missed beats prevents accidentally removing a healthy pod just because of one tiny 1-second network hiccup!",
+              ),
           },
           {
             label: "Lifecycle 3: Pod B Crashes Silently",
@@ -323,7 +346,16 @@ export const serviceDiscoveryLesson: Lesson = {
             text:
               rpPill("Stale window begins!", "warn") +
               rpFlow("Pod B dead", "Still listed in Registry!", "bad") +
-              rpCard("bad", "Why can't it say goodbye?", "A killed process or unplugged server cannot send a delete message. The registry simply doesn't know yet!"),
+              rpCard(
+                "bad",
+                "Why can't it say goodbye?",
+                "If a server loses power, runs out of memory, or crashes hard, the dead program <b>cannot send a delete message</b>. The Registry simply hasn't noticed yet!",
+              ) +
+              rpCard(
+                "what",
+                "What callers feel right now",
+                "Checkout still sees <code>[A, B]</code> when it asks for <code>payments</code>—so some requests hit dead Pod B and fail until the timer expires.",
+              ),
           },
           {
             label: "Lifecycle 4: Stale Window (Dead Pod Listed)",
@@ -332,9 +364,14 @@ export const serviceDiscoveryLesson: Lesson = {
               rpPill("2 of 3 beats missed", "bad") +
               rpFlow("GET payments", "Returns dead Pod B!", "bad") +
               rpCard(
+                "what",
+                "What is a stale window?",
+                "The gap between the moment Pod B <i>actually</i> died (<code>t = 6 s</code>) and the moment the Registry finally removes it (<code>t = 15 s</code>).",
+              ) +
+              rpCard(
                 "why",
                 "Key interview insight",
-                "A service registry is <b>never 100% real-time accurate</b>. Between crash and TTL expiry, callers must use <b>timeouts + retry on another pod</b>.",
+                "A service registry is <b>never 100% real-time accurate</b>. Callers MUST combine discovery with <b>short timeouts + retry on another healthy pod</b>!",
               ),
           },
           {
@@ -343,7 +380,16 @@ export const serviceDiscoveryLesson: Lesson = {
             text:
               rpPill("t = 15 s · Removed", "ok") +
               rpFlow("3 missed beats", "Pod B removed from list", "ok") +
-              rpCard("good", "Back to healthy", "After the 3rd missed beat, the registry drops Pod B so new lookups return only healthy Pod A."),
+              rpCard(
+                "good",
+                "Back to 100% healthy",
+                "After 15 seconds of silence (3 missed beats), the Registry automatically deletes dead Pod B. Every new lookup returns only healthy <b>Pod A</b>.",
+              ) +
+              rpCard(
+                "tip",
+                "Classic trade-off",
+                "A super-short TTL (e.g. 2 s) catches crashes faster, but risks falsely kicking out live pods during brief GC pauses or network blips!",
+              ),
           },
           {
             label: "Lifecycle 6: Graceful Stop (0 s Stale Window)",
@@ -351,7 +397,16 @@ export const serviceDiscoveryLesson: Lesson = {
             text:
               rpPill("0 s stale window!", "ok") +
               rpFlow("Deregister first", "Drain active calls → stop", "ok") +
-              rpCard("good", "Zero dropped requests", "During planned deploys, the pod removes itself FIRST, finishes current requests, and only then exits."),
+              rpCard(
+                "tip",
+                "Think of it like…",
+                "A cashier flipping their lane sign to <b>CLOSED</b> first, finishing the shoppers already in line, and only then turning off the light!",
+              ) +
+              rpCard(
+                "good",
+                "Zero dropped requests",
+                "During planned deploys, the pod calls <code>DELETE /deregister</code> FIRST so new traffic stops immediately, finishes current requests, and exits cleanly.",
+              ),
           },
         ],
       },
@@ -400,7 +455,17 @@ export const serviceDiscoveryLesson: Lesson = {
             text:
               rpPill("Readiness fails = NO TRAFFIC", "warn") +
               rpFlow("/readyz 503", "Keep pod alive, skip routing", "warn") +
-              rpCard("good", "Never restart a warming pod!", "If you tied cache warm-up to <code>/livez</code>, Kubernetes would kill the pod right before it finishes warming—an infinite crash loop!"),
+              rpCard(
+                "tip",
+                "Think of it like…",
+                "A chef unlocking the kitchen at 5 PM to chop veggies. They're healthy and working—just <b>don't seat guests at their table yet!</b>",
+              ) +
+              rpCard(
+                "good",
+                "Never restart a warming pod!",
+                "If you tied cache warm-up to <code>/livez</code>, Kubernetes would kill the pod right before it finishes loading RAM—creating an endless crash loop!",
+              ) +
+              rpCard("why", "Bonus use case", "Readiness also lets a pod politely step out of rotation during graceful shutdown or config reloads."),
           },
           {
             label: "DB Blip → Keep DB Out!",
