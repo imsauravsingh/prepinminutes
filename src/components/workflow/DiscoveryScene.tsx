@@ -2550,7 +2550,7 @@ export function DiscoveryInterviewScene({ at, onPick }: { at: number; onPick?: (
 
         <svg
           className={s.svg}
-          viewBox="0 0 760 328"
+          viewBox="0 0 760 340"
           role="img"
           aria-label="Full end-to-end interactive interview whiteboard for Service Discovery linking Checkout, payments Service, Registry, Kubelet, Postgres DB, and Pods A, B, and C"
         >
@@ -2658,8 +2658,12 @@ export function DiscoveryInterviewScene({ at, onPick }: { at: number; onPick?: (
             <g transform="translate(352, 200)"><rect x="-102" y="-11" width="204" height="22" rx="11" fill="#cfe5b8" stroke="#3d6b26" strokeWidth="1.6" /><text y="3.5" textAnchor="middle" fontSize="9.5" fontWeight="800" fill="#244019">local 40 s cache bypasses Registry ✓</text></g>
           )}
 
-          {/* Precise anchor so PanelLink plugs straight into right-side comic bubble */}
-          <rect data-point-now="" x="738" y="146" width="2" height="2" fill="transparent" />
+          {/* Dynamic anchor: ALWAYS points straight to the exact component explained in the right panel! */}
+          {isFull && <rect data-point-now="" x="638" y="20" width="2" height="2" fill="transparent" />}
+          {isStale && <rect data-point-now="" x="738" y="150" width="2" height="2" fill="transparent" />}
+          {isProbes && <rect data-point-now="" x="738" y="247" width="2" height="2" fill="transparent" />}
+          {isDb && <rect data-point-now="" x="155" y="298" width="2" height="2" fill="transparent" />}
+          {isOutage && <rect data-point-now="" x="375" y="20" width="2" height="2" fill="transparent" />}
         </svg>
 
         <div className={s.wbSayBar} data-tone={modeMeta.tone}>
