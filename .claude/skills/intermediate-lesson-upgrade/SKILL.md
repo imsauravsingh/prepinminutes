@@ -49,6 +49,10 @@ Do **not** copy the same diagram across topics. Keep the **shell** identical and
    - Use **plain, fresher-friendly** headings prefixed with the section name (e.g., `Migration 1: Separate One Feature Inside the App`, `Fan-out 4: Inventory Crashes — Others Keep Running!`, `Lifecycle 4: Stale Window (Dead Pod Listed)`). Avoid jargon like `"3D"` or `"Enforce Clean Walls First"`.
    - Include a **`flowOverview`** modal button if the step shows a multi-step flow.
    - Anchor `data-point-now=""` on the outer `.canvasCard` (not inside the middle of an SVG where lines can cross box labels).
+   - **Full start-to-end animated flows with icon-matched data cards**: Whenever a diagram shows data/JSON records beneath it (like `DiscoveryJourneyScene`), include:
+     1. A **compact `Full flow:` tracker strip** at the top of the card (`1 → 2 → 3 → 4 → 5 → 6`) lighting up the current stage.
+     2. A **generously sized SVG (`viewBox` ~ `760×278`)** with readable node labels, `<animateMotion>` packet dots painted **before** status pills so dots glide *underneath* text, marching dashed wires, and `prefers-reduced-motion` support.
+     3. **Color-coded matching mini SVG icons + top border accents** on every data card below (`Inside Registry` amber cylinder, `Inside Checkout` blue icon, `Pod B → Registry` green pod) so beginners instantly see *which component owns each record*.
 
 4. **Step 4 — Interactive Scenarios / Cost / Rules (`TECHNIQUE`)**
    - **Rule for `Next` button**: clicking the top green **`Next point (x/y) →`** button must walk through **every** configuration/scenario one by one (e.g., `Monolith` → `Monolith (slow)` → `Modular (slow)` → `Micro (no timeout)` → `Micro (+ fallback)`) before advancing to Step 5.
