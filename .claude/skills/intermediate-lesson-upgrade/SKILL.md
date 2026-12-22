@@ -59,17 +59,16 @@ Do **not** copy the same diagram across topics. Keep the **shell** identical and
    - If using `PrepFlow` + `focus`, put live numeric **`metrics`** on the step **only** when those numbers visibly change per configuration.
    - If using a side-by-side / stacked comparison scene (`Risk vs Fix`, `/livez` vs `/readyz`), **draw real visual SVG flow diagrams** showing *where* the failure hits and *where* the fix sits (not just monospace text strings!), and include a compact **`— Rule of thumb`** / **`— Probe rule`** 4-pointer card underneath so candidates get instant takeaways with no wasted stage space.
 
-5. **Step 5 — Decision Matrix (`SOLUTION`)**
-   - Prefer a **topic-specific visual Choose scene** (like `PubSubChooseScene` in `PubSubScene.tsx`) whenever a generic `send`/`receive` ping-pong message flow would feel awkward or repetitive (for example, showing a `#0..#4` replayable tape for a Retained Log instead of a 2-line chat!).
-   - Otherwise, use unified white comic `PrepCompare` with **`promoteCompare: true`** (no duplicate green summary `<article>`).
-   - Provide 4 crisp real-world scenarios, each with `signal`, `bestFit`, `situation`, `rationale`, and `reconsider`.
+5. **Step 5 — Bespoke Topic-Specific Decision Scene (`SOLUTION`)**
+   - **Do not reuse the same `Choose` template across topics.** Design a **bespoke interactive decision scene** tailored to the topic's real architecture choices (like `PubSubChooseScene` showing a `#0..#4` replayable tape for a Retained Log, or `DiscoveryChooseScene` showing 4 custom animated 3D diagrams including the Registry-down → local cache fallback!).
+   - Pair clickable scenario cards (`data-point-now=""` + `data-point-under=""`) with a crisp animated diagram of the *winning* architecture, plus plain-English **"Why pick this?"** and **"When to switch later"** boxes.
+   - Only fall back to white comic `PrepCompare` (`promoteCompare: true`) when a topic truly has no meaningful visual distinction between choices.
 
-6. **Step 6 — Interview Answer (`RECAP`, `InterviewAnswerScene`)**
-   - Set `scene: { kind: "interview-answer", fill: true, expand: true, moments: [...], answer: { sketchTitle, sketch, pitch, keywords, followUps, sayThis, avoidThis } }`.
-   - Keep `data-point-now` **off** individual follow-up cards (already fixed globally in `InterviewAnswerScene.tsx`) so the connector never cuts across neighboring Q&A cards.
-   - Include: 5-node whiteboard sketch, speakable 30 s pitch + Copy button, 6 keyword pills, 4 rapid-fire follow-up cards, and 3 `sayThis` + 3 `avoidThis` bullets.
+6. **Step 6 — Fresher-First Interview Answer (`RECAP`)**
+   - Prefer a **bespoke fresher-first interview scene** when the topic benefits from custom 3D icons in the whiteboard sketch or a custom 3-step story framework (like `DiscoveryInterviewScene`: 3D clay whiteboard strip → 3-step everyday story → plain-English 30 s pitch + Copy button → 4 click-to-reveal follow-up Q&As → Say This / Avoid This).
+   - Otherwise use `InterviewAnswerScene` (`scene: { kind: "interview-answer", fill: true, expand: true, moments: [...], answer: {...} }`) with **everyday fresher-first spoken language** (no buzzword walls!), keeping `data-point-now` **off** individual follow-up cards.
 
-## 3. Fresher-First Writing & Right-Panel Helpers
+## 3. Fresher-First Writing, 3D Icons & Right-Panel Helpers
 
 Every dynamic right-side comic bubble (`promoteMoment: true` or `promoteFocus: true`) uses these exact HTML helpers (styled via `.promotedBody :global(.rp-*)` in `LessonPlayer.module.css`):
 
@@ -100,7 +99,7 @@ const rpPill = (text: string, tone: "ok" | "bad" | "warn" | "info" = "info") =>
 - Pastels: blue `#dfebf9` / `#b9cdf7`, warm yellow `#fff3d6` / `#f3d48a`, orange `#fee6cc` / `#f2b27e`, green `#e2f2d7` / `#cfe5b8`, purple `#f2eaf9` / `#d9cbef`, pink `#fde9ef` / `#f1b5c6`, red alert `#fdf3f1` / `#f3c9c2`.
 - SVG DB cylinders: draw body with `<path d="M{x} {y} v{h} a{rx} {ry} 0 0 0 {2*rx} 0 v-{h} Z" />` + top `<ellipse>` so no rectangle seam cuts through cylinder labels.
 - SVG Topic / Stream cylinders: reuse `shape: "topic"` in `scene.ts` (transparent horizontal amber tube, dashed inner ribs, left open dark mouth, animated colored dots inside, glossy top highlight, `text-anchor="middle"` on centered labels underneath so they never cross diagonal wires).
-- **Topic-first 3D visual rule**: Do **not** lock every topic to the same fixed diagram. Design bespoke components/3D shapes whenever the concept calls for a distinct physical metaphor (pipe, queue slots, hash ring, lease timer, B-tree, shard buckets, circuit breaker switch, token bucket, etc.).
+- **Topic-first 3D visual & custom 3D icon rule**: Do **not** lock every topic to the same flat boxes. Generate bespoke pastel matte-clay **3D icons** per topic (saved in `public/icons/<topic>/`, resized to `256px` ~7–10 KB each, pure `#FFFFFF` background blended cleanly with `mix-blend-mode: multiply` inside white rounded medallions or extruded `SvgCard3D` nodes) whenever custom 3D imagery makes components instantly recognizable for freshers. Design bespoke 3D shapes when the concept calls for a distinct physical metaphor (pipe, queue slots, hash ring, lease timer, B-tree, shard buckets, circuit breaker switch, token bucket, etc.).
 
 ## 5. Implementation Workflow & Required Checks
 

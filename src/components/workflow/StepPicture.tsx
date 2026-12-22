@@ -14,7 +14,14 @@ import { KeyScene, TtlScene } from "./CdnExplain";
 import { GatewayBoundaryScene, GatewayPipelineScene, GatewayRolesScene } from "./GatewayScene";
 import { MonolithShapesScene, MonolithStranglerScene } from "./MonolithScene";
 import { PubSubChooseScene, PubSubFanoutScene, PubSubRisksScene, PubSubShapesScene } from "./PubSubScene";
-import { DiscoveryJourneyScene, DiscoveryLifecycleScene, DiscoveryProbesScene, DiscoveryStylesScene } from "./DiscoveryScene";
+import {
+  DiscoveryChooseScene,
+  DiscoveryInterviewScene,
+  DiscoveryJourneyScene,
+  DiscoveryLifecycleScene,
+  DiscoveryProbesScene,
+  DiscoveryStylesScene,
+} from "./DiscoveryScene";
 import { QueueChooseScene, QueueDlqScene, QueueShapesScene, QueueVisibilityScene } from "./QueueScene";
 import { StorageChooseScene, StorageDurabilityScene, StorageMultipartScene, StorageTypesScene } from "./StorageScene";
 import { InterviewAnswerScene, type InterviewAnswerSpec } from "./InterviewAnswerScene";
@@ -134,6 +141,22 @@ export type StepScene =
     }
   | {
       kind: "discovery-probes";
+      fill?: boolean;
+      expand?: boolean;
+      promoteMoment?: boolean;
+      sectionLabel?: string;
+      moments: { label: string; text: string; html?: boolean }[];
+    }
+  | {
+      kind: "discovery-choose";
+      fill?: boolean;
+      expand?: boolean;
+      promoteMoment?: boolean;
+      sectionLabel?: string;
+      moments: { label: string; text: string; html?: boolean }[];
+    }
+  | {
+      kind: "discovery-interview";
       fill?: boolean;
       expand?: boolean;
       promoteMoment?: boolean;
@@ -292,6 +315,8 @@ export function StepPicture({ scene, at, onPick }: { scene: StepScene; at: numbe
   if (scene.kind === "discovery-journey") return <DiscoveryJourneyScene at={i} onPick={onPick} />;
   if (scene.kind === "discovery-lifecycle") return <DiscoveryLifecycleScene at={i} onPick={onPick} />;
   if (scene.kind === "discovery-probes") return <DiscoveryProbesScene at={i} onPick={onPick} />;
+  if (scene.kind === "discovery-choose") return <DiscoveryChooseScene at={i} onPick={onPick} />;
+  if (scene.kind === "discovery-interview") return <DiscoveryInterviewScene at={i} onPick={onPick} />;
   if (scene.kind === "queue-shapes") return <QueueShapesScene at={i} onPick={onPick} />;
   if (scene.kind === "queue-visibility") return <QueueVisibilityScene at={i} onPick={onPick} />;
   if (scene.kind === "queue-dlq") return <QueueDlqScene at={i} onPick={onPick} />;

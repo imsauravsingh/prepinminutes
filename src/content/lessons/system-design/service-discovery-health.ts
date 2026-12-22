@@ -1,4 +1,4 @@
-import type { ExchangeDiagram, Lesson, LessonStep } from "@/components/lessons/types";
+import type { Lesson, LessonStep } from "@/components/lessons/types";
 
 /*
  * Service Discovery & Health Checking (CMP014).
@@ -25,39 +25,6 @@ const rpFlow = (left: string, right: string, tone: "ok" | "bad" | "warn" | "info
   }>${right}</code></div>`;
 const rpPill = (text: string, tone: "ok" | "bad" | "warn" | "info" = "info") =>
   `<span class="rp-pill" data-tone="${tone}">${text}</span>`;
-
-const exchanges = {
-  client: {
-    name: "Client-side discovery",
-    caller: "Checkout svc",
-    service: "Registry → Pod B (.9)",
-    messages: [
-      { direction: "send", label: "GET /registry/payments" },
-      { direction: "receive", label: "[10.0.0.4, 10.0.0.9] · Checkout picks .9 directly" },
-    ],
-    takeaway: "Fastest path (no extra hop), but every language needs the registry lookup SDK.",
-  },
-  server: {
-    name: "Server-side discovery",
-    caller: "Checkout svc",
-    service: "payments Service (K8s / LB)",
-    messages: [
-      { direction: "send", label: "POST payments:8080/charge · one stable name" },
-      { direction: "receive", label: "Router forwarded to a ready pod and returned reply" },
-    ],
-    takeaway: "Callers stay dead simple. Kubernetes Services and cloud load balancers use this model.",
-  },
-  cached: {
-    name: "Registry outage fallback",
-    caller: "Checkout svc",
-    service: "Registry (unreachable)",
-    messages: [
-      { direction: "send", label: "Lookup payments · timed out" },
-      { direction: "receive", label: "Keep using cached list from 40 s ago + retry later" },
-    ],
-    takeaway: "A slightly stale list keeps checkout alive instead of turning a registry blip into a total outage.",
-  },
-} satisfies Record<string, ExchangeDiagram>;
 
 export const serviceDiscoveryLesson: Lesson = {
   slug: "service-discovery-health",
@@ -417,125 +384,112 @@ export const serviceDiscoveryLesson: Lesson = {
       short: "Choose",
       tag: "SOLUTION",
       title: "How should these services find each other?",
-      promoteCompare: true,
-      sectionLabel: "Pick the right setup",
-      compare: {
-        subject: "Your setup",
-        question: "How often do instances change, and who runs the platform?",
-        cases: [
+      scene: {
+        kind: "discovery-choose",
+        fill: true,
+        expand: true,
+        promoteMoment: true,
+        sectionLabel: "Pick the right setup",
+        moments: [
           {
-            title: "3 static internal servers",
-            signal: "IPs rarely change",
-            bestFit: "Static config / DNS",
-            situation: "Three reporting servers that haven't moved or scaled in a year.",
-            rationale: "Running a replicated registry cluster adds ops work for zero benefit. Keep it simple.",
-            reconsider: "Once servers start autoscaling or deploying daily, move to platform discovery.",
+            label: "Case 1: 3 Static Internal Servers",
+            html: true,
+            text:
+              rpPill("Keep it simple!", "ok") +
+              rpFlow("Caller", "Plain DNS name → 3 steady VMs", "ok") +
+              rpCard(
+                "tip",
+                "Think of it like…",
+                "Saving the phone numbers of <b>3 office desks</b> that never move. You don't need a full call-center directory!",
+              ) +
+              rpCard("what", "Why DNS wins here", "Zero extra servers to run or monitor when IPs barely ever change."),
           },
           {
-            title: "Kubernetes with autoscaling",
-            signal: "Pods scale 4 → 40 daily",
-            bestFit: "Server-side (K8s Service)",
-            situation: "Payments runs inside one Kubernetes cluster with frequent rolling deploys.",
-            rationale: "Kubernetes registers pods, runs /readyz, and updates endpoints automatically—callers just hit `payments:8080`.",
-            reconsider: "For traffic crossing multiple clusters/clouds, add a gateway or service mesh.",
-            exchange: exchanges.server,
+            label: "Case 2: Kubernetes With Autoscaling",
+            html: true,
+            text:
+              rpPill("Most common in cloud", "ok") +
+              rpFlow("Checkout", "payments:8080 (K8s Service) → Ready pods", "ok") +
+              rpCard(
+                "tip",
+                "Think of it like…",
+                "Calling a <b>hotel front desk</b>. You dial one easy number and they connect you to whichever staff member is free!",
+              ) +
+              rpCard("good", "Big win", "Kubernetes tracks every booting/dying pod automatically — zero discovery code inside your app."),
           },
           {
-            title: "Multi-region, 20 teams",
-            signal: "Fast churn across platforms",
-            bestFit: "Client-side / Registry",
-            situation: "Services span multiple clouds and teams need ultra-low-latency direct routing.",
-            rationale: "A replicated registry (Consul/etcd) gives fast updates with zero extra proxy hop—accept maintaining client SDKs.",
-            reconsider: "If you consolidate onto one orchestrator, prefer its built-in server-side discovery.",
-            exchange: exchanges.client,
+            label: "Case 3: Multi-Region, 20 Teams",
+            html: true,
+            text:
+              rpPill("Zero extra proxy hop", "ok") +
+              rpFlow("Caller SDK", "Ask Consul → dial nearest pod directly", "ok") +
+              rpCard(
+                "what",
+                "When to use this",
+                "When services span multiple clouds and you want the lowest possible latency with no middle load balancer hop.",
+              ) +
+              rpCard("bad", "Watch out", "Every language your teams use needs the registry lookup SDK."),
           },
           {
-            title: "Registry unreachable (2 min)",
-            signal: "Discovery outage!",
-            bestFit: "Cached last-known list",
-            situation: "The registry cluster goes down briefly while all Payments pods are actually healthy.",
-            rationale: "Keep serving using the cached list from 40 s ago + retries. Failing closed would turn a registry blip into a total outage!",
-            reconsider: "If cached data is hours stale and services moved heavily, fail fast with a circuit breaker.",
-            exchange: exchanges.cached,
+            label: "Case 4: Registry Goes Down!",
+            html: true,
+            text:
+              rpPill("Stay online!", "warn") +
+              rpFlow("Registry down", "Use 40 s cached list + retry", "ok") +
+              rpCard(
+                "tip",
+                "Think of it like…",
+                "Even if Google Contacts is down for 2 minutes, you can still dial friends from your <b>Recent Calls</b> list!",
+              ) +
+              rpCard("good", "Life-saving rule", "Never turn a brief Registry blip into a total app outage. Keep serving from cached healthy IPs."),
           },
         ],
       },
-      text: ["Match the discovery mechanism to how fast instances churn and what your platform provides."],
+      text: ["Click each real-world setup to see the winning architecture diagram and why it fits."],
       learned: 5,
     }),
     base({
       short: "Interview answer",
       tag: "RECAP",
-      title: "How to answer this in an interview",
+      title: "How to explain Service Discovery simply",
       scene: {
-        kind: "interview-answer",
+        kind: "discovery-interview",
         fill: true,
         expand: true,
+        promoteMoment: true,
+        sectionLabel: "Fresher cheat sheet",
         moments: [
           {
-            label: "Follow-up 1: Stale window",
-            text: "A crashed pod stays listed until its TTL expires (e.g. 3 missed heartbeats = 15 s). Callers MUST combine discovery with short timeouts and retries on another healthy instance.",
+            label: "Tip 1: Start With the Problem",
+            html: true,
+            text:
+              rpPill("Always open simple", "ok") +
+              rpCard("tip", "In normal words", "Start with <i>“In the cloud, servers restart with new IP addresses every minute, so hardcoding IPs breaks immediately.”</i>"),
           },
           {
-            label: "Follow-up 2: Liveness vs Readiness",
-            text: "Liveness (/livez) failing restarts the container (for deadlocks). Readiness (/readyz) failing pauses traffic without restarting (for warm-up, config reload, or draining).",
+            label: "Tip 2: Give the Phonebook Analogy",
+            html: true,
+            text:
+              rpPill("Instant clarity", "ok") +
+              rpCard("what", "Memory trick", "Say: <b>“Think of a Service Registry like a phone's contacts list.”</b> You call the name <code>payments</code>, never a raw number."),
           },
           {
-            label: "Follow-up 3: DB in /livez?",
-            text: "Never! If the database blips, every pod fails liveness simultaneously and crash-restarts—creating a massive self-inflicted outage (thundering herd).",
+            label: "Tip 3: Explain the 15 s Stale Gap",
+            html: true,
+            text:
+              rpPill("Shows real depth", "warn") +
+              rpCard("why", "Why interviewers love this", "Mention that a crashed pod can't say goodbye — so callers need short timeouts + retries until its TTL expires!"),
           },
           {
-            label: "Follow-up 4: Registry goes down",
-            text: "Replicate the registry (e.g. Raft consensus in etcd/Consul) AND have callers cache the last-known healthy address list so a registry blip doesn't stop healthy services from talking.",
+            label: "Tip 4: Nail /livez vs /readyz",
+            html: true,
+            text:
+              rpPill("Classic final question", "ok") +
+              rpCard("good", "One-line rule", "<b>/livez = restart me</b> (stuck). <b>/readyz = pause my traffic</b> (warming up). Never check Postgres inside /livez!"),
           },
         ],
-        answer: {
-          sketchTitle: "Sketch this server-side discovery & probe loop",
-          sketch: [
-            { label: "Checkout", sub: "cached fallback", tone: "client" },
-            { label: "payments Svc", sub: "stable name", tone: "gw" },
-            { label: "Registry", sub: "heartbeats + TTL", tone: "edge" },
-            { label: "Pod A & B", sub: "/readyz 200", tone: "svc" },
-            { label: "Pod C", sub: "/readyz 503 (skip)", tone: "data" },
-          ],
-          pitch:
-            "Because cloud instances constantly restart with new IPs, callers look up a logical service name instead of hardcoding addresses. Pods register themselves and send heartbeats to renew a TTL—meaning a silent crash creates a brief stale window until expiry, which callers handle with timeouts and retries. In Kubernetes I use server-side discovery so callers stay simple. For health checks, liveness restarts stuck processes while readiness merely pauses traffic during warm-up or draining—and I keep shared dependencies like the database out of liveness so one blip doesn't restart the whole fleet.",
-          keywords: ["name not IP", "heartbeat & TTL", "stale window", "client vs server vs DNS", "/livez vs /readyz", "cached fallback"],
-          followUps: [
-            {
-              tag: "Lifecycle",
-              q: "What happens between a pod crashing and the registry noticing?",
-              a: "A silent crash cannot deregister, so there is a stale window up to the TTL (e.g. 3 missed 5 s beats = 15 s). Callers absorb those few failed requests with timeouts and retries to another pod.",
-            },
-            {
-              tag: "Probes",
-              q: "What is the difference between liveness and readiness?",
-              a: "Failing liveness (/livez) triggers a restart (for deadlocks). Failing readiness (/readyz) removes the pod from routing without restarting (for cache warming or graceful draining).",
-            },
-            {
-              tag: "Pitfall",
-              q: "Should /livez check if Postgres is reachable?",
-              a: "No! A brief DB hiccup would fail /livez across EVERY pod simultaneously, restarting your entire fleet at once and prolonging the outage.",
-            },
-            {
-              tag: "Resilience",
-              q: "What if the service registry itself goes down?",
-              a: "Run it replicated (Raft/quorum) AND let clients/routers keep serving from their cached last-known healthy endpoint list until the registry recovers.",
-            },
-          ],
-          sayThis: [
-            "Clearly separate discovery (finding candidates) from load balancing (picking one).",
-            "Always distinguish /livez (restart) vs /readyz (pause traffic) and keep DB out of /livez.",
-            "Mention tuning interval vs threshold (fast detection vs false-positive flapping) + jitter.",
-          ],
-          avoidThis: [
-            "Calling /livez a 'deep health check' that hits databases and downstream APIs.",
-            "Assuming DNS updates instantaneously (ignoring OS/JVM DNS TTL caching).",
-            "Letting every call fail hard the moment the registry experiences a brief outage.",
-          ],
-        },
       },
-      text: ["Cover name-not-IP, heartbeat TTL stale windows, /livez vs /readyz, and registry failure fallback."],
+      text: ["Use the 3-step story, copy the 30-second pitch, and practice the 4 everyday follow-up questions."],
       learned: 5,
     }),
   ],

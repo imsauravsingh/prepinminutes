@@ -92,7 +92,10 @@ export function DiscoveryStylesScene({ at, onPick }: { at: number; onPick?: (idx
           onClick={() => pick(0)}
         >
           <div className={s.styleHead}>
-            <b>Client-side</b>
+            <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
+              <Icon3D name="registry" size={24} medallion />
+              <b>Client-side</b>
+            </span>
             <span className={s.styleBadge}>1 of 3</span>
           </div>
           <svg className={s.svg} viewBox="0 0 210 166" role="img" aria-label="Client-side discovery: caller queries registry then calls pod B directly">
@@ -129,7 +132,10 @@ export function DiscoveryStylesScene({ at, onPick }: { at: number; onPick?: (idx
           onClick={() => pick(1)}
         >
           <div className={s.styleHead}>
-            <b>Server-side</b>
+            <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
+              <Icon3D name="router" size={24} medallion />
+              <b>Server-side</b>
+            </span>
             <span className={s.styleBadge}>2 of 3</span>
           </div>
           <svg className={s.svg} viewBox="0 0 210 166" role="img" aria-label="Server-side discovery: caller hits one stable router which forwards to ready pods">
@@ -168,7 +174,10 @@ export function DiscoveryStylesScene({ at, onPick }: { at: number; onPick?: (idx
           onClick={() => pick(2)}
         >
           <div className={s.styleHead}>
-            <b>DNS-based</b>
+            <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
+              <Icon3D name="dns" size={24} medallion />
+              <b>DNS-based</b>
+            </span>
             <span className={s.styleBadge}>3 of 3</span>
           </div>
           <svg className={s.svg} viewBox="0 0 210 166" role="img" aria-label="DNS discovery: resolver caches IP addresses until TTL expires">
@@ -220,57 +229,136 @@ export function DiscoveryStylesScene({ at, onPick }: { at: number; onPick?: (idx
     </div>
   );
 }
-
 /* ---------- 1B. END-TO-END DISCOVERY JOURNEY WITH LIVE DATA (Step 2) ---------- */
 
-/** Small inline SVG icons matching the exact shapes in the diagram so users link data cards to components instantly. */
-function OwnerIcon({ kind }: { kind: "registry" | "checkout" | "pod" | "bad" | "kubelet" | "db" }) {
-  if (kind === "registry") {
-    return (
-      <svg width="13" height="13" viewBox="0 0 16 16" aria-hidden style={{ flexShrink: 0 }}>
-        <path d="M 2 4 v8 a6 2.2 0 0 0 12 0 v-8 Z" fill="#f3d48a" stroke="#2a2622" strokeWidth="1.4" />
-        <ellipse cx="8" cy="4" rx="6" ry="2.2" fill="#fff3d6" stroke="#2a2622" strokeWidth="1.4" />
-      </svg>
-    );
-  }
-  if (kind === "checkout") {
-    return (
-      <svg width="13" height="13" viewBox="0 0 16 16" aria-hidden style={{ flexShrink: 0 }}>
-        <rect x="2" y="3" width="12" height="10" rx="2.5" fill="#bcd3ef" stroke="#2a2622" strokeWidth="1.4" />
-        <path d="M5 8h6M8.5 5.5 11 8l-2.5 2.5" stroke="#1e3568" strokeWidth="1.4" fill="none" strokeLinecap="round" strokeLinejoin="round" />
-      </svg>
-    );
-  }
-  if (kind === "kubelet") {
-    return (
-      <svg width="13" height="13" viewBox="0 0 16 16" aria-hidden style={{ flexShrink: 0 }}>
-        <circle cx="8" cy="8" r="6" fill="#fff3d6" stroke="#2a2622" strokeWidth="1.4" />
-        <path d="M4.5 8h2l1.2-2.8 1.6 5.6 1.2-2.8h1.5" stroke="#8f6216" strokeWidth="1.4" fill="none" strokeLinecap="round" strokeLinejoin="round" />
-      </svg>
-    );
-  }
-  if (kind === "db") {
-    return (
-      <svg width="13" height="13" viewBox="0 0 16 16" aria-hidden style={{ flexShrink: 0 }}>
-        <path d="M 2.5 4.2 v7.6 a5.5 2 0 0 0 11 0 v-7.6 Z" fill="#d3c3f0" stroke="#2a2622" strokeWidth="1.4" />
-        <ellipse cx="8" cy="4.2" rx="5.5" ry="2" fill="#f2eaf9" stroke="#2a2622" strokeWidth="1.4" />
-      </svg>
-    );
-  }
+/** Real custom 3D clay icons stored in public/icons/service-discovery/ (53 KB total). */
+type Icon3DName = "caller" | "registry" | "pod" | "dns" | "kubelet" | "router" | "database";
+
+const ICON_3D: Record<Icon3DName, string> = {
+  caller: "/icons/service-discovery/caller.jpg",
+  registry: "/icons/service-discovery/registry.jpg",
+  pod: "/icons/service-discovery/pod.jpg",
+  dns: "/icons/service-discovery/dns.jpg",
+  kubelet: "/icons/service-discovery/kubelet.jpg",
+  router: "/icons/service-discovery/router.jpg",
+  database: "/icons/service-discovery/database.jpg",
+};
+
+function Icon3D({ name, size = 28, medallion = false }: { name: Icon3DName; size?: number; medallion?: boolean }) {
+  const img = (
+    <img
+      src={ICON_3D[name]}
+      alt=""
+      aria-hidden
+      width={size}
+      height={size}
+      className={s.icon3d}
+      style={{ width: size, height: size }}
+    />
+  );
+  if (!medallion) return img;
+  return <span className={s.iconMedallion}>{img}</span>;
+}
+
+/** 3D clay thumbnail matching the exact icons in the diagram so users link data cards to components instantly. */
+function OwnerIcon({ kind }: { kind: "registry" | "checkout" | "pod" | "bad" | "kubelet" | "db" | "router" | "dns" }) {
   if (kind === "bad") {
     return (
-      <svg width="13" height="13" viewBox="0 0 16 16" aria-hidden style={{ flexShrink: 0 }}>
+      <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden style={{ flexShrink: 0 }}>
         <circle cx="8" cy="8" r="6" fill="#f3c9c2" stroke="#a8402f" strokeWidth="1.5" />
         <path d="M5.5 5.5l5 5M10.5 5.5l-5 5" stroke="#7c271b" strokeWidth="1.6" strokeLinecap="round" />
       </svg>
     );
   }
+  const map: Record<Exclude<typeof kind, "bad">, Icon3DName> = {
+    registry: "registry",
+    checkout: "caller",
+    pod: "pod",
+    kubelet: "kubelet",
+    db: "database",
+    router: "router",
+    dns: "dns",
+  };
+  return <Icon3D name={map[kind]} size={17} />;
+}
+
+/** Extruded 3D SVG card node containing a floating custom 3D clay icon + crisp label & subtitle. */
+function SvgCard3D({
+  x,
+  y,
+  w,
+  h,
+  topFill = "#fff",
+  lipFill = "#cfc7bb",
+  stroke = "#2a2622",
+  strokeWidth = 2.2,
+  dashed = false,
+  icon,
+  iconSize = 40,
+  title,
+  titleColor = "#2a2622",
+  titleSize = 13,
+  sub,
+  subColor = "#4f473f",
+  subSize = 10,
+  extra,
+  dim = false,
+}: {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  topFill?: string;
+  lipFill?: string;
+  stroke?: string;
+  strokeWidth?: number;
+  dashed?: boolean;
+  icon: Icon3DName;
+  iconSize?: number;
+  title: string;
+  titleColor?: string;
+  titleSize?: number;
+  sub?: string;
+  subColor?: string;
+  subSize?: number;
+  extra?: string;
+  dim?: boolean;
+}) {
+  const rx = 14;
+  const depth = 6;
+  const iconPad = 9;
+  const textX = x + iconPad + iconSize + 10 + (w - iconPad - iconSize - 16) / 2;
+  const midY = y + h / 2;
   return (
-    <svg width="13" height="13" viewBox="0 0 16 16" aria-hidden style={{ flexShrink: 0 }}>
-      <rect x="2" y="3.5" width="12" height="9" rx="2.5" fill="#c3e1b2" stroke="#2a2622" strokeWidth="1.4" />
-      <circle cx="5.5" cy="8" r="1.4" fill="#244019" />
-      <path d="M8.5 8h3" stroke="#244019" strokeWidth="1.5" strokeLinecap="round" />
-    </svg>
+    <g opacity={dim ? 0.55 : 1}>
+      {/* Extruded 3D bottom lip / cast shadow */}
+      <rect x={x} y={y + depth} width={w} height={h} rx={rx} fill={lipFill} stroke={dashed ? "#b8ab9a" : stroke} strokeWidth={dashed ? 1.5 : strokeWidth - 0.3} strokeDasharray={dashed ? "5 4" : undefined} />
+      {/* Front face */}
+      <rect x={x} y={y} width={w} height={h} rx={rx} fill={topFill} stroke={stroke} strokeWidth={strokeWidth} strokeDasharray={dashed ? "5 4" : undefined} />
+      {/* Pure white icon medallion so clay icon pops cleanly */}
+      <rect x={x + iconPad} y={midY - iconSize / 2 - 2} width={iconSize + 4} height={iconSize + 4} rx="10" fill="#fff" stroke="#e2d6c6" strokeWidth="1.4" />
+      <image
+        href={ICON_3D[icon]}
+        x={x + iconPad + 2}
+        y={midY - iconSize / 2}
+        width={iconSize}
+        height={iconSize}
+        className={s.svgIcon3d}
+      />
+      <text x={textX} y={sub ? (extra ? midY - 12 : midY - 5) : midY + 4} textAnchor="middle" fontSize={titleSize} fontWeight="800" fill={titleColor}>
+        {title}
+      </text>
+      {sub && (
+        <text x={textX} y={extra ? midY + 5 : midY + 13} textAnchor="middle" fontSize={subSize} fontWeight="700" fill={subColor}>
+          {sub}
+        </text>
+      )}
+      {extra && (
+        <text x={textX} y={midY + 20} textAnchor="middle" fontSize={subSize - 0.8} fontWeight="600" fill="#6f665c">
+          {extra}
+        </text>
+      )}
+    </g>
   );
 }
 
@@ -496,45 +584,50 @@ export function DiscoveryJourneyScene({ at, onPick }: { at: number; onPick?: (id
           {/* Subtle ambient heartbeat wire from Pod A to Registry when Registry active */}
           {hasReg && <use href="#sd-p-reg-a" fill="none" stroke="#c9b27a" strokeWidth="1.8" className={s.wireFlow} />}
 
-          {/* Caller (Checkout) */}
-          <rect x="20" y="92" width="150" height="86" rx="16" fill="#dfebf9" stroke="#2a2622" strokeWidth="2.4" />
-          <text x="95" y="122" textAnchor="middle" fontSize="14.5" fontWeight="800" fill="#1e3568">Checkout svc</text>
-          <text x="95" y="142" textAnchor="middle" fontSize="11" fontWeight="700" fill={isBroken ? "#a8402f" : "#2f4f9a"}>
-            {idx < 2 ? "config: [.4, .5]" : "calls 'payments'"}
-          </text>
-          <text x="95" y="160" textAnchor="middle" fontSize="10" fill="#4f473f">
-            {idx === 4 ? "picked .9 ✓" : idx === 5 ? "spreads ×4" : idx === 1 ? "dials dead .5!" : "API caller"}
-          </text>
+          {/* Caller (Checkout) — 3D extruded card + clay icon */}
+          <SvgCard3D
+            x={16}
+            y={90}
+            w={154}
+            h={86}
+            topFill="#dfebf9"
+            lipFill="#a9c2e6"
+            icon="caller"
+            iconSize={36}
+            title="Checkout"
+            titleColor="#1e3568"
+            titleSize={13.5}
+            sub={idx < 2 ? "config: [.4, .5]" : "calls payments"}
+            subColor={isBroken ? "#a8402f" : "#2f4f9a"}
+            subSize={10}
+            extra={idx === 4 ? "picked .9 ✓" : idx === 5 ? "spreads ×4" : idx === 1 ? "dials dead .5!" : "API caller"}
+          />
 
           {/* Active pulsing halo around Registry during Register / Lookup */}
           {(idx === 2 || idx === 3) && (
-            <rect x="266" y="12" width="154" height="106" rx="24" fill="none" stroke="#3d6b26" strokeWidth="2.8" className={s.pulseHalo} />
+            <rect x="262" y="10" width="166" height="106" rx="20" fill="none" stroke="#3d6b26" strokeWidth="2.8" className={s.pulseHalo} />
           )}
 
-          {/* Service Registry (center cylinder) */}
-          <path
-            d="M 274 30 v68 a69 14 0 0 0 138 0 v-68 Z"
-            fill={hasReg ? "#f3d48a" : "#f2efe9"}
+          {/* Service Registry — 3D extruded card + real 3D clay cylinder icon */}
+          <SvgCard3D
+            x={268}
+            y={18}
+            w={154}
+            h={90}
+            topFill={hasReg ? "#fff3d6" : "#f2efe9"}
+            lipFill={hasReg ? "#e4be6c" : "#dcd5c9"}
             stroke={hasReg ? "#2a2622" : "#b8ab9a"}
-            strokeWidth={hasReg ? 2.4 : 1.8}
-            strokeDasharray={hasReg ? undefined : "5 4"}
+            dashed={!hasReg}
+            icon="registry"
+            iconSize={46}
+            title="Registry"
+            titleColor={hasReg ? "#6b4910" : "#8b8176"}
+            titleSize={13.5}
+            sub={hasReg ? (isScaled ? "4 live IPs" : "payments: .4, .9") : "(not used yet)"}
+            subColor={hasReg ? "#8f6216" : "#8b8176"}
+            subSize={9.6}
+            dim={!hasReg}
           />
-          <ellipse
-            cx="343"
-            cy="30"
-            rx="69"
-            ry="14"
-            fill={hasReg ? "#fff3d6" : "#f7f5f0"}
-            stroke={hasReg ? "#2a2622" : "#b8ab9a"}
-            strokeWidth={hasReg ? 2.4 : 1.8}
-            strokeDasharray={hasReg ? undefined : "5 4"}
-          />
-          <text x="343" y="68" textAnchor="middle" fontSize="14" fontWeight="800" fill={hasReg ? "#6b4910" : "#8b8176"}>
-            Registry
-          </text>
-          <text x="343" y="86" textAnchor="middle" fontSize="10.5" fontWeight="700" fill={hasReg ? "#6b4910" : "#8b8176"}>
-            {hasReg ? (isScaled ? "4 live IPs saved" : "payments: .4, .9") : "(not used yet)"}
-          </text>
 
           {/* Wire: Checkout <-> Registry lookup (Step 4+) */}
           <use
@@ -572,10 +665,23 @@ export function DiscoveryJourneyScene({ at, onPick }: { at: number; onPick?: (id
             strokeDasharray={hasReg ? undefined : "4 4"}
           />
 
-          {/* Pod A */}
-          <rect x="506" y="20" width="234" height="62" rx="14" fill="#e2f2d7" stroke="#2a2622" strokeWidth="2.2" />
-          <text x="623" y="47" textAnchor="middle" fontSize="13.5" fontWeight="800" fill="#244019">Pod A · 10.0.0.4:8080</text>
-          <text x="623" y="66" textAnchor="middle" fontSize="10.5" fontWeight="700" fill="#3d6b26">UP · zone us-east-1a</text>
+          {/* Pod A — 3D extruded card + clay pod icon */}
+          <SvgCard3D
+            x={506}
+            y={18}
+            w={234}
+            h={64}
+            topFill="#e2f2d7"
+            lipFill="#aacf94"
+            icon="pod"
+            iconSize={36}
+            title="Pod A · 10.0.0.4:8080"
+            titleColor="#244019"
+            titleSize={12.4}
+            sub="UP · zone us-east-1a"
+            subColor="#3d6b26"
+            subSize={10}
+          />
 
           {/* Pulsing alert / success halo on Pod B */}
           {(isBroken || idx === 4) && (
@@ -583,7 +689,7 @@ export function DiscoveryJourneyScene({ at, onPick }: { at: number; onPick?: (id
               x="498"
               y="102"
               width="250"
-              height="84"
+              height="86"
               rx="18"
               fill="none"
               stroke={isBroken ? "#a8402f" : "#3d6b26"}
@@ -592,36 +698,65 @@ export function DiscoveryJourneyScene({ at, onPick }: { at: number; onPick?: (id
             />
           )}
 
-          {/* Pod B */}
-          <rect
-            x="506"
-            y="110"
-            width="234"
-            height="68"
-            rx="14"
-            fill={isBroken ? "#fce0dc" : idx === 4 ? "#cfe5b8" : "#e2f2d7"}
+          {/* Pod B — 3D extruded card + clay pod icon */}
+          <SvgCard3D
+            x={506}
+            y={110}
+            w={234}
+            h={68}
+            topFill={isBroken ? "#fce0dc" : idx === 4 ? "#cfe5b8" : "#e2f2d7"}
+            lipFill={isBroken ? "#e49e93" : idx === 4 ? "#9fc480" : "#aacf94"}
             stroke={isBroken ? "#a8402f" : "#2a2622"}
             strokeWidth={isBroken || idx === 4 ? 2.6 : 2.2}
+            icon="pod"
+            iconSize={38}
+            title={idx === 0 ? "Pod B · 10.0.0.5:8080" : "Pod B · 10.0.0.9:8080"}
+            titleColor={isBroken ? "#7c271b" : "#244019"}
+            titleSize={12.4}
+            sub={isBroken ? "Old .5 died! Now on .9" : idx === 0 ? "UP · hardcoded" : idx === 2 ? "registered .9 ✓" : "UP · zone us-east-1b"}
+            subColor={isBroken ? "#a8402f" : "#3d6b26"}
+            subSize={10}
           />
-          <text x="623" y="138" textAnchor="middle" fontSize="13.5" fontWeight="800" fill={isBroken ? "#7c271b" : "#244019"}>
-            {idx === 0 ? "Pod B · 10.0.0.5:8080" : "Pod B · 10.0.0.9:8080"}
-          </text>
-          <text x="623" y="159" textAnchor="middle" fontSize="10.5" fontWeight="700" fill={isBroken ? "#a8402f" : "#3d6b26"}>
-            {isBroken ? "Old .5 died! Now on .9" : idx === 0 ? "UP · hardcoded" : idx === 2 ? "registered .9 ✓" : "UP · zone us-east-1b"}
-          </text>
 
           {/* Pods C & D (autoscale step 6) */}
           {isScaled && (
             <g className={s.podEnter}>
               <use href="#sd-p-c" fill="none" stroke="#3d6b26" strokeWidth="2.6" className={s.wireFlow} />
               <use href="#sd-p-reg-c" fill="none" stroke="#8f6216" strokeWidth="2" className={s.wireFlow} />
-              <rect x="506" y="200" width="112" height="58" rx="12" fill="#cfe5b8" stroke="#3d6b26" strokeWidth="2.2" />
-              <text x="562" y="226" textAnchor="middle" fontSize="12" fontWeight="800" fill="#244019">Pod C · .12</text>
-              <text x="562" y="244" textAnchor="middle" fontSize="9.8" fontWeight="700" fill="#3d6b26">NEW · UP ✓</text>
-
-              <rect x="628" y="200" width="112" height="58" rx="12" fill="#cfe5b8" stroke="#3d6b26" strokeWidth="2.2" />
-              <text x="684" y="226" textAnchor="middle" fontSize="12" fontWeight="800" fill="#244019">Pod D · .14</text>
-              <text x="684" y="244" textAnchor="middle" fontSize="9.8" fontWeight="700" fill="#3d6b26">NEW · UP ✓</text>
+              <SvgCard3D
+                x={506}
+                y={198}
+                w={114}
+                h={58}
+                topFill="#cfe5b8"
+                lipFill="#9ac27b"
+                stroke="#3d6b26"
+                icon="pod"
+                iconSize={26}
+                title="Pod C"
+                titleColor="#244019"
+                titleSize={11.5}
+                sub=".12 · UP ✓"
+                subColor="#3d6b26"
+                subSize={9.2}
+              />
+              <SvgCard3D
+                x={626}
+                y={198}
+                w={114}
+                h={58}
+                topFill="#cfe5b8"
+                lipFill="#9ac27b"
+                stroke="#3d6b26"
+                icon="pod"
+                iconSize={26}
+                title="Pod D"
+                titleColor="#244019"
+                titleSize={11.5}
+                sub=".14 · UP ✓"
+                subColor="#3d6b26"
+                subSize={9.2}
+              />
             </g>
           )}
 
@@ -635,7 +770,7 @@ export function DiscoveryJourneyScene({ at, onPick }: { at: number; onPick?: (id
           )}
           {idx === 0 && (
             <circle r="6.5" fill="#5c86d6" stroke="#2a2622" strokeWidth="1.5">
-              <animateMotion dur="1.8s" begin="0.9s" repeatCount="indefinite">
+              <animateMotion dur="1.8s" begin="-0.9s" repeatCount="indefinite">
                 <mpath href="#sd-p-b" />
               </animateMotion>
             </circle>
@@ -648,7 +783,7 @@ export function DiscoveryJourneyScene({ at, onPick }: { at: number; onPick?: (id
                 </animateMotion>
               </circle>
               <circle r="6.5" fill="#e87a6a" stroke="#7c271b" strokeWidth="1.6">
-                <animateMotion dur="1.5s" begin="0.75s" repeatCount="indefinite" keyPoints="0;0.78;0.78" keyTimes="0;0.7;1" calcMode="linear">
+                <animateMotion dur="1.5s" begin="-0.75s" repeatCount="indefinite" keyPoints="0;0.78;0.78" keyTimes="0;0.7;1" calcMode="linear">
                   <mpath href="#sd-p-b" />
                 </animateMotion>
               </circle>
@@ -663,7 +798,7 @@ export function DiscoveryJourneyScene({ at, onPick }: { at: number; onPick?: (id
           )}
           {hasReg && (
             <circle r="5.2" fill="#f3d48a" stroke="#2a2622" strokeWidth="1.3">
-              <animateMotion dur="2.6s" begin="1.1s" repeatCount="indefinite">
+              <animateMotion dur="2.6s" begin="-1.1s" repeatCount="indefinite">
                 <mpath href="#sd-p-reg-a" />
               </animateMotion>
             </circle>
@@ -676,7 +811,7 @@ export function DiscoveryJourneyScene({ at, onPick }: { at: number; onPick?: (id
                 </animateMotion>
               </circle>
               <circle r="6.8" fill="#76c070" stroke="#2a2622" strokeWidth="1.5">
-                <animateMotion dur="1.8s" begin="0.9s" repeatCount="indefinite">
+                <animateMotion dur="1.8s" begin="-0.9s" repeatCount="indefinite">
                   <mpath href="#sd-p-lookup-rev" />
                 </animateMotion>
               </circle>
@@ -690,7 +825,7 @@ export function DiscoveryJourneyScene({ at, onPick }: { at: number; onPick?: (id
                 </animateMotion>
               </circle>
               <circle r="7" fill="#76c070" stroke="#2a2622" strokeWidth="1.5">
-                <animateMotion dur="2.0s" begin="1.0s" repeatCount="indefinite">
+                <animateMotion dur="2.0s" begin="-1.0s" repeatCount="indefinite">
                   <mpath href="#sd-p-b-rev" />
                 </animateMotion>
               </circle>
@@ -699,17 +834,17 @@ export function DiscoveryJourneyScene({ at, onPick }: { at: number; onPick?: (id
           {isScaled && (
             <>
               <circle r="6.2" fill="#76c070" stroke="#2a2622" strokeWidth="1.5">
-                <animateMotion dur="1.7s" begin="0.3s" repeatCount="indefinite">
+                <animateMotion dur="1.7s" begin="-0.3s" repeatCount="indefinite">
                   <mpath href="#sd-p-b" />
                 </animateMotion>
               </circle>
               <circle r="6.2" fill="#76c070" stroke="#2a2622" strokeWidth="1.5">
-                <animateMotion dur="1.7s" begin="0.6s" repeatCount="indefinite">
+                <animateMotion dur="1.7s" begin="-0.6s" repeatCount="indefinite">
                   <mpath href="#sd-p-c" />
                 </animateMotion>
               </circle>
               <circle r="5.2" fill="#f3d48a" stroke="#2a2622" strokeWidth="1.3">
-                <animateMotion dur="2.2s" begin="0.4s" repeatCount="indefinite">
+                <animateMotion dur="2.2s" begin="-0.4s" repeatCount="indefinite">
                   <mpath href="#sd-p-reg-c" />
                 </animateMotion>
               </circle>
@@ -726,10 +861,10 @@ export function DiscoveryJourneyScene({ at, onPick }: { at: number; onPick?: (id
             </g>
           )}
           {idx >= 2 && (
-            <g transform="translate(460, 74)">
-              <rect x="-56" y="-12" width="112" height="23" rx="11.5" fill={idx === 2 ? "#cfe5b8" : "#fff3d6"} stroke="#2a2622" strokeWidth="1.5" />
-              <text x="0" y="3.8" textAnchor="middle" fontSize="9.8" fontWeight="800" fill="#2a2622">
-                {idx === 2 ? "1. POST /register" : "heartbeat 5 s"}
+            <g transform="translate(462, 95)">
+              <rect x="-48" y="-11.5" width="96" height="22" rx="11" fill={idx === 2 ? "#cfe5b8" : "#fff3d6"} stroke="#2a2622" strokeWidth="1.5" />
+              <text x="0" y="3.5" textAnchor="middle" fontSize="9.2" fontWeight="800" fill="#2a2622">
+                {idx === 2 ? "1. POST /reg" : "heartbeat 5 s"}
               </text>
             </g>
           )}
@@ -994,24 +1129,33 @@ export function DiscoveryLifecycleScene({ at, onPick }: { at: number; onPick?: (
             <use href="#sd-lc-reg-b" fill="none" stroke="#2f4f9a" strokeWidth="3.1" className={s.wireFlow} />
           )}
 
-          {/* Checkout Caller */}
-          <rect x="20" y="92" width="148" height="84" rx="16" fill="#dfebf9" stroke="#2a2622" strokeWidth="2.4" />
-          <text x="94" y="122" textAnchor="middle" fontSize="14.5" fontWeight="800" fill="#1e3568">Checkout svc</text>
-          <text x="94" y="142" textAnchor="middle" fontSize="10.8" fontWeight="700" fill={isStale ? "#a8402f" : "#2f4f9a"}>
-            gets: [{st.callerGets}]
-          </text>
-          <text x="94" y="159" textAnchor="middle" fontSize="9.8" fill="#4f473f">
-            {isStale ? "retries Pod A on fail" : isGraceful ? "0 failed orders!" : "calls payments"}
-          </text>
+          {/* Checkout Caller — 3D card + clay icon */}
+          <SvgCard3D
+            x={16}
+            y={90}
+            w={152}
+            h={86}
+            topFill="#dfebf9"
+            lipFill="#a9c2e6"
+            icon="caller"
+            iconSize={34}
+            title="Checkout"
+            titleColor="#1e3568"
+            titleSize={13.5}
+            sub={`gets: [${st.callerGets}]`}
+            subColor={isStale ? "#a8402f" : "#2f4f9a"}
+            subSize={9.8}
+            extra={isStale ? "retries Pod A" : isGraceful ? "0 failed orders!" : "calls payments"}
+          />
 
-          {/* Pulsing halo on Registry during Register / Stale / Evict */}
+          {/* Pulsing halo on Registry during Register / Stale / Graceful */}
           {(idx === 0 || isStale || isGraceful) && (
             <rect
-              x="266"
+              x="262"
               y="14"
-              width="154"
+              width="166"
               height="104"
-              rx="24"
+              rx="20"
               fill="none"
               stroke={isStale ? "#b7852b" : isGraceful ? "#2f4f9a" : "#3d6b26"}
               strokeWidth="2.6"
@@ -1019,23 +1163,42 @@ export function DiscoveryLifecycleScene({ at, onPick }: { at: number; onPick?: (
             />
           )}
 
-          {/* Registry cylinder */}
-          <path d="M 274 32 v66 a69 14 0 0 0 138 0 v-66 Z" fill="#f3d48a" stroke="#2a2622" strokeWidth="2.4" />
-          <ellipse cx="343" cy="32" rx="69" ry="14" fill="#fff3d6" stroke="#2a2622" strokeWidth="2.4" />
-          <text x="343" y="66" textAnchor="middle" fontSize="14" fontWeight="800" fill="#6b4910">Registry</text>
-          <text x="343" y="84" textAnchor="middle" fontSize="10.5" fontWeight="700" fill={isStale ? "#a8402f" : "#6b4910"}>
-            {isEvicted || isGraceful ? "payments: [A]" : "payments: [A, B]"}
-          </text>
-          <text x="343" y="99" textAnchor="middle" fontSize="9.5" fontWeight="800" fill={isStale ? "#7c271b" : "#8f6216"}>
-            B TTL: {st.ttlLeft}
-          </text>
+          {/* Registry — 3D card + clay cylinder icon */}
+          <SvgCard3D
+            x={268}
+            y={22}
+            w={154}
+            h={88}
+            topFill="#fff3d6"
+            lipFill="#e4be6c"
+            icon="registry"
+            iconSize={44}
+            title="Registry"
+            titleColor="#6b4910"
+            titleSize={13.5}
+            sub={isEvicted || isGraceful ? "list: [A]" : "list: [A, B]"}
+            subColor={isStale ? "#a8402f" : "#6b4910"}
+            subSize={10}
+            extra={`B TTL: ${st.ttlLeft}`}
+          />
 
-          {/* Pod A (always healthy) */}
-          <rect x="508" y="22" width="232" height="68" rx="14" fill="#e2f2d7" stroke="#2a2622" strokeWidth="2.2" />
-          <text x="624" y="49" textAnchor="middle" fontSize="13.5" fontWeight="800" fill="#244019">Pod A · 10.0.0.4</text>
-          <text x="624" y="69" textAnchor="middle" fontSize="10.5" fontWeight="700" fill="#3d6b26">
-            {isEvicted || isGraceful ? "♥ UP · handles 100% traffic" : "♥ UP · beats every 5 s"}
-          </text>
+          {/* Pod A — always healthy */}
+          <SvgCard3D
+            x={508}
+            y={20}
+            w={232}
+            h={68}
+            topFill="#e2f2d7"
+            lipFill="#aacf94"
+            icon="pod"
+            iconSize={36}
+            title="Pod A · 10.0.0.4"
+            titleColor="#244019"
+            titleSize={12.8}
+            sub={isEvicted || isGraceful ? "♥ UP · 100% traffic" : "♥ UP · beats every 5 s"}
+            subColor="#3d6b26"
+            subSize={9.8}
+          />
 
           {/* Pulsing halo on Pod B when crashing / stale / graceful */}
           {(isStale || isGraceful) && (
@@ -1043,7 +1206,7 @@ export function DiscoveryLifecycleScene({ at, onPick }: { at: number; onPick?: (
               x="500"
               y="128"
               width="248"
-              height="92"
+              height="94"
               rx="18"
               fill="none"
               stroke={isStale ? "#a8402f" : "#2f4f9a"}
@@ -1053,52 +1216,45 @@ export function DiscoveryLifecycleScene({ at, onPick }: { at: number; onPick?: (
           )}
 
           {/* Pod B (transforms per lifecycle stage!) */}
-          <rect
-            x="508"
-            y="136"
-            width="232"
-            height="76"
-            rx="14"
-            fill={isStale ? "#fce0dc" : isEvicted ? "#f2efe9" : isGraceful ? "#dfebf9" : "#e2f2d7"}
+          <SvgCard3D
+            x={508}
+            y={136}
+            w={232}
+            h={76}
+            topFill={isStale ? "#fce0dc" : isEvicted ? "#f2efe9" : isGraceful ? "#dfebf9" : "#e2f2d7"}
+            lipFill={isStale ? "#e49e93" : isEvicted ? "#d8d1c6" : isGraceful ? "#a9c2e6" : "#aacf94"}
             stroke={isStale ? "#a8402f" : isEvicted ? "#b8ab9a" : isGraceful ? "#2f4f9a" : "#2a2622"}
             strokeWidth={isEvicted ? 2 : 2.5}
-            strokeDasharray={isEvicted ? "6 4" : undefined}
+            dashed={isEvicted}
+            dim={isEvicted}
+            icon="pod"
+            iconSize={38}
+            title="Pod B · 10.0.0.5"
+            titleColor={isStale ? "#7c271b" : isEvicted ? "#8b8176" : isGraceful ? "#1e3568" : "#244019"}
+            titleSize={12.8}
+            sub={
+              idx === 0
+                ? "Booted → registering"
+                : idx === 1
+                  ? "♥ beat every 5 s"
+                  : idx === 2
+                    ? "✕ CRASHED (silent)"
+                    : idx === 3
+                      ? "✕ DEAD · 2 missed!"
+                      : idx === 4
+                        ? "Evicted ✓"
+                        : "Draining → exit"
+            }
+            subColor={isStale ? "#a8402f" : isEvicted ? "#8b8176" : isGraceful ? "#2f4f9a" : "#3d6b26"}
+            subSize={10}
+            extra={
+              isStale
+                ? "can't say goodbye!"
+                : isGraceful
+                  ? "deregistered first!"
+                  : undefined
+            }
           />
-          <text
-            x="624"
-            y="165"
-            textAnchor="middle"
-            fontSize="13.5"
-            fontWeight="800"
-            fill={isStale ? "#7c271b" : isEvicted ? "#8b8176" : isGraceful ? "#1e3568" : "#244019"}
-          >
-            Pod B · 10.0.0.5
-          </text>
-          <text
-            x="624"
-            y="185"
-            textAnchor="middle"
-            fontSize="10.5"
-            fontWeight="700"
-            fill={isStale ? "#a8402f" : isEvicted ? "#8b8176" : isGraceful ? "#2f4f9a" : "#3d6b26"}
-          >
-            {idx === 0 && "Booted → sending register"}
-            {idx === 1 && "♥ Alive → sending beat every 5 s"}
-            {idx === 2 && "✕ CRASHED! (silent death)"}
-            {idx === 3 && "✕ DEAD — 2 beats missed!"}
-            {idx === 4 && "Evicted from Registry ✓"}
-            {idx === 5 && "Draining active calls → exit"}
-          </text>
-          {isStale && (
-            <text x="624" y="201" textAnchor="middle" fontSize="9.5" fontWeight="800" fill="#a8402f">
-              cannot send DELETE /deregister
-            </text>
-          )}
-          {isGraceful && (
-            <text x="624" y="201" textAnchor="middle" fontSize="9.5" fontWeight="800" fill="#2f4f9a">
-              tells Registry goodbye first!
-            </text>
-          )}
 
           {/* Small status text directly below diagram */}
           <text x="380" y="238" textAnchor="middle" fontSize="11" fontWeight="700" fill={isStale ? "#a8402f" : "#6f665c"}>
@@ -1112,7 +1268,7 @@ export function DiscoveryLifecycleScene({ at, onPick }: { at: number; onPick?: (
 
           {/* Animated packet dots painted BEFORE pills so labels stay crisp */}
           <circle r="5.2" fill="#f3d48a" stroke="#2a2622" strokeWidth="1.3">
-            <animateMotion dur="2.6s" begin="0.8s" repeatCount="indefinite">
+            <animateMotion dur="2.6s" begin="-0.8s" repeatCount="indefinite">
               <mpath href="#sd-lc-reg-a" />
             </animateMotion>
           </circle>
@@ -1129,7 +1285,7 @@ export function DiscoveryLifecycleScene({ at, onPick }: { at: number; onPick?: (
                 </animateMotion>
               </circle>
               <circle r="6.2" fill="#5c86d6" stroke="#2a2622" strokeWidth="1.4">
-                <animateMotion dur="2.1s" begin="0.6s" repeatCount="indefinite">
+                <animateMotion dur="2.1s" begin="-0.6s" repeatCount="indefinite">
                   <mpath href="#sd-lc-b" />
                 </animateMotion>
               </circle>
@@ -1143,7 +1299,7 @@ export function DiscoveryLifecycleScene({ at, onPick }: { at: number; onPick?: (
                 </animateMotion>
               </circle>
               <circle r="6.2" fill="#e87a6a" stroke="#7c271b" strokeWidth="1.5">
-                <animateMotion dur="1.5s" begin="0.75s" repeatCount="indefinite" keyPoints="0;0.82;0.82" keyTimes="0;0.72;1" calcMode="linear">
+                <animateMotion dur="1.5s" begin="-0.75s" repeatCount="indefinite" keyPoints="0;0.82;0.82" keyTimes="0;0.72;1" calcMode="linear">
                   <mpath href="#sd-lc-b" />
                 </animateMotion>
               </circle>
@@ -1407,22 +1563,61 @@ export function DiscoveryProbesScene({ at, onPick }: { at: number; onPick?: (idx
             <use href="#sd-pr-live" fill="none" stroke="#a8402f" strokeWidth="3" className={s.wireFlow} />
             <use href="#sd-pr-ready" fill="none" stroke="#b7852b" strokeWidth="2.4" className={s.wireFlow} />
 
-            {/* Users / Load Balancer */}
-            <rect x="20" y="102" width="144" height="82" rx="16" fill="#dfebf9" stroke="#2a2622" strokeWidth="2.4" />
-            <text x="92" y="132" textAnchor="middle" fontSize="14" fontWeight="800" fill="#1e3568">Users / LB</text>
-            <text x="92" y="151" textAnchor="middle" fontSize="10.5" fontWeight="700" fill="#3d6b26">100% → Pod A</text>
-            <text x="92" y="167" textAnchor="middle" fontSize="9.8" fill="#4f473f">Pod B skipped</text>
+            {/* Users / Load Balancer — 3D card + router clay icon */}
+            <SvgCard3D
+              x={16}
+              y={100}
+              w={148}
+              h={84}
+              topFill="#dfebf9"
+              lipFill="#a9c2e6"
+              icon="router"
+              iconSize={34}
+              title="Users / LB"
+              titleColor="#1e3568"
+              titleSize={12.8}
+              sub="100% → Pod A"
+              subColor="#3d6b26"
+              subSize={9.8}
+              extra="skips Pod B"
+            />
 
-            {/* Kubelet (orchestrator health checker) */}
-            <rect x="234" y="76" width="124" height="72" rx="15" fill="#fff3d6" stroke="#2a2622" strokeWidth="2.4" />
-            <text x="296" y="104" textAnchor="middle" fontSize="13.5" fontWeight="800" fill="#6b4910">Kubelet</text>
-            <text x="296" y="121" textAnchor="middle" fontSize="9.8" fontWeight="700" fill="#8f6216">health checker</text>
-            <text x="296" y="135" textAnchor="middle" fontSize="9.2" fill="#6b4910">pings every 5 s</text>
+            {/* Kubelet — 3D card + health probe shield icon */}
+            <SvgCard3D
+              x={216}
+              y={74}
+              w={144}
+              h={74}
+              topFill="#fff3d6"
+              lipFill="#e4be6c"
+              icon="kubelet"
+              iconSize={36}
+              title="Kubelet"
+              titleColor="#6b4910"
+              titleSize={12.8}
+              sub="health probe"
+              subColor="#8f6216"
+              subSize={9.6}
+              extra="every 5 s"
+            />
 
             {/* Pod A (healthy) */}
-            <rect x="476" y="20" width="260" height="68" rx="14" fill="#e2f2d7" stroke="#2a2622" strokeWidth="2.2" />
-            <text x="606" y="48" textAnchor="middle" fontSize="13.5" fontWeight="800" fill="#244019">Pod A · Serving Users ✓</text>
-            <text x="606" y="67" textAnchor="middle" fontSize="10.5" fontWeight="700" fill="#3d6b26">/livez 200 · /readyz 200</text>
+            <SvgCard3D
+              x={476}
+              y={18}
+              w={260}
+              h={68}
+              topFill="#e2f2d7"
+              lipFill="#aacf94"
+              icon="pod"
+              iconSize={36}
+              title="Pod A · Serving ✓"
+              titleColor="#244019"
+              titleSize={13}
+              sub="/livez 200 · /readyz 200"
+              subColor="#3d6b26"
+              subSize={10}
+            />
 
             {/* Pulsing red alert halo on Pod B */}
             <rect x="468" y="110" width="276" height="106" rx="18" fill="none" stroke="#a8402f" strokeWidth="2.8" className={s.pulseHalo} />
@@ -1455,7 +1650,7 @@ export function DiscoveryProbesScene({ at, onPick }: { at: number; onPick?: (idx
               <animateMotion dur="1.4s" repeatCount="indefinite"><mpath href="#sd-pr-live" /></animateMotion>
             </circle>
             <circle r="5.5" fill="#f3d48a" stroke="#6b4910" strokeWidth="1.4">
-              <animateMotion dur="1.8s" begin="0.5s" repeatCount="indefinite"><mpath href="#sd-pr-ready" /></animateMotion>
+              <animateMotion dur="1.8s" begin="-0.5s" repeatCount="indefinite"><mpath href="#sd-pr-ready" /></animateMotion>
             </circle>
 
             {/* Crisp pills */}
@@ -1489,22 +1684,61 @@ export function DiscoveryProbesScene({ at, onPick }: { at: number; onPick?: (idx
             <use href="#sd-wm-live" fill="none" stroke="#3d6b26" strokeWidth="2.8" className={s.wireFlow} />
             <use href="#sd-wm-ready" fill="none" stroke="#b7852b" strokeWidth="2.8" className={s.wireFlow} />
 
-            {/* Users / Load Balancer */}
-            <rect x="20" y="102" width="144" height="82" rx="16" fill="#dfebf9" stroke="#2a2622" strokeWidth="2.4" />
-            <text x="92" y="132" textAnchor="middle" fontSize="14" fontWeight="800" fill="#1e3568">Users / LB</text>
-            <text x="92" y="151" textAnchor="middle" fontSize="10.5" fontWeight="700" fill="#3d6b26">100% → Pod A</text>
-            <text x="92" y="167" textAnchor="middle" fontSize="9.8" fill="#8f6216">holds Pod B traffic</text>
+            {/* Users / Load Balancer — 3D card + router icon */}
+            <SvgCard3D
+              x={16}
+              y={100}
+              w={148}
+              h={84}
+              topFill="#dfebf9"
+              lipFill="#a9c2e6"
+              icon="router"
+              iconSize={34}
+              title="Users / LB"
+              titleColor="#1e3568"
+              titleSize={12.8}
+              sub="100% → Pod A"
+              subColor="#3d6b26"
+              subSize={9.8}
+              extra="holds Pod B"
+            />
 
-            {/* Kubelet */}
-            <rect x="234" y="76" width="124" height="72" rx="15" fill="#fff3d6" stroke="#2a2622" strokeWidth="2.4" />
-            <text x="296" y="104" textAnchor="middle" fontSize="13.5" fontWeight="800" fill="#6b4910">Kubelet</text>
-            <text x="296" y="121" textAnchor="middle" fontSize="9.8" fontWeight="700" fill="#8f6216">health checker</text>
-            <text x="296" y="135" textAnchor="middle" fontSize="9.2" fill="#6b4910">keeps Pod B alive</text>
+            {/* Kubelet — 3D card + health probe shield icon */}
+            <SvgCard3D
+              x={216}
+              y={74}
+              w={144}
+              h={74}
+              topFill="#fff3d6"
+              lipFill="#e4be6c"
+              icon="kubelet"
+              iconSize={36}
+              title="Kubelet"
+              titleColor="#6b4910"
+              titleSize={12.8}
+              sub="health probe"
+              subColor="#8f6216"
+              subSize={9.6}
+              extra="keeps B alive"
+            />
 
             {/* Pod A */}
-            <rect x="476" y="20" width="260" height="68" rx="14" fill="#e2f2d7" stroke="#2a2622" strokeWidth="2.2" />
-            <text x="606" y="48" textAnchor="middle" fontSize="13.5" fontWeight="800" fill="#244019">Pod A · Serving Users ✓</text>
-            <text x="606" y="67" textAnchor="middle" fontSize="10.5" fontWeight="700" fill="#3d6b26">cache hot · handles live traffic</text>
+            <SvgCard3D
+              x={476}
+              y={18}
+              w={260}
+              h={68}
+              topFill="#e2f2d7"
+              lipFill="#aacf94"
+              icon="pod"
+              iconSize={36}
+              title="Pod A · Serving ✓"
+              titleColor="#244019"
+              titleSize={13}
+              sub="cache hot · live traffic"
+              subColor="#3d6b26"
+              subSize={10}
+            />
 
             {/* Gate icon stopping user traffic on wire to Pod B */}
             <g transform="translate(260, 162)">
@@ -1528,7 +1762,7 @@ export function DiscoveryProbesScene({ at, onPick }: { at: number; onPick?: (idx
               <animateMotion dur="1.5s" repeatCount="indefinite"><mpath href="#sd-wm-live" /></animateMotion>
             </circle>
             <circle r="5.8" fill="#f3d48a" stroke="#6b4910" strokeWidth="1.4">
-              <animateMotion dur="1.7s" begin="0.5s" repeatCount="indefinite"><mpath href="#sd-wm-ready" /></animateMotion>
+              <animateMotion dur="1.7s" begin="-0.5s" repeatCount="indefinite"><mpath href="#sd-wm-ready" /></animateMotion>
             </circle>
 
             {/* Pills */}
@@ -1555,11 +1789,24 @@ export function DiscoveryProbesScene({ at, onPick }: { at: number; onPick?: (idx
             <rect x="30" y="22" width="188" height="24" rx="12" fill="#f3c9c2" stroke="#a8402f" strokeWidth="1.5" />
             <text x="124" y="38" textAnchor="middle" fontSize="10.5" fontWeight="800" fill="#7c271b">✕ BAD: /livez runs SELECT 1</text>
 
-            {/* Shared DB cylinder (left) */}
-            <path d="M 142 74 v34 a50 11 0 0 0 100 0 v-34 Z" fill="#f3c9c2" stroke="#a8402f" strokeWidth="2.2" />
-            <ellipse cx="192" cy="74" rx="50" ry="11" fill="#fce0dc" stroke="#a8402f" strokeWidth="2.2" />
-            <text x="192" y="95" textAnchor="middle" fontSize="11.5" fontWeight="800" fill="#7c271b">Postgres DB</text>
-            <text x="192" y="109" textAnchor="middle" fontSize="9.2" fontWeight="700" fill="#a8402f">8 s failover!</text>
+            {/* Shared DB 3D card + clay cylinder icon (left) */}
+            <SvgCard3D
+              x={116}
+              y={52}
+              w={154}
+              h={62}
+              topFill="#fce0dc"
+              lipFill="#e49e93"
+              stroke="#a8402f"
+              icon="database"
+              iconSize={34}
+              title="Postgres DB"
+              titleColor="#7c271b"
+              titleSize={11.8}
+              sub="8 s failover!"
+              subColor="#a8402f"
+              subSize={9.4}
+            />
 
             {/* Failure fan-out lines to ALL 4 pod groups */}
             <path d="M 164 118 L 62 152" stroke="#a8402f" strokeWidth="2.2" className={s.wireFlow} />
@@ -1586,11 +1833,23 @@ export function DiscoveryProbesScene({ at, onPick }: { at: number; onPick?: (idx
             <rect x="406" y="22" width="198" height="24" rx="12" fill="#cfe5b8" stroke="#3d6b26" strokeWidth="1.5" />
             <text x="505" y="38" textAnchor="middle" fontSize="10.5" fontWeight="800" fill="#244019">✓ GOOD: Local /livez only</text>
 
-            {/* Shared DB cylinder (right) */}
-            <path d="M 518 74 v34 a50 11 0 0 0 100 0 v-34 Z" fill="#d3c3f0" stroke="#2a2622" strokeWidth="2.2" />
-            <ellipse cx="568" cy="74" rx="50" ry="11" fill="#f2eaf9" stroke="#2a2622" strokeWidth="2.2" />
-            <text x="568" y="95" textAnchor="middle" fontSize="11.5" fontWeight="800" fill="#2a2622">Postgres DB</text>
-            <text x="568" y="109" textAnchor="middle" fontSize="9.2" fontWeight="700" fill="#a8402f">8 s failover!</text>
+            {/* Shared DB 3D card + clay cylinder icon (right) */}
+            <SvgCard3D
+              x={492}
+              y={52}
+              w={154}
+              h={62}
+              topFill="#f2eaf9"
+              lipFill="#c3afe4"
+              icon="database"
+              iconSize={34}
+              title="Postgres DB"
+              titleColor="#2a2622"
+              titleSize={11.8}
+              sub="8 s failover!"
+              subColor="#a8402f"
+              subSize={9.4}
+            />
 
             {/* Cut barrier badge: NO /livez wire to DB */}
             <rect x="462" y="125" width="212" height="20" rx="10" fill="#fff" stroke="#3d6b26" strokeWidth="1.5" strokeDasharray="4 3" />
@@ -1665,6 +1924,358 @@ export function DiscoveryProbesScene({ at, onPick }: { at: number; onPick?: (idx
           <div className={s.conBox}>
             <b>⚠ Watch out:</b> {c.con}
           </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ---------- 4. BESPOKE 3D CHOOSE SCENE FOR SERVICE DISCOVERY (Step 5) ---------- */
+
+const SD_CHOOSE = [
+  {
+    id: "static",
+    num: "Case 1",
+    icon: "dns" as const,
+    title: "3 static internal servers",
+    signal: "IPs rarely change",
+    bestFit: "Simple DNS / config",
+    plainWhy: "If servers barely ever move or restart, setting up a whole Registry cluster is like buying a tour bus just to drive 2 friends to dinner. A plain DNS name or config file works great!",
+    switchWhen: "Switch to platform discovery once services start deploying daily or autoscaling.",
+    chain: ["Caller", "DNS name (30 s TTL)", "3 calm servers"],
+  },
+  {
+    id: "k8s",
+    num: "Case 2",
+    icon: "router" as const,
+    title: "Kubernetes with autoscaling",
+    signal: "Pods scale 4 → 40 daily",
+    bestFit: "Server-side K8s Svc",
+    plainWhy: "Your app just calls one easy name (payments:8080). Kubernetes tracks every booting or dying pod, checks /readyz, and routes only to healthy pods — zero SDKs in your code!",
+    switchWhen: "If traffic spans multiple clouds/clusters, add a gateway or service mesh on top.",
+    chain: ["Caller", "K8s Svc (router)", "Ready pods only ✓"],
+  },
+  {
+    id: "multi",
+    num: "Case 3",
+    icon: "registry" as const,
+    title: "Multi-region, 20 teams",
+    signal: "Fast churn · low latency",
+    bestFit: "Client-side Registry",
+    plainWhy: "When you need absolute minimum latency with no middle router hop across different clouds, callers ask Consul/Eureka directly and dial the fastest healthy pod.",
+    switchWhen: "If everyone consolidates into Kubernetes, use its built-in server-side discovery instead.",
+    chain: ["Caller", "1. Ask Registry", "2. Direct call (0 hop)"],
+  },
+  {
+    id: "outage",
+    num: "Case 4",
+    icon: "kubelet" as const,
+    title: "Registry goes down (2 min)!",
+    signal: "Discovery outage!",
+    bestFit: "Cached last-known list",
+    plainWhy: "Even if the phonebook vanishes for 2 minutes, the friends (pods) are still alive! Keep calling the list you saved 40 seconds ago + retry in the background so shoppers feel nothing.",
+    switchWhen: "If the saved list is hours old and many pods moved, fail fast with a circuit breaker.",
+    chain: ["Registry DOWN ✕", "Use 40 s Cache", "Traffic keeps flowing ✓"],
+  },
+] as const;
+
+export function DiscoveryChooseScene({ at, onPick }: { at: number; onPick?: (idx: number) => void }) {
+  const [manual, setManual] = useState<{ at: number; idx: number } | null>(null);
+  const idx = Math.min(Math.max(0, manual && manual.at === at ? manual.idx : at), SD_CHOOSE.length - 1);
+  const ch = SD_CHOOSE[idx];
+  const pick = (i: number) => {
+    setManual({ at, idx: i });
+    onPick?.(i);
+  };
+
+  return (
+    <div className={s.wrap}>
+      <div className={s.chooseGrid} role="group" aria-label="Choose a service discovery scenario">
+        {SD_CHOOSE.map((c, i) => (
+          <button
+            key={c.id}
+            type="button"
+            className={s.chooseCard}
+            data-active={idx === i}
+            data-point-now={idx === i ? "" : undefined}
+            data-point-under={idx === i ? "" : undefined}
+            onClick={() => pick(i)}
+          >
+            <div className={s.chooseTop}>
+              <Icon3D name={c.icon} size={30} medallion />
+              <span className={s.chooseNum}>{c.num}</span>
+            </div>
+            <div className={s.chooseTitle}>{c.title}</div>
+            <div className={s.chooseFit}>→ {c.bestFit}</div>
+          </button>
+        ))}
+      </div>
+
+      <div className={s.canvasCard}>
+        {/* Case flow tracker */}
+        <div className={s.journeyStrip}>
+          <span style={{ fontSize: 10, textTransform: "uppercase", letterSpacing: "0.05em", color: "#8b8176", marginRight: 2 }}>
+            Winner:
+          </span>
+          {ch.chain.map((step, si) => (
+            <span key={step} style={{ display: "inline-flex", alignItems: "center", gap: 5 }}>
+              <span
+                className={s.journeyChip}
+                data-state={ch.id === "outage" && si === 0 ? "bad" : si === ch.chain.length - 1 ? "active" : "done"}
+              >
+                {step}
+              </span>
+              {si < ch.chain.length - 1 && <span className={s.journeyArrow} aria-hidden>→</span>}
+            </span>
+          ))}
+        </div>
+
+        {/* Custom animated 3D SVG for EACH case */}
+        {ch.id === "static" && (
+          <svg className={s.svg} viewBox="0 0 760 176" role="img" aria-label="Simple DNS lookup pointing to 3 stable internal servers">
+            <defs>
+              <path id="sd-ch-st-1" d="M 190 88 L 288 88" />
+              <path id="sd-ch-st-2" d="M 472 88 L 548 88" />
+            </defs>
+            <use href="#sd-ch-st-1" stroke="#8f6216" strokeWidth="2.8" className={s.wireFlow} />
+            <use href="#sd-ch-st-2" stroke="#3d6b26" strokeWidth="2.8" className={s.wireFlow} />
+            <circle r="6" fill="#f3d48a" stroke="#2a2622" strokeWidth="1.4"><animateMotion dur="1.8s" repeatCount="indefinite"><mpath href="#sd-ch-st-1" /></animateMotion></circle>
+            <circle r="6" fill="#76c070" stroke="#2a2622" strokeWidth="1.4"><animateMotion dur="1.6s" begin="-0.5s" repeatCount="indefinite"><mpath href="#sd-ch-st-2" /></animateMotion></circle>
+            <SvgCard3D x={20} y={48} w={170} h={80} topFill="#dfebf9" lipFill="#a9c2e6" icon="caller" iconSize={38} title="Caller app" titleColor="#1e3568" titleSize={13} sub="reports.internal" subColor="#2f4f9a" subSize={10} />
+            <SvgCard3D x={288} y={44} w={184} h={88} topFill="#fff3d6" lipFill="#e4be6c" icon="dns" iconSize={44} title="Plain DNS" titleColor="#6b4910" titleSize={13} sub="TTL: 30 s" subColor="#8f6216" subSize={10} extra="no registry needed!" />
+            <SvgCard3D x={548} y={14} w={192} h={44} topFill="#e2f2d7" lipFill="#aacf94" icon="pod" iconSize={24} title="Report VM 1" titleColor="#244019" titleSize={11.5} sub="10.0.1.10" subSize={9} />
+            <SvgCard3D x={548} y={66} w={192} h={44} topFill="#e2f2d7" lipFill="#aacf94" icon="pod" iconSize={24} title="Report VM 2" titleColor="#244019" titleSize={11.5} sub="10.0.1.11" subSize={9} />
+            <SvgCard3D x={548} y={118} w={192} h={44} topFill="#e2f2d7" lipFill="#aacf94" icon="pod" iconSize={24} title="Report VM 3" titleColor="#244019" titleSize={11.5} sub="10.0.1.12" subSize={9} />
+          </svg>
+        )}
+
+        {ch.id === "k8s" && (
+          <svg className={s.svg} viewBox="0 0 760 176" role="img" aria-label="Server-side Kubernetes Service router forwarding to ready pods and skipping unready pod">
+            <defs>
+              <path id="sd-ch-k-in" d="M 190 88 L 280 88" />
+              <path id="sd-ch-k-1" d="M 476 74 L 548 42" />
+              <path id="sd-ch-k-2" d="M 476 92 L 548 92" />
+              <path id="sd-ch-k-3" d="M 476 110 L 548 142" />
+            </defs>
+            <use href="#sd-ch-k-in" stroke="#2f4f9a" strokeWidth="3" className={s.wireFlow} />
+            <use href="#sd-ch-k-1" stroke="#3d6b26" strokeWidth="2.8" className={s.wireFlow} />
+            <use href="#sd-ch-k-2" stroke="#3d6b26" strokeWidth="2.8" className={s.wireFlow} />
+            <use href="#sd-ch-k-3" stroke="#cdbfab" strokeWidth="2" strokeDasharray="4 4" />
+            <circle r="6.2" fill="#5c86d6" stroke="#2a2622" strokeWidth="1.4"><animateMotion dur="1.6s" repeatCount="indefinite"><mpath href="#sd-ch-k-in" /></animateMotion></circle>
+            <circle r="5.8" fill="#76c070" stroke="#2a2622" strokeWidth="1.4"><animateMotion dur="1.4s" begin="-0.3s" repeatCount="indefinite"><mpath href="#sd-ch-k-1" /></animateMotion></circle>
+            <circle r="5.8" fill="#76c070" stroke="#2a2622" strokeWidth="1.4"><animateMotion dur="1.4s" begin="-0.8s" repeatCount="indefinite"><mpath href="#sd-ch-k-2" /></animateMotion></circle>
+            <SvgCard3D x={20} y={48} w={170} h={80} topFill="#dfebf9" lipFill="#a9c2e6" icon="caller" iconSize={38} title="Checkout" titleColor="#1e3568" titleSize={13} sub="payments:8080" subColor="#2f4f9a" subSize={10} extra="0 SDKs needed!" />
+            <SvgCard3D x={280} y={44} w={196} h={88} topFill="#fee6cc" lipFill="#e4ae7c" icon="router" iconSize={44} title="K8s Service" titleColor="#7a3b0e" titleSize={13} sub="picks ready pods" subColor="#9a4f17" subSize={10} extra="auto-updated" />
+            <SvgCard3D x={548} y={14} w={192} h={46} topFill="#e2f2d7" lipFill="#aacf94" icon="pod" iconSize={26} title="Pod A · Ready" titleColor="#244019" titleSize={11.5} sub="200 OK" subColor="#3d6b26" subSize={9.2} />
+            <SvgCard3D x={548} y={68} w={192} h={46} topFill="#e2f2d7" lipFill="#aacf94" icon="pod" iconSize={26} title="Pod B · Ready" titleColor="#244019" titleSize={11.5} sub="200 OK" subColor="#3d6b26" subSize={9.2} />
+            <SvgCard3D x={548} y={122} w={192} h={44} topFill="#fce0dc" lipFill="#e49e93" stroke="#a8402f" dashed dim icon="pod" iconSize={24} title="Pod C · Warming" titleColor="#7c271b" titleSize={11} sub="skipped (503)" subColor="#a8402f" subSize={9} />
+          </svg>
+        )}
+
+        {ch.id === "multi" && (
+          <svg className={s.svg} viewBox="0 0 760 176" role="img" aria-label="Client-side discovery: caller queries replicated Registry then connects directly to the nearest healthy pod">
+            <defs>
+              <path id="sd-ch-m-q" d="M 192 70 C 232 70, 238 44, 286 44" />
+              <path id="sd-ch-m-d" d="M 192 108 L 538 118" />
+            </defs>
+            <use href="#sd-ch-m-q" fill="none" stroke="#8f6216" strokeWidth="2.4" className={s.wireFlow} />
+            <use href="#sd-ch-m-d" fill="none" stroke="#3d6b26" strokeWidth="3.2" className={s.wireFlow} />
+            <circle r="5.5" fill="#f3d48a" stroke="#2a2622" strokeWidth="1.4"><animateMotion dur="1.7s" repeatCount="indefinite"><mpath href="#sd-ch-m-q" /></animateMotion></circle>
+            <circle r="6.5" fill="#76c070" stroke="#2a2622" strokeWidth="1.5"><animateMotion dur="1.6s" begin="-0.4s" repeatCount="indefinite"><mpath href="#sd-ch-m-d" /></animateMotion></circle>
+            <SvgCard3D x={20} y={48} w={172} h={84} topFill="#dfebf9" lipFill="#a9c2e6" icon="caller" iconSize={38} title="Caller SDK" titleColor="#1e3568" titleSize={13} sub="caches + picks" subColor="#2f4f9a" subSize={9.8} extra="0 proxy hop!" />
+            <SvgCard3D x={286} y={14} w={194} h={74} topFill="#fff3d6" lipFill="#e4be6c" icon="registry" iconSize={40} title="Consul / etcd" titleColor="#6b4910" titleSize={12.8} sub="1. list live IPs" subColor="#8f6216" subSize={9.8} extra="multi-region" />
+            <g transform="translate(370, 120)">
+              <rect x="-78" y="-12" width="156" height="23" rx="11.5" fill="#cfe5b8" stroke="#3d6b26" strokeWidth="1.6" />
+              <text x="0" y="3.5" textAnchor="middle" fontSize="9.8" fontWeight="800" fill="#244019">2. direct call (fastest ✓)</text>
+            </g>
+            <SvgCard3D x={538} y={84} w={202} h={70} topFill="#e2f2d7" lipFill="#aacf94" icon="pod" iconSize={38} title="Nearest Pod" titleColor="#244019" titleSize={12.8} sub="us-east · 4 ms" subColor="#3d6b26" subSize={10} />
+          </svg>
+        )}
+
+        {ch.id === "outage" && (
+          <svg className={s.svg} viewBox="0 0 760 184" role="img" aria-label="Registry outage fallback: Registry is unreachable, so Checkout serves safely from its 40-second cached list">
+            <defs>
+              <path id="sd-ch-o-r" d="M 192 78 C 232 78, 238 48, 286 48" />
+              <path id="sd-ch-o-c" d="M 192 122 L 538 122" />
+            </defs>
+            <use href="#sd-ch-o-r" fill="none" stroke="#a8402f" strokeWidth="2.2" strokeDasharray="4 4" />
+            <use href="#sd-ch-o-c" fill="none" stroke="#3d6b26" strokeWidth="3.2" className={s.wireFlow} />
+            <circle r="6.4" fill="#76c070" stroke="#2a2622" strokeWidth="1.5"><animateMotion dur="1.5s" repeatCount="indefinite"><mpath href="#sd-ch-o-c" /></animateMotion></circle>
+            <SvgCard3D x={20} y={56} w={172} h={92} topFill="#dfebf9" lipFill="#a9c2e6" icon="caller" iconSize={38} title="Checkout" titleColor="#1e3568" titleSize={13} sub="Local Cache ✓" subColor="#3d6b26" subSize={10} extra="40 s old list" />
+            <SvgCard3D x={286} y={14} w={194} h={72} topFill="#fce0dc" lipFill="#e49e93" stroke="#a8402f" dashed dim icon="registry" iconSize={38} title="Registry DOWN" titleColor="#7c271b" titleSize={12.4} sub="timeout (2 min)" subColor="#a8402f" subSize={9.6} />
+            <g transform="translate(370, 122)">
+              <rect x="-88" y="-12" width="176" height="24" rx="12" fill="#cfe5b8" stroke="#3d6b26" strokeWidth="1.8" />
+              <text x="0" y="4" textAnchor="middle" fontSize="10" fontWeight="800" fill="#244019">keeps calling cached IPs ✓</text>
+            </g>
+            <SvgCard3D x={538} y={48} w={202} h={58} topFill="#e2f2d7" lipFill="#aacf94" icon="pod" iconSize={32} title="Pod A (.4)" titleColor="#244019" titleSize={12.2} sub="still healthy ✓" subColor="#3d6b26" subSize={9.6} />
+            <SvgCard3D x={538} y={118} w={202} h={58} topFill="#e2f2d7" lipFill="#aacf94" icon="pod" iconSize={32} title="Pod B (.9)" titleColor="#244019" titleSize={12.2} sub="still healthy ✓" subColor="#3d6b26" subSize={9.6} />
+          </svg>
+        )}
+
+        <div className={s.chooseVerdict}>
+          <div className={s.verdictBox} data-tone="good">
+            <small>Why pick {ch.bestFit}?</small>
+            {ch.plainWhy}
+          </div>
+          <div className={s.verdictBox} data-tone="warn">
+            <small>When to switch later</small>
+            {ch.switchWhen}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ---------- 5. BESPOKE FRESHER-FIRST INTERVIEW ANSWER SCENE (Step 6) ---------- */
+
+const SD_STORY = [
+  { step: "1", badge: "Step 1 · The problem", title: "IPs keep changing", body: "In the cloud, servers crash and restart with new IP addresses. Hardcoding them breaks your app fast." },
+  { step: "2", badge: "Step 2 · The phonebook", title: "Call by NAME, not IP", body: "Every pod registers itself in a phonebook (Registry) and sends heartbeats. Callers just ask for 'payments'." },
+  { step: "3", badge: "Step 3 · Stay safe", title: "Health checks + Cache", body: "Liveness restarts stuck apps; Readiness pauses traffic. Plus callers cache the last good list if Registry blips!" },
+] as const;
+
+const SD_SKETCH = [
+  { icon: "caller" as const, label: "Checkout", sub: "cached fallback", bg: "#dfebf9" },
+  { icon: "router" as const, label: "payments Svc", sub: "stable name", bg: "#fee6cc" },
+  { icon: "registry" as const, label: "Registry", sub: "heartbeat + TTL", bg: "#fff3d6" },
+  { icon: "pod" as const, label: "Pod A & B", sub: "/readyz 200 ✓", bg: "#e2f2d7" },
+  { icon: "kubelet" as const, label: "Pod C", sub: "/readyz 503 skip", bg: "#f2eaf9" },
+] as const;
+
+const SD_PITCH =
+  "Think of service discovery like your phone's contacts list. In the cloud, pods restart with new IP addresses every day, so services never memorize raw IPs—they call a stable name like 'payments'. Each pod signs into a Registry and taps a heartbeat every 5 seconds to prove it's alive. If a pod crashes silently, there's a short stale window until its TTL expires, which callers survive using timeouts and retries. In Kubernetes, I pick server-side discovery so callers stay simple. For health checks, /livez restarts a frozen app, /readyz just pauses traffic while warming up—and I never check the database inside /livez, or one small DB hiccup could restart the entire fleet!";
+
+const SD_FOLLOWUPS = [
+  {
+    tag: "Stale window",
+    q: "If a pod crashes right now, does the Registry know immediately?",
+    a: "Not right away! A crashed pod can't say goodbye, so it stays in the list until its TTL timer runs out (say 15 s). That's why callers always add short timeouts and retry another pod.",
+  },
+  {
+    tag: "Health checks",
+    q: "How would you explain /livez vs /readyz to a beginner?",
+    a: "Liveness (/livez) asks 'Are you completely frozen?' — failing it restarts the pod. Readiness (/readyz) asks 'Can you take guests right now?' — failing it just skips traffic while it warms up or drains.",
+  },
+  {
+    tag: "Big trap",
+    q: "Should /livez run SELECT 1 on Postgres?",
+    a: "No! If Postgres pauses for 8 seconds, EVERY pod fails /livez together and Kubernetes restarts your whole fleet at once — turning a tiny blip into a huge outage.",
+  },
+  {
+    tag: "Backup plan",
+    q: "What if the Service Registry itself goes down?",
+    a: "Two layers: run multiple copies of the Registry (like Raft quorum), AND have callers keep using their last saved list of healthy IPs until the Registry comes back.",
+  },
+] as const;
+
+export function DiscoveryInterviewScene({ at, onPick }: { at: number; onPick?: (idx: number) => void }) {
+  const [manual, setManual] = useState<{ at: number; idx: number } | null>(null);
+  const [copied, setCopied] = useState(false);
+  const activeIdx = Math.min(Math.max(0, manual && manual.at === at ? manual.idx : at), SD_FOLLOWUPS.length - 1);
+
+  const handleCopy = () => {
+    try {
+      navigator.clipboard?.writeText(SD_PITCH);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1600);
+    } catch {
+      // ignore clipboard errors
+    }
+  };
+
+  return (
+    <div className={s.wrap}>
+      {/* 1. Whiteboard sketch using real 3D clay icons */}
+      <div className={s.canvasCard} data-point-now="">
+        <div style={{ fontSize: 10.5, fontWeight: 800, letterSpacing: "0.05em", textTransform: "uppercase", color: "#6f665c", marginBottom: 9 }}>
+          Draw these 5 boxes on the whiteboard (left → right)
+        </div>
+        <div className={s.intSketchRow}>
+          {SD_SKETCH.map((n, i) => (
+            <div key={n.label} style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
+              <div className={s.intSketchNode} style={{ background: n.bg }}>
+                <Icon3D name={n.icon} size={32} medallion />
+                <b>{n.label}</b>
+                <small>{n.sub}</small>
+              </div>
+              {i < SD_SKETCH.length - 1 && <span style={{ fontSize: 15, fontWeight: 800, color: "#6f665c" }} aria-hidden>→</span>}
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* 2. Fresher-first 3-step story framework */}
+      <div className={s.storyGrid}>
+        {SD_STORY.map((st) => (
+          <div key={st.step} className={s.storyCard} data-step={st.step}>
+            <span className={s.storyBadge}>{st.badge}</span>
+            <b>{st.title}</b>
+            <span>{st.body}</span>
+          </div>
+        ))}
+      </div>
+
+      {/* 3. Speakable 30-second plain-English answer */}
+      <div className={s.intPitch}>
+        <div className={s.intPitchHead}>
+          <span className={s.intPitchLabel}>Say this out loud in 30 seconds (fresher-friendly)</span>
+          <button type="button" className={s.copyBtn} onClick={handleCopy}>
+            {copied ? "Copied!" : "Copy answer"}
+          </button>
+        </div>
+        <p className={s.intPitchText}>“{SD_PITCH}”</p>
+        <div className={s.kwRow}>
+          {["name, not IP", "heartbeat & TTL", "stale window", "client vs server vs DNS", "/livez vs /readyz", "cached fallback"].map((kw) => (
+            <span key={kw} className={s.kwPill}>{kw}</span>
+          ))}
+        </div>
+      </div>
+
+      {/* 4. 4 everyday follow-up Q&As */}
+      <div style={{ fontSize: 10.5, fontWeight: 800, letterSpacing: "0.05em", textTransform: "uppercase", color: "#6f665c", marginTop: 2 }}>
+        Likely interviewer follow-ups (click or press Next)
+      </div>
+      <div className={s.qaGrid}>
+        {SD_FOLLOWUPS.map((f, i) => {
+          const isActive = i === activeIdx;
+          const isRevealed = i <= activeIdx || (manual !== null && manual.idx === i);
+          return (
+            <button
+              key={f.q}
+              type="button"
+              className={s.qaCard}
+              data-active={isActive}
+              onClick={() => {
+                setManual({ at, idx: i });
+                onPick?.(i);
+              }}
+            >
+              <span className={s.qaTag}>{f.tag}</span>
+              <span className={s.qaQ}>{f.q}</span>
+              {isRevealed ? <span className={s.qaA}>{f.a}</span> : <span className={s.qaHint}>Tap to reveal simple answer</span>}
+            </button>
+          );
+        })}
+      </div>
+
+      {/* 5. Say this vs Avoid this */}
+      <div className={s.signalGrid}>
+        <div className={`${s.signalBox} ${s.signalGood}`}>
+          <h4>Say this (easy wins)</h4>
+          <ul>
+            <li>“Discovery finds live IPs; Load Balancing picks which one gets my request.”</li>
+            <li>“/livez restarts frozen apps; /readyz just holds traffic while warming up.”</li>
+            <li>“Callers keep a cached list of healthy IPs so a Registry blip doesn’t stop checkout.”</li>
+          </ul>
+        </div>
+        <div className={`${s.signalBox} ${s.signalBad}`}>
+          <h4>Avoid this (common traps)</h4>
+          <ul>
+            <li>Checking Postgres inside /livez (one DB blip restarts all 40 pods together!).</li>
+            <li>Assuming DNS updates instantly (OS/JVM caches ignore changes until TTL ends).</li>
+            <li>Letting every request fail hard the second the Registry drops for a minute.</li>
+          </ul>
         </div>
       </div>
     </div>
