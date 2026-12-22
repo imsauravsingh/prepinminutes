@@ -55,10 +55,20 @@ export function PanelLink({
       const b = panel.getBoundingClientRect();
       const side = b.left >= a.right - 4; // the panel is beside the picture; on a narrow box it is below it
       const inSvg = !!(spot as SVGElement).ownerSVGElement;
+      const under = !inSvg && spot.hasAttribute("data-point-under");
       const frame = (spot as SVGElement).ownerSVGElement?.getBoundingClientRect();
       // Parts in the lower half leave downwards, the rest upwards, so the line never crosses a box.
       const low = !!frame && (a.top + a.bottom) / 2 > (frame.top + frame.bottom) / 2;
-      const dot = side && !inSvg && over ? { x: (a.left + a.right) / 2, y: a.top } : side && !inSvg ? { x: a.right, y: (a.top + a.bottom) / 2 } : side ? { x: (a.left + a.right) / 2, y: low ? a.bottom : a.top } : { x: (a.left + a.right) / 2, y: a.bottom };
+      const dot =
+        side && !inSvg && under
+          ? { x: (a.left + a.right) / 2, y: a.bottom }
+          : side && !inSvg && over
+            ? { x: (a.left + a.right) / 2, y: a.top }
+            : side && !inSvg
+              ? { x: a.right, y: (a.top + a.bottom) / 2 }
+              : side
+                ? { x: (a.left + a.right) / 2, y: low ? a.bottom : a.top }
+                : { x: (a.left + a.right) / 2, y: a.bottom };
       const y = Math.min(Math.max(dot.y, b.top + 24), b.bottom - 24);
       const join = side ? { x: b.left, y } : { x: (b.left + b.right) / 2, y: b.top };
       const rel = (p: { x: number; y: number }) => ({ x: Math.round(p.x - area.left), y: Math.round(p.y - area.top) });
@@ -76,7 +86,10 @@ export function PanelLink({
         const r = n.getBoundingClientRect();
         return r.right > a.right - 2 && r.left < b.left && r.bottom > dot.y - 8 && r.top < dot.y + 8;
       });
-      if (side && !inSvg && inWay.length) {
+      if (side && !inSvg && under) {
+        // Leave from the bottom center of the active card into the clear gap underneath, never crossing neighbours.
+        next.via = { y: next.dot.y + 14, x: next.join.x - 14 };
+      } else if (side && !inSvg && inWay.length) {
         // Something sits between the part and the panel: go up from the part, over everything, then down to the panel.
         const top = Math.min(a.top, ...blockers.map((n) => n.getBoundingClientRect().top));
         const stage = host.querySelector<HTMLElement>("[data-lesson-stage]")?.getBoundingClientRect();

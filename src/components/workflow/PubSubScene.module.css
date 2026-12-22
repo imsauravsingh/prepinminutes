@@ -1,0 +1,393 @@
+/* Shared white comic-card styling for Event-Driven & Pub/Sub interactive diagrams.
+ * PrepInMinutes exact palette: #fff stage, #2a2622 2px outlines, hard shadows, pastel faces.
+ */
+.wrap {
+  position: relative;
+  z-index: 4;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 2px 4px 5px 2px;
+  box-sizing: border-box;
+  color: #2a2622;
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.pillGroup {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.pill {
+  border: 1.5px solid #cdbfab;
+  background: #fff;
+  color: #2a2622;
+  border-radius: 999px;
+  padding: 5px 12px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 140ms ease, background-color 140ms ease, border-color 140ms ease, box-shadow 140ms ease;
+}
+.pill:hover {
+  border-color: #2a2622;
+  transform: translateY(-1px);
+}
+.pill[aria-pressed="true"] {
+  border-color: #2a2622;
+  box-shadow: 2px 2px 0 #2a2622;
+  background: #cfe5b8;
+  color: #244019;
+}
+
+.toggleBtn {
+  border: 1.8px solid #2a2622;
+  background: #fff3d6;
+  color: #6b4910;
+  border-radius: 999px;
+  padding: 5px 12px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 2px 2px 0 #2a2622;
+  transition: transform 140ms ease, background-color 140ms ease;
+}
+.toggleBtn:hover {
+  transform: translateY(-1px);
+}
+.toggleBtn[data-on="true"] {
+  background: #f3c9c2;
+  color: #7c271b;
+}
+
+.hint {
+  font-size: 11.5px;
+  color: #6f665c;
+  font-weight: 600;
+}
+
+.canvasCard {
+  position: relative;
+  width: 100%;
+  box-sizing: border-box;
+  background: #fff;
+  border: 2px solid #2a2622;
+  border-radius: 18px;
+  box-shadow: 3px 4px 0 #2a2622;
+  padding: 12px;
+  overflow: hidden;
+  background-image: radial-gradient(rgba(42, 38, 34, 0.08) 1px, transparent 1px);
+  background-size: 20px 20px;
+}
+
+.svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.grid3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 18px;
+}
+
+.grid4 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 18px;
+}
+
+.shapeCard {
+  border: 2px solid #d6cfc4;
+  border-radius: 14px;
+  background: #fff;
+  padding: 10px;
+  cursor: pointer;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  transition: transform 160ms ease, border-color 160ms ease, box-shadow 160ms ease, background-color 160ms ease;
+}
+.shapeCard:hover {
+  border-color: #2a2622;
+  transform: translateY(-2px);
+}
+.shapeCard[data-active="true"] {
+  border-color: #2a2622;
+  box-shadow: 3px 4px 0 #2a2622;
+  background: #f9fcf6;
+}
+.shapeHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.shapeHead b {
+  font-size: 13px;
+  color: #2a2622;
+}
+.shapeBadge {
+  font-size: 9.5px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 1px 7px;
+  border-radius: 999px;
+  border: 1.2px solid #2a2622;
+  background: #f6e2b5;
+  color: #6b4910;
+  white-space: nowrap;
+}
+.shapeCard[data-active="true"] .shapeBadge {
+  background: #cfe5b8;
+  color: #244019;
+}
+.shapeMeta {
+  font-size: 11px;
+  color: #6f665c;
+  line-height: 1.35;
+}
+
+/* Risks visual diagram cards */
+.riskStack {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.riskBox {
+  border: 2px solid #2a2622;
+  border-radius: 14px;
+  padding: 10px 12px;
+  background: #fff;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.riskBox[data-kind="bad"] {
+  background: #fdf6f4;
+  box-shadow: 3px 3px 0 #a8402f;
+  border-color: #a8402f;
+}
+.riskBox[data-kind="good"] {
+  background: #f6fbf2;
+  box-shadow: 3px 3px 0 #3d6b26;
+  border-color: #3d6b26;
+}
+.riskHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.riskTag {
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1.4px solid #2a2622;
+  background: #fff;
+}
+.riskBox[data-kind="bad"] .riskTag {
+  background: #f3c9c2;
+  color: #7c271b;
+}
+.riskBox[data-kind="good"] .riskTag {
+  background: #cfe5b8;
+  color: #244019;
+}
+.riskBox p {
+  margin: 0;
+  font-size: 11.5px;
+  line-height: 1.4;
+  color: #2a2622;
+}
+
+/* Dynamic "At a glance" / "Rule of thumb" pointer card */
+.detailCard {
+  border: 2px solid #2a2622;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 3px 4px 0 #2a2622;
+  padding: 13px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  background-image: radial-gradient(rgba(42, 38, 34, 0.06) 1px, transparent 1px);
+  background-size: 18px 18px;
+}
+.detailHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-bottom: 8px;
+  border-bottom: 1.5px dashed #d6cfc4;
+}
+.detailTitle {
+  font-size: 13.5px;
+  font-weight: 800;
+  color: #2a2622;
+}
+.detailPill {
+  font-size: 10px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 2px 9px;
+  border-radius: 999px;
+  border: 1.3px solid #2a2622;
+  background: #fff3d6;
+  color: #6b4910;
+}
+.detailPill[data-tone="pubsub"],
+.detailPill[data-tone="dup"],
+.detailPill[data-tone="order_placed"] {
+  background: #e2f2d7;
+  color: #244019;
+}
+.detailPill[data-tone="log"],
+.detailPill[data-tone="order"],
+.detailPill[data-tone="audit"] {
+  background: #f2eaf9;
+  color: #5b3b96;
+}
+.detailPill[data-tone="schema"],
+.detailPill[data-tone="price"] {
+  background: #dfebf9;
+  color: #1e3568;
+}
+.pointerGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.pointerItem {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: 1.4px solid #e2d6c6;
+  background: #fff;
+}
+.pointerItem small {
+  font-size: 9.5px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #6f665c;
+}
+.pointerItem span {
+  font-size: 12px;
+  line-height: 1.38;
+  font-weight: 600;
+  color: #2a2622;
+}
+.proConRow {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.proBox,
+.conBox {
+  padding: 7px 10px;
+  border-radius: 10px;
+  font-size: 11.5px;
+  line-height: 1.4;
+  border: 1.4px solid;
+}
+.proBox {
+  background: #f5fbf0;
+  border-color: #9ec57f;
+  color: #244019;
+}
+.conBox {
+  background: #fdf3f1;
+  border-color: #e09a8e;
+  color: #7c271b;
+}
+
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+.metric {
+  border: 1.5px solid #e2d6c6;
+  border-radius: 12px;
+  background: #fff;
+  padding: 8px 11px;
+}
+.metric dt {
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #6f665c;
+  margin-bottom: 2px;
+}
+.metric dd {
+  margin: 0;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #2a2622;
+}
+.metric[data-tone="good"] {
+  border-color: #9ec57f;
+  background: #f5fbf0;
+}
+.metric[data-tone="good"] dd {
+  color: #3d6b26;
+}
+.metric[data-tone="warn"] {
+  border-color: #e2c179;
+  background: #fffaf0;
+}
+.metric[data-tone="warn"] dd {
+  color: #8f6216;
+}
+.metric[data-tone="bad"] {
+  border-color: #e09a8e;
+  background: #fdf3f1;
+}
+.metric[data-tone="bad"] dd {
+  color: #a8402f;
+}
+
+@media (max-width: 720px) {
+  .grid3,
+  .grid4,
+  .pointerGrid,
+  .proConRow {
+    grid-template-columns: 1fr;
+  }
+  .metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pill,
+  .shapeCard,
+  .toggleBtn {
+    transition: none;
+  }
+}

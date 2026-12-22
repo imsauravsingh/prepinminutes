@@ -12,6 +12,18 @@ import shared from "./PromiseWait.module.css";
 import styles from "./ScaleWait.module.css";
 import { KeyScene, TtlScene } from "./CdnExplain";
 import { GatewayBoundaryScene, GatewayPipelineScene, GatewayRolesScene } from "./GatewayScene";
+import { MonolithShapesScene, MonolithStranglerScene } from "./MonolithScene";
+import { PubSubChooseScene, PubSubFanoutScene, PubSubRisksScene, PubSubShapesScene } from "./PubSubScene";
+import {
+  DiscoveryChooseScene,
+  DiscoveryInterviewScene,
+  DiscoveryJourneyScene,
+  DiscoveryLifecycleScene,
+  DiscoveryProbesScene,
+  DiscoveryStylesScene,
+} from "./DiscoveryScene";
+import { QueueChooseScene, QueueDlqScene, QueueShapesScene, QueueVisibilityScene } from "./QueueScene";
+import { StorageChooseScene, StorageDurabilityScene, StorageMultipartScene, StorageTypesScene } from "./StorageScene";
 import { InterviewAnswerScene, type InterviewAnswerSpec } from "./InterviewAnswerScene";
 import { PimDecide } from "../decide/PimDecide";
 import type { DecideCase } from "../decide/decideRules";
@@ -51,7 +63,172 @@ export type StepScene =
       moments: { label: string; text: string; html?: boolean }[];
     }
   /** Reusable interview-answer cheatsheet (whiteboard sketch, 30s pitch, follow-ups, do/don't). */
-  | { kind: "interview-answer"; fill?: boolean; expand?: boolean; moments: { label: string; text: string }[]; answer: InterviewAnswerSpec };
+  | { kind: "interview-answer"; fill?: boolean; expand?: boolean; moments: { label: string; text: string }[]; answer: InterviewAnswerSpec }
+  /** Monolith vs Microservices interactive scenes (3 shapes + 6-stage Strangler Fig migration). */
+  | {
+      kind: "monolith-shapes";
+      fill?: boolean;
+      expand?: boolean;
+      promoteMoment?: boolean;
+      sectionLabel?: string;
+      moments: { label: string; text: string; html?: boolean }[];
+    }
+  | {
+      kind: "monolith-strangler";
+      fill?: boolean;
+      expand?: boolean;
+      promoteMoment?: boolean;
+      sectionLabel?: string;
+      moments: { label: string; text: string; html?: boolean }[];
+    }
+  /** Event-Driven & Pub/Sub interactive scenes (shapes, fan-out lanes, risks & fixes). */
+  | {
+      kind: "pubsub-shapes";
+      fill?: boolean;
+      expand?: boolean;
+      promoteMoment?: boolean;
+      sectionLabel?: string;
+      moments: { label: string; text: string; html?: boolean }[];
+    }
+  | {
+      kind: "pubsub-fanout";
+      fill?: boolean;
+      expand?: boolean;
+      promoteMoment?: boolean;
+      sectionLabel?: string;
+      moments: { label: string; text: string; html?: boolean }[];
+    }
+  | {
+      kind: "pubsub-risks";
+      fill?: boolean;
+      expand?: boolean;
+      promoteMoment?: boolean;
+      sectionLabel?: string;
+      moments: { label: string; text: string; html?: boolean }[];
+    }
+  | {
+      kind: "pubsub-choose";
+      fill?: boolean;
+      expand?: boolean;
+      promoteMoment?: boolean;
+      sectionLabel?: string;
+      moments: { label: string; text: string; html?: boolean }[];
+    }
+  /** Service Discovery & Health Checking interactive scenes. */
+  | {
+      kind: "discovery-styles";
+      fill?: boolean;
+      expand?: boolean;
+      promoteMoment?: boolean;
+      sectionLabel?: string;
+      moments: { label: string; text: string; html?: boolean }[];
+    }
+  | {
+      kind: "discovery-journey";
+      fill?: boolean;
+      expand?: boolean;
+      promoteMoment?: boolean;
+      sectionLabel?: string;
+      moments: { label: string; text: string; html?: boolean }[];
+    }
+  | {
+      kind: "discovery-lifecycle";
+      fill?: boolean;
+      expand?: boolean;
+      promoteMoment?: boolean;
+      sectionLabel?: string;
+      moments: { label: string; text: string; html?: boolean }[];
+    }
+  | {
+      kind: "discovery-probes";
+      fill?: boolean;
+      expand?: boolean;
+      promoteMoment?: boolean;
+      sectionLabel?: string;
+      moments: { label: string; text: string; html?: boolean }[];
+    }
+  | {
+      kind: "discovery-choose";
+      fill?: boolean;
+      expand?: boolean;
+      promoteMoment?: boolean;
+      sectionLabel?: string;
+      moments: { label: string; text: string; html?: boolean }[];
+    }
+  | {
+      kind: "discovery-interview";
+      fill?: boolean;
+      expand?: boolean;
+      promoteMoment?: boolean;
+      sectionLabel?: string;
+      moments: { label: string; text: string; html?: boolean }[];
+    }
+  /** Message Queues & Async Processing interactive scenes. */
+  | {
+      kind: "queue-shapes";
+      fill?: boolean;
+      expand?: boolean;
+      promoteMoment?: boolean;
+      sectionLabel?: string;
+      moments: { label: string; text: string; html?: boolean }[];
+    }
+  | {
+      kind: "queue-visibility";
+      fill?: boolean;
+      expand?: boolean;
+      promoteMoment?: boolean;
+      sectionLabel?: string;
+      moments: { label: string; text: string; html?: boolean }[];
+    }
+  | {
+      kind: "queue-dlq";
+      fill?: boolean;
+      expand?: boolean;
+      promoteMoment?: boolean;
+      sectionLabel?: string;
+      moments: { label: string; text: string; html?: boolean }[];
+    }
+  | {
+      kind: "queue-choose";
+      fill?: boolean;
+      expand?: boolean;
+      promoteMoment?: boolean;
+      sectionLabel?: string;
+      moments: { label: string; text: string; html?: boolean }[];
+    }
+  /** Block, File & Object Storage interactive scenes. */
+  | {
+      kind: "storage-types";
+      fill?: boolean;
+      expand?: boolean;
+      promoteMoment?: boolean;
+      sectionLabel?: string;
+      moments: { label: string; text: string; html?: boolean }[];
+    }
+  | {
+      kind: "storage-multipart";
+      fill?: boolean;
+      expand?: boolean;
+      promoteMoment?: boolean;
+      sectionLabel?: string;
+      moments: { label: string; text: string; html?: boolean }[];
+    }
+  | {
+      kind: "storage-durability";
+      fill?: boolean;
+      expand?: boolean;
+      promoteMoment?: boolean;
+      sectionLabel?: string;
+      moments: { label: string; text: string; html?: boolean }[];
+    }
+  | {
+      kind: "storage-choose";
+      fill?: boolean;
+      expand?: boolean;
+      promoteMoment?: boolean;
+      sectionLabel?: string;
+      moments: { label: string; text: string; html?: boolean }[];
+    };
 type Fact = { name: string; value: string; bad?: boolean };
 
 type Node = { n: number; st: "accepting" | "draining" | "stopped" };
@@ -128,6 +305,26 @@ export function StepPicture({ scene, at, onPick }: { scene: StepScene; at: numbe
   if (scene.kind === "gateway-roles") return <GatewayRolesScene at={i} onPick={onPick} />;
   if (scene.kind === "gateway-boundary") return <GatewayBoundaryScene at={i} />;
   if (scene.kind === "interview-answer") return <InterviewAnswerScene spec={scene.answer} at={i} onPick={onPick} />;
+  if (scene.kind === "monolith-shapes") return <MonolithShapesScene at={i} onPick={onPick} />;
+  if (scene.kind === "monolith-strangler") return <MonolithStranglerScene at={i} onPick={onPick} />;
+  if (scene.kind === "pubsub-shapes") return <PubSubShapesScene at={i} onPick={onPick} />;
+  if (scene.kind === "pubsub-fanout") return <PubSubFanoutScene at={i} onPick={onPick} />;
+  if (scene.kind === "pubsub-risks") return <PubSubRisksScene at={i} onPick={onPick} />;
+  if (scene.kind === "pubsub-choose") return <PubSubChooseScene at={i} onPick={onPick} />;
+  if (scene.kind === "discovery-styles") return <DiscoveryStylesScene at={i} onPick={onPick} />;
+  if (scene.kind === "discovery-journey") return <DiscoveryJourneyScene at={i} onPick={onPick} />;
+  if (scene.kind === "discovery-lifecycle") return <DiscoveryLifecycleScene at={i} onPick={onPick} />;
+  if (scene.kind === "discovery-probes") return <DiscoveryProbesScene at={i} onPick={onPick} />;
+  if (scene.kind === "discovery-choose") return <DiscoveryChooseScene at={i} onPick={onPick} />;
+  if (scene.kind === "discovery-interview") return <DiscoveryInterviewScene at={i} onPick={onPick} />;
+  if (scene.kind === "queue-shapes") return <QueueShapesScene at={i} onPick={onPick} />;
+  if (scene.kind === "queue-visibility") return <QueueVisibilityScene at={i} onPick={onPick} />;
+  if (scene.kind === "queue-dlq") return <QueueDlqScene at={i} onPick={onPick} />;
+  if (scene.kind === "queue-choose") return <QueueChooseScene at={i} onPick={onPick} />;
+  if (scene.kind === "storage-types") return <StorageTypesScene at={i} onPick={onPick} />;
+  if (scene.kind === "storage-multipart") return <StorageMultipartScene at={i} onPick={onPick} />;
+  if (scene.kind === "storage-durability") return <StorageDurabilityScene at={i} onPick={onPick} />;
+  if (scene.kind === "storage-choose") return <StorageChooseScene at={i} onPick={onPick} />;
   const f = DRAIN[Math.min(i, DRAIN.length - 1)];
   const facts: Fact[] = [
     { name: "Node A connections", value: fmt(f.a.n) },
