@@ -70,7 +70,7 @@ tab. Report what was not checked.
 
 ## 8. Intermediate, Advanced & Practice Gold Standard (Owner-approved)
 
-For upgrading Intermediate, Advanced, and Practice lessons in any AI coding editor, read `.agents/skills/intermediate-lesson-upgrade/SKILL.md` (also mirrored at `.claude/skills/intermediate-lesson-upgrade/SKILL.md`). Key additions on top of Sections 1–7:
+For upgrading Intermediate, Advanced, and Practice lessons in any AI coding editor, read **both** `.agents/skills/intermediate-lesson-upgrade/SKILL.md` (also mirrored at `.claude/skills/intermediate-lesson-upgrade/SKILL.md`) and [`docs/INTERMEDIATE_LESSONS_MASTER_BLUEPRINT.md`](./INTERMEDIATE_LESSONS_MASTER_BLUEPRINT.md) (full feedback retrospective, anti-mistake rules, 3D icon standard, dynamic connectors, interactive Interview Whiteboard, and curriculum status). Key additions on top of Sections 1–7:
 
 - **Step 1 cards**: Use `data-point-now=""` + `data-point-under=""` with a `30px` gap below the row so `PanelLink` drops underneath neighboring cards directly into the side bubble, above a dynamic **“At a glance”** 4-pointer card (`Big win` + `Watch out`).
 - **Continuous-flow `PrepFlow` step (Step 2)**: Opt-in `autoPlay: true` is approved on continuous-flow diagrams only; interactive steppers and pipelines remain paused by default. Include `flowOverview` (`View full flow →` modal, **Client → ... → Client** with a 1-line `chain` pill strip).
