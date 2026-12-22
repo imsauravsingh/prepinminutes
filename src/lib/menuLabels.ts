@@ -120,10 +120,8 @@ export const MENU_HIDDEN: ReadonlySet<string> = new Set([
  * Delete a slug from this list to open that topic in the menu. The dashboard list is not affected.
  */
 export const MENU_SOON: ReadonlySet<string> = new Set([
-  "message-queues-async-processing",
   "acid-transactions-consistency",
   "database-indexing-optimization",
-  "block-file-object-storage",
   "distributed-caching-redis",
   "rate-limiting-admission-control",
   "circuit-breaker-bulkhead",
