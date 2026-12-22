@@ -22,9 +22,9 @@ ok("6 distinct steps, Three styles first, Interview answer last", () => {
   assert.equal(L.steps[3].short, "Probes");
   assert.equal(L.steps[3].scene?.kind, "discovery-probes");
   assert.equal(L.steps[4].short, "Choose");
-  assert.equal(L.steps[4].promoteCompare, true);
+  assert.equal(L.steps[4].scene?.kind, "discovery-choose");
   assert.equal(L.steps[5].tag, "RECAP");
-  assert.equal(L.steps[5].scene?.kind, "interview-answer");
+  assert.equal(L.steps[5].scene?.kind, "discovery-interview");
 });
 
 ok("all shown nodes and flow endpoints exist, no '3D' jargon", () => {
@@ -39,9 +39,11 @@ ok("all shown nodes and flow endpoints exist, no '3D' jargon", () => {
   }
 });
 
-ok("autoPlay only on Step 2 (Why discovery); no stray top-left metrics", () => {
-  assert.equal(L.steps[1].autoPlay, true);
+ok("Step 2 uses interactive 6-step DiscoveryJourneyScene; no stray top-left metrics", () => {
+  assert.equal(L.steps[1].scene?.kind, "discovery-journey");
+  assert.equal(L.steps[1].scene.moments.length, 6);
   assert.equal(L.steps[0].autoPlay, undefined);
+  assert.equal(L.steps[1].autoPlay, undefined);
   assert.equal(L.steps[2].autoPlay, undefined);
   for (const s of L.steps) assert.equal(Object.keys(s.metrics ?? {}).length, 0, s.short);
 });
@@ -53,14 +55,11 @@ ok("flowOverview modals include chain strips on Steps 2 and 3", () => {
   }
 });
 
-ok("Interview answer covers stale window, liveness/readiness, DB trap, and cached fallback", () => {
-  const ans = L.steps[5].scene.answer;
-  const blob = JSON.stringify(ans).toLowerCase();
-  for (const k of ["stale window", "liveness", "readiness", "cached", "ttl"]) {
-    assert.ok(blob.includes(k), k);
-  }
-  assert.equal(ans.followUps.length, 4);
-  assert.ok(ans.sayThis.length >= 3 && ans.avoidThis.length >= 3);
+ok("Step 5 & 6 use bespoke DiscoveryChooseScene and DiscoveryInterviewScene", () => {
+  assert.equal(L.steps[4].scene?.kind, "discovery-choose");
+  assert.equal(L.steps[4].scene.moments.length, 4);
+  assert.equal(L.steps[5].scene?.kind, "discovery-interview");
+  assert.equal(L.steps[5].scene.moments.length, 5);
 });
 
 console.log(`${n} checks passed`);

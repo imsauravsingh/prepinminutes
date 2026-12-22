@@ -49,23 +49,30 @@ Do **not** copy the same diagram across topics. Keep the **shell** identical and
    - Use **plain, fresher-friendly** headings prefixed with the section name (e.g., `Migration 1: Separate One Feature Inside the App`, `Fan-out 4: Inventory Crashes — Others Keep Running!`, `Lifecycle 4: Stale Window (Dead Pod Listed)`). Avoid jargon like `"3D"` or `"Enforce Clean Walls First"`.
    - Include a **`flowOverview`** modal button if the step shows a multi-step flow.
    - Anchor `data-point-now=""` on the outer `.canvasCard` (not inside the middle of an SVG where lines can cross box labels).
+   - **Full start-to-end animated flows with icon-matched data cards**: Whenever a diagram shows data/JSON records beneath it (like `DiscoveryJourneyScene`), include:
+     1. A **compact `Full flow:` tracker strip** at the top of the card (`1 → 2 → 3 → 4 → 5 → 6`) lighting up the current stage.
+     2. A **generously sized SVG (`viewBox` ~ `760×278`)** with readable node labels, `<animateMotion>` packet dots painted **before** status pills so dots glide *underneath* text, marching dashed wires, and `prefers-reduced-motion` support.
+     3. **Color-coded matching mini SVG icons + top border accents** on every data card below (`Inside Registry` amber cylinder, `Inside Checkout` blue icon, `Pod B → Registry` green pod) so beginners instantly see *which component owns each record*.
 
 4. **Step 4 — Interactive Scenarios / Cost / Rules (`TECHNIQUE`)**
    - **Rule for `Next` button**: clicking the top green **`Next point (x/y) →`** button must walk through **every** configuration/scenario one by one (e.g., `Monolith` → `Monolith (slow)` → `Modular (slow)` → `Micro (no timeout)` → `Micro (+ fallback)`) before advancing to Step 5.
    - If using `PrepFlow` + `focus`, put live numeric **`metrics`** on the step **only** when those numbers visibly change per configuration.
    - If using a side-by-side / stacked comparison scene (`Risk vs Fix`, `/livez` vs `/readyz`), **draw real visual SVG flow diagrams** showing *where* the failure hits and *where* the fix sits (not just monospace text strings!), and include a compact **`— Rule of thumb`** / **`— Probe rule`** 4-pointer card underneath so candidates get instant takeaways with no wasted stage space.
 
-5. **Step 5 — Decision Matrix (`SOLUTION`)**
-   - Prefer a **topic-specific visual Choose scene** (like `PubSubChooseScene` in `PubSubScene.tsx`) whenever a generic `send`/`receive` ping-pong message flow would feel awkward or repetitive (for example, showing a `#0..#4` replayable tape for a Retained Log instead of a 2-line chat!).
-   - Otherwise, use unified white comic `PrepCompare` with **`promoteCompare: true`** (no duplicate green summary `<article>`).
-   - Provide 4 crisp real-world scenarios, each with `signal`, `bestFit`, `situation`, `rationale`, and `reconsider`.
+5. **Step 5 — Bespoke Topic-Specific Decision Scene (`SOLUTION`)**
+   - **Do not reuse the same `Choose` template across topics.** Design a **bespoke interactive decision scene** tailored to the topic's real architecture choices (like `PubSubChooseScene` showing a `#0..#4` replayable tape for a Retained Log, or `DiscoveryChooseScene` showing 4 custom animated 3D diagrams including the Registry-down → local cache fallback!).
+   - Pair clickable scenario cards (`data-point-now=""` + `data-point-under=""`) with a crisp animated diagram of the *winning* architecture, plus plain-English **"Why pick this?"** and **"When to switch later"** boxes.
+   - Only fall back to white comic `PrepCompare` (`promoteCompare: true`) when a topic truly has no meaningful visual distinction between choices.
 
-6. **Step 6 — Interview Answer (`RECAP`, `InterviewAnswerScene`)**
-   - Set `scene: { kind: "interview-answer", fill: true, expand: true, moments: [...], answer: { sketchTitle, sketch, pitch, keywords, followUps, sayThis, avoidThis } }`.
-   - Keep `data-point-now` **off** individual follow-up cards (already fixed globally in `InterviewAnswerScene.tsx`) so the connector never cuts across neighboring Q&A cards.
-   - Include: 5-node whiteboard sketch, speakable 30 s pitch + Copy button, 6 keyword pills, 4 rapid-fire follow-up cards, and 3 `sayThis` + 3 `avoidThis` bullets.
+6. **Step 6 — Fresher-First Interactive Interview Whiteboard (`RECAP`)**
+   - Build a **full end-to-end interactive whiteboard diagram** where every follow-up question (`Full flow`, `Q1..Q4`) has a **1-to-1 matching right-panel moment** (`moments.length === 1 + followUps.length`).
+   - Clicking ANY top whiteboard tab, Q&A card below, or top `Next point` button MUST keep **both the spotlighted diagram path AND the right-side comic bubble 100% in sync** (never let `Q4` show a `/livez` tip!).
+   - Every right-panel card for a fresher MUST include: `rpPill` + `rpFlow` + **`Think of it like…`** (everyday analogy) + **`Say this in simple words`** (natural spoken answer) + **`Why interviewers ask this`** or **`Common fresher trap`** — never a thin 1-line stub!
+   - **Dynamic connector rule (ALL steps everywhere)**: **Never** leave `data-point-now=""` parked in one fixed static coordinate. Move `data-point-now` dynamically to point directly at the **exact active component** being explained in the right panel (e.g., `Pod B` on `Q1 · Stale window`, `Pod C` on `Q2 · /livez vs /readyz`, `Postgres DB` on `Q3 · DB trap`, `Registry ✕` on `Q4 · Registry down!`), clearing all text labels and pills.
+   - Include a **`Say while pointing:`** callout bar inside the whiteboard, a speakable 30 s pitch + Copy button, 3-step simple story, and Say This / Avoid This.
+   - Otherwise use `InterviewAnswerScene` (`scene: { kind: "interview-answer", fill: true, expand: true, moments: [...], answer: {...} }`) with **everyday fresher-first spoken language** (no buzzword walls!), keeping `data-point-now` **off** individual follow-up cards.
 
-## 3. Fresher-First Writing & Right-Panel Helpers
+## 3. Fresher-First Writing, 3D Icons & Right-Panel Helpers
 
 Every dynamic right-side comic bubble (`promoteMoment: true` or `promoteFocus: true`) uses these exact HTML helpers (styled via `.promotedBody :global(.rp-*)` in `LessonPlayer.module.css`):
 
@@ -96,7 +103,7 @@ const rpPill = (text: string, tone: "ok" | "bad" | "warn" | "info" = "info") =>
 - Pastels: blue `#dfebf9` / `#b9cdf7`, warm yellow `#fff3d6` / `#f3d48a`, orange `#fee6cc` / `#f2b27e`, green `#e2f2d7` / `#cfe5b8`, purple `#f2eaf9` / `#d9cbef`, pink `#fde9ef` / `#f1b5c6`, red alert `#fdf3f1` / `#f3c9c2`.
 - SVG DB cylinders: draw body with `<path d="M{x} {y} v{h} a{rx} {ry} 0 0 0 {2*rx} 0 v-{h} Z" />` + top `<ellipse>` so no rectangle seam cuts through cylinder labels.
 - SVG Topic / Stream cylinders: reuse `shape: "topic"` in `scene.ts` (transparent horizontal amber tube, dashed inner ribs, left open dark mouth, animated colored dots inside, glossy top highlight, `text-anchor="middle"` on centered labels underneath so they never cross diagonal wires).
-- **Topic-first 3D visual rule**: Do **not** lock every topic to the same fixed diagram. Design bespoke components/3D shapes whenever the concept calls for a distinct physical metaphor (pipe, queue slots, hash ring, lease timer, B-tree, shard buckets, circuit breaker switch, token bucket, etc.).
+- **Topic-first 3D visual & custom 3D icon rule**: Do **not** lock every topic to the same flat boxes. Generate bespoke pastel matte-clay **3D icons** per topic (saved in `public/icons/<topic>/`, resized to `256px` ~7–10 KB each, pure `#FFFFFF` background blended cleanly with `mix-blend-mode: multiply` inside white rounded medallions or extruded `SvgCard3D` nodes) whenever custom 3D imagery makes components instantly recognizable for freshers. Design bespoke 3D shapes when the concept calls for a distinct physical metaphor (pipe, queue slots, hash ring, lease timer, B-tree, shard buckets, circuit breaker switch, token bucket, etc.).
 
 ## 5. Implementation Workflow & Required Checks
 
