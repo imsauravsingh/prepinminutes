@@ -514,12 +514,17 @@ export function AcidTransferScene({ at, onPick }: { at: number; onPick?: (idx: n
   const [manual, setManual] = useState<{ at: number; idx: number } | null>(null);
   const [hovered, setHovered] = useState<TxNodeId | null>(null);
   const [pinned, setPinned] = useState<TxNodeId | null>(null);
+  const [viewMode, setViewMode] = useState<"step" | "all">("step");
   const idx = Math.min(Math.max(0, manual && manual.at === at ? manual.idx : at), TX_STEPS.length - 1);
   const st = TX_STEPS[idx];
   const pick = (i: number) => {
     setManual({ at, idx: i });
     setPinned(null);
     onPick?.(i);
+  };
+  const jumpTo = (i: number) => {
+    setViewMode("step");
+    pick(i);
   };
 
   // Pinned tooltip ALWAYS wins over hover (zero flicker!)
@@ -531,15 +536,62 @@ export function AcidTransferScene({ at, onPick }: { at: number; onPick?: (idx: n
   return (
     <div className={s.wrap}>
       <div className={s.openStage} onClick={() => setPinned(null)}>
-        {/* Context & End Goal first — so a complete fresher immediately knows WHY this diagram exists */}
-        <div className={s.goalBanner} role="note">
-          <span className={s.goalBadge}>End goal</span>
-          <div className={s.goalBody}>
-            <b>Send ₹500 from Alice to Bob — safely, even if the power cuts mid-way!</b>
-            <span>Watch how the database bundles both edits into one envelope (Transaction) and writes a safety receipt first (WAL) before replying “Done”.</span>
+        {/* Context & End Goal first + toggle to inspect all 5 steps at once */}
+        <div className={s.goalTopRow}>
+          <div className={s.goalBanner} role="note">
+            <span className={s.goalBadge}>End goal</span>
+            <div className={s.goalBody}>
+              <b>Send ₹500 from Alice to Bob — safely, even if the power cuts mid-way!</b>
+              <span>Watch how the database bundles both edits into one envelope (Transaction) and writes a safety receipt first (WAL) before replying “Done”.</span>
+            </div>
+          </div>
+          <div className={s.modeToggle} role="group" aria-label="View mode">
+            <button type="button" className={s.modeBtn} aria-pressed={viewMode === "step"} onClick={() => setViewMode("step")}>
+              Step by step
+            </button>
+            <button type="button" className={s.modeBtn} aria-pressed={viewMode === "all"} onClick={() => setViewMode("all")}>
+              See all 5 steps
+            </button>
           </div>
         </div>
 
+        {viewMode === "all" ? (
+          <div className={s.storyBoard} role="region" aria-label="All 5 transaction transfer steps">
+            <div className={s.storyScopeRow}>
+              <span className={s.storyScopeMeta}>All 5 moments at a glance — click any step to watch it animate live!</span>
+              <button type="button" className={s.storyJump} onClick={() => setViewMode("step")}>
+                ← Back to step-by-step
+              </button>
+            </div>
+            {TX_STEPS.map((item, i) => (
+              <div
+                key={item.label}
+                className={s.storyItem}
+                data-tone={item.tone === "bad" ? "bad" : item.tone === "warn" ? "warn" : undefined}
+                data-active={idx === i ? "true" : undefined}
+              >
+                <span className={s.storyNum}>{i + 1}</span>
+                <div className={s.storyContent}>
+                  <div className={s.storyHead}>
+                    <b>{item.label}</b>
+                    <div className={s.storyPills}>
+                      <span className={s.storyPill} data-owner="t1">Alice: {item.alice}</span>
+                      <span className={s.storyPill} data-owner="db">Bob: {item.bob}</span>
+                      <span className={s.storyPill} data-owner="t2" data-bad={item.tone === "bad" ? "true" : undefined}>
+                        {item.status} · log: {item.walText}
+                      </span>
+                    </div>
+                  </div>
+                  <p className={s.storyDesc}>{item.note}</p>
+                </div>
+                <button type="button" className={s.storyJump} onClick={() => jumpTo(i)}>
+                  Play step →
+                </button>
+              </div>
+            ))}
+          </div>
+        ) : (
+        <>
         <div className={s.stageTopRow}>
           <dl className={s.headerMetrics}>
             <div className={s.headerMetric}><dt>Alice</dt><dd>{st.alice}</dd></div>
@@ -686,8 +738,11 @@ export function AcidTransferScene({ at, onPick }: { at: number; onPick?: (idx: n
             </div>
           )}
         </div>
+        </>
+        )}
       </div>
 
+      {viewMode === "step" && (
       <div className={s.footerBar}>
         <div className={s.pillGroup} role="group" aria-label="Transaction transfer step">
           {TX_STEPS.map((item, i) => (
@@ -705,13 +760,16 @@ export function AcidTransferScene({ at, onPick }: { at: number; onPick?: (idx: n
         </div>
         <div className={s.footerNote}>{st.note}</div>
       </div>
+      )}
 
+      {viewMode === "step" && (
       <div className={s.dotLegend} aria-hidden>
         <span><i className={s.legDot} style={{ background: "#f2b27e" }} />SQL update</span>
         <span><i className={s.legDot} style={{ background: "#d3c3f0" }} />WAL append</span>
         <span><i className={s.legDot} style={{ background: "#76c070" }} />committed / durable</span>
         <span><i className={s.legDot} style={{ background: "#e87a6a" }} />power cut / rollback</span>
       </div>
+      )}
     </div>
   );
 }
@@ -771,14 +829,48 @@ export function AcidAnomaliesScene({
   onPick?: (idx: number) => void;
 }) {
   const [manual, setManual] = useState<{ at: number; idx: number } | null>(null);
+  const [viewMode, setViewMode] = useState<"step" | "all">("step");
+  const [scope, setScope] = useState<"bug" | "all">("bug");
   const meta = useMemo(() => {
     const chCounts = chapters.map((ch) => (ch.scenarios ?? []).reduce((sum, sc) => sum + sc.frames.length, 0));
     const total = chCounts[0] + chCounts[1];
-    const bugs: { chap: 0 | 1; title: string; firstIdx: number; frames: { label: string; globalIdx: number }[] }[] = [];
+    const bugs: {
+      chap: 0 | 1;
+      title: string;
+      firstIdx: number;
+      frames: {
+        label: string;
+        globalIdx: number;
+        sql: string;
+        note: string;
+        t1: string;
+        dbName: string;
+        dbVal: string;
+        t2: string;
+        bad: boolean;
+      }[];
+    }[] = [];
+    const summarizeRows = (rows: { cells: (string | number | null)[] }[]) =>
+      rows.length ? rows.map((r) => r.cells.filter((c) => c !== null && c !== undefined).join(" ")).join(" · ") : "idle";
     let cursor = 0;
     chapters.forEach((ch, ci) => {
       (ch.scenarios ?? []).forEach((sc) => {
-        const frames = sc.frames.map((fr, fi) => ({ label: fr.label, globalIdx: cursor + fi }));
+        const frames = sc.frames.map((fr, fi) => {
+          const t1 = fr.tables[0];
+          const db = fr.tables[1];
+          const t2 = fr.tables[2];
+          return {
+            label: fr.label,
+            globalIdx: cursor + fi,
+            sql: fr.sql,
+            note: fr.note,
+            t1: summarizeRows(t1?.rows ?? []),
+            dbName: db?.name ?? "db",
+            dbVal: summarizeRows(db?.rows ?? []),
+            t2: summarizeRows(t2?.rows ?? []),
+            bad: Boolean((t1?.wrong?.length ?? 0) + (db?.wrong?.length ?? 0) + (t2?.wrong?.length ?? 0) > 0),
+          };
+        });
         bugs.push({ chap: ci as 0 | 1, title: sc.title, firstIdx: cursor, frames });
         cursor += sc.frames.length;
       });
@@ -790,6 +882,10 @@ export function AcidAnomaliesScene({
   const pick = (i: number) => {
     setManual({ at, idx: i });
     onPick?.(i);
+  };
+  const jumpTo = (i: number) => {
+    setViewMode("step");
+    pick(i);
   };
 
   const chap: 0 | 1 = idx < meta.chCounts[0] ? 0 : 1;
@@ -815,7 +911,7 @@ export function AcidAnomaliesScene({
   return (
     <div className={s.wrap}>
       <div className={s.openStage}>
-        {/* Top chapter tabs + bug chips inside the clean white drafting-dot stage */}
+        {/* Top chapter tabs + view toggle + bug chips inside the clean white drafting-dot stage */}
         <div className={s.anomTop}>
           <div className={s.anomChapTabs} role="tablist" aria-label="Anomaly category">
             <button
@@ -840,26 +936,108 @@ export function AcidAnomaliesScene({
               2 · Write bugs ({chapters[1].scenarios?.length ?? 2})
             </button>
           </div>
-          <div className={s.pillGroup} role="group" aria-label="Choose concurrency bug">
-            {chapBugs.map((b) => (
-              <button
-                key={b.title}
-                type="button"
-                className={s.pill}
-                aria-pressed={activeBug.title === b.title}
-                onClick={() => pick(b.firstIdx)}
-              >
-                {b.title}
+          <div className={s.anomRight}>
+            <div className={s.modeToggle} role="group" aria-label="View mode">
+              <button type="button" className={s.modeBtn} aria-pressed={viewMode === "step"} onClick={() => setViewMode("step")}>
+                Step by step
               </button>
-            ))}
+              <button type="button" className={s.modeBtn} aria-pressed={viewMode === "all"} onClick={() => setViewMode("all")}>
+                See all steps
+              </button>
+            </div>
+            <div className={s.pillGroup} role="group" aria-label="Choose concurrency bug">
+              {chapBugs.map((b) => (
+                <button
+                  key={b.title}
+                  type="button"
+                  className={s.pill}
+                  aria-pressed={activeBug.title === b.title}
+                  onClick={() => pick(b.firstIdx)}
+                >
+                  {b.title === "Non-repeatable read" ? "Non-repeatable" : b.title}
+                </button>
+              ))}
+            </div>
           </div>
         </div>
 
-        {/* Big-picture context line before stepping into the 5 bugs */}
+        {/* Full-width big-picture context line */}
         <p className={s.anomGoalLine}>
           <b>Big picture:</b> Two users hit the exact same database at the same second. Watch the flying rows to spot all <b>5 classic bugs</b> (3 read bugs + 2 write bugs) — and the simple fix interviewers ask for.
         </p>
 
+        {viewMode === "all" ? (
+          <div className={s.storyBoard} role="region" aria-label="All anomaly steps at once">
+            <div className={s.storyScopeRow}>
+              <div className={s.pillGroup} role="group" aria-label="Storyboard filter">
+                <button
+                  type="button"
+                  className={s.pill}
+                  aria-pressed={scope === "bug"}
+                  onClick={() => setScope("bug")}
+                >
+                  This bug: {activeBug.title} ({activeBug.frames.length})
+                </button>
+                <button
+                  type="button"
+                  className={s.pill}
+                  aria-pressed={scope === "all"}
+                  onClick={() => setScope("all")}
+                >
+                  All 5 bugs ({meta.total})
+                </button>
+              </div>
+              <button type="button" className={s.storyJump} onClick={() => setViewMode("step")}>
+                ← Back to live animation
+              </button>
+            </div>
+            {(scope === "bug" ? [activeBug] : meta.bugs).map((bug) => (
+              <div key={bug.title}>
+                <div className={s.storyGroupHead}>
+                  <span className={s.storyGroupBadge} data-tone={bug.chap === 1 ? "bad" : undefined}>
+                    {bug.chap === 0 ? "Read bug" : "Write bug"}
+                  </span>
+                  <span>{bug.title} ({bug.frames.length} steps)</span>
+                </div>
+                <div className={s.storyBoard}>
+                  {bug.frames.map((fr, fi) => {
+                    const fc = ANOM_CUES[fr.globalIdx];
+                    return (
+                      <div
+                        key={`${bug.title}-${fi}`}
+                        className={s.storyItem}
+                        data-tone={fc?.tone === "bad" ? "bad" : fc?.tone === "warn" ? "warn" : undefined}
+                        data-active={idx === fr.globalIdx ? "true" : undefined}
+                      >
+                        <span className={s.storyNum}>{fi + 1}</span>
+                        <div className={s.storyContent}>
+                          <div className={s.storyHead}>
+                            <b>{fr.label}</b>
+                            <div className={s.storyPills}>
+                              <span className={s.storyPill} data-owner="t1">T1: {fr.t1}</span>
+                              <span className={s.storyPill} data-owner="db" data-bad={fr.bad ? "true" : undefined}>
+                                {fr.dbName}: {fr.dbVal}
+                              </span>
+                              <span className={s.storyPill} data-owner="t2" data-bad={fc?.tone === "bad" ? "true" : undefined}>
+                                T2: {fr.t2}
+                              </span>
+                            </div>
+                          </div>
+                          {fc && <p className={s.storyDesc}><b>Look for:</b> {fc.watch} <span>({fc.why})</span></p>}
+                          <pre className={s.storySql}>{fr.sql}</pre>
+                        </div>
+                        <button type="button" className={s.storyJump} onClick={() => jumpTo(fr.globalIdx)}>
+                          Play step →
+                        </button>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            ))}
+          </div>
+        ) : (
+        <>
         {/* Look-here-first spotlight so freshers immediately know what to notice and why it matters */}
         <div className={s.anomSpot} data-tone={cue.tone} role="note" aria-live="polite">
           <span className={s.anomSpotBadge}>Look here first</span>
@@ -885,9 +1063,12 @@ export function AcidAnomaliesScene({
           fitAll
           zoom={1.12}
         />
+        </>
+        )}
       </div>
 
       {/* Bottom frame stepper for the active bug + 1-line summary */}
+      {viewMode === "step" && (
       <div className={s.footerBar}>
         <div className={s.anomFrameNav} role="group" aria-label={`${activeBug.title} frames`}>
           {activeBug.frames.map((fr, fi) => {
@@ -908,6 +1089,7 @@ export function AcidAnomaliesScene({
         </div>
         {activeFrame && <div className={s.footerNote}>{activeFrame.note}</div>}
       </div>
+      )}
     </div>
   );
 }

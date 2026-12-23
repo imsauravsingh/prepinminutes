@@ -955,6 +955,18 @@
   gap: 8px;
   margin-bottom: 8px;
 }
+.anomRight {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+}
+.anomRight .pill {
+  padding: 4px 9px;
+  font-size: 11px;
+  white-space: nowrap;
+}
 .anomChapTabs {
   display: inline-flex;
   gap: 4px;
@@ -967,11 +979,12 @@
   border: none;
   background: transparent;
   color: #6f665c;
-  font-size: 11px;
+  font-size: 10.8px;
   font-weight: 700;
-  padding: 4px 10px;
+  padding: 4px 8px;
   border-radius: 7px;
   cursor: pointer;
+  white-space: nowrap;
 }
 .anomChapBtn[aria-pressed="true"] {
   background: #e2f2d7;
@@ -1088,6 +1101,238 @@
 }
 .anomGoalLine b {
   color: #1e3568;
+}
+/* Compact "Step by step | See all steps" toggle shared by multi-substep sections */
+.modeToggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px;
+  border-radius: 999px;
+  border: 1.2px solid #d6cfc4;
+  background: #faf9f6;
+  flex: none;
+}
+.modeBtn {
+  border: none;
+  background: transparent;
+  color: #6f665c;
+  font-size: 10.3px;
+  font-weight: 700;
+  padding: 3.5px 8px;
+  border-radius: 999px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.modeBtn:hover {
+  color: #2a2622;
+}
+.modeBtn[aria-pressed="true"] {
+  background: #2a2622;
+  color: #fff;
+}
+.goalTopRow {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+  flex-wrap: wrap;
+}
+.goalTopRow .goalBanner {
+  margin-bottom: 0;
+  flex: 1 1 360px;
+}
+.anomGoalRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 0 0 7px;
+  flex-wrap: wrap;
+}
+.anomGoalRow .anomGoalLine {
+  margin: 0;
+  flex: 1 1 340px;
+}
+/* Full storyboard view showing every substep at once */
+.storyBoard {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.storyScopeRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-bottom: 6px;
+  border-bottom: 1px dashed #e2d6c6;
+}
+.storyScopeMeta {
+  font-size: 11px;
+  font-weight: 600;
+  color: #6f665c;
+}
+.storyGroupHead {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 11.2px;
+  font-weight: 800;
+  color: #2a2622;
+  margin: 6px 0 2px;
+}
+.storyGroupBadge {
+  font-size: 9.2px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: #e2f2d7;
+  color: #244019;
+}
+.storyGroupBadge[data-tone="bad"] {
+  background: #fce0dc;
+  color: #7c271b;
+}
+.storyItem {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  padding: 9px 11px;
+  border-radius: 11px;
+  border: 1.3px solid #e2d6c6;
+  border-left: 3.5px solid #5b8740;
+  background: #fff;
+  transition: border-color 0.16s, box-shadow 0.16s;
+}
+.storyItem[data-tone="warn"] {
+  border-left-color: #c9922c;
+  background: #fffdf6;
+}
+.storyItem[data-tone="bad"] {
+  border-left-color: #b84231;
+  background: #fdf7f5;
+}
+.storyItem[data-active="true"] {
+  border-color: #2a2622;
+  box-shadow: 2px 2px 0 rgba(42, 38, 34, 0.16);
+}
+.storyNum {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  font-size: 11px;
+  font-weight: 800;
+  background: #e2f2d7;
+  color: #244019;
+  border: 1.2px solid #9ec57f;
+}
+.storyItem[data-tone="warn"] .storyNum {
+  background: #fff3d6;
+  color: #6b4910;
+  border-color: #dfbe78;
+}
+.storyItem[data-tone="bad"] .storyNum {
+  background: #fce0dc;
+  color: #7c271b;
+  border-color: #e09a8e;
+}
+.storyContent {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.storyHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.storyHead b {
+  font-size: 12.2px;
+  color: #2a2622;
+}
+.storyPills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.storyPill {
+  font-size: 10.2px;
+  font-weight: 700;
+  padding: 1.5px 7px;
+  border-radius: 6px;
+  background: #faf9f6;
+  border: 1px solid #e2d6c6;
+  color: #4f473f;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+.storyPill[data-owner="t1"] {
+  border-color: #e5b78d;
+  background: #fff6ed;
+  color: #7a3b0e;
+}
+.storyPill[data-owner="db"] {
+  border-color: #a7cf92;
+  background: #f5fbf0;
+  color: #244019;
+}
+.storyPill[data-owner="t2"] {
+  border-color: #b1c6e8;
+  background: #f2f7fd;
+  color: #1e3568;
+}
+.storyPill[data-bad="true"] {
+  border-color: #d77c6d;
+  background: #fce4df;
+  color: #7c271b;
+}
+.storyDesc {
+  margin: 0;
+  font-size: 11.4px;
+  line-height: 1.38;
+  color: #4f473f;
+}
+.storySql {
+  margin: 0;
+  padding: 4px 8px;
+  border-radius: 6px;
+  background: #faf9f6;
+  border: 1px solid #e8e0d3;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 10.6px;
+  line-height: 1.38;
+  color: #3f3831;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.storyJump {
+  flex: none;
+  align-self: center;
+  border: 1.2px solid #d6cfc4;
+  background: #fff;
+  color: #2a2622;
+  font-size: 10.4px;
+  font-weight: 700;
+  padding: 4px 9px;
+  border-radius: 8px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.storyJump:hover {
+  background: #e2f2d7;
+  border-color: #5b8740;
+  color: #244019;
 }
 .anomFrameNav {
   display: flex;
