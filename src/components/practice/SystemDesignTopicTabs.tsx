@@ -4,13 +4,38 @@ import { useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { BookOpen, Mic } from "lucide-react";
 import { LessonPlayer } from "@/components/lessons/LessonPlayer";
+import { LessonCompleteCard, type NextTopicOption } from "@/components/lessons/LessonCompleteCard";
 import { getLesson } from "@/content/lessons";
 import { SystemDesignWorkspace } from "./SystemDesignWorkspace";
 import { backendApi } from "@/lib/api-client";
 import { INTERVIEWS_ENABLED } from "@/lib/features";
 import { todayKey } from "@/hooks/usePrepDashboard";
 import { setStoredCandidateOverlay } from "@/hooks/useCurriculum";
+import { MENU_HIDDEN, MENU_SOON } from "@/lib/menuLabels";
 import { LessonComingSoon } from "@/components/practice/LessonComingSoon";
+
+const RECOMMENDED_SLUGS = [
+  "api-gateway-reverse-proxy",
+  "monolith-to-microservices",
+  "event-driven-pub-sub",
+  "service-discovery-health",
+  "message-queues-async-processing",
+  "block-file-object-storage",
+  "acid-transactions-consistency",
+];
+
+function getNextTopics(currentSlug: string): NextTopicOption[] {
+  return RECOMMENDED_SLUGS.filter((slug) => slug !== currentSlug && !MENU_HIDDEN.has(slug) && !MENU_SOON.has(slug))
+    .map((slug) => getLesson(slug))
+    .filter((item): item is NonNullable<typeof item> => Boolean(item))
+    .slice(0, 4)
+    .map((item) => ({
+      slug: item.slug,
+      title: item.title,
+      level: item.level,
+      href: `/prepare/system-design/topic?topic=${encodeURIComponent(item.slug)}`,
+    }));
+}
 
 type Tab = "learn" | "interview";
 
@@ -38,8 +63,14 @@ export function SystemDesignTopicTabs() {
     if (openedSlug) backendApi.markTopicStarted(openedSlug).catch((err) => console.warn("Could not mark the topic started:", err));
   }, [openedSlug]);
 
-  // Finishing the lesson marks the topic done, so the plan and dashboard move on to the next one.
+  // Finishing the lesson marks the topic done and shows an in-page Congratulations screen (never kicks the user back to the dashboard).
   const [saving, setSaving] = useState<"idle" | "saving" | "failed">("idle");
+  const [completedSlug, setCompletedSlug] = useState<string | null>(null);
+  const [playerKey, setPlayerKey] = useState(0);
+  useEffect(() => {
+    setCompletedSlug(null);
+    setSaving("idle");
+  }, [openedSlug]);
   const finish = async (slug: string) => {
     if (saving === "saving") return;
     setSaving("saving");
@@ -52,11 +83,10 @@ export function SystemDesignTopicTabs() {
       if (saving !== "failed") return setSaving("failed");
     }
     setSaving("idle");
-    if (INTERVIEWS_ENABLED) setTab("interview");
-    else router.push("/prepare/system-design");
+    setCompletedSlug(slug);
   };
   const finishLabel =
-    saving === "saving" ? "Saving…" : saving === "failed" ? "Not saved. Try again" : INTERVIEWS_ENABLED ? undefined : "Finish lesson";
+    saving === "saving" ? "Saving…" : saving === "failed" ? "Not saved. Try again" : "Finish lesson";
 
   const tabs: { id: Tab; label: string; icon: typeof BookOpen }[] = [
     { id: "learn", label: "Learn", icon: BookOpen },
@@ -85,9 +115,23 @@ export function SystemDesignTopicTabs() {
 
       {tab === "learn" ? (
         <div className="p-4 sm:p-6 lg:p-7">
-          {lesson ? (
+          {lesson && completedSlug === lesson.slug ? (
+            <LessonCompleteCard
+              lesson={lesson}
+              nextTopics={getNextTopics(lesson.slug)}
+              browseHref="/prepare/system-design"
+              onReplay={() => {
+                if (typeof window !== "undefined") {
+                  window.history.replaceState(null, "", `${window.location.pathname}${window.location.search}#step-1`);
+                }
+                setCompletedSlug(null);
+                setPlayerKey((k) => k + 1);
+              }}
+              onStartInterview={INTERVIEWS_ENABLED ? () => setTab("interview") : undefined}
+            />
+          ) : lesson ? (
             <LessonPlayer
-              key={lesson.slug}
+              key={`${lesson.slug}-${playerKey}`}
               lesson={lesson}
               crumb="System Design / Lesson"
               onFinish={() => finish(lesson.slug)}
