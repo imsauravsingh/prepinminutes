@@ -63,30 +63,31 @@ export function SystemDesignTopicTabs() {
     if (openedSlug) backendApi.markTopicStarted(openedSlug).catch((err) => console.warn("Could not mark the topic started:", err));
   }, [openedSlug]);
 
-  // Finishing the lesson marks the topic done and shows an in-page Congratulations screen (never kicks the user back to the dashboard).
-  const [saving, setSaving] = useState<"idle" | "saving" | "failed">("idle");
+  // Finishing the lesson immediately saves completion and shows the in-page celebration right where the diagram sits.
+  const [saveState, setSaveState] = useState<"idle" | "saving" | "saved" | "failed">("idle");
   const [completedSlug, setCompletedSlug] = useState<string | null>(null);
-  const [playerKey, setPlayerKey] = useState(0);
   useEffect(() => {
     setCompletedSlug(null);
-    setSaving("idle");
+    setSaveState("idle");
   }, [openedSlug]);
-  const finish = async (slug: string) => {
-    if (saving === "saving") return;
-    setSaving("saving");
+  const persistDone = async (slug: string) => {
+    setSaveState("saving");
     try {
       await backendApi.markTopicDone(slug, todayKey());
       setStoredCandidateOverlay(slug, { status: "Practiced", readiness: 100 });
+      setSaveState("saved");
     } catch (err) {
       console.warn("Could not mark the topic done:", err);
-      // Say so once and let them retry; a second failure doesn't keep them here.
-      if (saving !== "failed") return setSaving("failed");
+      setSaveState("failed");
     }
-    setSaving("idle");
+  };
+  const finish = async (slug: string) => {
+    if (saveState === "saving") return;
     setCompletedSlug(slug);
+    await persistDone(slug);
   };
   const finishLabel =
-    saving === "saving" ? "Saving…" : saving === "failed" ? "Not saved. Try again" : "Finish lesson";
+    saveState === "saving" ? "Saving…" : saveState === "failed" ? "Not saved. Try again" : "Finish lesson";
 
   const tabs: { id: Tab; label: string; icon: typeof BookOpen }[] = [
     { id: "learn", label: "Learn", icon: BookOpen },
@@ -119,19 +120,13 @@ export function SystemDesignTopicTabs() {
             <LessonCompleteCard
               lesson={lesson}
               nextTopics={getNextTopics(lesson.slug)}
-              browseHref="/prepare/system-design"
-              onReplay={() => {
-                if (typeof window !== "undefined") {
-                  window.history.replaceState(null, "", `${window.location.pathname}${window.location.search}#step-1`);
-                }
-                setCompletedSlug(null);
-                setPlayerKey((k) => k + 1);
-              }}
+              saveState={saveState === "failed" ? "failed" : saveState === "saving" ? "saving" : "saved"}
+              onRetrySave={() => persistDone(lesson.slug)}
               onStartInterview={INTERVIEWS_ENABLED ? () => setTab("interview") : undefined}
             />
           ) : lesson ? (
             <LessonPlayer
-              key={`${lesson.slug}-${playerKey}`}
+              key={lesson.slug}
               lesson={lesson}
               crumb="System Design / Lesson"
               onFinish={() => finish(lesson.slug)}

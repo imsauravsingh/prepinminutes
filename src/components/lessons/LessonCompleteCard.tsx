@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowRight, CheckCircle2, Compass, Mic, RotateCcw, Sparkles, Trophy } from "lucide-react";
+import { ArrowRight, CheckCircle2, Loader2, Mic, Sparkles, Trophy } from "lucide-react";
 import type { Lesson } from "./types";
 import s from "./LessonCompleteCard.module.css";
 
@@ -24,21 +24,21 @@ const CONFETTI: { left: string; top: string; bg: string; delay: string }[] = [
 ];
 
 /**
- * In-page Congratulations view shown when a candidate finishes any lesson —
- * celebrates completion, recaps key takeaways, and lets them pick the next topic
- * WITHOUT forcibly redirecting them away to the dashboard.
+ * In-page Congratulations celebration rendered right where the lesson diagram sits.
+ * Saves completion immediately on finish and displays explicit save confirmation
+ * without extra "Browse all topics" / "Review this lesson" button clutter.
  */
 export function LessonCompleteCard({
   lesson,
   nextTopics,
-  browseHref = "/prepare/system-design",
-  onReplay,
+  saveState = "saved",
+  onRetrySave,
   onStartInterview,
 }: {
   lesson: Lesson;
   nextTopics: NextTopicOption[];
-  browseHref?: string;
-  onReplay: () => void;
+  saveState?: "saving" | "saved" | "failed";
+  onRetrySave?: () => void;
   onStartInterview?: () => void;
 }) {
   return (
@@ -58,10 +58,34 @@ export function LessonCompleteCard({
           <div className={s.trophyWrap} aria-hidden>
             <Trophy size={28} strokeWidth={2} />
           </div>
-          <span className={s.badge}>
-            <Sparkles size={12} aria-hidden />
-            Topic Complete
-          </span>
+          <div className={s.badgeRow}>
+            <span className={s.badge}>
+              <Sparkles size={12} aria-hidden />
+              Successfully Completed
+            </span>
+            <span className={s.saveBadge} data-state={saveState} role="status" aria-live="polite">
+              {saveState === "saving" ? (
+                <>
+                  <Loader2 size={12} className={s.spin} aria-hidden />
+                  Saving progress…
+                </>
+              ) : saveState === "failed" ? (
+                <>
+                  Not saved
+                  {onRetrySave && (
+                    <button type="button" className={s.retryLink} onClick={onRetrySave}>
+                      Retry
+                    </button>
+                  )}
+                </>
+              ) : (
+                <>
+                  <CheckCircle2 size={12} aria-hidden />
+                  Progress saved
+                </>
+              )}
+            </span>
+          </div>
           <h1 className={s.title}>Congratulations! You finished {lesson.title}</h1>
           <p className={s.sub}>
             You stayed till the end — you can now explain how it works, spot the tricky pitfalls, and walk an interviewer through the trade-offs.
@@ -104,23 +128,15 @@ export function LessonCompleteCard({
           </div>
         )}
 
-        <div className={s.actions}>
-          {onStartInterview && (
+        {onStartInterview && (
+          <div className={s.actions}>
             <button type="button" className={s.primaryBtn} onClick={onStartInterview}>
               <Mic size={16} aria-hidden />
               Practice the interview
               <ArrowRight size={15} aria-hidden />
             </button>
-          )}
-          <Link href={browseHref} className={onStartInterview ? s.secondaryBtn : s.primaryBtn}>
-            <Compass size={16} aria-hidden />
-            Browse all topics
-          </Link>
-          <button type="button" className={s.secondaryBtn} onClick={onReplay}>
-            <RotateCcw size={15} aria-hidden />
-            Review this lesson
-          </button>
-        </div>
+          </div>
+        )}
       </section>
     </div>
   );

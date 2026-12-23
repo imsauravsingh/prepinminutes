@@ -24,7 +24,22 @@ import {
 } from "./DiscoveryScene";
 import { QueueChooseScene, QueueDlqScene, QueueShapesScene, QueueVisibilityScene } from "./QueueScene";
 import { AcidAnomaliesScene, AcidChooseScene, AcidInterviewScene, AcidMvccScene, AcidPillarsScene, AcidTransferScene } from "./AcidScene";
-import { StorageChooseScene, StorageDurabilityScene, StorageMultipartScene, StorageTypesScene } from "./StorageScene";
+import {
+  IndexingBtreeScene,
+  IndexingCausesScene,
+  IndexingInterviewScene,
+  IndexingNplus1Scene,
+  IndexingPagingScene,
+  IndexingPoolScene,
+} from "./IndexingScene";
+import {
+  StorageBlockScene,
+  StorageChooseScene,
+  StorageFileScene,
+  StorageInterviewScene,
+  StorageObjectScene,
+  StorageTypesScene,
+} from "./StorageScene";
 import { InterviewAnswerScene, type InterviewAnswerSpec } from "./InterviewAnswerScene";
 import { PimDecide } from "../decide/PimDecide";
 import type { DecideCase } from "../decide/decideRules";
@@ -198,7 +213,7 @@ export type StepScene =
       sectionLabel?: string;
       moments: { label: string; text: string; html?: boolean }[];
     }
-  /** Block, File & Object Storage interactive scenes. */
+  /** Block, File & Object Storage interactive scenes (core-concepts-first). */
   | {
       kind: "storage-types";
       fill?: boolean;
@@ -208,7 +223,7 @@ export type StepScene =
       moments: { label: string; text: string; html?: boolean }[];
     }
   | {
-      kind: "storage-multipart";
+      kind: "storage-block";
       fill?: boolean;
       expand?: boolean;
       promoteMoment?: boolean;
@@ -216,7 +231,15 @@ export type StepScene =
       moments: { label: string; text: string; html?: boolean }[];
     }
   | {
-      kind: "storage-durability";
+      kind: "storage-file";
+      fill?: boolean;
+      expand?: boolean;
+      promoteMoment?: boolean;
+      sectionLabel?: string;
+      moments: { label: string; text: string; html?: boolean }[];
+    }
+  | {
+      kind: "storage-object";
       fill?: boolean;
       expand?: boolean;
       promoteMoment?: boolean;
@@ -225,6 +248,14 @@ export type StepScene =
     }
   | {
       kind: "storage-choose";
+      fill?: boolean;
+      expand?: boolean;
+      promoteMoment?: boolean;
+      sectionLabel?: string;
+      moments: { label: string; text: string; html?: boolean }[];
+    }
+  | {
+      kind: "storage-interview";
       fill?: boolean;
       expand?: boolean;
       promoteMoment?: boolean;
@@ -275,6 +306,56 @@ export type StepScene =
     }
   | {
       kind: "acid-interview";
+      fill?: boolean;
+      expand?: boolean;
+      promoteMoment?: boolean;
+      sectionLabel?: string;
+      moments: { label: string; text: string; html?: boolean }[];
+    }
+  /** Database Indexing & Query Optimization interactive scenes. */
+  | {
+      kind: "indexing-causes";
+      fill?: boolean;
+      expand?: boolean;
+      promoteMoment?: boolean;
+      sectionLabel?: string;
+      moments: { label: string; text: string; html?: boolean }[];
+    }
+  | {
+      kind: "indexing-btree";
+      fill?: boolean;
+      expand?: boolean;
+      promoteMoment?: boolean;
+      sectionLabel?: string;
+      moments: { label: string; text: string; html?: boolean }[];
+    }
+  | {
+      kind: "indexing-paging";
+      fill?: boolean;
+      expand?: boolean;
+      promoteMoment?: boolean;
+      sectionLabel?: string;
+      orderPageDb: DatabaseLesson;
+      moments: { label: string; text: string; html?: boolean }[];
+    }
+  | {
+      kind: "indexing-nplus1";
+      fill?: boolean;
+      expand?: boolean;
+      promoteMoment?: boolean;
+      sectionLabel?: string;
+      moments: { label: string; text: string; html?: boolean }[];
+    }
+  | {
+      kind: "indexing-pool";
+      fill?: boolean;
+      expand?: boolean;
+      promoteMoment?: boolean;
+      sectionLabel?: string;
+      moments: { label: string; text: string; html?: boolean }[];
+    }
+  | {
+      kind: "indexing-interview";
       fill?: boolean;
       expand?: boolean;
       promoteMoment?: boolean;
@@ -374,15 +455,23 @@ export function StepPicture({ scene, at, onPick }: { scene: StepScene; at: numbe
   if (scene.kind === "queue-dlq") return <QueueDlqScene at={i} onPick={onPick} />;
   if (scene.kind === "queue-choose") return <QueueChooseScene at={i} onPick={onPick} />;
   if (scene.kind === "storage-types") return <StorageTypesScene at={i} onPick={onPick} />;
-  if (scene.kind === "storage-multipart") return <StorageMultipartScene at={i} onPick={onPick} />;
-  if (scene.kind === "storage-durability") return <StorageDurabilityScene at={i} onPick={onPick} />;
+  if (scene.kind === "storage-block") return <StorageBlockScene at={i} onPick={onPick} />;
+  if (scene.kind === "storage-file") return <StorageFileScene at={i} onPick={onPick} />;
+  if (scene.kind === "storage-object") return <StorageObjectScene at={i} onPick={onPick} />;
   if (scene.kind === "storage-choose") return <StorageChooseScene at={i} onPick={onPick} />;
+  if (scene.kind === "storage-interview") return <StorageInterviewScene at={i} onPick={onPick} />;
   if (scene.kind === "acid-pillars") return <AcidPillarsScene at={i} onPick={onPick} />;
   if (scene.kind === "acid-transfer") return <AcidTransferScene at={i} onPick={onPick} />;
   if (scene.kind === "acid-anomalies") return <AcidAnomaliesScene at={i} chapters={scene.chapters} onPick={onPick} />;
   if (scene.kind === "acid-mvcc") return <AcidMvccScene at={i} onPick={onPick} />;
   if (scene.kind === "acid-choose") return <AcidChooseScene at={i} onPick={onPick} />;
   if (scene.kind === "acid-interview") return <AcidInterviewScene at={i} onPick={onPick} />;
+  if (scene.kind === "indexing-causes") return <IndexingCausesScene at={i} onPick={onPick} />;
+  if (scene.kind === "indexing-btree") return <IndexingBtreeScene at={i} onPick={onPick} />;
+  if (scene.kind === "indexing-paging") return <IndexingPagingScene at={i} orderPageDb={scene.orderPageDb} onPick={onPick} />;
+  if (scene.kind === "indexing-nplus1") return <IndexingNplus1Scene at={i} onPick={onPick} />;
+  if (scene.kind === "indexing-pool") return <IndexingPoolScene at={i} onPick={onPick} />;
+  if (scene.kind === "indexing-interview") return <IndexingInterviewScene at={i} onPick={onPick} />;
   const f = DRAIN[Math.min(i, DRAIN.length - 1)];
   const facts: Fact[] = [
     { name: "Node A connections", value: fmt(f.a.n) },

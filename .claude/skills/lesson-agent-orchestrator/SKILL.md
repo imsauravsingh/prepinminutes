@@ -39,6 +39,7 @@ Do **not** run every task on one giant monolithic conversation context. Split in
 
 - **Theme match:** Pure white `#fff` stage + faint drafting dots (`rgba(42,38,34,0.08)`), ink `#2a2622`, soft borders `#e2d6c6`, pastel tokens from `src/components/lessons/scene.ts` only (`client`, `server`, `lb`, `cdn`, `dns`, `db`, `cache`).
 - **Context & End Goal first:** Every step opens with a concise **`End goal` / `Big picture`** banner answering *"What problem are we solving? What will I know at the end?"*.
+- **Core concepts ONE-BY-ONE before sub-features (ALL multi-concept topics!):** When a topic title names multiple concepts (e.g., `Block, File & Object Storage`, `Indexing, Query Optimization & Connection Pooling`, `ACID & Transactions`), Step 1 previews those EXACT headline concepts side-by-side, Steps 2..N dedicate separate clear steps to each headline concept in order (explaining helper tricks gently *inside* the concept they belong to), and the Interview whiteboard groups the 3 concepts side-by-side with tabs named directly after them.
 - **Layman-first right panel:** Everyday analogies first; put technical terms gently in parentheses *after* the idea makes sense.
 - **Flexible step count:** Let the topic decide (3, 5, 6, 7, or 8 steps — never force 6 rigidly).
 - **No duplicate toolbars:** Omit extra floating `Replay / − / □ / +` inside canvases when the top lesson bar already provides them.

@@ -68,6 +68,14 @@
   color: #9a6510;
 }
 
+.badgeRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+}
+
 .badge {
   display: inline-flex;
   align-items: center;
@@ -81,6 +89,53 @@
   font-weight: 800;
   letter-spacing: 0.04em;
   text-transform: uppercase;
+}
+
+.saveBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  border: 1.4px solid #7ea862;
+  background: #f5fbf0;
+  color: #244019;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.saveBadge[data-state="saving"] {
+  border-color: #d6a94e;
+  background: #fff8e6;
+  color: #6b4910;
+}
+
+.saveBadge[data-state="failed"] {
+  border-color: #c65d4b;
+  background: #fce4df;
+  color: #7c271b;
+}
+
+.retryLink {
+  margin-left: 4px;
+  border: none;
+  background: transparent;
+  padding: 0;
+  color: #7c271b;
+  font-size: 11px;
+  font-weight: 800;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.spin {
+  animation: spin 0.9s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 .title {

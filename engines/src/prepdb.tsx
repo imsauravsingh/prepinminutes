@@ -2,7 +2,7 @@ import { enginePage, pick, player } from "./shared/page";
 import type { Lesson } from "@/components/lessons/types";
 import type { DatabaseLesson } from "@/components/database/types";
 import { cartLesson } from "@/components/database/cartLesson";
-import { ORDER_PAGE_SIM, databaseIndexingLesson } from "@/content/lessons/system-design/database-indexing-optimization";
+import { ORDER_PAGE_SIM } from "@/content/lessons/system-design/database-indexing-optimization";
 import { READ_ANOMALY_DB, WRITE_ANOMALY_DB } from "@/content/lessons/system-design/acid-transactions-consistency";
 import { requirementsLesson } from "@/content/lessons/system-design/requirements-engineering";
 
@@ -33,8 +33,7 @@ enginePage({
   demos: [
     player("Cart reads", "A stored row is not on screen until the app asks.", lab("Cart reads", cartLesson)),
     player("Sort and page", "ORDER BY, then LIMIT and OFFSET.", lab("Sort, then cut", ORDER_PAGE_SIM)),
-    player("Index chapters", "PrepDB inside a walkthrough.",
-      pick(databaseIndexingLesson, "Indexing", (s) => s.simChapters?.some((c) => c.sim.kind === "database"))),
+    player("Index chapters", "PrepDB inside a walkthrough.", lab("Indexing", ORDER_PAGE_SIM)),
     player("Transactions (read bugs)", "Two connections: dirty read, non-repeatable read, phantom.", lab("Read bugs", READ_ANOMALY_DB)),
     player("Transactions (write bugs)", "Two connections: lost update and write skew.", lab("Write bugs", WRITE_ANOMALY_DB)),
     player("Drill with guide", "A PrepDB drill on a lesson's first page.",

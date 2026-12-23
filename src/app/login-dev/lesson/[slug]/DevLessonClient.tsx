@@ -13,28 +13,20 @@ export function DevLessonClient({
   nextTopics: NextTopicOption[];
 }) {
   const [done, setDone] = useState(false);
-  const [run, setRun] = useState(0);
 
   if (done) {
     return (
       <LessonCompleteCard
         lesson={lesson}
         nextTopics={nextTopics}
-        browseHref="/prepare/system-design"
-        onReplay={() => {
-          if (typeof window !== "undefined") {
-            window.history.replaceState(null, "", `${window.location.pathname}${window.location.search}#step-1`);
-          }
-          setDone(false);
-          setRun((r) => r + 1);
-        }}
+        saveState="saved"
       />
     );
   }
 
   return (
     <LessonPlayer
-      key={`${lesson.slug}-${run}`}
+      key={lesson.slug}
       lesson={lesson}
       crumb="Dev preview"
       onFinish={() => setDone(true)}
