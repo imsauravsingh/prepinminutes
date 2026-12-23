@@ -54,7 +54,48 @@ ok("flowOverview modals include chain strips on Steps 2 and 3", () => {
 });
 
 ok("Step 6 has 1-to-1 synced 5 moments (Full flow + Q1..Q4)", () => {
-  assert.equal(L.steps[5].scene?.moments.length, 5);
+  const moments = L.steps[5].scene?.moments ?? [];
+  assert.equal(moments.length, 5);
+  assert.match(moments[0].label, /Full Flow/i);
+  assert.match(moments[0].text, /WAL/);
+  assert.match(moments[1].label, /Q1.*Crash safe/i);
+  assert.match(moments[1].text, /ROLLBACK/);
+  assert.match(moments[1].text, /fsync/);
+  assert.match(moments[2].label, /Q2.*Double-spend/i);
+  assert.match(moments[2].text, /WHERE .*qty &gt; 0/);
+  assert.match(moments[2].text, /FOR UPDATE/);
+  assert.match(moments[2].text, /version/);
+  assert.match(moments[3].label, /Q3.*Write skew/i);
+  assert.match(moments[3].text, /SERIALIZABLE/);
+  assert.match(moments[3].text, /40001/);
+  assert.match(moments[3].text, /shift/);
+  assert.match(moments[4].label, /Q4.*Cross-service/i);
+  assert.match(moments[4].text, /Outbox/);
+  assert.match(moments[4].text, /Saga/);
+  assert.match(moments[4].text, /2PC/);
+});
+
+ok("fresher-first glosses present on Steps 1, 4, and 5 (no '3D' jargon, valid pill tones)", () => {
+  const joinText = (idx) => (L.steps[idx].scene?.moments ?? []).map((m) => m.text).join("\n");
+  const s1 = joinText(0);
+  for (const term of ["Undo log", "Saga", "foreign keys", "Lost Updates", "Write Skew"]) {
+    assert.ok(s1.includes(term), `Step 1 missing ${term}`);
+  }
+  const s4 = joinText(3);
+  for (const term of ["VACUUM", "InnoDB", "aborts", "concurrency", "throughput"]) {
+    assert.ok(s4.includes(term), `Step 4 missing ${term}`);
+  }
+  const s5 = joinText(4);
+  for (const term of ["version column", "read replica", "Outbox", "2PC"]) {
+    assert.ok(s5.includes(term), `Step 5 missing ${term}`);
+  }
+  for (const idx of [0, 3, 4, 5]) {
+    const html = joinText(idx);
+    assert.ok(!/\b3D\b/.test(html), `Step ${idx + 1} has 3D jargon`);
+    for (const m of html.matchAll(/data-tone="([^"]+)"/g)) {
+      assert.ok(["ok", "bad", "warn", "info"].includes(m[1]), `Invalid pill tone: ${m[1]}`);
+    }
+  }
 });
 
 console.log(`${n} checks passed`);

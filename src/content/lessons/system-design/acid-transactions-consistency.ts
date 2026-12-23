@@ -703,12 +703,12 @@ export const acidLesson: Lesson = {
               rpCard(
                 "what",
                 "What it means",
-                "A transaction bundles multiple SQL writes. If step 2 crashes after step 1 ran, the database automatically <b>rolls back</b> (undoes) step 1.",
+                "A transaction bundles multiple SQL writes. If step 2 crashes after step 1 ran, the database reads its <b>Undo log</b> (a safety reverse-list) and automatically <b>rolls back</b> (undoes) step 1.",
               ) +
               rpCard(
                 "bad",
                 "Watch out",
-                "Atomicity only covers <b>one</b> database. Across two separate microservices, you need a <b>Saga</b> (undo steps) instead!",
+                "Atomicity only covers <b>one</b> database. Across two separate microservices, you need a <b>Saga</b> (a chain of local undo steps across services) instead!",
               ),
           },
           {
@@ -725,7 +725,7 @@ export const acidLesson: Lesson = {
               rpCard(
                 "what",
                 "What enforces it?",
-                "Database rules like <code>UNIQUE</code> (no duplicate emails), <code>CHECK balance &gt;= 0</code>, and foreign keys — plus your app's own logic.",
+                "Database rules like <code>UNIQUE</code> (no duplicate emails), <code>CHECK balance &gt;= 0</code>, and <b>foreign keys</b> (row links ensuring child rows point to real parents) — plus your app's own logic.",
               ) +
               rpCard(
                 "why",
@@ -752,7 +752,7 @@ export const acidLesson: Lesson = {
               rpCard(
                 "bad",
                 "Big surprise",
-                "Postgres's default (<b>Read Committed</b>) still allows <i>Lost Updates</i> and <i>Write Skew</i>!",
+                "Postgres's default (<b>Read Committed</b>) still allows <i>Lost Updates</i> (second write erases first) and <i>Write Skew</i> (different rows break one shared rule)!",
               ),
           },
           {
@@ -1289,7 +1289,7 @@ export const acidLesson: Lesson = {
               rpCard(
                 "good",
                 "Big performance win",
-                "Reports and dashboards run at full speed without freezing live checkouts! Later, Postgres <code>VACUUM</code> quietly cleans up old versions nobody needs.",
+                "Reports and dashboards keep high <b>throughput</b> (speed / tasks per second) without freezing live checkouts! Later, <b>Postgres <code>VACUUM</code></b> (background garbage collector) quietly cleans up old versions nobody needs.",
               ),
           },
           {
@@ -1325,7 +1325,7 @@ export const acidLesson: Lesson = {
               rpCard(
                 "good",
                 "Great for reports",
-                "Your transaction keeps seeing one steady photo (v1) from start to finish. Just watch out: <b>Write Skew</b> (two different rows breaking one rule) can still sneak past!",
+                "Default in <b>InnoDB</b> (MySQL's default engine). Your transaction keeps seeing one steady photo (v1) from start to finish. Just watch out: <b>Write Skew</b> (two different rows breaking one rule) can still sneak past!",
               ),
           },
           {
@@ -1337,7 +1337,7 @@ export const acidLesson: Lesson = {
               rpCard(
                 "bad",
                 "What you pay",
-                "Highest safety, lowest concurrency. When two transactions conflict, the DB aborts one — so your app code <b>must retry</b> aborted transactions!",
+                "Highest safety, lowest <b>concurrency</b> (users running at once). When two transactions conflict, the DB <b>aborts</b> one (cancels &amp; asks to retry) — so your app code <b>must retry</b> it!",
               ),
           },
         ],
@@ -1370,7 +1370,7 @@ export const acidLesson: Lesson = {
               rpCard(
                 "good",
                 "Why it beats SERIALIZABLE",
-                "Locks only that single ticket row for microseconds — fast, tiny, and zero retries needed for most traffic!",
+                "Locks only that single ticket row for microseconds — fast, tiny, and zero retries needed for most traffic! When conflicts are rare, an optimistic <b>version column</b> (a row counter checked before saving) works too.",
               ),
           },
           {
@@ -1387,7 +1387,7 @@ export const acidLesson: Lesson = {
               rpCard(
                 "why",
                 "Extra scale tip",
-                "For huge monthly reports, route queries to a <b>read replica</b> so the main DB stays snappy for checkout.",
+                "For huge monthly reports, route queries to a <b>read replica</b> (a read-only DB copy) so the main DB stays snappy for checkout.",
               ),
           },
           {
@@ -1415,9 +1415,14 @@ export const acidLesson: Lesson = {
                 "Booking a trip online: if your hotel cancels after your flight booked, the travel app runs an <b>automatic refund</b> (compensation) instead of freezing every airline seat worldwide!",
               ) +
               rpCard(
+                "what",
+                "How Outbox + Saga work",
+                "Save the order and an <b>Outbox</b> row (a 'to-send' table saved in the same TX) together so the event never gets lost, then let a <b>Saga</b> undo earlier steps if Payment fails.",
+              ) +
+              rpCard(
                 "bad",
-                "Why NOT 2-phase commit?",
-                "Locking two separate microservice DBs across a network hurts availability — if one stalls, both stay frozen!",
+                "Why NOT 2PC?",
+                "<b>2PC</b> (two-phase commit — slow coordinator lock) locks two separate microservice DBs across a network — if one stalls, both stay frozen!",
               ),
           },
         ],
@@ -1437,88 +1442,88 @@ export const acidLesson: Lesson = {
         sectionLabel: "Fresher cheat sheet",
         moments: [
           {
-            label: "Full Flow: How to Explain It Start to End",
+            label: "Full Flow: Explain ACID in 30 Seconds",
             html: true,
             text:
               rpPill("Start simple · 30 seconds", "ok") +
-              rpFlow("BEGIN…COMMIT", "ACID + MVCC + WAL ✓", "ok") +
+              rpFlow("BEGIN…COMMIT", "A · C · I · D + WAL ✓", "ok") +
               rpCard(
                 "tip",
                 "Think of it like…",
-                "Swapping ₹500 between two wallets: <b>all-or-nothing</b> (A), <b>no negative balance</b> (C), <b>no messy overlaps</b> (I), and <b>written in ink on disk</b> (D)!",
+                "Swapping ₹500 between two wallets: <b>all-or-nothing</b> (A), <b>valid rules</b> like no negative balance (C), <b>no messy overlaps</b> between users (I), and <b>saved on disk</b> in a <b>WAL</b> (Write-Ahead Log — saved to disk before OK) (D)!",
               ) +
               rpCard(
                 "what",
-                "3-step order to speak",
-                "<b>1)</b> Define A-C-I-D with the bank transfer example.<br/><b>2)</b> Explain MVCC snapshots + Postgres default (Read Committed).<br/><b>3)</b> Pick the cheapest fix: atomic UPDATE, lock, or Saga across services.",
+                "30-second spoken answer",
+                "<i>“ACID makes a multi-step transfer act like one unbreakable move: Atomicity rolls back partial crashes, Consistency enforces DB rules, Isolation separates overlapping users with MVCC snapshots, and Durability flushes the WAL to disk before saying COMMIT OK.”</i>",
               ),
           },
           {
-            label: "Q1: Dirty Read vs Lost Update?",
+            label: "Q1 · Crash safe: Why Won't a Power Cut Lose Money?",
             html: true,
             text:
-              rpPill("Read vs Write bug", "warn") +
-              rpFlow("Dirty = uncommitted", "Lost = both commit!", "bad") +
+              rpPill("WAL + ROLLBACK vs fsync", "ok") +
+              rpFlow("Crash before COMMIT → Undo", "After fsync → Kept ✓", "ok") +
               rpCard(
                 "tip",
                 "Think of it like…",
-                "<b>Dirty Read</b> is reading someone's rough pencil draft they erase later. <b>Lost Update</b> is two people editing the same spreadsheet and the second Save wipes out the first person's changes!",
-              ) +
-              rpCard(
-                "what",
-                "Say this in simple words",
-                "<i>“Dirty read sees an edit that was never committed. Lost update happens when two transactions BOTH commit cleanly, and the second overwrite silently erases the first.”</i>",
-              ),
-          },
-          {
-            label: "Q2: How Do Readers Avoid Blocking Writers?",
-            html: true,
-            text:
-              rpPill("MVCC snapshots", "ok") +
-              rpFlow("Reader → v1", "Writer → v2 (0 waits!)", "ok") +
-              rpCard(
-                "tip",
-                "Think of it like…",
-                "Google Docs version history — readers view Version 1 peacefully while editors create Version 2 right beside it!",
+                "Writing a bank receipt in a safety diary before handing over cash: if the lights die <b>before</b> the 'Done' stamp, you erase the draft; <b>after</b> the stamp is on disk, it survives any power cut!",
               ) +
               rpCard(
                 "what",
                 "Say this in simple words",
-                "<i>“Databases use MVCC — instead of overwriting a row in place, they keep the old version (v1) for active readers and write a new copy (v2) for writers, then clean up old versions later.”</i>",
+                "<i>“Every edit is logged in the <b>WAL</b> first. If power dies mid-transfer with no commit record, restart runs <b>ROLLBACK</b> so Alice gets her ₹500 back. Once <code>fsync</code> flushes the WAL to disk before returning <code>COMMIT OK</code>, the transfer is durable forever.”</i>",
               ),
           },
           {
-            label: "Q3: Does Default Postgres Protect Wallets?",
+            label: "Q2 · Double-spend: Stop Two Buyers Grabbing the Last Ticket",
             html: true,
             text:
-              rpPill("Big interview trap!", "bad") +
-              rpFlow("PG default (RC)", "Stops Dirty ONLY!", "bad") +
+              rpPill("3-way race fix", "warn") +
+              rpFlow("PG default (RC) = unsafe", "Pick cheapest fix ✓", "ok") +
               rpCard(
                 "what",
-                "Say this in simple words",
-                "<i>“No! Postgres defaults to Read Committed, which only stops Dirty Reads — Lost Updates and Write Skew can still happen. For money or last tickets, I use an atomic UPDATE with a WHERE check or SELECT FOR UPDATE.”</i>",
+                "The 3-way fix (interview gold!)",
+                "For a flash-sale last ticket or double withdrawal at Postgres's default Read Committed:<br/><b>1) 1-step math:</b> <code>UPDATE items SET qty = qty - 1 WHERE id = 42 AND qty &gt; 0</code> (cheapest!).<br/><b>2) Multi-step checks:</b> <code>SELECT … FOR UPDATE</code> (locks the row until commit).<br/><b>3) Rare conflicts:</b> optimistic <code>version</code> column check (retry if 0 rows updated).",
               ) +
               rpCard(
                 "bad",
                 "Common fresher trap",
-                "Assuming wrapping read-then-write code in <code>BEGIN…COMMIT</code> automatically prevents race conditions!",
+                "Assuming <code>BEGIN…COMMIT</code> alone stops double-spend — plain read-then-write still suffers a <b>Lost Update</b>!",
               ),
           },
           {
-            label: "Q4: How About Two Separate Microservices?",
+            label: "Q3 · Write skew: Why Isn't REPEATABLE READ Enough?",
             html: true,
             text:
-              rpPill("Saga + Outbox", "ok") +
-              rpFlow("Orders DB TX", "Outbox → Event → Undo", "ok") +
+              rpPill("Different rows, 1 rule", "bad") +
+              rpFlow("Alice row ≠ Bob row", "SERIALIZABLE + 40001 ✓", "ok") +
               rpCard(
-                "tip",
-                "Think of it like…",
-                "A travel booking: if the hotel fails after your flight books, the app runs an <b>automatic refund</b> instead of locking every airline seat worldwide!",
+                "what",
+                "Why REPEATABLE READ misses it",
+                "For <i>“≥1 doctor stays on call”</i>, Alice updates Alice's row and Bob updates Bob's row. Because they touch <b>different rows</b>, no row lock collides — both commit and leave 0 doctors on call!",
+              ) +
+              rpCard(
+                "good",
+                "Say this in simple words",
+                "<i>“To stop Write Skew, I either run at <b>SERIALIZABLE</b> isolation and retry Postgres error <code>40001</code>, or lock one shared <code>shift</code> row with <code>SELECT … FOR UPDATE</code> so both doctors queue on the same lock.”</i>",
+              ),
+          },
+          {
+            label: "Q4 · Cross-service: Keep Order DB & Payment Event in Sync",
+            html: true,
+            text:
+              rpPill("Outbox + Saga (not 2PC)", "ok") +
+              rpFlow("Order + Outbox in 1 TX", "Relay → Payment / Undo ✓", "ok") +
+              rpCard(
+                "bad",
+                "The dual-write crash trap",
+                "If your app saves the order to DB and then crashes before publishing to Kafka/Payment, you get an order with no payment (or a charge with no order)!",
               ) +
               rpCard(
                 "what",
                 "Say this in simple words",
-                "<i>“Across two separate DBs, I avoid slow two-phase locks (2PC). Instead I commit Orders locally with an Outbox event, charge Payments next, and run a compensating undo step (Saga) if Payment fails.”</i>",
+                "<i>“I use the <b>Outbox</b> pattern — save the order and a 'to-send' row in the <b>same DB TX</b>, then a relay publishes the event reliably. Across services, I use a <b>Saga</b> (compensating undo steps if Payment fails) instead of slow <b>2PC</b> coordinator locks.”</i>",
               ),
           },
         ],

@@ -687,11 +687,26 @@
 }
 
 /* Step 6: Interactive Interview Whiteboard */
+.wbHeader {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 6px;
+}
+.wbLabel {
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: #6f665c;
+}
 .wbTabs {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   align-items: center;
   gap: 6px;
+  overflow-x: auto;
+  padding-bottom: 2px;
 }
 .wbTab {
   border: 1.5px solid #d6cfc4;
@@ -699,8 +714,10 @@
   color: #4f473f;
   border-radius: 999px;
   padding: 4px 10px;
-  font-size: 11px;
+  font-size: 10.8px;
   font-weight: 800;
+  white-space: nowrap;
+  flex-shrink: 0;
   cursor: pointer;
 }
 .wbTab[aria-pressed="true"] {

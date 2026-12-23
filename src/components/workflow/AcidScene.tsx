@@ -285,10 +285,10 @@ const PILLARS = [
       { label: "Simple Promise", text: "A multi-step task behaves like one unbreakable action." },
       { label: "Real Example", text: "Debit Alice ₹500 AND credit Bob ₹500 — never just one!" },
       { label: "If Power Cuts Mid-Way", text: "Database rolls back Alice's debit automatically." },
-      { label: "How DB Does It", text: "Undo log reverses every unfinished change on crash." },
+      { label: "How DB Does It", text: "Undo log (safety reverse-list) reverses every unfinished change on crash." },
     ],
     pro: "Never leaves money floating in thin air after a crash.",
-    con: "Does NOT cover separate databases (use a Saga across services).",
+    con: "Does NOT cover separate databases — use a Saga (chain of local undo steps) across services.",
   },
   {
     id: "c",
@@ -299,7 +299,7 @@ const PILLARS = [
     tag: "No Broken Rules",
     pointers: [
       { label: "Simple Promise", text: "Data starts valid and ends valid — zero illegal states." },
-      { label: "DB Rules Enforced", text: "UNIQUE email, CHECK balance ≥ 0, foreign keys." },
+      { label: "DB Rules Enforced", text: "UNIQUE email, CHECK balance ≥ 0, foreign keys (row links)." },
       { label: "Who Helps", text: "Both DB constraints AND your app's own business rules." },
       { label: "Real Example", text: "Total cash of Alice + Bob stays ₹1,000 before & after transfer." },
     ],
@@ -317,7 +317,7 @@ const PILLARS = [
       { label: "Simple Promise", text: "Two users running at once don't see half-finished edits." },
       { label: "Why It Matters", text: "Stops double-selling the last ticket or losing a deposit." },
       { label: "Cheapest Control", text: "4 isolation levels let you trade safety vs speed." },
-      { label: "Postgres Secret", text: "Default Read Committed still allows Lost Update & Write Skew!" },
+      { label: "Postgres Secret", text: "Default Read Committed still allows Lost Update (overwrite clash) & Write Skew (split-row clash)!" },
     ],
     pro: "Prevents sneaky race-condition bugs under heavy traffic.",
     con: "Stricter isolation adds retries or slows overlapping writers.",
@@ -351,6 +351,13 @@ export function AcidPillarsScene({ at, onPick }: { at: number; onPick?: (idx: nu
 
   return (
     <div className={s.wrap}>
+      <div className={s.goalBanner} style={{ marginBottom: 0 }}>
+        <span className={s.goalBadge}>End goal</span>
+        <div className={s.goalBody}>
+          <b>A database transaction bundles related edits into 1 unbreakable task — learn the 4 ACID promises before tracing transfers and race bugs.</b>
+        </div>
+      </div>
+
       <div className={s.controls}>
         <div className={s.pillGroup} role="group" aria-label="Choose an ACID pillar">
           {PILLARS.map((item, i) => (
@@ -1101,8 +1108,8 @@ const MVCC_STEPS = [
   { id: "v2", label: "2 · Writer adds v2", note: "T2 updates price to ₹20. Instead of erasing v1, the DB writes a brand-new version card (v2) right next to it!" },
   { id: "noblock", label: "3 · Zero blocking!", note: "T1 keeps reading v1 (₹10) while T2 commits v2 (₹20). Readers NEVER wait for writers!" },
   { id: "ru", label: "4 · Read Uncommitted", note: "Cheapest & riskiest: allows ALL 5 bugs — even reading half-finished uncommitted edits (Dirty Read)!" },
-  { id: "rc", label: "5 · Read Committed (PG)", note: "Postgres default! Stops Dirty Reads, but Non-repeatable, Phantom, Lost Update & Write Skew can still happen." },
-  { id: "rr", label: "6 · Repeatable Read (MySQL)", note: "MySQL InnoDB default! Uses a snapshot so your reads never shift mid-TX. Write Skew can still slip past!" },
+  { id: "rc", label: "5 · Read Committed (PG)", note: "Postgres default! Stops Dirty Reads, but Row shift (non-repeatable), Phantom, Lost Update & Write Skew can still happen." },
+  { id: "rr", label: "6 · Repeatable Read (MySQL)", note: "MySQL's default engine uses a snapshot so your reads never shift mid-TX. Write Skew can still slip past!" },
   { id: "ser", label: "7 · Serializable", note: "Strictest safety: stops ALL 5 bugs! Trade-off: slower throughput and callers must retry aborted transactions." },
 ] as const;
 
@@ -1126,6 +1133,13 @@ export function AcidMvccScene({ at, onPick }: { at: number; onPick?: (idx: numbe
 
   return (
     <div className={s.wrap}>
+      <div className={s.goalBanner} style={{ marginBottom: 0 }}>
+        <span className={s.goalBadge}>Big picture</span>
+        <div className={s.goalBody}>
+          <b>How databases keep readers fast without freezing writers (MVCC) — and how the 4 isolation levels trade bug safety vs speed.</b>
+        </div>
+      </div>
+
       <div className={s.controls}>
         <div className={s.pillGroup} role="group" aria-label="MVCC and Isolation level step">
           {MVCC_STEPS.map((item, i) => (
@@ -1190,7 +1204,7 @@ export function AcidMvccScene({ at, onPick }: { at: number; onPick?: (idx: numbe
                 <tr>
                   <th>Isolation level</th>
                   <th>Dirty read</th>
-                  <th>Non-rep.</th>
+                  <th>Row shift</th>
                   <th>Phantom</th>
                   <th>Lost update</th>
                   <th>Write skew</th>
@@ -1224,8 +1238,8 @@ export function AcidMvccScene({ at, onPick }: { at: number; onPick?: (idx: numbe
         <div className={s.pointerGrid}>
           <div className={s.pointerItem}><small>Everyday Analogy</small><span>{showMvcc ? "Google Docs version history — readers see v1 while editors save v2." : "4 door-lock strengths: open latch → locked room → vault."}</span></div>
           <div className={s.pointerItem}><small>Default in Postgres</small><span>Read Committed (stops Dirty Reads only — watch Lost Updates!).</span></div>
-          <div className={s.pointerItem}><small>Default in MySQL</small><span>Repeatable Read (InnoDB keeps one snapshot per transaction).</span></div>
-          <div className={s.pointerItem}><small>Garbage Cleanup</small><span>Old MVCC rows are cleaned by VACUUM once no reader needs them.</span></div>
+          <div className={s.pointerItem}><small>Default in MySQL</small><span>Repeatable Read (MySQL&apos;s default engine keeps one snapshot per transaction).</span></div>
+          <div className={s.pointerItem}><small>Garbage Cleanup</small><span>Old MVCC rows are cleaned by VACUUM (background cleanup) once no reader needs them.</span></div>
         </div>
       </div>
     </div>
@@ -1242,7 +1256,7 @@ const ACID_CHOOSE = [
     title: "Last ticket sold twice",
     bestFit: "Atomic UPDATE",
     plainWhy: "Instead of reading stock=1 in app code and writing 0 later, let Postgres check & subtract in ONE atomic line: UPDATE seats SET qty = qty - 1 WHERE qty > 0!",
-    switchWhen: "If you need multi-row checks first, use SELECT … FOR UPDATE or a version column.",
+    switchWhen: "If you need multi-row checks first, use SELECT … FOR UPDATE or a version column (check row version before saving).",
     chain: ["T1 & T2 click Buy", "1 Atomic SQL", "T1 gets ticket · T2 sold out ✓"],
   },
   {
@@ -1252,7 +1266,7 @@ const ACID_CHOOSE = [
     title: "Report while writes run",
     bestFit: "MVCC Snapshot",
     plainWhy: "Finance wants a consistent end-of-day sum without pausing checkout. REPEATABLE READ gives the report a frozen photo (v1) while live orders keep writing v2!",
-    switchWhen: "If reports take minutes, send them to a read replica so primary stays fast.",
+    switchWhen: "If reports take minutes, send them to a read replica (read-only DB copy) so primary stays fast.",
     chain: ["Report starts", "Reads frozen v1", "Live orders write v2 ✓"],
   },
   {
@@ -1271,7 +1285,7 @@ const ACID_CHOOSE = [
     icon: "wal" as const,
     title: "Money across 2 services",
     bestFit: "Saga + Outbox",
-    plainWhy: "Orders DB and Payments DB are separate computers. Blocking both with 2-phase locks hurts uptime — instead commit Step 1, publish an event via Outbox, and undo if Step 2 fails!",
+    plainWhy: "Orders DB and Payments DB are separate computers. Blocking both with 2PC (two-phase commit locks) hurts uptime — instead commit Step 1, write an Outbox ('to-send' table in same TX), and undo if Step 2 fails!",
     switchWhen: "If both tables actually live in ONE Postgres DB, keep it simple: 1 local transaction!",
     chain: ["Orders DB commits", "Outbox → Event", "Undo step if Payment fails ✓"],
   },
@@ -1288,6 +1302,13 @@ export function AcidChooseScene({ at, onPick }: { at: number; onPick?: (idx: num
 
   return (
     <div className={s.wrap}>
+      <div className={s.goalBanner} style={{ marginBottom: 0 }}>
+        <span className={s.goalBadge}>End goal</span>
+        <div className={s.goalBody}>
+          <b>Don&apos;t default to the slowest safety lock — match each real-world bug to the cheapest safe fix!</b>
+        </div>
+      </div>
+
       <div className={s.chooseGrid} role="group" aria-label="Choose a transaction scenario">
         {ACID_CHOOSE.map((c, i) => (
           <button
@@ -1371,49 +1392,69 @@ export function AcidChooseScene({ at, onPick }: { at: number; onPick?: (idx: num
 
 /* ---------- 5. STEP 6: INTERACTIVE INTERVIEW WHITEBOARD (1-to-1 synced + dynamic anchors) ---------- */
 
-type AcidWbMode = "full" | "dirtylost" | "mvcc" | "pgdefault" | "saga";
+type AcidWbMode = "full" | "crash" | "double" | "skew" | "saga";
 
 const ACID_WB_MODES: { id: AcidWbMode; label: string; tone?: "bad" | "warn"; say: string }[] = [
   {
     id: "full",
-    label: "Full flow (①→④)",
-    say: "Start on the left: “T1/T2 send BEGIN…COMMIT (①). DB enforces rules & checks locks (②), MVCC keeps snapshots so readers never wait (③), and WAL saves to disk before replying OK (④).”",
+    label: "Full flow",
+    say: "Start on the left: “T1/T2 send BEGIN…COMMIT (①). DB enforces rules & checks locks (②), MVCC keeps snapshots so readers never wait (③), and WAL is saved to disk first before replying OK (④).”",
   },
   {
-    id: "dirtylost",
-    label: "Q1 · Dirty vs Lost",
+    id: "crash",
+    label: "Q1 · Crash safe",
     tone: "warn",
-    say: "Point at T1 & T2 → Accounts DB: “Dirty read = reading someone else's UNCOMMITTED edit. Lost update = both commit, but the second write silently erases the first!”",
+    say: "Point at WAL Disk Log: “Before saying COMMIT OK, the DB writes changes to the WAL disk log (saved to disk first). After a power cut, WAL replays finished transfers and the Undo log erases half-done ones!”",
   },
   {
-    id: "mvcc",
-    label: "Q2 · How MVCC works",
-    tone: "warn",
-    say: "Point at MVCC Versions: “Instead of overwriting rows, DB keeps v1 for readers and writes v2 for writers — zero blocking!”",
-  },
-  {
-    id: "pgdefault",
-    label: "Q3 · Postgres default",
+    id: "double",
+    label: "Q2 · Double-spend",
     tone: "bad",
-    say: "Point at Accounts DB: “Postgres defaults to Read Committed — it stops Dirty Reads, NOT Lost Updates or Write Skew! Use atomic UPDATE or FOR UPDATE for money.”",
+    say: "Point at T1 & T2 → Accounts DB: “Postgres defaults to Read Committed — it stops Dirty Reads, NOT double-spend! Fix flash sales 3 ways: atomic UPDATE … WHERE qty > 0, SELECT … FOR UPDATE, or a version column.”",
+  },
+  {
+    id: "skew",
+    label: "Q3 · Write skew",
+    tone: "bad",
+    say: "Point at Accounts DB → MVCC: “Two users edit different rows so no row lock collides! Even Repeatable Read misses Write Skew — use SERIALIZABLE and retry error 40001 in app code (or lock a shared parent row).”",
   },
   {
     id: "saga",
-    label: "Q4 · Two services?",
+    label: "Q4 · Cross-service",
     tone: "warn",
-    say: "Point at the Saga / Outbox box: “Across two separate databases, skip slow 2PC locks. Use a local TX + Outbox event + undo step (Saga) if step 2 fails!”",
+    say: "Point at Saga + Outbox: “Across two separate databases, skip slow 2PC locks. Commit local TX + write an Outbox ('to-send' row in same TX), publish the event, and run a Saga undo step if step 2 fails!”",
   },
 ];
 
 const ACID_FOLLOWUPS: { mode: AcidWbMode; tag: string; q: string; a: string }[] = [
-  { mode: "dirtylost", tag: "Q1 · Bugs", q: "What's the difference between a Dirty Read and a Lost Update?", a: "Dirty Read sees a change that was never committed (and might roll back). Lost Update happens when two users both commit, and the second overwrite wipes out the first!" },
-  { mode: "mvcc", tag: "Q2 · MVCC", q: "How do readers avoid waiting for writers in Postgres?", a: "MVCC keeps old row copies (v1) alongside new ones (v2). Readers see their starting snapshot (v1) while writers safely commit v2 — zero blocking!" },
-  { mode: "pgdefault", tag: "Q3 · Defaults", q: "Does Postgres default isolation protect my wallet balance?", a: "No! Default Read Committed only stops Dirty Reads. For bank balances or last tickets, use atomic UPDATE ... WHERE balance >= 100 or SELECT FOR UPDATE." },
-  { mode: "saga", tag: "Q4 · Distributed", q: "How do you keep Orders DB and Payments DB consistent?", a: "Don't lock both DBs together (2PC). Commit Orders locally + write an Outbox event, then charge Payments — and run a compensating undo step (Saga) if payment fails." },
+  {
+    mode: "crash",
+    tag: "Q1 · Crash safe",
+    q: "How does a database stay safe if power cuts right after COMMIT?",
+    a: "Before replying OK, the DB saves changes to the WAL disk log first (Durability). On restart, it replays committed entries and uses the Undo log to erase unfinished transactions (Atomicity).",
+  },
+  {
+    mode: "double",
+    tag: "Q2 · Double-spend",
+    q: "How do you stop two buyers from grabbing the last flash-sale item?",
+    a: "Default Read Committed won't stop it! Pick the cheapest of 3 fixes: (1) Atomic UPDATE … WHERE qty > 0, (2) SELECT … FOR UPDATE row lock, or (3) Optimistic version column check.",
+  },
+  {
+    mode: "skew",
+    tag: "Q3 · Write skew",
+    q: "Two doctors both go off-call on separate rows — how do you stop Write Skew?",
+    a: "Even Repeatable Read misses Write Skew because no row overlaps! Use SERIALIZABLE isolation and catch/retry error 40001 in app code (or lock a shared shift row FOR UPDATE).",
+  },
+  {
+    mode: "saga",
+    tag: "Q4 · Cross-service",
+    q: "How do you keep Orders DB and Payments DB consistent without 2PC?",
+    a: "Don't lock both DBs together with slow 2PC. Commit Orders + an Outbox ('to-send' row in same TX) locally, publish the event to Payments, and run a compensating undo step (Saga) if payment fails.",
+  },
 ];
 
 const ACID_PITCH =
-  "A transaction wraps multiple database steps into one all-or-nothing promise called ACID: Atomicity rolls everything back on a crash, Consistency enforces rules like balance >= 0, Isolation prevents overlapping users from colliding, and Durability flushes a Write-Ahead Log (WAL) to disk before replying OK. Under the hood, databases use MVCC—keeping old row versions (v1) alongside new ones (v2)—so readers never block writers. In interviews I always point out that Postgres defaults to Read Committed, which still allows Lost Updates and Write Skew—so for money or the last ticket I use an atomic conditional UPDATE or row lock, and across two separate services I use a Saga with an Outbox instead of slow two-phase locks.";
+  "A transaction wraps multiple database steps into one all-or-nothing promise called ACID: Atomicity rolls everything back on a crash, Consistency enforces rules like balance >= 0, Isolation prevents overlapping users from colliding, and Durability saves changes to a Write-Ahead Log (WAL) on disk first before replying OK. Under the hood, databases use MVCC—keeping old row versions (v1) alongside new ones (v2)—so readers never block writers. In interviews I always point out that Postgres defaults to Read Committed, which still allows double-spend and Write Skew—so for flash sales or wallets I use an atomic conditional UPDATE, FOR UPDATE, or version column, for Write Skew I use SERIALIZABLE with 40001 retries, and across two separate services I use a Saga with an Outbox ('to-send' row in same TX) instead of slow two-phase locks.";
 
 export function AcidInterviewScene({ at, onPick }: { at: number; onPick?: (idx: number) => void }) {
   const [manual, setManual] = useState<{ at: number; idx: number } | null>(null);
@@ -1428,16 +1469,16 @@ export function AcidInterviewScene({ at, onPick }: { at: number; onPick?: (idx: 
   };
 
   const isFull = mode === "full";
-  const isDL = mode === "dirtylost";
-  const isMvcc = mode === "mvcc";
-  const isPg = mode === "pgdefault";
+  const isCrash = mode === "crash";
+  const isDouble = mode === "double";
+  const isSkew = mode === "skew";
   const isSaga = mode === "saga";
 
   return (
     <div className={s.wrap}>
       <div className={s.openStage}>
-        <div className={s.stageTopRow} style={{ alignItems: "center" }}>
-          <span style={{ fontSize: 10.5, fontWeight: 800, letterSpacing: "0.05em", textTransform: "uppercase", color: "#6f665c" }}>
+        <div className={s.wbHeader}>
+          <span className={s.wbLabel}>
             Interview Whiteboard — click a question to spotlight it
           </span>
           <div className={s.wbTabs} role="group" aria-label="Spotlight ACID interview question">
@@ -1458,21 +1499,21 @@ export function AcidInterviewScene({ at, onPick }: { at: number; onPick?: (idx: 
           </defs>
           <path d="M 48 152 L 380 20 L 712 152 L 380 296 Z" fill="rgba(247,245,240,0.6)" stroke="#e6dfd3" strokeWidth="1.2" strokeDasharray="4 6" />
 
-          <use href="#awb-c-db" stroke={isPg || isDL ? "#a8402f" : "#d07b3a"} strokeWidth={isDL || isPg ? 3.2 : 2.5} opacity={isFull || isDL || isPg ? 1 : 0.3} className={isFull || isDL || isPg ? s.wireFlow : undefined} />
-          <use href="#awb-db-mv" fill="none" stroke="#2f4f9a" strokeWidth={isMvcc ? 3.2 : 2.3} opacity={isFull || isMvcc ? 1 : 0.25} className={isFull || isMvcc ? s.wireFlow : undefined} />
-          <use href="#awb-db-wal" fill="none" stroke="#5b3b96" strokeWidth={isFull ? 2.5 : 2} opacity={isFull ? 1 : 0.25} className={isFull ? s.wireFlow : undefined} />
+          <use href="#awb-c-db" stroke={isDouble ? "#a8402f" : "#d07b3a"} strokeWidth={isDouble ? 3.2 : 2.5} opacity={isFull || isDouble ? 1 : 0.3} className={isFull || isDouble ? s.wireFlow : undefined} />
+          <use href="#awb-db-mv" fill="none" stroke={isSkew ? "#a8402f" : "#2f4f9a"} strokeWidth={isSkew ? 3.2 : 2.3} opacity={isFull || isSkew ? 1 : 0.25} className={isFull || isSkew ? s.wireFlow : undefined} />
+          <use href="#awb-db-wal" fill="none" stroke="#5b3b96" strokeWidth={isCrash ? 3.2 : isFull ? 2.5 : 2} opacity={isFull || isCrash ? 1 : 0.25} className={isFull || isCrash ? s.wireFlow : undefined} />
           <use href="#awb-db-saga" stroke={isSaga ? "#3d6b26" : "#cdbfab"} strokeWidth={isSaga ? 3.2 : 2} opacity={isFull || isSaga ? 1 : 0.28} className={isSaga ? s.wireFlow : undefined} strokeDasharray={isSaga ? undefined : "4 5"} />
 
-          {(isFull || isDL || isPg) && <circle r="6" fill={isPg ? "#e87a6a" : "#f2b27e"} stroke="#2a2622" strokeWidth="1.4"><animateMotion dur="1.6s" repeatCount="indefinite"><mpath href="#awb-c-db" /></animateMotion></circle>}
-          {(isFull || isMvcc) && <circle r="5.8" fill="#5c86d6" stroke="#2a2622" strokeWidth="1.4"><animateMotion dur="1.7s" begin="-0.5s" repeatCount="indefinite"><mpath href="#awb-db-mv" /></animateMotion></circle>}
-          {isFull && <circle r="5.5" fill="#d3c3f0" stroke="#2a2622" strokeWidth="1.3"><animateMotion dur="1.8s" begin="-0.8s" repeatCount="indefinite"><mpath href="#awb-db-wal" /></animateMotion></circle>}
+          {(isFull || isDouble) && <circle r="6" fill={isDouble ? "#e87a6a" : "#f2b27e"} stroke="#2a2622" strokeWidth="1.4"><animateMotion dur="1.6s" repeatCount="indefinite"><mpath href="#awb-c-db" /></animateMotion></circle>}
+          {(isFull || isSkew) && <circle r="5.8" fill={isSkew ? "#e87a6a" : "#5c86d6"} stroke="#2a2622" strokeWidth="1.4"><animateMotion dur="1.7s" begin="-0.5s" repeatCount="indefinite"><mpath href="#awb-db-mv" /></animateMotion></circle>}
+          {(isFull || isCrash) && <circle r="5.8" fill="#d3c3f0" stroke="#2a2622" strokeWidth="1.4"><animateMotion dur="1.6s" begin="-0.7s" repeatCount="indefinite"><mpath href="#awb-db-wal" /></animateMotion></circle>}
           {isSaga && <circle r="6.2" fill="#76c070" stroke="#2a2622" strokeWidth="1.4"><animateMotion dur="1.5s" repeatCount="indefinite"><mpath href="#awb-db-saga" /></animateMotion></circle>}
 
-          <SvgCard3D x={20} y={114} w={144} h={68} topFill="#fee6cc" lipFill="#e4ae7c" icon="buyer" iconSize={32} title="T1 & T2" titleColor="#7a3b0e" titleSize={12} sub={isDL ? "overlap race!" : "BEGIN…COMMIT"} subColor={isDL ? "#a8402f" : "#9a4f17"} subSize={9} dim={isMvcc || isSaga} />
-          <SvgCard3D x={284} y={110} w={148} h={76} topFill={isPg ? "#fce0dc" : "#e2f2d7"} lipFill={isPg ? "#e49e93" : "#aacf94"} stroke={isPg ? "#a8402f" : "#2a2622"} icon="ledger" iconSize={34} title="Accounts DB" titleColor={isPg ? "#7c271b" : "#244019"} titleSize={12} sub={isPg ? "PG Read Commit!" : "ACID rules + locks"} subColor={isPg ? "#a8402f" : "#3d6b26"} subSize={8.8} />
-          <SvgCard3D x={536} y={26} w={196} h={66} topFill="#dfebf9" lipFill="#a9c2e6" icon="snapshot" iconSize={32} title="MVCC Versions" titleColor="#1e3568" titleSize={11.8} sub="v1 (read) · v2 (write)" subColor="#2f4f9a" subSize={9.2} dim={isDL || isPg || isSaga} />
-          <SvgCard3D x={536} y={116} w={196} h={66} topFill={isSaga ? "#cfe5b8" : "#fff3d6"} lipFill={isSaga ? "#9ac27b" : "#e4be6c"} stroke={isSaga ? "#3d6b26" : "#2a2622"} icon="vault" iconSize={32} title="Saga + Outbox" titleColor={isSaga ? "#244019" : "#6b4910"} titleSize={11.8} sub={isSaga ? "undo if step 2 fails ✓" : "across 2 services"} subColor={isSaga ? "#3d6b26" : "#8f6216"} subSize={9} dim={isDL || isMvcc || isPg} />
-          <SvgCard3D x={536} y={208} w={196} h={66} topFill="#f2eaf9" lipFill="#c3afe4" icon="wal" iconSize={32} title="WAL Disk Log" titleColor="#5b3b96" titleSize={11.8} sub="fsync before OK ✓" subColor="#5b3b96" subSize={9.2} dim={isDL || isMvcc || isPg || isSaga} />
+          <SvgCard3D x={20} y={114} w={144} h={68} topFill="#fee6cc" lipFill="#e4ae7c" icon="buyer" iconSize={32} title="T1 & T2" titleColor="#7a3b0e" titleSize={12} sub={isDouble ? "flash-sale race!" : "BEGIN…COMMIT"} subColor={isDouble ? "#a8402f" : "#9a4f17"} subSize={9} dim={isCrash || isSkew || isSaga} />
+          <SvgCard3D x={284} y={110} w={148} h={76} topFill={isDouble || isSkew ? "#fce0dc" : "#e2f2d7"} lipFill={isDouble || isSkew ? "#e49e93" : "#aacf94"} stroke={isDouble || isSkew ? "#a8402f" : "#2a2622"} icon="ledger" iconSize={34} title="Accounts DB" titleColor={isDouble || isSkew ? "#7c271b" : "#244019"} titleSize={12} sub={isSkew ? "split-row clash!" : isDouble ? "PG Read Commit!" : "ACID rules + locks"} subColor={isDouble || isSkew ? "#a8402f" : "#3d6b26"} subSize={8.8} />
+          <SvgCard3D x={536} y={26} w={196} h={66} topFill="#dfebf9" lipFill="#a9c2e6" icon="snapshot" iconSize={32} title="MVCC Versions" titleColor="#1e3568" titleSize={11.8} sub={isSkew ? "snapshot misses skew!" : "v1 (read) · v2 (write)"} subColor={isSkew ? "#a8402f" : "#2f4f9a"} subSize={9.2} dim={isCrash || isDouble || isSaga} />
+          <SvgCard3D x={536} y={116} w={196} h={66} topFill={isSaga ? "#cfe5b8" : "#fff3d6"} lipFill={isSaga ? "#9ac27b" : "#e4be6c"} stroke={isSaga ? "#3d6b26" : "#2a2622"} icon="vault" iconSize={32} title="Saga + Outbox" titleColor={isSaga ? "#244019" : "#6b4910"} titleSize={11.8} sub={isSaga ? "'to-send' row in same TX ✓" : "across 2 services"} subColor={isSaga ? "#3d6b26" : "#8f6216"} subSize={8.8} dim={isCrash || isDouble || isSkew} />
+          <SvgCard3D x={536} y={208} w={196} h={66} topFill={isCrash ? "#e6d8fb" : "#f2eaf9"} lipFill={isCrash ? "#b596e6" : "#c3afe4"} stroke={isCrash ? "#5b3b96" : "#2a2622"} icon="wal" iconSize={32} title="WAL Disk Log" titleColor="#5b3b96" titleSize={11.8} sub="saved to disk first ✓" subColor="#5b3b96" subSize={9.2} dim={isDouble || isSkew || isSaga} />
 
           {/* Numbered badges on Full flow */}
           {isFull && (
@@ -1483,18 +1524,21 @@ export function AcidInterviewScene({ at, onPick }: { at: number; onPick?: (idx: 
               <g transform="translate(476, 232)"><circle r="11" fill="#f2eaf9" stroke="#2a2622" strokeWidth="1.6" /><text y="3.8" textAnchor="middle" fontSize="10" fontWeight="800" fill="#5b3b96">4</text></g>
             </>
           )}
-          {isPg && (
-            <g transform="translate(358, 224)"><rect x="-126" y="-11" width="252" height="22" rx="11" fill="#f3c9c2" stroke="#a8402f" strokeWidth="1.6" /><text y="3.5" textAnchor="middle" fontSize="9.2" fontWeight="800" fill="#7c271b">Use atomic UPDATE or FOR UPDATE for money!</text></g>
+          {isDouble && (
+            <g transform="translate(358, 224)"><rect x="-148" y="-11" width="296" height="22" rx="11" fill="#f3c9c2" stroke="#a8402f" strokeWidth="1.6" /><text y="3.5" textAnchor="middle" fontSize="9" fontWeight="800" fill="#7c271b">Fix: Atomic UPDATE · FOR UPDATE · Version col</text></g>
           )}
-          {isDL && (
-            <g transform="translate(222, 118)"><rect x="-64" y="-11" width="128" height="22" rx="11" fill="#fff3d6" stroke="#b7852b" strokeWidth="1.5" /><text y="3.5" textAnchor="middle" fontSize="9" fontWeight="800" fill="#6b4910">read vs write bug</text></g>
+          {isSkew && (
+            <g transform="translate(358, 224)"><rect x="-148" y="-11" width="296" height="22" rx="11" fill="#f3c9c2" stroke="#a8402f" strokeWidth="1.6" /><text y="3.5" textAnchor="middle" fontSize="9" fontWeight="800" fill="#7c271b">Fix: SERIALIZABLE + retry 40001 (or lock row)</text></g>
+          )}
+          {isCrash && (
+            <g transform="translate(358, 224)"><rect x="-130" y="-11" width="260" height="22" rx="11" fill="#f2eaf9" stroke="#5b3b96" strokeWidth="1.6" /><text y="3.5" textAnchor="middle" fontSize="9" fontWeight="800" fill="#5b3b96">WAL replays committed · Undo erases half-done</text></g>
           )}
 
-          {/* Dynamic anchors moving to the EXACT explained component on every tab! */}
+          {/* 5 UNIQUE dynamic anchors (dx = 0) moving to the exact explained component on every tab */}
           {isFull && <rect data-point-now="" x="634" y="24" width="2" height="2" fill="transparent" />}
-          {isDL && <rect data-point-now="" x="92" y="190" width="2" height="2" fill="transparent" />}
-          {isMvcc && <rect data-point-now="" x="734" y="59" width="2" height="2" fill="transparent" />}
-          {isPg && <rect data-point-now="" x="358" y="106" width="2" height="2" fill="transparent" />}
+          {isCrash && <rect data-point-now="" x="734" y="241" width="2" height="2" fill="transparent" />}
+          {isDouble && <rect data-point-now="" x="92" y="190" width="2" height="2" fill="transparent" />}
+          {isSkew && <rect data-point-now="" x="358" y="106" width="2" height="2" fill="transparent" />}
           {isSaga && <rect data-point-now="" x="734" y="149" width="2" height="2" fill="transparent" />}
         </svg>
 
@@ -1541,7 +1585,7 @@ export function AcidInterviewScene({ at, onPick }: { at: number; onPick?: (idx: 
         </div>
         <p className={s.intPitchText}>“{ACID_PITCH}”</p>
         <div className={s.kwRow}>
-          {["all-or-nothing (A)", "WAL log (D)", "MVCC snapshots", "Read Committed default", "atomic UPDATE", "Saga + Outbox"].map((kw) => (
+          {["all-or-nothing (A)", "WAL saved to disk (D)", "MVCC snapshots", "atomic UPDATE / FOR UPDATE", "SERIALIZABLE + 40001", "Saga + Outbox"].map((kw) => (
             <span key={kw} className={s.kwPill}>{kw}</span>
           ))}
         </div>
