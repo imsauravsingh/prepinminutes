@@ -2,12 +2,12 @@
 
 /*
  * Bespoke white-stage interactive visual scenes for Database Indexing & Query Optimization:
- *   1. IndexingCausesScene    — Step 1 (moments: 4): 4 slow-query causes + dynamic "At a glance" card
+ *   1. IndexingCausesScene    — Step 1 (moments: 3): 3 core pillars (Indexing, Query Opt, Pooling) + dynamic "At a glance" card
  *   2. IndexingBtreeScene     — Step 2 (moments: 5): Animated B-tree vs Full Scan SVG + See all 5 steps
  *   3. IndexingPagingScene    — Step 3 (moments: 4): Embedded white PrepDB flying rows + Offset vs Keyset strip
  *   4. IndexingNplus1Scene    — Step 4 (moments: 4): 51 round trips (N+1) vs 2 trips (Batched) + query traps
  *   5. IndexingPoolScene      — Step 5 (moments: 4): Connection Pool doorway + top-left metrics + 4 presets
- *   6. IndexingInterviewScene — Step 6 (moments: 5): Full interactive Whiteboard + Q&A + 30s pitch + Say/Avoid
+ *   6. IndexingInterviewScene — Step 6 (moments: 5): Clean 3-branch Interview Whiteboard + Q&A + 30s pitch + Say/Avoid
  *
  * Uses 5 bespoke pastel clay icons in public/icons/indexing/ via mix-blend-mode: multiply.
  */
@@ -42,7 +42,7 @@ function ClayIcon({ name, size = 34 }: { name: IndexingIcon; size?: number }) {
 }
 
 /* ==========================================================================
- * 1. STEP 1 — 4 HIDDEN REASONS AN ORDERS PAGE TAKES 4 SECONDS (moments: 4)
+ * 1. STEP 1 — 3 CORE PILLARS BEHIND FAST DATABASES (moments: 3)
  * ========================================================================== */
 
 interface CauseItem {
@@ -61,55 +61,42 @@ interface CauseItem {
 
 const CAUSES: CauseItem[] = [
   {
-    num: "01",
-    title: "Full Table Scan",
-    meta: "Reads all 1M rows one by one",
-    icon: "scan",
-    badge: "1,000,000 checks",
-    what: "Postgres opens every single page of the orders table from top to bottom because there is no shortcut to jump straight to one user.",
-    analogy: "Flipping every page of a 1,000-page textbook just to find the word Refund instead of checking the index at the back.",
-    spot: "EXPLAIN ANALYZE prints Seq Scan on orders with a huge Rows Removed by Filter number.",
-    fix: "Add a B-tree index on the column inside WHERE so Postgres jumps to the exact rows in 3 hops.",
-    win: "Latency drops from ~3,800 ms down to ~4 ms on a 1M-row table.",
-    watch: "On tiny tables (under 1,000 rows), a full scan is actually faster — do not panic if EXPLAIN picks it.",
-  },
-  {
-    num: "02",
-    title: "Missing / Wrong Index",
-    meta: "Index exists, but query ignores it",
+    num: "1 of 3",
+    title: "1 · Database Indexing",
+    meta: "Jump straight to rows in 3 hops instead of scanning millions",
     icon: "btree",
-    badge: "Index bypassed",
-    what: "You already added an index, yet Postgres still scans the whole table because the WHERE clause wraps the column in a function or skips the first column.",
-    analogy: "A phone book sorted by Last Name, First Name cannot help you jump straight to everyone named Priya.",
-    spot: "You see an index in the schema, yet EXPLAIN still shows Seq Scan instead of Index Scan.",
-    fix: "Match the leftmost column order (user_id, created_at) and keep functions off the indexed column.",
-    win: "One small query rewrite unlocks an existing index with zero extra disk cost.",
-    watch: "Leading wildcards like LIKE '%shoe' or LOWER(email) silently disable normal B-tree lookups.",
+    badge: "B-tree · 3 hops",
+    what: "Without an index, Postgres reads all 1,000,000 rows one by one. A sorted B-tree jumps straight to the exact rows in 3 hops.",
+    analogy: "Checking the alphabetical index at the back of a 1,000-page textbook instead of flipping every single page for one word.",
+    spot: "EXPLAIN ANALYZE prints Seq Scan on orders with a huge Rows Removed by Filter number.",
+    fix: "Add a composite B-tree matching WHERE order (user_id, created_at) and add INCLUDE columns for index-only reads.",
+    win: "Latency drops from ~3,800 ms down to ~4 ms on a 1M-row table.",
+    watch: "Every INSERT or UPDATE also updates every index — never blindly index every column.",
   },
   {
-    num: "03",
-    title: "N+1 Queries",
-    meta: "51 tiny trips instead of 2",
+    num: "2 of 3",
+    title: "2 · Query Optimization",
+    meta: "Stop 51-trip loops, check EXPLAIN plans, replace slow OFFSET",
     icon: "batch",
-    badge: "51 round trips",
-    what: "Your API fetches 50 orders in 1 fast query, then loops in code and fires 50 separate database queries to load each customer name.",
-    analogy: "Driving back and forth to the grocery store 50 separate times to buy one apple per trip.",
-    spot: "Each SQL query looks super fast (2 ms), yet the page still takes 600+ ms because of 51 back-and-forth network hops.",
-    fix: "Fetch all 50 customer IDs in one WHERE id IN (...) batch query or a single SQL JOIN.",
-    win: "Cuts 51 network round trips down to 2 trips — instant 10x speedup.",
-    watch: "ORMs often hide N+1 loops behind innocent-looking lazy getters like order.customer.name.",
+    badge: "EXPLAIN · Batch · Keyset",
+    what: "Even indexed tables crawl when code fires 51 tiny queries in a loop (N+1), counts past OFFSET 50,000, or hides columns inside functions.",
+    analogy: "Driving to the grocery store 50 separate times to buy one apple per trip instead of bringing a single shopping list.",
+    spot: "Each SQL query looks fast (2 ms), yet the page takes 600+ ms — or EXPLAIN still picks Seq Scan despite an existing index.",
+    fix: "Batch N+1 loops with WHERE id IN (...) or JOIN, switch deep pages to Keyset cursors, and avoid LOWER(col) or LIKE '%x'.",
+    win: "Cuts 51 network round trips down to 2 and keeps Page 5,000 as fast as Page 1.",
+    watch: "ORMs quietly hide N+1 loops behind innocent-looking lazy getters like order.customer.name.",
   },
   {
-    num: "04",
-    title: "Pool Exhausted",
-    meta: "Requests stuck waiting at the door",
+    num: "3 of 3",
+    title: "3 · Connection Pooling",
+    meta: "Share finite DB lanes so traffic spikes never crash Postgres",
     icon: "pool",
-    badge: "Queue pileup",
-    what: "Even fast queries freeze when a few slow scans occupy every open database lane in the connection pool, forcing new users to wait in line.",
-    analogy: "All 10 bank tellers are stuck counting pennies for one slow customer while 80 people wait outside the door.",
-    spot: "App logs throw Connection timeout after 5000ms while database CPU may not even look maxed out.",
-    fix: "Fix the slow query first, keep per-app pool sizes small, and place PgBouncer in front when app pods scale up.",
-    win: "Eliminates sudden traffic-spike timeouts without buying a bigger database server.",
+    badge: "Pool math · PgBouncer",
+    what: "Every Postgres connection costs RAM and CPU. Uncapped app pools or slow queries hog every open lane and trigger sudden 503 timeouts.",
+    analogy: "All 10 bank tellers are stuck counting pennies for one slow customer while 80 quick people time out outside the door.",
+    spot: "App logs throw Connection timeout after 5000ms during traffic spikes even when database CPU is not maxed out.",
+    fix: "Keep pods × pool_size under DB max_connections, keep per-app pools small (10–20), and put PgBouncer in front at scale.",
+    win: "400 app clients smoothly share 40 fast DB lanes with zero traffic-spike crashes.",
     watch: "Raising pool size from 10 to 200 per server usually crashes Postgres with memory exhaustion.",
   },
 ];
@@ -135,12 +122,12 @@ export function IndexingCausesScene({
         <div className={s.goalLeft}>
           <span className={s.goalBadge}>End goal</span>
           <p className={s.goalText}>
-            Your Orders page suddenly takes 4 seconds — spot the 4 hidden reasons before changing code!
+            Your Orders page takes 4 seconds — master the 3 core pillars that bring it down to 18 ms before touching code!
           </p>
         </div>
       </div>
 
-      <div className={s.grid4} role="tablist" aria-label="4 slow query causes">
+      <div className={s.grid3} role="tablist" aria-label="3 core database performance pillars">
         {CAUSES.map((item, i) => {
           const isActive = idx === i;
           return (
@@ -177,7 +164,7 @@ export function IndexingCausesScene({
 
         <div className={s.pointerGrid}>
           <div className={s.pointerBox}>
-            <span className={s.pointerLabel}>What happens</span>
+            <span className={s.pointerLabel}>What it solves</span>
             <span className={s.pointerVal}>{active.what}</span>
           </div>
           <div className={s.pointerBox}>
@@ -292,7 +279,7 @@ export function IndexingBtreeScene({
           <div className={s.goalLeft}>
             <span className={s.goalBadge}>End goal</span>
             <p className={s.goalText}>
-              See how a B-tree cuts 1,000,000 row checks down to 3 quick hops — and when an index helps or hurts.
+              Pillar 1 · Indexing: See how a B-tree cuts 1,000,000 row checks down to 3 quick hops — and when an index helps or hurts.
             </p>
           </div>
           <div className={s.modeToggle} role="group" aria-label="View mode">
@@ -709,7 +696,7 @@ export function IndexingPagingScene({
           <div className={s.goalLeft}>
             <span className={s.goalBadge}>Big picture</span>
             <p className={s.goalText}>
-              Watch how rows sort and slice into pages — and why OFFSET slows down while Keyset stays instant!
+              Pillar 2 · Query Optimization: Watch how rows sort and slice into pages — and why OFFSET slows down while Keyset stays instant!
             </p>
           </div>
           <div className={s.modeToggle} role="group" aria-label="View mode">
@@ -907,7 +894,7 @@ export function IndexingNplus1Scene({
           <div className={s.goalLeft}>
             <span className={s.goalBadge}>End goal</span>
             <p className={s.goalText}>
-              Stop death by 50 tiny database trips — and catch the 2 sneaky SQL habits that break a working index.
+              Pillar 2 · Query Optimization: Stop death by 50 tiny database trips — and catch the 2 sneaky SQL habits that break a working index.
             </p>
           </div>
           <div className={s.modeToggle} role="group" aria-label="View mode">
@@ -1213,7 +1200,7 @@ export function IndexingPoolScene({
           <div className={s.goalLeft}>
             <span className={s.goalBadge}>End goal</span>
             <p className={s.goalText}>
-              See why database connections are a finite doorway — and how pool math prevents sudden traffic-spike outages.
+              Pillar 3 · Connection Pooling: See why database connections are a finite doorway — and how pool math prevents sudden traffic-spike outages.
             </p>
           </div>
         </div>
@@ -1397,63 +1384,57 @@ interface WhiteboardMode {
   question: string;
   shortAnswer: string;
   sayPointing: string;
-  activeNodes: string[];
   anchor: { x: number; y: number };
 }
 
 const WHITEBOARD_MODES: WhiteboardMode[] = [
   {
     tab: "Full flow",
-    question: "Walk through fixing a 4-second Orders page end to end",
-    shortAnswer: "Start with EXPLAIN ANALYZE, fix N+1 loops, add a composite B-tree, switch OFFSET to Keyset, and cap pool sizes.",
-    sayPointing: "First I run EXPLAIN ANALYZE to prove whether it is a full scan, N+1 loop, deep OFFSET, or pool wait — I never guess!",
-    activeNodes: ["api", "pool", "explain", "btree", "batch"],
-    anchor: { x: 108, y: 26 },
+    question: "Walk through fixing a 4-second Orders API end to end",
+    shortAnswer: "Attack the 3 pillars in order: Database Indexing (B-tree), Query Optimization (EXPLAIN, Batch N+1, Keyset), and Connection Pooling (PgBouncer).",
+    sayPointing: "I fix a 4-second Orders API using 3 pillars: B-tree indexing for 3-hop lookups, query optimization (EXPLAIN, batching, Keyset), and capped connection pooling with PgBouncer.",
+    anchor: { x: 102, y: 56 },
   },
   {
-    tab: "Q1 · Index ignored?",
-    question: "We added an index, so why is Postgres still doing a Seq Scan?",
-    shortAnswer: "Check leftmost column order, functions on the column like LOWER(email), leading LIKE '%x', or a tiny table where scan is cheaper.",
-    sayPointing: "Point at EXPLAIN: if I see Seq Scan despite an index, I check for LOWER(col), leading %, wrong composite order, or stale stats.",
-    activeNodes: ["explain", "btree"],
-    anchor: { x: 320, y: 112 },
+    tab: "Q1 · Indexing",
+    question: "We added an index — why is Postgres still slow, and why not index every column?",
+    shortAnswer: "Check leftmost (a, b) order, functions like LOWER(email), or leading LIKE '%x'. Only index hot paths because every INSERT/UPDATE must update every index.",
+    sayPointing: "Point at Pillar 1 (Database Indexing): match composite (a, b) order left-to-right, use INCLUDE for index-only reads, and skip unused indexes to avoid write overhead.",
+    anchor: { x: 438, y: 12 },
   },
   {
-    tab: "Q2 · OFFSET vs Keyset",
-    question: "Why did Page 500 get super slow, and how do you fix it?",
-    shortAnswer: "OFFSET 10,000 still scans and throws away 10,000 rows. Switch to Keyset (WHERE id < last_seen_id LIMIT 20) for constant 3-hop speed.",
-    sayPointing: "Point at B-tree / Keyset: OFFSET discards skipped rows linearly; Keyset jumps straight past the last seen cursor in 3 hops.",
-    activeNodes: ["api", "btree"],
-    anchor: { x: 468, y: 118 },
+    tab: "Q2 · Query Opt",
+    question: "Each SQL query takes 2 ms, so why is the Orders page still taking 600+ ms?",
+    shortAnswer: "Classic N+1 loop: 1 orders query plus 50 per-row user queries in code. Confirm with EXPLAIN/logs, then batch into one WHERE id IN (...) or SQL JOIN.",
+    sayPointing: "Point at Pillar 2 (Query Optimization): always run EXPLAIN ANALYZE first, then collapse 51 tiny N+1 round trips into 2 batched trips with IN or JOIN.",
+    anchor: { x: 438, y: 88 },
   },
   {
-    tab: "Q3 · Write cost",
-    question: "Why not just put an index on every single column?",
-    shortAnswer: "Every INSERT/UPDATE has to update every index too, bloating disk, RAM cache, and write latency. Index only hot query patterns.",
-    sayPointing: "Point at B-tree: indexes speed up reads but add write amplification and RAM pressure — only keep indexes backed by real queries.",
-    activeNodes: ["btree", "batch"],
-    anchor: { x: 546, y: 186 },
+    tab: "Q3 · Keyset",
+    question: "Page 1 loads in 15 ms, so why does Page 500 take 3 seconds?",
+    shortAnswer: "OFFSET 10,000 still scans and throws away 10,000 rows. Switch to Keyset cursor pagination (WHERE id < last_id LIMIT 20) for constant 3-hop speed.",
+    sayPointing: "Point at Pillar 2 (Keyset): OFFSET discards skipped rows linearly; Keyset jumps straight past the last seen cursor in 3 hops so Page 5,000 matches Page 1.",
+    anchor: { x: 614, y: 127 },
   },
   {
     tab: "Q4 · Pool math",
     question: "Traffic doubled and requests time out — should we raise pool size to 200?",
-    shortAnswer: "No! 10 servers × 200 = 2,000 DB connections will crash Postgres. Fix slow queries holding lanes, keep app pools small, and add PgBouncer.",
-    sayPointing: "Point at Connection Pool: more connections hurt Postgres via RAM and context switching — cap DB lanes and multiplex with PgBouncer.",
-    activeNodes: ["api", "pool"],
-    anchor: { x: 214, y: 182 },
+    shortAnswer: "No! 10 pods × 200 = 2,000 connections will crash Postgres. Fix slow queries first, keep pods × pool ≤ max_connections, and multiplex with PgBouncer.",
+    sayPointing: "Point at Pillar 3 (Connection Pooling): raising pools crashes Postgres via RAM and lock contention — cap DB lanes and put PgBouncer in transaction pooling mode.",
+    anchor: { x: 438, y: 166 },
   },
 ];
 
 const PITCH_TEXT =
-  "When a page slows down to 4 seconds, I never guess. First I run EXPLAIN ANALYZE to see if Postgres is doing a full table scan or bypassing an index due to column order or functions. Next I check for N+1 loops and batch them into a single IN or JOIN query. For deep pages I replace OFFSET with keyset cursor pagination so page 5,000 stays constant time. Finally, I keep connection pools small and use PgBouncer so slow queries never starve healthy traffic.";
+  "When an Orders API slows to 4 seconds, I diagnose across 3 pillars instead of guessing. First, under Database Indexing, I check EXPLAIN ANALYZE to replace full scans with a composite B-tree (a, b) or covering INCLUDE index without over-indexing write-heavy tables. Second, under Query Optimization, I eliminate N+1 loops with batched IN or JOIN queries and swap deep OFFSET for Keyset cursors. Third, under Connection Pooling, I enforce pods × pool ≤ DB max_connections and add PgBouncer so traffic spikes never starve Postgres.";
 
 const MEMORY_PILLS = [
-  "EXPLAIN ANALYZE first",
-  "B-tree = 3 hops",
-  "Leftmost (a, b) rule",
-  "Keyset > OFFSET",
+  "1 · B-tree = 3 hops",
+  "Leftmost (a, b) + INCLUDE",
+  "2 · EXPLAIN ANALYZE first",
   "Batch N+1 → 2 trips",
-  "Small pool + PgBouncer",
+  "Keyset > OFFSET",
+  "3 · pods × pool ≤ max",
 ];
 
 export function IndexingInterviewScene({
@@ -1471,7 +1452,10 @@ export function IndexingInterviewScene({
     onPick?.(i);
   };
   const mode = WHITEBOARD_MODES[idx];
-  const isOn = (id: string) => mode.activeNodes.includes(id);
+
+  const showIndexing = idx === 0 || idx === 1;
+  const showQueryOpt = idx === 0 || idx === 2 || idx === 3;
+  const showPool = idx === 0 || idx === 4;
 
   const handleCopy = () => {
     if (typeof navigator !== "undefined" && navigator.clipboard) {
@@ -1488,12 +1472,12 @@ export function IndexingInterviewScene({
           <div className={s.goalLeft}>
             <span className={s.goalBadge}>Interview whiteboard</span>
             <p className={s.goalText}>
-              Point at each box as you speak — click any follow-up tab to spotlight that exact answer on the drawing.
+              Point to one clean 3-pillar drawing during interviews — click any follow-up tab to spotlight that exact pillar.
             </p>
           </div>
         </div>
 
-        {/* 5 synced whiteboard tabs */}
+        {/* Single-line 5 synced whiteboard tabs */}
         <div className={s.pillGroup} role="tablist" aria-label="Interview whiteboard focus">
           {WHITEBOARD_MODES.map((m, i) => (
             <button
@@ -1510,108 +1494,137 @@ export function IndexingInterviewScene({
           ))}
         </div>
 
-        {/* Full interactive Whiteboard SVG */}
+        {/* Clean 3-branch side-by-side Interview Whiteboard SVG */}
         <div className={s.svgWrap}>
-          <svg viewBox="0 0 640 225" className={s.svg} role="img" aria-label="Database indexing and query optimization interview whiteboard">
-            <defs>
-              <path id="wb-flow-1" d="M 118 96 L 166 96 L 278 96 L 392 96 L 512 96" />
-              <path id="wb-flow-2" d="M 328 118 L 456 118 L 548 164" />
-            </defs>
+          <svg
+            viewBox="0 0 640 256"
+            className={s.svg}
+            role="img"
+            aria-label="Interview whiteboard mapping a slow Orders API to Database Indexing, Query Optimization, and Connection Pooling"
+          >
+            {/* Dynamic PanelLink anchor (5 UNIQUE coordinates, cleared from all borders & text) */}
+            <rect x={mode.anchor.x} y={mode.anchor.y} width="2" height="2" fill="none" data-point-now="" />
 
-            {/* Connecting arrows */}
-            <g stroke="#c7bdb0" strokeWidth="2" fill="none" strokeDasharray="5 4">
-              <line x1="120" y1="96" x2="152" y2="96" />
-              <line x1="264" y1="96" x2="290" y2="96" />
-              <line x1="398" y1="96" x2="424" y2="96" />
-              <line x1="538" y1="96" x2="554" y2="140" />
-            </g>
+            {/* 3 stepped connector wires */}
+            <path
+              d="M 180 101 L 228 101 L 228 49 L 276 49"
+              stroke={showIndexing ? "#1e3568" : "#d6cfc4"}
+              strokeWidth={showIndexing ? "2.4" : "1.5"}
+              fill="none"
+            />
+            <path
+              d="M 180 127 L 276 127"
+              stroke={showQueryOpt ? "#6b4910" : "#d6cfc4"}
+              strokeWidth={showQueryOpt ? "2.4" : "1.5"}
+              fill="none"
+            />
+            <path
+              d="M 180 153 L 228 153 L 228 205 L 276 205"
+              stroke={showPool ? "#244019" : "#d6cfc4"}
+              strokeWidth={showPool ? "2.4" : "1.5"}
+              fill="none"
+            />
 
-            {/* Animated packet dot painted BEFORE boxes */}
-            <circle r="5" fill="#76c070" stroke="#2a2622" strokeWidth="1.4">
-              <animateMotion dur="2.6s" repeatCount="indefinite" begin="-0.4s">
-                <mpath href={idx === 1 || idx === 3 ? "#wb-flow-2" : "#wb-flow-1"} />
-              </animateMotion>
-            </circle>
+            {/* Animated dots painted BEFORE boxes & labels (negative begin) */}
+            {showIndexing && (
+              <circle r="4.3" fill="#2f4f9a" stroke="#2a2622" strokeWidth="1.2">
+                <animateMotion dur="1.7s" repeatCount="indefinite" begin="-0.4s" path="M 180 101 L 228 101 L 228 49 L 276 49" />
+              </circle>
+            )}
+            {showQueryOpt && (
+              <circle r="4.3" fill="#b7852b" stroke="#2a2622" strokeWidth="1.2">
+                <animateMotion dur="1.8s" repeatCount="indefinite" begin="-0.9s" path="M 180 127 L 276 127" />
+              </circle>
+            )}
+            {showPool && (
+              <circle r="4.3" fill="#3d6b26" stroke="#2a2622" strokeWidth="1.2">
+                <animateMotion dur="1.9s" repeatCount="indefinite" begin="-1.3s" path="M 180 153 L 228 153 L 228 205 L 276 205" />
+              </circle>
+            )}
 
-            {/* 1. Orders API */}
-            <g opacity={isOn("api") ? 1 : 0.32}>
-              <rect x="16" y="54" width="104" height="84" rx="12" fill="#dfebf9" stroke="#2a2622" strokeWidth="2" />
-              <image href={ICON_SRC.scan} x="50" y="62" width="34" height="34" className={s.svgIcon3d} />
-              <text x="68" y="110" textAnchor="middle" fontSize="10.8" fontWeight="800" fill="#2a2622">
-                Orders API
-              </text>
-              <text x="68" y="124" textAnchor="middle" fontSize="8.8" fontWeight="700" fill="#3a4c63">
-                4 s → 18 ms
-              </text>
-            </g>
-
-            {/* 2. Connection Pool */}
-            <g opacity={isOn("pool") ? 1 : 0.32}>
-              <rect x="152" y="54" width="112" height="84" rx="12" fill="#fee6cc" stroke="#2a2622" strokeWidth="2" />
-              <image href={ICON_SRC.pool} x="191" y="62" width="34" height="34" className={s.svgIcon3d} />
-              <text x="208" y="110" textAnchor="middle" fontSize="10.5" fontWeight="800" fill="#2a2622">
-                Conn Pool
-              </text>
-              <text x="208" y="124" textAnchor="middle" fontSize="8.8" fontWeight="700" fill="#6b4910">
-                PgBouncer lanes
-              </text>
-            </g>
-
-            {/* 3. EXPLAIN ANALYZE */}
-            <g opacity={isOn("explain") ? 1 : 0.32}>
-              <rect x="290" y="54" width="108" height="84" rx="12" fill="#fff3d6" stroke="#2a2622" strokeWidth="2" />
-              <image href={ICON_SRC.explain} x="327" y="62" width="34" height="34" className={s.svgIcon3d} />
-              <text x="344" y="110" textAnchor="middle" fontSize="10.5" fontWeight="800" fill="#2a2622">
-                EXPLAIN
-              </text>
-              <text x="344" y="124" textAnchor="middle" fontSize="8.8" fontWeight="700" fill="#6b4910">
-                prove the plan
-              </text>
-            </g>
-
-            {/* 4. B-tree / Keyset */}
-            <g opacity={isOn("btree") ? 1 : 0.32}>
-              <rect x="424" y="54" width="114" height="84" rx="12" fill="#e2f2d7" stroke="#2a2622" strokeWidth="2" />
-              <image href={ICON_SRC.btree} x="464" y="62" width="34" height="34" className={s.svgIcon3d} />
-              <text x="481" y="110" textAnchor="middle" fontSize="10.5" fontWeight="800" fill="#214017">
-                B-tree / Keyset
-              </text>
-              <text x="481" y="124" textAnchor="middle" fontSize="8.8" fontWeight="700" fill="#2e5922">
-                3 hops · cursor
-              </text>
-            </g>
-
-            {/* 5. Batch SQL / Trade-off */}
-            <g opacity={isOn("batch") ? 1 : 0.32}>
-              <rect x="424" y="152" width="204" height="54" rx="11" fill="#f2eaf9" stroke="#2a2622" strokeWidth="2" />
-              <image href={ICON_SRC.batch} x="434" y="162" width="32" height="32" className={s.svgIcon3d} />
-              <text x="472" y="175" fontSize="10.4" fontWeight="800" fill="#3d2459">
-                Batch SQL &amp; Write Cost
-              </text>
-              <text x="472" y="191" fontSize="8.2" fontWeight="700" fill="#5c4a72">
-                IN / JOIN (2 trips) · hot paths
-              </text>
-            </g>
-
-            {/* Bottom step badge */}
-            <rect x="16" y="162" width="388" height="36" rx="10" fill="#fdfaf5" stroke="#e2d6c6" strokeWidth="1.5" />
-            <text x="26" y="184" fontSize="8.8" fontWeight="800" fill="#4f473f">
-              Order: ① EXPLAIN → ② Batch N+1 → ③ B-tree/Keyset → ④ Pool
+            {/* Left Hub: Slow Orders API */}
+            <rect x="24" y="72" width="156" height="110" rx="14" fill="#dfebf9" stroke="#2a2622" strokeWidth="1.8" />
+            <image href={ICON_SRC.scan} x="76" y="80" width="52" height="52" className={s.svgIcon3d} />
+            <text x="102" y="150" textAnchor="middle" fontSize="11.8" fontWeight="800" fill="#1e3568">
+              Slow Orders API
+            </text>
+            <text x="102" y="167" textAnchor="middle" fontSize="9.8" fontWeight="700" fill="#3a4c63">
+              4 s → 18 ms
             </text>
 
-            {/* Dynamic PanelLink anchor (5 UNIQUE coordinates!) */}
-            <rect x={mode.anchor.x} y={mode.anchor.y} width="2" height="2" fill="none" data-point-now="" />
+            {/* Right Top: Pillar 1 · Database Indexing */}
+            <g opacity={showIndexing ? 1 : 0.34}>
+              <rect
+                x="276"
+                y="20"
+                width="324"
+                height="58"
+                rx="13"
+                fill="#dfebf9"
+                stroke={idx === 1 ? "#1e3568" : "#2a2622"}
+                strokeWidth={idx === 1 ? "2.3" : "1.6"}
+              />
+              <image href={ICON_SRC.btree} x="286" y="29" width="40" height="40" className={s.svgIcon3d} />
+              <text x="336" y="45" fontSize="12" fontWeight="800" fill="#1e3568">
+                1 · Database Indexing
+              </text>
+              <text x="336" y="63" fontSize="10" fontWeight="700" fill="#3a4c63">
+                B-tree · 3 hops · (a,b) + INCLUDE
+              </text>
+            </g>
+
+            {/* Right Mid: Pillar 2 · Query Optimization */}
+            <g opacity={showQueryOpt ? 1 : 0.34}>
+              <rect
+                x="276"
+                y="98"
+                width="324"
+                height="58"
+                rx="13"
+                fill="#fff3d6"
+                stroke={idx === 2 || idx === 3 ? "#6b4910" : "#2a2622"}
+                strokeWidth={idx === 2 || idx === 3 ? "2.3" : "1.6"}
+              />
+              <image href={ICON_SRC.explain} x="286" y="107" width="40" height="40" className={s.svgIcon3d} />
+              <text x="336" y="123" fontSize="12" fontWeight="800" fill="#6b4910">
+                2 · Query Optimization
+              </text>
+              <text x="336" y="141" fontSize="10" fontWeight="700" fill="#5c4a2e">
+                {idx === 3 ? "Keyset: WHERE id < last_id · 3 hops" : "EXPLAIN · Batch N+1 · Keyset"}
+              </text>
+            </g>
+
+            {/* Right Bot: Pillar 3 · Connection Pooling */}
+            <g opacity={showPool ? 1 : 0.34}>
+              <rect
+                x="276"
+                y="176"
+                width="324"
+                height="58"
+                rx="13"
+                fill="#e2f2d7"
+                stroke={idx === 4 ? "#244019" : "#2a2622"}
+                strokeWidth={idx === 4 ? "2.3" : "1.6"}
+              />
+              <image href={ICON_SRC.pool} x="286" y="185" width="40" height="40" className={s.svgIcon3d} />
+              <text x="336" y="201" fontSize="12" fontWeight="800" fill="#214017">
+                3 · Connection Pooling
+              </text>
+              <text x="336" y="219" fontSize="10" fontWeight="700" fill="#2e5922">
+                pods × pool ≤ max · PgBouncer
+              </text>
+            </g>
           </svg>
         </div>
 
         {/* Say while pointing callout bar */}
         <div className={s.sayBar} role="note" aria-live="polite">
-          <span className={s.sayTag}>Say while pointing</span>
+          <span className={s.sayTag}>Say while pointing:</span>
           <span>{mode.sayPointing}</span>
         </div>
       </div>
 
-      {/* Synced Q&A Cards */}
+      {/* Synced Q&A Cards referencing the 3 pillars */}
       <div className={s.qaGrid} role="region" aria-label="Common interview follow-up questions">
         {WHITEBOARD_MODES.slice(1).map((m, i) => {
           const tabIdx = i + 1;
@@ -1651,16 +1664,16 @@ export function IndexingInterviewScene({
 
         <div className={s.storyStrip}>
           <div className={s.storyStep}>
-            <b>1 · Measure first</b>
-            <span>Run EXPLAIN ANALYZE to see actual rows scanned vs returned.</span>
+            <b>1 · Database Indexing</b>
+            <span>Prove Seq Scan with EXPLAIN, then add a composite (a, b) or INCLUDE B-tree.</span>
           </div>
           <div className={s.storyStep}>
-            <b>2 · Cut wasted work</b>
-            <span>Use composite B-tree, Keyset cursor, and batched IN/JOIN queries.</span>
+            <b>2 · Query Optimization</b>
+            <span>Batch 51-trip N+1 loops into 2 trips and swap deep OFFSET for Keyset cursors.</span>
           </div>
           <div className={s.storyStep}>
-            <b>3 · Protect the DB</b>
-            <span>Avoid unused indexes on write-heavy tables and cap pools with PgBouncer.</span>
+            <b>3 · Connection Pooling</b>
+            <span>Cap pods × pool ≤ DB max_connections and add PgBouncer for traffic spikes.</span>
           </div>
         </div>
 
@@ -1668,17 +1681,17 @@ export function IndexingInterviewScene({
           <div className={s.sayBox}>
             <b>Say this</b>
             <ul>
-              <li>I verify with EXPLAIN ANALYZE before adding any index.</li>
-              <li>Keyset pagination keeps page 5,000 as fast as page 1.</li>
-              <li>I cap per-app pools and add PgBouncer instead of opening 500 DB lanes.</li>
+              <li>I verify with EXPLAIN ANALYZE before adding any composite or covering index.</li>
+              <li>Batch N+1 loops into IN/JOIN and use Keyset cursors so Page 5,000 stays fast.</li>
+              <li>I enforce pods × pool ≤ max_connections and add PgBouncer instead of 500 lanes.</li>
             </ul>
           </div>
           <div className={s.avoidBox}>
             <b>Avoid this</b>
             <ul>
               <li>Just index every column so all queries are fast.</li>
-              <li>Increase the connection pool to 500 when traffic spikes.</li>
-              <li>Use OFFSET 100,000 for infinite scroll feeds.</li>
+              <li>Use OFFSET 100,000 for deep infinite-scroll feeds.</li>
+              <li>Increase the connection pool to 200 per server when traffic spikes.</li>
             </ul>
           </div>
         </div>

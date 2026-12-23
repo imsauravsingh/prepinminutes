@@ -19,7 +19,7 @@ const ok = (name, fn) => {
 };
 const num = (t) => Number(t.replace(/,/g, ""));
 
-ok("6 visual-first steps with exact scene kinds, tags, and moment counts", () => {
+ok("6 core-concepts-first steps with exact scene kinds, tags, and moment counts", () => {
   assert.equal(L.steps.length, 6);
   assert.deepEqual(
     L.steps.map((s) => ({
@@ -29,15 +29,15 @@ ok("6 visual-first steps with exact scene kinds, tags, and moment counts", () =>
       moments: s.scene?.moments?.length,
     })),
     [
-      { short: "Why slow?", tag: "PROBLEM", kind: "indexing-causes", moments: 4 },
-      { short: "B-tree", tag: "TECHNIQUE", kind: "indexing-btree", moments: 5 },
+      { short: "3 Pillars", tag: "PROBLEM", kind: "indexing-causes", moments: 3 },
+      { short: "Indexing", tag: "TECHNIQUE", kind: "indexing-btree", moments: 5 },
+      { short: "EXPLAIN & N+1", tag: "TECHNIQUE", kind: "indexing-nplus1", moments: 4 },
       { short: "Sort & Page", tag: "TECHNIQUE", kind: "indexing-paging", moments: 4 },
-      { short: "N+1 & Traps", tag: "TECHNIQUE", kind: "indexing-nplus1", moments: 4 },
-      { short: "Conn Pool", tag: "TECHNIQUE", kind: "indexing-pool", moments: 4 },
+      { short: "Conn Pooling", tag: "TECHNIQUE", kind: "indexing-pool", moments: 4 },
       { short: "Interview", tag: "RECAP", kind: "indexing-interview", moments: 5 },
     ],
   );
-  assert.equal(L.steps[2].scene.orderPageDb, PAGE);
+  assert.equal(L.steps[3].scene.orderPageDb, PAGE);
   for (const s of L.steps) {
     assert.deepEqual(s.show, []);
     assert.deepEqual(s.metrics, {});
@@ -47,11 +47,11 @@ ok("6 visual-first steps with exact scene kinds, tags, and moment counts", () =>
   }
 });
 
-ok("flowOverview chain strips on Steps 2 & 3", () => {
+ok("flowOverview chain strips on Steps 2 & 4", () => {
   assert.deepEqual(L.steps[1].flowOverview?.chain, ["User query", "Root", "Branch", "Leaf", "Table row"]);
   assert.equal(L.steps[1].flowOverview?.items?.length, 5);
-  assert.deepEqual(L.steps[2].flowOverview?.chain, ["Orders list", "ORDER BY", "LIMIT/OFFSET", "Keyset fix"]);
-  assert.equal(L.steps[2].flowOverview?.items?.length, 4);
+  assert.deepEqual(L.steps[3].flowOverview?.chain, ["Orders list", "ORDER BY", "LIMIT/OFFSET", "Keyset fix"]);
+  assert.equal(L.steps[3].flowOverview?.items?.length, 4);
 });
 
 ok("copy quality: length, valid rpPill tones, no 3D jargon or AI words", () => {
