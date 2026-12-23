@@ -25,7 +25,7 @@ function Cells({ node, head = false }: { node: SceneNode; head?: boolean }) {
   );
 }
 
-function NodeBody({ node }: { node: SceneNode }) {
+function NodeBody({ node, white = false }: { node: SceneNode; white?: boolean }) {
   switch (node.kind) {
     case "zone":
       return <span>{node.text}</span>;
@@ -34,11 +34,11 @@ function NodeBody({ node }: { node: SceneNode }) {
         <>
           <div className={styles.slabHead}>
             {node.state === "session" ? (
-              <SquareTerminal size={15} />
+              <SquareTerminal size={white ? 13 : 15} strokeWidth={white ? 1.75 : 2} />
             ) : node.zone === "result" || node.state === "result" ? (
-              <Table2 size={15} />
+              <Table2 size={white ? 13 : 15} strokeWidth={white ? 1.75 : 2} />
             ) : (
-              <Database size={15} />
+              <Database size={white ? 13 : 15} strokeWidth={white ? 1.75 : 2} />
             )}
             <b>{node.text}</b>
             {node.sub && <small>{node.sub}</small>}
@@ -112,6 +112,9 @@ function Canvas({
   onOpen,
   zoom,
   fitAll,
+  white = false,
+  pointTable,
+  onReplay,
 }: {
   zoom?: number;
   /** The camera always fits every table instead of following the changes. */
@@ -124,6 +127,9 @@ function Canvas({
   replay: number;
   onEnd: (ms: number) => void;
   onOpen: (frame: number) => void;
+  white?: boolean;
+  pointTable?: string;
+  onReplay?: () => void;
 }) {
   const view = useRef<HTMLDivElement>(null);
   const world = useRef<HTMLDivElement>(null);
@@ -243,45 +249,52 @@ function Canvas({
                 ))}
               </g>
             </svg>
-            {nodes.map((node) => (
-              <div
-                key={node.id}
-                data-node={node.id}
-                data-kind={node.kind}
-                data-explained={node.kind === "slab" && node.text === (frames[stage]?.explains ?? frames[stage]?.tables.at(-1)?.name) ? "" : undefined}
-                data-zone={node.zone}
-                data-state={node.state}
-                data-opens={node.opens}
-                onClick={node.opens === undefined ? undefined : () => onOpen(node.opens!)}
-                className={styles.node}
-                style={node.order === undefined ? undefined : ({ "--i": node.order } as React.CSSProperties)}
-              >
-                <NodeBody node={node} />
-              </div>
-            ))}
+            {nodes.map((node) => {
+              const isPoint = Boolean(white && pointTable && node.kind === "slab" && node.text === pointTable);
+              return (
+                <div
+                  key={node.id}
+                  data-node={node.id}
+                  data-kind={node.kind}
+                  data-explained={node.kind === "slab" && node.text === (frames[stage]?.explains ?? frames[stage]?.tables.at(-1)?.name) ? "" : undefined}
+                  data-point-now={isPoint ? "" : undefined}
+                  data-point-over={isPoint ? "36" : undefined}
+                  data-zone={node.zone}
+                  data-state={node.state}
+                  data-opens={node.opens}
+                  onClick={node.opens === undefined ? undefined : () => onOpen(node.opens!)}
+                  className={styles.node}
+                  style={node.order === undefined ? undefined : ({ "--i": node.order } as React.CSSProperties)}
+                >
+                  <NodeBody node={node} white={white} />
+                </div>
+              );
+            })}
           </div>
         </div>
       </div>
-      <div className={styles.tools} role="group" aria-label="Diagram view">
-        <button
-          type="button"
-          aria-pressed={following}
-          title="Camera follows the changes"
-          aria-label="Camera follows the changes"
-          onClick={() => setFollow(!following)}
-        >
-          <Focus size={15} />
-        </button>
-        <button type="button" title="Zoom out" aria-label="Zoom out" onClick={() => engine.current?.zoom(1 / 1.25)}>
-          <Minus size={15} />
-        </button>
-        <button type="button" title="Reset view" aria-label="Reset view" onClick={() => engine.current?.aim()}>
-          <Maximize size={14} />
-        </button>
-        <button type="button" title="Zoom in" aria-label="Zoom in" onClick={() => engine.current?.zoom(1.25)}>
-          <Plus size={15} />
-        </button>
-      </div>
+      {!white && (
+        <div className={styles.tools} role="group" aria-label="Diagram view">
+          <button
+            type="button"
+            aria-pressed={following}
+            title="Camera follows the changes"
+            aria-label="Camera follows the changes"
+            onClick={() => setFollow(!following)}
+          >
+            <Focus size={15} />
+          </button>
+          <button type="button" title="Zoom out" aria-label="Zoom out" onClick={() => engine.current?.zoom(1 / 1.25)}>
+            <Minus size={15} />
+          </button>
+          <button type="button" title="Reset view" aria-label="Reset view" onClick={() => engine.current?.aim()}>
+            <Maximize size={14} />
+          </button>
+          <button type="button" title="Zoom in" aria-label="Zoom in" onClick={() => engine.current?.zoom(1.25)}>
+            <Plus size={15} />
+          </button>
+        </div>
+      )}
     </>
   );
 }
@@ -324,6 +337,14 @@ export function PrepDB({
   speed,
   standalone = false,
   control,
+  appearance = "default",
+  hideControls = false,
+  sqlWho,
+  sqlTag,
+  sqlTone,
+  pointTable,
+  zoom,
+  fitAll,
 }: {
   /** Lets the lesson's Back and Next move through the frames, scenario after scenario. */
   control?: Reveal;
@@ -331,6 +352,20 @@ export function PrepDB({
   paused: boolean;
   speed: number;
   standalone?: boolean;
+  /** Opt-in crisp white drafting-dot skin matching Step 2 open stages, with full-width highlighted SQL below the tables. */
+  appearance?: "default" | "white";
+  /** Hides PrepDB's own picker, caption and step strip when the host renders its own tabs and frame pills. */
+  hideControls?: boolean;
+  /** Optional labels shown in the SQL header bar (e.g., "T2 reads" / "Read Uncommitted"). */
+  sqlWho?: string;
+  sqlTag?: string;
+  sqlTone?: "ok" | "warn" | "bad";
+  /** Active table slab name to anchor PanelLink on when appearance="white". */
+  pointTable?: string;
+  /** Optional max zoom override. */
+  zoom?: number;
+  /** Optional fitAll override. */
+  fitAll?: boolean;
 }) {
   const [ascending, setAscending] = useState(false);
   const [offset, setOffset] = useState(0);
@@ -384,11 +419,21 @@ export function PrepDB({
   // A query that grows shows its new lines; a different statement is new from top to bottom.
   const previous = scenario.frames[stage - 1]?.sql.split("\n") ?? [];
   const known = new Set(previous[0] === frame.sql.split("\n")[0] ? previous : []);
+  const white = appearance === "white";
+  // In white mode highlight every executable (non-comment) SQL line that is new or the active statement.
+  const isSqlActive = (line: string) => {
+    const trimmed = line.trim();
+    if (!trimmed) return false;
+    if (white) return !trimmed.startsWith("--");
+    return stage > 0 && !known.has(line);
+  };
   return (
     <section
       ref={root}
       className={styles.lab}
       data-standalone={standalone}
+      data-appearance={white ? "white" : undefined}
+      data-embedded={hideControls ? "true" : undefined}
       data-plain={spec.plain ? true : undefined}
       data-panel={spec.panel}
       aria-label={spec.title}
@@ -397,6 +442,7 @@ export function PrepDB({
       }}
     >
       <div className={styles.layout}>
+        {!hideControls && (
         <div className={styles.bar}>
           {scenarios.length > 1 ? (
             <label>
@@ -439,6 +485,7 @@ export function PrepDB({
             </>
           )}
         </div>
+        )}
         <Canvas
           key={choice}
           frames={scenario.frames}
@@ -448,24 +495,38 @@ export function PrepDB({
           replay={replay}
           onEnd={onEnd}
           onOpen={setStage}
-          zoom={spec.plain?.zoom}
-          fitAll={spec.plain?.fitAll}
+          zoom={zoom ?? spec.plain?.zoom}
+          fitAll={fitAll ?? spec.plain?.fitAll}
+          white={white}
+          pointTable={pointTable}
+          onReplay={() => setReplay((r) => r + 1)}
         />
         {!spec.plain && (
           <div
             className={styles.sql}
-            style={{ "--lines": Math.max(3, ...scenario.frames.map((f) => f.sql.split("\n").length)) } as React.CSSProperties}
+            data-tone={sqlTone}
+            style={{ "--lines": Math.max(2, ...scenario.frames.map((f) => f.sql.split("\n").length)) } as React.CSSProperties}
           >
-            <small>SQL</small>
+            <div className={styles.sqlHead}>
+              <small>{white ? `SQL running now${sqlWho ? ` · ${sqlWho}` : ""}` : "SQL"}</small>
+              {white && sqlTag && <span className={styles.sqlTag} data-tone={sqlTone}>{sqlTag}</span>}
+            </div>
             <pre>
-              {frame.sql.split("\n").map((line, i) => (
-                <code key={`${i}-${line}`} data-active={stage > 0 && !known.has(line)}>
-                  {line}
-                </code>
-              ))}
+              {frame.sql.split("\n").map((line, i) => {
+                const trimmed = line.trim();
+                const active = isSqlActive(line);
+                const comment = white && trimmed.startsWith("--");
+                return (
+                  <code key={`${choice}-${stage}-${i}-${line}`} data-active={active} data-comment={comment || undefined}>
+                    {line}
+                  </code>
+                );
+              })}
             </pre>
           </div>
         )}
+        {!hideControls && (
+        <>
         <div className={styles.note}>
           <p aria-live="polite">
             <b>{frame.label}.</b> {frame.note}
@@ -516,6 +577,8 @@ export function PrepDB({
             </button>
           ))}
         </nav>
+        </>
+        )}
         <ReadableTables frame={frame} />
       </div>
     </section>

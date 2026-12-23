@@ -794,83 +794,88 @@ export const acidLesson: Lesson = {
         sectionLabel: "Transfer walkthrough",
         moments: [
           {
-            label: "Step 1: Open the Transaction (BEGIN)",
+            label: "Why This Step Matters: One Safe Money Transfer",
             html: true,
             text:
-              rpPill("Nothing changed yet", "info") +
-              rpFlow("App Client", "BEGIN; (Alice ₹1,000, Bob ₹0)") +
+              rpPill("Start here · The goal", "info") +
+              rpFlow("Alice sends ₹500", "Both change, or neither does", "ok") +
               rpCard(
                 "tip",
                 "Think of it like…",
-                "Opening a fresh <b>shopping envelope</b>. You put two instructions inside, but nothing becomes final until you seal it with <b>COMMIT</b>.",
+                "Putting <b>two sticky notes inside one sealed envelope</b>: <i>“take ₹500 from Alice”</i> and <i>“give ₹500 to Bob”</i>. Until you seal it, nothing is final!",
               ) +
               rpCard(
                 "what",
-                "What happens",
-                "Click or hover any 3D block to inspect live SQL! Starting total is ₹1,000.",
+                "What you'll learn here",
+                "In 5 quick clicks, you'll see how a bank app survives a sudden power cut without losing anyone's money. <i>(In tech words, opening the envelope is called <code>BEGIN</code>.)</i>",
               ),
           },
           {
-            label: "Step 2: Subtract ₹500 From Alice",
+            label: "Step 2: Take ₹500 From Alice (Still Private!)",
             html: true,
             text:
-              rpPill("Temporary · Uncommitted", "warn") +
+              rpPill("Temporary draft only", "warn") +
               rpFlow("Alice: ₹1,000", "₹500 (hidden from others)", "warn") +
               rpCard(
                 "what",
-                "Why is it hidden?",
-                "If another user checks Alice's balance right now, they still see ₹1,000. Only this transaction sees the temporary ₹500.",
+                "What happens right now?",
+                "The database subtracts ₹500 from Alice — <b>but keeps it hidden!</b> If anyone else checks Alice's wallet right now, they still see ₹1,000.",
               ) +
               rpCard(
                 "why",
-                "Notice the WAL log",
-                "The DB quietly logs the old value (<code>1000 → 500</code>) as <i>PENDING</i> so it can undo the edit if anything crashes!",
+                "Why write a backup note?",
+                "Before touching anything, the database quietly jots down Alice's old ₹1,000 in its <b>safety diary</b> (called the <code>WAL</code> — Write-Ahead Log). If power dies, it knows how to undo!",
               ),
           },
           {
-            label: "Step 3: Add ₹500 To Bob",
+            label: "Step 3: Give ₹500 To Bob (Math Balances!)",
             html: true,
             text:
-              rpPill("Total valid again!", "ok") +
-              rpFlow("Bob: ₹0", "₹500 (temp) · Sum ₹1,000", "ok") +
+              rpPill("Total still ₹1,000 ✓", "ok") +
+              rpFlow("Bob: ₹0", "₹500 (draft) · Sum ₹1,000", "ok") +
               rpCard(
                 "what",
-                "Checking consistency",
-                "Alice (₹500) + Bob (₹500) = <b>₹1,000</b>. Both updates succeeded inside the transaction, and both are buffered in the WAL disk log.",
+                "Check the simple math",
+                "Alice (₹500) + Bob (₹500) = <b>₹1,000</b>. No money appeared out of thin air, and none vanished! Both changes sit in the safety diary waiting for our next choice.",
+              ) +
+              rpCard(
+                "tip",
+                "Try both endings next!",
+                "Click <b>4 · What if power cuts?</b> to see how the database cancels safely — then click <b>5 · Save forever ✓</b> to see the happy ending.",
               ),
           },
           {
-            label: "Step 4: Power Cut Mid-Way → Rollback!",
+            label: "Step 4: Power Cuts Mid-Way → Zero Money Lost!",
             html: true,
             text:
-              rpPill("Atomicity in action!", "bad") +
-              rpFlow("No COMMIT in WAL", "Undo Alice → ₹1,000 ✓", "ok") +
+              rpPill("Saved from disaster!", "bad") +
+              rpFlow("No 'Done' stamp", "Alice put back to ₹1,000 ✓", "ok") +
               rpCard(
                 "tip",
                 "Think of it like…",
-                "Closing a form without clicking <b>Save</b>. When you reopen the app, everything is cleanly back to how it started!",
+                "Closing a form <b>without clicking Save</b>. When you reopen the app tomorrow, nothing is half-broken — it's cleanly back to how it started!",
               ) +
               rpCard(
                 "good",
-                "Zero money lost",
-                "On reboot, Postgres inspects the WAL log, sees <i>PENDING</i> with no <i>COMMIT</i> marker, and restores Alice right back to ₹1,000.",
+                "What interviewers love hearing",
+                "When the server restarts, it reads the safety diary (<code>WAL</code>), notices there's no <i>Done</i> stamp, and puts Alice's ₹1,000 right back. <i>(Tech word: <code>ROLLBACK</code> = Atomicity!)</i>",
               ),
           },
           {
-            label: "Step 5: COMMIT → Flushed to WAL Disk ✓",
+            label: "Step 5: Safe Save → Locked On Disk Forever ✓",
             html: true,
             text:
-              rpPill("Durable forever ✓", "ok") +
-              rpFlow("WAL fsync()", "COMMIT OK → Alice ₹500, Bob ₹500", "ok") +
+              rpPill("Saved forever ✓", "ok") +
+              rpFlow("Save diary on disk first", "Then reply 'Done!'", "ok") +
               rpCard(
                 "good",
-                "Why WAL runs FIRST",
-                "Writing sequentially to the WAL log is much faster than updating scattered table files on disk. Once the WAL is flushed, the data survives crashes!",
+                "The golden order (remember this!)",
+                "The database saves its safety diary onto the real hard drive <b>FIRST</b> (tech word: <code>fsync</code>). <b>Only after that</b> does it tell your app <i>“Transfer complete!”</i> — so even a crash 1 second later keeps Bob's ₹500!",
               ) +
               rpCard(
                 "why",
-                "When to notify users",
-                "Only send receipt emails, SMS, or push notifications <b>after</b> receiving <code>COMMIT OK</code>.",
+                "Real-life habit",
+                "Only send payment SMS or email receipts <b>after</b> you get that final <i>Done</i> reply (<code>COMMIT</code>).",
               ),
           },
         ],
@@ -895,24 +900,332 @@ export const acidLesson: Lesson = {
       short: "Anomalies",
       tag: "TECHNIQUE",
       title: "Live bug lab: 5 ways overlapping users break data",
-      simChapters: [
-        {
-          label: "Read bugs",
-          instruction:
-            "Watch two sessions (T1 and T2) take turns: Dirty read, Non-repeatable read, and Phantom. Look for the red row where the wrong value shows up.",
-          sim: READ_ANOMALY_DB,
-        },
-        {
-          label: "Write bugs",
-          instruction:
-            "Two sneaky bugs where BOTH users commit cleanly and the data is still wrong: Lost update, then Write skew (0 doctors left on call!).",
-          sim: WRITE_ANOMALY_DB,
-        },
-      ],
+      scene: {
+        kind: "acid-anomalies",
+        fill: true,
+        expand: true,
+        promoteMoment: true,
+        sectionLabel: "Live bug lab",
+        chapters: [READ_ANOMALY_DB, WRITE_ANOMALY_DB],
+        moments: [
+          // --- DIRTY READ (0..2) ---
+          {
+            label: "Dirty Read (1/3): T1 Edits Without Saving",
+            html: true,
+            text:
+              rpPill("Read Bug 1 · Uncommitted", "warn") +
+              rpFlow("T1: 100 → 50", "NOT saved yet!", "warn") +
+              rpCard(
+                "tip",
+                "Look here first",
+                "Compare <b>T1</b> (shows <b>50</b>) against the middle <b>accounts</b> table (still <b>100</b>).",
+              ) +
+              rpCard(
+                "what",
+                "Think of it like…",
+                "Typing a new price in a spreadsheet <b>without clicking Save</b>. Nobody else should trust your unfinished draft yet!",
+              ),
+          },
+          {
+            label: "Dirty Read (2/3): T2 Reads Fake 50!",
+            html: true,
+            text:
+              rpPill("Dirty Read Bug!", "bad") +
+              rpFlow("T1 draft 50", "Flies straight to T2 ✕", "bad") +
+              rpCard(
+                "bad",
+                "Look here first",
+                "Watch the <b>red row 50</b> land inside <b>T2</b>! Because T2 runs at <b>Read Uncommitted</b>, it peeked at T1's unsaved draft.",
+              ) +
+              rpCard(
+                "why",
+                "Why it hurts",
+                "T2 might approve or reject a real payment based on a number that was never committed!",
+              ),
+          },
+          {
+            label: "Dirty Read (3/3): T1 Rolls Back!",
+            html: true,
+            text:
+              rpPill("50 never existed!", "bad") +
+              rpFlow("T1 ROLLBACK", "T2 stuck with ghost 50 ✕", "bad") +
+              rpCard(
+                "what",
+                "Look here first",
+                "<b>T1</b> is empty and <b>accounts</b> is still <b>100</b> — yet <b>T2</b> stays red with <b>50</b>!",
+              ) +
+              rpCard(
+                "good",
+                "How to fix it",
+                "Use <b>Read Committed</b> or higher (default in Postgres & MySQL). It blocks reading unsaved drafts completely.",
+              ),
+          },
+          // --- NON-REPEATABLE READ (3..5) ---
+          {
+            label: "Non-Repeatable (1/3): T1 Reads 10",
+            html: true,
+            text:
+              rpPill("Read Bug 2 · Shifting row", "info") +
+              rpFlow("T1 1st read", "Gets price = 10", "ok") +
+              rpCard(
+                "tip",
+                "Look here first",
+                "Watch <b>10</b> fly from <b>products</b> into <b>T1</b>. Remember: T1 stays open because it has more queries to run.",
+              ) +
+              rpCard(
+                "what",
+                "Think of it like…",
+                "Checking a food bill at the top of the screen (10), then scrolling down to pay while someone edits the menu price!",
+              ),
+          },
+          {
+            label: "Non-Repeatable (2/3): T2 Commits 20",
+            html: true,
+            text:
+              rpPill("Committed mid-way", "warn") +
+              rpFlow("T2 UPDATE → COMMIT", "products becomes 20", "warn") +
+              rpCard(
+                "what",
+                "Look here first",
+                "Watch <b>20</b> fly from <b>T2</b> into the middle <b>products</b> table. T2 didn't break any rule — it committed cleanly!",
+              ),
+          },
+          {
+            label: "Non-Repeatable (3/3): Same Query, New Answer!",
+            html: true,
+            text:
+              rpPill("10, then 20!", "bad") +
+              rpFlow("T1 2nd read", "Gets 20 (changed!) ✕", "bad") +
+              rpCard(
+                "bad",
+                "Look here first",
+                "Check <b>T1</b>: the red 2nd read returned <b>20</b> even though the 1st read inside the <i>exact same transaction</i> returned <b>10</b>!",
+              ) +
+              rpCard(
+                "good",
+                "How to fix it",
+                "Run reports at <b>Repeatable Read</b>. T1 keeps reading one steady photo (snapshot) of 10 from start to finish.",
+              ),
+          },
+          // --- PHANTOM (6..8) ---
+          {
+            label: "Phantom (1/3): T1 Counts 3 Orders",
+            html: true,
+            text:
+              rpPill("Read Bug 3 · New row", "info") +
+              rpFlow("T1 COUNT(*)", "Sees 3 open orders", "ok") +
+              rpCard(
+                "tip",
+                "Look here first",
+                "Check <b>orders</b> (#71, #72, #73) and watch <b>count = 3</b> fly into <b>T1</b>.",
+              ) +
+              rpCard(
+                "what",
+                "Think of it like…",
+                "Counting <b>3 people in line</b>, turning around for 3 cups, and suddenly spotting a 4th person who just walked in!",
+              ),
+          },
+          {
+            label: "Phantom (2/3): T2 Inserts Order #74",
+            html: true,
+            text:
+              rpPill("New row committed", "warn") +
+              rpFlow("T2 INSERT #74", "orders now has 4 rows", "warn") +
+              rpCard(
+                "what",
+                "Look here first",
+                "Watch brand-new row <b>#74</b> fly from <b>T2</b> into <b>orders</b>. Notice #71–#73 did NOT change — a new matching row joined!",
+              ),
+          },
+          {
+            label: "Phantom (3/3): T1 Counts 4!",
+            html: true,
+            text:
+              rpPill("Ghost row appeared!", "bad") +
+              rpFlow("T1 2nd COUNT(*)", "3 → 4 open orders ✕", "bad") +
+              rpCard(
+                "bad",
+                "Look here first",
+                "<b>T1</b>'s red 2nd count jumped from <b>3 → 4</b> mid-transaction — row #74 appeared like a phantom!",
+              ) +
+              rpCard(
+                "good",
+                "How to fix it",
+                "Use <b>Repeatable Read</b> (Postgres snapshot stops it) or <b>Serializable</b> in strict SQL standards.",
+              ),
+          },
+          // --- LOST UPDATE (9..14) ---
+          {
+            label: "Lost Update (1/6): Two Deposits Start",
+            html: true,
+            text:
+              rpPill("Write Bug 1 · Setup", "info") +
+              rpFlow("Start: 100", "Goal: 100 + 10 + 20 = 130", "ok") +
+              rpCard(
+                "tip",
+                "Look here first",
+                "<b>accounts</b> holds <b>100</b>. T1 will deposit <b>+10</b>, and T2 will deposit <b>+20</b>. Keep <b>130</b> in mind!",
+              ) +
+              rpCard(
+                "what",
+                "Think of it like…",
+                "Two teammates downloading the same Excel file (<b>100</b>), editing separately, and both hitting Upload!",
+              ),
+          },
+          {
+            label: "Lost Update (2/6): T1 Reads 100",
+            html: true,
+            text:
+              rpPill("T1 takes copy", "info") +
+              rpFlow("accounts → T1", "T1 reads 100", "ok") +
+              rpCard(
+                "what",
+                "Look here first",
+                "Watch <b>100</b> fly into <b>T1</b>. T1 will compute <code>100 + 10 = 110</code> on its side.",
+              ),
+          },
+          {
+            label: "Lost Update (3/6): T2 Also Reads 100!",
+            html: true,
+            text:
+              rpPill("Both hold stale 100!", "warn") +
+              rpFlow("accounts → T2", "T2 reads 100 too!", "warn") +
+              rpCard(
+                "why",
+                "Look here first",
+                "Watch the <b>same 100</b> fly into <b>T2</b> before T1 saves! Even Postgres's default <b>Read Committed</b> allows this.",
+              ),
+          },
+          {
+            label: "Lost Update (4/6): T1 Commits 110",
+            html: true,
+            text:
+              rpPill("T1 saved cleanly", "ok") +
+              rpFlow("T1: 100 + 10", "accounts becomes 110 ✓", "ok") +
+              rpCard(
+                "what",
+                "Look here first",
+                "Watch <b>110</b> fly into <b>accounts</b>. Looks right — but glance at <b>T2</b> on the right: it still holds old <b>100</b>!",
+              ),
+          },
+          {
+            label: "Lost Update (5/6): T2 Overwrites With 120!",
+            html: true,
+            text:
+              rpPill("Silent overwrite!", "bad") +
+              rpFlow("T2: 100 + 20", "Wipes out T1's +10 ✕", "bad") +
+              rpCard(
+                "bad",
+                "Look here first",
+                "Watch <b>120</b> fly from <b>T2</b> and turn <b>accounts</b> RED! <b>Zero errors</b> — both commits said OK, yet +10 vanished!",
+              ),
+          },
+          {
+            label: "Lost Update (6/6): 10 Is Missing Forever!",
+            html: true,
+            text:
+              rpPill("120 ≠ 130!", "bad") +
+              rpFlow("Fix: Atomic SQL", "balance = balance + 20", "ok") +
+              rpCard(
+                "good",
+                "Cheapest fix (interview favorite!)",
+                "Let the database do the math in one atomic line: <code>UPDATE accounts SET balance = balance + 20 WHERE id = 1</code>. Zero stale copy, zero lost money!",
+              ) +
+              rpCard(
+                "tip",
+                "Other fixes",
+                "Use <code>SELECT … FOR UPDATE</code> (locks the row) or an optimistic <code>version</code> column check.",
+              ),
+          },
+          // --- WRITE SKEW (15..20) ---
+          {
+            label: "Write Skew (1/6): Rule ≥1 Doctor On Call",
+            html: true,
+            text:
+              rpPill("Write Bug 2 · Setup", "info") +
+              rpFlow("Alice = yes · Bob = yes", "Rule: ≥1 stays on call", "ok") +
+              rpCard(
+                "tip",
+                "Look here first",
+                "Check the middle <b>doctors</b> table: both Alice and Bob are on call (<b>yes</b>). Watch closely — they will edit <b>two different rows</b>!",
+              ) +
+              rpCard(
+                "what",
+                "Think of it like…",
+                "Two roommates checking the fridge, seeing milk left, and <b>both deciding</b> the other will buy more — next morning, zero milk!",
+              ),
+          },
+          {
+            label: "Write Skew (2/6): T1 Checks Count = 2",
+            html: true,
+            text:
+              rpPill("Alice checks rule", "info") +
+              rpFlow("doctors → T1", "Sees 2 on call ✓", "ok") +
+              rpCard(
+                "what",
+                "Look here first",
+                "Watch <b>count = 2</b> fly into <b>T1</b>. Since 2 ≥ 1, Alice's app thinks it is safe for her to leave.",
+              ),
+          },
+          {
+            label: "Write Skew (3/6): T2 Checks Count = 2!",
+            html: true,
+            text:
+              rpPill("Bob also sees 2!", "warn") +
+              rpFlow("doctors → T2", "Sees 2 on call too!", "warn") +
+              rpCard(
+                "why",
+                "Look here first",
+                "Watch <b>count = 2</b> ALSO fly into <b>T2</b>! Because Alice hasn't saved yet, Bob's check also says 'safe to leave'.",
+              ),
+          },
+          {
+            label: "Write Skew (4/6): Alice Leaves",
+            html: true,
+            text:
+              rpPill("T1 edits Alice's row", "warn") +
+              rpFlow("T1 → doctors/Alice", "Alice becomes no", "warn") +
+              rpCard(
+                "what",
+                "Look here first",
+                "Watch <b>Alice → no</b> fly into Alice's row <i>only</i>. Notice Bob's row wasn't touched at all.",
+              ),
+          },
+          {
+            label: "Write Skew (5/6): Bob Leaves Too!",
+            html: true,
+            text:
+              rpPill("Different rows edited!", "bad") +
+              rpFlow("T2 → doctors/Bob", "0 row conflict ✕", "bad") +
+              rpCard(
+                "bad",
+                "Look here first",
+                "Watch <b>Bob → no</b> fly into Bob's <b>different</b> row! Because Alice's row ≠ Bob's row, even <b>Repeatable Read</b> sees zero clash and lets both commit!",
+              ),
+          },
+          {
+            label: "Write Skew (6/6): 0 Doctors Left On Call!",
+            html: true,
+            text:
+              rpPill("Rule broken: 0 left!", "bad") +
+              rpFlow("Fix: SERIALIZABLE", "Retry error 40001 ✓", "ok") +
+              rpCard(
+                "good",
+                "How to fix Write Skew",
+                "Run at <b>SERIALIZABLE</b> isolation (and retry error <code>40001</code> in your app), OR lock one shared parent row (the shift itself) with <code>FOR UPDATE</code>.",
+              ) +
+              rpCard(
+                "why",
+                "Interview takeaway",
+                "Lost Update = <b>same row</b> overwritten. Write Skew = <b>different rows</b> breaking one shared rule!",
+              ),
+          },
+        ],
+      },
       flowOverview: {
         buttonLabel: "View full flow",
         title: "All 5 Concurrency Bugs in Plain English",
-        subtitle: "Keep this 1-line cheat sheet handy while stepping through the live database rows.",
+        subtitle: "Keep this 1-line cheat sheet handy while watching rows fly between T1, the DB table, and T2.",
         chain: ["Dirty Read", "Non-repeatable", "Phantom", "Lost Update", "Write Skew"],
         items: [
           { badge: "Read 1", label: "Dirty Read: reading uncommitted data", detail: "T1 edits 100→50 without committing; T2 reads 50; T1 rolls back!", tone: "bad" },
@@ -923,7 +1236,7 @@ export const acidLesson: Lesson = {
         ],
       },
       text: [
-        "Step through <b>Read bugs</b> and <b>Write bugs</b> to watch real database rows fly between T1, the table, and T2.",
+        "Watch database rows fly live between <b>T1</b>, the stored table, and <b>T2</b> — check the <b>Look here first</b> bar and highlighted SQL right underneath.",
       ],
       learned: 3,
     }),

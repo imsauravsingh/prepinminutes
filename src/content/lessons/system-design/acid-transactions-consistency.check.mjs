@@ -19,7 +19,9 @@ ok("6 distinct steps, ACID first, Interview answer last", () => {
   assert.equal(L.steps[1].short, "How TX works");
   assert.equal(L.steps[1].scene?.kind, "acid-transfer");
   assert.equal(L.steps[2].short, "Anomalies");
-  assert.ok(L.steps[2].simChapters?.some((c) => c.sim.kind === "database"));
+  assert.equal(L.steps[2].scene?.kind, "acid-anomalies");
+  assert.equal(L.steps[2].scene?.chapters?.length, 2);
+  assert.equal(L.steps[2].scene?.moments.length, 21);
   assert.equal(L.steps[3].short, "MVCC & Levels");
   assert.equal(L.steps[3].scene?.kind, "acid-mvcc");
   assert.equal(L.steps[4].short, "Choose");

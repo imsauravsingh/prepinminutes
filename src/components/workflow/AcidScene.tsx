@@ -4,6 +4,7 @@
  * Bespoke interactive 3D scenes for ACID & Transactions:
  *   - AcidPillarsScene:   Step 1 — 4 ACID pillars + bottom-routed connector + dynamic "At a glance" card
  *   - AcidTransferScene:  Step 2 — Open isometric 3D bank transfer w/ top-left metrics, flicker-free tooltips & bottom pills
+ *   - AcidAnomaliesScene: Step 3 — White PrepDB flying-row animation (Read + Write bugs), Look-here-first cue & highlighted SQL below
  *   - AcidMvccScene:      Step 4 — Visual MVCC row versions (v1 vs v2) + 4 Isolation Levels matrix (stepped 1..7)
  *   - AcidChooseScene:    Step 5 — Bespoke 3D decision diagrams for 4 real-world concurrency cases
  *   - AcidInterviewScene: Step 6 — Full interactive Interview Whiteboard synced 1-to-1 with right panel + dynamic anchors
@@ -11,7 +12,10 @@
  * Uses 5 custom 3D pastel clay icons in public/icons/acid/ (42 KB total).
  * Strictly follows docs/INTERMEDIATE_LESSONS_MASTER_BLUEPRINT.md.
  */
-import { useState } from "react";
+import { useMemo, useState } from "react";
+import { PrepDB } from "@/components/database/PrepDB";
+import type { DatabaseLesson } from "@/components/database/types";
+import { firstIds, type Reveal } from "@/components/lessons/reveal";
 import s from "./AcidScene.module.css";
 
 type AcidIcon = "vault" | "ledger" | "snapshot" | "wal" | "buyer";
@@ -424,78 +428,78 @@ const TX_STEPS: {
   tips: Record<TxNodeId, TxTip>;
 }[] = [
   {
-    label: "1 · Begin TX",
+    label: "1 · Start envelope",
     alice: "₹1,000",
     bob: "₹0",
-    status: "OPEN",
+    status: "STARTED",
     walText: "waiting",
     tone: "good",
     point: "client",
-    note: "A transfer is two updates wrapped in ONE transaction (BEGIN … COMMIT). Hover or click any 3D block for live SQL!",
+    note: "End goal: move ₹500 from Alice to Bob safely. First, we open ONE private envelope (BEGIN) so both edits succeed or fail together.",
     tips: {
-      client: { owner: "buyer", title: "App · BEGIN Transaction", tone: "ok", desc: "Starts one unbreakable unit of work.", data: `BEGIN;\n-- Sending ₹500: Alice → Bob` },
-      db: { owner: "ledger", title: "Accounts DB · Starting State", tone: "ok", desc: "Total money = ₹1,000 before we touch anything.", data: `Alice: ₹1,000\nBob:   ₹0\nTotal: ₹1,000 ✓` },
-      wal: { owner: "wal", title: "WAL Disk · Empty", tone: "ok", desc: "Nothing written yet because no row changed.", data: `[wal #100] (idle)` },
+      client: { owner: "buyer", title: "App · Open Transfer (BEGIN)", tone: "ok", desc: "Starts one unbreakable task for both money updates.", data: `BEGIN;\n-- Moving ₹500: Alice → Bob` },
+      db: { owner: "ledger", title: "Accounts DB · Starting Money", tone: "ok", desc: "Total money is ₹1,000 before we touch anything.", data: `Alice: ₹1,000\nBob:   ₹0\nTotal: ₹1,000 ✓` },
+      wal: { owner: "wal", title: "Safety Log (WAL) · Quiet", tone: "ok", desc: "Nothing written yet because no money moved yet.", data: `[log #100] (nothing yet)` },
     },
   },
   {
-    label: "2 · Debit Alice",
-    alice: "₹500 (temp)",
+    label: "2 · Take ₹500 (Alice)",
+    alice: "₹500 (draft)",
     bob: "₹0",
-    status: "UNCOMMITTED",
-    walText: "logged",
+    status: "IN PROGRESS",
+    walText: "noted",
     tone: "warn",
     point: "db",
-    note: "Step 1 of 2: Alice drops to ₹500 inside this transaction — nobody else sees this temporary edit yet!",
+    note: "Alice drops to ₹500 — BUT it is still a private draft! Nobody else sees it yet, and the safety log notes the old ₹1,000 just in case.",
     tips: {
-      client: { owner: "buyer", title: "App · UPDATE #1 Sent", tone: "warn", desc: "Sent debit SQL; still inside open TX.", data: `UPDATE accounts\nSET balance = balance - 500\nWHERE user = 'Alice';` },
-      db: { owner: "ledger", title: "Accounts DB · Uncommitted!", tone: "warn", desc: "Only this session sees ₹500. Others still see ₹1,000!", data: `Alice: ₹500 (uncommitted)\nBob:   ₹0\nTotal: ₹500 (incomplete!)` },
-      wal: { owner: "wal", title: "WAL Disk · Undo Record", tone: "ok", desc: "Saves old value so DB can undo if power cuts.", data: `[wal #101] Alice: 1000 → 500\nstatus: PENDING` },
+      client: { owner: "buyer", title: "App · Subtract From Alice", tone: "warn", desc: "First edit sent; still inside the open transfer.", data: `UPDATE accounts\nSET balance = balance - 500\nWHERE user = 'Alice';` },
+      db: { owner: "ledger", title: "Accounts DB · Private Draft!", tone: "warn", desc: "Only this transfer sees ₹500. Everyone else still sees ₹1,000!", data: `Alice: ₹500 (draft, hidden)\nBob:   ₹0\nTotal: ₹500 (not done yet!)` },
+      wal: { owner: "wal", title: "Safety Log (WAL) · Backup Note", tone: "ok", desc: "Writes down Alice's old ₹1,000 so it can undo if power cuts.", data: `[log #101] Alice: 1000 → 500\nstatus: NOT FINAL YET` },
     },
   },
   {
-    label: "3 · Credit Bob",
-    alice: "₹500 (temp)",
-    bob: "₹500 (temp)",
-    status: "READY",
-    walText: "2 ops logged",
+    label: "3 · Give ₹500 (Bob)",
+    alice: "₹500 (draft)",
+    bob: "₹500 (draft)",
+    status: "BOTH READY",
+    walText: "2 notes saved",
     tone: "warn",
     point: "db",
-    note: "Step 2 of 2: Bob climbs to ₹500. Both rows add up to ₹1,000 again — ready to lock in permanently!",
+    note: "Bob climbs to ₹500. Total cash is ₹1,000 again (no money created or lost!). Ready to save permanently — OR test a power cut next!",
     tips: {
-      client: { owner: "buyer", title: "App · UPDATE #2 Sent", tone: "ok", desc: "Both SQL statements succeeded; calling COMMIT next.", data: `UPDATE accounts\nSET balance = balance + 500\nWHERE user = 'Bob';` },
-      db: { owner: "ledger", title: "Accounts DB · Valid Total", tone: "ok", desc: "Consistency rule holds: ₹500 + ₹500 = ₹1,000!", data: `Alice: ₹500 (temp)\nBob:   ₹500 (temp)\nTotal: ₹1,000 ✓` },
-      wal: { owner: "wal", title: "WAL Disk · Both Logged", tone: "ok", desc: "Both changes buffered sequentially before COMMIT.", data: `[wal #101] Alice: 1000 → 500\n[wal #102] Bob:      0 → 500` },
+      client: { owner: "buyer", title: "App · Add To Bob", tone: "ok", desc: "Both steps worked! Next step decides: crash vs save.", data: `UPDATE accounts\nSET balance = balance + 500\nWHERE user = 'Bob';` },
+      db: { owner: "ledger", title: "Accounts DB · Balanced!", tone: "ok", desc: "Rule holds: ₹500 + ₹500 = ₹1,000 total!", data: `Alice: ₹500 (draft)\nBob:   ₹500 (draft)\nTotal: ₹1,000 ✓` },
+      wal: { owner: "wal", title: "Safety Log (WAL) · Both Noted", tone: "ok", desc: "Both edits are noted in the diary before we finish.", data: `[log #101] Alice: 1000 → 500\n[log #102] Bob:      0 → 500` },
     },
   },
   {
-    label: "4 · Power Cut!",
+    label: "4 · What if power cuts?",
     alice: "₹1,000 ✓",
     bob: "₹0 ✓",
-    status: "ROLLED BACK",
-    walText: "reverted",
+    status: "CANCELLED ✓",
+    walText: "undid safely",
     tone: "bad",
     point: "wal",
-    note: "Atomicity saves the day! Server crashed before COMMIT — DB reads WAL undo log and restores Alice back to ₹1,000!",
+    note: "Power died before we hit Save! When the server wakes up, it checks the safety log, sees NO 'Done' stamp, and puts Alice's ₹1,000 right back.",
     tips: {
-      client: { owner: "bad", title: "App · Connection Dropped!", tone: "bad", desc: "Never received COMMIT OK, so app can safely retry.", data: `✕ POWER CUT before COMMIT!\nClient gets error — no half-transfer!` },
-      db: { owner: "ledger", title: "Accounts DB · Rolled Back!", tone: "ok", desc: "Undid Alice's debit cleanly. Zero money lost!", data: `Alice: ₹1,000 (restored ✓)\nBob:   ₹0\nTotal: ₹1,000 ✓` },
-      wal: { owner: "wal", title: "WAL Disk · No COMMIT Found", tone: "bad", desc: "On reboot, DB sees PENDING with no COMMIT → UNDO!", data: `[wal #101] PENDING (no commit!)\n→ ROLLBACK Alice → ₹1,000` },
+      client: { owner: "bad", title: "App · Lost Connection!", tone: "bad", desc: "Never got 'Done', so the app knows it can safely retry.", data: `✕ POWER CUT before save!\nAlice keeps ₹1,000 — zero lost money!` },
+      db: { owner: "ledger", title: "Accounts DB · Restored!", tone: "ok", desc: "Alice's deduction was undone cleanly (called ROLLBACK).", data: `Alice: ₹1,000 (back to start ✓)\nBob:   ₹0\nTotal: ₹1,000 ✓` },
+      wal: { owner: "wal", title: "Safety Log (WAL) · No Done Stamp", tone: "bad", desc: "On restart, DB sees unfinished work → reverses it automatically!", data: `[log #101] NOT FINAL (no Done!)\n→ UNDO Alice back to ₹1,000` },
     },
   },
   {
-    label: "5 · Commit Saved ✓",
+    label: "5 · Save forever ✓",
     alice: "₹500 ✓",
     bob: "₹500 ✓",
-    status: "COMMITTED",
-    walText: "flushed to disk",
+    status: "SAVED ✓",
+    walText: "locked on disk",
     tone: "good",
     point: "wal",
-    note: "Durability promise: WAL flushes to disk FIRST, THEN DB replies COMMIT OK — even a crash 1 ms later keeps Bob's ₹500!",
+    note: "Happy path! The database writes the 'Done' stamp onto disk FIRST, and ONLY THEN tells the app 'Transfer complete!' — safe even if power cuts 1 ms later.",
     tips: {
-      client: { owner: "buyer", title: "App · COMMIT OK!", tone: "ok", desc: "Safe to send receipt email & SMS now.", data: `COMMIT;\n← OK (flushed to disk ✓)` },
-      db: { owner: "ledger", title: "Accounts DB · Visible to All", tone: "ok", desc: "Both edits appear together to every other user.", data: `Alice: ₹500 (committed ✓)\nBob:   ₹500 (committed ✓)\nTotal: ₹1,000 ✓` },
-      wal: { owner: "wal", title: "WAL Disk · Durable!", tone: "ok", desc: "fsync() guarantees bytes are safe on physical disk.", data: `[wal #101] Alice: 1000 → 500\n[wal #102] Bob:      0 → 500\n[wal #103] COMMIT (SAVED ✓)` },
+      client: { owner: "buyer", title: "App · Done! Safe to Notify", tone: "ok", desc: "Now it is safe to send the SMS or email receipt.", data: `COMMIT;\n← DONE (safely on disk ✓)` },
+      db: { owner: "ledger", title: "Accounts DB · Live For All", tone: "ok", desc: "Both ₹500 changes show up together to every user.", data: `Alice: ₹500 (saved ✓)\nBob:   ₹500 (saved ✓)\nTotal: ₹1,000 ✓` },
+      wal: { owner: "wal", title: "Safety Log (WAL) · Locked!", tone: "ok", desc: "Forced onto real disk first (called fsync) so crashes can't erase it.", data: `[log #101] Alice: 1000 → 500\n[log #102] Bob:      0 → 500\n[log #103] DONE (SAFE ON DISK ✓)` },
     },
   },
 ];
@@ -527,14 +531,23 @@ export function AcidTransferScene({ at, onPick }: { at: number; onPick?: (idx: n
   return (
     <div className={s.wrap}>
       <div className={s.openStage} onClick={() => setPinned(null)}>
+        {/* Context & End Goal first — so a complete fresher immediately knows WHY this diagram exists */}
+        <div className={s.goalBanner} role="note">
+          <span className={s.goalBadge}>End goal</span>
+          <div className={s.goalBody}>
+            <b>Send ₹500 from Alice to Bob — safely, even if the power cuts mid-way!</b>
+            <span>Watch how the database bundles both edits into one envelope (Transaction) and writes a safety receipt first (WAL) before replying “Done”.</span>
+          </div>
+        </div>
+
         <div className={s.stageTopRow}>
           <dl className={s.headerMetrics}>
             <div className={s.headerMetric}><dt>Alice</dt><dd>{st.alice}</dd></div>
             <div className={s.headerMetric}><dt>Bob</dt><dd>{st.bob}</dd></div>
-            <div className={s.headerMetric} data-tone={st.tone}><dt>TX status</dt><dd>{st.status}</dd></div>
-            <div className={s.headerMetric} data-tone={isCommit ? "good" : isCrash ? "bad" : undefined}><dt>WAL disk</dt><dd>{st.walText}</dd></div>
+            <div className={s.headerMetric} data-tone={st.tone}><dt>Transfer</dt><dd>{st.status}</dd></div>
+            <div className={s.headerMetric} data-tone={isCommit ? "good" : isCrash ? "bad" : undefined}><dt>Safety log</dt><dd>{st.walText}</dd></div>
           </dl>
-          <span className={s.stageHint}>Hover/click any block for SQL</span>
+          <span className={s.stageHint}>Hover/click any block for details</span>
         </div>
 
         <div className={s.isoStageWrap}>
@@ -620,8 +633,8 @@ export function AcidTransferScene({ at, onPick }: { at: number; onPick?: (idx: n
               h={40}
               active={activeTipId === "wal"}
               pointNow={st.point === "wal"}
-              title="WAL Disk Log"
-              sub={isCommit ? "fsync saved ✓" : isCrash ? "undo replay!" : "append-only"}
+              title="Safety Log (WAL)"
+              sub={isCommit ? "saved on disk ✓" : isCrash ? "undo helper!" : "backup diary"}
               icon="wal"
               onHover={() => setHovered("wal")}
               onLeave={() => setHovered(null)}
@@ -630,21 +643,21 @@ export function AcidTransferScene({ at, onPick }: { at: number; onPick?: (idx: n
 
             {/* Crisp wire pills drawn LAST */}
             <g transform="translate(256, 156)">
-              <rect x="-50" y="-11" width="100" height="22" rx="11" fill={isCrash ? "#f3c9c2" : isCommit ? "#cfe5b8" : "#fff3d6"} stroke="#2a2622" strokeWidth="1.5" />
+              <rect x="-52" y="-11" width="104" height="22" rx="11" fill={isCrash ? "#f3c9c2" : isCommit ? "#cfe5b8" : "#fff3d6"} stroke="#2a2622" strokeWidth="1.5" />
               <text y="3.5" textAnchor="middle" fontSize="9.2" fontWeight="800" fill="#2a2622">
-                {idx === 0 ? "BEGIN;" : idx === 1 ? "Alice −500" : idx === 2 ? "Bob +500" : isCrash ? "✕ crashed!" : "COMMIT OK ✓"}
+                {idx === 0 ? "Open transfer" : idx === 1 ? "Alice −500" : idx === 2 ? "Bob +500" : isCrash ? "✕ power cut!" : "Saved ✓"}
               </text>
             </g>
             <g transform="translate(494, 156)">
-              <rect x="-46" y="-11" width="92" height="22" rx="11" fill={isCommit ? "#cfe5b8" : "#f2eaf9"} stroke="#2a2622" strokeWidth="1.5" />
+              <rect x="-48" y="-11" width="96" height="22" rx="11" fill={isCommit ? "#cfe5b8" : "#f2eaf9"} stroke="#2a2622" strokeWidth="1.5" />
               <text y="3.5" textAnchor="middle" fontSize="9" fontWeight="800" fill="#2a2622">
-                {isCommit ? "fsync ✓" : isCrash ? "no commit!" : "log write"}
+                {isCommit ? "disk saved ✓" : isCrash ? "no stamp!" : "backup note"}
               </text>
             </g>
             {isCrash && (
               <g transform="translate(486, 98)">
                 <rect x="-66" y="-11" width="132" height="22" rx="11" fill="#f3c9c2" stroke="#a8402f" strokeWidth="1.6" />
-                <text y="3.5" textAnchor="middle" fontSize="9.2" fontWeight="800" fill="#7c271b">↺ ROLLBACK Alice</text>
+                <text y="3.5" textAnchor="middle" fontSize="9.2" fontWeight="800" fill="#7c271b">↺ Undo Alice</text>
               </g>
             )}
           </svg>
@@ -698,6 +711,202 @@ export function AcidTransferScene({ at, onPick }: { at: number; onPick?: (idx: n
         <span><i className={s.legDot} style={{ background: "#d3c3f0" }} />WAL append</span>
         <span><i className={s.legDot} style={{ background: "#76c070" }} />committed / durable</span>
         <span><i className={s.legDot} style={{ background: "#e87a6a" }} />power cut / rollback</span>
+      </div>
+    </div>
+  );
+}
+
+/* ---------- 2B. STEP 3: ANOMALIES (WHITE PREPDB FLYING-ROW ANIMATION + LOOK-HERE CUE + HIGHLIGHTED SQL BELOW) ---------- */
+
+interface AnomCue {
+  tone: "ok" | "warn" | "bad";
+  who: string;
+  iso: string;
+  watch: string;
+  why: string;
+  point: string;
+}
+
+/** 1-to-1 cues aligned to READ_ANOMALY_DB (0..8, 9 frames) + WRITE_ANOMALY_DB (9..20, 12 frames) = 21 frames total. */
+const ANOM_CUES: AnomCue[] = [
+  // Dirty read (0..2)
+  { tone: "warn", who: "T1 edits", iso: "Read Uncommitted", watch: "Look at T1: balance drops to 50, while DB accounts stays 100.", why: "T1 has NOT committed yet — 50 is still an unsaved draft.", point: "T1" },
+  { tone: "bad", who: "T2 reads", iso: "Read Uncommitted", watch: "Watch the row fly from T1 straight into T2 (red row: 50)!", why: "T2 skipped the saved 100 in DB and read T1's unfinished draft.", point: "T2" },
+  { tone: "bad", who: "T1 cancels", iso: "Fix: Read Committed+", watch: "Notice T1 is now empty & DB is still 100, yet T2 stays red with 50!", why: "50 never existed in the database, yet T2 already trusted it.", point: "T2" },
+
+  // Non-repeatable read (3..5)
+  { tone: "ok", who: "T1 reads", iso: "Read Committed", watch: "Watch price 10 fly from products into T1 (1st read).", why: "T1 saves this answer while keeping its transaction open.", point: "T1" },
+  { tone: "warn", who: "T2 commits", iso: "Read Committed", watch: "Watch 20 fly from T2 into the stored products table.", why: "Another user legally changed the row while T1 was still running.", point: "products" },
+  { tone: "bad", who: "T1 reads again", iso: "Fix: Repeatable Read", watch: "Look at T1's red 2nd read: same query gave 10, then 20!", why: "Reports or bills can contradict themselves inside one transaction.", point: "T1" },
+
+  // Phantom read (6..8)
+  { tone: "ok", who: "T1 counts", iso: "Read Committed", watch: "Watch orders flow to T1: 1st count = 3 open rows (#71–#73).", why: "Baseline count before another user creates a new order.", point: "T1" },
+  { tone: "warn", who: "T2 inserts", iso: "Read Committed", watch: "Watch brand-new row #74 fly from T2 into the orders table!", why: "No old row changed — a matching NEW row joined the table.", point: "orders" },
+  { tone: "bad", who: "T1 counts again", iso: "Fix: Repeatable Read", watch: "Look at T1's red 2nd count: 3 jumped to 4 inside the same TX!", why: "Batch jobs or totals can see 'ghost' rows mid-run.", point: "T1" },
+
+  // Lost update (9..14)
+  { tone: "ok", who: "Two deposits", iso: "Read Committed", watch: "Start here: accounts holds 100. T1 will add +10, T2 will add +20.", why: "The right final answer MUST be 100 + 10 + 20 = 130.", point: "accounts" },
+  { tone: "ok", who: "T1 reads", iso: "Read Committed", watch: "Watch 100 fly from accounts into T1.", why: "T1 grabs the starting balance into its memory.", point: "T1" },
+  { tone: "warn", who: "T2 reads", iso: "Read Committed", watch: "Watch the SAME 100 fly into T2 before T1 saves!", why: "Both sessions now hold stale copies of 100.", point: "T2" },
+  { tone: "ok", who: "T1 commits", iso: "Read Committed", watch: "Watch 110 fly from T1 into accounts (100 + 10 = 110).", why: "Correct for a split second — but T2 still holds old 100!", point: "accounts" },
+  { tone: "bad", who: "T2 commits", iso: "Read Committed", watch: "Watch 120 fly from T2 and overwrite accounts in RED!", why: "Zero errors! Both committed OK, yet T2 erased T1's +10.", point: "accounts" },
+  { tone: "bad", who: "Check balance", iso: "Fix: Atomic UPDATE", watch: "Look at accounts (red 120) vs callout 'should be 130'.", why: "Fix cheaply with balance = balance + 20 or FOR UPDATE lock.", point: "accounts" },
+
+  // Write skew (15..20)
+  { tone: "ok", who: "Hospital rule", iso: "Repeatable Read", watch: "Start here: doctors table shows Alice = yes and Bob = yes.", why: "Hospital rule: at least ONE doctor must stay on call.", point: "doctors" },
+  { tone: "ok", who: "T1 checks", iso: "Repeatable Read", watch: "Watch count 2 fly into T1 for Alice.", why: "2 doctors on call, so Alice's check says 'safe to leave'.", point: "T1" },
+  { tone: "warn", who: "T2 checks", iso: "Repeatable Read", watch: "Watch count 2 ALSO fly into T2 for Bob!", why: "Neither committed yet, so Bob's check also says 'safe to leave'.", point: "T2" },
+  { tone: "warn", who: "T1 commits", iso: "Repeatable Read", watch: "Watch Alice → no fly from T1 into Alice's row ONLY.", why: "Bob's row was untouched.", point: "doctors" },
+  { tone: "bad", who: "T2 commits", iso: "Repeatable Read", watch: "Watch Bob → no fly into Bob's DIFFERENT row!", why: "No row overlapped, so even Repeatable Read sees zero conflict!", point: "doctors" },
+  { tone: "bad", who: "Rule check", iso: "Fix: SERIALIZABLE", watch: "Look at BOTH red rows in doctors: 0 left on call!", why: "Different rows broke one shared rule — fix with SERIALIZABLE.", point: "doctors" },
+];
+
+export function AcidAnomaliesScene({
+  at,
+  chapters,
+  onPick,
+}: {
+  at: number;
+  chapters: [DatabaseLesson, DatabaseLesson];
+  onPick?: (idx: number) => void;
+}) {
+  const [manual, setManual] = useState<{ at: number; idx: number } | null>(null);
+  const meta = useMemo(() => {
+    const chCounts = chapters.map((ch) => (ch.scenarios ?? []).reduce((sum, sc) => sum + sc.frames.length, 0));
+    const total = chCounts[0] + chCounts[1];
+    const bugs: { chap: 0 | 1; title: string; firstIdx: number; frames: { label: string; globalIdx: number }[] }[] = [];
+    let cursor = 0;
+    chapters.forEach((ch, ci) => {
+      (ch.scenarios ?? []).forEach((sc) => {
+        const frames = sc.frames.map((fr, fi) => ({ label: fr.label, globalIdx: cursor + fi }));
+        bugs.push({ chap: ci as 0 | 1, title: sc.title, firstIdx: cursor, frames });
+        cursor += sc.frames.length;
+      });
+    });
+    return { chCounts, total, bugs };
+  }, [chapters]);
+
+  const idx = Math.min(Math.max(0, manual && manual.at === at ? manual.idx : at), meta.total - 1);
+  const pick = (i: number) => {
+    setManual({ at, idx: i });
+    onPick?.(i);
+  };
+
+  const chap: 0 | 1 = idx < meta.chCounts[0] ? 0 : 1;
+  const localPos = chap === 0 ? idx : idx - meta.chCounts[0];
+  const chapBugs = meta.bugs.filter((b) => b.chap === chap);
+  const activeBug = meta.bugs.find((b) => idx >= b.firstIdx && idx < b.firstIdx + b.frames.length) ?? meta.bugs[0];
+  const cue = ANOM_CUES[idx] ?? ANOM_CUES[0];
+  const activeDb = chapters[chap];
+  const activeFrame = (() => {
+    let rem = localPos;
+    for (const sc of activeDb.scenarios ?? []) {
+      if (rem < sc.frames.length) return sc.frames[rem];
+      rem -= sc.frames.length;
+    }
+    return activeDb.scenarios?.[0].frames[0];
+  })();
+
+  const control: Reveal = {
+    opened: firstIds(localPos + 1),
+    setOpened: (ids) => pick((chap === 0 ? 0 : meta.chCounts[0]) + Math.max(0, ids.length - 1)),
+  };
+
+  return (
+    <div className={s.wrap}>
+      <div className={s.openStage}>
+        {/* Top chapter tabs + bug chips inside the clean white drafting-dot stage */}
+        <div className={s.anomTop}>
+          <div className={s.anomChapTabs} role="tablist" aria-label="Anomaly category">
+            <button
+              type="button"
+              role="tab"
+              aria-selected={chap === 0}
+              aria-pressed={chap === 0}
+              className={s.anomChapBtn}
+              onClick={() => pick(0)}
+            >
+              1 · Read bugs ({chapters[0].scenarios?.length ?? 3})
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={chap === 1}
+              aria-pressed={chap === 1}
+              data-tone="bad"
+              className={s.anomChapBtn}
+              onClick={() => pick(meta.chCounts[0])}
+            >
+              2 · Write bugs ({chapters[1].scenarios?.length ?? 2})
+            </button>
+          </div>
+          <div className={s.pillGroup} role="group" aria-label="Choose concurrency bug">
+            {chapBugs.map((b) => (
+              <button
+                key={b.title}
+                type="button"
+                className={s.pill}
+                aria-pressed={activeBug.title === b.title}
+                onClick={() => pick(b.firstIdx)}
+              >
+                {b.title}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {/* Big-picture context line before stepping into the 5 bugs */}
+        <p className={s.anomGoalLine}>
+          <b>Big picture:</b> Two users hit the exact same database at the same second. Watch the flying rows to spot all <b>5 classic bugs</b> (3 read bugs + 2 write bugs) — and the simple fix interviewers ask for.
+        </p>
+
+        {/* Look-here-first spotlight so freshers immediately know what to notice and why it matters */}
+        <div className={s.anomSpot} data-tone={cue.tone} role="note" aria-live="polite">
+          <span className={s.anomSpotBadge}>Look here first</span>
+          <div className={s.anomSpotBody}>
+            <b>{cue.watch}</b>
+            <span>Why it matters: {cue.why}</span>
+          </div>
+        </div>
+
+        {/* Real PrepDB flying-row animation skinned in clean white + full-width highlighted SQL directly below */}
+        <PrepDB
+          key={chap}
+          spec={activeDb}
+          paused
+          speed={1}
+          control={control}
+          appearance="white"
+          hideControls
+          sqlWho={cue.who}
+          sqlTag={cue.iso}
+          sqlTone={cue.tone}
+          pointTable={cue.point}
+          fitAll
+          zoom={1.12}
+        />
+      </div>
+
+      {/* Bottom frame stepper for the active bug + 1-line summary */}
+      <div className={s.footerBar}>
+        <div className={s.anomFrameNav} role="group" aria-label={`${activeBug.title} frames`}>
+          {activeBug.frames.map((fr, fi) => {
+            const fc = ANOM_CUES[fr.globalIdx];
+            return (
+              <button
+                key={`${activeBug.title}-${fi}`}
+                type="button"
+                className={s.anomStepDot}
+                data-tone={fc?.tone === "bad" ? "bad" : undefined}
+                aria-pressed={idx === fr.globalIdx}
+                onClick={() => pick(fr.globalIdx)}
+              >
+                {fi + 1} · {fr.label}
+              </button>
+            );
+          })}
+        </div>
+        {activeFrame && <div className={s.footerNote}>{activeFrame.note}</div>}
       </div>
     </div>
   );
