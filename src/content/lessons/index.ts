@@ -49,6 +49,12 @@ import { probabilisticLesson } from "./system-design/probabilistic-data-structur
 import { kafkaStreamingLesson } from "./system-design/kafka-event-streaming";
 import { deliveryGuaranteesLesson } from "./system-design/transactional-outbox-cdc";
 import { sagaCqrsLesson } from "./system-design/saga-pattern-cqrs";
+import { clocksOrderingLesson } from "./system-design/distributed-clocks-ordering";
+import { distributedLocksLesson } from "./system-design/distributed-locks-fencing";
+import { leaderElectionRaftLesson } from "./system-design/leader-election-raft";
+import { gossipMembershipLesson } from "./system-design/gossip-protocols-membership";
+import { bftLesson } from "./system-design/byzantine-fault-tolerance";
+import { concurrencyLesson } from "./system-design/os-concurrency-primitives";
 
 /** Lessons keyed by curriculum topic slug. */
 const LESSONS: Record<string, Lesson> = {
@@ -102,6 +108,12 @@ const LESSONS: Record<string, Lesson> = {
   [kafkaStreamingLesson.slug]: kafkaStreamingLesson,
   [deliveryGuaranteesLesson.slug]: deliveryGuaranteesLesson,
   [sagaCqrsLesson.slug]: sagaCqrsLesson,
+  [clocksOrderingLesson.slug]: clocksOrderingLesson,
+  [distributedLocksLesson.slug]: distributedLocksLesson,
+  [leaderElectionRaftLesson.slug]: leaderElectionRaftLesson,
+  [gossipMembershipLesson.slug]: gossipMembershipLesson,
+  [bftLesson.slug]: bftLesson,
+  [concurrencyLesson.slug]: concurrencyLesson,
 };
 
 export function getLesson(topicSlug: string | null | undefined): Lesson | null {

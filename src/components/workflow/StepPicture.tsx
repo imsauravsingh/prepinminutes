@@ -197,6 +197,54 @@ import {
   SagaPillarsScene,
 } from "./SagaCqrsScene";
 import {
+  ClocksChooseScene,
+  ClocksInterviewScene,
+  ClocksLamportScene,
+  ClocksPillarsScene,
+  ClocksSystemsScene,
+  ClocksVectorScene,
+} from "./ClocksScene";
+import {
+  LocksChooseScene,
+  LocksFencingScene,
+  LocksInterviewScene,
+  LocksLeasesScene,
+  LocksPillarsScene,
+  LocksSystemsScene,
+} from "./LocksScene";
+import {
+  RaftChooseScene,
+  RaftElectionScene,
+  RaftInterviewScene,
+  RaftPillarsScene,
+  RaftReplicationScene,
+  RaftSystemsScene,
+} from "./RaftScene";
+import {
+  GossipChooseScene,
+  GossipEpidemicScene,
+  GossipInterviewScene,
+  GossipPillarsScene,
+  GossipSwimScene,
+  GossipSystemsScene,
+} from "./GossipScene";
+import {
+  BftChooseScene,
+  BftGeneralsScene,
+  BftInterviewScene,
+  BftPbftScene,
+  BftPillarsScene,
+  BftSystemsScene,
+} from "./BftScene";
+import {
+  ConcBugsScene,
+  ConcChooseScene,
+  ConcInterviewScene,
+  ConcModelsScene,
+  ConcPillarsScene,
+  ConcPrimitivesScene,
+} from "./ConcurrencyScene";
+import {
   StorageBlockScene,
   StorageChooseScene,
   StorageFileScene,
@@ -1522,6 +1570,300 @@ export type StepScene =
       promoteMoment?: boolean;
       sectionLabel?: string;
       moments: { label: string; text: string; html?: boolean }[];
+    }
+  /** Time & Ordering (Distributed Clocks) interactive scenes. */
+  | {
+      kind: "clocks-pillars";
+      fill?: boolean;
+      expand?: boolean;
+      promoteMoment?: boolean;
+      sectionLabel?: string;
+      moments: { label: string; text: string; html?: boolean }[];
+    }
+  | {
+      kind: "clocks-lamport";
+      fill?: boolean;
+      expand?: boolean;
+      promoteMoment?: boolean;
+      sectionLabel?: string;
+      moments: { label: string; text: string; html?: boolean }[];
+    }
+  | {
+      kind: "clocks-vector";
+      fill?: boolean;
+      expand?: boolean;
+      promoteMoment?: boolean;
+      sectionLabel?: string;
+      moments: { label: string; text: string; html?: boolean }[];
+    }
+  | {
+      kind: "clocks-systems";
+      fill?: boolean;
+      expand?: boolean;
+      promoteMoment?: boolean;
+      sectionLabel?: string;
+      moments: { label: string; text: string; html?: boolean }[];
+    }
+  | {
+      kind: "clocks-choose";
+      fill?: boolean;
+      expand?: boolean;
+      promoteMoment?: boolean;
+      sectionLabel?: string;
+      moments: { label: string; text: string; html?: boolean }[];
+    }
+  | {
+      kind: "clocks-interview";
+      fill?: boolean;
+      expand?: boolean;
+      promoteMoment?: boolean;
+      sectionLabel?: string;
+      moments: { label: string; text: string; html?: boolean }[];
+    }
+  /** Distributed Locks & Fencing Tokens interactive scenes. */
+  | {
+      kind: "locks-pillars";
+      fill?: boolean;
+      expand?: boolean;
+      promoteMoment?: boolean;
+      sectionLabel?: string;
+      moments: { label: string; text: string; html?: boolean }[];
+    }
+  | {
+      kind: "locks-leases";
+      fill?: boolean;
+      expand?: boolean;
+      promoteMoment?: boolean;
+      sectionLabel?: string;
+      moments: { label: string; text: string; html?: boolean }[];
+    }
+  | {
+      kind: "locks-fencing";
+      fill?: boolean;
+      expand?: boolean;
+      promoteMoment?: boolean;
+      sectionLabel?: string;
+      moments: { label: string; text: string; html?: boolean }[];
+    }
+  | {
+      kind: "locks-systems";
+      fill?: boolean;
+      expand?: boolean;
+      promoteMoment?: boolean;
+      sectionLabel?: string;
+      moments: { label: string; text: string; html?: boolean }[];
+    }
+  | {
+      kind: "locks-choose";
+      fill?: boolean;
+      expand?: boolean;
+      promoteMoment?: boolean;
+      sectionLabel?: string;
+      moments: { label: string; text: string; html?: boolean }[];
+    }
+  | {
+      kind: "locks-interview";
+      fill?: boolean;
+      expand?: boolean;
+      promoteMoment?: boolean;
+      sectionLabel?: string;
+      moments: { label: string; text: string; html?: boolean }[];
+    }
+  /** Leader Election & Raft interactive scenes. */
+  | {
+      kind: "raft-pillars";
+      fill?: boolean;
+      expand?: boolean;
+      promoteMoment?: boolean;
+      sectionLabel?: string;
+      moments: { label: string; text: string; html?: boolean }[];
+    }
+  | {
+      kind: "raft-election";
+      fill?: boolean;
+      expand?: boolean;
+      promoteMoment?: boolean;
+      sectionLabel?: string;
+      moments: { label: string; text: string; html?: boolean }[];
+    }
+  | {
+      kind: "raft-replication";
+      fill?: boolean;
+      expand?: boolean;
+      promoteMoment?: boolean;
+      sectionLabel?: string;
+      moments: { label: string; text: string; html?: boolean }[];
+    }
+  | {
+      kind: "raft-systems";
+      fill?: boolean;
+      expand?: boolean;
+      promoteMoment?: boolean;
+      sectionLabel?: string;
+      moments: { label: string; text: string; html?: boolean }[];
+    }
+  | {
+      kind: "raft-choose";
+      fill?: boolean;
+      expand?: boolean;
+      promoteMoment?: boolean;
+      sectionLabel?: string;
+      moments: { label: string; text: string; html?: boolean }[];
+    }
+  | {
+      kind: "raft-interview";
+      fill?: boolean;
+      expand?: boolean;
+      promoteMoment?: boolean;
+      sectionLabel?: string;
+      moments: { label: string; text: string; html?: boolean }[];
+    }
+  /** Gossip & Membership (SWIM) interactive scenes. */
+  | {
+      kind: "gossip-pillars";
+      fill?: boolean;
+      expand?: boolean;
+      promoteMoment?: boolean;
+      sectionLabel?: string;
+      moments: { label: string; text: string; html?: boolean }[];
+    }
+  | {
+      kind: "gossip-epidemic";
+      fill?: boolean;
+      expand?: boolean;
+      promoteMoment?: boolean;
+      sectionLabel?: string;
+      moments: { label: string; text: string; html?: boolean }[];
+    }
+  | {
+      kind: "gossip-swim";
+      fill?: boolean;
+      expand?: boolean;
+      promoteMoment?: boolean;
+      sectionLabel?: string;
+      moments: { label: string; text: string; html?: boolean }[];
+    }
+  | {
+      kind: "gossip-systems";
+      fill?: boolean;
+      expand?: boolean;
+      promoteMoment?: boolean;
+      sectionLabel?: string;
+      moments: { label: string; text: string; html?: boolean }[];
+    }
+  | {
+      kind: "gossip-choose";
+      fill?: boolean;
+      expand?: boolean;
+      promoteMoment?: boolean;
+      sectionLabel?: string;
+      moments: { label: string; text: string; html?: boolean }[];
+    }
+  | {
+      kind: "gossip-interview";
+      fill?: boolean;
+      expand?: boolean;
+      promoteMoment?: boolean;
+      sectionLabel?: string;
+      moments: { label: string; text: string; html?: boolean }[];
+    }
+  /** Byzantine Fault Tolerance interactive scenes. */
+  | {
+      kind: "bft-pillars";
+      fill?: boolean;
+      expand?: boolean;
+      promoteMoment?: boolean;
+      sectionLabel?: string;
+      moments: { label: string; text: string; html?: boolean }[];
+    }
+  | {
+      kind: "bft-generals";
+      fill?: boolean;
+      expand?: boolean;
+      promoteMoment?: boolean;
+      sectionLabel?: string;
+      moments: { label: string; text: string; html?: boolean }[];
+    }
+  | {
+      kind: "bft-pbft";
+      fill?: boolean;
+      expand?: boolean;
+      promoteMoment?: boolean;
+      sectionLabel?: string;
+      moments: { label: string; text: string; html?: boolean }[];
+    }
+  | {
+      kind: "bft-systems";
+      fill?: boolean;
+      expand?: boolean;
+      promoteMoment?: boolean;
+      sectionLabel?: string;
+      moments: { label: string; text: string; html?: boolean }[];
+    }
+  | {
+      kind: "bft-choose";
+      fill?: boolean;
+      expand?: boolean;
+      promoteMoment?: boolean;
+      sectionLabel?: string;
+      moments: { label: string; text: string; html?: boolean }[];
+    }
+  | {
+      kind: "bft-interview";
+      fill?: boolean;
+      expand?: boolean;
+      promoteMoment?: boolean;
+      sectionLabel?: string;
+      moments: { label: string; text: string; html?: boolean }[];
+    }
+  /** Threads & Concurrency interactive scenes. */
+  | {
+      kind: "conc-pillars";
+      fill?: boolean;
+      expand?: boolean;
+      promoteMoment?: boolean;
+      sectionLabel?: string;
+      moments: { label: string; text: string; html?: boolean }[];
+    }
+  | {
+      kind: "conc-primitives";
+      fill?: boolean;
+      expand?: boolean;
+      promoteMoment?: boolean;
+      sectionLabel?: string;
+      moments: { label: string; text: string; html?: boolean }[];
+    }
+  | {
+      kind: "conc-bugs";
+      fill?: boolean;
+      expand?: boolean;
+      promoteMoment?: boolean;
+      sectionLabel?: string;
+      moments: { label: string; text: string; html?: boolean }[];
+    }
+  | {
+      kind: "conc-models";
+      fill?: boolean;
+      expand?: boolean;
+      promoteMoment?: boolean;
+      sectionLabel?: string;
+      moments: { label: string; text: string; html?: boolean }[];
+    }
+  | {
+      kind: "conc-choose";
+      fill?: boolean;
+      expand?: boolean;
+      promoteMoment?: boolean;
+      sectionLabel?: string;
+      moments: { label: string; text: string; html?: boolean }[];
+    }
+  | {
+      kind: "conc-interview";
+      fill?: boolean;
+      expand?: boolean;
+      promoteMoment?: boolean;
+      sectionLabel?: string;
+      moments: { label: string; text: string; html?: boolean }[];
     };
 type Fact = { name: string; value: string; bad?: boolean };
 
@@ -1755,6 +2097,42 @@ export function StepPicture({ scene, at, onPick }: { scene: StepScene; at: numbe
   if (scene.kind === "saga-compare") return <SagaCompareScene at={i} onPick={onPick} />;
   if (scene.kind === "saga-choose") return <SagaChooseScene at={i} onPick={onPick} />;
   if (scene.kind === "saga-interview") return <SagaInterviewScene at={i} onPick={onPick} />;
+  if (scene.kind === "clocks-pillars") return <ClocksPillarsScene at={i} onPick={onPick} />;
+  if (scene.kind === "clocks-lamport") return <ClocksLamportScene at={i} onPick={onPick} />;
+  if (scene.kind === "clocks-vector") return <ClocksVectorScene at={i} onPick={onPick} />;
+  if (scene.kind === "clocks-systems") return <ClocksSystemsScene at={i} onPick={onPick} />;
+  if (scene.kind === "clocks-choose") return <ClocksChooseScene at={i} onPick={onPick} />;
+  if (scene.kind === "clocks-interview") return <ClocksInterviewScene at={i} onPick={onPick} />;
+  if (scene.kind === "locks-pillars") return <LocksPillarsScene at={i} onPick={onPick} />;
+  if (scene.kind === "locks-leases") return <LocksLeasesScene at={i} onPick={onPick} />;
+  if (scene.kind === "locks-fencing") return <LocksFencingScene at={i} onPick={onPick} />;
+  if (scene.kind === "locks-systems") return <LocksSystemsScene at={i} onPick={onPick} />;
+  if (scene.kind === "locks-choose") return <LocksChooseScene at={i} onPick={onPick} />;
+  if (scene.kind === "locks-interview") return <LocksInterviewScene at={i} onPick={onPick} />;
+  if (scene.kind === "raft-pillars") return <RaftPillarsScene at={i} onPick={onPick} />;
+  if (scene.kind === "raft-election") return <RaftElectionScene at={i} onPick={onPick} />;
+  if (scene.kind === "raft-replication") return <RaftReplicationScene at={i} onPick={onPick} />;
+  if (scene.kind === "raft-systems") return <RaftSystemsScene at={i} onPick={onPick} />;
+  if (scene.kind === "raft-choose") return <RaftChooseScene at={i} onPick={onPick} />;
+  if (scene.kind === "raft-interview") return <RaftInterviewScene at={i} onPick={onPick} />;
+  if (scene.kind === "gossip-pillars") return <GossipPillarsScene at={i} onPick={onPick} />;
+  if (scene.kind === "gossip-epidemic") return <GossipEpidemicScene at={i} onPick={onPick} />;
+  if (scene.kind === "gossip-swim") return <GossipSwimScene at={i} onPick={onPick} />;
+  if (scene.kind === "gossip-systems") return <GossipSystemsScene at={i} onPick={onPick} />;
+  if (scene.kind === "gossip-choose") return <GossipChooseScene at={i} onPick={onPick} />;
+  if (scene.kind === "gossip-interview") return <GossipInterviewScene at={i} onPick={onPick} />;
+  if (scene.kind === "bft-pillars") return <BftPillarsScene at={i} onPick={onPick} />;
+  if (scene.kind === "bft-generals") return <BftGeneralsScene at={i} onPick={onPick} />;
+  if (scene.kind === "bft-pbft") return <BftPbftScene at={i} onPick={onPick} />;
+  if (scene.kind === "bft-systems") return <BftSystemsScene at={i} onPick={onPick} />;
+  if (scene.kind === "bft-choose") return <BftChooseScene at={i} onPick={onPick} />;
+  if (scene.kind === "bft-interview") return <BftInterviewScene at={i} onPick={onPick} />;
+  if (scene.kind === "conc-pillars") return <ConcPillarsScene at={i} onPick={onPick} />;
+  if (scene.kind === "conc-primitives") return <ConcPrimitivesScene at={i} onPick={onPick} />;
+  if (scene.kind === "conc-bugs") return <ConcBugsScene at={i} onPick={onPick} />;
+  if (scene.kind === "conc-models") return <ConcModelsScene at={i} onPick={onPick} />;
+  if (scene.kind === "conc-choose") return <ConcChooseScene at={i} onPick={onPick} />;
+  if (scene.kind === "conc-interview") return <ConcInterviewScene at={i} onPick={onPick} />;
   const f = DRAIN[Math.min(i, DRAIN.length - 1)];
   const facts: Fact[] = [
     { name: "Node A connections", value: fmt(f.a.n) },
