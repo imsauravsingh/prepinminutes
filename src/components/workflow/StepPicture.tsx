@@ -330,6 +330,78 @@ import {
   UploadTradeoffsScene,
 } from "./UploadScene";
 import {
+  ChatArchScene,
+  ChatChooseScene,
+  ChatInterviewScene,
+  ChatIntroScene,
+  ChatPillarsScene,
+  ChatSizingScene,
+  ChatTradeoffsScene,
+} from "./ChatScene";
+import {
+  FeedArchScene,
+  FeedChooseScene,
+  FeedInterviewScene,
+  FeedIntroScene,
+  FeedPillarsScene,
+  FeedSizingScene,
+  FeedTradeoffsScene,
+} from "./FeedScene";
+import {
+  ShopArchScene,
+  ShopChooseScene,
+  ShopInterviewScene,
+  ShopIntroScene,
+  ShopPillarsScene,
+  ShopSizingScene,
+  ShopTradeoffsScene,
+} from "./ShopScene";
+import {
+  TicketArchScene,
+  TicketChooseScene,
+  TicketInterviewScene,
+  TicketIntroScene,
+  TicketPillarsScene,
+  TicketSizingScene,
+  TicketTradeoffsScene,
+} from "./TicketScene";
+import {
+  VideoArchScene,
+  VideoChooseScene,
+  VideoInterviewScene,
+  VideoIntroScene,
+  VideoPillarsScene,
+  VideoSizingScene,
+  VideoTradeoffsScene,
+} from "./VideoScene";
+import {
+  SearchEngineArchScene,
+  SearchEngineChooseScene,
+  SearchEngineInterviewScene,
+  SearchEngineIntroScene,
+  SearchEnginePillarsScene,
+  SearchEngineSizingScene,
+  SearchEngineTradeoffsScene,
+} from "./SearchEngineScene";
+import {
+  DriveSyncArchScene,
+  DriveSyncChooseScene,
+  DriveSyncInterviewScene,
+  DriveSyncIntroScene,
+  DriveSyncPillarsScene,
+  DriveSyncSizingScene,
+  DriveSyncTradeoffsScene,
+} from "./DriveSyncScene";
+import {
+  MetricsArchScene,
+  MetricsChooseScene,
+  MetricsInterviewScene,
+  MetricsIntroScene,
+  MetricsPillarsScene,
+  MetricsSizingScene,
+  MetricsTradeoffsScene,
+} from "./MetricsScene";
+import {
   StorageBlockScene,
   StorageChooseScene,
   StorageFileScene,
@@ -2315,6 +2387,134 @@ export type StepScene =
       promoteMoment?: boolean;
       sectionLabel?: string;
       moments: { label: string; text: string; html?: boolean }[];
+    }
+  /** Chat (WhatsApp / Slack) interactive scenes. */
+  | {
+      kind:
+        | "chat-intro"
+        | "chat-pillars"
+        | "chat-sizing"
+        | "chat-architecture"
+        | "chat-tradeoffs"
+        | "chat-choose"
+        | "chat-interview";
+      fill?: boolean;
+      expand?: boolean;
+      promoteMoment?: boolean;
+      sectionLabel?: string;
+      moments: { label: string; text: string; html?: boolean }[];
+    }
+  /** News Feed (Twitter/X) interactive scenes. */
+  | {
+      kind:
+        | "feed-intro"
+        | "feed-pillars"
+        | "feed-sizing"
+        | "feed-architecture"
+        | "feed-tradeoffs"
+        | "feed-choose"
+        | "feed-interview";
+      fill?: boolean;
+      expand?: boolean;
+      promoteMoment?: boolean;
+      sectionLabel?: string;
+      moments: { label: string; text: string; html?: boolean }[];
+    }
+  /** E-Commerce (Amazon) interactive scenes. */
+  | {
+      kind:
+        | "shop-intro"
+        | "shop-pillars"
+        | "shop-sizing"
+        | "shop-architecture"
+        | "shop-tradeoffs"
+        | "shop-choose"
+        | "shop-interview";
+      fill?: boolean;
+      expand?: boolean;
+      promoteMoment?: boolean;
+      sectionLabel?: string;
+      moments: { label: string; text: string; html?: boolean }[];
+    }
+  /** Ticket Booking interactive scenes. */
+  | {
+      kind:
+        | "tkt-intro"
+        | "tkt-pillars"
+        | "tkt-sizing"
+        | "tkt-architecture"
+        | "tkt-tradeoffs"
+        | "tkt-choose"
+        | "tkt-interview";
+      fill?: boolean;
+      expand?: boolean;
+      promoteMoment?: boolean;
+      sectionLabel?: string;
+      moments: { label: string; text: string; html?: boolean }[];
+    }
+  /** Video Streaming (YouTube) interactive scenes. */
+  | {
+      kind:
+        | "vid-intro"
+        | "vid-pillars"
+        | "vid-sizing"
+        | "vid-architecture"
+        | "vid-tradeoffs"
+        | "vid-choose"
+        | "vid-interview";
+      fill?: boolean;
+      expand?: boolean;
+      promoteMoment?: boolean;
+      sectionLabel?: string;
+      moments: { label: string; text: string; html?: boolean }[];
+    }
+  /** Search Engine & Crawler interactive scenes. */
+  | {
+      kind:
+        | "se-intro"
+        | "se-pillars"
+        | "se-sizing"
+        | "se-architecture"
+        | "se-tradeoffs"
+        | "se-choose"
+        | "se-interview";
+      fill?: boolean;
+      expand?: boolean;
+      promoteMoment?: boolean;
+      sectionLabel?: string;
+      moments: { label: string; text: string; html?: boolean }[];
+    }
+  /** Cloud Storage (Drive) interactive scenes. */
+  | {
+      kind:
+        | "drv-intro"
+        | "drv-pillars"
+        | "drv-sizing"
+        | "drv-architecture"
+        | "drv-tradeoffs"
+        | "drv-choose"
+        | "drv-interview";
+      fill?: boolean;
+      expand?: boolean;
+      promoteMoment?: boolean;
+      sectionLabel?: string;
+      moments: { label: string; text: string; html?: boolean }[];
+    }
+  /** Metrics & Monitoring interactive scenes. */
+  | {
+      kind:
+        | "met-intro"
+        | "met-pillars"
+        | "met-sizing"
+        | "met-architecture"
+        | "met-tradeoffs"
+        | "met-choose"
+        | "met-interview";
+      fill?: boolean;
+      expand?: boolean;
+      promoteMoment?: boolean;
+      sectionLabel?: string;
+      moments: { label: string; text: string; html?: boolean }[];
     };
 type Fact = { name: string; value: string; bad?: boolean };
 
@@ -2649,6 +2849,62 @@ export function StepPicture({ scene, at, onPick }: { scene: StepScene; at: numbe
   if (scene.kind === "upl-tradeoffs") return <UploadTradeoffsScene at={i} onPick={onPick} />;
   if (scene.kind === "upl-choose") return <UploadChooseScene at={i} onPick={onPick} />;
   if (scene.kind === "upl-interview") return <UploadInterviewScene at={i} onPick={onPick} />;
+  if (scene.kind === "chat-intro") return <ChatIntroScene at={i} onPick={onPick} />;
+  if (scene.kind === "chat-pillars") return <ChatPillarsScene at={i} onPick={onPick} />;
+  if (scene.kind === "chat-sizing") return <ChatSizingScene at={i} onPick={onPick} />;
+  if (scene.kind === "chat-architecture") return <ChatArchScene at={i} onPick={onPick} />;
+  if (scene.kind === "chat-tradeoffs") return <ChatTradeoffsScene at={i} onPick={onPick} />;
+  if (scene.kind === "chat-choose") return <ChatChooseScene at={i} onPick={onPick} />;
+  if (scene.kind === "chat-interview") return <ChatInterviewScene at={i} onPick={onPick} />;
+  if (scene.kind === "feed-intro") return <FeedIntroScene at={i} onPick={onPick} />;
+  if (scene.kind === "feed-pillars") return <FeedPillarsScene at={i} onPick={onPick} />;
+  if (scene.kind === "feed-sizing") return <FeedSizingScene at={i} onPick={onPick} />;
+  if (scene.kind === "feed-architecture") return <FeedArchScene at={i} onPick={onPick} />;
+  if (scene.kind === "feed-tradeoffs") return <FeedTradeoffsScene at={i} onPick={onPick} />;
+  if (scene.kind === "feed-choose") return <FeedChooseScene at={i} onPick={onPick} />;
+  if (scene.kind === "feed-interview") return <FeedInterviewScene at={i} onPick={onPick} />;
+  if (scene.kind === "shop-intro") return <ShopIntroScene at={i} onPick={onPick} />;
+  if (scene.kind === "shop-pillars") return <ShopPillarsScene at={i} onPick={onPick} />;
+  if (scene.kind === "shop-sizing") return <ShopSizingScene at={i} onPick={onPick} />;
+  if (scene.kind === "shop-architecture") return <ShopArchScene at={i} onPick={onPick} />;
+  if (scene.kind === "shop-tradeoffs") return <ShopTradeoffsScene at={i} onPick={onPick} />;
+  if (scene.kind === "shop-choose") return <ShopChooseScene at={i} onPick={onPick} />;
+  if (scene.kind === "shop-interview") return <ShopInterviewScene at={i} onPick={onPick} />;
+  if (scene.kind === "tkt-intro") return <TicketIntroScene at={i} onPick={onPick} />;
+  if (scene.kind === "tkt-pillars") return <TicketPillarsScene at={i} onPick={onPick} />;
+  if (scene.kind === "tkt-sizing") return <TicketSizingScene at={i} onPick={onPick} />;
+  if (scene.kind === "tkt-architecture") return <TicketArchScene at={i} onPick={onPick} />;
+  if (scene.kind === "tkt-tradeoffs") return <TicketTradeoffsScene at={i} onPick={onPick} />;
+  if (scene.kind === "tkt-choose") return <TicketChooseScene at={i} onPick={onPick} />;
+  if (scene.kind === "tkt-interview") return <TicketInterviewScene at={i} onPick={onPick} />;
+  if (scene.kind === "vid-intro") return <VideoIntroScene at={i} onPick={onPick} />;
+  if (scene.kind === "vid-pillars") return <VideoPillarsScene at={i} onPick={onPick} />;
+  if (scene.kind === "vid-sizing") return <VideoSizingScene at={i} onPick={onPick} />;
+  if (scene.kind === "vid-architecture") return <VideoArchScene at={i} onPick={onPick} />;
+  if (scene.kind === "vid-tradeoffs") return <VideoTradeoffsScene at={i} onPick={onPick} />;
+  if (scene.kind === "vid-choose") return <VideoChooseScene at={i} onPick={onPick} />;
+  if (scene.kind === "vid-interview") return <VideoInterviewScene at={i} onPick={onPick} />;
+  if (scene.kind === "se-intro") return <SearchEngineIntroScene at={i} onPick={onPick} />;
+  if (scene.kind === "se-pillars") return <SearchEnginePillarsScene at={i} onPick={onPick} />;
+  if (scene.kind === "se-sizing") return <SearchEngineSizingScene at={i} onPick={onPick} />;
+  if (scene.kind === "se-architecture") return <SearchEngineArchScene at={i} onPick={onPick} />;
+  if (scene.kind === "se-tradeoffs") return <SearchEngineTradeoffsScene at={i} onPick={onPick} />;
+  if (scene.kind === "se-choose") return <SearchEngineChooseScene at={i} onPick={onPick} />;
+  if (scene.kind === "se-interview") return <SearchEngineInterviewScene at={i} onPick={onPick} />;
+  if (scene.kind === "drv-intro") return <DriveSyncIntroScene at={i} onPick={onPick} />;
+  if (scene.kind === "drv-pillars") return <DriveSyncPillarsScene at={i} onPick={onPick} />;
+  if (scene.kind === "drv-sizing") return <DriveSyncSizingScene at={i} onPick={onPick} />;
+  if (scene.kind === "drv-architecture") return <DriveSyncArchScene at={i} onPick={onPick} />;
+  if (scene.kind === "drv-tradeoffs") return <DriveSyncTradeoffsScene at={i} onPick={onPick} />;
+  if (scene.kind === "drv-choose") return <DriveSyncChooseScene at={i} onPick={onPick} />;
+  if (scene.kind === "drv-interview") return <DriveSyncInterviewScene at={i} onPick={onPick} />;
+  if (scene.kind === "met-intro") return <MetricsIntroScene at={i} onPick={onPick} />;
+  if (scene.kind === "met-pillars") return <MetricsPillarsScene at={i} onPick={onPick} />;
+  if (scene.kind === "met-sizing") return <MetricsSizingScene at={i} onPick={onPick} />;
+  if (scene.kind === "met-architecture") return <MetricsArchScene at={i} onPick={onPick} />;
+  if (scene.kind === "met-tradeoffs") return <MetricsTradeoffsScene at={i} onPick={onPick} />;
+  if (scene.kind === "met-choose") return <MetricsChooseScene at={i} onPick={onPick} />;
+  if (scene.kind === "met-interview") return <MetricsInterviewScene at={i} onPick={onPick} />;
   const f = DRAIN[Math.min(i, DRAIN.length - 1)];
   const facts: Fact[] = [
     { name: "Node A connections", value: fmt(f.a.n) },

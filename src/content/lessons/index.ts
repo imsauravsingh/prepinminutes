@@ -64,6 +64,14 @@ import { searchAutocompleteLesson } from "./system-design/search-autocomplete-ty
 import { gamingLeaderboardLesson } from "./system-design/gaming-leaderboard";
 import { notificationPlatformLesson } from "./system-design/notification-platform";
 import { fileUploadStorageLesson } from "./system-design/file-upload-storage";
+import { realtimeChatMessagingLesson } from "./system-design/realtime-chat-messaging";
+import { socialNewsFeedLesson } from "./system-design/social-news-feed";
+import { ecommercePlatformLesson } from "./system-design/ecommerce-platform";
+import { ticketBookingPlatformLesson } from "./system-design/ticket-booking-platform";
+import { videoStreamingPlatformLesson } from "./system-design/video-streaming-platform";
+import { searchEngineCrawlerLesson } from "./system-design/search-engine-crawler";
+import { cloudFileSyncLesson } from "./system-design/cloud-file-sync";
+import { metricsObservabilityPlatformLesson } from "./system-design/metrics-observability-platform";
 
 /** Lessons keyed by curriculum topic slug. */
 const LESSONS: Record<string, Lesson> = {
@@ -132,6 +140,14 @@ const LESSONS: Record<string, Lesson> = {
   [gamingLeaderboardLesson.slug]: gamingLeaderboardLesson,
   [notificationPlatformLesson.slug]: notificationPlatformLesson,
   [fileUploadStorageLesson.slug]: fileUploadStorageLesson,
+  [realtimeChatMessagingLesson.slug]: realtimeChatMessagingLesson,
+  [socialNewsFeedLesson.slug]: socialNewsFeedLesson,
+  [ecommercePlatformLesson.slug]: ecommercePlatformLesson,
+  [ticketBookingPlatformLesson.slug]: ticketBookingPlatformLesson,
+  [videoStreamingPlatformLesson.slug]: videoStreamingPlatformLesson,
+  [searchEngineCrawlerLesson.slug]: searchEngineCrawlerLesson,
+  [cloudFileSyncLesson.slug]: cloudFileSyncLesson,
+  [metricsObservabilityPlatformLesson.slug]: metricsObservabilityPlatformLesson,
 };
 
 export function getLesson(topicSlug: string | null | undefined): Lesson | null {
