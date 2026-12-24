@@ -1,6 +1,6 @@
 import { enginePage, pick, player } from "./shared/page";
 import { apiCommunicationLesson } from "@/content/lessons/system-design/api-communication-fundamentals";
-import { circuitBreakerLesson } from "@/content/lessons/system-design/circuit-breaker-bulkhead";
+import { CIRCUIT_BREAKER_DEMO } from "@/content/lessons/system-design/circuit-breaker-bulkhead";
 
 enginePage({
   id: "prepcompare",
@@ -13,6 +13,6 @@ enginePage({
   demos: [
     player("With message flow", "Each case replays a two-party flow.",
       pick(apiCommunicationLesson, "Choose an API style", (s) => s.compare)),
-    player("Another case set", "Resilience choices.", pick(circuitBreakerLesson, "Choose a guard", (s) => s.compare)),
+    player("Another case set", "Resilience choices.", pick(CIRCUIT_BREAKER_DEMO, "Choose a guard", (s) => s.compare)),
   ],
 });

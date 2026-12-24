@@ -119,16 +119,7 @@ export const MENU_HIDDEN: ReadonlySet<string> = new Set([
  * Topics the left menu shows as "Soon" even though a lesson exists (Intermediate, until each one is reviewed).
  * Delete a slug from this list to open that topic in the menu. The dashboard list is not affected.
  */
-export const MENU_SOON: ReadonlySet<string> = new Set([
-  "acid-transactions-consistency",
-  "database-indexing-optimization",
-  "distributed-caching-redis",
-  "rate-limiting-admission-control",
-  "circuit-breaker-bulkhead",
-  "authn-authz-identity",
-  "latency-throughput-slos",
-  "fault-tolerance-failover",
-  "backpressure-load-shedding",
-  "observability-logs-metrics-tracing",
-  "auto-scaling-elasticity",
-]);
+export const MENU_SOON: ReadonlySet<string> = new Set([]);
+
+/** Canonical menu order of System Design topic slugs (used as fallback when live hierarchy is not loaded). */
+export const ORDERED_TOPIC_SLUGS: readonly string[] = Object.keys(MENU_LABELS);

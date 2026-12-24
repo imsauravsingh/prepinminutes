@@ -1,8 +1,10 @@
-// Checks for the circuit breaker lesson: engines, nodes, text sizes, thread maths, retry amplification, deadline budget, sims.
+// Checks for the core-concepts-first Circuit Breakers, Retries, Jitter & Bulkheads lesson (6-step gold standard)
+// + preserved simulation and engine-demo exports.
 // Run: node --no-warnings --import ./src/components/motion/test/ts-resolve.mjs src/content/lessons/system-design/circuit-breaker-bulkhead.check.mjs
 import assert from "node:assert/strict";
 import {
   circuitBreakerLesson as L,
+  CIRCUIT_BREAKER_DEMO as DEMO,
   NUMBERS as N,
   POOL_SIM,
   DEADLINE_SIM,
@@ -12,48 +14,152 @@ import {
 } from "./circuit-breaker-bulkhead.ts";
 import { validateSim } from "../../../components/sim/validate.ts";
 
+let n = 0;
 const ok = (name, fn) => {
   fn();
+  n++;
   console.log("ok -", name);
 };
-const engine = (s) =>
-  [
-    s.overview && "overview",
-    s.exchanges && "exchanges",
-    s.explain && "explain",
-    s.compare && "compare",
-    s.simChapters && "chapters",
-    s.board && `board:${s.board.mode}`,
-    s.sim && `prepsim:${s.sim.kind}`,
-  ]
-    .filter(Boolean)
-    .join("+") || "diagram";
-const plain = (t) => t.replace(/<[^>]+>/g, "");
 const num = (s) => Number(String(s).replace(/,/g, ""));
 const all = (s) => JSON.stringify(s);
 
-ok("8 steps in the owner's engine pattern, RECAP last", () => {
-  assert.deepEqual(L.steps.map(engine), [
-    "overview",
-    "chapters",
-    "exchanges+explain",
-    "chapters",
-    "prepsim:live",
-    "exchanges+board:columns",
-    "compare",
-    "exchanges+explain",
-  ]);
-  assert.equal(L.steps.at(-1).tag, "RECAP");
+ok("lesson metadata preserves slug, level, minutes, and sets noLegend: true", () => {
+  assert.equal(L.slug, "circuit-breaker-bulkhead");
   assert.equal(L.level, "Intermediate");
-  const nodes = new Set(L.nodes.map((x) => x.id));
-  for (const l of L.links) assert.ok(nodes.has(l.a) && nodes.has(l.b));
-  for (const s of L.steps) {
-    for (const id of s.show) assert.ok(nodes.has(id));
-    assert.ok(s.text.length >= 1 && s.text.length <= 4);
-    assert.ok(plain(s.text.join(" ")).length <= 1100, `${s.title} ${plain(s.text.join(" ")).length}`);
+  assert.equal(L.minutes, 14);
+  assert.equal(L.noLegend, true);
+  assert.deepEqual(L.nodes, []);
+  assert.deepEqual(L.links, []);
+  assert.deepEqual(L.metricsSpec, []);
+});
+
+ok("6 core-concepts-first steps with exact shorts, tags, scene kinds, and moment counts", () => {
+  assert.equal(L.steps.length, 6);
+  const expected = [
+    { short: "3 Pillars", tag: "PROBLEM", kind: "resilience-pillars", moments: 3 },
+    { short: "Circuit Breaker", tag: "TECHNIQUE", kind: "resilience-breaker", moments: 4 },
+    { short: "Safe Retries", tag: "TECHNIQUE", kind: "resilience-retries", moments: 4 },
+    { short: "Bulkheads", tag: "TECHNIQUE", kind: "resilience-bulkhead", moments: 4 },
+    { short: "Choose", tag: "SOLUTION", kind: "resilience-choose", moments: 4 },
+    { short: "Interview", tag: "RECAP", kind: "resilience-interview", moments: 5 },
+  ];
+
+  expected.forEach((exp, i) => {
+    const s = L.steps[i];
+    assert.equal(s.short, exp.short, `step ${i + 1} short`);
+    assert.equal(s.tag, exp.tag, `step ${i + 1} tag`);
+    assert.equal(s.scene?.kind, exp.kind, `step ${i + 1} scene.kind`);
+    assert.equal(s.scene?.fill, true, `step ${i + 1} fill`);
+    assert.equal(s.scene?.expand, true, `step ${i + 1} expand`);
+    assert.equal(s.scene?.promoteMoment, true, `step ${i + 1} promoteMoment`);
+    assert.equal(s.scene?.moments?.length, exp.moments, `step ${i + 1} moments.length`);
+  });
+
+  assert.deepEqual(
+    L.steps[0].scene.moments.map((m) => m.label),
+    ["1 · Circuit Breaker", "2 · Safe Retries", "3 · Bulkheads"],
+  );
+  assert.deepEqual(
+    L.steps[1].scene.moments.map((m) => m.label),
+    ["1 · Closed (Normal)", "2 · Open (Fail Fast)", "3 · Half-Open (Probe)", "4 · Thresholds & State"],
+  );
+  assert.deepEqual(
+    L.steps[2].scene.moments.map((m) => m.label),
+    ["1 · Retryable Errors", "2 · Backoff + Jitter", "3 · Idempotency Key", "4 · Retry Amplification"],
+  );
+  assert.deepEqual(
+    L.steps[3].scene.moments.map((m) => m.label),
+    ["1 · Slow Kills Pool", "2 · Separate Pools", "3 · Deadlines", "4 · Honest Fallbacks"],
+  );
+  assert.deepEqual(
+    L.steps[4].scene.moments.map((m) => m.label),
+    ["1 · Payments slow", "2 · Flaky 503s", "3 · Optional recs down", "4 · 429 rate-limit"],
+  );
+  assert.deepEqual(
+    L.steps[5].scene.moments.map((m) => m.label),
+    ["Full flow", "Q1 · Breaker vs Retry", "Q2 · Why Jitter", "Q3 · Slow vs Down", "Q4 · Bulkhead + Fallback"],
+  );
+});
+
+ok("Steps 2–4 include flowOverview with exact chain strips", () => {
+  assert.deepEqual(L.steps[1].flowOverview?.chain, [
+    "Normal calls",
+    "50% failures",
+    "Open (fail fast)",
+    "Half-open probes",
+    "Recover",
+  ]);
+  assert.deepEqual(L.steps[2].flowOverview?.chain, [
+    "503 / timeout",
+    "Check idempotent",
+    "Backoff + jitter",
+    "10% retry budget",
+  ]);
+  assert.deepEqual(L.steps[3].flowOverview?.chain, [
+    "Shared pool clogs",
+    "Split bulkheads",
+    "Pass deadline",
+    "Honest fallback",
+  ]);
+  for (const idx of [1, 2, 3]) {
+    assert.ok((L.steps[idx].flowOverview?.items?.length ?? 0) >= 4, `step ${idx + 1} flowOverview items`);
   }
 });
-ok("threads = rate x latency: 20, 50, 200, 1,000, 1, 160", () => {
+
+ok("clean copy hygiene: no '3D' jargon, no literal backticks, valid rpPill tones, Think of it like… analogies", () => {
+  const fullJson = all(L);
+  assert.ok(!/\b3D\b/.test(fullJson), "found '3D' meta-jargon");
+  assert.ok(!/class="rp-pill" data-tone="(?!ok|bad|warn|info)/.test(fullJson), "found invalid rpPill tone");
+  for (const s of L.steps) {
+    assert.deepEqual(s.show, [], `${s.short} show should be []`);
+    assert.deepEqual(s.metrics, {}, `${s.short} metrics should be {}`);
+    assert.ok(s.text.length >= 1 && s.text.length <= 4, s.short);
+    for (const m of s.scene.moments) {
+      assert.equal(m.html, true, `${s.short}/${m.label} html should be true`);
+      assert.ok(!m.text.includes("`"), `literal backtick in ${s.short}/${m.label}`);
+      assert.ok(m.text.includes("Think of it like…"), `missing analogy in ${s.short}/${m.label}`);
+    }
+  }
+});
+
+ok("key resilience numbers & outside-in composition order preserved in lesson copy", () => {
+  const full = all(L);
+  for (const token of [
+    "200 req/s",
+    "50",
+    "threads = rate × latency",
+    "2,000 ms",
+    "800 ms",
+    "Idempotency-Key: k-91",
+    "429",
+    "Retry-After: 2 s",
+    "100, 200, 400, 800 ms",
+    "5,400 req/s",
+    "220 req/s",
+    "50%",
+    "30 s",
+    "6.7 req/s",
+    "97%",
+    "never fake success",
+    "Fallback → Deadline → Retry → Breaker → Bulkhead → Timeout",
+  ]) {
+    assert.ok(full.toLowerCase().includes(token.toLowerCase()), `missing key token: ${token}`);
+  }
+});
+
+ok("preserved CIRCUIT_BREAKER_DEMO has metadata and overview, explain+exchanges, compare steps", () => {
+  assert.equal(DEMO.slug, "circuit-breaker-bulkhead");
+  assert.equal(DEMO.level, "Intermediate");
+  assert.equal(DEMO.minutes, 14);
+  assert.ok(DEMO.nodes.length >= 3 && DEMO.links.length >= 2 && DEMO.metricsSpec.length >= 3 && DEMO.learn.length >= 5);
+  assert.ok(DEMO.steps.some((s) => s.overview), "missing overview step in DEMO");
+  assert.ok(DEMO.steps.some((s) => s.explain && s.exchanges), "missing explain+exchanges step in DEMO");
+  const cmp = DEMO.steps.find((s) => s.compare);
+  assert.ok(cmp, "missing compare step in DEMO");
+  assert.equal(cmp.compare.cases.length, 4);
+});
+
+ok("preserved POOL_SIM: threads = rate x latency (20, 50, 200, 1,000, 1, 160)", () => {
   const need = POOL_SIM.frames.map((f) => f.vars.need);
   const lat = [0.1, 0.25, 1, 5, 0.005, 0.8];
   assert.equal(need.length, lat.length);
@@ -65,13 +171,10 @@ ok("threads = rate x latency: 20, 50, 200, 1,000, 1, 160", () => {
   assert.equal(N.rate * N.fastS, 20);
   assert.equal(N.rate * N.slowS, 1000);
   assert.equal(N.pool / N.slowS, 10);
-  assert.ok(
-    /6 frames/.test(all(L.steps[1].simChapters[0].instruction)) && /press the arrow/i.test(L.steps[1].simChapters[0].instruction),
-  );
 });
-ok("deadline budget: 2,000 ms, 800 per attempt, third skipped with 400 left", () => {
+
+ok("preserved DEADLINE_SIM: 2,000 ms, 800 per attempt, third skipped with 400 left", () => {
   assert.equal(DEADLINE_SIM.frames.length, 7);
-  assert.ok(/7 frames/.test(L.steps[1].simChapters[1].instruction));
   const left = DEADLINE_SIM.frames.map((f) => num(f.vars.left.replace(" ms", "")));
   assert.equal(left[0], N.deadlineMs);
   assert.equal(N.deadlineMs - 2 * N.attemptMs, 400);
@@ -79,21 +182,20 @@ ok("deadline budget: 2,000 ms, 800 per attempt, third skipped with 400 left", ()
   assert.ok(400 < N.attemptMs && N.attemptMs < N.deadlineMs);
   assert.ok(/skipped/.test(DEADLINE_SIM.frames[5].vars.act));
 });
+
 ok("retry maths: 3^3 = 27, 5,400 req/s, 10% budget = 20 extra, 220 total, ceilings 100..800", () => {
   const amp = N.tries ** N.layers;
   assert.equal(amp, 27);
   assert.equal(N.rate * amp, 5400);
   assert.equal(N.rate * N.budget, 20);
   assert.equal(Math.round(N.rate * (1 + N.budget)), 220);
-  const ceil = [0, 1, 2, 3].map((n) => 100 * 2 ** n);
+  const ceil = [0, 1, 2, 3].map((k) => 100 * 2 ** k);
   assert.deepEqual(ceil, [100, 200, 400, 800]);
-  const t = all(L.steps[2]);
-  for (const s of ["27 attempts", "5,400", "100, 200, 400, 800", "50, 100, 200, 400", "220"]) assert.ok(t.includes(s), s);
 });
-ok("breaker: 10 of 20 = 50%, 3 probes, 30 s, reopen branch", () => {
+
+ok("preserved BREAKER_SIM & BREAKER_LIVE: 10 of 20 = 50%, 3 probes, 30 s, reopen branch", () => {
   assert.equal(10 / 20, 0.5);
   assert.equal(BREAKER_SIM.frames.length, 7);
-  assert.ok(/7 frames/.test(L.steps[3].simChapters[0].instruction));
   const w = BREAKER_SIM.frames.map((f) => f.vars.window);
   assert.ok(w[1].startsWith("8 of 20") && 8 / 20 < 0.5);
   assert.ok(w[2].startsWith("10 of 20"));
@@ -111,7 +213,8 @@ ok("breaker: 10 of 20 = 50%, 3 probes, 30 s, reopen branch", () => {
   assert.equal(N.rate * 0.001, 0.2);
   assert.ok(open.note.includes("0.2 threads") && slow.note.includes("1,000 threads"));
 });
-ok("bulkhead: 200 x 3 = 600 needed, 20 / 3 = 6.7 served, 193.3 fallback, about 97% fast", () => {
+
+ok("preserved BULKHEAD_LIVE: 200 x 3 = 600 needed, 20 / 3 = 6.7 served, 193.3 fallback, ~97% fast", () => {
   assert.equal(N.rate * N.recsSlowS, 600);
   const served = N.recsPool / N.recsSlowS;
   assert.equal(served.toFixed(1), "6.7");
@@ -122,36 +225,13 @@ ok("bulkhead: 200 x 3 = 600 needed, 20 / 3 = 6.7 served, 193.3 fallback, about 9
   assert.equal(Math.round((b.weights.fb / N.rate) * 100), 97);
   assert.equal(BULKHEAD_LIVE.paths.find((p) => p.id === "late").ms, N.recsSlowS * 1000);
   assert.ok(b.note.includes("6.7") && b.note.includes("193.3"));
-  const t = all(L.steps[4]);
-  assert.ok(t.includes("600") && t.includes("6.7"));
 });
-ok("fallbacks: payments never fakes success; composition order stated", () => {
-  const t = all(L.steps[5]) + all(L.steps.at(-1));
-  assert.ok(/never (a )?fake success|never fakes success|never show .paid/i.test(t));
-  const comp = L.steps[5].exchanges[0].topology.nodes.map((n) => n[2]);
-  assert.deepEqual(comp, ["Fallback", "Deadline", "Retry", "Breaker", "Bulkhead", "Timeout + call"]);
-  assert.ok(
-    all(L.steps.at(-1)).includes(
-      "fallback( deadline( retry with budget and jitter( breaker( bulkhead( per-attempt timeout( call )))))",
-    ),
-  );
-  assert.ok(all(L.steps.at(-1)).includes("Retry sits outside the breaker"));
-});
-ok("choose: 4 scenarios; recap cards in order", () => {
-  const c = L.steps[6].compare.cases;
-  assert.equal(c.length, 4);
-  assert.equal(new Set(c.map((x) => x.title)).size, 4);
-  for (const x of c) if (x.exchange) assert.ok(x.exchange.messages);
-  assert.deepEqual(
-    L.steps.at(-1).explain.map((e) => e.label),
-    ["Evidence", "Decision", "Change the choice", "Interview answer"],
-  );
-  assert.equal(L.steps.at(-1).exchanges.length, 3);
-  assert.ok(L.steps.at(-1).exchanges[0].wide);
-});
-ok("every sim passes validateSim", () => {
+
+ok("every preserved sim passes validateSim", () => {
   for (const s of [POOL_SIM, DEADLINE_SIM, BREAKER_SIM, BREAKER_LIVE, BULKHEAD_LIVE]) {
     const r = validateSim(s);
     assert.deepEqual(r, [], JSON.stringify(r));
   }
 });
+
+console.log(`${n} checks passed`);

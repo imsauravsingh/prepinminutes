@@ -640,361 +640,896 @@ const OVERVIEW = base({
   learned: 0,
 });
 
+const rpCard = (kind: "what" | "why" | "good" | "bad" | "tip", label: string, body: string) =>
+  `<div class="rp-card" data-kind="${kind}"><small>${label}</small>${body}</div>`;
+const rpFlow = (left: string, right: string, tone: "ok" | "bad" | "warn" | "info" = "info") =>
+  `<div class="rp-flow"><code>${left}</code><span aria-hidden="true">→</span><code${
+    tone === "ok" || tone === "bad" || tone === "warn" ? ` class="rp-out-${tone}"` : ""
+  }>${right}</code></div>`;
+const rpPill = (text: string, tone: "ok" | "bad" | "warn" | "info" = "info") =>
+  `<span class="rp-pill" data-tone="${tone}">${text}</span>`;
+
 export const acidLesson: Lesson = {
   slug: "acid-transactions-consistency",
-  title: "ACID Properties, Isolation & Transactions",
-  subtitle: "What a transaction promises, which concurrent bugs survive the default level, and the cheapest fix for each.",
+  title: "ACID & Transactions",
+  subtitle: "How databases promise safe money transfers, catch overlapping bugs, and keep readers fast with MVCC.",
   level: "Intermediate",
-  minutes: 14,
+  minutes: 12,
   nodes: [
     { id: "writer", label: "Writer", sub: "commits v2", shape: "laptop", color: "client", u: 0, v: 8 },
-    { id: "v1", label: "Row 42, v1", sub: "balance 100", shape: "cyl", color: "db", u: 9, v: 0 },
-    { id: "v2", label: "Row 42, v2", sub: "balance 130", shape: "cyl", color: "db", u: 9, v: 8 },
-    { id: "reader", label: "Reader", sub: "snapshot", shape: "laptop", color: "client", u: 18, v: 0 },
+    { id: "v1", label: "Row v1", sub: "price = 10", shape: "hex", color: "db", u: 8, v: 0 },
+    { id: "v2", label: "Row v2", sub: "price = 20", shape: "hex", color: "cdn", u: 8, v: 8 },
+    { id: "reader", label: "Reader", sub: "sees snapshot", shape: "laptop", color: "dns", u: 16, v: 0 },
   ],
   links: [
     { a: "writer", b: "v2" },
     { a: "reader", b: "v1" },
-    { a: "reader", b: "v2", via: [[18, 8]] },
   ],
   metricsSpec: [
-    { id: "block", label: "Reader blocked?", icon: "alert" },
-    { id: "bug", label: "Anomaly", icon: "activity" },
-    { id: "cost", label: "Price", icon: "gauge" },
+    { id: "block", label: "Blocking", icon: "gauge" },
+    { id: "bug", label: "Watch for", icon: "alert" },
+    { id: "cost", label: "Trade-off", icon: "activity" },
   ],
   learn: [
-    "Say what each ACID letter promises, and that Consistency is not CAP consistency",
-    "Recognise dirty read, non-repeatable read, phantom, lost update and write skew by sequence",
-    "Explain MVCC: row versions and snapshots, and what they cost",
-    "State the isolation levels, the real Postgres and MySQL defaults, and what each still allows",
-    "Pick the cheapest fix for a race and name its cost",
-    "Know where one database transaction stops",
+    "Explain all 4 ACID promises (Atomicity, Consistency, Isolation, Durability) in plain words",
+    "Trace a bank transfer step-by-step including crash rollback and WAL durability",
+    "Spot Dirty Read, Non-repeatable Read, Phantom, Lost Update, and Write Skew",
+    "Explain how MVCC keeps readers from waiting on writers — and Postgres Read Committed default",
+    "Pick the cheapest safe fix: atomic UPDATE, row lock, SERIALIZABLE, or Saga + Outbox",
   ],
   steps: [
-    OVERVIEW,
     base({
       short: "ACID",
-      tag: "TECHNIQUE",
-      title: "ACID, letter by letter",
-      text: [
-        "The interview opener: <b>what does ACID stand for, and which letter is the hard one?</b> Open <b>Comparison table</b>, reveal each row and say it out loud.",
-        "<b>Consistency</b> here means your rules (constraints, balances that add up) hold. It is not CAP consistency, which is replicas agreeing. <b>Isolation</b> is the hard letter, because it has levels and trade-offs.",
-        "For the atomic transfer and rollback trace, see <b>sql-vs-nosql-modeling</b>. This lesson is about what happens when two transactions overlap.",
-      ],
-      learned: 1,
-      exchanges: [exchanges.atomic, exchanges.durable],
-      metrics: { block: ["—"], bug: ["Partial work"], cost: ["Undo and log"] },
-      board: {
-        mode: "columns",
-        prompt: "Four promises, four questions",
-        columns: [
-          { id: "a", label: "Atomicity" },
-          { id: "c", label: "Consistency" },
-          { id: "i", label: "Isolation" },
-          { id: "d", label: "Durability" },
-        ],
-        cards: [
-          { id: "a1", text: "All statements commit, or none", col: "a" },
-          { id: "a2", text: "Half a transfer, money vanishes", col: "a" },
-          { id: "a3", text: "Undo and rollback on failure", col: "a" },
-          { id: "a4", text: "Covers one database only", col: "a" },
-          { id: "c1", text: "Your rules stay true after commit", col: "c" },
-          { id: "c2", text: "Negative stock, orphan rows", col: "c" },
-          { id: "c3", text: "Constraints, plus A, I and D", col: "c" },
-          { id: "c4", text: "Not CAP C: that is replica agreement", col: "c" },
-          { id: "i1", text: "Overlapping transactions do not interfere", col: "i" },
-          { id: "i2", text: "Dirty, lost or skewed data", col: "i" },
-          { id: "i3", text: "Concurrency control: locks, versions", col: "i" },
-          { id: "i4", text: "The one with levels and costs", col: "i" },
-          { id: "d1", text: "Committed data survives a crash", col: "d" },
-          { id: "d2", text: "Acknowledged write lost at power-off", col: "d" },
-          { id: "d3", text: "Write-ahead log flushed before commit", col: "d" },
-          { id: "d4", text: "Survives a crash, not a lost disk", col: "d" },
-        ],
-        compare: {
-          rows: ["Promise", "Breaks without it", "How it is done", "Watch out"],
-          reveal: true,
-          guided: true,
-          notes: [
-            "Atomicity: all or nothing. Consistency: rules stay true. Isolation: overlap is safe. Durability: commit sticks.",
-            "Each failure is a different bug: partial work, invalid data, wrong reads, lost commits.",
-            "Mechanisms only named: undo, constraints, locks and versions, write-ahead log.",
-            "Consistency is the odd one: the database enforces constraints, you define the rules.",
-          ],
-          summary: {
-            title: "Say it",
-            points: [
-              "A is all or nothing, D is it survives a crash.",
-              "ACID C is your invariants, not CAP C.",
-              "I is the hard one: the next steps show how it fails.",
-            ],
+      tag: "PROBLEM",
+      title: "Four promises behind every database transaction",
+      scene: {
+        kind: "acid-pillars",
+        fill: true,
+        expand: true,
+        promoteMoment: true,
+        sectionLabel: "Four ACID promises",
+        moments: [
+          {
+            label: "A · Atomicity (All or Nothing)",
+            html: true,
+            text:
+              rpPill("All succeed, or NONE do", "ok") +
+              rpFlow("Debit Alice + Credit Bob", "1 unbreakable unit", "ok") +
+              rpCard(
+                "tip",
+                "Think of it like…",
+                "Handing cash across a counter: either <b>both</b> hands finish the swap, or nobody loses a rupee if the lights go out halfway!",
+              ) +
+              rpCard(
+                "what",
+                "What it means",
+                "A transaction bundles multiple SQL writes. If step 2 crashes after step 1 ran, the database reads its <b>Undo log</b> (a safety reverse-list) and automatically <b>rolls back</b> (undoes) step 1.",
+              ) +
+              rpCard(
+                "bad",
+                "Watch out",
+                "Atomicity only covers <b>one</b> database. Across two separate microservices, you need a <b>Saga</b> (a chain of local undo steps across services) instead!",
+              ),
           },
-        },
+          {
+            label: "C · Consistency (Valid Rules)",
+            html: true,
+            text:
+              rpPill("No illegal data states", "ok") +
+              rpFlow("Valid DB → TX", "Still valid DB ✓", "ok") +
+              rpCard(
+                "tip",
+                "Think of it like…",
+                "A bouncer checking rules at the door. If a transfer tries to make Alice's balance <b>−₹500</b>, the rule blocks it immediately!",
+              ) +
+              rpCard(
+                "what",
+                "What enforces it?",
+                "Database rules like <code>UNIQUE</code> (no duplicate emails), <code>CHECK balance &gt;= 0</code>, and <b>foreign keys</b> (row links ensuring child rows point to real parents) — plus your app's own logic.",
+              ) +
+              rpCard(
+                "why",
+                "Why it matters",
+                "Bad writes get stopped at the door before they silently corrupt reports, wallets, or inventory counts.",
+              ),
+          },
+          {
+            label: "I · Isolation (No Collisions)",
+            html: true,
+            text:
+              rpPill("Users don't step on each other", "info") +
+              rpFlow("T1 & T2 at once", "Behave cleanly", "ok") +
+              rpCard(
+                "tip",
+                "Think of it like…",
+                "Two shoppers trying to buy the <b>last concert seat</b> at the exact same second—private checkout booths stop both from paying for seat A1!",
+              ) +
+              rpCard(
+                "what",
+                "What it controls",
+                "How much of Transaction 1's unfinished edits Transaction 2 is allowed to see. You pick from 4 <b>isolation levels</b> depending on safety vs speed.",
+              ) +
+              rpCard(
+                "bad",
+                "Big surprise",
+                "Postgres's default (<b>Read Committed</b>) still allows <i>Lost Updates</i> (second write erases first) and <i>Write Skew</i> (different rows break one shared rule)!",
+              ),
+          },
+          {
+            label: "D · Durability (Saved Forever)",
+            html: true,
+            text:
+              rpPill("Survives power cuts", "ok") +
+              rpFlow("COMMIT OK", "Saved on disk (WAL) ✓", "ok") +
+              rpCard(
+                "tip",
+                "Think of it like…",
+                "Writing your receipt in <b>permanent ink in a notebook</b> before handing over the coffee—even if the power flickers, the record stays safe!",
+              ) +
+              rpCard(
+                "what",
+                "How DB does it",
+                "It appends changes to a <b>WAL (Write-Ahead Log)</b> on real disk and runs <code>fsync</code> (forces disk save) <i>before</i> replying <code>COMMIT OK</code>.",
+              ) +
+              rpCard(
+                "why",
+                "Why it matters",
+                "You can safely send confirmation emails or show <i>“Payment received!”</i> right after commit—even a crash 1 ms later won't erase it.",
+              ),
+          },
+        ],
       },
+      text: ["Click each letter of ACID to see what it promises with an everyday analogy."],
+      learned: 1,
+    }),
+    base({
+      short: "How TX works",
+      tag: "TECHNIQUE",
+      title: "One bank transfer: rollback vs durable commit",
+      scene: {
+        kind: "acid-transfer",
+        fill: true,
+        expand: true,
+        promoteMoment: true,
+        sectionLabel: "Transfer walkthrough",
+        moments: [
+          {
+            label: "Why This Step Matters: One Safe Money Transfer",
+            html: true,
+            text:
+              rpPill("Start here · The goal", "info") +
+              rpFlow("Alice sends ₹500", "Both change, or neither does", "ok") +
+              rpCard(
+                "tip",
+                "Think of it like…",
+                "Putting <b>two sticky notes inside one sealed envelope</b>: <i>“take ₹500 from Alice”</i> and <i>“give ₹500 to Bob”</i>. Until you seal it, nothing is final!",
+              ) +
+              rpCard(
+                "what",
+                "What you'll learn here",
+                "In 5 quick clicks, you'll see how a bank app survives a sudden power cut without losing anyone's money. <i>(In tech words, opening the envelope is called <code>BEGIN</code>.)</i>",
+              ),
+          },
+          {
+            label: "Step 2: Take ₹500 From Alice (Still Private!)",
+            html: true,
+            text:
+              rpPill("Temporary draft only", "warn") +
+              rpFlow("Alice: ₹1,000", "₹500 (hidden from others)", "warn") +
+              rpCard(
+                "what",
+                "What happens right now?",
+                "The database subtracts ₹500 from Alice — <b>but keeps it hidden!</b> If anyone else checks Alice's wallet right now, they still see ₹1,000.",
+              ) +
+              rpCard(
+                "why",
+                "Why write a backup note?",
+                "Before touching anything, the database quietly jots down Alice's old ₹1,000 in its <b>safety diary</b> (called the <code>WAL</code> — Write-Ahead Log). If power dies, it knows how to undo!",
+              ),
+          },
+          {
+            label: "Step 3: Give ₹500 To Bob (Math Balances!)",
+            html: true,
+            text:
+              rpPill("Total still ₹1,000 ✓", "ok") +
+              rpFlow("Bob: ₹0", "₹500 (draft) · Sum ₹1,000", "ok") +
+              rpCard(
+                "what",
+                "Check the simple math",
+                "Alice (₹500) + Bob (₹500) = <b>₹1,000</b>. No money appeared out of thin air, and none vanished! Both changes sit in the safety diary waiting for our next choice.",
+              ) +
+              rpCard(
+                "tip",
+                "Try both endings next!",
+                "Click <b>4 · What if power cuts?</b> to see how the database cancels safely — then click <b>5 · Save forever ✓</b> to see the happy ending.",
+              ),
+          },
+          {
+            label: "Step 4: Power Cuts Mid-Way → Zero Money Lost!",
+            html: true,
+            text:
+              rpPill("Saved from disaster!", "bad") +
+              rpFlow("No 'Done' stamp", "Alice put back to ₹1,000 ✓", "ok") +
+              rpCard(
+                "tip",
+                "Think of it like…",
+                "Closing a form <b>without clicking Save</b>. When you reopen the app tomorrow, nothing is half-broken — it's cleanly back to how it started!",
+              ) +
+              rpCard(
+                "good",
+                "What interviewers love hearing",
+                "When the server restarts, it reads the safety diary (<code>WAL</code>), notices there's no <i>Done</i> stamp, and puts Alice's ₹1,000 right back. <i>(Tech word: <code>ROLLBACK</code> = Atomicity!)</i>",
+              ),
+          },
+          {
+            label: "Step 5: Safe Save → Locked On Disk Forever ✓",
+            html: true,
+            text:
+              rpPill("Saved forever ✓", "ok") +
+              rpFlow("Save diary on disk first", "Then reply 'Done!'", "ok") +
+              rpCard(
+                "good",
+                "The golden order (remember this!)",
+                "The database saves its safety diary onto the real hard drive <b>FIRST</b> (tech word: <code>fsync</code>). <b>Only after that</b> does it tell your app <i>“Transfer complete!”</i> — so even a crash 1 second later keeps Bob's ₹500!",
+              ) +
+              rpCard(
+                "why",
+                "Real-life habit",
+                "Only send payment SMS or email receipts <b>after</b> you get that final <i>Done</i> reply (<code>COMMIT</code>).",
+              ),
+          },
+        ],
+      },
+      flowOverview: {
+        buttonLabel: "View full flow",
+        title: "Bank Transfer Flow: BEGIN → WAL → COMMIT (or Rollback)",
+        subtitle: "Watch how a single ₹500 transfer stays safe even if the server loses power mid-way.",
+        chain: ["Client BEGIN", "Debit Alice", "Credit Bob", "WAL fsync()", "COMMIT OK"],
+        items: [
+          { badge: "Open", label: "BEGIN starts one atomic unit", detail: "Changes stay hidden from other users until COMMIT.", tone: "info" },
+          { badge: "Edit 1", label: "Alice −₹500 (logged PENDING)", detail: "Old value saved in WAL undo log in case of crash.", tone: "warn" },
+          { badge: "Edit 2", label: "Bob +₹500 (sum still ₹1,000)", detail: "Consistency invariant holds before locking in.", tone: "info" },
+          { badge: "Crash?", label: "Power cut before COMMIT → ROLLBACK", detail: "DB undoes Alice's edit so zero money vanishes.", tone: "bad" },
+          { badge: "Commit", label: "WAL flushed to disk → reply OK", detail: "Durable forever — safe to send receipts now!", tone: "ok" },
+        ],
+      },
+      text: ["Step through 1→5 and hover or click any 3D block to inspect live SQL and WAL records."],
+      learned: 2,
     }),
     base({
       short: "Anomalies",
       tag: "TECHNIQUE",
-      title: "Reading wrong values, then writing them",
-      simChapters: [
-        {
-          label: "Read bugs",
-          instruction:
-            "Three anomalies, 3 steps each: dirty read, non-repeatable read, phantom. Follow each row and watch for the red one, where the wrong value shows up.",
-          sim: READ_ANOMALY_DB,
-        },
-        {
-          label: "Write bugs",
-          instruction:
-            "Two anomalies, 6 steps each: a lost update, then write skew with two on-call doctors. Both sessions commit and the result is still wrong.",
-          sim: WRITE_ANOMALY_DB,
-        },
-      ],
+      title: "Live bug lab: 5 ways overlapping users break data",
+      scene: {
+        kind: "acid-anomalies",
+        fill: true,
+        expand: true,
+        promoteMoment: true,
+        sectionLabel: "Live bug lab",
+        chapters: [READ_ANOMALY_DB, WRITE_ANOMALY_DB],
+        moments: [
+          // --- DIRTY READ (0..2) ---
+          {
+            label: "Dirty Read (1/3): T1 Edits Without Saving",
+            html: true,
+            text:
+              rpPill("Read Bug 1 · Uncommitted", "warn") +
+              rpFlow("T1: 100 → 50", "NOT saved yet!", "warn") +
+              rpCard(
+                "tip",
+                "Look here first",
+                "Compare <b>T1</b> (shows <b>50</b>) against the middle <b>accounts</b> table (still <b>100</b>).",
+              ) +
+              rpCard(
+                "what",
+                "Think of it like…",
+                "Typing a new price in a spreadsheet <b>without clicking Save</b>. Nobody else should trust your unfinished draft yet!",
+              ),
+          },
+          {
+            label: "Dirty Read (2/3): T2 Reads Fake 50!",
+            html: true,
+            text:
+              rpPill("Dirty Read Bug!", "bad") +
+              rpFlow("T1 draft 50", "Flies straight to T2 ✕", "bad") +
+              rpCard(
+                "bad",
+                "Look here first",
+                "Watch the <b>red row 50</b> land inside <b>T2</b>! Because T2 runs at <b>Read Uncommitted</b>, it peeked at T1's unsaved draft.",
+              ) +
+              rpCard(
+                "why",
+                "Why it hurts",
+                "T2 might approve or reject a real payment based on a number that was never committed!",
+              ),
+          },
+          {
+            label: "Dirty Read (3/3): T1 Rolls Back!",
+            html: true,
+            text:
+              rpPill("50 never existed!", "bad") +
+              rpFlow("T1 ROLLBACK", "T2 stuck with ghost 50 ✕", "bad") +
+              rpCard(
+                "what",
+                "Look here first",
+                "<b>T1</b> is empty and <b>accounts</b> is still <b>100</b> — yet <b>T2</b> stays red with <b>50</b>!",
+              ) +
+              rpCard(
+                "good",
+                "How to fix it",
+                "Use <b>Read Committed</b> or higher (default in Postgres & MySQL). It blocks reading unsaved drafts completely.",
+              ),
+          },
+          // --- NON-REPEATABLE READ (3..5) ---
+          {
+            label: "Non-Repeatable (1/3): T1 Reads 10",
+            html: true,
+            text:
+              rpPill("Read Bug 2 · Shifting row", "info") +
+              rpFlow("T1 1st read", "Gets price = 10", "ok") +
+              rpCard(
+                "tip",
+                "Look here first",
+                "Watch <b>10</b> fly from <b>products</b> into <b>T1</b>. Remember: T1 stays open because it has more queries to run.",
+              ) +
+              rpCard(
+                "what",
+                "Think of it like…",
+                "Checking a food bill at the top of the screen (10), then scrolling down to pay while someone edits the menu price!",
+              ),
+          },
+          {
+            label: "Non-Repeatable (2/3): T2 Commits 20",
+            html: true,
+            text:
+              rpPill("Committed mid-way", "warn") +
+              rpFlow("T2 UPDATE → COMMIT", "products becomes 20", "warn") +
+              rpCard(
+                "what",
+                "Look here first",
+                "Watch <b>20</b> fly from <b>T2</b> into the middle <b>products</b> table. T2 didn't break any rule — it committed cleanly!",
+              ),
+          },
+          {
+            label: "Non-Repeatable (3/3): Same Query, New Answer!",
+            html: true,
+            text:
+              rpPill("10, then 20!", "bad") +
+              rpFlow("T1 2nd read", "Gets 20 (changed!) ✕", "bad") +
+              rpCard(
+                "bad",
+                "Look here first",
+                "Check <b>T1</b>: the red 2nd read returned <b>20</b> even though the 1st read inside the <i>exact same transaction</i> returned <b>10</b>!",
+              ) +
+              rpCard(
+                "good",
+                "How to fix it",
+                "Run reports at <b>Repeatable Read</b>. T1 keeps reading one steady photo (snapshot) of 10 from start to finish.",
+              ),
+          },
+          // --- PHANTOM (6..8) ---
+          {
+            label: "Phantom (1/3): T1 Counts 3 Orders",
+            html: true,
+            text:
+              rpPill("Read Bug 3 · New row", "info") +
+              rpFlow("T1 COUNT(*)", "Sees 3 open orders", "ok") +
+              rpCard(
+                "tip",
+                "Look here first",
+                "Check <b>orders</b> (#71, #72, #73) and watch <b>count = 3</b> fly into <b>T1</b>.",
+              ) +
+              rpCard(
+                "what",
+                "Think of it like…",
+                "Counting <b>3 people in line</b>, turning around for 3 cups, and suddenly spotting a 4th person who just walked in!",
+              ),
+          },
+          {
+            label: "Phantom (2/3): T2 Inserts Order #74",
+            html: true,
+            text:
+              rpPill("New row committed", "warn") +
+              rpFlow("T2 INSERT #74", "orders now has 4 rows", "warn") +
+              rpCard(
+                "what",
+                "Look here first",
+                "Watch brand-new row <b>#74</b> fly from <b>T2</b> into <b>orders</b>. Notice #71–#73 did NOT change — a new matching row joined!",
+              ),
+          },
+          {
+            label: "Phantom (3/3): T1 Counts 4!",
+            html: true,
+            text:
+              rpPill("Ghost row appeared!", "bad") +
+              rpFlow("T1 2nd COUNT(*)", "3 → 4 open orders ✕", "bad") +
+              rpCard(
+                "bad",
+                "Look here first",
+                "<b>T1</b>'s red 2nd count jumped from <b>3 → 4</b> mid-transaction — row #74 appeared like a phantom!",
+              ) +
+              rpCard(
+                "good",
+                "How to fix it",
+                "Use <b>Repeatable Read</b> (Postgres snapshot stops it) or <b>Serializable</b> in strict SQL standards.",
+              ),
+          },
+          // --- LOST UPDATE (9..14) ---
+          {
+            label: "Lost Update (1/6): Two Deposits Start",
+            html: true,
+            text:
+              rpPill("Write Bug 1 · Setup", "info") +
+              rpFlow("Start: 100", "Goal: 100 + 10 + 20 = 130", "ok") +
+              rpCard(
+                "tip",
+                "Look here first",
+                "<b>accounts</b> holds <b>100</b>. T1 will deposit <b>+10</b>, and T2 will deposit <b>+20</b>. Keep <b>130</b> in mind!",
+              ) +
+              rpCard(
+                "what",
+                "Think of it like…",
+                "Two teammates downloading the same Excel file (<b>100</b>), editing separately, and both hitting Upload!",
+              ),
+          },
+          {
+            label: "Lost Update (2/6): T1 Reads 100",
+            html: true,
+            text:
+              rpPill("T1 takes copy", "info") +
+              rpFlow("accounts → T1", "T1 reads 100", "ok") +
+              rpCard(
+                "what",
+                "Look here first",
+                "Watch <b>100</b> fly into <b>T1</b>. T1 will compute <code>100 + 10 = 110</code> on its side.",
+              ),
+          },
+          {
+            label: "Lost Update (3/6): T2 Also Reads 100!",
+            html: true,
+            text:
+              rpPill("Both hold stale 100!", "warn") +
+              rpFlow("accounts → T2", "T2 reads 100 too!", "warn") +
+              rpCard(
+                "why",
+                "Look here first",
+                "Watch the <b>same 100</b> fly into <b>T2</b> before T1 saves! Even Postgres's default <b>Read Committed</b> allows this.",
+              ),
+          },
+          {
+            label: "Lost Update (4/6): T1 Commits 110",
+            html: true,
+            text:
+              rpPill("T1 saved cleanly", "ok") +
+              rpFlow("T1: 100 + 10", "accounts becomes 110 ✓", "ok") +
+              rpCard(
+                "what",
+                "Look here first",
+                "Watch <b>110</b> fly into <b>accounts</b>. Looks right — but glance at <b>T2</b> on the right: it still holds old <b>100</b>!",
+              ),
+          },
+          {
+            label: "Lost Update (5/6): T2 Overwrites With 120!",
+            html: true,
+            text:
+              rpPill("Silent overwrite!", "bad") +
+              rpFlow("T2: 100 + 20", "Wipes out T1's +10 ✕", "bad") +
+              rpCard(
+                "bad",
+                "Look here first",
+                "Watch <b>120</b> fly from <b>T2</b> and turn <b>accounts</b> RED! <b>Zero errors</b> — both commits said OK, yet +10 vanished!",
+              ),
+          },
+          {
+            label: "Lost Update (6/6): 10 Is Missing Forever!",
+            html: true,
+            text:
+              rpPill("120 ≠ 130!", "bad") +
+              rpFlow("Fix: Atomic SQL", "balance = balance + 20", "ok") +
+              rpCard(
+                "good",
+                "Cheapest fix (interview favorite!)",
+                "Let the database do the math in one atomic line: <code>UPDATE accounts SET balance = balance + 20 WHERE id = 1</code>. Zero stale copy, zero lost money!",
+              ) +
+              rpCard(
+                "tip",
+                "Other fixes",
+                "Use <code>SELECT … FOR UPDATE</code> (locks the row) or an optimistic <code>version</code> column check.",
+              ),
+          },
+          // --- WRITE SKEW (15..20) ---
+          {
+            label: "Write Skew (1/6): Rule ≥1 Doctor On Call",
+            html: true,
+            text:
+              rpPill("Write Bug 2 · Setup", "info") +
+              rpFlow("Alice = yes · Bob = yes", "Rule: ≥1 stays on call", "ok") +
+              rpCard(
+                "tip",
+                "Look here first",
+                "Check the middle <b>doctors</b> table: both Alice and Bob are on call (<b>yes</b>). Watch closely — they will edit <b>two different rows</b>!",
+              ) +
+              rpCard(
+                "what",
+                "Think of it like…",
+                "Two roommates checking the fridge, seeing milk left, and <b>both deciding</b> the other will buy more — next morning, zero milk!",
+              ),
+          },
+          {
+            label: "Write Skew (2/6): T1 Checks Count = 2",
+            html: true,
+            text:
+              rpPill("Alice checks rule", "info") +
+              rpFlow("doctors → T1", "Sees 2 on call ✓", "ok") +
+              rpCard(
+                "what",
+                "Look here first",
+                "Watch <b>count = 2</b> fly into <b>T1</b>. Since 2 ≥ 1, Alice's app thinks it is safe for her to leave.",
+              ),
+          },
+          {
+            label: "Write Skew (3/6): T2 Checks Count = 2!",
+            html: true,
+            text:
+              rpPill("Bob also sees 2!", "warn") +
+              rpFlow("doctors → T2", "Sees 2 on call too!", "warn") +
+              rpCard(
+                "why",
+                "Look here first",
+                "Watch <b>count = 2</b> ALSO fly into <b>T2</b>! Because Alice hasn't saved yet, Bob's check also says 'safe to leave'.",
+              ),
+          },
+          {
+            label: "Write Skew (4/6): Alice Leaves",
+            html: true,
+            text:
+              rpPill("T1 edits Alice's row", "warn") +
+              rpFlow("T1 → doctors/Alice", "Alice becomes no", "warn") +
+              rpCard(
+                "what",
+                "Look here first",
+                "Watch <b>Alice → no</b> fly into Alice's row <i>only</i>. Notice Bob's row wasn't touched at all.",
+              ),
+          },
+          {
+            label: "Write Skew (5/6): Bob Leaves Too!",
+            html: true,
+            text:
+              rpPill("Different rows edited!", "bad") +
+              rpFlow("T2 → doctors/Bob", "0 row conflict ✕", "bad") +
+              rpCard(
+                "bad",
+                "Look here first",
+                "Watch <b>Bob → no</b> fly into Bob's <b>different</b> row! Because Alice's row ≠ Bob's row, even <b>Repeatable Read</b> sees zero clash and lets both commit!",
+              ),
+          },
+          {
+            label: "Write Skew (6/6): 0 Doctors Left On Call!",
+            html: true,
+            text:
+              rpPill("Rule broken: 0 left!", "bad") +
+              rpFlow("Fix: SERIALIZABLE", "Retry error 40001 ✓", "ok") +
+              rpCard(
+                "good",
+                "How to fix Write Skew",
+                "Run at <b>SERIALIZABLE</b> isolation (and retry error <code>40001</code> in your app), OR lock one shared parent row (the shift itself) with <code>FOR UPDATE</code>.",
+              ) +
+              rpCard(
+                "why",
+                "Interview takeaway",
+                "Lost Update = <b>same row</b> overwritten. Write Skew = <b>different rows</b> breaking one shared rule!",
+              ),
+          },
+        ],
+      },
+      flowOverview: {
+        buttonLabel: "View full flow",
+        title: "All 5 Concurrency Bugs in Plain English",
+        subtitle: "Keep this 1-line cheat sheet handy while watching rows fly between T1, the DB table, and T2.",
+        chain: ["Dirty Read", "Non-repeatable", "Phantom", "Lost Update", "Write Skew"],
+        items: [
+          { badge: "Read 1", label: "Dirty Read: reading uncommitted data", detail: "T1 edits 100→50 without committing; T2 reads 50; T1 rolls back!", tone: "bad" },
+          { badge: "Read 2", label: "Non-repeatable: same row changes mid-TX", detail: "T1 reads price=10, T2 commits 20, T1 reads again and sees 20.", tone: "warn" },
+          { badge: "Read 3", label: "Phantom: new matching row appears", detail: "T1 counts 3 open orders, T2 inserts #74, T1 counts 4!", tone: "warn" },
+          { badge: "Write 1", label: "Lost Update: second write erases first", detail: "Both read 100; T1 writes 110; T2 writes 120 — T1's +10 vanished!", tone: "bad" },
+          { badge: "Write 2", label: "Write Skew: different rows break one rule", detail: "Alice & Bob each see 2 doctors on call and both leave → 0 left!", tone: "bad" },
+        ],
+      },
       text: [
-        "Two sessions, T1 and T2, take turns. <b>Dirty read</b>: you see an uncommitted change. <b>Non-repeatable read</b>: the same row reads differently twice. <b>Phantom</b>: a new matching row appears between two queries.",
-        "<b>Lost update</b>: both read 100, both write, one effect vanishes. <b>Write skew</b>: two on-call doctors each see 2 on call and each leave, so 0 remain; they write different rows, so nothing overwrites. Values are illustrative; fixes come in the race step.",
-      ],
-      learned: 2,
-      metrics: { block: ["—"], bug: ["Five anomalies"], cost: ["—"] },
-    }),
-    base({
-      short: "MVCC",
-      tag: "TECHNIQUE",
-      title: "Readers and writers without blocking",
-      show: ["writer", "v1", "v2", "reader"],
-      text: [
-        "<b>MVCC</b> (multi-version concurrency control) keeps versions. A write makes a <b>new row version</b>. A reader works from a <b>snapshot</b> and keeps seeing the version that was current when it started. Postgres and InnoDB both use versions.",
-        "So readers do not block writers, and writers do not block readers. Tap the four stages.",
-        "The cost: old versions stay until no snapshot needs them, then they are cleaned up later. Long transactions keep them alive, so keep transactions short.",
+        "Watch database rows fly live between <b>T1</b>, the stored table, and <b>T2</b> — check the <b>Look here first</b> bar and highlighted SQL right underneath.",
       ],
       learned: 3,
-      focus: [
-        {
-          id: "snap",
-          label: "1 · Snapshot",
-          text: "The reader starts and sees v1.",
-          view: {
-            flows: [{ from: "reader", to: "v1", kind: "lookup", count: 1, speed: 0.4, label: "reads v1" }],
-            badges: { reader: { text: "snapshot: v1", tone: "good" } },
-            state: { writer: "ghost", v2: "ghost" },
-            metrics: { block: ["No", "good"] },
-          },
-        },
-        {
-          id: "write",
-          label: "2 · Writer",
-          text: "A writer commits a new version, v2.",
-          view: {
-            flows: [{ from: "writer", to: "v2", kind: "request", count: 1, speed: 0.4, label: "writes v2" }],
-            badges: { v2: { text: "committed", tone: "good" } },
-            metrics: { block: ["No", "good"] },
-          },
-        },
-        {
-          id: "still",
-          label: "3 · Still v1",
-          text: "At Repeatable Read the reader keeps v1 until it ends. At Read Committed each statement gets a fresh snapshot.",
-          view: {
-            flows: [{ from: "reader", to: "v1", kind: "lookup", count: 1, speed: 0.4, label: "still v1" }],
-            badges: { reader: { text: "not blocked", tone: "good" } },
-            state: { writer: "ghost" },
-            metrics: { block: ["No", "good"] },
-          },
-        },
-        {
-          id: "cost",
-          label: "4 · Cost",
-          text: "v1 is kept for the reader, then cleaned later.",
-          view: {
-            badges: { v1: { text: "old, cleaned later", tone: "warn" }, v2: { text: "newest", tone: "good" } },
-            state: { writer: "ghost", reader: "ghost" },
-            metrics: { block: ["No", "good"] },
-          },
-        },
-      ],
     }),
     base({
-      short: "Levels",
+      short: "MVCC & Levels",
       tag: "TECHNIQUE",
-      title: "Isolation levels against anomalies",
-      text: [
-        "Open <b>Comparison table</b> and reveal each row. Defaults: <b>Postgres is Read Committed</b>, <b>MySQL InnoDB is Repeatable Read</b>. Postgres treats Read Uncommitted as Read Committed, so it never allows dirty reads.",
-        "Postgres Repeatable Read is snapshot isolation: no phantoms, but <b>write skew still happens</b>. Serializable blocks all five but aborts a transaction with a retryable error (SQLSTATE 40001).",
-        "The SQL standard's table differs from real engines. Check your engine.",
-      ],
-      learned: 4,
-      exchanges: [exchanges.rrAbort, exchanges.serial],
-      metrics: { block: ["No"], bug: ["Write skew survives RR"], cost: ["Aborts at Serializable"] },
-      board: {
-        mode: "columns",
-        prompt: "Three levels, eight questions",
-        columns: [
-          { id: "rc", label: "Read Committed (PG default)" },
-          { id: "rr", label: "Repeatable Read (MySQL default)" },
-          { id: "se", label: "Serializable" },
-        ],
-        cards: [
-          { id: "rc1", text: "Dirty read: blocked", col: "rc" },
-          { id: "rc2", text: "Non-repeatable read: allowed", col: "rc" },
-          { id: "rc3", text: "Phantom: allowed", col: "rc" },
-          { id: "rc4", text: "Lost update: allowed (read, then write)", col: "rc" },
-          { id: "rc5", text: "Write skew: allowed", col: "rc" },
-          { id: "rc6", text: "PG default. Read Uncommitted runs as this", col: "rc" },
-          { id: "rc7", text: "InnoDB: available, not the default", col: "rc" },
-          { id: "rc8", text: "Cheapest, fewest aborts", col: "rc" },
-          { id: "rr1", text: "Dirty read: blocked", col: "rr" },
-          { id: "rr2", text: "Non-repeatable read: blocked", col: "rr" },
-          { id: "rr3", text: "PG blocks it; InnoDB uses gap locks", col: "rr" },
-          { id: "rr4", text: "PG aborts 2nd writer; InnoDB may lose", col: "rr" },
-          { id: "rr5", text: "Write skew: still allowed", col: "rr" },
-          { id: "rr6", text: "PG: snapshot isolation, update-conflict errors", col: "rr" },
-          { id: "rr7", text: "InnoDB default: snapshot for plain SELECT", col: "rr" },
-          { id: "rr8", text: "Some aborts to retry", col: "rr" },
-          { id: "se1", text: "Dirty read: blocked", col: "se" },
-          { id: "se2", text: "Non-repeatable read: blocked", col: "se" },
-          { id: "se3", text: "Phantom: blocked", col: "se" },
-          { id: "se4", text: "Lost update: blocked", col: "se" },
-          { id: "se5", text: "Write skew: blocked", col: "se" },
-          { id: "se6", text: "PG: error 40001, retry the transaction", col: "se" },
-          { id: "se7", text: "InnoDB: reads take locks, more waiting", col: "se" },
-          { id: "se8", text: "Most aborts and retries", col: "se" },
-        ],
-        compare: {
-          rows: ["Dirty read", "Non-repeatable", "Phantom", "Lost update", "Write skew", "Postgres note", "MySQL note", "Cost"],
-          reveal: true,
-          guided: true,
-          notes: [
-            "No level here allows a dirty read in Postgres.",
-            "Read Committed re-reads fresh data, so a row can change mid-transaction.",
-            "Phantom handling differs by engine, so name the engine.",
-            "Lost update is the read, compute, write pattern. An atomic update or lock stops it at any level.",
-            "Write skew survives until Serializable.",
-            "Postgres: default Read Committed, Read Uncommitted acts as Read Committed.",
-            "InnoDB defaults to Repeatable Read, with snapshots for plain reads.",
-            "Stricter means more aborts or waiting. That is the trade.",
-          ],
-          summary: {
-            title: "Say which level",
-            points: [
-              "PG default is Read Committed, MySQL default is Repeatable Read.",
-              "Repeatable Read still allows write skew in Postgres.",
-              "Serializable is safest and costs aborts: retry on 40001.",
-            ],
+      title: "How MVCC works & the 4 isolation levels",
+      scene: {
+        kind: "acid-mvcc",
+        fill: true,
+        expand: true,
+        promoteMoment: true,
+        sectionLabel: "MVCC & isolation",
+        moments: [
+          {
+            label: "MVCC 1: Reader Saves Snapshot (v1)",
+            html: true,
+            text:
+              rpPill("Photo of the table", "info") +
+              rpFlow("Reader (T1)", "Reads row v1 = ₹10", "ok") +
+              rpCard(
+                "tip",
+                "Think of it like…",
+                "Opening a <b>Google Doc version history</b>. You stay calmly reading Version 1 while a teammate edits Version 2!",
+              ) +
+              rpCard(
+                "what",
+                "What MVCC means",
+                "<b>Multi-Version Concurrency Control</b> keeps older copies of changed rows instead of overwriting them in place.",
+              ),
           },
-        },
+          {
+            label: "MVCC 2: Writer Appends v2 (No Overwrite)",
+            html: true,
+            text:
+              rpPill("Zero overwriting", "ok") +
+              rpFlow("Writer (T2)", "Writes new row v2 = ₹20", "ok") +
+              rpCard(
+                "what",
+                "Why keep v1?",
+                "Because Reader T1 is still using it! T2 safely builds <code>v2</code> right beside <code>v1</code> without touching T1's view.",
+              ),
+          },
+          {
+            label: "MVCC 3: Zero Blocking Between Read & Write",
+            html: true,
+            text:
+              rpPill("Readers never wait ✓", "ok") +
+              rpFlow("T1 sees v1 · T2 commits v2", "0 waits!", "ok") +
+              rpCard(
+                "good",
+                "Big performance win",
+                "Reports and dashboards keep high <b>throughput</b> (speed / tasks per second) without freezing live checkouts! Later, <b>Postgres <code>VACUUM</code></b> (background garbage collector) quietly cleans up old versions nobody needs.",
+              ),
+          },
+          {
+            label: "Level 1: Read Uncommitted (Riskiest)",
+            html: true,
+            text:
+              rpPill("Allows all 5 bugs", "bad") +
+              rpFlow("No snapshot", "Dirty Reads allowed!", "bad") +
+              rpCard(
+                "bad",
+                "Avoid in real apps",
+                "Users can literally read another transaction's half-finished math before it rolls back! Almost never used in production.",
+              ),
+          },
+          {
+            label: "Level 2: Read Committed (Postgres Default)",
+            html: true,
+            text:
+              rpPill("Postgres default", "warn") +
+              rpFlow("Blocks Dirty Reads", "4 bugs can still slip!", "warn") +
+              rpCard(
+                "why",
+                "Interview favorite!",
+                "Most freshers assume default Postgres stops Lost Updates. <b>It doesn't!</b> For wallets or last tickets, add an atomic <code>UPDATE … WHERE qty &gt; 0</code> or <code>FOR UPDATE</code> lock.",
+              ),
+          },
+          {
+            label: "Level 3: Repeatable Read (MySQL Default)",
+            html: true,
+            text:
+              rpPill("MySQL InnoDB default", "ok") +
+              rpFlow("1 snapshot per TX", "Reads stay consistent ✓", "ok") +
+              rpCard(
+                "good",
+                "Great for reports",
+                "Default in <b>InnoDB</b> (MySQL's default engine). Your transaction keeps seeing one steady photo (v1) from start to finish. Just watch out: <b>Write Skew</b> (two different rows breaking one rule) can still sneak past!",
+              ),
+          },
+          {
+            label: "Level 4: Serializable (Strictest)",
+            html: true,
+            text:
+              rpPill("Stops all 5 bugs ✓", "ok") +
+              rpFlow("Pretends TXs ran 1-by-1", "Safe, adds retries", "ok") +
+              rpCard(
+                "bad",
+                "What you pay",
+                "Highest safety, lowest <b>concurrency</b> (users running at once). When two transactions conflict, the DB <b>aborts</b> one (cancels &amp; asks to retry) — so your app code <b>must retry</b> it!",
+              ),
+          },
+        ],
       },
-    }),
-    base({
-      short: "Race sim",
-      tag: "TECHNIQUE",
-      title: "Race the fixes",
-      text: [
-        "RC = Read Committed, RR = Repeatable Read. Live sim, all numbers illustrative. Switches: <b>RC, no fix, high</b>, <b>RC, row lock, high</b>, <b>RC, version check, high</b>, <b>RR, no fix, high</b>, <b>Serializable, high</b>, then the same four at low contention: <b>RC, no fix, low</b>, <b>RC, row lock, low</b>, <b>RC, version check, low</b>, <b>Serializable, low</b>.",
-        "Read the counters: <b>Lost updates / write skew</b>, <b>Aborts / retries</b>, <b>Lock waits</b> and <b>Throughput: avg ms per request</b> (higher ms means lower throughput).",
-        "Row lock trades waits for safety. A version check trades retries. Serializable trades the most aborts. The cheapest fix of all is an atomic <code>UPDATE stock = stock - 1 WHERE stock &gt; 0</code>.",
-      ],
-      learned: 5,
-      metrics: { block: ["—"], bug: ["Lost update or skew"], cost: ["Waits, retries, aborts"] },
-      sim: RACE_SIM,
+      text: ["Step 1→7 to watch MVCC version cards and compare all 4 isolation levels against the 5 bugs."],
+      learned: 4,
     }),
     base({
       short: "Choose",
       tag: "SOLUTION",
-      title: "Cheapest tool that stops the bug",
-      compare: {
-        subject: "The shop’s database",
-        question: "Which anomaly is it, and what is the cheapest tool that stops it?",
-        cases: [
+      title: "Pick the cheapest safe fix for each bug",
+      scene: {
+        kind: "acid-choose",
+        fill: true,
+        expand: true,
+        promoteMoment: true,
+        sectionLabel: "Pick the cheapest fix",
+        moments: [
           {
-            title: "Last ticket sold twice",
-            signal: "Lost update on one row",
-            bestFit: "Atomic update",
-            situation: "Two buyers read stock = 1 and both write stock = 0.",
-            rationale:
-              "Read then write is a lost update at Read Committed. One conditional UPDATE closes the gap with no extra cost.",
-            reconsider:
-              "If the purchase needs several reads and checks, use SELECT … FOR UPDATE and accept waits on the hot row.",
-            exchange: exchanges.atomicUpdate,
+            label: "Case 1: Last Ticket Sold Twice",
+            html: true,
+            text:
+              rpPill("1 fast atomic SQL line", "ok") +
+              rpFlow("UPDATE … WHERE qty > 0", "Zero double-sell ✓", "ok") +
+              rpCard(
+                "tip",
+                "Think of it like…",
+                "One turnstile at a stadium gate—only 1 person squeezes through at a time, and the counter checks <i>qty &gt; 0</i> in the exact same step!",
+              ) +
+              rpCard(
+                "good",
+                "Why it beats SERIALIZABLE",
+                "Locks only that single ticket row for microseconds — fast, tiny, and zero retries needed for most traffic! When conflicts are rare, an optimistic <b>version column</b> (a row counter checked before saving) works too.",
+              ),
           },
           {
-            title: "Report while writes run",
-            signal: "Needs one consistent view",
-            bestFit: "Snapshot (Repeatable Read)",
-            situation: "A finance report sums balances while transfers keep committing.",
-            rationale: "A snapshot gives one view and readers do not block writers. Serializable would add aborts for nothing.",
-            reconsider: "If small drift between statements is fine, Read Committed is enough.",
-            exchange: exchanges.snapshot,
+            label: "Case 2: Report While Writes Run",
+            html: true,
+            text:
+              rpPill("Snapshot reads (MVCC)", "ok") +
+              rpFlow("REPEATABLE READ", "Reads v1 while orders write v2", "ok") +
+              rpCard(
+                "tip",
+                "Think of it like…",
+                "Counting cash inside a locked glass room using a photograph taken at midnight while the cashiers keep ringing up morning shoppers!",
+              ) +
+              rpCard(
+                "why",
+                "Extra scale tip",
+                "For huge monthly reports, route queries to a <b>read replica</b> (a read-only DB copy) so the main DB stays snappy for checkout.",
+              ),
           },
           {
-            title: "At least one doctor on call",
-            signal: "Write skew across rows",
-            bestFit: "Serializable + retry",
-            situation: "Two doctors each see 2 on call and each go off call.",
-            rationale:
-              "Each check passes on its own snapshot; Repeatable Read allows it. Serializable aborts one; accept retries.",
-            reconsider: "If retries pile up, lock the roster rows with FOR UPDATE first and accept waits.",
-            exchange: exchanges.serial,
+            label: "Case 3: At Least 1 Doctor On Call",
+            html: true,
+            text:
+              rpPill("Stops Write Skew!", "warn") +
+              rpFlow("SERIALIZABLE / Lock", "0 doctors impossible ✓", "ok") +
+              rpCard(
+                "what",
+                "Why ordinary locks miss it",
+                "Alice writes Alice's row and Bob writes Bob's row — so no single row overlaps! Only locking the shared shift row (<code>FOR UPDATE</code>) or <code>SERIALIZABLE</code> catches it.",
+              ) +
+              rpCard("bad", "Watch out", "When <code>SERIALIZABLE</code> cancels one conflicting edit, your app must catch the error and retry cleanly."),
           },
           {
-            title: "Money across two services",
-            signal: "Two databases",
-            bestFit: "Saga or two-phase commit",
-            situation: "Accounts debits, then Payments credits, each in its own database.",
-            rationale:
-              "A transaction covers one database. Accept more moving parts and eventual consistency (later distributed transaction topics).",
-            reconsider: "If both tables can live in one database, one local transaction is far simpler.",
+            label: "Case 4: Money Across 2 Services",
+            html: true,
+            text:
+              rpPill("Saga + Outbox", "ok") +
+              rpFlow("Orders DB TX", "Outbox → Event → Undo if fail", "ok") +
+              rpCard(
+                "tip",
+                "Think of it like…",
+                "Booking a trip online: if your hotel cancels after your flight booked, the travel app runs an <b>automatic refund</b> (compensation) instead of freezing every airline seat worldwide!",
+              ) +
+              rpCard(
+                "what",
+                "How Outbox + Saga work",
+                "Save the order and an <b>Outbox</b> row (a 'to-send' table saved in the same TX) together so the event never gets lost, then let a <b>Saga</b> undo earlier steps if Payment fails.",
+              ) +
+              rpCard(
+                "bad",
+                "Why NOT 2PC?",
+                "<b>2PC</b> (two-phase commit — slow coordinator lock) locks two separate microservice DBs across a network — if one stalls, both stay frozen!",
+              ),
           },
         ],
       },
-      text: [
-        "Use the cheapest tool that stops <b>that</b> anomaly, and say its cost. Select each situation.",
-        "A single-database transaction stops at the database. Across two services it does not help.",
-      ],
-      learned: 6,
-      metrics: { block: ["No"], bug: ["Name it first"], cost: ["Waits, retries or aborts"] },
+      text: ["Click each real-world scenario to see the winning architecture diagram and why it is the cheapest safe fix."],
+      learned: 5,
     }),
     base({
       short: "Interview answer",
       tag: "RECAP",
-      title: "A short answer that shows your reasoning",
-      exchanges: recapDiagrams,
-      explain: [
-        {
-          label: "Evidence",
-          question: "What did the race show?",
-          example:
-            "At Read Committed with no fix, about 55% of contended purchases lost an update. A row lock made 50% wait; a version check made 60% retry (illustrative).",
-          reasoning: "The default level does not stop every race. Each fix trades the bug for waits, retries or aborts.",
-        },
-        {
-          label: "Decision",
-          question: "What would you use for the last ticket?",
-          example: "UPDATE items SET stock = stock - 1 WHERE id = 42 AND stock > 0.",
-          reasoning:
-            "An atomic update is the cheapest fix for a lost update. Fall back to FOR UPDATE when the logic needs more than one statement.",
-        },
-        {
-          label: "Change the choice",
-          question: "What if the rule spans rows, like on-call doctors?",
-          example: "Each doctor’s check passes on its own snapshot, and both leave.",
-          reasoning:
-            "That is write skew, which Postgres Repeatable Read still allows. Use Serializable and retry on 40001, or lock the roster rows. Across two services, use a saga or two-phase commit.",
-        },
-        {
-          label: "Interview answer",
-          question: "How would you say it in 30 seconds?",
-          example:
-            "“ACID is atomic, consistent, isolated, durable. Consistency means my invariants hold, not CAP. Isolation is the hard one: Postgres defaults to Read Committed, MySQL to Repeatable Read, and both allow some anomalies.”",
-          reasoning:
-            "Add the fix and its cost: “I stop a race with an atomic update, a row lock, a version check or Serializable with retry, and I pay in waits or aborts. A transaction covers one database.” Next: distributed transactions, database-indexing-optimization.",
-        },
-      ],
-      text: [
-        "“ACID is atomic, consistent, isolated, durable. Consistency means my invariants hold, not CAP. Isolation is the hard one: Postgres defaults to Read Committed and MySQL to Repeatable Read, and both still allow some anomalies, such as write skew.”",
-        "“I stop a specific race with an atomic update, a row lock, a version check with retry, or Serializable with retry, and I pay in waits or aborts. A transaction covers one database.”",
-      ],
-      learned: 6,
-      metrics: { block: ["No"], bug: ["Stopped"], cost: ["Named"] },
+      title: "How to explain ACID & Transactions simply",
+      scene: {
+        kind: "acid-interview",
+        fill: true,
+        expand: true,
+        promoteMoment: true,
+        sectionLabel: "Fresher cheat sheet",
+        moments: [
+          {
+            label: "Full Flow: Explain ACID in 30 Seconds",
+            html: true,
+            text:
+              rpPill("Start simple · 30 seconds", "ok") +
+              rpFlow("BEGIN…COMMIT", "A · C · I · D + WAL ✓", "ok") +
+              rpCard(
+                "tip",
+                "Think of it like…",
+                "Swapping ₹500 between two wallets: <b>all-or-nothing</b> (A), <b>valid rules</b> like no negative balance (C), <b>no messy overlaps</b> between users (I), and <b>saved on disk</b> in a <b>WAL</b> (Write-Ahead Log — saved to disk before OK) (D)!",
+              ) +
+              rpCard(
+                "what",
+                "30-second spoken answer",
+                "<i>“ACID makes a multi-step transfer act like one unbreakable move: Atomicity rolls back partial crashes, Consistency enforces DB rules, Isolation separates overlapping users with MVCC snapshots, and Durability flushes the WAL to disk before saying COMMIT OK.”</i>",
+              ),
+          },
+          {
+            label: "Q1 · Crash safe: Why Won't a Power Cut Lose Money?",
+            html: true,
+            text:
+              rpPill("WAL + ROLLBACK vs fsync", "ok") +
+              rpFlow("Crash before COMMIT → Undo", "After fsync → Kept ✓", "ok") +
+              rpCard(
+                "tip",
+                "Think of it like…",
+                "Writing a bank receipt in a safety diary before handing over cash: if the lights die <b>before</b> the 'Done' stamp, you erase the draft; <b>after</b> the stamp is on disk, it survives any power cut!",
+              ) +
+              rpCard(
+                "what",
+                "Say this in simple words",
+                "<i>“Every edit is logged in the <b>WAL</b> first. If power dies mid-transfer with no commit record, restart runs <b>ROLLBACK</b> so Alice gets her ₹500 back. Once <code>fsync</code> flushes the WAL to disk before returning <code>COMMIT OK</code>, the transfer is durable forever.”</i>",
+              ),
+          },
+          {
+            label: "Q2 · Double-spend: Stop Two Buyers Grabbing the Last Ticket",
+            html: true,
+            text:
+              rpPill("3-way race fix", "warn") +
+              rpFlow("PG default (RC) = unsafe", "Pick cheapest fix ✓", "ok") +
+              rpCard(
+                "what",
+                "The 3-way fix (interview gold!)",
+                "For a flash-sale last ticket or double withdrawal at Postgres's default Read Committed:<br/><b>1) 1-step math:</b> <code>UPDATE items SET qty = qty - 1 WHERE id = 42 AND qty &gt; 0</code> (cheapest!).<br/><b>2) Multi-step checks:</b> <code>SELECT … FOR UPDATE</code> (locks the row until commit).<br/><b>3) Rare conflicts:</b> optimistic <code>version</code> column check (retry if 0 rows updated).",
+              ) +
+              rpCard(
+                "bad",
+                "Common fresher trap",
+                "Assuming <code>BEGIN…COMMIT</code> alone stops double-spend — plain read-then-write still suffers a <b>Lost Update</b>!",
+              ),
+          },
+          {
+            label: "Q3 · Write skew: Why Isn't REPEATABLE READ Enough?",
+            html: true,
+            text:
+              rpPill("Different rows, 1 rule", "bad") +
+              rpFlow("Alice row ≠ Bob row", "SERIALIZABLE + 40001 ✓", "ok") +
+              rpCard(
+                "what",
+                "Why REPEATABLE READ misses it",
+                "For <i>“≥1 doctor stays on call”</i>, Alice updates Alice's row and Bob updates Bob's row. Because they touch <b>different rows</b>, no row lock collides — both commit and leave 0 doctors on call!",
+              ) +
+              rpCard(
+                "good",
+                "Say this in simple words",
+                "<i>“To stop Write Skew, I either run at <b>SERIALIZABLE</b> isolation and retry Postgres error <code>40001</code>, or lock one shared <code>shift</code> row with <code>SELECT … FOR UPDATE</code> so both doctors queue on the same lock.”</i>",
+              ),
+          },
+          {
+            label: "Q4 · Cross-service: Keep Order DB & Payment Event in Sync",
+            html: true,
+            text:
+              rpPill("Outbox + Saga (not 2PC)", "ok") +
+              rpFlow("Order + Outbox in 1 TX", "Relay → Payment / Undo ✓", "ok") +
+              rpCard(
+                "bad",
+                "The dual-write crash trap",
+                "If your app saves the order to DB and then crashes before publishing to Kafka/Payment, you get an order with no payment (or a charge with no order)!",
+              ) +
+              rpCard(
+                "what",
+                "Say this in simple words",
+                "<i>“I use the <b>Outbox</b> pattern — save the order and a 'to-send' row in the <b>same DB TX</b>, then a relay publishes the event reliably. Across services, I use a <b>Saga</b> (compensating undo steps if Payment fails) instead of slow <b>2PC</b> coordinator locks.”</i>",
+              ),
+          },
+        ],
+      },
+      text: ["Click any tab or Q&A card to spotlight that exact concept on the whiteboard and read the plain-English answer."],
+      learned: 5,
     }),
   ],
 };

@@ -2482,7 +2482,12 @@ button.bCard:hover {
   background: #fff;
   font-size: 12.8px;
   line-height: 1.48;
+  overflow-wrap: anywhere;
   animation: pimCardIn 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.promotedBody :global(.rp-card code) {
+  overflow-wrap: anywhere;
+  word-break: break-word;
 }
 .promotedBody :global(.rp-card:nth-child(4)) {
   animation-delay: 55ms;

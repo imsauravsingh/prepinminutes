@@ -1,4 +1,4 @@
-// Checks for the authn/authz lesson: engines, label limits, recomputed times and rates, sim validity.
+// Checks for the core-concepts-first Authentication, Authorization & Identity lesson (6-step gold standard) + all preserved sim exports.
 // Run: node --no-warnings --import ./src/components/motion/test/ts-resolve.mjs src/content/lessons/system-design/authn-authz-identity.check.mjs
 import assert from "node:assert/strict";
 import {
@@ -17,18 +17,7 @@ const ok = (name, fn) => {
   n++;
   console.log("ok -", name);
 };
-const engine = (s) =>
-  [
-    s.overview && "overview",
-    s.exchanges && "exchanges",
-    s.explain && "explain",
-    s.compare && "compare",
-    s.simChapters && "chapters",
-    s.board && `board:${s.board.mode}`,
-    s.sim && `prepsim:${s.sim.kind}`,
-  ]
-    .filter(Boolean)
-    .join("+") || "diagram";
+
 const plain = (t) => t.replace(/<[^>]+>/g, "");
 const min = (t) => {
   const [h, m] = t.split(":").map(Number);
@@ -36,34 +25,129 @@ const min = (t) => {
 };
 const times = (t) => [...t.matchAll(/\b(\d\d:\d\d)\b/g)].map((m) => m[1]);
 
-ok("9 steps in the owner's pattern, RECAP last, no diagram", () => {
-  assert.deepEqual(L.steps.map(engine), [
-    "overview",
-    "exchanges+board:columns",
-    "chapters",
-    "exchanges+explain",
-    "prepsim:trace",
-    "exchanges+explain",
-    "prepsim:live",
-    "compare",
-    "exchanges+explain",
-  ]);
-  assert.equal(L.steps.at(-1).tag, "RECAP");
+ok("lesson metadata preserves slug, title, level, minutes, and sets noLegend: true", () => {
+  assert.equal(L.slug, "authn-authz-identity");
+  assert.equal(L.title, "Authentication, Authorization & Identity");
   assert.equal(L.level, "Intermediate");
-  for (const s of L.steps) {
-    assert.deepEqual(s.show, []);
-    assert.ok(s.text.length >= 1 && s.text.length <= 4);
-    assert.ok(plain(s.text.join(" ")).length <= 1100, `${s.title} ${plain(s.text.join(" ")).length}`);
-    assert.ok(s.learned <= L.learn.length);
+  assert.equal(L.minutes, 14);
+  assert.equal(L.noLegend, true);
+  assert.deepEqual(L.nodes, []);
+  assert.deepEqual(L.links, []);
+  assert.deepEqual(L.metricsSpec, []);
+  assert.equal(ACCESS_MIN, 10);
+});
+
+ok("6 core-concepts-first steps with exact shorts, tags, scene kinds, and moment labels", () => {
+  assert.equal(L.steps.length, 6);
+  const expected = [
+    {
+      short: "AuthN vs AuthZ",
+      tag: "PROBLEM",
+      kind: "auth-pillars",
+      labels: ["1 · Who? (AuthN)", "2 · May You? (AuthZ)", "3 · Identity Flows"],
+    },
+    {
+      short: "Sessions & JWT",
+      tag: "TECHNIQUE",
+      kind: "auth-sessions",
+      labels: ["1 · Session Cookie", "2 · Signed JWT", "3 · JWT Anatomy & JWKS", "4 · Rotation & Revoke"],
+    },
+    {
+      short: "OAuth + PKCE",
+      tag: "TECHNIQUE",
+      kind: "auth-oauth",
+      labels: ["1 · Redirect + State", "2 · PKCE Challenge", "3 · Code Exchange", "4 · ID vs Access Token"],
+    },
+    {
+      short: "Roles & Access",
+      tag: "TECHNIQUE",
+      kind: "auth-rbac",
+      labels: ["1 · 401 vs 403", "2 · RBAC & Scopes", "3 · ABAC & IDOR Fix", "4 · Service mTLS"],
+    },
+    {
+      short: "Choose",
+      tag: "SOLUTION",
+      kind: "auth-choose",
+      labels: ["1 · Web login", "2 · Mobile app", "3 · Partner API", "4 · Service-to-service"],
+    },
+    {
+      short: "Interview",
+      tag: "RECAP",
+      kind: "auth-interview",
+      labels: ["Full flow", "Q1 · Session vs JWT", "Q2 · Revoke JWT", "Q3 · 401 vs 403 / IDOR", "Q4 · OAuth + PKCE"],
+    },
+  ];
+
+  expected.forEach((exp, i) => {
+    const s = L.steps[i];
+    assert.equal(s.short, exp.short, `step ${i + 1} short`);
+    assert.equal(s.tag, exp.tag, `step ${i + 1} tag`);
+    assert.equal(s.scene?.kind, exp.kind, `step ${i + 1} scene.kind`);
+    assert.equal(s.scene?.fill, true, `step ${i + 1} fill`);
+    assert.equal(s.scene?.expand, true, `step ${i + 1} expand`);
+    assert.equal(s.scene?.promoteMoment, true, `step ${i + 1} promoteMoment`);
+    assert.deepEqual(
+      s.scene?.moments?.map((m) => m.label),
+      exp.labels,
+      `step ${i + 1} moment labels`,
+    );
+  });
+});
+
+ok("Steps 2–4 include flowOverview with exact chain strips", () => {
+  assert.deepEqual(L.steps[1].flowOverview?.chain, ["Sign in", "Issue cookie or JWT", "Verify per call", "Rotate / revoke"]);
+  assert.deepEqual(L.steps[2].flowOverview?.chain, ["Redirect + S256", "User approves", "Exchange code + verifier", "Use tokens"]);
+  assert.deepEqual(L.steps[3].flowOverview?.chain, ["Gateway 401", "Check role/scope", "Check owner (IDOR)", "Internal mTLS"]);
+  for (const idx of [1, 2, 3]) {
+    assert.ok((L.steps[idx].flowOverview?.items?.length ?? 0) >= 4, `step ${idx + 1} flowOverview items`);
   }
 });
-ok("every sim passes validateSim", () => {
-  for (const s of [R, W, P, ...L.steps[2].simChapters.map((c) => c.sim)]) assert.deepEqual(validateSim(s), [], s.title);
-  assert.deepEqual(validateSim(X), []);
+
+ok("copy hygiene: no '3D' jargon, no backticks in HTML, valid rpPill tones, Think of it like… in every moment", () => {
+  const fullJson = JSON.stringify(L);
+  assert.ok(!/\b3D\b/.test(fullJson), "found '3D' meta-jargon");
+  assert.ok(!/class="rp-pill" data-tone="(?!ok|bad|warn|info)/.test(fullJson), "found invalid rpPill tone");
+  for (const s of L.steps) {
+    assert.deepEqual(s.show, [], `${s.short} show should be []`);
+    assert.deepEqual(s.metrics, {}, `${s.short} metrics should be {}`);
+    assert.ok(s.text.length >= 1 && s.text.length <= 4, s.short);
+    assert.ok(s.learned <= L.learn.length, `${s.short} learned`);
+    for (const m of s.scene?.moments ?? []) {
+      assert.equal(m.html, true, `${s.short} / ${m.label} html`);
+      assert.ok(!m.text.includes("`"), `${s.short} / ${m.label} has literal backtick`);
+      assert.ok(m.text.includes("<small>Think of it like…</small>"), `${s.short} / ${m.label} missing Think of it like…`);
+    }
+  }
 });
-ok("refresh trace: access 10 min, rotation at 10:10, replay of R1 at 10:12, family revoked, A2 valid to 10:20", () => {
+
+ok("preserves key technical numbers and concepts across lesson copy", () => {
+  const full = JSON.stringify(L);
+  for (const needle of [
+    "Argon2id",
+    "bcrypt",
+    "HttpOnly; Secure; SameSite=Lax",
+    "RS256",
+    "kid",
+    "R1→R2",
+    "F1",
+    "1 ms",
+    "S256(V)",
+    "state",
+    "9001",
+    "9002",
+    "100 req/s",
+    "+10",
+  ]) {
+    assert.ok(full.includes(needle), `missing key concept/number: ${needle}`);
+  }
+});
+
+ok("every preserved sim passes validateSim", () => {
+  for (const s of [R, W, P, X]) assert.deepEqual(validateSim(s), [], s.title);
+});
+
+ok("preserved REFRESH_SIM: access 10 min, rotation at 10:10, replay of R1 at 10:12, family revoked, A2 valid to 10:20", () => {
   assert.equal(R.frames.length, 7);
-  assert.ok(/7 frames/.test(L.steps[2].simChapters[0].instruction));
   const v = R.frames.map((f) => f.vars);
   assert.equal(min(times(v[0].access)[0]) - min(v[0].time), ACCESS_MIN);
   assert.equal(v[1].time, "10:10");
@@ -78,9 +162,9 @@ ok("refresh trace: access 10 min, rotation at 10:10, replay of R1 at 10:12, fami
   assert.ok(/401/.test(v[6].verdict) && v[6].time === "10:20");
   for (let i = 1; i < v.length; i++) assert.ok(min(v[i].time) >= min(v[i - 1].time));
 });
-ok("stolen token: stolen 10:03, expires 10:10, window 7 min, worst case 10, denylist stops at once", () => {
+
+ok("preserved WINDOW_SIM: stolen 10:03, expires 10:10, window 7 min, worst case 10, denylist stops at once", () => {
   assert.equal(W.frames.length, 7);
-  assert.ok(/7 frames/.test(L.steps[2].simChapters[1].instruction));
   const v = W.frames.map((f) => f.vars);
   assert.equal(min(times(v[0].token)[0]) - min(v[0].time), ACCESS_MIN);
   assert.equal(v[1].time, "10:03");
@@ -91,15 +175,16 @@ ok("stolen token: stolen 10:03, expires 10:10, window 7 min, worst case 10, deny
   assert.equal(v[6].call, "401 at once");
   assert.ok(min(v[5].time) < min(v[1].time) + 2 && min(v[6].time) < min("10:10"));
 });
-ok("PKCE trace: 8 frames in order; id_token = who, access_token = what", () => {
+
+ok("preserved PKCE_SIM: 8 frames in order; id_token = who, access_token = what", () => {
   assert.equal(P.frames.length, 8);
-  assert.ok(/8 frames/.test(L.steps[4].text.join("")) && /press the arrow/i.test(L.steps[4].text.join("")));
   const t = P.frames.map((f) => f.vars.msg + " " + f.vars.carries);
   assert.ok(/code_challenge/.test(t[1]) && /code=abc/.test(t[3]) && /code_verifier/.test(t[4]) && /access_token/.test(t[6]));
   const last = P.frames[7].note;
   assert.ok(/id_token.*who/.test(last) && /access_token.*what/.test(last));
 });
-ok("live sim: 100 req/s split, ON gives 12 x 403, OFF gives 12 leaks, no mTLS adds 10 of 110", () => {
+
+ok("preserved WHERE_SIM: 100 req/s split, ON gives 12 x 403, OFF gives 12 leaks, no mTLS adds 10 of 110", () => {
   const w = (id) => X.paths.find((p) => p.id === id).weight;
   assert.equal(w("rej") + w("own") + w("x403") + w("leak") + w("spoof"), 100);
   assert.deepEqual([w("rej"), w("own"), w("x403"), w("leak")], [8, 80, 12, 0]);
@@ -113,21 +198,6 @@ ok("live sim: 100 req/s split, ON gives 12 x 403, OFF gives 12 leaks, no mTLS ad
   assert.equal(Math.round((100 * 10) / 110), 9);
   assert.ok(/12%/.test(X.switches[1].note) && /9%/.test(X.switches[2].note));
   assert.ok(/12 get/.test(X.switches[0].note));
-  assert.ok(/100 requests per second/.test(L.steps[6].text.join("")));
 });
-ok("overview, compare, explain and exchanges have the required shape", () => {
-  const o = L.steps[0].overview;
-  assert.ok(o.options.length >= 3 && o.stages.length === 4 && o.comparisons.length === 1);
-  assert.equal(L.steps[7].compare.cases.length, 4);
-  assert.equal(new Set(L.steps[7].compare.cases.map((c) => c.title)).size, 4);
-  const web = L.steps[7].compare.cases[0];
-  assert.ok(/HttpOnly/.test(web.bestFit) && /localStorage/.test(web.rationale) && /Argon2id/.test(web.situation));
-  assert.ok(/mTLS/.test(L.steps[7].compare.cases[3].bestFit) && /client credentials/.test(L.steps[7].compare.cases[3].bestFit));
-  assert.equal(L.steps[3].explain.length, 4);
-  assert.ok(/signed, not encrypted/.test(L.steps[3].explain[0].reasoning));
-  assert.equal(L.steps[8].explain.map((e) => e.label).join("|"), "Evidence|Decision|Change the choice|Interview answer");
-  assert.equal(L.steps[8].exchanges[0].wide, true);
-  assert.ok(L.steps[1].board.compare.rows.length === 5 && L.steps[1].board.cards.length === 10);
-  for (const s of L.steps) for (const e of s.exchanges ?? []) assert.ok(e.topology || e.messages.length === 2);
-});
+
 console.log(`${n} checks passed`);

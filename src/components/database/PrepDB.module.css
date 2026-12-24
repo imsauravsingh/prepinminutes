@@ -741,3 +741,272 @@
 .lab[data-panel="clean"] .node[data-kind="slab"] {
   background: #fff;
 }
+
+/* ---- Shared SQL header row ---- */
+.sqlHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.sqlTag {
+  font-size: 0.65rem;
+  font-weight: 700;
+  padding: 0.1rem 0.5rem;
+  border-radius: 999px;
+  border: 1px solid #d6cfc4;
+  background: #fff;
+  color: #4f473f;
+  white-space: nowrap;
+}
+.sqlTag[data-tone="ok"] {
+  border-color: #9ec57f;
+  background: #f5fbf0;
+  color: #244019;
+}
+.sqlTag[data-tone="warn"] {
+  border-color: #dfbe78;
+  background: #fff8e6;
+  color: #6b4910;
+}
+.sqlTag[data-tone="bad"] {
+  border-color: #e09a8e;
+  background: #fdf3f1;
+  color: #7c271b;
+}
+
+/* ---- Opt-in white drafting-dot theme (matches Step 2 open stages, subtle thin icons & borders, hero flying-row tables) ---- */
+.lab[data-appearance="white"] {
+  position: relative;
+  inset: auto;
+  width: 100%;
+  background: transparent;
+  container-type: inline-size;
+}
+.lab[data-appearance="white"] .layout {
+  height: auto;
+  overflow: visible;
+  display: grid;
+  grid-template:
+    "canvas" 300px
+    "sql" max-content / minmax(0, 1fr);
+  gap: 8px;
+}
+.lab[data-appearance="white"] .canvas {
+  border: 1.3px solid #e6dfd3;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #fff;
+}
+.lab[data-appearance="white"] .view {
+  background-color: #fff;
+  background-image: radial-gradient(rgba(42, 38, 34, 0.08) 1px, transparent 1px);
+  background-size: 20px 20px;
+}
+.lab[data-appearance="white"] .node[data-kind="zone"] {
+  border-radius: 12px;
+  background: rgba(250, 249, 246, 0.72);
+  border: 1px dashed #e2d6c6;
+}
+.lab[data-appearance="white"] .node[data-kind="zone"] span {
+  font-size: 9.5px;
+  letter-spacing: 0.07em;
+  color: #8b8176;
+  font-weight: 700;
+}
+.lab[data-appearance="white"] .node[data-kind="slab"] {
+  background: #fff;
+  border: 1.3px solid #cfc7bb;
+  border-top: 3px solid #3d6b26;
+  border-radius: 9px;
+  box-shadow: 0 3px 10px rgba(42, 38, 34, 0.06);
+}
+.lab[data-appearance="white"] .node[data-kind="slab"][data-node="slab/T1"] {
+  border-top-color: #d07b3a;
+}
+.lab[data-appearance="white"] .node[data-kind="slab"][data-node="slab/T2"] {
+  border-top-color: #2f4f9a;
+}
+.lab[data-appearance="white"] .node[data-kind="slab"][data-point-now] {
+  border-color: #8f8476;
+  box-shadow: 0 6px 18px rgba(42, 38, 34, 0.11);
+}
+.lab[data-appearance="white"] .slabHead {
+  height: 36px;
+  padding: 0 10px;
+  gap: 6px;
+  border-bottom: 1px solid #ede6dc;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #2a2622;
+}
+.lab[data-appearance="white"] .slabHead svg {
+  color: #6f665c;
+  opacity: 0.85;
+}
+.lab[data-appearance="white"] .node[data-kind="slab"][data-node="slab/T1"] .slabHead svg {
+  color: #b46326;
+}
+.lab[data-appearance="white"] .node[data-kind="slab"][data-node="slab/T2"] .slabHead svg {
+  color: #2f4f9a;
+}
+.lab[data-appearance="white"] .slabHead small {
+  background: #f5f1ea;
+  color: #6f665c;
+  font-size: 9.5px;
+}
+.lab[data-appearance="white"] .columns {
+  font-size: 9.5px;
+  color: #8b8176;
+  letter-spacing: 0.05em;
+}
+.lab[data-appearance="white"] .node[data-kind="row"] {
+  border: 1.2px solid #e2d6c6;
+  border-radius: 6px;
+  background: #faf9f6;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #2a2622;
+}
+.lab[data-appearance="white"] .node[data-kind="row"][data-state="picked"] {
+  background: #eaf5e2;
+  border-color: #7ea862;
+  color: #244019;
+}
+.lab[data-appearance="white"] .node[data-kind="row"][data-state="new"] {
+  background: #fff5dc;
+  border-color: #d6a94e;
+  color: #6b4910;
+}
+.lab[data-appearance="white"] .node[data-kind="row"][data-state="wrong"] {
+  background: #fce4df;
+  border-color: #c65d4b;
+  color: #7c271b;
+  box-shadow: 0 2px 8px rgba(168, 64, 47, 0.16);
+}
+.lab[data-appearance="white"] .node[data-kind="row"][data-moving] {
+  box-shadow: 0 8px 20px rgba(42, 38, 34, 0.16);
+  border-color: #2f4f9a;
+}
+.lab[data-appearance="white"] .node[data-kind="callout"] {
+  padding: 4px 9px;
+  border-radius: 999px;
+  font-size: 10.5px;
+  font-weight: 700;
+  border: 1.2px solid #2a2622;
+  box-shadow: 0 2px 6px rgba(42, 38, 34, 0.12);
+}
+.lab[data-appearance="white"] .node[data-kind="callout"][data-state="warn"] {
+  background: #fce4df;
+  border-color: #c65d4b;
+  color: #7c271b;
+}
+.lab[data-appearance="white"] .node[data-kind="callout"][data-state="ok"] {
+  background: #eaf5e2;
+  border-color: #7ea862;
+  color: #244019;
+}
+.lab[data-appearance="white"] .links path {
+  stroke: #5b7c46;
+  stroke-width: 1.6;
+}
+.lab[data-appearance="white"] .links circle {
+  fill: #5b7c46;
+}
+
+.floatTools {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  z-index: 12;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px;
+  border: 1.2px solid #e2d6c6;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(4px);
+}
+.lab[data-appearance="white"] .floatTools button {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 24px;
+  padding: 0 6px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: #4f473f;
+  font-size: 10.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.lab[data-appearance="white"] .floatTools button:hover {
+  background: #f3efe8;
+  color: #2a2622;
+}
+
+/* Full-width highlighted SQL bar directly below the animated tables */
+.lab[data-appearance="white"] .sql {
+  grid-area: sql;
+  border: 1.3px solid #e2d6c6;
+  border-radius: 10px;
+  background: #faf9f6;
+  padding: 8px 11px;
+}
+.lab[data-appearance="white"] .sql[data-tone="bad"] {
+  border-color: #e09a8e;
+  background: #fdf6f4;
+}
+.lab[data-appearance="white"] .sql[data-tone="warn"] {
+  border-color: #e2c98d;
+  background: #fffcf2;
+}
+.lab[data-appearance="white"] .sql small {
+  font-size: 0.64rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #6f665c;
+}
+.lab[data-appearance="white"] .sql pre {
+  margin: 4px 0 0;
+  min-height: calc(var(--lines) * 1.48rem);
+  font-size: 0.76rem;
+  line-height: 1.48rem;
+}
+.lab[data-appearance="white"] .sql code {
+  padding: 0 0.55rem;
+  border-radius: 5px;
+  border-left: 3px solid transparent;
+  color: #4f473f;
+  transition: background-color 0.25s, border-color 0.25s;
+}
+.lab[data-appearance="white"] .sql code[data-comment="true"] {
+  color: #7b7166;
+  font-style: italic;
+}
+.lab[data-appearance="white"] .sql code[data-active="true"] {
+  background: #eaf5e2;
+  border-color: #5b8740;
+  color: #1f3615;
+  font-weight: 600;
+}
+.lab[data-appearance="white"] .sql[data-tone="warn"] code[data-active="true"] {
+  background: #fff3d6;
+  border-color: #c9922c;
+  color: #5f3f0c;
+}
+.lab[data-appearance="white"] .sql[data-tone="bad"] code[data-active="true"] {
+  background: #fce0dc;
+  border-color: #b84231;
+  color: #732016;
+}
+@container (max-width: 45.99rem) {
+  .lab[data-appearance="white"] .layout {
+    grid-template:
+      "canvas" 320px
+      "sql" max-content / minmax(0, 1fr);
+  }
+}

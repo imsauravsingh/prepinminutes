@@ -1,12 +1,12 @@
 import type { DatabaseLesson, DatabaseTable } from "@/components/database/types";
-import type { ExchangeDiagram, Lesson, LessonStep } from "@/components/lessons/types";
+import type { Lesson, LessonStep } from "@/components/lessons/types";
 import type { LiveSim, TraceSim } from "@/components/sim/types";
 
 /*
- * Database indexing, query optimization and connection pooling. The candidate leaves able to say how an index speeds a lookup,
- * which composite index serves which query, how to read EXPLAIN, how to fix N+1 and deep OFFSET, and how to size a pool.
- * Engines per step (owner's pattern): 1 overview · 2 diagram + focus (the B-tree is the lesson) · 3 PrepSim trace (index x query matrix) ·
- * 4 exchanges + columns · 5 simChapters (EXPLAIN trace, N+1/paging trace) · 6 PrepSim live · 7 PrepCompare · 8 exchanges + explain recap.
+ * Database indexing, query optimization and connection pooling.
+ * Core-concepts-first 6-step fresher-friendly blueprint:
+ *   1. 3 Pillars (3 core concepts) · 2. Indexing (5 steps + flowOverview) · 3. EXPLAIN & N+1 (4 steps)
+ *   4. Sort & Page (4 steps + PrepDB + flowOverview) · 5. Conn Pooling (4 steps) · 6. Interview (Full flow + Q1..Q4).
  * All numbers and timings are illustrative. Postgres is the reference engine; MySQL InnoDB is similar.
  */
 const base = (s: Omit<LessonStep, "show" | "metrics"> & Partial<Pick<LessonStep, "show" | "metrics">>): LessonStep => ({
@@ -14,6 +14,15 @@ const base = (s: Omit<LessonStep, "show" | "metrics"> & Partial<Pick<LessonStep,
   metrics: {},
   ...s,
 });
+
+const rpCard = (kind: "what" | "why" | "good" | "bad" | "tip", label: string, body: string) =>
+  `<div class="rp-card" data-kind="${kind}"><small>${label}</small>${body}</div>`;
+const rpFlow = (left: string, right: string, tone: "ok" | "bad" | "warn" | "info" = "info") =>
+  `<div class="rp-flow"><code>${left}</code><span aria-hidden="true">→</span><code${
+    tone === "ok" || tone === "bad" || tone === "warn" ? ` class="rp-out-${tone}"` : ""
+  }>${right}</code></div>`;
+const rpPill = (text: string, tone: "ok" | "bad" | "warn" | "info" = "info") =>
+  `<span class="rp-pill" data-tone="${tone}">${text}</span>`;
 
 function inventoryView(name: string, available: number): DatabaseTable {
   return { name, columns: ["sku", "available"], rows: [{ id: "lamp", cells: ["desk-lamp", available] }] };
@@ -399,251 +408,13 @@ export const POOL_SIM: LiveSim = {
   scale: "1 dot stands for many requests",
 };
 
-/** Message diagrams reused across steps: the shop's orders page against Postgres. */
-const exchanges = {
-  seqScan: {
-    name: "Before the index",
-    caller: "You",
-    service: "Postgres",
-    messages: [
-      { direction: "send", label: "EXPLAIN ANALYZE SELECT * FROM orders WHERE customer_id = 7" },
-      { direction: "receive", label: "Seq Scan · estimated 10 rows, actual 48 · 1,000,000 rows read · 412 ms" },
-    ],
-    takeaway: "EXPLAIN ANALYZE runs the query and shows what happened. Every row was read to find 48.",
-  },
-  indexScan: {
-    name: "After the index",
-    caller: "You",
-    service: "Postgres",
-    messages: [
-      { direction: "send", label: "CREATE INDEX ON orders (customer_id) · then EXPLAIN ANALYZE again" },
-      { direction: "receive", label: "Index Scan using orders_customer_id_idx · actual 48 rows · 0.3 ms" },
-    ],
-    takeaway: "Same answer, a few page reads instead of a million rows (illustrative timings).",
-  },
-  insertOne: {
-    name: "One index",
-    caller: "App",
-    service: "Postgres",
-    messages: [
-      { direction: "send", label: "INSERT INTO orders …" },
-      { direction: "receive", label: "1 table write + 1 index update" },
-    ],
-    takeaway: "One selective index on a read-heavy column is usually worth its write cost.",
-  },
-  insertMany: {
-    name: "Twelve indexes",
-    caller: "App",
-    service: "Postgres",
-    messages: [
-      { direction: "send", label: "INSERT INTO orders …" },
-      { direction: "receive", label: "1 table write + 12 index updates · more storage and memory" },
-    ],
-    takeaway: "Every insert and delete changes every index. Check usage before adding more.",
-  },
-  nPlusOne: {
-    name: "N+1",
-    caller: "Orders page",
-    service: "Postgres",
-    messages: [
-      { direction: "send", label: "SELECT 50 orders" },
-      { direction: "send", label: "SELECT items WHERE order_id = ? · 50 times" },
-      { direction: "receive", label: "51 round trips for one page" },
-    ],
-    takeaway: "Each query is fast, but the round trips add up.",
-  },
-  batched: {
-    name: "Batched",
-    caller: "Orders page",
-    service: "Postgres",
-    messages: [
-      { direction: "send", label: "SELECT 50 orders" },
-      { direction: "send", label: "SELECT items WHERE order_id IN (… 50 ids)" },
-      { direction: "receive", label: "2 round trips · index the foreign key" },
-    ],
-    takeaway: "Batching with IN or a join turns 51 trips into 2.",
-  },
-  keyset: {
-    name: "Keyset page",
-    caller: "Orders page",
-    service: "Postgres",
-    messages: [
-      { direction: "send", label: "WHERE id < 98,231 ORDER BY id DESC LIMIT 20" },
-      { direction: "receive", label: "20 rows read, however deep the page" },
-    ],
-    takeaway: "OFFSET reads and discards every skipped row. Keyset seeks straight to the page; there is no jump-to-page.",
-  },
-  pooler: {
-    name: "Pooler",
-    caller: "50 pods × pool 20",
-    service: "PgBouncer → Postgres (max 100)",
-    messages: [
-      { direction: "send", label: "1,000 client connections" },
-      { direction: "receive", label: "Shared over 90 server connections · no refusals" },
-    ],
-    takeaway: "A pooler stops connection errors. It adds no database capacity, and it never fixes a slow query.",
-  },
-} satisfies Record<string, ExchangeDiagram>;
-
-const recapDiagrams: ExchangeDiagram[] = [
-  {
-    name: "Final design: pooled connections, indexed reads",
-    wide: true,
-    topology: {
-      width: 620,
-      height: 220,
-      nodes: [
-        [75, 55, "App ×50", "pool 20 each"],
-        [300, 55, "PgBouncer", "90 server conns"],
-        [530, 55, "Postgres", "max 100"],
-        [530, 170, "Index", "customer_id, created_at"],
-        [300, 170, "orders", "1,000,000 rows"],
-      ],
-      edges: [
-        [0, 1, "1,000 clients"],
-        [1, 2, "pooled"],
-        [2, 3, "seek ~3 pages"],
-        [3, 4, "48 rows"],
-      ],
-      description:
-        "Fifty app pods share about 90 server connections through PgBouncer. Postgres answers the orders query by seeking a composite index and fetching only the 48 matching rows.",
-    },
-    takeaway: "Measure with EXPLAIN ANALYZE, index equality before range, and keep instances × pool under max connections.",
-  },
-  {
-    name: "N+1 against batched",
-    topology: {
-      nodes: [
-        [70, 40, "Orders page"],
-        [282, 40, "Postgres"],
-        [70, 135, "Batched page"],
-        [282, 135, "Postgres"],
-      ],
-      edges: [
-        [0, 1, "51 queries", true],
-        [2, 3, "2 queries"],
-      ],
-      description: "The naive page sends 51 queries; the batched page sends two, using an IN list.",
-    },
-    takeaway: "Fast queries still cost round trips. Batch with IN or a join and index the foreign key.",
-  },
-  {
-    name: "OFFSET against keyset",
-    topology: {
-      nodes: [
-        [65, 40, "OFFSET page"],
-        [65, 135, "Keyset page"],
-        [282, 86, "orders", "index on id"],
-      ],
-      edges: [
-        [0, 2, "1,000,020 rows", true],
-        [1, 2, "20 rows"],
-      ],
-      description: "A deep OFFSET page reads and discards over a million rows; a keyset page seeks the index and reads 20.",
-    },
-    takeaway: "Keyset reads only the page, at the cost of no jump-to-page.",
-  },
-];
-
-const OVERVIEW = base({
-  short: "Start here",
-  tag: "PROBLEM",
-  title: "The orders page got slow",
-  overview: {
-    title: "What is the first fix for a slow database?",
-    context:
-      "The orders table has grown to 1,000,000 rows. The customer’s orders page now takes 400 ms, page 50,000 of the admin list times out, and after autoscaling the app starts getting “too many connections”. Measure first, then ask whether the database reads too much, is asked too often, or has run out of connections.",
-    options: [
-      {
-        name: "Add an index",
-        interaction: "A sorted copy of some columns pointing to rows.",
-        useWhen: "A selective filter or sort on a read-heavy table, confirmed with EXPLAIN.",
-        poorFit: "Tiny tables, low-selectivity columns, write-heavy tables with many indexes already.",
-        example: "An index on orders.customer_id turns a 1,000,000-row scan into a few page reads.",
-        benefit: "Lookups grow with log n, not n.",
-        cost: "Every write updates the index, and it takes storage.",
-        limitation: "Composite indexes serve only their leftmost prefix.",
-      },
-      {
-        name: "Rewrite the query",
-        interaction: "Ask fewer times and read fewer rows.",
-        useWhen: "N+1 loops or deep OFFSET pages.",
-        poorFit: "A single query that is already using a good index.",
-        example: "Batch 50 item queries into one IN list; page by WHERE id < last instead of OFFSET.",
-        benefit: "51 round trips become 2; deep pages read 20 rows.",
-        cost: "A code change, and keyset has no jump-to-page.",
-        limitation: "Needs an index on the key to pay off.",
-      },
-      {
-        name: "Size the pool",
-        interaction: "Reuse a bounded set of connections.",
-        useWhen: "Connection errors or waits, especially after scaling out.",
-        poorFit: "Slow queries: a bigger pool only queues more of them.",
-        example: "50 pods × pool 20 = 1,000 against max 100: cap it and add PgBouncer.",
-        benefit: "No refusals and no connection storms.",
-        cost: "One more component to run.",
-        limitation: "Adds no database capacity.",
-      },
-    ],
-    stages: [
-      { label: "B-tree", summary: "Log n page reads instead of n rows." },
-      { label: "Composite", summary: "Leftmost prefix, equality before range." },
-      { label: "EXPLAIN", summary: "See the plan; EXPLAIN ANALYZE runs it." },
-      { label: "Pool", summary: "Instances × pool under max connections." },
-    ],
-    comparisons: [
-      {
-        label: "Read less or ask less?",
-        question: "Is one query slow, or are there too many queries?",
-        cases: [
-          {
-            situation: "EXPLAIN ANALYZE shows a Seq Scan reading 1,000,000 rows to return 48.",
-            choice: "Add an index",
-            path: ["EXPLAIN ANALYZE", "Seq Scan found", "Index on customer_id"],
-            benefit: "The query drops from about 400 ms to under 1 ms (illustrative).",
-            cost: "Every insert now updates one more tree.",
-          },
-          {
-            situation: "Each item query takes 1 ms, but the page runs 51 of them.",
-            choice: "Batch the queries",
-            path: ["50 single queries", "One IN list", "2 round trips"],
-            benefit: "Round trips drop from 51 to 2.",
-            cost: "A larger result set and a code change.",
-          },
-        ],
-        exercise: {
-          prompt:
-            "After autoscaling to 50 pods, each with a pool of 20, the app sees “too many connections” (max 100). What do you change?",
-          choices: [
-            {
-              label: "Cap pods × pool and add PgBouncer",
-              consequence:
-                "Clients share about 90 server connections and refusals stop. One more component to run; no extra capacity.",
-            },
-            { label: "Raise each pod’s pool to 40", consequence: "Now 2,000 connections chase 100 slots. The errors get worse." },
-            {
-              label: "Add an index",
-              consequence: "Indexes make queries read less; they do not change how many connections you open.",
-            },
-          ],
-        },
-      },
-    ],
-  },
-  text: [
-    "Most slow databases are reading too many rows, being asked too many times, or out of connections. Each has a different first fix.",
-    "Compare the three fixes, then decide what to change after autoscaling. Postgres is the reference engine; MySQL InnoDB is similar.",
-  ],
-  metrics: { rows: ["1,000,000", "bad"], trips: ["51"], conns: ["1,000 vs 100", "bad"] },
-  learned: 0,
-});
-
 export const databaseIndexingLesson: Lesson = {
   slug: "database-indexing-optimization",
   title: "Database Indexing, Query Optimization & Connection Pooling",
   subtitle: "Make the database read less, ask it fewer times, and not run out of connections",
   level: "Intermediate",
   minutes: 14,
+  noLegend: true,
   nodes: [
     { id: "q", label: "Query", sub: "WHERE id = 42", shape: "laptop", color: "client", u: 0, v: 2 },
     { id: "tbl", label: "Table", sub: "1,000,000 rows", shape: "cyl", color: "db", u: 8, v: 10 },
@@ -662,277 +433,722 @@ export const databaseIndexingLesson: Lesson = {
     { id: "conns", label: "Connections", icon: "server" },
   ],
   learn: [
-    "Say an index is a sorted copy of some columns pointing to rows, and why lookups grow with log n",
-    "Apply leftmost prefix, put equality before range, and know what covering means and what indexes cost",
-    "Read a plan: Seq Scan, Index Scan, Index Only Scan, estimates vs actuals, and that EXPLAIN ANALYZE runs the query",
-    "Fix N+1 with batching and deep OFFSET with keyset pagination",
-    "Size a pool so instances x pool stays under max connections",
-    "Pick the right first fix for a slow query or load symptom",
+    "Tell the 3 pillars apart: Database Indexing (read less), Query Optimization (ask smarter & fewer times), and Connection Pooling (share DB lanes safely)",
+    "Design B-tree, composite (equality-first, range-last), and covering (INCLUDE) indexes—knowing their write tax and CREATE INDEX CONCURRENTLY",
+    "Optimize queries by batching N+1 loops, catching WHERE LOWER(email) traps, and reading EXPLAIN vs EXPLAIN ANALYZE safely",
+    "Replace slow deep OFFSET paging with constant-time Keyset (cursor) pagination and explain its UX trade-off",
+    "Size a connection pool (pods × pool ≤ max_connections) and know when PgBouncer transaction pooling helps—and its caveats",
+    "Deliver a clear 30-second interview answer tying Database Indexing, Query Optimization, and Connection Pooling together",
   ],
   steps: [
-    OVERVIEW,
     base({
-      short: "B-tree",
-      tag: "TECHNIQUE",
-      title: "Scan every row, or walk a few pages",
-      show: ["q", "tbl", "idx", "leaf"],
+      short: "3 Pillars",
+      tag: "PROBLEM",
+      title: "3 pillars that keep a database fast under load",
       text: [
-        "An <b>index</b> is a sorted copy of some columns, each entry pointing to its row. A <b>B-tree</b> keeps it shallow: with about 100 keys per page, 1,000,000 rows need about 3 page reads (illustrative).",
-        "Lookup cost grows with <b>log of the rows</b>. A full scan grows with <b>the rows</b>. 1,000 times more rows adds only 1 or 2 more page reads to a lookup.",
-        "Because leaves are sorted and linked, a <b>range</b> or ORDER BY walks along them. Tap the three stages.",
+        "When an orders page suddenly crawls, the fix almost always belongs to one of three core pillars: Database Indexing (read fewer rows), Query Optimization (send smarter, fewer queries), or Connection Pooling (share open DB lanes safely).",
+        "Tap each pillar on the left to see what breaks without it, how it works, and where we dive in next.",
+      ],
+      learned: 0,
+      scene: {
+        kind: "indexing-causes",
+        fill: true,
+        expand: true,
+        promoteMoment: true,
+        sectionLabel: "3 core pillars",
+        moments: [
+          {
+            label: "1 · Database Indexing",
+            html: true,
+            text: [
+              rpPill("Pillar 1 · Read fewer rows", "info"),
+              rpFlow("1,000,000 rows read", "3 B-tree page reads (~4 ms)", "ok"),
+              rpCard(
+                "tip",
+                "Think of it like…",
+                "Using the <b>alphabetical index at the back of a 1,000-page textbook</b> instead of flipping through every single page to find one topic.",
+              ),
+              rpCard(
+                "what",
+                "What Database Indexing solves",
+                "Without an index on <code>customer_id</code>, Postgres runs a <b>full table scan</b> (<code>Seq Scan</code>) and reads all 1,000,000 rows on disk just to return 48. A <b>B-tree index</b> jumps straight to those rows in ~3 page reads (tiny disk blocks).",
+              ),
+              rpCard(
+                "good",
+                "What you’ll master in Step 2",
+                "B-tree 3-hop lookups, multi-column <b>leftmost prefix</b> ordering, <b>covering indexes</b> (<code>INCLUDE</code>), write cost, and zero-downtime <code>CREATE INDEX CONCURRENTLY</code>.",
+              ),
+            ].join(""),
+          },
+          {
+            label: "2 · Query Optimization",
+            html: true,
+            text: [
+              rpPill("Pillar 2 · Ask smarter & fewer times", "warn"),
+              rpFlow("51 N+1 trips + deep OFFSET", "2 batched trips + Keyset cursor", "ok"),
+              rpCard(
+                "tip",
+                "Think of it like…",
+                "Taking <b>one shopping cart</b> instead of 50 separate store trips—and putting a <b>bookmark</b> in your book instead of re-counting 10,000 pages every time you turn a page.",
+              ),
+              rpCard(
+                "what",
+                "What Query Optimization solves",
+                "Even well-indexed tables crawl if your app fires <b>N+1 query loops</b> (51 round trips for one screen), wraps indexed columns in functions like <code>WHERE LOWER(email)</code>, or uses deep <code>OFFSET</code> that reads and discards 200,000 rows.",
+              ),
+              rpCard(
+                "good",
+                "What you’ll master in Steps 3 & 4",
+                "Batching N+1 with <code>IN (…)</code> or <code>JOIN</code>, reading <code>EXPLAIN ANALYZE</code> safely, knowing when a <code>Seq Scan</code> is right, and switching deep <code>OFFSET</code> to <b>Keyset pagination</b>.",
+              ),
+            ].join(""),
+          },
+          {
+            label: "3 · Connection Pooling",
+            html: true,
+            text: [
+              rpPill("Pillar 3 · Share open DB lanes safely", "ok"),
+              rpFlow("50 pods × 20 = 1,000 conns", "PgBouncer → 40 shared DB lanes", "ok"),
+              rpCard(
+                "tip",
+                "Think of it like…",
+                "A restaurant <b>host stand</b> seating 400 waiting guests across 40 open tables the instant a table finishes—instead of letting 1,000 people storm the kitchen at once.",
+              ),
+              rpCard(
+                "what",
+                "What Connection Pooling solves",
+                "Every app pod (running app server instance) opens its own database connections. When autoscaling spins up 50 pods, <code>50 × 20 = 1,000</code> smashes into Postgres’s default <code>max_connections = 100</code>—or one slow query hogs every open lane.",
+              ),
+              rpCard(
+                "good",
+                "What you’ll master in Step 5",
+                "Pool sizing math (<code>pods × pool ≤ max_connections</code>), why slow queries jam healthy pools, and how <code>PgBouncer</code> transaction pooling multiplexes hundreds of clients safely.",
+              ),
+            ].join(""),
+          },
+        ],
+      },
+    }),
+    base({
+      short: "Indexing",
+      tag: "TECHNIQUE",
+      title: "Database Indexing: how a B-tree turns 1M rows into 3 hops",
+      text: [
+        "Pillar 1 is Database Indexing: a sorted shortcut copy of one or more columns that points directly to each table row. A B-tree keeps that shortcut super shallow so even a million rows take only ~3 page hops.",
+        "Walk through all 5 stages—from full scan to composite order, covering indexes, and the write tax.",
       ],
       learned: 1,
-      focus: [
-        {
-          id: "scan",
-          label: "1 · No index",
-          text: "Every row is read to find one.",
-          view: {
-            flows: [{ from: "q", to: "tbl", kind: "heavy", count: 3, speed: 0.4, label: "reads every row" }],
-            badges: { tbl: { text: "1,000,000 read", tone: "bad" } },
-            state: { idx: "ghost", leaf: "ghost" },
-            metrics: { rows: ["1,000,000", "bad"] },
+      flowOverview: {
+        buttonLabel: "View full flow",
+        title: "How a B-tree index finds your row",
+        subtitle: "From a user’s SQL query to the exact table row in ~3 page hops.",
+        chain: ["User query", "Root", "Branch", "Leaf", "Table row"],
+        items: [
+          {
+            badge: "1",
+            label: "User query",
+            detail: "App sends WHERE customer_id = 42. Postgres checks if a B-tree index starts with customer_id.",
+            tone: "info",
           },
-        },
-        {
-          id: "tree",
-          label: "2 · B-tree",
-          text: "About 3 page reads, then one row.",
-          view: {
-            flows: [
-              { from: "q", to: "idx", kind: "lookup", count: 1, speed: 0.4, label: "3 page reads" },
-              { from: "idx", to: "tbl", kind: "lookup", count: 1, speed: 0.4 },
-            ],
-            badges: { tbl: { text: "1 row", tone: "good" } },
-            state: { leaf: "ghost" },
-            metrics: { rows: ["~4", "good"] },
+          {
+            badge: "2",
+            label: "Root page",
+            detail: "One tiny top signpost splits the whole table into big ranges (e.g. 1–300k, 300k–700k, 700k–1M).",
+            tone: "info",
           },
-        },
-        {
-          id: "range",
-          label: "3 · Range",
-          text: "Find the start, then walk sorted leaves.",
-          view: {
-            flows: [
-              { from: "q", to: "idx", kind: "lookup", count: 1, speed: 0.4, label: "find start" },
-              { from: "idx", to: "leaf", kind: "lookup", count: 2, speed: 0.4, label: "walk in order" },
-            ],
-            badges: { leaf: { text: "already sorted", tone: "good" } },
-            state: { tbl: "ghost" },
-            metrics: { rows: ["~3 + matches", "good"] },
+          {
+            badge: "3",
+            label: "Branch page",
+            detail: "Follows the matching pointer one level down to narrow straight to the 1–100 bucket.",
+            tone: "info",
           },
-        },
-      ],
+          {
+            badge: "4",
+            label: "Sorted leaf page",
+            detail: "Finds key 42 in sorted order. Leaves are linked side-by-side, so ranges and ORDER BY just walk right.",
+            tone: "ok",
+          },
+          {
+            badge: "5",
+            label: "Table row (heap fetch)",
+            detail: "Jumps directly to the row’s address—or skips this hop completely if a covering index (INCLUDE) already has the columns.",
+            tone: "ok",
+          },
+        ],
+      },
+      scene: {
+        kind: "indexing-btree",
+        fill: true,
+        expand: true,
+        promoteMoment: true,
+        sectionLabel: "Database indexing",
+        moments: [
+          {
+            label: "1 · No index: Full table scan",
+            html: true,
+            text: [
+              rpPill("Slow · Linear O(n)", "bad"),
+              rpFlow("WHERE customer_id = 42", "1,000,000 rows checked", "bad"),
+              rpCard(
+                "tip",
+                "Think of it like…",
+                "Looking for the word <i>“indexing”</i> in a textbook that has <b>no back-of-book index</b>—you read every page from page 1 until the end.",
+              ),
+              rpCard(
+                "what",
+                "Why it gets worse as you grow",
+                "In a <b>full table scan</b> (<code>Seq Scan</code>), doubling the table doubles the wait time. At 1,000,000 rows, finding 48 orders takes hundreds of milliseconds.",
+              ),
+            ].join(""),
+          },
+          {
+            label: "2 · B-tree lookup: 3 hops to the row",
+            html: true,
+            text: [
+              rpPill("Fast · Logarithmic O(log n)", "ok"),
+              rpFlow("Root → Branch → Leaf", "3 page reads + 1 row", "ok"),
+              rpCard(
+                "tip",
+                "Think of it like…",
+                "Opening a textbook’s <b>alphabetical index</b>: jump to “I”, scan to “Indexing”, and flip straight to page 214.",
+              ),
+              rpCard(
+                "what",
+                "Why B-trees stay shallow",
+                "Each B-tree page (tiny disk block) holds ~100 sorted keys. So 1,000,000 rows fit in just <b>3 levels</b> (<code>100³ = 1,000,000</code>). Even 1,000× more rows adds only 1–2 extra hops!",
+              ),
+              rpCard(
+                "good",
+                "Bonus: Range queries & sorting",
+                "Because the bottom <b>leaf pages</b> are sorted and linked together, finding a date range just seeks the start and walks sideways.",
+              ),
+            ].join(""),
+          },
+          {
+            label: "3 · Multi-column index: Leftmost prefix rule",
+            html: true,
+            text: [
+              rpPill("Column order matters!", "info"),
+              rpFlow("INDEX (customer_id, created_at)", "Equality first, range last", "ok"),
+              rpCard(
+                "tip",
+                "Think of it like…",
+                "A phonebook sorted by <b>(Last Name, First Name)</b>. You can look up <i>Patel</i>, or <i>Patel, Asha</i>—but you <b>cannot</b> quickly find every <i>Asha</i> without knowing the last name.",
+              ),
+              rpCard(
+                "what",
+                "The leftmost prefix rule",
+                "An index on <code>(a, b)</code> speeds up <code>WHERE a = 5</code> and <code>WHERE a = 5 AND b = 7</code>, but filtering on <code>b</code> alone skips the tree and scans almost everything.",
+              ),
+              rpCard(
+                "why",
+                "Golden rule for ordering",
+                "Put <b>exact-match columns first</b> (<code>=</code>), and the <b>range column last</b> (<code>&gt;</code>, <code>BETWEEN</code>): e.g. <code>(customer_id, created_at)</code>.",
+              ),
+            ].join(""),
+          },
+          {
+            label: "4 · Covering index: Skip the table visit",
+            html: true,
+            text: [
+              rpPill("Zero table hops · Index Only Scan", "ok"),
+              rpFlow("INDEX (customer_id) INCLUDE (total)", "0 heap fetches", "ok"),
+              rpCard(
+                "tip",
+                "Think of it like…",
+                "A library catalog card that already prints the <b>book’s summary right on the card</b>—you get your answer without walking to the shelves.",
+              ),
+              rpCard(
+                "what",
+                "How a covering index works",
+                "Normally, after finding a key in the leaf, Postgres visits the main table (a <b>heap fetch</b>) to grab other columns. Adding <code>INCLUDE (total)</code> stores <code>total</code> right in the leaf so Postgres runs an <b>Index Only Scan</b>.",
+              ),
+              rpCard(
+                "bad",
+                "Small caveat",
+                "Only add small columns you select on hot queries—bloating leaves makes the index bigger and slower to cache.",
+              ),
+            ].join(""),
+          },
+          {
+            label: "5 · The write tax & safe rollout",
+            html: true,
+            text: [
+              rpPill("Every index slows writes", "warn"),
+              rpFlow("1 INSERT on 12 indexes", "1 table write + 12 tree updates", "warn"),
+              rpCard(
+                "tip",
+                "Think of it like…",
+                "Adding a new book to a library that keeps <b>12 different paper catalogs</b>—you have to update all 12 binders every time one book arrives.",
+              ),
+              rpCard(
+                "what",
+                "When to skip an index",
+                "Read-heavy tables earn indexes; write-heavy tables pay for each one. Skip <b>tiny tables</b> (fits on 1 page) and <b>low-selectivity columns</b> (like a boolean <code>is_active</code> where 90% match).",
+              ),
+              rpCard(
+                "good",
+                "Production rollout pro tip",
+                "Build new indexes on live tables with <code>CREATE INDEX CONCURRENTLY</code> so writes aren’t blocked. Index foreign keys (the ID columns linking child rows to parent tables) you join on, and drop unused indexes via <code>pg_stat_user_indexes</code> (Postgres’s index-usage view).",
+              ),
+            ].join(""),
+          },
+        ],
+      },
     }),
     base({
-      short: "Index lab",
+      short: "EXPLAIN & N+1",
       tag: "TECHNIQUE",
-      title: "Which index serves which query",
+      title: "Query Optimization (Part 1): fix N+1 loops & read EXPLAIN",
       text: [
-        "<b>9 frames</b>, press the arrow. A table of 1,000,000 rows has columns a, b, c. Watch <b>entries examined</b> and <b>heap fetches</b> as the index and the query change (illustrative counts).",
-        "Think of a phone book sorted by last name, then first name: look up a last name, or both, never a first name alone. That is the <b>leftmost prefix</b>: (a, b) serves a, and a with b, not b alone. Put <b>equality columns first</b>, the range column last (Postgres: leading equalities plus the first range narrow the scan).",
-        "A <b>covering</b> index (INCLUDE) answers from the index alone; recently changed rows still need a heap visit (visibility map).",
+        "Pillar 2 starts with Query Optimization for round trips and execution plans: even perfectly indexed queries make a page slow if your code fires them inside a loop or silently disables the index.",
+        "Step through all 4 stages to batch N+1 loops, run EXPLAIN ANALYZE safely, and catch index-breaking SQL traps.",
       ],
       learned: 2,
-      metrics: { rows: ["Depends on the prefix"], trips: ["1"], conns: ["—"] },
-      sim: INDEX_LAB_SIM,
+      scene: {
+        kind: "indexing-nplus1",
+        fill: true,
+        expand: true,
+        promoteMoment: true,
+        sectionLabel: "Query optimization · Part 1",
+        moments: [
+          {
+            label: "1 · The N+1 query loop",
+            html: true,
+            text: [
+              rpPill("Hidden latency killer", "bad"),
+              rpFlow("1 orders query + 50 item queries", "51 round trips", "bad"),
+              rpCard(
+                "tip",
+                "Think of it like…",
+                "Walking to the grocery store <b>50 separate times</b> to pick up 1 item per trip—even if the store is 1 minute away, 50 trips take almost an hour.",
+              ),
+              rpCard(
+                "what",
+                "Why it sneaks into code",
+                "You run <code>1</code> query to load 50 orders, then a <code>for</code> loop (or an ORM lazy loader — code that silently auto-fetches related rows one by one) fires <code>1</code> query per order. Every single query looks “fast” alone, yet the page waits for <b>51 network round trips</b>.",
+              ),
+            ].join(""),
+          },
+          {
+            label: "2 · Fix: Batch with IN (…) or JOIN",
+            html: true,
+            text: [
+              rpPill("51 trips → 2 trips", "ok"),
+              rpFlow("WHERE order_id IN (…50 ids)", "2 round trips total", "ok"),
+              rpCard(
+                "tip",
+                "Think of it like…",
+                "Bringing <b>one shopping cart</b> and grabbing all 50 items in a single visit.",
+              ),
+              rpCard(
+                "what",
+                "How to batch cleanly",
+                "Collect the 50 order IDs from query 1, then send <b>1 batched query</b>: <code>SELECT * FROM items WHERE order_id IN (1, 2, …, 50)</code> (or use a <code>JOIN</code>, or a batcher like GraphQL DataLoader). Make sure the foreign key <code>items.order_id</code> has an index!",
+              ),
+            ].join(""),
+          },
+          {
+            label: "3 · EXPLAIN ANALYZE & index-breaking traps",
+            html: true,
+            text: [
+              rpPill("Measure before guessing", "info"),
+              rpFlow("EXPLAIN ANALYZE SELECT …", "Real plan + actual rows & ms", "ok"),
+              rpCard(
+                "tip",
+                "Think of it like…",
+                "<code>EXPLAIN</code> is a GPS <b>route preview</b> (an estimate). <code>EXPLAIN ANALYZE</code> actually <b>drives the car</b> and clocks the real time.",
+              ),
+              rpCard(
+                "what",
+                "What to spot in the plan",
+                "Check the scan node (<code>Seq Scan</code> vs <code>Index Scan</code> vs <code>Index Only Scan</code>) and watch for traps that silently disable a normal B-tree index: wrapping a column in a function like <code>WHERE LOWER(email) = …</code> or a leading wildcard <code>LIKE '%shoe'</code>.",
+              ),
+              rpCard(
+                "bad",
+                "Critical safety warning!",
+                "Because <code>EXPLAIN ANALYZE</code> <b>actually runs the query</b>, testing an <code>UPDATE</code> or <code>DELETE</code> will really change data! Always wrap writes in <code>BEGIN; EXPLAIN ANALYZE …; ROLLBACK;</code>.",
+              ),
+            ].join(""),
+          },
+          {
+            label: "4 · When a Seq Scan is RIGHT (and stale stats)",
+            html: true,
+            text: [
+              rpPill("Not every Seq Scan is a bug", "ok"),
+              rpFlow("200-row table OR 90% match", "Seq Scan beats Index Scan", "ok"),
+              rpCard(
+                "tip",
+                "Think of it like…",
+                "Reading a 1-page café menu from top to bottom—flipping to an index for 20 items would actually take <b>longer</b>.",
+              ),
+              rpCard(
+                "what",
+                "Two cases where Postgres rightly ignores an index",
+                "1) <b>Tiny tables</b> (e.g. 200 countries fit in one disk page). 2) <b>Low-selectivity filters</b> (e.g. <code>WHERE is_active = true</code> matches 90% of rows). Also compare <b>estimated vs actual rows</b> in <code>EXPLAIN ANALYZE</code>: a huge gap means stale table stats (Postgres’s row-count cheat sheet) — refresh them with <code>ANALYZE orders</code>.",
+              ),
+            ].join(""),
+          },
+        ],
+      },
     }),
     base({
-      short: "Index cost",
+      short: "Sort & Page",
       tag: "TECHNIQUE",
-      title: "Every index is paid for on writes",
+      title: "Query Optimization (Part 2): sorting rows & Keyset paging",
       text: [
-        "Open <b>Comparison table</b> and reveal each row. <b>Read-heavy tables earn indexes; write-heavy ones pay for each.</b> Every insert and delete changes every index. An update does too, unless it leaves the indexed columns alone.",
-        "Indexes also take storage and memory. Do not index a <b>low-selectivity</b> column (a boolean, a status with 3 values): the planner scans anyway. Skip <b>tiny tables</b>. A rare value can earn a partial index.",
-        "Primary and unique keys get an index automatically. Index foreign keys you join on.",
+        "Query Optimization also means never sorting or throwing away thousands of rows just to render one screen. Watch how ORDER BY, LIMIT, and OFFSET behave—then see why deep pages time out and how Keyset pagination keeps every page instant.",
+        "Use the live table playback on the left to trace rows moving from the orders table to the screen.",
       ],
       learned: 3,
-      exchanges: [exchanges.insertOne, exchanges.insertMany],
-      metrics: { rows: ["Fewer on reads"], trips: ["1"], conns: ["—"] },
-      board: {
-        mode: "columns",
-        prompt: "No index, one index, many indexes",
-        columns: [
-          { id: "none", label: "No index" },
-          { id: "one", label: "One index" },
-          { id: "many", label: "Many indexes (12)" },
-        ],
-        cards: [
-          { id: "n1", text: "Full scan: slow as table grows", col: "none" },
-          { id: "n2", text: "Cheapest: one table write", col: "none" },
-          { id: "n3", text: "Table only", col: "none" },
-          { id: "n4", text: "Tiny tables, bulk loads", col: "none" },
-          { id: "o1", text: "Fast on its columns", col: "one" },
-          { id: "o2", text: "One more tree to update", col: "one" },
-          { id: "o3", text: "One extra sorted copy", col: "one" },
-          { id: "o4", text: "Selective, read-heavy columns", col: "one" },
-          { id: "m1", text: "Fast for many query shapes", col: "many" },
-          { id: "m2", text: "Each write updates 12 trees", col: "many" },
-          { id: "m3", text: "Indexes can outgrow the table", col: "many" },
-          { id: "m4", text: "Rarely: drop unused ones", col: "many" },
-        ],
-        compare: {
-          rows: ["Read", "Write", "Storage", "When it fits"],
-          reveal: true,
-          guided: true,
-          notes: [
-            "Reads are the reason to index at all.",
-            "Write cost is the price. 12 indexes means about 13 writes per insert.",
-            "Storage and cache memory go to index pages too.",
-            "Check usage (pg_stat_user_indexes) before adding more.",
-          ],
-          summary: {
-            title: "Say it",
-            points: [
-              "Read-heavy tables earn indexes; write-heavy ones pay for each.",
-              "Low-selectivity columns and tiny tables do not benefit.",
-              "NoSQL secondary indexes: see sql-vs-nosql-modeling.",
-            ],
-          },
-        },
-      },
-    }),
-    base({
-      short: "Diagnose",
-      tag: "TECHNIQUE",
-      title: "Ask the database what it did, then ask it less",
-      simChapters: [
-        {
-          label: "Read the plan",
-          instruction:
-            "Step through 8 frames. Read the node (Seq Scan, Index Scan, Index Only Scan, Bitmap), the cost in arbitrary units, and estimated against actual rows and loops.",
-          sim: EXPLAIN_SIM,
-        },
-        {
-          label: "N+1 and paging",
-          instruction:
-            "Step through 8 frames. First 1 query for 50 orders plus 50 for their items, then batched into 2. Then OFFSET reading and discarding skipped rows against keyset reading only the page.",
-          sim: PAGING_SIM,
-        },
-        {
-          label: "Query playback",
-          instruction:
-            "Predict which three orders dispatch will see. Follow the sort and page cut, then change the direction or offset.",
-          sim: ORDER_PAGE_SIM,
-        },
-      ],
-      text: [
-        "Start from the slow query log or pg_stat_statements, then run <code>EXPLAIN</code>. Plain EXPLAIN estimates; <b>EXPLAIN ANALYZE runs the query</b>, so wrap writes in BEGIN and ROLLBACK. A Seq Scan on a small table or a 90% filter is correct, not a bug.",
-        "<b>N+1</b>: 51 round trips; batch with a join or an IN list to get 2. <b>OFFSET</b> reads and discards every skipped row; <b>keyset</b> (WHERE id &lt; last LIMIT n, with an index) reads only n, with no jump-to-page. For DataLoader in GraphQL, see api-communication-fundamentals.",
-      ],
-      learned: 5,
-      metrics: { rows: ["Estimated vs actual"], trips: ["51 → 2"], conns: ["—"] },
-    }),
-    base({
-      short: "Pool",
-      tag: "TECHNIQUE",
-      title: "Connections are scarce: reuse a bounded pool",
-      text: [
-        "Opening a connection is expensive, and Postgres defaults to <b>max_connections = 100</b>, each a server process (illustrative). So apps reuse a <b>pool</b>. Rule: <b>instances x pool size &lt;= max</b>, with headroom.",
-        "Needed concurrency is about <b>throughput x query time</b>: 500 req/s x 20 ms = 10 connections per pod. A full pool makes requests wait.",
-        "Try each switch. At scale use an external pooler (PgBouncer, RDS Proxy): it shares few server connections among many clients but adds no capacity. A bigger pool never fixes a slow query.",
-      ],
-      learned: 5,
-      metrics: { rows: ["—"], trips: ["—"], conns: ["Instances × pool ≤ max"] },
-      sim: POOL_SIM,
-    }),
-    base({
-      short: "Choose",
-      tag: "SOLUTION",
-      title: "Right fix, right order",
-      compare: {
-        subject: "The orders database",
-        question: "What does the measurement say, and what is the cheapest fix?",
-        cases: [
+      flowOverview: {
+        buttonLabel: "View full flow",
+        title: "From unsorted table to fast pagination",
+        subtitle: "Why ORDER BY + OFFSET slows down on deep pages, and how Keyset fixes it.",
+        chain: ["Orders list", "ORDER BY", "LIMIT/OFFSET", "Keyset fix"],
+        items: [
           {
-            title: "Filter on a non-leading column",
-            signal: "Seq Scan despite an index",
-            bestFit: "Index led by that column",
-            situation: "Index (a, b) exists, but the query filters on b alone.",
-            rationale: "A composite index seeks only on its leftmost prefix. Accept one more tree to update on every write.",
-            reconsider: "If a is rarely queried, reorder to (b, a) instead of adding a second index.",
-            exchange: exchanges.indexScan,
+            badge: "1",
+            label: "Orders list",
+            detail: "Rows sit in the table in whatever order they were inserted—not sorted by boxes or created_at.",
+            tone: "info",
           },
           {
-            title: "List endpoint does 1 + N",
-            signal: "51 queries per page",
-            bestFit: "Batch with IN or a join",
-            situation: "The orders page runs one query per order for its items.",
-            rationale: "Fast queries still cost 51 round trips. Accept a bigger result set; index the foreign key.",
-            reconsider: "If the items rarely change, cache them after batching.",
-            exchange: exchanges.batched,
+            badge: "2",
+            label: "ORDER BY sort",
+            detail: "Without a matching index, Postgres must sort rows first. With an index on the sort column, leaves are already in order.",
+            tone: "info",
           },
           {
-            title: "Offset page 50,000 is slow",
-            signal: "Rows read grow with the page",
-            bestFit: "Keyset pagination",
-            situation: "The admin list uses OFFSET 1,000,000 LIMIT 20.",
-            rationale:
-              "OFFSET reads and discards every skipped row; a replica copies the same slow query. Accept no jump-to-page.",
-            reconsider: "If users truly need page numbers, cap how deep they can go.",
-            exchange: exchanges.keyset,
+            badge: "3",
+            label: "LIMIT / OFFSET cut",
+            detail: "OFFSET 199,980 LIMIT 20 still reads and throws away 199,980 rows to hand back 20—work grows linearly with page number.",
+            tone: "bad",
           },
           {
-            title: "Connection errors after autoscale",
-            signal: "Pods × pool above max",
-            bestFit: "Cap pools + PgBouncer",
-            situation: "50 pods × pool 20 = 1,000 connections against max 100.",
-            rationale: "A bigger pool makes it worse. A pooler stops refusals. Accept one more hop to run and monitor.",
-            reconsider: "If queries are slow, the pool fills anyway: fix the queries first.",
-            exchange: exchanges.pooler,
+            badge: "4",
+            label: "Keyset (cursor) fix",
+            detail: "WHERE id < last_id ORDER BY id DESC LIMIT 20 seeks straight to the bookmark via the index and reads only 20 rows on any page.",
+            tone: "ok",
           },
         ],
       },
-      text: [
-        "Measure first, then change one thing. Slow query order: <b>index or rewrite</b>, <b>batch</b>, <b>cache</b>, then <b>replicas</b> or <b>sharding</b>. Connection errors: fix the <b>pool</b> first.",
-        "Select each situation and name the cost. A write-heavy table with 12 indexes is the opposite case: drop the unused ones first.",
-      ],
-      learned: 6,
-      metrics: { rows: ["Measured"], trips: ["Batched"], conns: ["Capped"] },
+      scene: {
+        kind: "indexing-paging",
+        fill: true,
+        expand: true,
+        promoteMoment: true,
+        sectionLabel: "Query optimization · Part 2",
+        orderPageDb: ORDER_PAGE_SIM,
+        moments: [
+          {
+            label: "1 · Sorting with ORDER BY",
+            html: true,
+            text: [
+              rpPill("Order before cutting", "info"),
+              rpFlow("Table rows → ORDER BY boxes DESC", "Sorted list ready to slice", "info"),
+              rpCard(
+                "tip",
+                "Think of it like…",
+                "Sorting a stack of delivery slips by box count before handing the top 3 urgent slips to the driver.",
+              ),
+              rpCard(
+                "what",
+                "Index makes sorting free",
+                "Without an index on the sort column, Postgres reads all matching rows and sorts them in memory (or disk). With a B-tree index, leaves are <b>already linked in sorted order</b>—just read straight off the top.",
+              ),
+            ].join(""),
+          },
+          {
+            label: "2 · Shallow pages: LIMIT & small OFFSET",
+            html: true,
+            text: [
+              rpPill("Fine on page 1–5", "ok"),
+              rpFlow("LIMIT 3 OFFSET 0", "Reads 3 rows → instant", "ok"),
+              rpCard(
+                "tip",
+                "Think of it like…",
+                "Flipping past the first 3 pages of a menu to see page 2—barely any effort.",
+              ),
+              rpCard(
+                "what",
+                "Why OFFSET looks fine in dev",
+                "On a small test database or page 1–5, <code>LIMIT 20 OFFSET 40</code> only skips 40 rows. Everything feels snappy—until your table hits a million rows and someone opens page 10,000.",
+              ),
+            ].join(""),
+          },
+          {
+            label: "3 · The deep OFFSET trap",
+            html: true,
+            text: [
+              rpPill("Linear slowdown · Timeouts!", "bad"),
+              rpFlow("OFFSET 199,980 LIMIT 20", "200,000 rows read & discarded", "bad"),
+              rpCard(
+                "tip",
+                "Think of it like…",
+                "Throwing away the first <b>10,000 pages</b> of a book onto the floor every time you want to read page 10,001.",
+              ),
+              rpCard(
+                "what",
+                "Why even an index cannot save deep OFFSET",
+                "Postgres still has to walk and count 199,980 entries one by one just to know where row 199,981 starts. Adding a read replica (a read-only copy of your DB) only copies the exact same slow scan!",
+              ),
+            ].join(""),
+          },
+          {
+            label: "4 · Keyset (cursor) pagination fix",
+            html: true,
+            text: [
+              rpPill("Constant speed · Any page!", "ok"),
+              rpFlow("WHERE id < last_id LIMIT 20", "Seeks index → 20 rows read", "ok"),
+              rpCard(
+                "tip",
+                "Think of it like…",
+                "Putting a <b>bookmark</b> on the last row you saw. Next time, open straight to the bookmark and read the next 20 lines.",
+              ),
+              rpCard(
+                "what",
+                "How keyset works",
+                "Pass the last seen ID (<code>WHERE id &lt; 98231 ORDER BY id DESC LIMIT 20</code>). The B-tree seeks straight to <code>98231</code> and reads just 20 rows—whether it is page 2 or page 50,000.",
+              ),
+              rpCard(
+                "bad",
+                "Trade-off to mention in interviews",
+                "<b>No “jump to page 47”</b> button (only Next/Previous or infinite scroll), and the sort key must be unique and stable — pair <code>(created_at, id)</code> so rows with the same timestamp never get skipped or duplicated.",
+              ),
+            ].join(""),
+          },
+        ],
+      },
     }),
     base({
-      short: "Interview answer",
+      short: "Conn Pooling",
+      tag: "TECHNIQUE",
+      title: "Connection Pooling: keep pods × pool under max",
+      text: [
+        "Pillar 3 is Connection Pooling: every open Postgres connection uses memory and a server process, so the database caps how many can connect at once (often max_connections = 100). Reusing a bounded pool keeps apps fast—until autoscaling multiplies pools past the cap.",
+        "Walk through the 4 pool scenarios to see healthy sizing math, the slow-query jam, oversized pools, and PgBouncer multiplexing.",
+      ],
+      learned: 4,
+      scene: {
+        kind: "indexing-pool",
+        fill: true,
+        expand: true,
+        promoteMoment: true,
+        sectionLabel: "Connection pooling",
+        moments: [
+          {
+            label: "1 · Healthy pool & sizing math",
+            html: true,
+            text: [
+              rpPill("Reuse, don’t reconnect", "ok"),
+              rpFlow("500 req/s × 0.02s query", "10 active conns/pod", "ok"),
+              rpCard(
+                "tip",
+                "Think of it like…",
+                "Keeping <b>10 tollbooth lanes</b> open and staffed instead of building a brand-new booth and tearing it down for every single car.",
+              ),
+              rpCard(
+                "what",
+                "Two formulas to remember",
+                "1) Needed slots per pod ≈ <code>req/s × query_time</code> (500 req/s × 0.02s = <b>10 connections</b>). 2) Safety cap: <b><code>pods × pool_size ≤ max_connections</code></b> (leaving headroom for migrations and admins).",
+              ),
+            ].join(""),
+          },
+          {
+            label: "2 · Slow query jams the entire pool!",
+            html: true,
+            text: [
+              rpPill("Fix the query, not the pool!", "warn"),
+              rpFlow("Query 20 ms → 200 ms (10×)", "10× more slots held → queue piles up", "bad"),
+              rpCard(
+                "tip",
+                "Think of it like…",
+                "If every cashier suddenly takes <b>10× longer</b> to scan groceries, adding more checkout lanes with the same slow scanner just jams the whole store.",
+              ),
+              rpCard(
+                "what",
+                "Why slow queries stall healthy apps",
+                "When a missing index slows a query from 20 ms to 200 ms, each open lane is held 10× longer (10 slots needed becomes 100!). Cranking up the pool size only lets more slow queries thrash Postgres at once. <b>Fix the slow query first!</b>",
+              ),
+            ].join(""),
+          },
+          {
+            label: "3 · Huge pool crashes Postgres",
+            html: true,
+            text: [
+              rpPill("Refused: too many connections", "bad"),
+              rpFlow("10 apps × pool 50 = 500", "Postgres max = 100 (most fail!)", "bad"),
+              rpCard(
+                "tip",
+                "Think of it like…",
+                "Opening 50 new hotel lobbies that all share the same <b>100 parking spots</b>—everyone fights for a spot and most guests get turned away.",
+              ),
+              rpCard(
+                "what",
+                "Why bigger pools make it worse",
+                "Each Postgres connection takes ~10 MB RAM plus lock overhead. During autoscaling (or with huge per-app pools), hundreds of connections smash into <code>max_connections</code> and thrash CPU & RAM.",
+              ),
+            ].join(""),
+          },
+          {
+            label: "4 · PgBouncer multiplexing (fix!)",
+            html: true,
+            text: [
+              rpPill("Multiplexing · Zero refusals", "ok"),
+              rpFlow("400 app clients → PgBouncer", "40 shared Postgres lanes ✓", "ok"),
+              rpCard(
+                "tip",
+                "Think of it like…",
+                "A restaurant <b>host stand</b>: 400 guests wait comfortably in the lobby while the host seats them at 40 tables the instant a table finishes.",
+              ),
+              rpCard(
+                "what",
+                "How PgBouncer saves the database",
+                "In <b>transaction pooling</b> mode, pods hold cheap client connections to <code>PgBouncer</code>, which borrows a real Postgres slot only for the few milliseconds a transaction runs, then hands it to the next pod.",
+              ),
+              rpCard(
+                "bad",
+                "Important transaction-pooling caveats",
+                "A pooler stops connection refusals, but it <b>adds zero DB CPU or disk capacity</b>—and breaks session-only features like prepared statements, temp tables, or <code>SET</code> vars.",
+              ),
+            ].join(""),
+          },
+        ],
+      },
+    }),
+    base({
+      short: "Interview",
       tag: "RECAP",
-      title: "A short answer that shows your reasoning",
-      exchanges: recapDiagrams,
-      explain: [
-        {
-          label: "Evidence",
-          question: "How did you find the problem?",
-          example:
-            "pg_stat_statements pointed at the orders query. EXPLAIN ANALYZE showed a Seq Scan reading 1,000,000 rows for 48 results, with estimates far from actuals.",
-          reasoning:
-            "Plain EXPLAIN only estimates; EXPLAIN ANALYZE runs the query, so wrap writes in BEGIN and ROLLBACK. A Seq Scan on a tiny table is correct, not a bug.",
-        },
-        {
-          label: "Decision",
-          question: "Which index would you add?",
-          example: "WHERE customer_id = 7 AND created_at > now() - interval '30 days'.",
-          reasoning:
-            "A composite index on (customer_id, created_at): equality column first, range last. INCLUDE the selected columns for an Index Only Scan if the query is hot.",
-        },
-        {
-          label: "Change the choice",
-          question: "What if the table is write-heavy, or the errors are connections?",
-          example: "Inserts update 12 indexes; separately, 50 pods × pool 20 exceed max 100.",
-          reasoning:
-            "Drop unused indexes before adding any. For connections, keep instances × pool under max and use PgBouncer; a bigger pool never fixes a slow query.",
-        },
-        {
-          label: "Interview answer",
-          question: "How would you say it in 30 seconds?",
-          example:
-            "“An index is a sorted copy of columns pointing to rows, so lookups cost log n, not n. Composite indexes follow the leftmost prefix, equality columns first. Each index costs writes and storage.”",
-          reasoning:
-            "Add the method: “I check EXPLAIN ANALYZE, fix N+1 by batching, use keyset not OFFSET, and keep instances × pool under max connections.” Next: replication and sharding.",
-        },
-      ],
+      title: "Your 30-second interview whiteboard & top follow-ups",
       text: [
-        "“An index is a sorted copy of columns pointing to rows, so lookups cost log n, not n. Composite indexes follow the leftmost prefix, equality columns first. Each index costs writes and storage.”",
-        "“I check EXPLAIN ANALYZE, fix N+1 by batching, use keyset not OFFSET, and keep instances × pool under max connections. Replicas and sharding come later.”",
+        "Walk through all 3 pillars—Database Indexing, Query Optimization, and Connection Pooling—on the whiteboard, then tap Q1–Q4 to practice the exact follow-ups interviewers love to ask.",
       ],
       learned: 6,
-      metrics: { rows: ["~4", "good"], trips: ["2", "good"], conns: ["90 of 100", "good"] },
+      scene: {
+        kind: "indexing-interview",
+        fill: true,
+        expand: true,
+        promoteMoment: true,
+        sectionLabel: "Interview whiteboard",
+        moments: [
+          {
+            label: "Full flow · The 30-second whiteboard answer",
+            html: true,
+            text: [
+              rpPill("Start here · All 3 pillars", "ok"),
+              rpFlow("Indexing → Query Opt → Pooling", "Replicas & sharding come later", "ok"),
+              rpCard(
+                "tip",
+                "Think of it like…",
+                "A doctor checking vitals before prescribing medicine: measure first, fix the cheapest bottleneck, and don’t jump straight to surgery (sharding — splitting one DB across many servers).",
+              ),
+              rpCard(
+                "good",
+                "Say this in simple words",
+                "“I diagnose a slow database across three pillars. First, <b>Query Optimization</b>: I measure with <code>pg_stat_statements</code> (Postgres’s slow-query stats view) and <code>EXPLAIN ANALYZE</code>, batch N+1 loops, and replace deep <code>OFFSET</code> with Keyset pagination. Second, <b>Database Indexing</b>: if a query reads too many rows, I add a composite B-tree index (equality first, range last) with <code>CREATE INDEX CONCURRENTLY</code>. Third, <b>Connection Pooling</b>: I cap <code>pods × pool ≤ max_connections</code> and put <code>PgBouncer</code> in front. Replicas and sharding come only after single-node queries are clean.”",
+              ),
+              rpCard(
+                "why",
+                "Why interviewers love this order",
+                "It names all 3 pillars cleanly and shows you fix 100× query bugs before throwing expensive hardware at them.",
+              ),
+            ].join(""),
+          },
+          {
+            label: "Q1 · Indexing — Composite order & safe rollout",
+            html: true,
+            text: [
+              rpPill("Follow-up Q1 · Database Indexing", "info"),
+              rpFlow("WHERE customer_id = 7 AND created_at > …", "INDEX (customer_id, created_at)", "ok"),
+              rpCard(
+                "tip",
+                "Think of it like…",
+                "Sorting a phonebook by <b>Last Name</b> first (exact match), then <b>First Name</b> (range)—never the other way around.",
+              ),
+              rpCard(
+                "good",
+                "Say this in simple words",
+                "“For <b>Database Indexing</b>, I’d create a composite B-tree index on <code>(customer_id, created_at)</code>: exact-match column first, range column last, so Postgres uses the leftmost prefix and walks dates in order. If the query only selects <code>total</code>, I’d add <code>INCLUDE (total)</code> for an Index Only Scan—and roll it out with <code>CREATE INDEX CONCURRENTLY</code> so live writes aren’t blocked. That cuts row reads, which helps <b>Query Optimization</b> and frees <b>Connection Pooling</b> lanes faster.”",
+              ),
+              rpCard(
+                "bad",
+                "Common fresher trap",
+                "Putting <code>created_at</code> first, over-indexing write-heavy tables, OR wrapping an indexed column in a function like <code>WHERE LOWER(email) = …</code> (which quietly disables a normal B-tree index)!",
+              ),
+            ].join(""),
+          },
+          {
+            label: "Q2 · Query Opt — Spot N+1, EXPLAIN & traps",
+            html: true,
+            text: [
+              rpPill("Follow-up Q2 · Query Optimization", "info"),
+              rpFlow("51 N+1 trips → 2 batched trips", "BEGIN; EXPLAIN ANALYZE; ROLLBACK;", "ok"),
+              rpCard(
+                "tip",
+                "Think of it like…",
+                "Checking your grocery receipts to spot 50 single-apple trips, switching to one cart, and test-driving a write inside a safe sandbox.",
+              ),
+              rpCard(
+                "good",
+                "Say this in simple words",
+                "“For <b>Query Optimization</b>, I batch N+1 loops (51 trips → 2) using <code>WHERE order_id IN (…)</code> or a <code>JOIN</code> paired with <b>Database Indexing</b> on the foreign key. I verify plans with <code>EXPLAIN ANALYZE</code>—wrapping writes in <code>BEGIN</code> / <code>ROLLBACK</code> because it actually executes—watch for index-breaking traps like <code>WHERE LOWER(email)</code> or stale stats (<code>ANALYZE orders</code>), and know a <code>Seq Scan</code> is right on tiny tables. Shorter queries also keep <b>Connection Pooling</b> lanes free.”",
+              ),
+              rpCard(
+                "bad",
+                "Common fresher trap",
+                "Running <code>EXPLAIN ANALYZE DELETE …</code> in production without a transaction—it really deletes the rows!",
+              ),
+            ].join(""),
+          },
+          {
+            label: "Q3 · Keyset — Why is page 50,000 timing out?",
+            html: true,
+            text: [
+              rpPill("Follow-up Q3 · Query Optimization (Keyset)", "warn"),
+              rpFlow("OFFSET 1,000,000 LIMIT 20", "WHERE id < last_id LIMIT 20", "ok"),
+              rpCard(
+                "tip",
+                "Think of it like…",
+                "Using a <b>bookmark</b> instead of counting and throwing away a million pages every time you turn the page.",
+              ),
+              rpCard(
+                "good",
+                "Say this in simple words",
+                "“This is a classic <b>Query Optimization</b> bottleneck: deep <code>OFFSET</code> reads and discards every skipped row, so latency grows linearly and holds <b>Connection Pooling</b> lanes hostage. I’d switch to <b>Keyset (cursor) pagination</b>—<code>WHERE id &lt; last_id ORDER BY id DESC LIMIT 20</code>—backed by <b>Database Indexing</b> on a unique stable key like <code>(created_at, id)</code>. The UX trade-off is no random jump-to-page-N; if product needs page numbers, we cap max depth.”",
+              ),
+              rpCard(
+                "why",
+                "Why interviewers ask this",
+                "They want to see you catch the hidden linear scan, explain the B-tree seek, AND name the UX trade-off (no jump-to-page).",
+              ),
+            ].join(""),
+          },
+          {
+            label: "Q4 · Pool math — “Too many connections” storm!",
+            html: true,
+            text: [
+              rpPill("Follow-up Q4 · Connection Pooling", "bad"),
+              rpFlow("50 pods × 20 = 1,000 > 100", "Cap pools + PgBouncer", "ok"),
+              rpCard(
+                "tip",
+                "Think of it like…",
+                "Adding a restaurant host stand (<code>PgBouncer</code>) so 1,000 waiting guests share 40–90 tables instead of crashing through the kitchen doors.",
+              ),
+              rpCard(
+                "good",
+                "Say this in simple words",
+                "“For <b>Connection Pooling</b>, every autoscaled pod multiplies open connections—50 pods × 20 smashes Postgres’s 100 limit, and raising the pool only makes RAM and CPU thrash worse. I cap per-pod pools so <code>pods × pool ≤ max_connections</code> and put <code>PgBouncer</code> in transaction-pooling mode in front—noting it adds zero DB CPU and breaks session-only features (prepared statements, temp tables, <code>SET</code> vars). If the pool is jammed by slow queries, I fix <b>Database Indexing</b> and <b>Query Optimization</b> first.”",
+              ),
+              rpCard(
+                "why",
+                "Why interviewers ask this",
+                "Many candidates instinctively say “increase pool size” or “add a read replica”—this tests whether you understand connection math and PgBouncer trade-offs.",
+              ),
+            ].join(""),
+          },
+        ],
+      },
     }),
   ],
 };

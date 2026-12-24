@@ -1,12 +1,18 @@
-import type { ExchangeDiagram, Lesson, LessonStep } from "@/components/lessons/types";
+import type { Lesson, LessonStep } from "@/components/lessons/types";
 import type { LiveSim, TraceSim } from "@/components/sim/types";
 
 /*
- * Fault Tolerance, High Availability & Failover. The candidate leaves able to tell HA from fault tolerance, place the standby
- * levels, add the four failover stages into an RTO, relate replication mode to RPO and commit latency, size headroom for a zone
- * loss, stop split brain with a quorum and fencing, pick a DR tier, and prove it with a game day.
- * Engines per step (owner's pattern): 1 overview · 2 exchanges + columns · 3 PrepSim trace · 4 simChapters (trace + live) ·
- * 5 exchanges + explain · 6 exchanges + columns · 7 PrepCompare · 8 exchanges + explain recap.
+ * Fault Tolerance, High Availability & Failover.
+ * Core-concepts-first 6-step fresher-friendly blueprint:
+ *   1 3 Pillars     · HA vs FT, Standby & Failover, and Split-Brain & DR
+ *   2 Standby & RTO · Cold / Warm / Hot, Active-Active, RTO Clock (DNS vs VIP), and RPO & Replication
+ *   3 Headroom      · 2-Zone Rule (50%), 3-Zone Rule (67%), Zone A Fails, and Planned Failback
+ *   4 Split-Brain   · Network Partition, Quorum (2 of 3), Fencing Tokens, and Zones to Regions
+ *   5 Choose        · Real shop tier picks (Checkout web, Orders DB, Product images, Reporting DB)
+ *   6 Interview     · Interactive whiteboard Q&As covering HA vs FT, RPO & RTO, Split-Brain, and Game Day & DR
+ *
+ * Preserved exports:
+ *   FAILOVER_MODEL, ORDERS_MODEL, CAPACITY_MODEL, FAILOVER_SIM, ORDERS_SIM, CAPACITY_SIM, faultToleranceLesson.
  * All numbers are illustrative.
  */
 const base = (s: Omit<LessonStep, "show" | "metrics"> & Partial<Pick<LessonStep, "show" | "metrics">>): LessonStep => ({
@@ -15,13 +21,22 @@ const base = (s: Omit<LessonStep, "show" | "metrics"> & Partial<Pick<LessonStep,
   ...s,
 });
 
-/** Step 3 numbers (seconds). The check recomputes every stage total and verdict from these. */
+const rpCard = (kind: "what" | "why" | "good" | "bad" | "tip", label: string, body: string) =>
+  `<div class="rp-card" data-kind="${kind}"><small>${label}</small>${body}</div>`;
+const rpFlow = (left: string, right: string, tone: "ok" | "bad" | "warn" | "info" = "info") =>
+  `<div class="rp-flow"><code>${left}</code><span aria-hidden="true">→</span><code${
+    tone === "ok" || tone === "bad" || tone === "warn" ? ` class="rp-out-${tone}"` : ""
+  }>${right}</code></div>`;
+const rpPill = (text: string, tone: "ok" | "bad" | "warn" | "info" = "info") =>
+  `<span class="rp-pill" data-tone="${tone}">${text}</span>`;
+
+/** Preserved data: failover stage timings (seconds). The check recomputes every stage total and verdict from these. */
 export const FAILOVER_MODEL = { probeS: 2, misses: 3, decideS: 2, promoteS: 5, dnsS: 30, vipS: 3, targets: [60, 20] };
 
-/** Step 4, chapter 1 numbers. Orders lost = rate x lag. */
+/** Preserved data: orders lost = rate × lag. */
 export const ORDERS_MODEL = { rate: 40, lagMs: 200, semiMs: 2 };
 
-/** Step 4, chapter 2 numbers. Busy % = load / capacity per zone. */
+/** Preserved data: busy % = load / capacity per zone. */
 export const CAPACITY_MODEL = {
   peak: 1200,
   layouts: [
@@ -162,598 +177,689 @@ export const CAPACITY_SIM: LiveSim = {
   ],
 };
 
-/** Message and picture diagrams reused across steps. */
-const exchanges = {
-  hot: {
-    name: "Hot standby (active-passive)",
-    topology: {
-      nodes: [
-        [65, 40, "Clients"],
-        [282, 40, "Primary", "serves all"],
-        [282, 135, "Standby", "hot, in sync"],
-      ],
-      edges: [
-        [0, 1, "all traffic"],
-        [1, 2],
-      ],
-      description:
-        "Clients talk only to the primary. The standby is running and copies every change, but takes no traffic until it is promoted.",
-    },
-    takeaway:
-      "A hot standby is ready, not serving. Promotion and redirect still take seconds, so this is HA, not fault tolerance.",
-  } satisfies ExchangeDiagram,
-  active: {
-    name: "Active-active",
-    topology: {
-      nodes: [
-        [65, 86, "Balancer"],
-        [282, 40, "Zone A", "serving"],
-        [282, 135, "Zone B", "serving"],
-      ],
-      edges: [
-        [0, 1, "half"],
-        [0, 2, "half"],
-      ],
-      description:
-        "A balancer spreads checkout traffic over two zones, and both serve it. If one zone fails, the balancer stops sending to it.",
-    },
-    takeaway: "Every copy works, so a failure removes capacity, not service. Needs state that is shared or easy to merge.",
-  } satisfies ExchangeDiagram,
-  partition: {
-    name: "Partition: 2 of 3 nodes",
-    topology: {
-      nodes: [
-        [65, 40, "Node A", "alone"],
-        [282, 40, "Node B", "majority"],
-        [282, 135, "Node C", "majority"],
-      ],
-      edges: [
-        [0, 1, "cut", true],
-        [1, 2],
-      ],
-      description:
-        "A network partition cuts Node A off from Nodes B and C. B and C can still talk, and together they are 2 of 3 nodes, a majority.",
-    },
-    takeaway: "Only the side with a majority may promote. The lone node must step down, so there is never a second primary.",
-  } satisfies ExchangeDiagram,
-  fence: {
-    name: "Fencing: stale token rejected",
-    caller: "Old primary (token 41)",
-    service: "Storage",
-    messages: [
-      { direction: "send", label: "Write order 9001 · token 41" },
-      { direction: "receive", label: "Rejected · current token is 42, held by the new primary" },
-    ],
-    takeaway: "Storage remembers the highest token. A returning old primary cannot write, even if it still thinks it leads.",
-  } satisfies ExchangeDiagram,
-  region: {
-    name: "Region A to Region B",
-    topology: {
-      nodes: [
-        [65, 40, "Region A", "primary"],
-        [282, 40, "Region B", "standby"],
-        [65, 135, "Backups", "off-site"],
-      ],
-      edges: [
-        [0, 1, "async copy"],
-        [0, 2],
-      ],
-      description:
-        "Region A serves traffic and copies changes to Region B asynchronously. Backups are kept separately, so a bad delete cannot spread.",
-    },
-    takeaway: "Across regions, latency is tens of milliseconds, so copies are usually async and some recent data is at risk.",
-  } satisfies ExchangeDiagram,
-  gameDay: {
-    name: "Game day",
-    caller: "Team on a game day",
-    service: "Orders primary (staging of the real setup)",
-    messages: [
-      { direction: "send", label: "Kill the primary at 10:00:00 and start the clock" },
-      { direction: "receive", label: "Orders work again at 10:00:41 · measured RTO 41 s against a 60 s target (example)" },
-    ],
-    takeaway: "Kill a primary on purpose and measure. An untested failover is a guess.",
-  } satisfies ExchangeDiagram,
-};
-
-const recapDiagrams: ExchangeDiagram[] = [
-  {
-    name: "Final design: three zones, one standby region",
-    wide: true,
-    topology: {
-      width: 600,
-      height: 220,
-      nodes: [
-        [55, 110, "Clients"],
-        [200, 110, "VIP", "virtual IP"],
-        [370, 110, "Primary", "zone A"],
-        [370, 35, "Witness", "zone C"],
-        [370, 185, "Replica", "zone B · semi-sync"],
-        [540, 110, "Standby", "region 2, warm"],
-      ],
-      edges: [
-        [0, 1],
-        [1, 2, "writes"],
-        [2, 3, "vote", true],
-        [4, 2],
-        [2, 5, "async"],
-      ],
-      description:
-        "Clients reach the orders database through a virtual IP (in a cloud, a floating endpoint that can move between zones). The primary in zone A has a semi-sync replica in zone B and a vote-only witness in zone C, so any two of three can form a majority. A warm standby in a second region gets an async copy.",
-    },
-    takeaway: "Zones give fast, near-zero-loss failover. The region copy covers a whole-region loss at the price of some data.",
-  },
-  {
-    name: "Failover path",
-    topology: {
-      nodes: [
-        [65, 40, "Monitor", "3 misses"],
-        [282, 40, "Replica", "promoted"],
-        [282, 135, "VIP", "moves over"],
-        [65, 135, "Clients"],
-      ],
-      edges: [
-        [0, 1, "promote"],
-        [1, 2],
-        [3, 2, "orders"],
-      ],
-      description:
-        "After three missed probes the monitor promotes the replica, the virtual IP moves to it, and clients reach it at the same address.",
-    },
-    takeaway: "Detect, decide, promote, redirect: 6 + 2 + 5 + 3 = 16 s with a VIP (illustrative).",
-  },
-  {
-    name: "Split brain fence",
-    topology: {
-      nodes: [
-        [65, 40, "Old primary", "token 41"],
-        [282, 40, "Storage", "accepts 42+"],
-        [282, 135, "New primary", "token 42"],
-      ],
-      edges: [
-        [0, 1, "rejected", true],
-        [2, 1],
-      ],
-      description:
-        "The old primary returns holding token 41. Storage has already seen token 42 from the new primary and rejects the old one.",
-    },
-    takeaway: "A majority vote picks one primary. A fencing token stops the loser from writing.",
-  },
-];
-
-const OVERVIEW = base({
-  short: "Start here",
-  tag: "PROBLEM",
-  title: "The orders primary dies at peak",
-  overview: {
-    title: "The orders database dies at peak. How fast is checkout back, and what is lost?",
-    context:
-      "The shop's orders database has one primary. If its host dies during a sale, checkout stops. Ask what downtime the business accepts (RTO), how much data it can lose (RPO), and what each extra nine costs.",
-    options: [
-      {
-        name: "Restore from backup",
-        interaction: "Build a new server and load the latest backup.",
-        useWhen: "The data matters but hours of downtime are acceptable.",
-        poorFit: "Checkout, where every minute loses sales.",
-        example: "Last night's backup is loaded on a new server after the crash.",
-        benefit: "Cheapest, and also protects against deletes.",
-        cost: "Hours of downtime.",
-        limitation: "Everything since the last backup is lost.",
-      },
-      {
-        name: "Cold or warm standby",
-        interaction: "A spare is off (cold) or small (warm) and is started on demand.",
-        useWhen: "Minutes (warm) to hours (cold) of downtime are fine and cost matters.",
-        poorFit: "Systems that need to be back in seconds.",
-        example: "A stopped replica is started and caught up.",
-        benefit: "Low running cost.",
-        cost: "Minutes to hours to start and catch up.",
-        limitation: "A cold spare has stale data.",
-      },
-      {
-        name: "Hot standby, promoted",
-        interaction: "A running replica takes over when the primary fails.",
-        useWhen: "Seconds of downtime are acceptable and writes must continue.",
-        poorFit: "Teams that cannot afford a second full server.",
-        example: "The replica becomes the primary after 16 s.",
-        benefit: "Short outage, little data lost.",
-        cost: "A second server running all the time.",
-        limitation: "Promotion and redirect still take seconds.",
-      },
-      {
-        name: "Active-active",
-        interaction: "Every copy serves traffic at once.",
-        useWhen: "Users must not notice a failure and state is shared or mergeable.",
-        poorFit: "A single writable database that cannot merge writes.",
-        example: "Stateless checkout runs in 3 zones behind a balancer.",
-        benefit: "No promotion step.",
-        cost: "Highest cost and complexity.",
-        limitation: "Conflicting writes need a plan.",
-      },
-    ],
-    stages: [
-      { label: "Detect", summary: "Probes miss the primary several times." },
-      { label: "Decide", summary: "Confirm it is gone and who takes over." },
-      { label: "Promote", summary: "The replica becomes writable." },
-      { label: "Redirect", summary: "Clients move to the new primary." },
-    ],
-    comparisons: [
-      {
-        label: "Promote at once or confirm first",
-        question: "Is the primary really dead, or just unreachable?",
-        cases: [
-          {
-            situation: "The host is gone: probes fail and the cloud reports it terminated.",
-            choice: "Promote at once",
-            path: ["Probes fail", "Host confirmed gone", "Promote"],
-            benefit: "Saves the confirmation seconds.",
-            cost: "None, if the evidence is solid.",
-          },
-          {
-            situation: "Probes fail for 4 s but the replica still hears the primary.",
-            choice: "Wait for confirmation",
-            path: ["Probes fail", "Replica still sees it", "Wait, then recheck"],
-            benefit: "Avoids two primaries.",
-            cost: "A few more seconds of downtime.",
-          },
-        ],
-        exercise: {
-          prompt: "Probes to the primary fail, but you cannot tell if it crashed or the network broke. What do you do?",
-          choices: [
-            {
-              label: "Promote the replica at once",
-              consequence:
-                "If only the network broke, the old primary is still alive and you now have two. Both accept writes and the data diverges.",
-            },
-            {
-              label: "Confirm with a second path or a vote first",
-              consequence: "A couple of seconds slower, but only one node ends up leading. This is the safe default.",
-            },
-            {
-              label: "Wait for a human to decide",
-              consequence: "Safe, but checkout stays down for minutes. Use it for rare, risky cases, not every failure.",
-            },
-          ],
-        },
-      },
-    ],
-  },
-  text: [
-    "A failover has four stages: <b>detect, decide, promote, redirect</b>. Their times add up to the <b>RTO</b>, the time until orders work again.",
-    "Compare four ways to survive the loss, then decide whether to promote at once or confirm first. Every number in this lesson is illustrative.",
-  ],
-  metrics: { rto: ["Sum of 4 stages"], rpo: ["—"], spare: ["—"] },
-  learned: 0,
-});
-
 export const faultToleranceLesson: Lesson = {
   slug: "fault-tolerance-failover",
   title: "Fault Tolerance, High Availability & Failover",
-  subtitle: "What happens in the seconds after a primary dies, how much data you lose, and what spare capacity pays for it.",
+  subtitle: "What happens in the seconds after a primary dies, how much data you lose, how to size headroom, and how to stop split-brain.",
   level: "Intermediate",
   minutes: 14,
-  nodes: [
-    { id: "primary", label: "Primary", sub: "orders DB", shape: "cyl", color: "db", u: 3, v: 5, size: 1.0 },
-    { id: "replica", label: "Replica", sub: "standby", shape: "cyl", color: "db", u: 10, v: 5, size: 1.0 },
-  ],
-  links: [{ a: "primary", b: "replica" }],
-  metricsSpec: [
-    { id: "rto", label: "Time to recover", icon: "timer" },
-    { id: "rpo", label: "Data at risk", icon: "alert" },
-    { id: "spare", label: "Spare capacity", icon: "gauge" },
-  ],
+  noLegend: true,
+  nodes: [],
+  links: [],
+  metricsSpec: [],
   learn: [
-    "Tell high availability from fault tolerance and place the standby levels",
-    "Add detect, decide, promote and redirect into an RTO",
-    "Relate replication mode to RPO and to commit latency",
-    "Size headroom so the surviving zones carry the load",
-    "Stop split brain with a majority and fencing, then redirect and fail back",
-    "Pick a DR tier by RTO, RPO and cost, and prove it with a game day",
+    "Tell High Availability (HA, short recovery) from Fault Tolerance (FT, zero visible outage)",
+    "Add detect, decide, promote, and redirect into an RTO (Recovery Time Objective) and compare DNS (Domain Name System) vs VIP (Virtual IP, shared address)",
+    "Relate async vs semi-sync replication to RPO (Recovery Point Objective, data lost) and commit latency",
+    "Size multi-zone Availability Zone (AZ) headroom with the (N-1)/N ceiling and run planned failback",
+    "Prevent split-brain with a 2-of-3 quorum, fencing tokens, and STONITH (Shoot The Other Node In The Head)",
+    "Pick the right Disaster Recovery (DR) tier per component and prove recovery with a Game Day",
   ],
   steps: [
-    OVERVIEW,
     base({
-      short: "HA vs FT",
-      tag: "TECHNIQUE",
-      title: "Short interruption, or none?",
-      exchanges: [exchanges.hot, exchanges.active],
-      text: [
-        "<b>High availability</b> means a short interruption, then recovery. <b>Fault tolerance</b> means users see no interruption at all. Standby levels sit along that line: cold, warm, hot, then active-active.",
-        "Open <b>Comparison table</b> and reveal each row. A <b>hot standby</b> is not fault tolerant: promotion and redirect still take seconds. The orders database is a hot standby; stateless checkout is active-active.",
-      ],
+      short: "3 Pillars",
+      tag: "PROBLEM",
+      title: "When the primary server dies at peak: 3 pillars of staying online",
+      scene: {
+        kind: "failover-pillars",
+        fill: true,
+        expand: true,
+        promoteMoment: true,
+        sectionLabel: "3 pillars of resilience",
+        moments: [
+          {
+            label: "1 · HA vs FT",
+            html: true,
+            text:
+              rpPill("Short blink vs Zero blink", "info") +
+              rpFlow("High Availability (HA) = brief gap + recover", "Fault Tolerance (FT) = zero visible outage", "ok") +
+              rpCard(
+                "tip",
+                "Think of it like…",
+                "A <b>backup generator</b> that flickers the lights for 15 seconds before kicking in (<i>High Availability</i>) versus a <b>dual-engine airplane</b> that keeps flying smoothly when one engine stops (<i>Fault Tolerance</i>)!",
+              ) +
+              rpCard(
+                "what",
+                "What separates High Availability (HA) from Fault Tolerance (FT)",
+                "<b>High Availability (HA)</b> means when a server fails, a spare takes over after a brief interruption (seconds to minutes). <b>Fault Tolerance (FT)</b> means users see <b>zero interruption</b> because multiple live copies are already serving every request.",
+              ) +
+              rpCard(
+                "bad",
+                "Watch out",
+                "A <b>hot standby</b> (a live backup copy waiting to take over) database is <b>High Availability (HA), not Fault Tolerance (FT)</b> — promoting the standby and moving traffic still takes seconds. Most web apps aim for High Availability (HA) on databases and Fault Tolerance (FT)-like active-active on <b>stateless web servers</b> (servers that don't keep user data in their own memory / RAM).",
+              ),
+          },
+          {
+            label: "2 · Standby & Failover",
+            html: true,
+            text:
+              rpPill("RTO (Recovery Time) & RPO (Recovery Point)", "warn") +
+              rpFlow("Primary dies", "Detect → Decide → Promote → Redirect", "info") +
+              rpCard(
+                "tip",
+                "Think of it like…",
+                "A <b>head chef fainting during dinner rush</b> — how fast the sous-chef steps up is your <i>RTO (Recovery Time Objective)</i>, and how many un-written order tickets fell on the floor is your <i>RPO (Recovery Point Objective)</i>!",
+              ) +
+              rpCard(
+                "what",
+                "The two clocks every business asks",
+                "<b>RTO (Recovery Time Objective)</b> is how long checkout can stay down before it works again (seconds, minutes, or hours). <b>RPO (Recovery Point Objective)</b> is how much recent data you can afford to lose (for example, 0 orders vs 200ms of orders). Your standby level (cold, warm, hot, or active-active) sets both — and your cloud bill.",
+              ) +
+              rpCard(
+                "good",
+                "Big win",
+                "Splitting failover into 4 concrete stages (<b>detect, decide, promote, redirect</b>) lets you measure every second instead of guessing.",
+              ),
+          },
+          {
+            label: "3 · Split-Brain & DR",
+            html: true,
+            text:
+              rpPill("One leader · Tested Disaster Recovery (DR)", "bad") +
+              rpFlow("2 primaries at once = corrupt data", "Quorum + Fencing + Game Day", "ok") +
+              rpCard(
+                "tip",
+                "Think of it like…",
+                "<b>Two pilots trying to steer the same plane in opposite directions</b> (<i>split-brain</i>) — plus running a real fire drill (<i>Game Day</i>) instead of hoping the fire exit unlocks!",
+              ) +
+              rpCard(
+                "what",
+                "Protecting data across zones and regions",
+                "If a network cut hides the primary without killing it, naive failover creates <b>two primaries accepting conflicting writes (split-brain)</b>. You stop that with a <b>quorum</b> (majority vote) and <b>fencing</b> (blocking the old leader). For whole-city outages, <b>Disaster Recovery (DR)</b> adds a second region plus off-site backups.",
+              ) +
+              rpCard(
+                "why",
+                "Golden rule",
+                "<b>Replication is not backup</b> — if someone accidentally deletes a table, replication happily copies that delete to every replica in milliseconds!",
+              ),
+          },
+        ],
+      },
+      text: ["Click each pillar to see how High Availability (HA) vs Fault Tolerance (FT), Standby & Failover, and Split-Brain & Disaster Recovery (DR) fit together when a primary server dies."],
       learned: 1,
-      metrics: { rto: ["Seconds to none"], rpo: ["—"], spare: ["Cost rises"] },
-      board: {
-        mode: "columns",
-        prompt: "Six rows, four questions",
-        columns: [
-          { id: "gap", label: "Outage" },
-          { id: "cost", label: "Cost" },
-          { id: "state", label: "Spare state" },
-          { id: "use", label: "Shop use" },
-        ],
-        cards: [
-          { id: "g1", text: "Short, then recovery", col: "gap" },
-          { id: "g2", text: "None visible to users", col: "gap" },
-          { id: "g3", text: "Hours", col: "gap" },
-          { id: "g4", text: "Minutes", col: "gap" },
-          { id: "g5", text: "Seconds", col: "gap" },
-          { id: "g6", text: "None, capacity drops", col: "gap" },
-          { id: "c1", text: "Medium", col: "cost" },
-          { id: "c2", text: "High", col: "cost" },
-          { id: "c3", text: "Lowest", col: "cost" },
-          { id: "c4", text: "Low to medium", col: "cost" },
-          { id: "c5", text: "Roughly double", col: "cost" },
-          { id: "c6", text: "Highest, plus spare", col: "cost" },
-          { id: "s1", text: "Spare takes over", col: "state" },
-          { id: "s2", text: "All copies serving", col: "state" },
-          { id: "s3", text: "Off or empty", col: "state" },
-          { id: "s4", text: "Running small, behind", col: "state" },
-          { id: "s5", text: "Running, in sync", col: "state" },
-          { id: "s6", text: "All serving", col: "state" },
-          { id: "u1", text: "Orders DB", col: "use" },
-          { id: "u2", text: "Card pay", col: "use" },
-          { id: "u3", text: "Internal reporting tool", col: "use" },
-          { id: "u4", text: "Admin tool", col: "use" },
-          { id: "u5", text: "Orders DB primary and replica", col: "use" },
-          { id: "u6", text: "Web tier", col: "use" },
-        ],
-        compare: {
-          rows: ["High availability", "Fault tolerance", "Cold standby", "Warm standby", "Hot standby", "Active-active"],
-          reveal: true,
-          guided: true,
-          notes: [
-            "A goal: failure causes a short gap, then recovery. Most systems aim here.",
-            "A stronger goal: users never notice. It needs every copy working, which costs more.",
-            "A spare that is off, restored from backup when needed.",
-            "A reduced copy runs and is scaled up on failure.",
-            "A full copy runs and stays in sync. The orders database uses this.",
-            "Every copy serves, so a loss only removes capacity. Stateless checkout uses this.",
-          ],
-          summary: {
-            title: "Say the difference",
-            points: [
-              "HA: back quickly. Fault tolerance: never gone. Active-active comes closest.",
-              "Hot standby is HA, not fault tolerant: promotion and redirect still take seconds.",
-              "Cost rises with each step: cold is lowest, hot roughly doubles what you run, active-active adds spare capacity on top.",
-            ],
-          },
-        },
-      },
     }),
+
     base({
-      short: "RTO clock",
+      short: "Standby & RTO",
       tag: "TECHNIQUE",
-      title: "Where do the seconds go in a failover?",
-      sim: FAILOVER_SIM,
-      text: [
-        "Step through <b>4 frames</b> and press the arrow. Each one adds a stage to a running total, for a DNS redirect and for a virtual IP (VIP) redirect.",
-        "The total is the <b>RTO</b>. It is time, not data. A short DNS TTL does not guarantee instant redirect, because clients and resolvers can ignore it. A VIP moves the address itself.",
-      ],
+      title: "Standby tiers, the 4-stage RTO (Recovery Time Objective) clock, and RPO (Recovery Point Objective) math",
+      scene: {
+        kind: "failover-standby",
+        fill: true,
+        expand: true,
+        promoteMoment: true,
+        sectionLabel: "Standby, RTO & RPO",
+        moments: [
+          {
+            label: "1 · Cold / Warm / Hot",
+            html: true,
+            text:
+              rpPill("Active-passive ladder", "info") +
+              rpFlow("Cold (hours) → Warm (minutes) → Hot (seconds)", "Faster recovery = higher bill", "warn") +
+              rpCard(
+                "tip",
+                "Think of it like…",
+                "Keeping a <b>spare car in boxes</b> (<i>Cold</i>: hours to assemble), <b>parked in the garage</b> (<i>Warm</i>: minutes to start and warm up), or <b>idling at the curb with a driver inside</b> (<i>Hot</i>: seconds to pull away)!",
+              ) +
+              rpCard(
+                "what",
+                "Three passive standby levels",
+                "<b>Cold standby</b> is powered off and restored from backup (lowest cost, hours of outage, stale data). <b>Warm standby</b> runs a smaller copy that scales up on failure (medium cost, minutes). <b>Hot standby</b> runs a full-size copy staying in sync — the orders database uses this, roughly doubling server cost for seconds-long failover.",
+              ) +
+              rpCard(
+                "bad",
+                "Watch out",
+                "Even a <b>hot standby</b> takes no live traffic until promoted, so promotion and client redirect still cause a brief pause (High Availability / HA, not Fault Tolerance / FT).",
+              ),
+          },
+          {
+            label: "2 · Active-Active",
+            html: true,
+            text:
+              rpPill("All copies serve live", "ok") +
+              rpFlow("Load balancer → Zone A + Zone B", "1 fails → Capacity drops, 0s promotion", "ok") +
+              rpCard(
+                "tip",
+                "Think of it like…",
+                "<b>Three open checkout lanes at a grocery store</b> — if one cashier's register jams, the other two lanes keep scanning shoppers right away without waiting for a manager to open a closed lane!",
+              ) +
+              rpCard(
+                "what",
+                "How active-active works",
+                "Every copy serves live traffic at the same time behind a load balancer. If one copy fails, the balancer simply stops sending requests to it — <b>no promotion step</b> and no visible outage, only reduced capacity.",
+              ) +
+              rpCard(
+                "bad",
+                "Watch out",
+                "Easy for <b>stateless web tiers</b> (like checkout servers), but hard and expensive for writable databases because two copies writing at once can create conflicting edits that must be merged.",
+              ),
+          },
+          {
+            label: "3 · RTO Clock (DNS vs VIP)",
+            html: true,
+            text:
+              rpPill("13s + Redirect = RTO (Recovery Time)", "warn") +
+              rpFlow("Detect 6s + Decide 2s + Promote 5s = 13s", "DNS (Domain Name System) 43s vs VIP (Virtual IP) 16s", "ok") +
+              rpCard(
+                "tip",
+                "Think of it like…",
+                "Moving a pizza shop across the street — printing new flyers with the new address takes time (<i>DNS / Domain Name System</i>), whereas <b>forwarding the same phone number instantly</b> to the new counter gets callers through right away (<i>VIP / Virtual IP, shared address</i>)!",
+              ) +
+              rpCard(
+                "what",
+                "Where every second goes (illustrative)",
+                "<b>1. Detect (6s)</b>: health checks probe every 2s and require 3 misses (fewer misses cause false alarms). <b>2. Decide (2s)</b>: confirm the primary is truly dead. <b>3. Promote (5s)</b>: replica finishes <b>log replay</b> (replaying recent saved changes to catch up) and opens writes — total <b>13s</b> so far. <b>4. Redirect</b>: updating <b>DNS</b> (Domain Name System, the internet's phonebook) with a 30s <b>TTL</b> (Time To Live, how long caches keep an old answer) adds 30s → <b>43s total</b>. Moving a <b>VIP</b> (Virtual IP, shared floating address) or switching a <b>proxy</b> (a traffic router sitting in front) adds just 3s → <b>16s total</b>.",
+              ) +
+              rpCard(
+                "good",
+                "Check against the target",
+                "Against a <b>60s RTO (Recovery Time Objective) target</b>, both DNS (43s) and Virtual IP / VIP (16s) pass. Against a <b>20s target</b>, only VIP passes — and rogue DNS (Domain Name System) caches can ignore TTL (Time To Live) and stay stale even longer!",
+              ),
+          },
+          {
+            label: "4 · RPO & Replication",
+            html: true,
+            text:
+              rpPill("Async 8 orders · Semi-sync 0", "info") +
+              rpFlow("40 orders/s × 200ms lag = 8 orders lost", "Semi-sync: 0 lost (+2ms commit)", "ok") +
+              rpCard(
+                "tip",
+                "Think of it like…",
+                "A cashier <b>handing you a receipt before photocopying it</b> (<i>Async</i>: super fast, but a fire burns the last 8 receipts) versus <b>waiting 2 extra milliseconds for the copier to grab a copy</b> (<i>Semi-sync</i>: zero lost receipts)!",
+              ) +
+              rpCard(
+                "what",
+                "Async vs Semi-sync trade-off",
+                "With <b>async replication</b>, the primary confirms orders immediately while the replica trails <b>200ms</b> behind (+0ms latency). At <b>40 orders/s</b>, a sudden crash loses 40 × 0.2 = <b>8 orders</b> (<b>RPO / Recovery Point Objective = 200ms</b>). With <b>semi-sync</b> (semi-synchronous replication), the primary waits for one replica to receive the log record before confirming: <b>0 orders lost</b> at a cost of <b>+2ms</b> per commit.",
+              ) +
+              rpCard(
+                "bad",
+                "Silent fallback trap",
+                "If the replica stops answering, some databases (like MySQL semi-sync) <b>fall back to async</b> after a timeout so writes don't freeze — reopening that 8-order loss window! <b>Always alert on semi-sync fallback.</b>",
+              ),
+          },
+        ],
+      },
+      flowOverview: {
+        buttonLabel: "View full flow",
+        title: "4-Stage Failover & RTO (Recovery Time Objective) Clock",
+        subtitle: "How a primary crash becomes a measurable recovery time — and why Redirect is the biggest lever.",
+        chain: ["Detect fail (6s)", "Decide (2s)", "Promote (5s)", "Redirect (VIP / DNS)"],
+        items: [
+          { badge: "Detect", label: "3 missed probes × 2s = 6s", detail: "Health monitor confirms consecutive misses instead of panicking on a single blip.", tone: "info" },
+          { badge: "Decide", label: "Confirm primary is gone (+2s → 8s)", detail: "Verify via quorum or replica path so a network hiccup doesn't trigger a false failover.", tone: "warn" },
+          { badge: "Promote", label: "Replica opens for writes (+5s → 13s)", detail: "Standby finishes replaying its write-ahead log (recent saved changes) and takes over as writable primary.", tone: "info" },
+          { badge: "Redirect", label: "Move traffic: Virtual IP (+3s → 16s) or DNS (+30s → 43s)", detail: "Virtual IP (VIP, shared address) or proxy beats a 20s RTO (Recovery Time Objective) target; DNS (Domain Name System) with a 30s TTL (Time To Live) only passes a 60s target.", tone: "ok" },
+        ],
+      },
+      text: ["Step through 1→4 to compare standby tiers, add up the 4-stage RTO (Recovery Time Objective) clock (43s DNS vs 16s Virtual IP), and calculate RPO (Recovery Point Objective) data loss."],
       learned: 2,
-      metrics: { rto: ["43 s DNS · 16 s VIP"], rpo: ["Next step"], spare: ["—"] },
-      note: {
-        type: "tip",
-        title: "Check against the target",
-        text: "With an RTO target of 60 s both pass. With 20 s only the VIP does.",
-      },
     }),
+
     base({
-      short: "Data and capacity",
+      short: "Headroom",
       tag: "TECHNIQUE",
-      title: "What does surviving the failure cost?",
-      simChapters: [
-        {
-          label: "Data at risk",
-          instruction:
-            "Step through 5 frames and press the arrow. Frames 1 and 2 are async: 8 orders lost. Frames 3 and 4 are semi-sync: 0 lost, +2 ms per commit. Frame 5 shows what happens when the replica goes silent.",
-          sim: ORDERS_SIM,
-        },
-        {
-          label: "Spare capacity",
-          instruction:
-            "Press the switches in order: 2 zones, all up, then 2 zones, Zone A lost; then 3 zones, all up, then 3 zones, Zone A lost. Watch the zone share counters and read the busy percentage in the note.",
-          sim: CAPACITY_SIM,
-        },
-      ],
-      text: [
-        "The first sim is <b>RPO</b>, the data you can lose: 40 orders/s x 0.2 s of lag = 8 orders. <b>Semi-sync</b> waits for one replica, so a confirmed order is on a second machine and survives losing the primary (not both machines at once), at +2 ms per commit. It can fall back to async on a timeout, so alert on that.",
-        "The second sim is headroom. With N zones, each may be at most <b>(N-1)/N</b> busy: 50% for 2 zones, 67% for 3. That is a <b>ceiling, not a target</b>; plan below it. Two zones at 80% each look redundant, but one loss puts 160% on the survivor, so it overloads and the second zone fails too. Three zones need 1,800 req/s in total, two need 2,400.",
-      ],
-      learned: 4,
-      metrics: { rto: ["—"], rpo: ["200 ms async · 0 semi-sync"], spare: ["50% for 2 · 67% for 3"] },
-    }),
-    base({
-      short: "Split brain",
-      tag: "TECHNIQUE",
-      title: "What stops two nodes both leading?",
-      exchanges: [exchanges.partition, exchanges.fence],
-      explain: [
-        {
-          label: "Partition",
-          question: "The network splits and Node A cannot see B or C. Who may be primary?",
-          example: "Three nodes. A is alone on one side. B and C can still talk.",
-          reasoning:
-            "B and C hold 2 of 3, a majority, so they may promote one of themselves. Lone Node A has no majority and must step down. Two sides can never both have a majority.",
-        },
-        {
-          label: "Stale primary",
-          question: "Node A comes back and still believes it is primary. What stops its writes?",
-          example: "A last held fencing token 41. The new primary was given token 42.",
-          reasoning:
-            "Fencing. Storage rejects any write with a token below 42, so A is shut out even though it thinks it leads. STONITH ('shoot the other node') does the same by powering the old node off.",
-        },
-        {
-          label: "Redirect",
-          question: "How do clients find the new primary?",
-          example: "Orders were at one address and now live on the promoted replica.",
-          reasoning:
-            "Three ways. A <b>virtual IP</b> (or floating address) moves to the new node: fast, but it usually needs both nodes on one network, so across zones use a managed endpoint or a proxy. <b>DNS</b> updates the name, but caches hold the old answer until the TTL, and some ignore it. A <b>proxy</b> forwards to whichever node is primary and switches at once.",
-        },
-        {
-          label: "Failback",
-          question: "The old primary is repaired. Should it take over again automatically?",
-          example: "It missed everything written since it died.",
-          reasoning:
-            "No. Re-sync it as a replica first, then switch back in a planned, off-peak step. Automatic failback can bounce traffic twice and risk a second outage.",
-        },
-      ],
-      text: [
-        "Open <b>Message diagram</b> to see a partition and a rejected stale write, then open <b>Worked example</b> and read four cases.",
-        "Split brain is two primaries accepting writes. A <b>majority quorum</b> picks one side, and <b>fencing</b> keeps the loser out. How nodes reach agreement (Raft, Paxos) is a later topic.",
-      ],
-      learned: 5,
-      metrics: { rto: ["Redirect time"], rpo: ["One writer only"], spare: ["Majority: 2 of 3"] },
-    }),
-    base({
-      short: "Zones to regions",
-      tag: "TECHNIQUE",
-      title: "How far apart should the copies be?",
-      exchanges: [exchanges.region, exchanges.gameDay],
-      text: [
-        "A <b>zone</b> failure is common and cheap to cover: zones are about 1 ms apart, so sync or semi-sync is affordable. A <b>region</b> failure is rare and costly to cover: tens of ms apart means async copies and some data at risk. Data residency rules can limit where copies may live.",
-        "Open <b>Comparison table</b> for four DR tiers (typical, illustrative). <b>Replication is not backup</b>: it copies deletes and corruption too. Prove any tier with a <b>game day</b>: kill a primary on purpose and check the measured RTO against the target.",
-      ],
-      learned: 6,
-      metrics: { rto: ["Hours to near zero"], rpo: ["Hours to near zero"], spare: ["Cost rises"] },
-      board: {
-        mode: "columns",
-        prompt: "Four DR tiers, three questions",
-        columns: [
-          { id: "cost", label: "Cost" },
-          { id: "rto", label: "Typical RTO" },
-          { id: "rpo", label: "Typical RPO" },
-        ],
-        cards: [
-          { id: "c1", text: "Lowest: backups only", col: "cost" },
-          { id: "c2", text: "Low: core pieces running", col: "cost" },
-          { id: "c3", text: "Medium: scaled-down copy", col: "cost" },
-          { id: "c4", text: "Highest: full copy serving", col: "cost" },
-          { id: "t1", text: "Hours", col: "rto" },
-          { id: "t2", text: "Tens of minutes", col: "rto" },
-          { id: "t3", text: "Minutes", col: "rto" },
-          { id: "t4", text: "Seconds to a minute", col: "rto" },
-          { id: "p1", text: "Hours, since last backup", col: "rpo" },
-          { id: "p2", text: "Minutes of replication lag", col: "rpo" },
-          { id: "p3", text: "Seconds of replication lag", col: "rpo" },
-          { id: "p4", text: "Near zero", col: "rpo" },
-        ],
-        compare: {
-          rows: ["Backup and restore", "Pilot light", "Warm standby", "Active-active"],
-          reveal: true,
-          guided: true,
-          notes: [
-            "Back up to another region and rebuild when needed. Backups cost little and are what protect against deletes and corruption, so keep them in every tier, because replication copies the damage.",
-            "Data is replicated and a minimal core runs. Everything else is started on failure.",
-            "A smaller full copy runs and is scaled up on failover.",
-            "Both regions serve live traffic. Highest cost, and writes need a conflict plan.",
-          ],
-          summary: {
-            title: "Say the difference",
-            points: [
-              "Each tier down the list buys a shorter RTO and RPO at higher cost.",
-              "Pick the cheapest tier that meets the business RTO and RPO.",
-              "Test it: an untested failover is a guess.",
-            ],
+      title: "Sizing spare capacity so surviving zones don't collapse — and safe failback",
+      scene: {
+        kind: "failover-capacity",
+        fill: true,
+        expand: true,
+        promoteMoment: true,
+        sectionLabel: "Headroom & failback",
+        moments: [
+          {
+            label: "1 · 2-Zone Rule (50%)",
+            html: true,
+            text:
+              rpPill("2 Availability Zones (AZs) · 50% ceiling · 2,400 total", "warn") +
+              rpFlow("Peak 1,200 req/s (requests/second) ÷ 2 zones", "600 each · Need 1,200 capacity/zone (2,400 total)", "warn") +
+              rpCard(
+                "tip",
+                "Think of it like…",
+                "<b>Two elevators carrying 12 people total</b> — if you want one broken elevator not to strand anyone, each elevator must be big enough to hold all 12 people by itself (staying at most <b>50% full</b> normally)!",
+              ) +
+              rpCard(
+                "what",
+                "Why 2 zones double your server bill",
+                "An <b>Availability Zone (AZ)</b> is an isolated data center building with its own power and cooling inside one region. To handle a <b>1,200 req/s</b> (requests per second) checkout peak across <b>2 zones</b>, each zone carries 600 req/s normally — but must be sized for the full 1,200 req/s if the other dies. That means <b>50% max normal load</b> and <b>2,400 req/s</b> total capacity.",
+              ) +
+              rpCard(
+                "bad",
+                "The 80% trap",
+                "Two zones running at <b>80%</b> each look redundant, but losing one dumps <b>160%</b> onto the survivor — overloading it so both zones crash!",
+              ),
           },
-        },
+          {
+            label: "2 · 3-Zone Rule (67%)",
+            html: true,
+            text:
+              rpPill("3 Availability Zones (AZs) · 67% ceiling · 1,800 total", "ok") +
+              rpFlow("Peak 1,200 req/s ÷ 3 zones", "400 each · Need 600 capacity/zone (1,800 total)", "ok") +
+              rpCard(
+                "tip",
+                "Think of it like…",
+                "<b>Three smaller delivery vans instead of two giant trucks</b> — if one van breaks down, the other two only need to absorb half a van's boxes each, so you buy less unused space overall!",
+              ) +
+              rpCard(
+                "what",
+                "The (N-1)/N headroom formula",
+                "With <b>N Availability Zones</b>, each zone may run at most <b>(N-1)/N</b> busy at peak: <b>50%</b> for 2 zones, <b>67%</b> for 3 zones. At a <b>1,200 req/s</b> (requests per second) peak across 3 zones, each carries 400 req/s and needs only 600 req/s of capacity — <b>1,800 req/s total</b>, saving 600 req/s of hardware compared to 2 zones (2,400)!",
+              ) +
+              rpCard(
+                "why",
+                "Ceiling, not a target",
+                "Treat <b>(N-1)/N as a hard ceiling, not a daily target</b> — plan comfortably below it so traffic spikes or deploys during an outage don't tip survivors over 100%.",
+              ),
+          },
+          {
+            label: "3 · Zone A Fails",
+            html: true,
+            text:
+              rpPill("Survivors hit 100% load", "bad") +
+              rpFlow("Zone A offline (0 req/s)", "Zone B + C take 600 + 600 req/s", "ok") +
+              rpCard(
+                "tip",
+                "Think of it like…",
+                "A <b>restaurant losing one of its three kitchen stations</b> — the remaining two stations immediately run at full speed so every dinner order still goes out, with zero room left for a surprise tour bus!",
+              ) +
+              rpCard(
+                "what",
+                "What happens the moment Zone A drops",
+                "The load balancer stops health-checking Availability Zone A as healthy and shifts all <b>1,200 req/s</b> (requests per second) to the survivors. In the 2-zone layout, Zone B jumps from 600 to <b>1,200 req/s (100%)</b>. In the 3-zone layout, Zones B and C jump from 400 to <b>600 req/s each (100%)</b> — same survival, 25% less hardware!",
+              ) +
+              rpCard(
+                "good",
+                "Why headroom beats autoscaling alone",
+                "Spinning up fresh cloud servers takes minutes; pre-provisioned headroom absorbs a zone outage in <b>seconds</b> while autoscaling catches up.",
+              ),
+          },
+          {
+            label: "4 · Planned Failback",
+            html: true,
+            text:
+              rpPill("Never auto-failback!", "warn") +
+              rpFlow("Old primary repaired", "Re-sync as replica → Switch off-peak", "ok") +
+              rpCard(
+                "tip",
+                "Think of it like…",
+                "A <b>substitute goalkeeper finishing the half</b> — even after the starter gets bandaged up on the sideline, you wait for a calm whistle to swap them back instead of switching mid-penalty-kick!",
+              ) +
+              rpCard(
+                "what",
+                "How to bring the old primary back safely",
+                "When the repaired primary boots up, it missed every order written while it was down. <b>Do not fail back automatically!</b> First rejoin it as a <b>read replica</b> so it catches up completely, verify replication lag is zero, and then switch traffic back in a <b>planned, off-peak maintenance window</b>.",
+              ) +
+              rpCard(
+                "bad",
+                "Why automatic failback hurts",
+                "If a flaky server keeps flapping up and down, automatic failback bounces traffic twice (or ten times!) and turns one short incident into a repeating outage.",
+              ),
+          },
+        ],
       },
+      flowOverview: {
+        buttonLabel: "View full flow",
+        title: "Multi-Zone Headroom & Safe Failback",
+        subtitle: "How pre-sized spare capacity absorbs a sudden Availability Zone loss without cascading overload.",
+        chain: ["Keep headroom", "Zone A fails", "Survivors take load", "Re-sync & failback"],
+        items: [
+          { badge: "Size", label: "Stay below (N-1)/N busy ceiling", detail: "50% max for 2 Availability Zones (2,400 total) or 67% max for 3 zones (1,800 total) at 1,200 req/s (requests per second) peak.", tone: "info" },
+          { badge: "Outage", label: "Zone A loses power or network", detail: "Load balancer detects failed health probes and stops routing to Zone A.", tone: "bad" },
+          { badge: "Absorb", label: "Surviving zones carry 100% of peak", detail: "No cascading crash because spare capacity was already warm and waiting.", tone: "ok" },
+          { badge: "Failback", label: "Re-sync repaired nodes, switch off-peak", detail: "Never auto-failback a flapping server; catch it up as a replica first.", tone: "warn" },
+        ],
+      },
+      text: ["Step through 1→4 to compare 2-zone (50%) vs 3-zone (67%) headroom math, watch Zone A fail, and learn why failback must be planned."],
+      learned: 3,
     }),
+
+    base({
+      short: "Split-Brain",
+      tag: "TECHNIQUE",
+      title: "Stopping two leaders at once, and scaling protection from zones to regions",
+      scene: {
+        kind: "failover-splitbrain",
+        fill: true,
+        expand: true,
+        promoteMoment: true,
+        sectionLabel: "Split-brain & DR",
+        moments: [
+          {
+            label: "1 · Network Partition",
+            html: true,
+            text:
+              rpPill("Split-brain danger!", "bad") +
+              rpFlow("Link cut between A and B/C", "2 primaries = Diverging data!", "bad") +
+              rpCard(
+                "tip",
+                "Think of it like…",
+                "<b>Walkie-talkies losing signal between two store cashiers</b> — both keep selling the last concert ticket in stock because neither knows the other is still open!",
+              ) +
+              rpCard(
+                "what",
+                "How split-brain happens",
+                "A <b>network partition</b> cuts the cable between Node A (the old primary) and Nodes B &amp; C. Node A is still alive, just unreachable! If Node B promotes itself without checking, <b>both A and B accept writes</b> — creating conflicting orders that are a nightmare to merge.",
+              ) +
+              rpCard(
+                "why",
+                "Why timeouts alone can't solve this",
+                "From Node B's point of view, a crashed primary and a cut network cable look <b>100% identical</b>: silence. You need a mathematical rule so only one side can ever lead.",
+              ),
+          },
+          {
+            label: "2 · Quorum (2 of 3)",
+            html: true,
+            text:
+              rpPill("Majority wins · Odd nodes", "ok") +
+              rpFlow("A (1 of 3) steps down", "B + C (2 of 3) elect 1 primary", "ok") +
+              rpCard(
+                "tip",
+                "Think of it like…",
+                "A <b>3-person committee that requires 2 votes to pass a rule</b> — if 1 person gets locked outside, the 2 inside still have a majority, and the lone person outside can never outvote them!",
+              ) +
+              rpCard(
+                "what",
+                "How majority quorum stops dual leaders",
+                "A <b>quorum</b> is a strict majority of nodes (more than half). With <b>3 nodes</b> (or 2 database nodes + 1 cheap vote-only <b>witness</b> in Zone C), any partition puts <b>2 of 3</b> on one side and <b>1 of 3</b> on the other. Only the majority side may promote a primary; lone Node A sees no majority and must <b>step down</b>.",
+              ) +
+              rpCard(
+                "good",
+                "Big win",
+                "Two sides of a split can <b>never both hold a majority</b> at the same time — making it mathematically impossible to elect two primaries.",
+              ),
+          },
+          {
+            label: "3 · Fencing Tokens",
+            html: true,
+            text:
+              rpPill("Token 41 rejected · 42 wins", "info") +
+              rpFlow("Old primary writes with token 41", "Storage requires 42+ → REJECTED!", "ok") +
+              rpCard(
+                "tip",
+                "Think of it like…",
+                "A <b>hotel front desk issuing keycard #42 to the new guest</b> — the moment keycard #42 taps the door lock, old keycard #41 stops working forever even if the previous guest never returned it!",
+              ) +
+              rpCard(
+                "what",
+                "Fencing tokens & STONITH (Shoot The Other Node In The Head)",
+                "What if Node A was frozen during a long <b>Garbage Collection (GC) pause</b> (memory-cleanup freeze) and wakes up still thinking it is primary? Every new election bumps a <b>monotonic</b> (always-increasing) <b>fencing token</b>: old primary held <b>token 41</b>, new primary gets <b>token 42</b>. Storage remembers the highest token and <b>rejects any write carrying 41</b>. Another hardware fence is <b>STONITH</b> (“Shoot The Other Node In The Head”), which powers off or cuts network access to the old node before promoting.",
+              ) +
+              rpCard(
+                "why",
+                "Quorum + Fencing together",
+                "Quorum picks <b>one winner</b>; fencing guarantees the <b>loser cannot corrupt storage</b> when it wakes back up.",
+              ),
+          },
+          {
+            label: "4 · Zones to Regions",
+            html: true,
+            text:
+              rpPill("Disaster Recovery (DR) tiers · Game Day proof", "warn") +
+              rpFlow("Zones (~1ms · semi-sync) → Regions (tens of ms · async)", "Game Day: 41s vs 60s target", "ok") +
+              rpCard(
+                "tip",
+                "Think of it like…",
+                "Keeping a spare key <b>across the street</b> (<i>Availability Zone</i>: 1 second walk, instant sync) versus in <b>another city</b> (<i>Region</i>: takes longer to ship copies, but survives a city-wide hurricane) — and actually testing the spare key once a quarter (<i>Game Day</i>)!",
+              ) +
+              rpCard(
+                "what",
+                "4 Disaster Recovery (DR) tiers & why you run Game Days",
+                "Availability Zones sit ~1ms apart (cheap semi-sync). Regions sit tens of ms apart, so cross-region copies are usually <b>async</b> (some data at risk, plus <b>data residency rules</b> — laws keeping data inside one country). The 4 <b>Disaster Recovery (DR)</b> tiers trade cost for speed: <b>Backup &amp; restore</b> (hours), <b>Pilot light</b> (just the core database replica running, app servers started on failover — tens of minutes), <b>Warm standby</b> (scaled-down copy, minutes), and <b>Active-active</b> (seconds, highest cost). Remember: <b>Replication is not backup</b> — keep isolated backups in every tier so bad deletes don't replicate!",
+              ) +
+              rpCard(
+                "good",
+                "Prove it on a Game Day",
+                "Kill a primary on purpose in staging (or controlled prod) and start a stopwatch: e.g., in an example DNS (Domain Name System) failover drill, orders recover in <b>41s</b> against a <b>60s RTO (Recovery Time Objective) target</b>. <b>An untested failover is just a guess.</b>",
+              ),
+          },
+        ],
+      },
+      flowOverview: {
+        buttonLabel: "View full flow",
+        title: "Split-Brain Defense & Disaster Recovery Verification",
+        subtitle: "How quorum, fencing tokens, and regular Game Days guarantee one clean writer and proven recovery.",
+        chain: ["Partition hits", "Quorum 2 of 3", "Fence old leader", "Verify via Game Day"],
+        items: [
+          { badge: "Split", label: "Network cuts Node A from B & C", detail: "Both sides are alive, creating risk of two primaries accepting conflicting writes.", tone: "bad" },
+          { badge: "Vote", label: "B & C form 2-of-3 majority quorum", detail: "Majority elects one new primary; lone Node A has no quorum and steps down.", tone: "info" },
+          { badge: "Fence", label: "Storage accepts token 42+, rejects 41", detail: "Fencing tokens (or STONITH — Shoot The Other Node In The Head — power-off) block any zombie write from the old leader.", tone: "ok" },
+          { badge: "Drill", label: "Game Day measures real RTO (41s vs 60s)", detail: "Kill a primary on purpose and confirm Disaster Recovery (DR) backups + failover actually meet your RTO (Recovery Time Objective).", tone: "warn" },
+        ],
+      },
+      text: ["Step through 1→4 to see how partitions trigger split-brain, how a 2-of-3 quorum and fencing token 42 stop it, and how Game Days prove Disaster Recovery (DR)."],
+      learned: 4,
+    }),
+
     base({
       short: "Choose",
       tag: "SOLUTION",
-      title: "Which protection for which part of the shop?",
-      compare: {
-        subject: "The shop",
-        question: "How much downtime and data loss can each part accept?",
-        cases: [
+      title: "Match each part of the shop to its right failover & Disaster Recovery (DR) tier",
+      scene: {
+        kind: "failover-choose",
+        fill: true,
+        expand: true,
+        promoteMoment: true,
+        sectionLabel: "Pick the right tier",
+        moments: [
           {
-            title: "Checkout web tier",
-            signal: "Stateless, must not blink",
-            bestFit: "Active-active across 3 zones",
-            situation: "Checkout servers hold no data and take the full sale peak.",
-            rationale:
-              "No state to promote, so losing a zone only removes capacity. Accept running spare capacity: 67% busy at most.",
-            reconsider: "If it grows sticky local state, move that state to a shared store first.",
+            label: "1 · Checkout web",
+            html: true,
+            text:
+              rpPill("Active-active · 3 Availability Zones", "ok") +
+              rpFlow("Stateless web servers · Must not blink", "3 Availability Zones (AZs) active-active (≤67% busy)", "ok") +
+              rpCard(
+                "tip",
+                "Think of it like…",
+                "<b>Three identical highway tollbooths</b> — none of them stores your trip history locally, so closing one lane just sends cars smoothly into the other two!",
+              ) +
+              rpCard(
+                "good",
+                "Why this wins",
+                "Checkout web servers are <b>stateless</b> (no local database to promote), so active-active across <b>3 Availability Zones</b> gives near-zero visible outage on a zone failure while keeping total capacity efficient (<b>1,800 req/s</b> — requests per second — vs 2,400 for 2 zones).",
+              ) +
+              rpCard(
+                "what",
+                "When to reconsider",
+                "If checkout starts storing <b>sticky session data</b> (cart state kept in one server's memory), move that state into a shared store (like Redis) first so any zone can serve any shopper.",
+              ),
           },
           {
-            title: "Orders database",
-            signal: "No lost orders, seconds of downtime",
-            bestFit: "Hot standby, semi-sync, VIP",
-            situation: "Every confirmed order must survive a primary failure.",
-            rationale:
-              "Semi-sync gives zero loss for confirmed orders. Accept +2 ms per commit and a second server. Add a warm standby in another region for a region loss.",
-            reconsider: "If commits get too slow or the replica keeps timing out, review the fallback to async and alert on it.",
+            label: "2 · Orders DB",
+            html: true,
+            text:
+              rpPill("Hot standby · Semi-sync · Virtual IP (VIP)", "ok") +
+              rpFlow("0 lost orders · Seconds of downtime", "Semi-sync (+2ms) + Witness + Virtual IP (VIP, 16s)", "ok") +
+              rpCard(
+                "tip",
+                "Think of it like…",
+                "A <b>bank vault ledger with an instant carbon-copy clerk</b> in the next building, a referee to prevent two clerks writing at once, and a single phone number that switches in 3 seconds!",
+              ) +
+              rpCard(
+                "good",
+                "Why this wins",
+                "<b>Semi-sync replication</b> ensures 0 confirmed orders are lost on a primary crash (accepting <b>+2ms</b> per commit). A <b>3rd-zone witness</b> gives a 2-of-3 quorum, <b>fencing</b> blocks stale writers, and a floating <b>Virtual IP (VIP, shared address)</b> achieves ~16s <b>RTO (Recovery Time Objective)</b>. Add an async <b>warm standby</b> in a second region for regional <b>Disaster Recovery (DR)</b>.",
+              ) +
+              rpCard(
+                "what",
+                "When to reconsider",
+                "If commits slow down or the replica keeps timing out and falling back to async, fire an immediate alert and inspect network or disk bottlenecks.",
+              ),
           },
           {
-            title: "Product image store",
-            signal: "Large, rarely changing files",
-            bestFit: "Replicated copy plus CDN",
-            situation: "Product photos are read often and change rarely.",
-            rationale:
-              "A second-region copy and a CDN cover a loss cheaply. Accept that a new upload may be missing for a short time.",
-            reconsider: "If images become part of order records, treat them like the orders data.",
+            label: "3 · Product images",
+            html: true,
+            text:
+              rpPill("Replicated copy + CDN (Content Delivery Network)", "info") +
+              rpFlow("Large, rarely changing photos", "Cross-region object copy + CDN cache", "ok") +
+              rpCard(
+                "tip",
+                "Think of it like…",
+                "<b>Printing glossy menus and keeping extra boxes at a branch store</b> — shoppers read them constantly, they rarely change, and you don't need an expensive real-time bank ledger to hold photos!",
+              ) +
+              rpCard(
+                "good",
+                "Why this wins",
+                "Product photos are read-heavy and change rarely. Async replication to a second region plus a <b>CDN</b> (Content Delivery Network) keeps images online cheaply, accepting a few seconds of lag on brand-new uploads.",
+              ) +
+              rpCard(
+                "what",
+                "When to reconsider",
+                "If user-uploaded images become legally binding parts of order receipts, move their metadata and durability guarantees to the Orders tier.",
+              ),
           },
           {
-            title: "Reporting database",
-            signal: "Hours of downtime are fine",
-            bestFit: "Backup-restore or pilot light",
-            situation: "Analysts run reports; nothing customer-facing depends on it.",
-            rationale: "Active-active would cost far more than a late report. Accept hours to rebuild from backup.",
-            reconsider:
-              "If finance needs reports back within the hour, choose pilot light, not backup-restore; if it must be minutes, warm standby.",
+            label: "4 · Reporting DB",
+            html: true,
+            text:
+              rpPill("Backup-restore or Pilot light", "warn") +
+              rpFlow("Internal analysts · Hours OK", "Cheap off-site backups (NOT active-active!)", "ok") +
+              rpCard(
+                "tip",
+                "Think of it like…",
+                "<b>Last month's printed sales binder in a fireproof safe</b> — if the office floods, nobody loses money waiting a few hours to reprint it, so buying a second live office just for reports wastes cash!",
+              ) +
+              rpCard(
+                "good",
+                "Why this wins",
+                "Nothing customer-facing depends on internal analytics. Running active-active would cost far more than a delayed report. <b>Backup and restore</b> (hours of RTO / Recovery Time Objective) or <b>Pilot light</b> (under an hour) fits the business value.",
+              ) +
+              rpCard(
+                "what",
+                "When to switch later",
+                "If finance starts needing reports back within an hour, move up to <b>Pilot light</b>; if it must be back in minutes, upgrade to <b>Warm standby</b>.",
+              ),
           },
         ],
       },
-      text: [
-        "Each part has its own RTO and RPO, so each gets its own tier. Select each situation and say the cost you accept.",
-        "Pay for protection only where the business loses more than it costs.",
-      ],
-      learned: 6,
-      metrics: { rto: ["Per component"], rpo: ["Per component"], spare: ["Pay where it counts"] },
+      text: ["Click each shop component to see why you pay for high-tier failover only where downtime or lost data costs more than the hardware."],
+      learned: 5,
     }),
+
     base({
-      short: "Interview answer",
+      short: "Interview",
       tag: "RECAP",
-      title: "A short answer that shows your reasoning",
-      exchanges: recapDiagrams,
-      explain: [
-        {
-          label: "Evidence",
-          question: "What did the failover trace show?",
-          example:
-            "Detect 6 s, decide 2 s, promote 5 s, redirect 30 s with DNS or 3 s with a VIP: 43 s or 16 s total (illustrative).",
-          reasoning:
-            "RTO is the sum of four stages, and redirect is the stage you can change most. Async lost 8 orders at 40 orders/s and 200 ms lag; semi-sync lost 0 for +2 ms per commit, unless it falls back to async.",
-        },
-        {
-          label: "Decision",
-          question: "What would you build for the shop?",
-          example: "Orders need no lost orders and seconds of downtime. Checkout must not blink.",
-          reasoning:
-            "Checkout active-active over 3 zones. Orders on a primary with a semi-sync hot replica, a witness for majority, fencing, and a VIP. A warm standby in a second region.",
-        },
-        {
-          label: "Change the choice",
-          question: "What if the CTO wants RPO near zero and RTO under a minute across regions?",
-          example: "Cross-region latency is tens of ms, so sync would slow every commit.",
-          reasoning:
-            "Take zero loss within a region and accept async between regions. Do not pay for active-active databases across regions unless the business needs it. Prove the RTO with a game day. Never trust replication as backup.",
-        },
-        {
-          label: "Interview answer",
-          question: "How would you say it in 30 seconds?",
-          example:
-            "“Failover is detect, decide, promote, redirect; their times add up to the RTO, and replication mode sets the RPO.”",
-          reasoning:
-            "Add the rest: “Semi-sync loses no confirmed orders but can fall back to async, so I alert on it. With N zones each runs at most (N-1)/N busy, and I plan below that. A majority quorum and fencing tokens prevent split brain, and I fail back in a planned step. I pick the DR tier by RTO, RPO and cost, and prove it with a game day.” Next: Circuit Breakers, Retries, Jitter & Bulkheads, and Leader Election & Consensus (Raft / Paxos).",
-        },
-      ],
-      text: [
-        "“Failover is detect, decide, promote, redirect, and those times add up to the RTO. Replication mode sets the RPO: async can lose a few orders, semi-sync loses none but costs latency and can fall back to async.”",
-        "“With N zones each runs at most (N-1)/N busy. A majority and fencing tokens prevent split brain. I choose the DR tier by RTO, RPO and cost, and prove it with a game day.”",
-      ],
+      title: "How to explain Fault Tolerance, High Availability (HA) & Failover in an interview",
+      scene: {
+        kind: "failover-interview",
+        fill: true,
+        expand: true,
+        promoteMoment: true,
+        sectionLabel: "Interview whiteboard",
+        moments: [
+          {
+            label: "Full flow",
+            html: true,
+            text:
+              rpPill("30-second answer", "ok") +
+              rpFlow("Detect+Decide+Promote+Redirect = RTO (Recovery Time)", "Semi-sync RPO (Data Loss) · (N-1)/N · Quorum+Fence · Game Day", "ok") +
+              rpCard(
+                "tip",
+                "Think of it like…",
+                "A <b>complete safety playbook</b> — know how fast the spare starts (RTO / Recovery Time Objective), how many orders stay safe (RPO / Recovery Point Objective), leave room for survivors (headroom), guarantee one leader (quorum + fencing), and rehearse with fire drills (Game Day)!",
+              ) +
+              rpCard(
+                "what",
+                "Say this in simple words",
+                "<i>“Failover is four stages — <b>detect, decide, promote, redirect</b> — whose times add up to <b>RTO (Recovery Time Objective)</b> (16s with a floating <b>Virtual IP / VIP</b> vs 43s with 30s <b>DNS / Domain Name System TTL / Time To Live</b>). Replication mode sets <b>RPO (Recovery Point Objective)</b>: async risks ~8 orders at 40 orders/s and 200ms lag, while <b>semi-sync</b> gives 0 lost confirmed orders for +2ms (and we alert on async fallback). With N Availability Zones each stays below <b>(N-1)/N</b> busy (50% for 2, 67% for 3). A <b>2-of-3 quorum</b> and <b>fencing tokens</b> stop split-brain, failback is planned off-peak, we never treat replication as backup, and we prove RTO with a <b>Game Day</b>.”</i>",
+              ) +
+              rpCard(
+                "why",
+                "Why interviewers love this",
+                "Shows crisp math, real failure modes, and cost judgment instead of hand-waving “just add replicas.” Next: Circuit Breakers, Retries, Jitter &amp; Bulkheads, and Leader Election &amp; Consensus (Raft / Paxos).",
+              ),
+          },
+          {
+            label: "Q1 · HA vs FT",
+            html: true,
+            text:
+              rpPill("Short pause vs Zero pause", "info") +
+              rpFlow("Hot standby = High Availability (HA, seconds)", "Active-active = Fault Tolerance (FT)-like (0s promotion)", "ok") +
+              rpCard(
+                "tip",
+                "Think of it like…",
+                "A <b>backup generator that blinks the lights for 16 seconds</b> (High Availability / HA) versus <b>two live power grids feeding the building at once</b> (Fault Tolerance / FT)!",
+              ) +
+              rpCard(
+                "what",
+                "Say this in simple words",
+                "<i>“<b>High Availability (HA)</b> accepts a short interruption while a standby takes over — even a hot standby database is HA, not fault tolerant, because detect, promote, and redirect still take ~16s. <b>Fault Tolerance (FT)</b> hides failures completely by running active-active copies, which is great for stateless checkout web servers across 3 zones but costly and complex for writable databases.”</i>",
+              ) +
+              rpCard(
+                "why",
+                "Why interviewers ask this",
+                "Immediately tests whether you confuse “having a hot replica” with “zero-downtime fault tolerance,” and whether you match cost to business impact (e.g., backup-restore for the reporting database).",
+              ),
+          },
+          {
+            label: "Q2 · RPO & RTO",
+            html: true,
+            text:
+              rpPill("Time vs Data math", "warn") +
+              rpFlow("RTO (Recovery Time): 13s + 3s VIP (16s) or 30s DNS (43s)", "RPO (Data Loss): Async 8 orders vs Semi-sync 0 (+2ms)", "ok") +
+              rpCard(
+                "tip",
+                "Think of it like…",
+                "<b>How long the kitchen is closed</b> (RTO / Recovery Time Objective) versus <b>how many recent order slips got lost in the power cut</b> (RPO / Recovery Point Objective) — two totally different dials!",
+              ) +
+              rpCard(
+                "what",
+                "Say this in simple words",
+                "<i>“<b>RTO (Recovery Time Objective)</b> is recovery time: detect (6s) + decide (2s) + promote (5s) = <b>13s</b>, plus redirect — <b>30s DNS (Domain Name System) TTL (Time To Live)</b> gives <b>43s</b> (passes 60s, fails 20s) while a floating <b>Virtual IP (VIP, shared address) or proxy</b> adds 3s for <b>16s</b>. <b>RPO (Recovery Point Objective)</b> is data loss: async at 200ms lag and 40 orders/s loses <b>8 orders</b>; <b>semi-sync</b> loses <b>0</b> for +2ms/commit, and I alert if a silent replica triggers fallback to async.”</i>",
+              ) +
+              rpCard(
+                "bad",
+                "Common fresher trap",
+                "Mixing up RTO and RPO, or assuming a low DNS (Domain Name System) TTL (Time To Live) guarantees instant failover — <b>client resolvers</b> (local DNS lookup caches) and operating system (OS) caches frequently ignore short TTLs!",
+              ),
+          },
+          {
+            label: "Q3 · Split-Brain",
+            html: true,
+            text:
+              rpPill("2-of-3 quorum + Token 42", "bad") +
+              rpFlow("Partition isolates A (1/3)", "B+C (2/3) elect leader → Token 42 fences 41", "ok") +
+              rpCard(
+                "tip",
+                "Think of it like…",
+                "<b>Majority vote picks the new captain</b>, and <b>changing the bridge passcode from 41 to 42</b> ensures the old captain can't steer the ship if they walk back in!",
+              ) +
+              rpCard(
+                "what",
+                "Say this in simple words",
+                "<i>“To stop two primaries from accepting conflicting writes during a network partition, I use an odd-node <b>majority quorum (2 of 3)</b> — e.g., primary in Zone A, replica in Zone B, and a cheap vote-only witness in Zone C — so the isolated node steps down. Then I enforce <b>fencing tokens</b> (storage accepts token 42+ and rejects stale token 41) or <b>STONITH (Shoot The Other Node In The Head)</b> power-off so a returning old primary can never corrupt data.”</i>",
+              ) +
+              rpCard(
+                "bad",
+                "Common fresher trap",
+                "Using only 2 nodes without a witness (neither side can prove a majority!) or enabling automatic failback when the old primary reboots, which bounces traffic twice.",
+              ),
+          },
+          {
+            label: "Q4 · Game Day & DR",
+            html: true,
+            text:
+              rpPill("Test it · Backups separate", "ok") +
+              rpFlow("Availability Zone (semi-sync) + Region (async Disaster Recovery)", "Game Day: 41s measured vs 60s target", "ok") +
+              rpCard(
+                "tip",
+                "Think of it like…",
+                "<b>Actually pulling the fire alarm once a quarter</b> to time the evacuation (<i>Game Day</i>) — and keeping a locked copy of your photos off-site because syncing a folder also syncs accidental deletes!",
+              ) +
+              rpCard(
+                "what",
+                "Say this in simple words",
+                "<i>“Inside a region (~1ms between Availability Zones), I size headroom below <b>(N-1)/N</b> (67% for 3 zones = 1,800 total vs 2,400 for 2 zones) and run semi-sync. Across regions (tens of ms), I pick the cheapest <b>Disaster Recovery (DR)</b> tier matching the business RTO (Recovery Time Objective) and RPO (Recovery Point Objective) — usually async warm standby — keep isolated backups because <b>replication is not backup</b>, and run <b>Game Days</b> killing a primary on purpose to prove measured RTO (like 41s in an example DNS / Domain Name System failover drill vs a 60s target).”</i>",
+              ) +
+              rpCard(
+                "why",
+                "Why interviewers ask this",
+                "Tests production maturity: knowing that cross-region sync kills commit latency, that replication copies accidental deletes, and that an untested failover plan usually fails on the real day.",
+              ),
+          },
+        ],
+      },
+      text: ["Practice the 30-second pitch and all 4 interview follow-ups covering High Availability (HA) vs Fault Tolerance (FT), RPO & RTO (Recovery Point & Time Objectives), Split-Brain, and Game Day & Disaster Recovery (DR)."],
       learned: 6,
-      metrics: { rto: ["Sum of stages"], rpo: ["Set by replication"], spare: ["Below (N-1)/N"] },
     }),
   ],
 };

@@ -2,7 +2,7 @@ import { enginePage, pick, player } from "./shared/page";
 import type { LessonStep } from "@/components/lessons/types";
 import { apiCommunicationLesson } from "@/content/lessons/system-design/api-communication-fundamentals";
 import { tradeoffsTechnologySelectionLesson as tradeoffs } from "@/content/lessons/system-design/tradeoffs-technology-selection";
-import { autoScalingLesson } from "@/content/lessons/system-design/auto-scaling-elasticity";
+import { AUTO_SCALING_DEMO } from "@/content/lessons/system-design/auto-scaling-elasticity";
 
 const messages = (s: LessonStep) => s.exchanges?.some((e) => e.messages);
 const pictures = (s: LessonStep) => s.exchanges?.some((e) => e.topology);
@@ -19,7 +19,7 @@ enginePage({
   files: ["src/components/lessons/ExchangeView.tsx", "src/components/lessons/ScalingTopology.tsx"],
   demos: [
     player("Messages", "Request and reply direction.", pick(apiCommunicationLesson, "Message diagrams", messages)),
-    player("Layouts", "Box-and-arrow pictures.", pick(autoScalingLesson, "Layout diagrams", pictures)),
+    player("Layouts", "Box-and-arrow pictures.", pick(AUTO_SCALING_DEMO, "Layout diagrams", pictures)),
     player("Trade-off layouts", "Scaling layouts.", pick(tradeoffs, "Scaling layouts", pictures)),
   ],
 });
