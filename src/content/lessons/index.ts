@@ -55,6 +55,10 @@ import { leaderElectionRaftLesson } from "./system-design/leader-election-raft";
 import { gossipMembershipLesson } from "./system-design/gossip-protocols-membership";
 import { bftLesson } from "./system-design/byzantine-fault-tolerance";
 import { concurrencyLesson } from "./system-design/os-concurrency-primitives";
+import { encryptionLesson } from "./system-design/encryption-data-security";
+import { threatModelingLesson } from "./system-design/threat-modeling-defense";
+import { multiRegionLesson } from "./system-design/multi-region-architecture";
+import { disasterRecoveryLesson } from "./system-design/disaster-recovery-rpo-rto";
 
 /** Lessons keyed by curriculum topic slug. */
 const LESSONS: Record<string, Lesson> = {
@@ -114,6 +118,10 @@ const LESSONS: Record<string, Lesson> = {
   [gossipMembershipLesson.slug]: gossipMembershipLesson,
   [bftLesson.slug]: bftLesson,
   [concurrencyLesson.slug]: concurrencyLesson,
+  [encryptionLesson.slug]: encryptionLesson,
+  [threatModelingLesson.slug]: threatModelingLesson,
+  [multiRegionLesson.slug]: multiRegionLesson,
+  [disasterRecoveryLesson.slug]: disasterRecoveryLesson,
 };
 
 export function getLesson(topicSlug: string | null | undefined): Lesson | null {

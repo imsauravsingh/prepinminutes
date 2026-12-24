@@ -245,6 +245,38 @@ import {
   ConcPrimitivesScene,
 } from "./ConcurrencyScene";
 import {
+  CryptoChooseScene,
+  CryptoEnvelopeScene,
+  CryptoInterviewScene,
+  CryptoPillarsScene,
+  CryptoRotationScene,
+  CryptoSystemsScene,
+} from "./CryptoScene";
+import {
+  ThreatChooseScene,
+  ThreatInterviewScene,
+  ThreatLayersScene,
+  ThreatPillarsScene,
+  ThreatStrideScene,
+  ThreatSystemsScene,
+} from "./ThreatScene";
+import {
+  MrActiveScene,
+  MrChooseScene,
+  MrDataScene,
+  MrInterviewScene,
+  MrPatternsScene,
+  MrPillarsScene,
+} from "./MultiRegionScene";
+import {
+  DrChooseScene,
+  DrDrillsScene,
+  DrInterviewScene,
+  DrMetricsScene,
+  DrPillarsScene,
+  DrTiersScene,
+} from "./DrScene";
+import {
   StorageBlockScene,
   StorageChooseScene,
   StorageFileScene,
@@ -1864,6 +1896,202 @@ export type StepScene =
       promoteMoment?: boolean;
       sectionLabel?: string;
       moments: { label: string; text: string; html?: boolean }[];
+    }
+  /** Encryption & Key Management interactive scenes. */
+  | {
+      kind: "crypto-pillars";
+      fill?: boolean;
+      expand?: boolean;
+      promoteMoment?: boolean;
+      sectionLabel?: string;
+      moments: { label: string; text: string; html?: boolean }[];
+    }
+  | {
+      kind: "crypto-envelope";
+      fill?: boolean;
+      expand?: boolean;
+      promoteMoment?: boolean;
+      sectionLabel?: string;
+      moments: { label: string; text: string; html?: boolean }[];
+    }
+  | {
+      kind: "crypto-rotation";
+      fill?: boolean;
+      expand?: boolean;
+      promoteMoment?: boolean;
+      sectionLabel?: string;
+      moments: { label: string; text: string; html?: boolean }[];
+    }
+  | {
+      kind: "crypto-systems";
+      fill?: boolean;
+      expand?: boolean;
+      promoteMoment?: boolean;
+      sectionLabel?: string;
+      moments: { label: string; text: string; html?: boolean }[];
+    }
+  | {
+      kind: "crypto-choose";
+      fill?: boolean;
+      expand?: boolean;
+      promoteMoment?: boolean;
+      sectionLabel?: string;
+      moments: { label: string; text: string; html?: boolean }[];
+    }
+  | {
+      kind: "crypto-interview";
+      fill?: boolean;
+      expand?: boolean;
+      promoteMoment?: boolean;
+      sectionLabel?: string;
+      moments: { label: string; text: string; html?: boolean }[];
+    }
+  /** Threat Modeling (STRIDE & Defense in Depth) interactive scenes. */
+  | {
+      kind: "threat-pillars";
+      fill?: boolean;
+      expand?: boolean;
+      promoteMoment?: boolean;
+      sectionLabel?: string;
+      moments: { label: string; text: string; html?: boolean }[];
+    }
+  | {
+      kind: "threat-stride";
+      fill?: boolean;
+      expand?: boolean;
+      promoteMoment?: boolean;
+      sectionLabel?: string;
+      moments: { label: string; text: string; html?: boolean }[];
+    }
+  | {
+      kind: "threat-layers";
+      fill?: boolean;
+      expand?: boolean;
+      promoteMoment?: boolean;
+      sectionLabel?: string;
+      moments: { label: string; text: string; html?: boolean }[];
+    }
+  | {
+      kind: "threat-systems";
+      fill?: boolean;
+      expand?: boolean;
+      promoteMoment?: boolean;
+      sectionLabel?: string;
+      moments: { label: string; text: string; html?: boolean }[];
+    }
+  | {
+      kind: "threat-choose";
+      fill?: boolean;
+      expand?: boolean;
+      promoteMoment?: boolean;
+      sectionLabel?: string;
+      moments: { label: string; text: string; html?: boolean }[];
+    }
+  | {
+      kind: "threat-interview";
+      fill?: boolean;
+      expand?: boolean;
+      promoteMoment?: boolean;
+      sectionLabel?: string;
+      moments: { label: string; text: string; html?: boolean }[];
+    }
+  /** Multi-Region Architecture interactive scenes. */
+  | {
+      kind: "mr-pillars";
+      fill?: boolean;
+      expand?: boolean;
+      promoteMoment?: boolean;
+      sectionLabel?: string;
+      moments: { label: string; text: string; html?: boolean }[];
+    }
+  | {
+      kind: "mr-active";
+      fill?: boolean;
+      expand?: boolean;
+      promoteMoment?: boolean;
+      sectionLabel?: string;
+      moments: { label: string; text: string; html?: boolean }[];
+    }
+  | {
+      kind: "mr-data";
+      fill?: boolean;
+      expand?: boolean;
+      promoteMoment?: boolean;
+      sectionLabel?: string;
+      moments: { label: string; text: string; html?: boolean }[];
+    }
+  | {
+      kind: "mr-patterns";
+      fill?: boolean;
+      expand?: boolean;
+      promoteMoment?: boolean;
+      sectionLabel?: string;
+      moments: { label: string; text: string; html?: boolean }[];
+    }
+  | {
+      kind: "mr-choose";
+      fill?: boolean;
+      expand?: boolean;
+      promoteMoment?: boolean;
+      sectionLabel?: string;
+      moments: { label: string; text: string; html?: boolean }[];
+    }
+  | {
+      kind: "mr-interview";
+      fill?: boolean;
+      expand?: boolean;
+      promoteMoment?: boolean;
+      sectionLabel?: string;
+      moments: { label: string; text: string; html?: boolean }[];
+    }
+  /** Disaster Recovery (RPO, RTO & Tiers) interactive scenes. */
+  | {
+      kind: "dr-pillars";
+      fill?: boolean;
+      expand?: boolean;
+      promoteMoment?: boolean;
+      sectionLabel?: string;
+      moments: { label: string; text: string; html?: boolean }[];
+    }
+  | {
+      kind: "dr-metrics";
+      fill?: boolean;
+      expand?: boolean;
+      promoteMoment?: boolean;
+      sectionLabel?: string;
+      moments: { label: string; text: string; html?: boolean }[];
+    }
+  | {
+      kind: "dr-tiers";
+      fill?: boolean;
+      expand?: boolean;
+      promoteMoment?: boolean;
+      sectionLabel?: string;
+      moments: { label: string; text: string; html?: boolean }[];
+    }
+  | {
+      kind: "dr-drills";
+      fill?: boolean;
+      expand?: boolean;
+      promoteMoment?: boolean;
+      sectionLabel?: string;
+      moments: { label: string; text: string; html?: boolean }[];
+    }
+  | {
+      kind: "dr-choose";
+      fill?: boolean;
+      expand?: boolean;
+      promoteMoment?: boolean;
+      sectionLabel?: string;
+      moments: { label: string; text: string; html?: boolean }[];
+    }
+  | {
+      kind: "dr-interview";
+      fill?: boolean;
+      expand?: boolean;
+      promoteMoment?: boolean;
+      sectionLabel?: string;
+      moments: { label: string; text: string; html?: boolean }[];
     };
 type Fact = { name: string; value: string; bad?: boolean };
 
@@ -2133,6 +2361,30 @@ export function StepPicture({ scene, at, onPick }: { scene: StepScene; at: numbe
   if (scene.kind === "conc-models") return <ConcModelsScene at={i} onPick={onPick} />;
   if (scene.kind === "conc-choose") return <ConcChooseScene at={i} onPick={onPick} />;
   if (scene.kind === "conc-interview") return <ConcInterviewScene at={i} onPick={onPick} />;
+  if (scene.kind === "crypto-pillars") return <CryptoPillarsScene at={i} onPick={onPick} />;
+  if (scene.kind === "crypto-envelope") return <CryptoEnvelopeScene at={i} onPick={onPick} />;
+  if (scene.kind === "crypto-rotation") return <CryptoRotationScene at={i} onPick={onPick} />;
+  if (scene.kind === "crypto-systems") return <CryptoSystemsScene at={i} onPick={onPick} />;
+  if (scene.kind === "crypto-choose") return <CryptoChooseScene at={i} onPick={onPick} />;
+  if (scene.kind === "crypto-interview") return <CryptoInterviewScene at={i} onPick={onPick} />;
+  if (scene.kind === "threat-pillars") return <ThreatPillarsScene at={i} onPick={onPick} />;
+  if (scene.kind === "threat-stride") return <ThreatStrideScene at={i} onPick={onPick} />;
+  if (scene.kind === "threat-layers") return <ThreatLayersScene at={i} onPick={onPick} />;
+  if (scene.kind === "threat-systems") return <ThreatSystemsScene at={i} onPick={onPick} />;
+  if (scene.kind === "threat-choose") return <ThreatChooseScene at={i} onPick={onPick} />;
+  if (scene.kind === "threat-interview") return <ThreatInterviewScene at={i} onPick={onPick} />;
+  if (scene.kind === "mr-pillars") return <MrPillarsScene at={i} onPick={onPick} />;
+  if (scene.kind === "mr-active") return <MrActiveScene at={i} onPick={onPick} />;
+  if (scene.kind === "mr-data") return <MrDataScene at={i} onPick={onPick} />;
+  if (scene.kind === "mr-patterns") return <MrPatternsScene at={i} onPick={onPick} />;
+  if (scene.kind === "mr-choose") return <MrChooseScene at={i} onPick={onPick} />;
+  if (scene.kind === "mr-interview") return <MrInterviewScene at={i} onPick={onPick} />;
+  if (scene.kind === "dr-pillars") return <DrPillarsScene at={i} onPick={onPick} />;
+  if (scene.kind === "dr-metrics") return <DrMetricsScene at={i} onPick={onPick} />;
+  if (scene.kind === "dr-tiers") return <DrTiersScene at={i} onPick={onPick} />;
+  if (scene.kind === "dr-drills") return <DrDrillsScene at={i} onPick={onPick} />;
+  if (scene.kind === "dr-choose") return <DrChooseScene at={i} onPick={onPick} />;
+  if (scene.kind === "dr-interview") return <DrInterviewScene at={i} onPick={onPick} />;
   const f = DRAIN[Math.min(i, DRAIN.length - 1)];
   const facts: Fact[] = [
     { name: "Node A connections", value: fmt(f.a.n) },
