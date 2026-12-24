@@ -27,63 +27,92 @@ const INTRO_STEPS = [
 
 const INTRO_TASKS = [
   {
-    label: "Send 9 AM Invoices",
-    schedule: "Every day · 9:00 AM",
-    steps: ["A · Load Bills", "B · Email PDFs", "C · Mark Paid"],
-    failReason: "Email service blinked for 3 sec",
+    id: "invoices",
+    label: "Send Invoices",
+    schedule: "Daily · 9:00 AM",
+    timeShort: "9:00 AM",
+    hourDeg: -90,
+    steps: ["1 · Charge Card", "2 · Create Receipt", "3 · Send Email"],
+    stepShort: ["Charge", "Receipt", "Email"],
+    failReason: "Email server blinked",
+    times: ["09:00:01", "09:00:02", "09:00:07"],
+    cleanEnd: "09:00:04",
   },
   {
-    label: "Nightly DB Backup",
-    schedule: "Every night · 2:00 AM",
-    steps: ["A · Snapshot Data", "B · Zip Archive", "C · Upload Copy"],
-    failReason: "Network hiccup during zip upload",
+    id: "photos",
+    label: "Resize Photos",
+    schedule: "Hourly · :00",
+    timeShort: "10:00 AM",
+    hourDeg: -60,
+    steps: ["1 · Fetch Photos", "2 · Resize Sizes", "3 · Save Album"],
+    stepShort: ["Fetch", "Resize", "Save"],
+    failReason: "Photo server blinked",
+    times: ["10:00:01", "10:00:02", "10:00:07"],
+    cleanEnd: "10:00:04",
   },
   {
-    label: "Resize 100 Photos",
-    schedule: "Every hour · :00",
-    steps: ["A · Fetch Photos", "B · Resize Sizes", "C · Save Album"],
-    failReason: "Photo worker ran out of memory",
+    id: "backup",
+    label: "Nightly Backup",
+    schedule: "Nightly · 2:00 AM",
+    timeShort: "2:00 AM",
+    hourDeg: 60,
+    steps: ["1 · Copy Data", "2 · Zip Files", "3 · Store Safely"],
+    stepShort: ["Copy", "Zip", "Store"],
+    failReason: "Upload link blinked",
+    times: ["02:00:01", "02:00:02", "02:00:07"],
+    cleanEnd: "02:00:04",
   },
 ] as const;
+
+const CONVEYOR_STAGES = ["Queued", "Running", "Retry ↺", "Done ✓"] as const;
 
 export function SchedulerIntroScene({ at, onPick }: { at: number; onPick?: (idx: number) => void }) {
   const step = Math.min(Math.max(0, at), INTRO_STEPS.length - 1);
   const [taskIdx, setTaskIdx] = useState(0);
-  const [failStep2, setFailStep2] = useState(true);
+  const [simulateHiccup, setSimulateHiccup] = useState(true);
 
   const task = INTRO_TASKS[taskIdx];
-  const focusPhone = step === 0 || step === 3;
+  const focusRunner = step >= 2;
 
-  const pickTask = (i: number) => {
-    setTaskIdx(i);
-  };
-
-  const handleSchedule = () => {
+  const handlePrimaryAction = () => {
     if (step === 0) onPick?.(1);
     else if (step === 1) onPick?.(2);
     else if (step === 2) onPick?.(3);
-    else onPick?.(1);
+    else onPick?.(0);
   };
 
-  const stepState = (pipeIdx: number): "idle" | "running" | "done" | "retry" | "crash" => {
-    if (step === 0) return pipeIdx === 0 ? "crash" : "idle";
-    if (step === 1) return "idle";
+  const stageTone = (idx: number): "idle" | "active" | "passed" | "fail" | "retry" => {
+    if (step === 0) return idx === 0 ? "fail" : "idle";
+    if (step === 1) return idx === 0 ? "active" : "idle";
     if (step === 2) {
-      if (pipeIdx === 0) return "done";
-      if (pipeIdx === 1) return "running";
+      if (idx === 0) return "passed";
+      if (idx === 1) return "active";
       return "idle";
     }
     // step === 3
-    if (pipeIdx === 1 && failStep2) return "done";
+    if (idx === 0 || idx === 1) return "passed";
+    if (idx === 2) return simulateHiccup ? "retry" : "idle";
+    return "passed";
+  };
+
+  const rowState = (pipeIdx: number): "crash" | "idle" | "queued" | "running" | "retry" | "done" => {
+    if (step === 0) return pipeIdx === 0 ? "crash" : "idle";
+    if (step === 1) return "queued";
+    if (step === 2) {
+      if (pipeIdx === 0) return "done";
+      if (pipeIdx === 1) return "running";
+      return "queued";
+    }
+    if (pipeIdx === 2 && simulateHiccup) return "retry";
     return "done";
   };
 
   return (
     <div className={s.wrap}>
       <div className={s.goalBanner}>
-        <span className={s.goalTag}>User story</span>
+        <span className={s.goalTag}>Everyday view</span>
         <span>
-          See why teams ditch fragile single-machine timers for a reliable <b>Job Scheduler &amp; Workflow</b> that runs multi-step tasks on time, auto-retries hiccups, and keeps a clear run history — try clicking inside the app too!
+          See how a <b>Job Scheduler &amp; Workflow</b> replaces fragile single-laptop scripts with a shared clock and a self-healing step runner — click any job, toggle a hiccup, or press <b>Next</b>!
         </span>
       </div>
 
@@ -105,246 +134,499 @@ export function SchedulerIntroScene({ at, onPick }: { at: number; onPick?: (idx:
           <span className={s.stageBadge} data-tone="client">No jargon yet</span>
         </div>
 
-        <div className={s.appDemoGrid}>
-          {/* LEFT: Interactive Job Console (cron.flow) */}
+        <div className={s.schedulerDemoGrid}>
+          {/* LEFT: Task & Schedule Trigger Card */}
           <div
-            className={s.browserFrame}
-            data-focus={!focusPhone}
-            data-point-now={!focusPhone ? "" : undefined}
-            data-point-under={!focusPhone ? "" : undefined}
-            onClick={() => onPick?.(step === 0 ? 1 : step)}
+            className={s.triggerCard}
+            data-focus={!focusRunner}
+            data-point-now={!focusRunner ? "" : undefined}
+            data-point-under={!focusRunner ? "" : undefined}
+            onClick={() => onPick?.(step === 0 ? 1 : step === 1 ? 1 : 1)}
           >
-            <div className={s.browserBar}>
-              <div className={s.browserDots} aria-hidden="true">
-                <i />
-                <i />
-                <i />
-              </div>
-              <div className={s.browserUrl}>https://cron.flow</div>
+            <div className={s.cardTopStrip}>
+              <span className={s.cardTopTitle}>
+                <span className={s.statusDot} data-tone={step === 0 ? "bad" : step === 1 ? "info" : step === 2 ? "warn" : "ok"} />
+                Schedule Trigger
+              </span>
+              <span className={s.rolePill} data-tone={step === 0 ? "bad" : step === 1 ? "info" : step === 2 ? "warn" : "ok"}>
+                {step === 0 && "Laptop asleep"}
+                {step === 1 && `Saved · ${task.timeShort}`}
+                {step === 2 && "Firing now!"}
+                {step === 3 && "On schedule ✓"}
+              </span>
             </div>
 
-            <div className={s.browserBody}>
-              <div className={s.appBrandRow}>
-                <div className={s.appBrand}>
-                  <img src="/icons/scheduler/job-clock.jpg" alt="cron.flow icon" />
-                  <span>cron.flow Job Console</span>
-                </div>
-                <span className={s.appStepHint}>{task.schedule}</span>
-              </div>
+            {/* Bespoke Animated Timer Clock + Task Blueprint SVG */}
+            <svg
+              className={s.clockCanvas}
+              viewBox="0 0 264 116"
+              role="img"
+              aria-label={`Schedule clock showing ${task.label} at ${task.schedule}`}
+            >
+              <rect x="0" y="0" width="264" height="116" fill={step === 0 ? "#fdf4f2" : "#f8f5ee"} />
+              {/* Subtle notebook grid lines */}
+              <path d="M 0 38 L 264 38 M 0 78 L 264 78" stroke="rgba(42,38,34,0.06)" strokeWidth="1" />
 
-              <div className={s.presetRow}>
-                <span className={s.presetLabel}>Task:</span>
-                {INTRO_TASKS.map((it, i) => (
-                  <button
-                    key={it.label}
-                    type="button"
-                    className={s.presetBtn}
-                    aria-pressed={taskIdx === i}
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      pickTask(i);
-                    }}
-                  >
-                    {it.label}
-                  </button>
-                ))}
-              </div>
+              {/* LEFT HALF: Analog Timer Clock */}
+              <g transform="translate(58, 58)">
+                {/* Firing pulse rings in Step 2 */}
+                {step === 2 && (
+                  <>
+                    <circle r="36" fill="none" stroke="#b7852b" strokeWidth="2.2">
+                      <animate attributeName="r" values="34;48;34" dur="1.5s" repeatCount="indefinite" />
+                      <animate attributeName="opacity" values="0.75;0.05;0.75" dur="1.5s" repeatCount="indefinite" />
+                    </circle>
+                    {/* Ringing bell arcs */}
+                    <path d="M -29 -28 Q -37 -35 -26 -42" fill="none" stroke="#b7852b" strokeWidth="2.2" strokeLinecap="round" />
+                    <path d="M 29 -28 Q 37 -35 26 -42" fill="none" stroke="#b7852b" strokeWidth="2.2" strokeLinecap="round" />
+                  </>
+                )}
 
-              <div className={s.actionRow}>
-                <button
-                  type="button"
-                  className={s.scheduleBtn}
-                  data-hot={step === 0 || step === 1}
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    handleSchedule();
-                  }}
+                {/* Clock outer casing */}
+                <circle
+                  r="34"
+                  fill={step === 0 ? "#fce0dc" : step === 1 ? "#dfebf9" : step === 2 ? "#fff3d6" : "#e2f2d7"}
+                  stroke={step === 0 ? "#a8402f" : step === 1 ? "#1e3568" : step === 2 ? "#b7852b" : "#244019"}
+                  strokeWidth="2.2"
+                />
+                <circle r="28" fill="#fff" stroke="#2a2622" strokeWidth="1.2" />
+
+                {/* 12 / 3 / 6 / 9 ticks */}
+                <line x1="0" y1="-25" x2="0" y2="-21" stroke="#2a2622" strokeWidth="1.6" strokeLinecap="round" />
+                <line x1="25" y1="0" x2="21" y2="0" stroke="#2a2622" strokeWidth="1.6" strokeLinecap="round" />
+                <line x1="0" y1="25" x2="0" y2="21" stroke="#2a2622" strokeWidth="1.6" strokeLinecap="round" />
+                <line x1="-25" y1="0" x2="-21" y2="0" stroke="#2a2622" strokeWidth="1.6" strokeLinecap="round" />
+
+                {step === 0 ? (
+                  <>
+                    {/* Stuck / dead timer X and ZZZ */}
+                    <path d="M -10 -10 L 10 10 M 10 -10 L -10 10" stroke="#a8402f" strokeWidth="2.8" strokeLinecap="round" />
+                    <text x="26" y="-24" fontSize="9.5" fontWeight="900" fill="#a8402f">
+                      Zzz
+                      <animate attributeName="opacity" values="0.3;1;0.3" dur="1.8s" repeatCount="indefinite" />
+                    </text>
+                  </>
+                ) : (
+                  <>
+                    {/* Hour hand aligned to selected job's schedule */}
+                    <line
+                      x1="0"
+                      y1="0"
+                      x2="0"
+                      y2="-14"
+                      stroke="#2a2622"
+                      strokeWidth="2.6"
+                      strokeLinecap="round"
+                      transform={`rotate(${task.hourDeg})`}
+                    />
+                    {/* Minute hand at :00 */}
+                    <line x1="0" y1="0" x2="0" y2="-20" stroke="#1e3568" strokeWidth="2" strokeLinecap="round" />
+                    {/* Live sweeping second hand when firing/running */}
+                    {step >= 2 && (
+                      <line x1="0" y1="2" x2="0" y2="-22" stroke="#b7852b" strokeWidth="1.2" strokeLinecap="round">
+                        <animateTransform
+                          attributeName="transform"
+                          type="rotate"
+                          from="0 0 0"
+                          to="360 0 0"
+                          dur={step === 2 ? "4s" : "12s"}
+                          repeatCount="indefinite"
+                        />
+                      </line>
+                    )}
+                    <circle r="3" fill="#2a2622" />
+                  </>
+                )}
+
+                {/* Bottom digital pill under clock */}
+                <rect
+                  x="-31"
+                  y="38"
+                  width="62"
+                  height="15"
+                  rx="7.5"
+                  fill={step === 0 ? "#fce0dc" : step === 3 ? "#e2f2d7" : "#fff"}
+                  stroke="#2a2622"
+                  strokeWidth="1.2"
+                />
+                <text
+                  x="0"
+                  y="48.5"
+                  textAnchor="middle"
+                  fontSize="8.2"
+                  fontWeight="800"
+                  fill={step === 0 ? "#7c271b" : step === 3 ? "#244019" : "#2a2622"}
                 >
-                  {step === 0 ? "Schedule Job →" : step === 1 ? "Run on Clock →" : step === 2 ? "Finish & Retry →" : "Schedule Job →"}
-                </button>
-                <button
-                  type="button"
-                  className={s.toggleBtn}
-                  aria-pressed={failStep2}
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    setFailStep2((v) => !v);
-                  }}
-                >
-                  {failStep2 ? "Fail Step 2? ON" : "Fail Step 2? OFF"}
-                </button>
-              </div>
+                  {step === 0 ? "MISSED!" : task.timeShort}
+                </text>
+              </g>
 
-              {/* Step Pipeline A → B → C */}
-              <div className={s.pipelineRow}>
-                {task.steps.map((stLabel, pi) => {
-                  const st = stepState(pi);
-                  const badge =
-                    step === 0 && pi === 0
-                      ? "Crashed!"
-                      : step === 1
-                        ? "Scheduled"
-                        : step === 2 && pi === 0
-                          ? "Done ✓"
-                          : step === 2 && pi === 1
-                            ? "Running..."
-                            : step === 2 && pi === 2
-                              ? "Queued"
-                              : step === 3 && pi === 1 && failStep2
-                                ? "Retried ✓"
-                                : step === 3
-                                  ? "Done ✓"
-                                  : "Waiting";
+              {/* RIGHT HALF: Active Job Summary Card inside SVG */}
+              <g transform="translate(108, 14)">
+                <rect
+                  x="0"
+                  y="0"
+                  width="144"
+                  height="88"
+                  rx="11"
+                  fill="#fff"
+                  stroke={step === 0 ? "#a8402f" : "#2a2622"}
+                  strokeWidth="1.4"
+                />
+                <text x="10" y="18" fontSize="8" fontWeight="800" fill="#6f665c">
+                  {step === 0 ? "ONE LAPTOP SCRIPT" : "SHARED PLANNER"}
+                </text>
+                <text x="10" y="34" fontSize="11.2" fontWeight="900" fill="#2a2622">
+                  {task.label}
+                </text>
+                <text x="10" y="47" fontSize="8.6" fontWeight="700" fill={step === 0 ? "#a8402f" : "#1e3568"}>
+                  {step === 0 ? "⚠ Rebooted at midnight" : `🕒 ${task.schedule}`}
+                </text>
+
+                {/* Mini 3-step preview pills */}
+                {task.stepShort.map((shortLabel, idx) => {
+                  const st = rowState(idx);
+                  const fill =
+                    st === "crash"
+                      ? "#fce0dc"
+                      : st === "done"
+                        ? "#e2f2d7"
+                        : st === "running"
+                          ? "#dfebf9"
+                          : st === "retry"
+                            ? "#fff3d6"
+                            : "#f4efe6";
+                  const stroke =
+                    st === "crash"
+                      ? "#a8402f"
+                      : st === "done"
+                        ? "#244019"
+                        : st === "running"
+                          ? "#1e3568"
+                          : st === "retry"
+                            ? "#b7852b"
+                            : "#cfc4b4";
                   return (
-                    <div key={stLabel} style={{ display: "contents" }}>
-                      <div className={s.pipeStep} data-state={st === "done" && step === 3 && pi === 1 && failStep2 ? "retry" : st}>
-                        <small>{badge}</small>
-                        <b>{stLabel}</b>
-                      </div>
-                      {pi < task.steps.length - 1 && <span className={s.pipeArrow}>→</span>}
-                    </div>
+                    <g key={shortLabel} transform={`translate(${10 + idx * 43}, 58)`}>
+                      <rect x="0" y="0" width="38" height="20" rx="6" fill={fill} stroke={stroke} strokeWidth="1.2" />
+                      <text x="19" y="12.8" textAnchor="middle" fontSize="7.4" fontWeight="800" fill="#2a2622">
+                        {shortLabel}
+                      </text>
+                    </g>
                   );
                 })}
+              </g>
+            </svg>
+
+            {/* Interactive Trigger Controls */}
+            <div className={s.cardBody}>
+              <div className={s.jobSelectorWrap}>
+                <span className={s.microLabel}>Pick a recurring job</span>
+                <div className={s.jobChips} role="group" aria-label="Choose example job">
+                  {INTRO_TASKS.map((it, i) => (
+                    <button
+                      key={it.id}
+                      type="button"
+                      className={s.jobChip}
+                      aria-pressed={taskIdx === i}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setTaskIdx(i);
+                      }}
+                    >
+                      {it.label}
+                    </button>
+                  ))}
+                </div>
               </div>
 
-              {/* Live Console Status Box */}
-              <div
-                className={s.resultBox}
-                data-tone={step === 0 ? "warn" : step === 1 || step === 2 ? "info" : "ok"}
-              >
-                <div className={s.resultTop}>
-                  <span className={s.resultShort}>
-                    {step === 0 && "⚠ One laptop cron crashed silently at 2 AM!"}
-                    {step === 1 && `🕒 Scheduled: ${task.label} (${task.schedule})`}
-                    {step === 2 && "▶ Pipeline A → B → C running automatically!"}
-                    {step === 3 && "✓ Completed safely!"}
-                  </span>
+              <div className={s.hiccupRow}>
+                <div className={s.hiccupText}>
+                  <b>Test a brief hiccup</b>
+                  <span>{simulateHiccup ? `${task.failReason} on Step 3` : "All 3 steps pass on try #1"}</span>
                 </div>
-                <div className={s.resultStats}>
-                  {step === 0 && (
-                    <>
-                      <span className={s.statChip} data-tone="bad">Laptop went to sleep</span>
-                      <span className={s.statChip}>Nobody got alerted</span>
-                    </>
-                  )}
-                  {step === 1 && (
-                    <>
-                      <span className={s.statChip} data-tone="ok">Saved on cloud clock</span>
-                      <span className={s.statChip}>Survives server reboots</span>
-                    </>
-                  )}
-                  {step === 2 && (
-                    <>
-                      <span className={s.statChip} data-tone="ok">Step A finished</span>
-                      <span className={s.statChip} data-tone="warn">Step B in progress</span>
-                    </>
-                  )}
-                  {step === 3 && (
-                    <>
-                      {failStep2 ? (
-                        <span className={s.statChip} data-tone="warn">Step 2 hiccup → Auto-retried</span>
-                      ) : (
-                        <span className={s.statChip} data-tone="ok">All 3 steps clean on try 1</span>
-                      )}
-                      <span className={s.statChip} data-tone="ok">Zero manual work ✓</span>
-                    </>
-                  )}
-                </div>
+                <button
+                  type="button"
+                  className={s.hiccupToggle}
+                  aria-pressed={simulateHiccup}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setSimulateHiccup((v) => !v);
+                  }}
+                >
+                  {simulateHiccup ? "Hiccup ON" : "Hiccup OFF"}
+                </button>
               </div>
+
+              <button
+                type="button"
+                className={s.primaryActionBtn}
+                data-tone={step === 0 ? "ink" : step === 1 ? "warn" : step === 2 ? "info" : "ok"}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  handlePrimaryAction();
+                }}
+              >
+                {step === 0 && "Move to Shared Scheduler →"}
+                {step === 1 && `Fire ${task.timeShort} Trigger →`}
+                {step === 2 && (simulateHiccup ? "Handle Step 3 Hiccup →" : "Complete All 3 Steps →")}
+                {step === 3 && "Replay From The Pain ↺"}
+              </button>
             </div>
           </div>
 
-          {/* RIGHT: Phone Run History */}
+          {/* MIDDLE: Live Dispatch Bridge */}
+          <div className={s.dispatchBridge} aria-hidden="true">
+            <span
+              className={s.bridgePill}
+              data-tone={step === 0 ? "bad" : step === 1 ? "info" : step === 2 ? "warn" : "ok"}
+            >
+              {step === 0 && "Broken"}
+              {step === 1 && "Saved"}
+              {step === 2 && "Fire →"}
+              {step === 3 && "← Done"}
+            </span>
+            <svg width="52" height="28" viewBox="0 0 52 28">
+              <path
+                d="M 4 14 L 48 14"
+                stroke={step === 0 ? "#c96f62" : step === 1 ? "#1e3568" : step === 2 ? "#b7852b" : "#244019"}
+                strokeWidth="2.4"
+                strokeDasharray="4 3"
+                fill="none"
+              />
+              {step === 0 ? (
+                <g transform="translate(26, 14)">
+                  <circle r="7" fill="#fce0dc" stroke="#a8402f" strokeWidth="1.5" />
+                  <path d="M -3 -3 L 3 3 M 3 -3 L -3 3" stroke="#a8402f" strokeWidth="1.8" strokeLinecap="round" />
+                </g>
+              ) : (
+                <circle
+                  r="4"
+                  fill={step === 1 ? "#1e3568" : step === 2 ? "#b7852b" : "#244019"}
+                  stroke="#2a2622"
+                  strokeWidth="1.1"
+                >
+                  <animateMotion
+                    dur={step === 2 ? "1.1s" : "1.6s"}
+                    repeatCount="indefinite"
+                    path={step === 3 ? "M 48 14 L 4 14" : "M 4 14 L 48 14"}
+                  />
+                </circle>
+              )}
+            </svg>
+            <span className={s.bridgePill}>
+              {step === 0 && "0 runs"}
+              {step === 1 && "Locked"}
+              {step === 2 && "On time"}
+              {step === 3 && (simulateHiccup ? "7 sec" : "4 sec")}
+            </span>
+          </div>
+
+          {/* RIGHT: Visual Multi-Step Job Runner Conveyor */}
           <div
-            className={s.phoneFrame}
-            data-focus={focusPhone}
-            data-point-now={focusPhone ? "" : undefined}
-            data-point-under={focusPhone ? "" : undefined}
-            onClick={() => onPick?.(step === 0 ? 1 : 3)}
+            className={s.runnerCard}
+            data-focus={focusRunner}
+            data-point-now={focusRunner ? "" : undefined}
+            data-point-under={focusRunner ? "" : undefined}
+            onClick={() => onPick?.(step < 2 ? 2 : 3)}
           >
-            <div className={s.phoneNotch} aria-hidden="true" />
-            <div className={s.phoneScreen}>
-              <div className={s.phoneHeader}>
-                <span>Run History</span>
-                <span>{step === 0 ? "Before · Fragile" : "After · Safe"}</span>
-              </div>
+            <div className={s.cardTopStrip}>
+              <span className={s.cardTopTitle}>
+                <span className={s.statusDot} data-tone={step === 0 ? "bad" : step === 1 ? "info" : step === 2 ? "warn" : "ok"} />
+                Job Runner Conveyor
+              </span>
+              <span className={s.rolePill} data-tone={step === 0 ? "bad" : step === 1 ? "info" : step === 2 ? "warn" : "ok"}>
+                {step === 0 && "Stuck script"}
+                {step === 1 && "Queued & ready"}
+                {step === 2 && "Running ▶"}
+                {step === 3 && "All 3 done ✓"}
+              </span>
+            </div>
 
-              <div className={s.runHistoryArea}>
-                {step === 0 && (
-                  <>
-                    <div className={s.runCard} data-tone="bad">
-                      <div className={s.runCardHead}>
-                        <span>{task.label}</span>
-                        <span>MISSED</span>
-                      </div>
-                      <span className={s.runCardMeta}>
-                        2:00 AM laptop rebooted mid-run — task stopped silently with zero retries.
-                      </span>
-                    </div>
-                    <span className={s.painBadge}>⚠ Silent failure until morning!</span>
-                  </>
-                )}
+            {/* 4-Stage Conveyor Lifecycle Strip: Queued → Running → Retry ↺ → Done ✓ */}
+            <div className={s.conveyorTrack}>
+              {CONVEYOR_STAGES.map((stageLabel, idx) => (
+                <div key={stageLabel} className={s.conveyorStageWrap}>
+                  <span className={s.conveyorStage} data-stage={stageTone(idx)}>
+                    {stageLabel}
+                  </span>
+                  {idx < CONVEYOR_STAGES.length - 1 && <span className={s.conveyorArrow}>→</span>}
+                </div>
+              ))}
+            </div>
 
-                {step === 1 && (
-                  <>
-                    <div className={s.runCard} data-tone="info">
-                      <div className={s.runCardHead}>
-                        <span>{task.label}</span>
-                        <span>SCHEDULED</span>
-                      </div>
-                      <span className={s.runCardMeta}>
-                        Locked onto cloud clock ({task.schedule}). Ready to trigger on the dot.
-                      </span>
-                    </div>
-                    <span className={s.solvedBadge}>🕒 Saved safely — won&apos;t miss!</span>
-                  </>
-                )}
+            {/* Visual Conveyor Belt SVG showing task crates moving safely */}
+            <svg
+              className={s.conveyorSvg}
+              viewBox="0 0 284 72"
+              role="img"
+              aria-label="Visual multi-step job runner conveyor showing steps moving from Queued to Running, Retry, and Done"
+            >
+              <rect x="0" y="0" width="284" height="72" fill={step === 0 ? "#fdf4f2" : "#faf7f2"} />
 
-                {step === 2 && (
-                  <>
-                    <div className={s.runCard} data-tone="info">
-                      <div className={s.runCardHead}>
-                        <span>{task.label}</span>
-                        <span>RUNNING ▶</span>
-                      </div>
-                      <span className={s.runCardMeta}>
-                        Step A done ✓ → Step B running now → Step C queued automatically.
-                      </span>
-                    </div>
-                    <span className={s.solvedBadge}>▶ Running on time!</span>
-                  </>
-                )}
+              {/* Conveyor Belt Rails */}
+              <rect x="14" y="48" width="256" height="12" rx="6" fill="#ebe3d6" stroke="#2a2622" strokeWidth="1.4" />
+              {/* Belt rollers */}
+              {[26, 68, 110, 152, 194, 236, 258].map((cx) => (
+                <circle key={cx} cx={cx} cy="54" r="3.2" fill="#fff" stroke="#2a2622" strokeWidth="1.2" />
+              ))}
+              {/* Animated conveyor motion dashes when running */}
+              {step === 2 && (
+                <line
+                  x1="22"
+                  y1="48"
+                  x2="262"
+                  y2="48"
+                  stroke="#b7852b"
+                  strokeWidth="2.4"
+                  strokeDasharray="8 8"
+                >
+                  <animate attributeName="stroke-dashoffset" from="16" to="0" dur="0.7s" repeatCount="indefinite" />
+                </line>
+              )}
 
-                {step === 3 && (
-                  <>
-                    <div className={s.runCard} data-tone="info">
-                      <div className={s.runCardHead}>
-                        <span>1 · Running</span>
-                        <span>09:00:01</span>
-                      </div>
-                      <span className={s.runCardMeta}>Started {task.steps[0]} → finished cleanly.</span>
-                    </div>
+              {/* Retry loop arc above Step 3 crate when Step 3 + hiccup ON */}
+              {step === 3 && simulateHiccup && (
+                <g>
+                  <path
+                    d="M 218 20 C 218 4, 254 4, 254 20"
+                    fill="none"
+                    stroke="#b7852b"
+                    strokeWidth="2"
+                    strokeDasharray="3 2"
+                  />
+                  <polygon points="254,22 250,15 258,15" fill="#b7852b" />
+                  <text x="236" y="10" textAnchor="middle" fontSize="7.4" fontWeight="900" fill="#6b4910">
+                    ↺ 5s retry
+                  </text>
+                </g>
+              )}
 
-                    {failStep2 && (
-                      <div className={s.runCard} data-tone="warn">
-                        <div className={s.runCardHead}>
-                          <span>2 · Retrying Step B</span>
-                          <span>09:00:04</span>
-                        </div>
-                        <span className={s.runCardMeta}>{task.failReason} → auto-retry #2 succeeded!</span>
-                      </div>
+              {/* 3 Job Step Crates on the Conveyor */}
+              {task.stepShort.map((shortLabel, idx) => {
+                const st = rowState(idx);
+                const x = 22 + idx * 84;
+                const fill =
+                  st === "crash"
+                    ? "#fce0dc"
+                    : st === "done"
+                      ? "#e2f2d7"
+                      : st === "running"
+                        ? "#fff3d6"
+                        : st === "retry"
+                          ? "#e2f2d7"
+                          : st === "queued"
+                            ? "#dfebf9"
+                            : "#f1ece4";
+                const stroke =
+                  st === "crash"
+                    ? "#a8402f"
+                    : st === "done" || st === "retry"
+                      ? "#244019"
+                      : st === "running"
+                        ? "#b7852b"
+                        : st === "queued"
+                          ? "#1e3568"
+                          : "#b8afa3";
+                const tag =
+                  st === "crash"
+                    ? "CRASH!"
+                    : st === "done"
+                      ? "DONE ✓"
+                      : st === "running"
+                        ? "RUN ▶"
+                        : st === "retry"
+                          ? "RETRY ✓"
+                          : st === "queued"
+                            ? "QUEUED"
+                            : "SKIPPED";
+                return (
+                  <g key={shortLabel} transform={`translate(${x}, 18)`}>
+                    <rect x="0" y="0" width="72" height="28" rx="7" fill={fill} stroke={stroke} strokeWidth="1.6" />
+                    <text x="36" y="11.5" textAnchor="middle" fontSize="7.2" fontWeight="900" fill={stroke}>
+                      {tag}
+                    </text>
+                    <text x="36" y="22.5" textAnchor="middle" fontSize="8.4" fontWeight="800" fill="#2a2622">
+                      {idx + 1}. {shortLabel}
+                    </text>
+                    {st === "running" && (
+                      <circle cx="64" cy="7" r="3" fill="#b7852b">
+                        <animate attributeName="opacity" values="1;0.2;1" dur="0.8s" repeatCount="indefinite" />
+                      </circle>
                     )}
+                  </g>
+                );
+              })}
+            </svg>
 
-                    <div className={s.runCard} data-tone="ok">
-                      <div className={s.runCardHead}>
-                        <span>{failStep2 ? "3 · Succeeded ✓" : "2 · Succeeded ✓"}</span>
-                        <span>09:00:07</span>
-                      </div>
-                      <span className={s.runCardMeta}>✓ Completed safely! All 3 steps done.</span>
+            {/* Multi-Step Timeline Details */}
+            <div className={s.stepTimeline}>
+              {task.steps.map((stepName, idx) => {
+                const st = rowState(idx);
+                const statusLabel =
+                  st === "crash"
+                    ? "Crashed!"
+                    : st === "idle"
+                      ? "Never ran"
+                      : st === "queued"
+                        ? step === 1
+                          ? "Queued"
+                          : "Next up"
+                        : st === "running"
+                          ? "Running…"
+                          : st === "retry"
+                            ? "Retried ✓"
+                            : "Done ✓";
+                const timeStamp =
+                  step === 0
+                    ? idx === 0
+                      ? "00:00"
+                      : "—"
+                    : step === 1
+                      ? task.timeShort
+                      : step === 2
+                        ? idx === 0
+                          ? task.times[0]
+                          : idx === 1
+                            ? "now"
+                            : "waiting"
+                        : idx === 2
+                          ? simulateHiccup
+                            ? task.times[2]
+                            : task.cleanEnd
+                          : task.times[idx];
+                const note =
+                  step === 0
+                    ? idx === 0
+                      ? "Laptop rebooted mid-run — stopped silently!"
+                      : "Blocked forever until someone notices."
+                    : step === 1
+                      ? "Saved in shared planner — survives reboots."
+                      : step === 2
+                        ? idx === 0
+                          ? "Finished cleanly → unlocked Step 2."
+                          : idx === 1
+                            ? "Healthy worker running this step now."
+                            : "Waits safely until Step 2 finishes."
+                        : idx === 2 && simulateHiccup
+                          ? `${task.failReason} → waited 5s → retry #2 succeeded!`
+                          : idx === 0
+                            ? "Done on try #1 — never re-run during retry!"
+                            : "Completed cleanly on schedule.";
+
+                return (
+                  <div key={stepName} className={s.timelineRow} data-state={st}>
+                    <div className={s.timelineHead}>
+                      <span className={s.timelineTitle}>{stepName}</span>
+                      <span className={s.timelineMetaRight}>
+                        <span className={s.timelineTime}>{timeStamp}</span>
+                        <span className={s.timelineBadge} data-state={st}>{statusLabel}</span>
+                      </span>
                     </div>
-                  </>
-                )}
-              </div>
+                    <span className={s.timelineNote}>{note}</span>
+                  </div>
+                );
+              })}
             </div>
           </div>
         </div>
@@ -355,18 +637,18 @@ export function SchedulerIntroScene({ at, onPick }: { at: number; onPick?: (idx:
             <small>Why people love it</small>
             <div className={s.introPillGroup}>
               <span className={s.introBenefitPill}>Never misses runs</span>
-              <span className={s.introBenefitPill}>Auto-retries failures</span>
-              <span className={s.introBenefitPill}>Handles big chains</span>
-              <span className={s.introBenefitPill}>Easy run history</span>
+              <span className={s.introBenefitPill}>Runs steps in order</span>
+              <span className={s.introBenefitPill}>Auto-retries hiccups</span>
+              <span className={s.introBenefitPill}>No double work</span>
             </div>
           </div>
           <div className={s.introMiniStrip}>
             <small>Real examples you already use</small>
             <div className={s.introPillGroup}>
-              <span className={s.introAppPill}>Temporal</span>
               <span className={s.introAppPill}>Airflow</span>
-              <span className={s.introAppPill}>Cron</span>
-              <span className={s.introAppPill}>Celery</span>
+              <span className={s.introAppPill}>Temporal</span>
+              <span className={s.introAppPill}>GitHub Actions</span>
+              <span className={s.introAppPill}>Stripe Billing</span>
             </div>
           </div>
         </div>

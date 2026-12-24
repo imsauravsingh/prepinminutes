@@ -39,10 +39,16 @@ Never force every topic into 6 identical templates, and never jump into advanced
 | **Interview** | `RECAP` | Interactive fresher-first interview whiteboard | 3-branch whiteboard SVG + **5 single-line tabs** (`Full flow`, `Q1..Q4`) synced 1-to-1 with right panel + `Say while pointing:` bar + clickable Q&A cards + speakable **30-second pitch** with Copy button + 6 memory pills + 3-step story + *Say this / Avoid this*. |
 
 ### Practice Lessons: Interactive `What Is It?` Step 1 + `System Diagram` Before `Full Architecture`
-- **Step 1 (`What Is It?`, `PROBLEM`) — Real Interactive End-User App Demo (zero jargon):**
-  - Before introducing backend concepts (`Core Design`, `Read/Write`, `QPS`, databases), start every Practice lesson with a **real human-centered app mockup** (e.g., Browser App + Friend's Phone Chat for `URL Shortener`, live search box for `Search Autocomplete`, match-score card + live phone board for `Gaming Leaderboard`, trigger panel + phone lock-screen for `Notification System`, uploader + Wi-Fi resume preview for `File Upload Service`).
+- **Step 1 (`What Is It?`, `PROBLEM`) — Real Interactive End-User App Demo (zero jargon, device-authentic form factor):**
+  - Before introducing backend concepts (`Core Design`, `Read/Write`, `QPS`, databases), start every Practice lesson with a **real human-centered app mockup** whose **form factor matches the real product** — **do NOT reuse the same generic desktop browser chrome everywhere**. Pick the authentic experience for the topic:
+    - Web/browser products → Browser app + receiver frame (e.g., `URL Shortener`)
+    - Mobile/real-world two-sided apps → **Dual smartphones over a live animated map/feed** (e.g., `Ride-Sharing (Uber)` Rider phone with waving rider on curb + cruising cars ↔ Driver partner phone with incoming ride alert & `Accept/Skip`)
+    - Developer/infra/API tools → Realistic terminal/CLI, request burst gauge, live conveyor/log stream, or webhook delivery inspector paired with the end-user effect.
   - Map **4 crisp `Next`-synced end-user story sub-steps** (`1 · The Pain` → `2 · User Action` → `3 · Problem Solved` → `4 · End Payoff`), keeping manual interactive clicks working freely anytime and routing `PanelLink` cleanly to whichever frame is highlighted (bottom-bezel anchor into open whitespace above compact footer strips).
+  - Keep numbers, fares, ETAs, and copy **100% synced** between the interactive devices and the right-panel cards.
   - Include compact **`Why people love it`** and **`Real examples you already use`** pill strips plus a warm bridge banner (`Step 2: Core Design →`). Never put internal architecture jargon or concept-box diagrams inside Step 1.
+- **Actor-Authentic Isometric `System Diagram` Icons:**
+  - When a diagram contrasts distinct real-world actors (e.g., **Drivers** vs **Riders** in `Ride-Sharing`), never reuse the generic 16-person `crowd` blob for both sides. Use **`shape: "cars"`** (3 crisp pastel cars on a slab, `captionIcon: "car"`) for vehicle/driver fleets and **`shape: "people"`** (5 crisp spaced riders on a slab) for passenger/customer groups so each actor is instantly recognizable without visual noise.
 - **Interactive Isometric `System Diagram` Before `Full Architecture`:**
   - In every **Practice** system design lesson (e.g., `Design a URL Shortener`), insert a dedicated **interactive isometric `System Diagram` step** (`LessonScene` style matching **Fundamentals → Client–Server Basics**) **right BEFORE `Full Architecture`**, keeping `Full Architecture` and all other steps intact.
 - Configure the step with `nodes`, `links`, `focus`, `promoteFocus: true`, `autoPlay: true`, `flowOverview`, and tuned `zoom` (e.g. `0.78`) so top-most nodes (like `DNS`) keep clean top clearance inside the stage.

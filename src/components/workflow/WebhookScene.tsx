@@ -15,7 +15,7 @@ import { useState } from "react";
 import s from "./WebhookScene.module.css";
 
 /* ============================================================================
- * 1. STEP 1 — WHAT IS A WEBHOOK? (4-Step Next-Synced User Story · Zero Jargon)
+ * 1. STEP 1 — WHAT IS A WEBHOOK? (Payment App ↔ Doorbell Bridge ↔ Shop Server)
  * ========================================================================== */
 
 const INTRO_STEPS = [
@@ -27,28 +27,34 @@ const INTRO_STEPS = [
 
 const INTRO_EVENTS = [
   {
-    label: "Order Paid",
-    code: "order.paid",
-    summary: "Customer paid $49.00 for Order #1042",
-    targetUrl: "https://shop-app.com/hooks/payments",
-    partnerResult: "✓ Verified signature · Order marked Paid!",
-    payloadLine: "event: order.paid · amount: $49.00 · id: ev_91a",
+    label: "Payment Paid",
+    icon: "💳",
+    code: "payment.succeeded",
+    badge: "$49.00 · Order #1042",
+    summary: "Customer tapped Pay $49.00 for Order #1042",
+    targetUrl: "shop-app.com/hooks/payments",
+    shopAction: "Order #1042 marked Paid & Ready to Ship!",
+    payloadLine: "payment.succeeded · $49.00 · #1042",
   },
   {
-    label: "Invoice Failed",
-    code: "invoice.failed",
-    summary: "Card declined for Monthly Plan #884",
-    targetUrl: "https://shop-app.com/hooks/billing",
-    partnerResult: "✓ Verified signature · Retry email queued!",
-    payloadLine: "event: invoice.failed · plan: pro · id: ev_42c",
+    label: "Order Shipped",
+    icon: "📦",
+    code: "order.shipped",
+    badge: "Parcel #884 · Express",
+    summary: "Warehouse scanned Parcel #884 onto courier truck",
+    targetUrl: "shop-app.com/hooks/shipping",
+    shopAction: "Live tracking link emailed to buyer!",
+    payloadLine: "order.shipped · courier #884 · express",
   },
   {
     label: "Refund Sent",
+    icon: "↩️",
     code: "refund.sent",
-    summary: "Refunded $24.50 to Customer #319",
-    targetUrl: "https://shop-app.com/hooks/refunds",
-    partnerResult: "✓ Verified signature · Refund receipt emailed!",
-    payloadLine: "event: refund.sent · amount: $24.50 · id: ev_77f",
+    badge: "$24.50 · Customer #319",
+    summary: "Returned $24.50 back to Customer #319's card",
+    targetUrl: "shop-app.com/hooks/refunds",
+    shopAction: "Refund receipt sent & balance updated!",
+    payloadLine: "refund.sent · $24.50 · #319",
   },
 ] as const;
 
@@ -62,10 +68,10 @@ export function WebhookIntroScene({ at, onPick }: { at: number; onPick?: (idx: n
   const isDown = cur?.down ?? (step === 3 ? true : serverDown);
   const isFired = cur?.triggered ?? step >= 1;
   const isSent = step >= 2;
-  const isRetriedAndVerified = step >= 3;
+  const isRetryStep = step >= 3;
 
   const activeEvent = INTRO_EVENTS[eventIdx];
-  const focusPhone = step === 0 || step === 2 || step === 3;
+  const focusReceiver = step === 0 || step === 2 || step === 3;
 
   const pickEvent = (i: number) => {
     setEventIdx(i);
@@ -76,6 +82,7 @@ export function WebhookIntroScene({ at, onPick }: { at: number; onPick?: (idx: n
     setOverride({ at: step, triggered: true, down: isDown });
     if (step === 0) onPick?.(1);
     else if (step === 1) onPick?.(isDown ? 3 : 2);
+    else onPick?.(isDown ? 3 : 2);
   };
 
   const handleToggleDown = () => {
@@ -90,7 +97,7 @@ export function WebhookIntroScene({ at, onPick }: { at: number; onPick?: (idx: n
       <div className={s.goalBanner}>
         <span className={s.goalTag}>User story</span>
         <span>
-          See why apps stop asking &ldquo;did it happen yet?&rdquo; every second and instead let a <b>Webhook</b> push an instant, signed update — with automatic retries if your server blinks!
+          See why apps ditch exhausting <b>&ldquo;Are we there yet?&rdquo;</b> polling and instead ring a <b>Webhook doorbell</b> — pushing an instant, padlock-sealed receipt with safe auto-retry if the shop blinks!
         </span>
       </div>
 
@@ -112,192 +119,394 @@ export function WebhookIntroScene({ at, onPick }: { at: number; onPick?: (idx: n
           <span className={s.stageBadge} data-tone="client">No jargon yet</span>
         </div>
 
-        <div className={s.appDemoGrid}>
-          {/* LEFT: Stripe-Style Webhook Sender (pay.events) */}
+        <div className={s.webhookStageGrid}>
+          {/* LEFT CARD: PAYMENT APP EVENT CARD */}
           <div
-            className={s.browserFrame}
-            data-focus={!focusPhone}
-            data-point-now={!focusPhone ? "" : undefined}
-            data-point-under={!focusPhone ? "" : undefined}
+            className={s.paymentCard}
+            data-focus={!focusReceiver}
+            data-point-now={!focusReceiver ? "" : undefined}
+            data-point-under={!focusReceiver ? "" : undefined}
             onClick={() => onPick?.(step === 0 ? 1 : step)}
           >
-            <div className={s.browserBar}>
-              <div className={s.browserDots} aria-hidden="true">
-                <i />
-                <i />
-                <i />
+            <div className={s.appCardHeader} data-tone="sender">
+              <div className={s.appBrand}>
+                <img src="/icons/whk/webhook-hook.jpg" alt="PayFlow Payment App icon" />
+                <div className={s.appBrandText}>
+                  <span>PayFlow App</span>
+                  <small>Payment &amp; Event Sender</small>
+                </div>
               </div>
-              <div className={s.browserUrl}>https://pay.events/webhooks</div>
+              <span
+                className={s.cardStatusPill}
+                data-tone={step === 0 ? "bad" : step === 1 ? "warn" : "ok"}
+              >
+                {step === 0
+                  ? "Spammed"
+                  : step === 1
+                    ? "Event Fired"
+                    : step === 2
+                      ? "Push Sent ✓"
+                      : "Retried ✓"}
+              </span>
             </div>
 
-            <div className={s.browserBody}>
-              <div className={s.appBrandRow}>
-                <div className={s.appBrand}>
-                  <img src="/icons/whk/webhook-hook.jpg" alt="pay.events webhook icon" />
-                  <span>pay.events Webhook Sender</span>
+            <div className={s.appCardBody}>
+              <div className={s.triggerSection}>
+                <span className={s.triggerHeading}>Pick a live event to trigger</span>
+                <div className={s.triggerPillRow} role="group" aria-label="Choose payment event">
+                  {INTRO_EVENTS.map((ev, i) => (
+                    <button
+                      key={ev.code}
+                      type="button"
+                      className={s.triggerChip}
+                      aria-pressed={eventIdx === i}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        pickEvent(i);
+                      }}
+                    >
+                      <span aria-hidden="true">{ev.icon}</span>
+                      <span>{ev.label}</span>
+                    </button>
+                  ))}
                 </div>
-                <span className={s.appStepHint}>
-                  {step === 0
-                    ? "1 · Polling Waste"
-                    : step === 1
-                      ? "2 · Event Fired"
-                      : step === 2
-                        ? "3 · Push Sent"
-                        : "4 · Retry & Verify"}
-                </span>
               </div>
 
-              <div className={s.presetRow}>
-                <span className={s.presetLabel}>Event:</span>
-                {INTRO_EVENTS.map((ev, i) => (
-                  <button
-                    key={ev.code}
-                    type="button"
-                    className={s.presetBtn}
-                    aria-pressed={eventIdx === i}
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      pickEvent(i);
-                    }}
-                  >
-                    {ev.label}
-                  </button>
-                ))}
+              <div
+                className={s.eventTicket}
+                data-tone={step === 0 ? "bad" : step === 1 ? "warn" : "ok"}
+              >
+                <div className={s.ticketTop}>
+                  <span className={s.ticketBadge}>{activeEvent.badge}</span>
+                  <code className={s.ticketCode}>{activeEvent.code}</code>
+                </div>
+                <div className={s.ticketSummary}>{activeEvent.summary}</div>
+                <div className={s.ticketFooter}>
+                  <span className={s.ticketRoute}>Doorbell: {activeEvent.targetUrl}</span>
+                  {step === 0 && (
+                    <span className={s.ticketNote} data-tone="bad">
+                      ⚠ 99 empty &ldquo;Paid yet?&rdquo; checks/min flooding us
+                    </span>
+                  )}
+                  {step === 1 && (
+                    <span className={s.ticketNote} data-tone="warn">
+                      🔔 Event created! Ready to ring shop&apos;s doorbell
+                    </span>
+                  )}
+                  {step === 2 && !isDown && (
+                    <span className={s.ticketNote} data-tone="ok">
+                      🔒 Sealed &amp; pushed in 120 ms → 200 OK
+                    </span>
+                  )}
+                  {(step === 3 || (step === 2 && isDown)) && (
+                    <span className={s.ticketNote} data-tone="ok">
+                      {isDown
+                        ? "↺ Got 503 → waited safely → retry 200 OK ✓"
+                        : "🔒 Padlock seal verified · 200 OK ✓"}
+                    </span>
+                  )}
+                </div>
               </div>
 
-              <div className={s.urlInputLabel}>Customer web address to notify:</div>
-              <div className={s.urlInput}>{activeEvent.targetUrl}</div>
-
-              <div className={s.actionRow}>
+              <div className={s.cardActionRow}>
                 <button
                   type="button"
-                  className={s.shortenBtn}
+                  className={s.fireEventBtn}
                   data-hot={step === 0 || step === 1}
                   onClick={(e) => {
                     e.stopPropagation();
                     handleTrigger();
                   }}
                 >
-                  {isFired ? "Trigger Event Again →" : "Trigger Event →"}
+                  {step === 0
+                    ? `Fire ${activeEvent.label} →`
+                    : step === 1
+                      ? "Ring Shop Doorbell →"
+                      : `Send ${activeEvent.label} Again ↺`}
                 </button>
-
                 <button
                   type="button"
-                  className={s.toggleDownBtn}
+                  className={s.outageToggleBtn}
                   aria-pressed={isDown}
                   onClick={(e) => {
                     e.stopPropagation();
                     handleToggleDown();
                   }}
                 >
-                  {isDown ? "⚠ Customer Server Down: ON" : "Customer Server Down?"}
+                  {isDown ? "⚡ Shop Offline (503): ON" : "Shop Offline?"}
                 </button>
-              </div>
-
-              <div
-                className={s.resultBox}
-                data-empty={step === 0}
-                data-warn={step === 3 && isDown}
-              >
-                {step === 0 ? (
-                  <span className={s.resultStats}>
-                    ⚠ Pain: asking &ldquo;did it pay yet?&rdquo; every second wastes <b>99% of calls!</b> Click <b>Next</b> or <b>Trigger Event →</b> to push updates instead.
-                  </span>
-                ) : step === 1 ? (
-                  <>
-                    <div className={s.resultTop}>
-                      <span className={s.resultShort}>Event fired: {activeEvent.code}</span>
-                      <span className={s.statChip} data-tone="warn">Queued instantly</span>
-                    </div>
-                    <div className={s.resultStats}>
-                      <span>{activeEvent.summary} — ready to push straight to customer URL.</span>
-                    </div>
-                  </>
-                ) : step === 2 && !isDown ? (
-                  <>
-                    <div className={s.resultTop}>
-                      <span className={s.resultShort}>POST → {activeEvent.targetUrl}</span>
-                      <span className={s.statChip} data-tone="ok">200 OK ✓</span>
-                    </div>
-                    <div className={s.resultStats}>
-                      <span className={s.statChip} data-tone="ok">Signed with secret stamp</span>
-                      <span className={s.statChip} data-hot={true}>Delivered in 120 ms</span>
-                    </div>
-                  </>
-                ) : (
-                  <>
-                    <div className={s.resultTop}>
-                      <span className={s.resultShort}>
-                        {isDown ? "503 Down → Auto-Retry Schedule" : "Delivered & Verified ✓"}
-                      </span>
-                      <span className={s.statChip} data-tone="ok">200 OK ✓</span>
-                    </div>
-                    <div className={s.resultStats}>
-                      <span className={s.statChip} data-tone="bad">Try 1: 503</span>
-                      <span className={s.statChip} data-tone="warn">Wait 5s → 30s → 2m</span>
-                      <span className={s.statChip} data-hot={true}>Recovered &amp; Verified ✓</span>
-                    </div>
-                  </>
-                )}
               </div>
             </div>
           </div>
 
-          {/* RIGHT: Partner's App Server Phone */}
+          {/* MIDDLE: ANIMATED DOORBELL DELIVERY BRIDGE */}
+          <div className={s.doorbellBridge} aria-hidden="true">
+            <span
+              className={s.bridgePill}
+              data-tone={step === 0 ? "bad" : step === 1 ? "warn" : isRetryStep && isDown ? "warn" : "ok"}
+            >
+              {step === 0
+                ? "Polling ↺"
+                : step === 1
+                  ? "Bell Ready"
+                  : isRetryStep && isDown
+                    ? "Auto-Retry"
+                    : "Push Bell"}
+            </span>
+
+            <svg className={s.bridgeSvg} viewBox="0 0 116 142">
+              {step === 0 ? (
+                <>
+                  {/* Exhausting "Are we there yet?" polling arrows */}
+                  <rect x="4" y="6" width="108" height="24" rx="8" fill="#fce0dc" stroke="#a8402f" strokeWidth="1.2" />
+                  <text x="58" y="21" textAnchor="middle" fontSize="8.2" fontWeight="800" fill="#7c271b">
+                    &ldquo;Are we there yet?&rdquo;
+                  </text>
+
+                  {/* Top track: Shop asks Payment App */}
+                  <path d="M 106 54 L 10 54" stroke="#c96f62" strokeWidth="2" strokeDasharray="4 3" fill="none" />
+                  <polygon points="10,54 17,50 17,58" fill="#a8402f" />
+                  <circle r="3.6" fill="#a8402f" stroke="#fff" strokeWidth="1">
+                    <animateMotion dur="1.15s" repeatCount="indefinite" path="M 104 54 L 12 54" />
+                  </circle>
+                  <text x="58" y="47" textAnchor="middle" fontSize="7.6" fontWeight="800" fill="#7c271b">
+                    Paid yet? (#99)
+                  </text>
+
+                  {/* Bottom track: Empty Nope reply */}
+                  <path d="M 10 88 L 106 88" stroke="#c96f62" strokeWidth="2" strokeDasharray="4 3" fill="none" />
+                  <polygon points="106,88 99,84 99,92" fill="#a8402f" />
+                  <circle r="3.6" fill="#e09a8e" stroke="#7c271b" strokeWidth="1">
+                    <animateMotion dur="1.15s" begin="0.55s" repeatCount="indefinite" path="M 12 88 L 104 88" />
+                  </circle>
+                  <text x="58" y="102" textAnchor="middle" fontSize="7.6" fontWeight="800" fill="#7c271b">
+                    Nope… (empty)
+                  </text>
+
+                  <rect x="12" y="114" width="92" height="20" rx="10" fill="#fff" stroke="#a8402f" strokeWidth="1.2" />
+                  <text x="58" y="127" textAnchor="middle" fontSize="8" fontWeight="800" fill="#a8402f">
+                    99% wasted calls
+                  </text>
+                </>
+              ) : step === 1 ? (
+                <>
+                  {/* Doorbell pulsing calmly, ready to push */}
+                  <circle cx="58" cy="54" r="24" fill="#fff3d6" stroke="#b7852b" strokeWidth="1.4" opacity="0.7">
+                    <animate attributeName="r" values="20;28;20" dur="1.8s" repeatCount="indefinite" />
+                    <animate attributeName="opacity" values="0.75;0.18;0.75" dur="1.8s" repeatCount="indefinite" />
+                  </circle>
+                  <circle cx="58" cy="54" r="18" fill="#fff3d6" stroke="#2a2622" strokeWidth="1.5" />
+                  {/* Crisp Bell SVG */}
+                  <path
+                    d="M58 43 c-4.5 0 -7 3.2 -7 7.5 v4.5 l-2.2 2.4 h18.4 l-2.2 -2.4 v-4.5 c0 -4.3 -2.5 -7.5 -7 -7.5 z"
+                    fill="#f6c762"
+                    stroke="#2a2622"
+                    strokeWidth="1.3"
+                  />
+                  <circle cx="58" cy="60.5" r="2.2" fill="#2a2622" />
+
+                  <path d="M 10 92 L 106 92" stroke="#b7852b" strokeWidth="2" strokeDasharray="4 3" fill="none" />
+                  <polygon points="106,92 99,88 99,96" fill="#b7852b" />
+                  <circle r="3.8" fill="#f6c762" stroke="#2a2622" strokeWidth="1.1">
+                    <animateMotion dur="1.6s" repeatCount="indefinite" path="M 12 92 L 62 92" />
+                  </circle>
+
+                  <rect x="8" y="108" width="100" height="22" rx="11" fill="#fff3d6" stroke="#b7852b" strokeWidth="1.2" />
+                  <text x="58" y="122" textAnchor="middle" fontSize="8" fontWeight="800" fill="#6b4910">
+                    Queued · Ready →
+                  </text>
+                </>
+              ) : (
+                <>
+                  {/* Padlock Signature Badge at top */}
+                  <rect x="8" y="4" width="100" height="26" rx="10" fill="#f2eaf9" stroke="#4f3285" strokeWidth="1.3" />
+                  {/* Tiny Padlock Icon */}
+                  <path d="M20 15 v-2.5 a3 3 0 0 1 6 0 V15" fill="none" stroke="#4f3285" strokeWidth="1.5" />
+                  <rect x="18" y="15" width="10" height="8" rx="2" fill="#c5afe8" stroke="#4f3285" strokeWidth="1.2" />
+                  <text x="64" y="20" textAnchor="middle" fontSize="8" fontWeight="800" fill="#4f3285">
+                    Signed Seal ✓
+                  </text>
+
+                  {/* Animated Push Doorbell Delivery Track */}
+                  <path d="M 8 54 L 108 54" stroke="#244019" strokeWidth="2.2" strokeDasharray="4 3" fill="none" />
+                  <polygon points="108,54 101,50 101,58" fill="#244019" />
+                  {/* Gliding sealed envelope */}
+                  <g>
+                    <rect x="-8" y="-5.5" width="16" height="11" rx="2.5" fill="#e2f2d7" stroke="#244019" strokeWidth="1.2" />
+                    <path d="M -7 -4 L 0 1 L 7 -4" fill="none" stroke="#244019" strokeWidth="1.1" />
+                    <animateMotion dur="1.45s" repeatCount="indefinite" path="M 16 54 L 98 54" />
+                  </g>
+
+                  {/* Retry Backoff Ladder (Step 3 or Server Down) vs Instant 200 OK (Step 2) */}
+                  {isRetryStep && isDown ? (
+                    <>
+                      <rect x="4" y="72" width="108" height="64" rx="10" fill="#fbfaf7" stroke="#2a2622" strokeWidth="1.2" />
+                      <text x="58" y="85" textAnchor="middle" fontSize="7.4" fontWeight="800" fill="#6f665c">
+                        SAFE RETRY BACKOFF
+                      </text>
+                      {/* Row 1: 503 */}
+                      <rect x="10" y="90" width="96" height="13" rx="6" fill="#fce0dc" stroke="#e09a8e" strokeWidth="0.9" />
+                      <text x="58" y="99.5" textAnchor="middle" fontSize="7.6" fontWeight="800" fill="#7c271b">
+                        1. Try → 503 Offline
+                      </text>
+                      {/* Row 2: wait */}
+                      <rect x="10" y="105" width="96" height="13" rx="6" fill="#fff3d6" stroke="#e2c179" strokeWidth="0.9" />
+                      <text x="58" y="114.5" textAnchor="middle" fontSize="7.6" fontWeight="800" fill="#6b4910">
+                        2. Wait 5s → 30s
+                      </text>
+                      {/* Row 3: 200 OK */}
+                      <rect x="10" y="120" width="96" height="13" rx="6" fill="#e2f2d7" stroke="#7ea863" strokeWidth="0.9" />
+                      <text x="58" y="129.5" textAnchor="middle" fontSize="7.6" fontWeight="800" fill="#244019">
+                        3. Retry → 200 OK ✓
+                      </text>
+                    </>
+                  ) : (
+                    <>
+                      {/* Ringing Doorbell Celebration */}
+                      <circle cx="58" cy="92" r="18" fill="#e2f2d7" stroke="#244019" strokeWidth="1.4" />
+                      <path
+                        d="M58 82 c-4 0 -6.4 2.8 -6.4 6.8 v4 l-2 2.2 h16.8 l-2 -2.2 v-4 c0 -4 -2.4 -6.8 -6.4 -6.8 z"
+                        fill="#f6c762"
+                        stroke="#2a2622"
+                        strokeWidth="1.2"
+                      />
+                      <circle cx="58" cy="98" r="2" fill="#2a2622" />
+                      {/* Ring waves */}
+                      <path d="M 35 86 Q 31 92 35 98" fill="none" stroke="#244019" strokeWidth="1.4" strokeLinecap="round" />
+                      <path d="M 81 86 Q 85 92 81 98" fill="none" stroke="#244019" strokeWidth="1.4" strokeLinecap="round" />
+                      <rect x="10" y="116" width="96" height="20" rx="10" fill="#e2f2d7" stroke="#244019" strokeWidth="1.2" />
+                      <text x="58" y="129" textAnchor="middle" fontSize="8" fontWeight="800" fill="#244019">
+                        200 OK · 120 ms
+                      </text>
+                    </>
+                  )}
+                </>
+              )}
+            </svg>
+
+            <span className={s.bridgeSubPill}>
+              {step === 0
+                ? "Every 5s ⚠"
+                : step === 1
+                  ? "0 wasted"
+                  : isRetryStep && isDown
+                    ? "503→wait→200"
+                    : "🔒 Verified"}
+            </span>
+          </div>
+
+          {/* RIGHT CARD: PARTNER SHOP SERVER RECEIVER CARD */}
           <div
-            className={s.phoneFrame}
-            data-focus={focusPhone}
-            data-point-now={focusPhone ? "" : undefined}
-            data-point-under={focusPhone ? "" : undefined}
+            className={s.receiverCard}
+            data-focus={focusReceiver}
+            data-pain={step === 0}
+            data-point-now={focusReceiver ? "" : undefined}
+            data-point-under={focusReceiver ? "" : undefined}
             onClick={() => onPick?.(step < 2 ? 2 : 3)}
           >
-            <div className={s.phoneNotch} aria-hidden="true" />
-            <div className={s.phoneScreen}>
-              <div className={s.phoneHeader}>
-                <span>Partner&apos;s App Server</span>
-                <span>{step === 0 ? "Polling · Wasteful" : isSent ? "Live Push ✓" : "Waiting..."}</span>
+            <div
+              className={s.appCardHeader}
+              data-tone={step === 0 ? "bad" : step === 1 ? "idle" : "ok"}
+            >
+              <div className={s.appBrand}>
+                <span className={s.shopIconBadge} aria-hidden="true">🏪</span>
+                <div className={s.appBrandText}>
+                  <span>Partner Shop Server</span>
+                  <small>Webhook Receiver</small>
+                </div>
               </div>
+              <span
+                className={s.cardStatusPill}
+                data-tone={step === 0 ? "bad" : step === 1 ? "client" : "ok"}
+              >
+                {step === 0
+                  ? "Exhausted"
+                  : step === 1
+                    ? "Standing By"
+                    : step === 2
+                      ? "200 OK ✓"
+                      : "Recovered ✓"}
+              </span>
+            </div>
 
-              <div className={s.chatArea}>
-                {step === 0 ? (
-                  <>
-                    <div className={s.chatBubbleOut} data-messy={true}>
-                      <div><b>Check #1:</b> &ldquo;Did Order #1042 pay yet?&rdquo; → No</div>
-                      <div><b>Check #2:</b> &ldquo;Did Order #1042 pay yet?&rdquo; → No</div>
-                      <div><b>Check #99:</b> &ldquo;Did Order #1042 pay yet?&rdquo; → No</div>
+            <div className={s.appCardBody}>
+              {step === 0 ? (
+                <>
+                  <div className={s.pollLogBox}>
+                    <div className={s.pollLogRow}>
+                      <b>Check #1</b>
+                      <span>&ldquo;Did Order #1042 pay yet?&rdquo;</span>
+                      <em className={s.pollNo}>No</em>
                     </div>
-                    <span className={s.painBadge}>⚠ 99% empty checks waste servers!</span>
-                  </>
-                ) : step === 1 ? (
-                  <>
-                    <div className={s.chatBubbleOut} data-warn={true}>
-                      <div><b>Standing by calmly…</b></div>
-                      <span className={s.openedUrl}>
-                        No nonstop checking needed. pay.events just fired <b>{activeEvent.code}</b> and is about to knock on our door!
-                      </span>
+                    <div className={s.pollLogRow}>
+                      <b>Check #2</b>
+                      <span>&ldquo;Did Order #1042 pay yet?&rdquo;</span>
+                      <em className={s.pollNo}>No</em>
                     </div>
-                    <span className={s.solvedBadge}>0 wasted requests so far ✓</span>
-                  </>
-                ) : (
-                  <>
-                    <div className={s.chatBubbleOut}>
-                      <div><b>Incoming Signed Push:</b> {activeEvent.code}</div>
-                      <span className={s.openedUrl}>{activeEvent.payloadLine}</span>
+                    <div className={s.pollLogRow}>
+                      <b>Check #99</b>
+                      <span>&ldquo;Are we there yet?!&rdquo;</span>
+                      <em className={s.pollNo}>No</em>
                     </div>
-
-                    {isRetriedAndVerified && isDown && (
-                      <span className={s.painBadge}>Paused 5s → 30s → 2m during brief outage</span>
+                  </div>
+                  <div className={s.painBanner}>
+                    ⚠ Polling every 5s wastes <b>99%</b> of server calls!
+                  </div>
+                  <button
+                    type="button"
+                    className={s.switchPushBtn}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      onPick?.(1);
+                    }}
+                  >
+                    Switch to Push Doorbell →
+                  </button>
+                </>
+              ) : step === 1 ? (
+                <>
+                  <div className={s.standbyCard}>
+                    <div className={s.standbyTitle}>😌 Resting calmly — 0 polling checks</div>
+                    <p className={s.standbyText}>
+                      We gave PayFlow our doorbell address (<code>{activeEvent.targetUrl}</code>). The moment{" "}
+                      <b>{activeEvent.label}</b> finishes, they will knock automatically!
+                    </p>
+                  </div>
+                  <div className={s.receiverMetaRow}>
+                    <span className={s.solvedBadge}>0 wasted requests ✓</span>
+                    <span className={s.waitingChip}>Listening for doorbell…</span>
+                  </div>
+                </>
+              ) : (
+                <>
+                  <div className={s.incomingPushCard}>
+                    <div className={s.incomingTop}>
+                      <span>🔔 Doorbell Push Received</span>
+                      <span className={s.sealChip}>🔒 Seal Matched</span>
+                    </div>
+                    <code className={s.incomingPayload}>{activeEvent.payloadLine}</code>
+                    {isRetryStep && isDown && (
+                      <div className={s.retrySummaryStrip}>
+                        <span className={s.retryStepBad}>503 Restarting</span>
+                        <span aria-hidden="true">→</span>
+                        <span className={s.retryStepWarn}>Wait 5s</span>
+                        <span aria-hidden="true">→</span>
+                        <span className={s.retryStepOk}>200 OK ✓</span>
+                      </div>
                     )}
+                  </div>
 
-                    <div className={s.openedCard} role="status">
-                      <span className={s.openedHead}>{activeEvent.partnerResult}</span>
-                      <span className={s.openedUrl}>
-                        Secret stamp matched · Duplicate check passed · Replied 200 OK
-                      </span>
+                  <div className={s.unlockedReceipt} role="status">
+                    <div className={s.unlockedTitle}>✓ Instant receipt unlocked!</div>
+                    <div className={s.unlockedAction}>{activeEvent.shopAction}</div>
+                    <div className={s.unlockedChips}>
+                      <span>Padlock seal valid</span>
+                      <span>Duplicate check OK</span>
+                      <span>Replied 200 OK</span>
                     </div>
-                  </>
-                )}
-              </div>
+                  </div>
+                </>
+              )}
             </div>
           </div>
         </div>
@@ -308,9 +517,9 @@ export function WebhookIntroScene({ at, onPick }: { at: number; onPick?: (idx: n
             <small>Why people love it</small>
             <div className={s.introPillGroup}>
               <span className={s.introBenefitPill}>Zero polling waste</span>
-              <span className={s.introBenefitPill}>Instant updates</span>
-              <span className={s.introBenefitPill}>Auto-retries</span>
-              <span className={s.introBenefitPill}>Tamper-proof signature</span>
+              <span className={s.introBenefitPill}>Instant doorbell push</span>
+              <span className={s.introBenefitPill}>Safe auto-retries</span>
+              <span className={s.introBenefitPill}>Padlock signature seal</span>
             </div>
           </div>
           <div className={s.introMiniStrip}>

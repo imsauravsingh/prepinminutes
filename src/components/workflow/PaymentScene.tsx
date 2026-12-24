@@ -15,51 +15,80 @@ import { useState } from "react";
 import s from "./PaymentScene.module.css";
 
 /* ============================================================================
- * 0. STEP 1 — WHAT IS A PAYMENT GATEWAY? (4-Step Next-Synced User Story)
+ * 0. STEP 1 — WHAT IS A PAYMENT GATEWAY? (Dual-Device Tap Checkout ↔ Bank Ledger)
  * ========================================================================== */
 
 const INTRO_STEPS = ["1 · The Pain", "2 · Click Pay", "3 · Double-Check Safe", "4 · Balanced Receipt"] as const;
 
 const INTRO_ITEMS = [
-  { label: "$49 Coffee Maker", price: 49, shop: "Roast & Brew Shop", ticket: "ord_8421" },
-  { label: "$199 Flight", price: 199, shop: "SkyHop Airlines", ticket: "ord_9104" },
-  { label: "$19 Subscription", price: 19, shop: "CloudMusic Plus", ticket: "ord_3372" },
+  {
+    short: "Jacket $50",
+    name: "Jacket",
+    price: 50,
+    storeCut: "48.50",
+    feeCut: "1.50",
+    shop: "North Peak Goods",
+    ticket: "ord_4812",
+    ticketNum: "#4812",
+  },
+  {
+    short: "Audio $100",
+    name: "Headphones",
+    price: 100,
+    storeCut: "97.00",
+    feeCut: "3.00",
+    shop: "SoundWave Shop",
+    ticket: "ord_5190",
+    ticketNum: "#5190",
+  },
+  {
+    short: "Coffee $20",
+    name: "Coffee Box",
+    price: 20,
+    storeCut: "19.40",
+    feeCut: "0.60",
+    shop: "Roast & Brew",
+    ticket: "ord_3372",
+    ticketNum: "#3372",
+  },
 ] as const;
 
 export function PaymentIntroScene({ at, onPick }: { at: number; onPick?: (idx: number) => void }) {
   const step = Math.min(Math.max(0, at), INTRO_STEPS.length - 1);
   const [itemIdx, setItemIdx] = useState(0);
-  const [override, setOverride] = useState<{ at: number; paid?: boolean; retries?: number; settled?: boolean } | null>(null);
+  const [override, setOverride] = useState<{ at: number; retries: number } | null>(null);
 
   const cur = override && override.at === step ? override : null;
-  const isPaid = cur?.paid ?? step >= 1;
   const retries = cur?.retries ?? (step >= 2 ? 1 : 0);
-  const isSettled = cur?.settled ?? step >= 3;
 
   const item = INTRO_ITEMS[itemIdx];
-  const focusPhone = step === 0 || step === 2;
+  const focusBank = step >= 2;
 
   const pickItem = (i: number) => {
     setItemIdx(i);
-    setOverride({ at: step, paid: step >= 1, retries: step >= 2 ? 1 : 0, settled: step >= 3 });
+    setOverride(null);
   };
 
   const handlePayNow = () => {
-    setOverride({ at: step, paid: true, retries, settled: step >= 3 });
-    if (step === 0) onPick?.(1);
+    setOverride(null);
+    onPick?.(1);
   };
 
-  const handleDoubleClickRetry = () => {
-    setOverride({ at: step, paid: true, retries: retries + 1, settled: step >= 3 });
-    if (step < 2) onPick?.(2);
+  const handleRetryTap = () => {
+    if (step < 2) {
+      setOverride({ at: 2, retries: 1 });
+      onPick?.(2);
+    } else {
+      setOverride({ at: step, retries: retries + 1 });
+    }
   };
 
   return (
     <div className={s.wrap}>
       <div className={s.goalBanner}>
-        <span className={s.goalTag}>User story</span>
+        <span className={s.goalTag}>Real app view</span>
         <span>
-          Walk step by step through how an online checkout avoids the <b>double-charge nightmare</b> when Wi-Fi hiccups, charges your card <b>exactly once</b>, and keeps both your bank and the shop&apos;s receipt perfectly balanced — try clicking <b>Pay Now</b> and <b>Double-Click Retry!</b>
+          See how <b>Stripe / Apple Pay</b> actually works across <b>two live screens</b> — your checkout phone with contactless card tap and the bank &amp; receipt ledger on the other end. Pick an item, tap <b>Pay</b>, or test <b>Double-Tap Retry</b> on shaky Wi-Fi!
         </span>
       </div>
 
@@ -81,183 +110,595 @@ export function PaymentIntroScene({ at, onPick }: { at: number; onPick?: (idx: n
           <span className={s.stageBadge} data-tone="client">No jargon yet</span>
         </div>
 
-        <div className={s.appDemoGrid}>
-          {/* LEFT: Interactive Checkout Screen (payflow.app) */}
+        <div className={s.dualPhoneGrid}>
+          {/* LEFT DEVICE: CHECKOUT PHONE + CARD TAP TERMINAL */}
           <div
-            className={s.browserFrame}
-            data-focus={!focusPhone}
-            data-point-now={!focusPhone ? "" : undefined}
-            data-point-under={!focusPhone ? "" : undefined}
-            onClick={() => onPick?.(step === 3 ? 3 : 1)}
+            className={s.mobileDevice}
+            data-focus={!focusBank}
+            data-point-now={!focusBank ? "" : undefined}
+            data-point-under={!focusBank ? "" : undefined}
+            onClick={() => onPick?.(step === 0 ? 1 : step >= 2 ? 1 : step)}
           >
-            <div className={s.browserBar}>
-              <div className={s.browserDots} aria-hidden="true">
-                <i />
-                <i />
-                <i />
-              </div>
-              <div className={s.browserUrl}>https://payflow.app/checkout</div>
-            </div>
-
-            <div className={s.browserBody}>
-              <div className={s.appBrandRow}>
-                <div className={s.appBrand}>
-                  <img src="/icons/payment/card-shield.jpg" alt="payflow.app shield" />
-                  <span>payflow.app Checkout</span>
-                </div>
-                <span className={s.appStepHint}>
+            <div className={s.mobileNotch} aria-hidden="true" />
+            <div className={s.mobileScreen}>
+              <div className={s.mobileStatus}>
+                <span>9:41 · Checkout Pay</span>
+                <span
+                  className={s.rolePill}
+                  data-tone={step === 0 ? "bad" : step === 1 ? "ping" : "online"}
+                >
                   {step === 0
-                    ? "1 · Timeout Risk"
+                    ? "Weak Wi-Fi"
                     : step === 1
-                    ? "2 · Ticket Sent"
+                    ? `Ticket ${item.ticketNum}`
                     : step === 2
-                    ? "3 · Retry Blocked"
-                    : "4 · Balanced Books"}
+                    ? "1× Paid ✓"
+                    : "Receipt ✓"}
                 </span>
               </div>
 
-              <div className={s.presetRow}>
-                <span className={s.presetLabel}>Pick item:</span>
-                {INTRO_ITEMS.map((it, i) => (
-                  <button
-                    key={it.label}
-                    type="button"
-                    className={s.presetBtn}
-                    aria-pressed={itemIdx === i}
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      pickItem(i);
-                    }}
-                  >
-                    {it.label}
-                  </button>
-                ))}
-              </div>
+              {/* ANIMATED CARD TAP TERMINAL SVG */}
+              <svg
+                className={s.payCanvas}
+                viewBox="0 0 264 134"
+                role="img"
+                aria-label="Contactless card tap terminal showing payment card with animated contactless waves and checkout status"
+              >
+                <rect x="0" y="0" width="264" height="134" fill="#f6f2ea" />
+                {/* Subtle desk pad */}
+                <rect x="10" y="10" width="244" height="114" rx="14" fill="#fffdf9" stroke="#e4dacb" strokeWidth="1.2" />
 
-              <div className={s.checkoutCard}>
-                <div className={s.checkoutItem}>
-                  <b>{item.label.replace(/^\$\d+\s+/, "")}</b>
-                  <span>{item.shop} · Card •••• 4242</span>
+                {/* Payment Card */}
+                <g transform="translate(20, 26)">
+                  <rect x="0" y="0" width="114" height="74" rx="11" fill="#1e3568" stroke="#2a2622" strokeWidth="1.6" />
+                  <rect x="0" y="16" width="114" height="10" fill="#2c4986" opacity="0.55" />
+                  {/* Golden EMV Chip */}
+                  <rect x="12" y="24" width="18" height="14" rx="3" fill="#f6d47a" stroke="#6b4910" strokeWidth="0.9" />
+                  <path d="M 12 31 L 30 31 M 21 24 L 21 38" stroke="#6b4910" strokeWidth="0.7" opacity="0.6" />
+                  {/* Contactless NFC Waves */}
+                  <g transform="translate(88, 22)" fill="none" stroke="#dfebf9" strokeWidth="1.6" strokeLinecap="round">
+                    <path d="M 0 6 A 6 6 0 0 1 0 14">
+                      <animate attributeName="opacity" values="0.25;1;0.25" dur="1.4s" begin="0s" repeatCount="indefinite" />
+                    </path>
+                    <path d="M 4 3 A 10 10 0 0 1 4 17">
+                      <animate attributeName="opacity" values="0.25;1;0.25" dur="1.4s" begin="0.22s" repeatCount="indefinite" />
+                    </path>
+                    <path d="M 8 0 A 14 14 0 0 1 8 20">
+                      <animate attributeName="opacity" values="0.25;1;0.25" dur="1.4s" begin="0.44s" repeatCount="indefinite" />
+                    </path>
+                  </g>
+                  <text x="12" y="54" fontSize="9.2" fontWeight="800" fill="#fff" fontFamily="ui-monospace, Menlo, monospace">
+                    •••• 4242
+                  </text>
+                  <text x="12" y="65" fontSize="7.2" fontWeight="700" fill="#bfd3ed">
+                    TAP TO PAY
+                  </text>
+                  <text x="102" y="65" textAnchor="end" fontSize="8.5" fontWeight="900" fill="#fff3d6">
+                    ${item.price}
+                  </text>
+                </g>
+
+                {/* Terminal Reader Pad (right side) */}
+                <g transform="translate(150, 22)">
+                  <rect
+                    x="0"
+                    y="0"
+                    width="94"
+                    height="82"
+                    rx="12"
+                    fill={step === 0 ? "#fce0dc" : step === 1 ? "#fff3d6" : "#e2f2d7"}
+                    stroke={step === 0 ? "#a8402f" : step === 1 ? "#b7852b" : "#244019"}
+                    strokeWidth="1.6"
+                  />
+
+                  {step === 0 && (
+                    <>
+                      {/* Shaky Wi-Fi warning pulse */}
+                      <circle cx="47" cy="34" r="14" fill="rgba(168, 64, 47, 0.16)">
+                        <animate attributeName="r" values="10;18;10" dur="1.4s" repeatCount="indefinite" />
+                        <animate attributeName="opacity" values="0.8;0.15;0.8" dur="1.4s" repeatCount="indefinite" />
+                      </circle>
+                      <circle cx="47" cy="34" r="11" fill="#fff" stroke="#a8402f" strokeWidth="1.5" />
+                      <text x="47" y="38" textAnchor="middle" fontSize="11" fontWeight="900" fill="#a8402f">
+                        ×2!
+                      </text>
+                      <text x="47" y="60" textAnchor="middle" fontSize="8.2" fontWeight="800" fill="#7c271b">
+                        Spinner froze
+                      </text>
+                      <text x="47" y="72" textAnchor="middle" fontSize="7.6" fontWeight="700" fill="#a8402f">
+                        Double-tap risk
+                      </text>
+                    </>
+                  )}
+
+                  {step === 1 && (
+                    <>
+                      {/* Sealed Ticket Stamp */}
+                      <circle cx="47" cy="33" r="14" fill="rgba(183, 133, 43, 0.2)">
+                        <animate attributeName="r" values="11;18;11" dur="1.5s" repeatCount="indefinite" />
+                        <animate attributeName="opacity" values="0.75;0.1;0.75" dur="1.5s" repeatCount="indefinite" />
+                      </circle>
+                      <rect x="27" y="21" width="40" height="24" rx="6" fill="#fff" stroke="#b7852b" strokeWidth="1.5" />
+                      <text x="47" y="36" textAnchor="middle" fontSize="8.8" fontWeight="900" fill="#6b4910" fontFamily="ui-monospace, Menlo, monospace">
+                        {item.ticketNum}
+                      </text>
+                      <text x="47" y="59" textAnchor="middle" fontSize="8.2" fontWeight="800" fill="#6b4910">
+                        Sealed Ticket
+                      </text>
+                      <text x="47" y="71" textAnchor="middle" fontSize="7.5" fontWeight="700" fill="#825b16">
+                        Card locked 🔒
+                      </text>
+                    </>
+                  )}
+
+                  {step === 2 && (
+                    <>
+                      {/* Shield blocking duplicate retry */}
+                      <circle cx="47" cy="33" r="14" fill="rgba(36, 64, 25, 0.16)">
+                        <animate attributeName="r" values="10;18;10" dur="1.6s" repeatCount="indefinite" />
+                        <animate attributeName="opacity" values="0.75;0.1;0.75" dur="1.6s" repeatCount="indefinite" />
+                      </circle>
+                      <circle cx="47" cy="33" r="11" fill="#fff" stroke="#244019" strokeWidth="1.6" />
+                      <text x="47" y="37" textAnchor="middle" fontSize="11" fontWeight="900" fill="#244019">
+                        ✓
+                      </text>
+                      <text x="47" y="59" textAnchor="middle" fontSize="8.1" fontWeight="800" fill="#244019">
+                        2nd Tap Safe
+                      </text>
+                      <text x="47" y="71" textAnchor="middle" fontSize="7.5" fontWeight="700" fill="#2f5222">
+                        Blocked: {retries}×
+                      </text>
+                    </>
+                  )}
+
+                  {step === 3 && (
+                    <>
+                      {/* Verified Paid Receipt */}
+                      <circle cx="47" cy="33" r="14" fill="rgba(36, 64, 25, 0.16)">
+                        <animate attributeName="r" values="11;17;11" dur="2s" repeatCount="indefinite" />
+                        <animate attributeName="opacity" values="0.7;0.15;0.7" dur="2s" repeatCount="indefinite" />
+                      </circle>
+                      <circle cx="47" cy="33" r="11" fill="#244019" />
+                      <text x="47" y="37" textAnchor="middle" fontSize="11" fontWeight="900" fill="#fff">
+                        ✓
+                      </text>
+                      <text x="47" y="59" textAnchor="middle" fontSize="8.3" fontWeight="800" fill="#244019">
+                        Paid ${item.price}.00
+                      </text>
+                      <text x="47" y="71" textAnchor="middle" fontSize="7.5" fontWeight="700" fill="#2f5222">
+                        Instant receipt
+                      </text>
+                    </>
+                  )}
+                </g>
+
+                {/* Bottom subtle caption */}
+                <text x="132" y="116" textAnchor="middle" fontSize="7.7" fontWeight="700" fill="#6f665c">
+                  {item.shop} · Order {item.ticket}
+                </text>
+              </svg>
+
+              {/* INTERACTIVE CHECKOUT BOTTOM SHEET */}
+              <div className={s.bottomSheet}>
+                <div className={s.destChips} role="group" aria-label="Pick item to buy">
+                  {INTRO_ITEMS.map((it, i) => (
+                    <button
+                      key={it.ticket}
+                      type="button"
+                      className={s.destChip}
+                      aria-pressed={itemIdx === i}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        pickItem(i);
+                      }}
+                    >
+                      {it.short}
+                    </button>
+                  ))}
                 </div>
-                <span className={s.checkoutPrice}>${item.price}.00</span>
-              </div>
 
-              <div className={s.actionRow}>
-                <button
-                  type="button"
-                  className={s.shortenBtn}
-                  data-hot={step === 0 || (step === 1 && !isPaid)}
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    handlePayNow();
-                  }}
-                >
-                  {isPaid ? "Paid Once ✓" : "Pay Now →"}
-                </button>
-                <button
-                  type="button"
-                  className={s.retryBtn}
-                  data-hot={step === 2}
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    handleDoubleClickRetry();
-                  }}
-                >
-                  Double-Click Retry!
-                </button>
-              </div>
+                <div className={s.orderSummaryBar}>
+                  <span>🛍 {item.name}</span>
+                  <span style={{ color: "#1e3568" }}>${item.price}.00</span>
+                </div>
 
-              <div className={s.resultBox} data-empty={!isPaid}>
-                {!isPaid ? (
-                  <span className={s.resultStats}>
-                    ⚠ <b>Timeout double-charge nightmare:</b> If the spinner freezes on slow Wi-Fi and you tap Pay twice, an unprotected checkout charges your card <b>${item.price * 2}.00</b>!
-                  </span>
-                ) : (
+                {step === 0 && (
                   <>
-                    <div className={s.resultTop}>
-                      <span className={s.resultShort}>
-                        {isSettled
-                          ? `Receipt #${item.ticket} · Balanced ✓`
-                          : retries > 0
-                          ? `Duplicate click ignored ✓`
-                          : `Sent with Receipt Ticket #${item.ticket}`}
-                      </span>
-                    </div>
-                    <div className={s.resultStats}>
-                      <span className={s.statChip} data-tone="ok">
-                        Charges made: 1 (${item.price}.00)
-                      </span>
-                      <span className={s.statChip} data-tone={retries > 0 ? "ok" : "warn"} data-hot={retries > 0}>
-                        Extra retries blocked: {retries}
-                      </span>
-                    </div>
-                    {isSettled && (
-                      <div className={s.ledgerMiniRow}>
-                        <span className={s.ledgerPillDebit}>-${item.price} You</span>
-                        <span className={s.ledgerPillCredit}>+${item.price} Shop</span>
+                    <div className={s.statusNotice} data-tone="bad">
+                      <div className={s.noticeTitle}>
+                        <span>⚠ Slow Wi-Fi double-tap trap</span>
                       </div>
-                    )}
+                      <span className={s.noticeMeta}>
+                        The spinner freezes, so you tap Pay twice — an unprotected checkout bills <b>${item.price * 2}.00</b>!
+                      </span>
+                    </div>
+                    <button
+                      type="button"
+                      className={s.payPrimaryBtn}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handlePayNow();
+                      }}
+                    >
+                      Tap Pay ${item.price}.00 Safely →
+                    </button>
+                  </>
+                )}
+
+                {step === 1 && (
+                  <>
+                    <div className={s.statusNotice} data-tone="warn">
+                      <div className={s.noticeTitle}>
+                        <span>🔒 Sealed as {item.ticket}</span>
+                        <b>1× Sent</b>
+                      </div>
+                      <span className={s.noticeMeta}>
+                        Card digits stay sealed in a one-time token stamped with unique Ticket <b>{item.ticketNum}</b>.
+                      </span>
+                    </div>
+                    <button
+                      type="button"
+                      className={s.payPrimaryBtn}
+                      data-tone="warn"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handleRetryTap();
+                      }}
+                    >
+                      Simulate Double-Tap Retry! →
+                    </button>
+                  </>
+                )}
+
+                {step === 2 && (
+                  <>
+                    <div className={s.statusNotice} data-tone="ok">
+                      <div className={s.noticeTitle}>
+                        <span>✓ Paid Once (${item.price}.00)</span>
+                        <b>{retries}× Blocked</b>
+                      </div>
+                      <span className={s.noticeMeta}>
+                        Frantic repeat taps carry the same Ticket <b>{item.ticketNum}</b>, so your card is never billed twice.
+                      </span>
+                    </div>
+                    <div className={s.splitBtnRow}>
+                      <button
+                        type="button"
+                        className={s.retryTapBtn}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleRetryTap();
+                        }}
+                      >
+                        Tap Retry Again! (+1)
+                      </button>
+                      <button
+                        type="button"
+                        className={s.nextStepMiniBtn}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          onPick?.(3);
+                        }}
+                      >
+                        Receipt →
+                      </button>
+                    </div>
+                  </>
+                )}
+
+                {step === 3 && (
+                  <>
+                    <div className={s.statusNotice} data-tone="ok">
+                      <div className={s.noticeTitle}>
+                        <span>✓ Clean Green Receipt</span>
+                        <b>${item.price}.00</b>
+                      </div>
+                      <span className={s.noticeMeta}>
+                        Order <b>{item.ticket}</b> confirmed once with {item.shop}. Zero extra charges!
+                      </span>
+                    </div>
+                    <button
+                      type="button"
+                      className={s.payPrimaryBtn}
+                      data-tone="ok"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setOverride(null);
+                        onPick?.(0);
+                      }}
+                    >
+                      Try Another Purchase ↺
+                    </button>
                   </>
                 )}
               </div>
             </div>
           </div>
 
-          {/* RIGHT: Buyer's Bank Alert Phone */}
+          {/* MIDDLE ENCRYPTED SIGNAL BRIDGE */}
+          <div className={s.signalBridge} aria-hidden="true">
+            <span
+              className={s.signalLabel}
+              data-tone={step === 0 ? "pain" : step === 1 ? "ping" : "gps"}
+            >
+              {step === 0 ? "2× Risk" : step === 1 ? "Sealed →" : step === 2 ? "← Replay" : "Balanced"}
+            </span>
+            <svg width="52" height="30" viewBox="0 0 52 30">
+              <path
+                d="M 4 15 L 48 15"
+                stroke={step === 0 ? "#c96f62" : step === 1 ? "#b7852b" : "#244019"}
+                strokeWidth="2.2"
+                strokeDasharray="4 3"
+                fill="none"
+              />
+              {step === 0 && (
+                <>
+                  <circle r="3.6" fill="#a8402f" stroke="#2a2622" strokeWidth="1">
+                    <animateMotion dur="1.3s" repeatCount="indefinite" begin="0s" path="M 4 15 L 48 15" />
+                  </circle>
+                  <circle r="3.6" fill="#a8402f" stroke="#2a2622" strokeWidth="1">
+                    <animateMotion dur="1.3s" repeatCount="indefinite" begin="0.45s" path="M 4 15 L 48 15" />
+                  </circle>
+                </>
+              )}
+              {step === 1 && (
+                <g>
+                  <circle r="6.5" fill="rgba(183, 133, 43, 0.25)">
+                    <animateMotion dur="1.4s" repeatCount="indefinite" path="M 4 15 L 48 15" />
+                  </circle>
+                  <circle r="3.8" fill="#b7852b" stroke="#2a2622" strokeWidth="1.1">
+                    <animateMotion dur="1.4s" repeatCount="indefinite" path="M 4 15 L 48 15" />
+                  </circle>
+                </g>
+              )}
+              {step === 2 && (
+                <g>
+                  <circle r="6.5" fill="rgba(36, 64, 25, 0.2)">
+                    <animateMotion dur="1.4s" repeatCount="indefinite" path="M 48 15 L 4 15" />
+                  </circle>
+                  <circle r="3.8" fill="#244019" stroke="#2a2622" strokeWidth="1.1">
+                    <animateMotion dur="1.4s" repeatCount="indefinite" path="M 48 15 L 4 15" />
+                  </circle>
+                </g>
+              )}
+              {step === 3 && (
+                <g>
+                  <circle r="6.5" fill="rgba(36, 64, 25, 0.2)">
+                    <animateMotion dur="1.6s" repeatCount="indefinite" path="M 4 15 L 48 15" />
+                  </circle>
+                  <circle r="3.8" fill="#244019" stroke="#2a2622" strokeWidth="1.1">
+                    <animateMotion dur="1.6s" repeatCount="indefinite" path="M 4 15 L 48 15" />
+                  </circle>
+                </g>
+              )}
+            </svg>
+            <span className={s.signalLabel}>
+              {step === 0 ? "No check" : step === 1 ? item.ticketNum : step === 2 ? `Same ${item.ticketNum}` : "$0.00 sum"}
+            </span>
+          </div>
+
+          {/* RIGHT DEVICE: BANK ALERT & DOUBLE-ENTRY LEDGER RECEIPT */}
           <div
-            className={s.phoneFrame}
-            data-focus={focusPhone}
-            data-point-now={focusPhone ? "" : undefined}
-            data-point-under={focusPhone ? "" : undefined}
-            onClick={() => onPick?.(isPaid ? 2 : 0)}
+            className={s.mobileDevice}
+            data-bank="true"
+            data-focus={focusBank}
+            data-point-now={focusBank ? "" : undefined}
+            data-point-under={focusBank ? "" : undefined}
+            onClick={() => onPick?.(step < 2 ? 2 : 3)}
           >
-            <div className={s.phoneNotch} aria-hidden="true" />
-            <div className={s.phoneScreen}>
-              <div className={s.phoneHeader}>
-                <span>Buyer&apos;s Bank Alert</span>
-                <span>{isPaid ? "Protected ✓" : "Unprotected ⚠"}</span>
+            <div className={s.mobileNotch} aria-hidden="true" />
+            <div className={s.mobileScreen}>
+              <div className={s.mobileStatus}>
+                <span>Bank &amp; Ledger</span>
+                <span
+                  className={s.rolePill}
+                  data-tone={step === 0 ? "bad" : step === 1 ? "ping" : "online"}
+                >
+                  {step === 0
+                    ? "Unprotected"
+                    : step === 1
+                    ? "Ticket Check"
+                    : step === 2
+                    ? "Protected ✓"
+                    : "Balanced ✓"}
+                </span>
               </div>
 
-              <div className={s.chatArea}>
-                {!isPaid ? (
+              {/* ANIMATED BANK STATEMENT / DOUBLE-ENTRY LEDGER SVG */}
+              <svg
+                className={s.payCanvas}
+                viewBox="0 0 264 134"
+                role="img"
+                aria-label="Bank alert and double-entry ledger showing duplicate charge protection and balanced rows summing to zero"
+              >
+                <rect x="0" y="0" width="264" height="134" fill="#eff4fa" />
+                <rect x="10" y="10" width="244" height="114" rx="14" fill="#fff" stroke="#cddbeb" strokeWidth="1.3" />
+
+                {step === 0 && (
                   <>
-                    <div className={s.bankAlertCard} data-tone="pain">
-                      <span className={s.bankAlertTitle}>⚠ Without Protection</span>
-                      <span className={s.bankAlertAmount} style={{ color: "#a8402f" }}>
-                        ${item.price}.00 × 2 = ${item.price * 2}.00
-                      </span>
-                      <span className={s.bankAlertSub}>
-                        Slow Wi-Fi makes you click Pay again. Bank sees two separate requests and bills you twice!
-                      </span>
-                    </div>
-                    <span className={s.painBadge}>Click Pay Now → to see safe checkout</span>
+                    <text x="22" y="27" fontSize="8.5" fontWeight="800" fill="#7c271b">
+                      BANK STATEMENT · NO DUPLICATE GUARD
+                    </text>
+                    {/* Charge 1 */}
+                    <rect x="20" y="34" width="224" height="24" rx="7" fill="#fce0dc" stroke="#e09a8e" strokeWidth="1.2" />
+                    <text x="30" y="49" fontSize="8.8" fontWeight="800" fill="#2a2622">
+                      1 · {item.shop}
+                    </text>
+                    <text x="234" y="49" textAnchor="end" fontSize="9.5" fontWeight="900" fill="#a8402f" fontFamily="ui-monospace, Menlo, monospace">
+                      -${item.price}.00
+                    </text>
+                    {/* Charge 2 (pulsing duplicate) */}
+                    <rect x="20" y="63" width="224" height="24" rx="7" fill="#fce0dc" stroke="#a8402f" strokeWidth="1.5">
+                      <animate attributeName="opacity" values="1;0.55;1" dur="1.2s" repeatCount="indefinite" />
+                    </rect>
+                    <text x="30" y="78" fontSize="8.8" fontWeight="800" fill="#7c271b">
+                      2 · {item.shop} (Duplicate!)
+                    </text>
+                    <text x="234" y="78" textAnchor="end" fontSize="9.5" fontWeight="900" fill="#a8402f" fontFamily="ui-monospace, Menlo, monospace">
+                      -${item.price}.00
+                    </text>
+                    {/* Total pain */}
+                    <rect x="20" y="94" width="224" height="22" rx="7" fill="#a8402f" />
+                    <text x="132" y="108" textAnchor="middle" fontSize="9.2" fontWeight="900" fill="#fff" fontFamily="ui-monospace, Menlo, monospace">
+                      BILLED TWICE: ${item.price} × 2 = ${item.price * 2}.00!
+                    </text>
                   </>
-                ) : (
+                )}
+
+                {step === 1 && (
                   <>
-                    <div className={s.bankAlertCard} data-tone={retries > 0 || isSettled ? "ok" : "warn"}>
-                      <span className={s.bankAlertTitle}>Card Alert · {item.shop}</span>
-                      <span className={s.bankAlertAmount}>
-                        ${item.price}.00 Paid · 1 Charge Only ✓
-                      </span>
-                      <span className={s.bankAlertSub}>
-                        {retries > 0
-                          ? `Matched ticket #${item.ticket} — ${retries} repeat tap${retries > 1 ? "s" : ""} safely ignored.`
-                          : `Tagged with unique ticket #${item.ticket} so retries cannot charge again.`}
+                    <text x="22" y="27" fontSize="8.5" fontWeight="800" fill="#6b4910">
+                      GATEWAY TICKET CHECK · NEW ORDER
+                    </text>
+                    <rect x="20" y="36" width="224" height="32" rx="9" fill="#fff3d6" stroke="#b7852b" strokeWidth="1.5" />
+                    <text x="30" y="50" fontSize="8.8" fontWeight="800" fill="#6b4910">
+                      Stamped Ticket: {item.ticket}
+                    </text>
+                    <text x="30" y="62" fontSize="7.8" fontWeight="700" fill="#4f473f">
+                      First time seen → safe to charge once
+                    </text>
+                    <circle cx="228" cy="52" r="7" fill="#b7852b">
+                      <animate attributeName="opacity" values="1;0.35;1" dur="1.2s" repeatCount="indefinite" />
+                    </circle>
+                    <text x="228" y="55" textAnchor="middle" fontSize="8.5" fontWeight="900" fill="#fff">
+                      1
+                    </text>
+
+                    <rect x="20" y="76" width="224" height="36" rx="9" fill="#dfebf9" stroke="#9bbbe8" strokeWidth="1.3" />
+                    <text x="30" y="91" fontSize="8.6" fontWeight="800" fill="#1e3568">
+                      Bank Check · Card •••• 4242
+                    </text>
+                    <text x="30" y="104" fontSize="8" fontWeight="700" fill="#4f473f">
+                      Reserving ${item.price}.00 for {item.shop}…
+                    </text>
+                  </>
+                )}
+
+                {step === 2 && (
+                  <>
+                    <text x="22" y="27" fontSize="8.5" fontWeight="800" fill="#244019">
+                      DUPLICATE SHIELD · TICKET {item.ticketNum}
+                    </text>
+                    {/* Original charge */}
+                    <rect x="20" y="34" width="224" height="28" rx="8" fill="#e2f2d7" stroke="#244019" strokeWidth="1.5" />
+                    <text x="30" y="51" fontSize="8.8" fontWeight="800" fill="#244019">
+                      ✓ {item.ticket} · Paid Once
+                    </text>
+                    <text x="234" y="51" textAnchor="end" fontSize="9.5" fontWeight="900" fill="#244019" fontFamily="ui-monospace, Menlo, monospace">
+                      -${item.price}.00
+                    </text>
+                    {/* Blocked retry */}
+                    <rect x="20" y="67" width="224" height="26" rx="8" fill="#faf7f2" stroke="#9ec57f" strokeWidth="1.3" strokeDasharray="4 3" />
+                    <text x="30" y="83" fontSize="8.4" fontWeight="700" fill="#5b534a">
+                      Retry #{retries} ({item.ticketNum}) → Replayed!
+                    </text>
+                    <text x="234" y="83" textAnchor="end" fontSize="8.8" fontWeight="900" fill="#244019" fontFamily="ui-monospace, Menlo, monospace">
+                      $0.00
+                    </text>
+                    {/* Footer */}
+                    <rect x="20" y="98" width="224" height="19" rx="6" fill="#244019" />
+                    <text x="132" y="110.5" textAnchor="middle" fontSize="8.4" fontWeight="800" fill="#fff">
+                      ✓ SAME TICKET → ZERO DOUBLE CHARGE
+                    </text>
+                  </>
+                )}
+
+                {step === 3 && (
+                  <>
+                    <text x="22" y="25" fontSize="8.2" fontWeight="800" fill="#244019">
+                      DOUBLE-ENTRY RECEIPT · {item.ticket}
+                    </text>
+                    {/* Row 1: Buyer Debit */}
+                    <rect x="20" y="31" width="224" height="20" rx="6" fill="#fce0dc" stroke="#e09a8e" strokeWidth="1.1" />
+                    <text x="29" y="44" fontSize="8.4" fontWeight="800" fill="#7c271b">
+                      Buyer (You)
+                    </text>
+                    <text x="235" y="44" textAnchor="end" fontSize="9" fontWeight="900" fill="#7c271b" fontFamily="ui-monospace, Menlo, monospace">
+                      -${item.price}.00
+                    </text>
+                    {/* Row 2: Store Credit (lights up green) */}
+                    <rect x="20" y="54" width="224" height="20" rx="6" fill="#e2f2d7" stroke="#244019" strokeWidth="1.2">
+                      <animate attributeName="fill" values="#e2f2d7;#cde8ba;#e2f2d7" dur="2.2s" begin="0s" repeatCount="indefinite" />
+                    </rect>
+                    <text x="29" y="67" fontSize="8.4" fontWeight="800" fill="#244019">
+                      Store ({item.shop})
+                    </text>
+                    <text x="235" y="67" textAnchor="end" fontSize="9" fontWeight="900" fill="#244019" fontFamily="ui-monospace, Menlo, monospace">
+                      +${item.storeCut}
+                    </text>
+                    {/* Row 3: Platform Fee (lights up green) */}
+                    <rect x="20" y="77" width="224" height="20" rx="6" fill="#e2f2d7" stroke="#244019" strokeWidth="1.2">
+                      <animate attributeName="fill" values="#e2f2d7;#cde8ba;#e2f2d7" dur="2.2s" begin="0.4s" repeatCount="indefinite" />
+                    </rect>
+                    <text x="29" y="90" fontSize="8.4" fontWeight="800" fill="#244019">
+                      Platform Fee (3%)
+                    </text>
+                    <text x="235" y="90" textAnchor="end" fontSize="9" fontWeight="900" fill="#244019" fontFamily="ui-monospace, Menlo, monospace">
+                      +${item.feeCut}
+                    </text>
+                    {/* Sum = $0.00 */}
+                    <rect x="20" y="100" width="224" height="18" rx="6" fill="#244019" />
+                    <text x="132" y="112" textAnchor="middle" fontSize="8.4" fontWeight="900" fill="#fff" fontFamily="ui-monospace, Menlo, monospace">
+                      BALANCE CHECK: SUM = $0.00 ✓
+                    </text>
+                  </>
+                )}
+              </svg>
+
+              {/* BANK & LEDGER BOTTOM SHEET */}
+              <div className={s.bottomSheet}>
+                {step === 0 && (
+                  <div className={s.statusNotice} data-tone="bad">
+                    <div className={s.noticeTitle}>
+                      <span>⚠ Billed Twice!</span>
+                      <b>${item.price * 2}.00</b>
+                    </div>
+                    <span className={s.noticeMeta}>
+                      Without a ticket number, the bank treats both taps as two separate orders and charges <b>${item.price}.00 × 2</b>.
+                    </span>
+                  </div>
+                )}
+
+                {step === 1 && (
+                  <div className={s.statusNotice} data-tone="warn">
+                    <div className={s.noticeTitle}>
+                      <span>Ticket {item.ticketNum} Logged</span>
+                      <b>${item.price}.00</b>
+                    </div>
+                    <span className={s.noticeMeta}>
+                      The gateway saves <b>{item.ticket}</b> before billing your card so any retry later is recognized instantly.
+                    </span>
+                  </div>
+                )}
+
+                {step === 2 && (
+                  <div className={s.statusNotice} data-tone="ok">
+                    <div className={s.noticeTitle}>
+                      <span>✓ 1 Charge Only</span>
+                      <b>${item.price}.00</b>
+                    </div>
+                    <span className={s.noticeMeta}>
+                      Matched Ticket <b>{item.ticketNum}</b> — {retries} extra tap{retries > 1 ? "s" : ""} ignored. Original confirmation sent back!
+                    </span>
+                  </div>
+                )}
+
+                {step === 3 && (
+                  <>
+                    <div className={s.statusNotice} data-tone="ok">
+                      <div className={s.noticeTitle}>
+                        <span>✓ Every Cent Accounted For</span>
+                        <b>$0.00 drift</b>
+                      </div>
+                      <span className={s.noticeMeta}>
+                        Every dollar leaving your pocket lands cleanly in the store &amp; fee rows — nothing vanishes!
                       </span>
                     </div>
-
-                    {retries > 0 && !isSettled && (
-                      <span className={s.solvedBadge}>✓ Duplicate click ignored — safe!</span>
-                    )}
-
-                    {isSettled && (
-                      <div className={s.openedCard} role="status">
-                        <span className={s.openedHead}>✓ Receipt &amp; Books Balanced ($0 drift)</span>
-                        <span className={s.openedUrl}>
-                          -${item.price}.00 You &nbsp;/&nbsp; +${item.price}.00 {item.shop}
-                        </span>
-                      </div>
-                    )}
+                    <div className={s.ledgerTripleRow}>
+                      <span className={s.ledgerPillDebit}>-${item.price} You</span>
+                      <span className={s.ledgerPillCredit}>+${item.storeCut} Store</span>
+                      <span className={s.ledgerPillFee}>+${item.feeCut} Fee</span>
+                    </div>
                   </>
                 )}
               </div>
@@ -280,9 +721,9 @@ export function PaymentIntroScene({ at, onPick }: { at: number; onPick?: (idx: n
             <small>Real examples you already use</small>
             <div className={s.introPillGroup}>
               <span className={s.introAppPill}>Stripe</span>
-              <span className={s.introAppPill}>Razorpay</span>
               <span className={s.introAppPill}>PayPal</span>
-              <span className={s.introAppPill}>Square</span>
+              <span className={s.introAppPill}>Apple Pay</span>
+              <span className={s.introAppPill}>Razorpay</span>
             </div>
           </div>
         </div>

@@ -15,94 +15,214 @@ import { useState } from "react";
 import s from "./FraudScene.module.css";
 
 /* ============================================================================
- * 1. STEP 1 — WHAT IS FRAUD DETECTION? (4-Step Next-Synced User Story)
+ * 1. STEP 1 — WHAT IS FRAUD DETECTION? (Smartphone Swipe ↔ Risk Bridge ↔ Bank Radar Console)
  * ========================================================================== */
 
 const INTRO_STEPS = ["1 · The Pain", "2 · Card Swipe", "3 · Instant Check", "4 · Safe or Blocked"] as const;
 
-const INTRO_TXS = [
+type IntroBand = "safe" | "otp" | "block";
+
+interface IntroTx {
+  chip: string;
+  merchant: string;
+  city: string;
+  amount: string;
+  score: number;
+  band: IntroBand;
+  bandLabel: string;
+  verdict: string;
+  phoneVerdict: string;
+  clues: readonly { text: string; alert: "ok" | "warn" | "bad" }[];
+  signals: readonly { name: string; value: string; status: "ok" | "warn" | "bad" }[];
+  blips: readonly { x: number; y: number; tone: "ok" | "warn" | "bad" }[];
+  guardNote: string;
+  phoneNote: string;
+}
+
+const INTRO_TXS: readonly IntroTx[] = [
   {
-    label: "$8 Coffee · Home",
-    merchant: "Corner Cafe · Home City",
-    amount: "$8.00",
-    score: 12,
-    riskLabel: "12/100 Low",
-    risky: false,
+    chip: "☕ $5 Coffee",
+    merchant: "Corner Cafe",
+    city: "Chicago · Home",
+    amount: "$5.00",
+    score: 8,
+    band: "safe",
+    bandLabel: "Low Risk",
+    verdict: "Approved ✓",
+    phoneVerdict: "✓ Paid $5.00 at Corner Cafe",
     clues: [
-      { text: "Home city · Usual shop", alert: false },
-      { text: "Normal spend ($8)", alert: false },
-      { text: "1 swipe today", alert: false },
+      { text: "Chicago · Usual spot", alert: "ok" },
+      { text: "Normal spend ($5)", alert: "ok" },
+      { text: "Your regular phone", alert: "ok" },
     ],
-    verdict: "✓ Approved",
-    phoneHead: "✓ $8.00 Approved at Corner Cafe",
-    phoneMsg: "Looks just like your regular morning coffee. Paid in a blink — no popups or waiting!",
+    signals: [
+      { name: "City", value: "Home", status: "ok" },
+      { name: "Spend", value: "Normal", status: "ok" },
+      { name: "Speed", value: "1 swipe", status: "ok" },
+    ],
+    blips: [
+      { x: 64, y: 58, tone: "ok" },
+      { x: 85, y: 74, tone: "ok" },
+    ],
+    guardNote: "Matches your everyday Chicago morning coffee habit. Approved in a blink with zero popups!",
+    phoneNote: "Smooth tap-to-pay! No text codes, no waiting at the counter.",
   },
   {
-    label: "$2,400 Laptop · Abroad",
-    merchant: "ElectroMart · Overseas",
-    amount: "$2,400.00",
-    score: 91,
-    riskLabel: "91/100 High",
-    risky: true,
+    chip: "✈ $620 Flight",
+    merchant: "SkyLine Air",
+    city: "Overseas · New Site",
+    amount: "$620.00",
+    score: 58,
+    band: "otp",
+    bandLabel: "Borderline",
+    verdict: "Verify with OTP",
+    phoneVerdict: "🔐 Enter 6-Digit Code",
     clues: [
-      { text: "4,000 miles from home", alert: true },
-      { text: "30× usual spend", alert: true },
-      { text: "Brand-new device", alert: true },
+      { text: "New overseas airline", alert: "warn" },
+      { text: "Bigger spend ($620)", alert: "warn" },
+      { text: "1st time on laptop", alert: "warn" },
     ],
-    verdict: "⛔ Blocked · Verify SMS sent!",
-    phoneHead: "⚠ Fraud Alert: $2,400 at ElectroMart",
-    phoneMsg: "We paused this overseas charge to protect your balance. Was this you?",
+    signals: [
+      { name: "City", value: "Abroad", status: "warn" },
+      { name: "Spend", value: "Medium", status: "warn" },
+      { name: "Speed", value: "1 swipe", status: "ok" },
+    ],
+    blips: [
+      { x: 102, y: 46, tone: "warn" },
+      { x: 54, y: 84, tone: "ok" },
+    ],
+    guardNote: "Could be a real trip or a scam! Sending a quick 6-digit phone text check so real travelers are never stranded.",
+    phoneNote: "Quick check: tap Confirm Code (482910) below to approve your flight.",
   },
   {
-    label: "5 Swipes in 10s",
-    merchant: "GiftCard Express (×5)",
-    amount: "$500.00 × 5",
+    chip: "💻 $1,800 Laptop",
+    merchant: "London Tech",
+    city: "London · 5 Taps/10s",
+    amount: "$1,800.00",
     score: 94,
-    riskLabel: "94/100 High",
-    risky: true,
+    band: "block",
+    bandLabel: "High Risk",
+    verdict: "Card Blocked!",
+    phoneVerdict: "⛔ Blocked · $0 Lost",
     clues: [
-      { text: "5 swipes in 10 seconds", alert: true },
-      { text: "High-risk gift cards", alert: true },
-      { text: "Card typed manually", alert: true },
+      { text: "London · 2m after Chicago", alert: "bad" },
+      { text: "$1,800 (360× coffee)", alert: "bad" },
+      { text: "5 rapid card tries", alert: "bad" },
     ],
-    verdict: "⛔ Blocked · Verify SMS sent!",
-    phoneHead: "⚠ Rapid Swipes Paused ($2,500)",
-    phoneMsg: "5 card tries in 10 seconds looks like a stolen card test. Was this you?",
+    signals: [
+      { name: "City", value: "4,000 mi!", status: "bad" },
+      { name: "Spend", value: "360× usual", status: "bad" },
+      { name: "Speed", value: "5 in 10s!", status: "bad" },
+    ],
+    blips: [
+      { x: 112, y: 38, tone: "bad" },
+      { x: 42, y: 42, tone: "bad" },
+      { x: 108, y: 92, tone: "bad" },
+    ],
+    guardNote: "Impossible travel from Chicago to London in 2 minutes + rapid swipes! Charge stopped before $1 leaves.",
+    phoneNote: "Thief blocked at checkout! Tap Freeze Card or confirm if it was you.",
   },
-] as const;
+];
+
+function RiskGaugeSvg({ score, active, band }: { score: number; active: boolean; band: IntroBand }) {
+  const shown = active ? score : 0;
+  // Semi-circle arc from (10, 44) to (62, 44), radius 26 => circumference half ≈ 81.68
+  const arcLen = 81.7;
+  const dashOffset = arcLen - (arcLen * Math.min(100, Math.max(0, shown))) / 100;
+  const strokeColor = !active
+    ? "#c96f62"
+    : band === "safe"
+      ? "#3f7d2b"
+      : band === "otp"
+        ? "#c98a1c"
+        : "#c9402d";
+
+  return (
+    <svg width="72" height="52" viewBox="0 0 72 52" aria-hidden="true">
+      {/* Background track */}
+      <path
+        d="M 10 44 A 26 26 0 0 1 62 44"
+        fill="none"
+        stroke="#e6ddd0"
+        strokeWidth="6.5"
+        strokeLinecap="round"
+      />
+      {/* Active filled arc */}
+      <path
+        d="M 10 44 A 26 26 0 0 1 62 44"
+        fill="none"
+        stroke={strokeColor}
+        strokeWidth="6.5"
+        strokeLinecap="round"
+        strokeDasharray={arcLen}
+        strokeDashoffset={dashOffset}
+        style={{ transition: "stroke-dashoffset 280ms ease, stroke 220ms ease" }}
+      />
+      <text x="36" y="38" textAnchor="middle" fontSize="13.5" fontWeight="900" fill="#2a2622">
+        {active ? shown : "—"}
+      </text>
+      <text x="36" y="48.5" textAnchor="middle" fontSize="7.4" fontWeight="800" fill="#6f665c">
+        {active ? "/ 100" : "OFF"}
+      </text>
+    </svg>
+  );
+}
 
 export function FraudIntroScene({ at, onPick }: { at: number; onPick?: (idx: number) => void }) {
   const step = Math.min(Math.max(0, at), INTRO_STEPS.length - 1);
-  const [txIdx, setTxIdx] = useState(1);
-  const [phoneReply, setPhoneReply] = useState<"yes" | "no" | null>(null);
+  const [txIdx, setTxIdx] = useState(2);
+  const [guardAction, setGuardAction] = useState<"confirm" | "block" | null>(null);
 
   const tx = INTRO_TXS[txIdx];
-  const focusPhone = step === 0 || step === 3;
+  const focusConsole = step >= 2;
+  const scoreLive = step >= 2;
+  const displayScore = step === 0 ? 0 : step === 1 ? Math.round(tx.score * 0.45) : tx.score;
 
   const pickTx = (i: number) => {
     setTxIdx(i);
-    setPhoneReply(null);
+    setGuardAction(null);
     if (step === 0) onPick?.(1);
   };
 
-  const handleCheckPayment = () => {
-    setPhoneReply(null);
-    if (step < 3) {
-      onPick?.(step + 1);
-    } else {
-      onPick?.(2);
-    }
-  };
+  const radarBg =
+    step === 0
+      ? "#f6f2ea"
+      : step === 1
+        ? "#eef5fc"
+        : tx.band === "safe"
+          ? "#eef8e8"
+          : tx.band === "otp"
+            ? "#fef8e7"
+            : "#fdeee9";
 
-  const meterWidth = step === 0 ? 0 : step === 1 ? 45 : tx.score;
-  const meterState = step === 0 ? "pain" : step === 1 ? "scan" : tx.risky ? "risk" : "safe";
+  const radarStroke =
+    step === 0
+      ? "#c9bfb0"
+      : step === 1
+        ? "#6d96d1"
+        : tx.band === "safe"
+          ? "#5c9442"
+          : tx.band === "otp"
+            ? "#cf9527"
+            : "#cf5342";
+
+  const toneForPill =
+    step === 0
+      ? "bad"
+      : step === 1
+        ? "scan"
+        : tx.band === "safe"
+          ? "ok"
+          : tx.band === "otp"
+            ? "warn"
+            : "bad";
 
   return (
     <div className={s.wrap}>
       <div className={s.goalBanner}>
-        <span className={s.goalTag}>User story</span>
+        <span className={s.goalTag}>Real app view</span>
         <span>
-          Follow one everyday card swipe from <b>stolen-card worry</b> to an <b>instant safety check</b> that lets real buyers pay smoothly while stopping scammers before money leaves the bank!
+          Tap any purchase on the <b>buyer&apos;s phone</b>, watch the <b>live risk meter &amp; radar sweep</b> score it in a blink, and see the <b>Bank Guard Console</b> decide: <b>Approved ✓</b>, <b>Verify with OTP</b>, or <b>Card Blocked!</b>
         </span>
       </div>
 
@@ -116,7 +236,7 @@ export function FraudIntroScene({ at, onPick }: { at: number; onPick?: (idx: num
                 className={s.pillCompact}
                 aria-pressed={step === i}
                 onClick={() => {
-                  setPhoneReply(null);
+                  setGuardAction(null);
                   onPick?.(i);
                 }}
               >
@@ -127,227 +247,479 @@ export function FraudIntroScene({ at, onPick }: { at: number; onPick?: (idx: num
           <span className={s.stageBadge} data-tone="client">No jargon yet</span>
         </div>
 
-        <div className={s.appDemoGrid}>
-          {/* LEFT: Purchase Simulator (shield.pay) */}
+        <div className={s.fraudDemoGrid}>
+          {/* LEFT SMARTPHONE: CARD-SWIPE & PURCHASE ALERT */}
           <div
-            className={s.browserFrame}
-            data-focus={!focusPhone}
-            data-point-now={!focusPhone ? "" : undefined}
-            data-point-under={!focusPhone ? "" : undefined}
-            onClick={() => onPick?.(step === 0 ? 1 : Math.min(step + 1, 3))}
+            className={s.mobileDevice}
+            data-focus={!focusConsole}
+            data-point-now={!focusConsole ? "" : undefined}
+            data-point-under={!focusConsole ? "" : undefined}
+            onClick={() => onPick?.(step === 0 ? 1 : step === 1 ? 2 : 1)}
           >
-            <div className={s.browserBar}>
-              <div className={s.browserDots} aria-hidden="true">
-                <i />
-                <i />
-                <i />
-              </div>
-              <div className={s.browserUrl}>https://shield.pay/checkout</div>
-            </div>
-
-            <div className={s.browserBody}>
-              <div className={s.appBrandRow}>
-                <div className={s.appBrand}>
-                  <img src="/icons/fraud/risk-shield.jpg" alt="shield.pay icon" />
-                  <span>shield.pay Checkout</span>
-                </div>
-                <span className={s.appStepHint}>
-                  {step === 0
-                    ? "1 · Without Protection"
-                    : step === 1
-                      ? "2 · Checking Live"
-                      : step === 2
-                        ? "3 · Risk Meter"
-                        : "4 · Final Decision"}
+            <div className={s.mobileNotch} aria-hidden="true" />
+            <div className={s.mobileScreen}>
+              <div className={s.mobileStatus}>
+                <span>9:41 · Pay Wallet</span>
+                <span className={s.rolePill} data-tone={step === 0 ? "bad" : step === 3 ? toneForPill : "scan"}>
+                  {step === 0 ? "No Guard" : step === 1 ? "Tap to Pay" : step === 2 ? "Checking…" : tx.band === "safe" ? "Paid ✓" : tx.band === "otp" ? "OTP Sent" : "Paused ⛔"}
                 </span>
               </div>
 
-              <div className={s.presetRow}>
-                <span className={s.presetLabel}>Try swipe:</span>
-                {INTRO_TXS.map((it, i) => (
-                  <button
-                    key={it.label}
-                    type="button"
-                    className={s.presetBtn}
-                    aria-pressed={txIdx === i}
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      pickTx(i);
-                    }}
-                  >
-                    {it.label}
-                  </button>
-                ))}
-              </div>
+              {/* LIVE CONTACTLESS CARD-SWIPE VISUAL */}
+              <svg
+                className={s.walletCanvas}
+                viewBox="0 0 264 126"
+                role="img"
+                aria-label="Smartphone contactless card swipe showing merchant, amount, and live tap waves"
+              >
+                <rect x="0" y="0" width="264" height="126" fill="#f6f2ea" />
 
-              <div className={s.txSummaryBox}>
-                <div className={s.txTopRow}>
-                  <span className={s.txMerchant}>{tx.merchant}</span>
-                  <span className={s.txAmount}>{tx.amount}</span>
+                {/* Subtle terminal reader pad on right */}
+                <rect x="166" y="14" width="84" height="98" rx="11" fill="#fff" stroke="#2a2622" strokeWidth="1.5" />
+                <rect x="174" y="22" width="68" height="32" rx="6" fill={step === 0 ? "#fce0dc" : step < 3 ? "#dfebf9" : tx.band === "safe" ? "#e2f2d7" : tx.band === "otp" ? "#fff3d6" : "#fce0dc"} stroke="#2a2622" strokeWidth="1.1" />
+                <text x="208" y="36" textAnchor="middle" fontSize="9.2" fontWeight="900" fill="#2a2622">
+                  {tx.amount}
+                </text>
+                <text x="208" y="47" textAnchor="middle" fontSize="6.8" fontWeight="800" fill="#4f473f">
+                  {tx.merchant}
+                </text>
+
+                {/* Terminal status badge */}
+                <rect x="176" y="64" width="64" height="18" rx="9" fill="#2a2622" />
+                <text x="208" y="76" textAnchor="middle" fontSize="7.4" fontWeight="800" fill="#fff">
+                  {step === 0 ? "NO CHECK" : step === 1 ? "SWIPING…" : step === 2 ? `SCORE ${tx.score}` : tx.band === "safe" ? "APPROVED ✓" : tx.band === "otp" ? "VERIFY OTP" : "BLOCKED ⛔"}
+                </text>
+
+                {/* Tiny keypad dots */}
+                <g fill="#d5cab9">
+                  <circle cx="188" cy="94" r="2.2" />
+                  <circle cx="201" cy="94" r="2.2" />
+                  <circle cx="215" cy="94" r="2.2" />
+                  <circle cx="228" cy="94" r="2.2" />
+                  <circle cx="188" cy="103" r="2.2" />
+                  <circle cx="201" cy="103" r="2.2" />
+                  <circle cx="215" cy="103" r="2.2" />
+                  <circle cx="228" cy="103" r="2.2" />
+                </g>
+
+                {/* Bank Card on left */}
+                <g transform="translate(14, 20)">
+                  <rect
+                    x="0"
+                    y="0"
+                    width="126"
+                    height="82"
+                    rx="11"
+                    fill={step === 0 ? "#fce0dc" : "#dfebf9"}
+                    stroke="#2a2622"
+                    strokeWidth="1.6"
+                  />
+                  {/* Card stripe accent */}
+                  <rect x="0" y="12" width="126" height="14" fill="#2a2622" />
+                  <text x="10" y="22" fontSize="7.4" fontWeight="800" fill="#fff">
+                    SHIELD BANK
+                  </text>
+                  <text x="116" y="22" textAnchor="end" fontSize="7" fontWeight="800" fill="#fff3d6">
+                    DEBIT
+                  </text>
+
+                  {/* Gold EMV chip */}
+                  <rect x="11" y="35" width="20" height="15" rx="3" fill="#fff3d6" stroke="#b7852b" strokeWidth="1.1" />
+                  <path d="M 11 42.5 L 31 42.5 M 21 35 L 21 50" stroke="#b7852b" strokeWidth="0.9" />
+
+                  <text x="11" y="64" fontSize="8.8" fontWeight="800" fontFamily="ui-monospace, monospace" fill="#1e3568">
+                    •••• 4829
+                  </text>
+                  <text x="11" y="75" fontSize="6.9" fontWeight="700" fill="#4f473f">
+                    {tx.city}
+                  </text>
+                </g>
+
+                {/* Animated contactless tap waves between card and terminal */}
+                <g transform="translate(146, 61)" fill="none" stroke={step === 0 ? "#c9402d" : "#1e3568"} strokeWidth="1.8" strokeLinecap="round">
+                  <path d="M 0 -6 A 8 8 0 0 1 0 6">
+                    <animate attributeName="opacity" values="0.25;1;0.25" dur="1.4s" repeatCount="indefinite" />
+                  </path>
+                  <path d="M 5 -11 A 14 14 0 0 1 5 11">
+                    <animate attributeName="opacity" values="0.25;1;0.25" dur="1.4s" begin="0.25s" repeatCount="indefinite" />
+                  </path>
+                  <path d="M 10 -16 A 20 20 0 0 1 10 16">
+                    <animate attributeName="opacity" values="0.25;1;0.25" dur="1.4s" begin="0.5s" repeatCount="indefinite" />
+                  </path>
+                </g>
+              </svg>
+
+              {/* AUTHENTIC WALLET BOTTOM SHEET */}
+              <div className={s.bottomSheet}>
+                <div className={s.txPickerHeader}>
+                  <span>Tap a purchase to test:</span>
+                  <b>{tx.amount}</b>
                 </div>
+
+                <div className={s.txChips}>
+                  {INTRO_TXS.map((item, i) => (
+                    <button
+                      key={item.chip}
+                      type="button"
+                      className={s.txChip}
+                      aria-pressed={txIdx === i}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        pickTx(i);
+                      }}
+                    >
+                      {item.chip}
+                    </button>
+                  ))}
+                </div>
+
                 <div className={s.txCluesRow}>
                   {tx.clues.map((c) => (
-                    <span key={c.text} className={s.txClueChip} data-alert={c.alert}>
+                    <span key={c.text} className={s.txClueChip} data-tone={c.alert}>
                       {c.text}
                     </span>
                   ))}
                 </div>
-              </div>
 
-              <button
-                type="button"
-                className={s.checkBtn}
-                data-hot={step === 0 || step === 1}
-                onClick={(e) => {
-                  e.stopPropagation();
-                  handleCheckPayment();
-                }}
-              >
-                {step >= 3 ? "Check Again →" : "Check Payment →"}
-              </button>
-
-              <div className={s.meterBox} data-state={meterState}>
                 {step === 0 ? (
                   <>
-                    <div className={s.meterTop}>
-                      <span className={s.meterTitle}>⚠ The Everyday Pain</span>
-                      <span className={s.meterScore} data-high="true">No live check</span>
+                    <div className={s.walletAlertCard} data-tone="bad">
+                      <b>⚠ Stolen card tried in London!</b>
+                      <span>
+                        2 min after your $5 Chicago coffee, a thief tries $1,800 abroad. With no live check, money vanishes!
+                      </span>
                     </div>
-                    <span className={s.meterDesc}>
-                      Without instant fraud checks, <b>manual review takes hours</b> (blocking real shoppers at checkout) — or a <b>stolen card empties your bank balance</b> in seconds!
-                    </span>
+                    <button
+                      type="button"
+                      className={s.walletBtn}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        onPick?.(1);
+                      }}
+                    >
+                      Turn On Live Guard &amp; Swipe →
+                    </button>
                   </>
                 ) : step === 1 ? (
                   <>
-                    <div className={s.meterTop}>
-                      <span className={s.meterTitle}>Checking payment live…</span>
-                      <span className={s.meterScore}>Scanning clues</span>
+                    <div className={s.walletAlertCard} data-tone="info">
+                      <b>Card swiped at {tx.merchant}</b>
+                      <span>
+                        Checkout pauses for ~0.05s while your city, spend, and swipe speed fly to the bank&apos;s radar.
+                      </span>
                     </div>
-                    <div className={s.meterTrack}>
-                      <div className={s.meterFill} style={{ width: `${meterWidth}%` }} />
+                    <button
+                      type="button"
+                      className={s.walletBtn}
+                      data-tone="warn"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        onPick?.(2);
+                      }}
+                    >
+                      Scan on Bank Radar →
+                    </button>
+                  </>
+                ) : step === 2 ? (
+                  <>
+                    <div className={s.walletAlertCard} data-tone={tx.band === "safe" ? "ok" : tx.band === "otp" ? "warn" : "bad"}>
+                      <b>Live Score: {tx.score}/100 ({tx.bandLabel})</b>
+                      <span>
+                        {tx.band === "safe"
+                          ? "All clues look normal — green light ready!"
+                          : tx.band === "otp"
+                            ? "Borderline clues spotted — preparing quick text code."
+                            : "Major red flags spotted — preparing instant block!"}
+                      </span>
                     </div>
-                    <span className={s.meterDesc}>
-                      Comparing where you are, how much you usually spend, and how fast the card is being swiped — all before the receipt prints.
-                    </span>
+                    <button
+                      type="button"
+                      className={s.walletBtn}
+                      data-tone="ok"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        onPick?.(3);
+                      }}
+                    >
+                      See Guard Decision →
+                    </button>
                   </>
                 ) : (
                   <>
-                    <div className={s.meterTop}>
-                      <span className={s.meterTitle}>
-                        {step === 3 ? tx.verdict : "Risk Score Meter"}
-                      </span>
-                      <span className={s.meterScore} data-high={tx.risky}>
-                        {tx.riskLabel}
-                      </span>
+                    <div className={s.walletAlertCard} data-tone={tx.band === "safe" ? "ok" : tx.band === "otp" ? "warn" : "bad"}>
+                      <b>{tx.phoneVerdict}</b>
+                      <span>{tx.phoneNote}</span>
                     </div>
-                    <div className={s.meterTrack}>
-                      <div
-                        className={s.meterFill}
-                        data-high={tx.risky}
-                        style={{ width: `${meterWidth}%` }}
-                      />
-                    </div>
-                    <span className={s.meterDesc}>
-                      {step === 2
-                        ? tx.risky
-                          ? "Danger meter swings high — location, spend size, or swipe speed looks very unusual!"
-                          : "Danger meter stays low — matches your normal everyday shopping habits!"
-                        : tx.risky
-                          ? "Payment paused instantly! A quick text message goes to the real cardholder."
-                          : "Safe purchase! Approved in a blink with zero hassle at the register."}
-                    </span>
+                    <button
+                      type="button"
+                      className={s.walletBtn}
+                      data-tone="ok"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setGuardAction(null);
+                        setTxIdx((prev) => (prev + 1) % INTRO_TXS.length);
+                      }}
+                    >
+                      Try Next Purchase ↺
+                    </button>
                   </>
                 )}
               </div>
             </div>
           </div>
 
-          {/* RIGHT: Buyer's Bank Phone */}
-          <div
-            className={s.phoneFrame}
-            data-focus={focusPhone}
-            data-point-now={focusPhone ? "" : undefined}
-            data-point-under={focusPhone ? "" : undefined}
-            onClick={() => onPick?.(step === 0 ? 1 : 3)}
-          >
-            <div className={s.phoneNotch} aria-hidden="true" />
-            <div className={s.phoneScreen}>
-              <div className={s.phoneHeader}>
-                <span>Buyer&apos;s Bank App</span>
-                <span>{step < 3 ? "Live Guard" : tx.risky ? "Alert!" : "Approved"}</span>
-              </div>
+          {/* MIDDLE LIVE RISK-SCORE METER BRIDGE */}
+          <div className={s.riskBridge} aria-hidden="true">
+            <span className={s.signalLabel} data-tone={toneForPill}>
+              {step === 0 ? "No Guard" : step === 1 ? "Clues →" : tx.bandLabel}
+            </span>
 
-              <div className={s.phoneBody}>
+            <div className={s.gaugeCard} data-tone={toneForPill}>
+              <RiskGaugeSvg score={displayScore} active={step >= 1} band={step === 1 ? "otp" : tx.band} />
+            </div>
+
+            <svg width="64" height="20" viewBox="0 0 64 20">
+              <path
+                d="M 4 10 L 60 10"
+                stroke={step === 0 ? "#c96f62" : step === 1 ? "#1e3568" : radarStroke}
+                strokeWidth="2.2"
+                strokeDasharray="4 3"
+                fill="none"
+              />
+              {step >= 1 && (
+                <circle r="3.5" fill={step === 1 ? "#1e3568" : radarStroke} stroke="#2a2622" strokeWidth="1">
+                  <animateMotion
+                    dur="1.3s"
+                    repeatCount="indefinite"
+                    path={step <= 2 ? "M 4 10 L 60 10" : "M 60 10 L 4 10"}
+                  />
+                </circle>
+              )}
+            </svg>
+
+            <span className={s.signalLabel}>
+              {step === 0 ? "Unchecked" : step === 1 ? "~0.05s" : scoreLive ? `${tx.score}/100` : "Live"}
+            </span>
+          </div>
+
+          {/* RIGHT CONSOLE: BANK RISK RADAR & GUARD CONSOLE */}
+          <div
+            className={s.guardConsole}
+            data-focus={focusConsole}
+            data-point-now={focusConsole ? "" : undefined}
+            data-point-under={focusConsole ? "" : undefined}
+            onClick={() => onPick?.(step < 2 ? 2 : 3)}
+          >
+            <div className={s.consoleFrameHead}>
+              <span className={s.consoleTitle}>
+                <i className={s.liveDot} data-tone={toneForPill} aria-hidden="true" />
+                Bank Risk Guard
+              </span>
+              <span className={s.rolePill} data-tone={toneForPill}>
+                {step === 0 ? "Offline" : step === 1 ? "Listening" : step === 2 ? "Radar Live" : tx.verdict}
+              </span>
+            </div>
+
+            <div className={s.consoleScreen}>
+              {/* ANIMATED RADAR SWEEP + LIVE SIGNAL CHECKLIST SVG */}
+              <svg
+                className={s.radarCanvas}
+                viewBox="0 0 264 126"
+                role="img"
+                aria-label="Animated bank risk radar sweep with signal indicators for location, spend, and swipe speed"
+              >
+                <rect x="0" y="0" width="264" height="126" fill={radarBg} />
+
+                {/* Left half: Concentric Radar */}
+                <g>
+                  <circle cx="74" cy="63" r="50" fill="#fff" fillOpacity="0.65" stroke={radarStroke} strokeWidth="1.4" />
+                  <circle cx="74" cy="63" r="34" fill="none" stroke={radarStroke} strokeWidth="1" strokeDasharray="3 3" opacity="0.7" />
+                  <circle cx="74" cy="63" r="18" fill="none" stroke={radarStroke} strokeWidth="1" opacity="0.6" />
+                  <path d="M 24 63 L 124 63 M 74 13 L 74 113" stroke={radarStroke} strokeWidth="0.9" opacity="0.45" />
+
+                  {/* Rotating radar sweep wedge when active */}
+                  {step >= 1 && (
+                    <g>
+                      <path
+                        d="M 74 63 L 74 13 A 50 50 0 0 1 117 38 Z"
+                        fill={radarStroke}
+                        fillOpacity="0.22"
+                      />
+                      <line x1="74" y1="63" x2="74" y2="13" stroke={radarStroke} strokeWidth="1.8" />
+                      <animateTransform
+                        attributeName="transform"
+                        type="rotate"
+                        from="0 74 63"
+                        to="360 74 63"
+                        dur="2.4s"
+                        repeatCount="indefinite"
+                      />
+                    </g>
+                  )}
+
+                  {/* Center hub */}
+                  <circle cx="74" cy="63" r="3.6" fill="#2a2622" />
+
+                  {/* Threat / safe blips */}
+                  {step >= 1 &&
+                    tx.blips.map((b, idx) => {
+                      const fill = b.tone === "ok" ? "#3f7d2b" : b.tone === "warn" ? "#d48d17" : "#d94330";
+                      return (
+                        <g key={idx} transform={`translate(${b.x}, ${b.y})`}>
+                          <circle r="7" fill={fill} opacity="0.25">
+                            <animate attributeName="r" values="4;10;4" dur="1.5s" repeatCount="indefinite" />
+                            <animate attributeName="opacity" values="0.6;0.05;0.6" dur="1.5s" repeatCount="indefinite" />
+                          </circle>
+                          <circle r="3.6" fill={fill} stroke="#fff" strokeWidth="1.2" />
+                        </g>
+                      );
+                    })}
+
+                  {step === 0 && (
+                    <g>
+                      <rect x="44" y="53" width="60" height="20" rx="9" fill="#fce0dc" stroke="#a8402f" strokeWidth="1.2" />
+                      <text x="74" y="66" textAnchor="middle" fontSize="8" fontWeight="900" fill="#a8402f">
+                        RADAR OFF
+                      </text>
+                    </g>
+                  )}
+                </g>
+
+                {/* Right half: 3 Live Signal Checks */}
+                <g transform="translate(136, 15)">
+                  <text x="0" y="8" fontSize="7.8" fontWeight="900" fill="#5c534a">
+                    LIVE CLUE CHECKS
+                  </text>
+                  {tx.signals.map((sig, idx) => {
+                    const y = 18 + idx * 27;
+                    const bg =
+                      step === 0
+                        ? "#fff"
+                        : sig.status === "ok"
+                          ? "#e2f2d7"
+                          : sig.status === "warn"
+                            ? "#fff3d6"
+                            : "#fce0dc";
+                    const fg =
+                      step === 0
+                        ? "#6f665c"
+                        : sig.status === "ok"
+                          ? "#244019"
+                          : sig.status === "warn"
+                            ? "#6b4910"
+                            : "#a8402f";
+                    const mark = step === 0 ? "–" : sig.status === "ok" ? "✓" : sig.status === "warn" ? "?" : "!";
+                    return (
+                      <g key={sig.name} transform={`translate(0, ${y})`}>
+                        <rect x="0" y="0" width="118" height="21" rx="7" fill={bg} stroke="#2a2622" strokeWidth="1.1" />
+                        <text x="8" y="13.5" fontSize="8" fontWeight="800" fill="#2a2622">
+                          {sig.name}
+                        </text>
+                        <text x="95" y="13.5" textAnchor="end" fontSize="7.8" fontWeight="800" fill={fg}>
+                          {step === 0 ? "Not checked" : sig.value}
+                        </text>
+                        <circle cx="107" cy="10.5" r="5.5" fill={fg} />
+                        <text x="107" y="13.2" textAnchor="middle" fontSize="7.4" fontWeight="900" fill="#fff">
+                          {mark}
+                        </text>
+                      </g>
+                    );
+                  })}
+                </g>
+              </svg>
+
+              {/* GUARD CONSOLE DECISION BODY */}
+              <div className={s.consoleBody}>
+                {/* 3-Band Threshold Bar */}
+                <div className={s.bandStrip}>
+                  <span className={s.bandPill} data-kind="safe" data-active={scoreLive && tx.band === "safe"}>
+                    0–35 · Approve ✓
+                  </span>
+                  <span className={s.bandPill} data-kind="otp" data-active={scoreLive && tx.band === "otp"}>
+                    36–75 · OTP
+                  </span>
+                  <span className={s.bandPill} data-kind="block" data-active={scoreLive && tx.band === "block"}>
+                    76–100 · Block ⛔
+                  </span>
+                </div>
+
                 {step === 0 ? (
-                  <>
-                    <div className={s.bankAlertCard} data-tone="bad">
-                      <span className={s.bankAlertHead}>⚠ 4 Surprise Charges!</span>
-                      <span>$2,400 spent overseas while your card sits in your wallet. Support hold time: 2 hours.</span>
+                  <div className={s.verdictCard} data-tone="bad">
+                    <div className={s.verdictTop}>
+                      <b>⚠ No Real-Time Guard</b>
+                      <span className={s.verdictBadge} data-tone="bad">Delayed</span>
                     </div>
-                    <span className={s.painBadge}>Too slow = money already gone</span>
-                  </>
-                ) : step < 3 ? (
-                  <>
-                    <div className={s.bankAlertCard} data-tone="warn">
-                      <span className={s.bankAlertHead}>
-                        {step === 1 ? "Card swiped at checkout…" : `Risk Meter: ${tx.riskLabel}`}
-                      </span>
-                      <span>
-                        {step === 1
-                          ? `${tx.merchant} (${tx.amount}) is being checked in real time before money moves.`
-                          : tx.risky
-                            ? "Unusual clues spotted! Preparing to pause and text you."
-                            : "Everything looks normal — ready to approve!"}
-                      </span>
+                    <span>
+                      Checking bank statements hours later is too late — scammers drain stolen cards in seconds!
+                    </span>
+                  </div>
+                ) : step === 1 ? (
+                  <div className={s.verdictCard} data-tone="scan">
+                    <div className={s.verdictTop}>
+                      <b>Clues Received ({tx.amount})</b>
+                      <span className={s.verdictBadge} data-tone="scan">Scoring…</span>
                     </div>
-                    <span className={s.solvedBadge}>Checked before money leaves</span>
-                  </>
-                ) : !tx.risky ? (
-                  <>
-                    <div className={s.bankAlertCard} data-tone="ok">
-                      <span className={s.bankAlertHead}>{tx.phoneHead}</span>
-                      <span>{tx.phoneMsg}</span>
+                    <span>
+                      Comparing {tx.merchant} against your normal city, spending habits, and recent swipe speed.
+                    </span>
+                  </div>
+                ) : step === 2 ? (
+                  <div className={s.verdictCard} data-tone={tx.band === "safe" ? "ok" : tx.band === "otp" ? "warn" : "bad"}>
+                    <div className={s.verdictTop}>
+                      <b>Risk Score: {tx.score}/100</b>
+                      <span className={s.verdictBadge} data-tone={toneForPill}>{tx.bandLabel}</span>
                     </div>
-                    <span className={s.solvedBadge}>✓ Smooth checkout · Zero delay</span>
-                  </>
+                    <span>{tx.guardNote}</span>
+                  </div>
                 ) : (
                   <>
-                    <div className={s.bankAlertCard} data-tone="bad">
-                      <span className={s.bankAlertHead}>{tx.phoneHead}</span>
-                      <span>{tx.phoneMsg}</span>
-                      <div className={s.verifyBtnRow}>
-                        <button
-                          type="button"
-                          className={s.verifyYesBtn}
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            setPhoneReply("yes");
-                          }}
-                        >
-                          YES, IT&apos;S ME
-                        </button>
-                        <button
-                          type="button"
-                          className={s.verifyNoBtn}
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            setPhoneReply("no");
-                          }}
-                        >
-                          NO · BLOCK
-                        </button>
+                    <div className={s.verdictCard} data-tone={tx.band === "safe" ? "ok" : tx.band === "otp" ? "warn" : "bad"}>
+                      <div className={s.verdictTop}>
+                        <b>{tx.verdict}</b>
+                        <span className={s.verdictBadge} data-tone={toneForPill}>{tx.score}/100</span>
                       </div>
+                      <span>{tx.guardNote}</span>
+
+                      {tx.band !== "safe" && (
+                        <div className={s.verifyBtnRow}>
+                          <button
+                            type="button"
+                            className={s.verifyYesBtn}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setGuardAction("confirm");
+                            }}
+                          >
+                            {tx.band === "otp" ? "Confirm 482910" : "It Was Me"}
+                          </button>
+                          <button
+                            type="button"
+                            className={s.verifyNoBtn}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setGuardAction("block");
+                            }}
+                          >
+                            {tx.band === "otp" ? "Not Me · Block" : "Freeze Card"}
+                          </button>
+                        </div>
+                      )}
                     </div>
-                    {phoneReply === "yes" ? (
+
+                    {tx.band === "safe" ? (
+                      <span className={s.solvedBadge}>✓ Smooth checkout · Zero friction</span>
+                    ) : guardAction === "confirm" ? (
                       <div className={s.replyCard} role="status">
-                        <span>✓ Thanks for confirming! Payment unlocked right away.</span>
+                        <span>✓ Verified! {tx.amount} at {tx.merchant} unlocked right away.</span>
                       </div>
-                    ) : phoneReply === "no" ? (
+                    ) : guardAction === "block" ? (
                       <div className={s.replyCard} data-locked="true" role="status">
-                        <span>⛔ Card frozen &amp; $0 lost! Replacement card on the way.</span>
+                        <span>⛔ Card frozen &amp; $0 lost! New card on the way.</span>
                       </div>
                     ) : (
-                      <span className={s.painBadge}>Tap YES or NO on the phone!</span>
+                      <span className={s.painBadge}>
+                        {tx.band === "otp" ? "Tap Confirm 482910 or Block above!" : "Tap Freeze Card to lock stolen card!"}
+                      </span>
                     )}
                   </>
                 )}
@@ -373,7 +745,7 @@ export function FraudIntroScene({ at, onPick }: { at: number; onPick?: (idx: num
               <span className={s.introAppPill}>Stripe Radar</span>
               <span className={s.introAppPill}>Visa</span>
               <span className={s.introAppPill}>PayPal</span>
-              <span className={s.introAppPill}>Banks</span>
+              <span className={s.introAppPill}>Apple Pay</span>
             </div>
           </div>
         </div>

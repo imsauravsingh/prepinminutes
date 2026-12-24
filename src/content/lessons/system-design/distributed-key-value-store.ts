@@ -84,16 +84,16 @@ export const distributedKeyValueStoreLesson: Lesson = {
             html: true,
             text:
               rpPill("Problem first · End-user view", "bad") +
-              rpFlow("1 single checkout server crashes", "Shopping cart vanishes · Checkout fails!", "bad") +
+              rpFlow("1 single locker crashes", "user:42 & cart:9 unreachable · App fails!", "bad") +
               rpCard(
                 "tip",
                 "Think of it like…",
-                "Keeping every shopper's coat and bag inside <b>one tiny locker room with a single door</b>: if that one door jams during a holiday sale, nobody can add items or buy anything!",
+                "Keeping every shopper's coat and bag inside <b>one tiny locker room with a single door</b>: if that one door jams during a holiday sale, nobody can open their profile or shopping cart!",
               ) +
               rpCard(
                 "what",
                 "Why one single storage machine fails at scale",
-                "When millions of people save shopping carts, game profiles, or app settings at once, one computer quickly runs out of space and turns into a single weak link. Press <b>Next</b> to see how we fix it!",
+                "When millions of people save profiles (<code>user:42 → Maya</code>) or shopping carts (<code>cart:9 → 2 items</code>) at once, one computer quickly runs out of space and turns into a single weak link. Press <b>Next</b> to see how we fix it!",
               ),
           },
           {
@@ -101,16 +101,16 @@ export const distributedKeyValueStoreLesson: Lesson = {
             html: true,
             text:
               rpPill("Simple lookup · Key → Value", "info") +
-              rpFlow("Key: cart_u42", "Value: { shoes: 1, socks: 2 }", "ok") +
+              rpFlow('PUT user:42 "Maya"', "Saved in Locker A · Fast GET lookup", "ok") +
               rpCard(
                 "tip",
                 "Think of it like…",
-                "Dropping your backpack into a <b>numbered train-station locker</b>: you do not fill out a big form — you just hand over the locker number (the <b>key</b>) and store whatever is inside (the <b>value</b>)!",
+                "Dropping your backpack into a <b>numbered train-station locker</b>: you do not fill out a big form — you just hand over a short locker label (the <b>key</b>, like <code>user:42</code> or <code>cart:9</code>) and store whatever is inside (the <b>value</b>, like <code>Maya</code> or <code>2 items</code>)!",
               ) +
               rpCard(
                 "what",
-                "What the user saves and fetches",
-                "Every item has a short label (like <code>cart_u42</code>) and a saved bundle (your items). To save or read it back, the app just asks by that label — simple, fast, and instant.",
+                "What the app saves and fetches",
+                "Every item has a short label (like <code>user:42</code> or <code>cart:9</code>) and a saved value (<code>Maya</code> or <code>2 items</code>). To save (<code>PUT</code>) or read (<code>GET</code>) it back, the app just asks by that label — simple, fast, and instant.",
               ),
           },
           {
@@ -118,7 +118,7 @@ export const distributedKeyValueStoreLesson: Lesson = {
             html: true,
             text:
               rpPill("Built-in safety · 3 copies", "ok") +
-              rpFlow("Save cart_u42 once", "Stored on Server A, Server B & Server C", "ok") +
+              rpFlow("PUT user:42 once", "Copied to Locker A, Locker B & Locker C", "ok") +
               rpCard(
                 "tip",
                 "Think of it like…",
@@ -126,8 +126,8 @@ export const distributedKeyValueStoreLesson: Lesson = {
               ) +
               rpCard(
                 "what",
-                "How the system protects every save",
-                "Behind the scenes, the moment you click <b>Add to Cart</b>, the system quietly saves your key onto <b>3 different servers</b> in separate racks. Even if one machine melts down, two fresh copies are already safe.",
+                "How the cluster protects every save",
+                "Behind the scenes, the moment the app runs <code>PUT</code>, the system quietly sends copies of your key into <b>3 different lockers</b> (<code>Locker A</code>, <code>Locker B</code>, and <code>Locker C</code>). Even if one machine melts down, two fresh copies are already safe.",
               ),
           },
           {
@@ -135,7 +135,7 @@ export const distributedKeyValueStoreLesson: Lesson = {
             html: true,
             text:
               rpPill("End payoff · Always online", "warn") +
-              rpFlow("Server A unplugs mid-sale", "Server B & C reply instantly · Cart intact!", "ok") +
+              rpFlow("Node B goes down!", 'GET user:42 → "Maya" from Locker A & C!', "ok") +
               rpCard(
                 "tip",
                 "Think of it like…",
@@ -144,7 +144,7 @@ export const distributedKeyValueStoreLesson: Lesson = {
               rpCard(
                 "what",
                 "Why giants run on this pattern",
-                "Even with Server A dark, your shopping cart loads without a glitch. Real systems like <b>Amazon DynamoDB</b>, <b>Apache Cassandra</b>, and <b>Riak</b> use this exact idea so checkout never stops.",
+                "Even with <b>Node B down</b>, <code>GET user:42</code> returns <code>Maya</code> (and <code>GET cart:9</code> returns <code>2 items</code>) from Locker A &amp; C in milliseconds. Real systems like <b>Amazon DynamoDB</b>, <b>Apache Cassandra</b>, and <b>Riak</b> use this exact idea so apps never stop.",
               ),
           },
         ],

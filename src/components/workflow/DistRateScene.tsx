@@ -2,7 +2,7 @@
 
 /*
  * Bespoke white-stage visual scenes for Design a Distributed Rate Limiter:
- *   0. DistRateIntroScene     (drl-intro, moments: 4)        — End-user API Traffic Tester (limit.api) + Server Health Phone
+ *   0. DistRateIntroScene     (drl-intro, moments: 4)        — Caller Burst Card (Normal User + Spam Bot) ↔ Request Stream Bridge ↔ Live Toll Gate & Token Bucket Meter SVG
  *   1. DistRatePillarsScene   (drl-pillars, moments: 2)      — Counting Algorithm (Tokens) vs Edge Gate & Cluster Sync + At a glance 4-pointer card
  *   2. DistRateSizingScene    (drl-sizing, moments: 6)       — Scope, 1M RPS Edge, < 2 ms Overhead, Key Cardinality, Redis Memory, Fail-Open Math
  *   3. DistRateArchScene      (drl-architecture, moments: 6) — Single Box, Edge Gateway, Redis Lua Atomic, Sliding Log vs Counter, Multi-Region Sync, Response Headers
@@ -15,7 +15,7 @@ import { useState } from "react";
 import s from "./DistRateScene.module.css";
 
 /* ============================================================================
- * 0. STEP 1 — WHAT IS A RATE LIMITER? (4-Step Next-Synced User Story)
+ * 0. STEP 1 — WHAT IS A RATE LIMITER? (4-Step Next-Synced Interactive Gate Demo)
  * ========================================================================== */
 
 const INTRO_STEPS = ["1 · The Pain", "2 · Send Requests", "3 · Limit Kicks In", "4 · Smooth Reset"] as const;
@@ -28,57 +28,118 @@ export function DistRateIntroScene({ at, onPick }: { at: number; onPick?: (idx: 
     blocked: boolean;
     refilled: boolean;
     sent: number;
+    allowed: number;
+    blockedCount: number;
+    gateActive: boolean;
   } | null>(null);
 
-  const defaultTokens = step === 0 ? 5 : step === 1 ? 3 : step === 2 ? 0 : 2;
+  const defaultTokens = step === 0 ? 5 : step === 1 ? 4 : step === 2 ? 0 : 2;
   const defaultBlocked = step === 2;
   const defaultRefilled = step === 3;
-  const defaultSent = step === 0 ? 0 : step === 1 ? 2 : step === 2 ? 6 : 6;
+  const defaultSent = step === 0 ? 12 : step === 1 ? 1 : step === 2 ? 6 : 6;
+  const defaultAllowed = step === 0 ? 12 : step === 1 ? 1 : step === 2 ? 5 : 5;
+  const defaultBlockedCount = step === 0 ? 0 : step === 1 ? 0 : step === 2 ? 1 : 1;
+  const defaultGateActive = step > 0;
 
   const cur = override && override.at === step ? override : null;
   const tokens = cur ? cur.tokens : defaultTokens;
   const blocked = cur ? cur.blocked : defaultBlocked;
   const refilled = cur ? cur.refilled : defaultRefilled;
   const sent = cur ? cur.sent : defaultSent;
+  const allowed = cur ? cur.allowed : defaultAllowed;
+  const blockedCount = cur ? cur.blockedCount : defaultBlockedCount;
+  const gateActive = cur ? cur.gateActive : defaultGateActive;
 
   const handleSendOne = () => {
+    const nextStep = step === 0 ? 1 : step;
+    if (!gateActive) {
+      setOverride({
+        at: nextStep,
+        tokens: 4,
+        blocked: false,
+        refilled: false,
+        sent: 1,
+        allowed: 1,
+        blockedCount: 0,
+        gateActive: true,
+      });
+      if (step === 0) onPick?.(1);
+      return;
+    }
     if (tokens > 0) {
       const next = tokens - 1;
-      setOverride({ at: step, tokens: next, blocked: false, refilled: false, sent: sent + 1 });
-      if (step === 0) onPick?.(1);
+      setOverride({
+        at: nextStep,
+        tokens: next,
+        blocked: false,
+        refilled: false,
+        sent: sent + 1,
+        allowed: allowed + 1,
+        blockedCount,
+        gateActive: true,
+      });
     } else {
-      setOverride({ at: step, tokens: 0, blocked: true, refilled: false, sent: sent + 1 });
+      const targetStep = step < 2 ? 2 : step;
+      setOverride({
+        at: targetStep,
+        tokens: 0,
+        blocked: true,
+        refilled: false,
+        sent: sent + 1,
+        allowed,
+        blockedCount: blockedCount + 1,
+        gateActive: true,
+      });
       if (step < 2) onPick?.(2);
     }
   };
 
-  const handleBurstThree = () => {
-    if (tokens >= 3) {
-      const next = tokens - 3;
-      setOverride({ at: step, tokens: next, blocked: next === 0, refilled: false, sent: sent + 3 });
-      if (next === 0 && step < 2) onPick?.(2);
-      else if (step === 0) onPick?.(1);
-    } else {
-      setOverride({ at: step, tokens: 0, blocked: true, refilled: false, sent: sent + 3 });
-      if (step < 2) onPick?.(2);
-    }
+  const handleBurstFive = () => {
+    const targetStep = step < 2 ? 2 : step;
+    const baseTokens = gateActive ? tokens : 5;
+    const passCount = Math.min(baseTokens, 5);
+    const dropCount = Math.max(1, 5 - baseTokens);
+    const baseSent = gateActive ? sent : 0;
+    const baseAllowed = gateActive ? allowed : 0;
+    const baseBlocked = gateActive ? blockedCount : 0;
+    setOverride({
+      at: targetStep,
+      tokens: 0,
+      blocked: true,
+      refilled: false,
+      sent: baseSent + 5,
+      allowed: baseAllowed + passCount,
+      blockedCount: baseBlocked + dropCount,
+      gateActive: true,
+    });
+    if (step < 2) onPick?.(2);
   };
 
   const handleRefill = () => {
-    const next = Math.min(5, tokens + 2);
-    setOverride({ at: step, tokens: next, blocked: false, refilled: true, sent });
+    const next = Math.min(5, (gateActive ? tokens : 0) + 2);
+    setOverride({
+      at: 3,
+      tokens: next,
+      blocked: false,
+      refilled: true,
+      sent: gateActive ? sent : 6,
+      allowed: gateActive ? allowed : 5,
+      blockedCount: gateActive ? blockedCount : 1,
+      gateActive: true,
+    });
     onPick?.(3);
   };
 
-  const focusPhone = step === 0;
-  const statusTone = blocked ? "bad" : step === 0 ? "warn" : "ok";
+  const focusGate = step >= 2;
+  const statusTone = !gateActive ? "bad" : blocked ? "bad" : refilled ? "ok" : "ok";
+  const barrierState = !gateActive ? "off" : blocked ? "down" : "up";
 
   return (
     <div className={s.wrap}>
       <div className={s.goalBanner}>
-        <span className={s.goalTag}>User story</span>
+        <span className={s.goalTag}>Everyday view</span>
         <span>
-          See how a <b>Rate Limiter</b> acts like a polite bouncer at the front door: it gives each caller a small coin bucket, blocks spammy bursts cleanly, and refills coins automatically so every real customer stays fast — try the buttons below!
+          See how a <b>Rate Limiter</b> works like a friendly front-door toll gate: each caller gets <b>5 free passes</b>, normal taps glide right through, runaway spam bursts hit a red barrier arm, and fresh passes refill automatically — try <b>Send 1</b>, <b>Burst ×5</b>, or <b>Refill +2</b> below!
         </span>
       </div>
 
@@ -91,7 +152,10 @@ export function DistRateIntroScene({ at, onPick }: { at: number; onPick?: (idx: 
                 type="button"
                 className={s.pillCompact}
                 aria-pressed={step === i}
-                onClick={() => onPick?.(i)}
+                onClick={() => {
+                  setOverride(null);
+                  onPick?.(i);
+                }}
               >
                 {label}
               </button>
@@ -100,173 +164,511 @@ export function DistRateIntroScene({ at, onPick }: { at: number; onPick?: (idx: 
           <span className={s.stageBadge} data-tone="client">No jargon yet</span>
         </div>
 
-        <div className={s.appDemoGrid}>
-          {/* LEFT: API Traffic Tester (limit.api) */}
+        <div className={s.rateDemoGrid}>
+          {/* LEFT: CALLER BURST CARD (Normal User Phone + Spam Bot) */}
           <div
-            className={s.browserFrame}
-            data-focus={!focusPhone}
-            data-point-now={!focusPhone ? "" : undefined}
-            data-point-under={!focusPhone ? "" : undefined}
+            className={s.callerCard}
+            data-focus={!focusGate}
+            data-point-now={!focusGate ? "" : undefined}
+            data-point-under={!focusGate ? "" : undefined}
             onClick={() => onPick?.(step === 0 ? 1 : step)}
           >
-            <div className={s.browserBar}>
-              <div className={s.browserDots} aria-hidden="true">
-                <i />
-                <i />
-                <i />
-              </div>
-              <div className={s.browserUrl}>https://limit.api/orders</div>
+            <div className={s.cardTopBar}>
+              <span className={s.cardTopTitle}>Incoming Callers</span>
+              <span
+                className={s.cardTopPill}
+                data-tone={!gateActive ? "bad" : blocked ? "warn" : "ok"}
+              >
+                {!gateActive
+                  ? "Bot Flooding!"
+                  : blocked
+                    ? "Bot Paused"
+                    : refilled
+                      ? "Smooth Flow"
+                      : "Calm Traffic"}
+              </span>
             </div>
 
-            <div className={s.browserBody}>
-              <div className={s.appBrandRow}>
-                <div className={s.appBrand}>
-                  <img src="/icons/drl/bucket-tokens.jpg" alt="limit.api token bucket icon" />
-                  <span>limit.api Traffic Tester</span>
+            <div className={s.callerBody}>
+              {/* Normal User Phone Row */}
+              <div className={s.callerRow} data-kind="normal" data-active={step === 1 || step === 3}>
+                <div className={s.callerHead}>
+                  <div className={s.callerId}>
+                    <span className={s.callerIcon} data-kind="normal" aria-hidden="true">
+                      <svg width="20" height="20" viewBox="0 0 20 20">
+                        <rect x="4.5" y="1.8" width="11" height="16.4" rx="2.6" fill="#dfebf9" stroke="#1e3568" strokeWidth="1.5" />
+                        <line x1="8" y1="4.4" x2="12" y2="4.4" stroke="#1e3568" strokeWidth="1.3" strokeLinecap="round" />
+                        <circle cx="10" cy="15.2" r="1.1" fill="#1e3568" />
+                      </svg>
+                    </span>
+                    <div className={s.callerMeta}>
+                      <b>Normal User</b>
+                      <small>{!gateActive ? "Maya's phone · stuck loading!" : "Maya's phone · 1 tap at a time"}</small>
+                    </div>
+                  </div>
+                  <span className={s.callerSpeedPill} data-tone={!gateActive ? "bad" : "ok"}>
+                    {!gateActive ? "4.8 s Frozen" : "42 ms Fast"}
+                  </span>
                 </div>
-                <span className={s.appStepHint}>
-                  {step === 0
-                    ? "1 · Why Limit?"
-                    : step === 1
-                      ? "2 · Spend Coins"
-                      : step === 2
-                        ? "3 · Limit Hit"
-                        : "4 · Refill +2"}
+                <div className={s.callerControlRow}>
+                  <span className={s.callerHint}>
+                    {!gateActive
+                      ? "Waiting behind spam flood…"
+                      : "Uses 1 pass → instant green entry"}
+                  </span>
+                  <button
+                    type="button"
+                    className={s.sendOneBtn}
+                    data-hot={step === 1}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      handleSendOne();
+                    }}
+                  >
+                    Send 1 →
+                  </button>
+                </div>
+              </div>
+
+              {/* Spam Bot Row */}
+              <div className={s.callerRow} data-kind="bot" data-active={step === 0 || step === 2}>
+                <div className={s.callerHead}>
+                  <div className={s.callerId}>
+                    <span className={s.callerIcon} data-kind="bot" aria-hidden="true">
+                      <svg width="20" height="20" viewBox="0 0 20 20">
+                        <line x1="10" y1="2" x2="10" y2="5.2" stroke="#a8402f" strokeWidth="1.5" strokeLinecap="round" />
+                        <circle cx="10" cy="2" r="1.2" fill="#a8402f" />
+                        <rect x="3" y="5.5" width="14" height="11.5" rx="3" fill="#fce0dc" stroke="#a8402f" strokeWidth="1.5" />
+                        <circle cx="7.4" cy="10.4" r="1.4" fill="#a8402f" />
+                        <circle cx="12.6" cy="10.4" r="1.4" fill="#a8402f" />
+                        <line x1="7.2" y1="14" x2="12.8" y2="14" stroke="#a8402f" strokeWidth="1.4" strokeLinecap="round" />
+                      </svg>
+                    </span>
+                    <div className={s.callerMeta}>
+                      <b>Spam Bot</b>
+                      <small>Runaway script · hammers refresh</small>
+                    </div>
+                  </div>
+                  <span
+                    className={s.callerSpeedPill}
+                    data-tone={!gateActive ? "bad" : blocked ? "bad" : refilled ? "warn" : "idle"}
+                  >
+                    {!gateActive
+                      ? "Flooding!"
+                      : blocked
+                        ? "429 Blocked"
+                        : refilled
+                          ? "Cooled Down"
+                          : "Idle"}
+                  </span>
+                </div>
+                <div className={s.callerControlRow}>
+                  <span className={s.callerHint}>
+                    {!gateActive
+                      ? "Fires 500 taps/sec with no stop"
+                      : blocked
+                        ? "Paused at gate · Retry in 4s"
+                        : "Empties all 5 passes at once"}
+                  </span>
+                  <button
+                    type="button"
+                    className={s.burstFiveBtn}
+                    data-hot={step === 2}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      handleBurstFive();
+                    }}
+                  >
+                    Burst ×5 ⚡
+                  </button>
+                </div>
+              </div>
+
+              {/* Compact live counters */}
+              <div className={s.callerStats}>
+                <span className={s.statChip}>Sent: {sent}</span>
+                <span className={s.statChip} data-tone="ok">Allowed: {allowed}</span>
+                <span className={s.statChip} data-tone={blockedCount > 0 ? "bad" : undefined}>
+                  Blocked: {blockedCount}
+                </span>
+              </div>
+            </div>
+          </div>
+
+          {/* MIDDLE: ANIMATED REQUEST STREAM BRIDGE */}
+          <div className={s.streamBridge} aria-hidden="true">
+            <span
+              className={s.bridgePill}
+              data-tone={!gateActive ? "bad" : blocked ? "bad" : "ok"}
+            >
+              {!gateActive ? "No Gate" : blocked ? "5× Burst" : refilled ? "Refilled" : "1 Tap →"}
+            </span>
+
+            <svg width="58" height="62" viewBox="0 0 58 62">
+              {/* Upper lane: Normal User */}
+              <path
+                d="M 2 18 L 56 18"
+                stroke={!gateActive ? "#c96f62" : "#3d6b26"}
+                strokeWidth="2"
+                strokeDasharray="4 3"
+                fill="none"
+              />
+              <circle
+                r="3.8"
+                fill={!gateActive ? "#b7852b" : "#3d6b26"}
+                stroke="#2a2622"
+                strokeWidth="1"
+              >
+                <animateMotion
+                  dur={!gateActive ? "3.2s" : "1.5s"}
+                  repeatCount="indefinite"
+                  path="M 4 18 L 54 18"
+                />
+              </circle>
+
+              {/* Lower lane: Spam Bot */}
+              <path
+                d={!gateActive ? "M 2 44 L 56 44" : blocked ? "M 2 44 L 32 44" : "M 2 44 L 56 44"}
+                stroke={!gateActive || blocked ? "#a8402f" : "#cfc4b4"}
+                strokeWidth={!gateActive || blocked ? "2.2" : "1.5"}
+                strokeDasharray={!gateActive ? undefined : "4 3"}
+                fill="none"
+              />
+              {!gateActive && (
+                <>
+                  <circle r="3.6" fill="#d9534f" stroke="#2a2622" strokeWidth="1">
+                    <animateMotion dur="0.75s" repeatCount="indefinite" begin="0s" path="M 4 44 L 54 44" />
+                  </circle>
+                  <circle r="3.6" fill="#d9534f" stroke="#2a2622" strokeWidth="1">
+                    <animateMotion dur="0.75s" repeatCount="indefinite" begin="-0.25s" path="M 4 44 L 54 44" />
+                  </circle>
+                  <circle r="3.6" fill="#d9534f" stroke="#2a2622" strokeWidth="1">
+                    <animateMotion dur="0.75s" repeatCount="indefinite" begin="-0.5s" path="M 4 44 L 54 44" />
+                  </circle>
+                </>
+              )}
+              {gateActive && blocked && (
+                <>
+                  <circle cx="36" cy="44" r="8" fill="#fce0dc" stroke="#a8402f" strokeWidth="1.4" />
+                  <text x="36" y="47.2" textAnchor="middle" fontSize="9.5" fontWeight="900" fill="#a8402f">✕</text>
+                  <circle r="3.5" fill="#d9534f" stroke="#2a2622" strokeWidth="1">
+                    <animateMotion dur="1.1s" repeatCount="indefinite" path="M 4 44 L 26 44 L 4 44" />
+                  </circle>
+                </>
+              )}
+            </svg>
+
+            <span
+              className={s.bridgePill}
+              data-tone={!gateActive ? "bad" : blocked ? "bad" : "ok"}
+            >
+              {!gateActive ? "Flooding" : blocked ? "429 Stop" : "200 OK"}
+            </span>
+          </div>
+
+          {/* RIGHT: LIVE TOLL GATE & TOKEN BUCKET METER */}
+          <div
+            className={s.gateCard}
+            data-focus={focusGate}
+            data-tone={blocked || !gateActive ? "bad" : "ok"}
+            data-point-now={focusGate ? "" : undefined}
+            data-point-under={focusGate ? "" : undefined}
+            onClick={() => onPick?.(step < 2 ? 2 : step)}
+          >
+            <div className={s.cardTopBar}>
+              <span className={s.cardTopTitle}>Front-Door Toll Gate</span>
+              <span
+                className={s.cardTopPill}
+                data-tone={!gateActive ? "bad" : blocked ? "bad" : "ok"}
+              >
+                {!gateActive
+                  ? "No Gate!"
+                  : blocked
+                    ? "429 Blocked"
+                    : "200 OK · Open"}
+              </span>
+            </div>
+
+            <div className={s.gateBody}>
+              {/* Bespoke Interactive SVG: Token Bucket Meter + Animated Toll Gate Barrier Arm */}
+              <svg
+                className={s.gateSvg}
+                viewBox="0 0 288 178"
+                role="img"
+                aria-label={`Token bucket with ${tokens} of 5 passes left and toll gate barrier arm ${
+                  barrierState === "up" ? "open green 200 OK" : barrierState === "down" ? "closed red 429 Blocked" : "inactive"
+                }`}
+              >
+                {/* Soft canvas */}
+                <rect x="0" y="0" width="288" height="178" rx="12" fill="#faf7f2" />
+
+                {/* ---- LEFT: TOKEN BUCKET METER ---- */}
+                {/* Refill Spout at top */}
+                <path d="M 52 5 L 66 5 L 66 17 L 70 21 L 48 21 L 52 17 Z" fill="#dfebf9" stroke="#1e3568" strokeWidth="1.4" />
+                {refilled && (
+                  <>
+                    <circle cx="56" cy="24" r="3" fill="#3d6b26" stroke="#244019" strokeWidth="0.9">
+                      <animate attributeName="cy" values="23;58" dur="1.1s" repeatCount="indefinite" />
+                      <animate attributeName="opacity" values="1;0.1" dur="1.1s" repeatCount="indefinite" />
+                    </circle>
+                    <circle cx="63" cy="24" r="2.6" fill="#529136" stroke="#244019" strokeWidth="0.9">
+                      <animate attributeName="cy" values="23;62" dur="1.1s" begin="-0.55s" repeatCount="indefinite" />
+                      <animate attributeName="opacity" values="1;0.1" dur="1.1s" begin="-0.55s" repeatCount="indefinite" />
+                    </circle>
+                  </>
+                )}
+
+                {/* Bucket Tank */}
+                <rect
+                  x="16"
+                  y="26"
+                  width="86"
+                  height="116"
+                  rx="12"
+                  fill="#fff"
+                  stroke={tokens === 0 && gateActive ? "#a8402f" : "#2a2622"}
+                  strokeWidth="1.8"
+                />
+                <text x="59" y="40" textAnchor="middle" fontSize="8" fontWeight="800" fill="#6f665c">
+                  PASS BUCKET
+                </text>
+
+                {/* 5 Stacked Token Slots (bottom to top) */}
+                {[0, 1, 2, 3, 4].map((slot) => {
+                  const y = 119 - slot * 18;
+                  const filled = slot < tokens;
+                  const isFresh = refilled && filled;
+                  return (
+                    <g key={slot}>
+                      <rect
+                        x="25"
+                        y={y}
+                        width="68"
+                        height="14"
+                        rx="7"
+                        fill={
+                          !filled
+                            ? "#f3efe8"
+                            : isFresh
+                              ? "#e2f2d7"
+                              : "#fff3d6"
+                        }
+                        stroke={
+                          !filled
+                            ? "#d4c9b8"
+                            : isFresh
+                              ? "#244019"
+                              : "#b7852b"
+                        }
+                        strokeWidth={filled ? "1.5" : "1.2"}
+                        strokeDasharray={filled ? undefined : "3 2"}
+                        style={{ transition: "fill 0.22s ease, stroke 0.22s ease" }}
+                      />
+                      <text
+                        x="59"
+                        y={y + 10}
+                        textAnchor="middle"
+                        fontSize="8.2"
+                        fontWeight="800"
+                        fill={!filled ? "#b3a89a" : isFresh ? "#244019" : "#6b4910"}
+                      >
+                        {filled ? (isFresh ? "+1 fresh pass" : "● 1 pass") : "empty"}
+                      </text>
+                    </g>
+                  );
+                })}
+
+                {/* Bucket Counter Pill */}
+                <rect
+                  x="16"
+                  y="148"
+                  width="86"
+                  height="20"
+                  rx="10"
+                  fill={tokens === 0 && gateActive ? "#fce0dc" : refilled ? "#e2f2d7" : "#fff3d6"}
+                  stroke={tokens === 0 && gateActive ? "#a8402f" : "#2a2622"}
+                  strokeWidth="1.3"
+                />
+                <text
+                  x="59"
+                  y="161"
+                  textAnchor="middle"
+                  fontSize="9.2"
+                  fontWeight="800"
+                  fill={tokens === 0 && gateActive ? "#7c271b" : refilled ? "#244019" : "#6b4910"}
+                >
+                  {tokens} / 5 left
+                </text>
+
+                {/* Dotted check line from Bucket to Toll Booth */}
+                <path d="M 103 98 L 132 98" stroke="#8a7f72" strokeWidth="1.5" strokeDasharray="3 3" fill="none" />
+
+                {/* ---- RIGHT: TOLL GATE BARRIER ARM + APP SERVER ---- */}
+                {/* Top Status Pill above Gate */}
+                <rect
+                  x="126"
+                  y="14"
+                  width="92"
+                  height="22"
+                  rx="11"
+                  fill={!gateActive || blocked ? "#fce0dc" : "#e2f2d7"}
+                  stroke={!gateActive || blocked ? "#a8402f" : "#244019"}
+                  strokeWidth="1.4"
+                />
+                <text
+                  x="172"
+                  y="28.5"
+                  textAnchor="middle"
+                  fontSize="9.2"
+                  fontWeight="800"
+                  fill={!gateActive || blocked ? "#7c271b" : "#244019"}
+                >
+                  {!gateActive ? "⚠ NO LIMIT" : blocked ? "✕ 429 BLOCKED" : "✓ 200 OK"}
+                </text>
+
+                {/* Road Lane */}
+                <rect x="116" y="108" width="108" height="28" rx="6" fill="#ece5d8" stroke="#d5cab9" strokeWidth="1.2" />
+                <line x1="124" y1="122" x2="216" y2="122" stroke="#fff" strokeWidth="1.8" strokeDasharray="6 5" />
+
+                {/* App Server Building */}
+                <rect
+                  x="222"
+                  y="60"
+                  width="56"
+                  height="82"
+                  rx="10"
+                  fill={!gateActive ? "#fce0dc" : "#e2f2d7"}
+                  stroke={!gateActive ? "#a8402f" : "#244019"}
+                  strokeWidth="1.8"
+                />
+                <text
+                  x="250"
+                  y="81"
+                  textAnchor="middle"
+                  fontSize="9.6"
+                  fontWeight="800"
+                  fill={!gateActive ? "#7c271b" : "#244019"}
+                >
+                  App
+                </text>
+                <rect x="231" y="88" width="38" height="10" rx="3" fill="#fff" stroke={!gateActive ? "#e09a8e" : "#9ec57f"} strokeWidth="1" />
+                <rect x="231" y="102" width="38" height="10" rx="3" fill="#fff" stroke={!gateActive ? "#e09a8e" : "#9ec57f"} strokeWidth="1" />
+                <text
+                  x="250"
+                  y="128"
+                  textAnchor="middle"
+                  fontSize="8.2"
+                  fontWeight="800"
+                  fill={!gateActive ? "#a8402f" : "#244019"}
+                >
+                  {!gateActive ? "99% SLOW" : "42ms OK"}
+                </text>
+
+                {/* Toll Booth Post */}
+                <rect
+                  x="134"
+                  y="74"
+                  width="18"
+                  height="64"
+                  rx="5"
+                  fill="#fff"
+                  stroke="#2a2622"
+                  strokeWidth="1.6"
+                />
+                {/* Signal Light on Booth */}
+                <circle
+                  cx="143"
+                  cy="86"
+                  r="5.2"
+                  fill={!gateActive ? "#f9db97" : blocked ? "#d9534f" : "#3d8b37"}
+                  stroke="#2a2622"
+                  strokeWidth="1.3"
+                />
+                {/* Pivot Hinge */}
+                <circle cx="149" cy="106" r="4" fill="#2a2622" />
+
+                {/* Animated Barrier Arm (rotates UP green vs DOWN red!) */}
+                <g className={s.barrierArm} data-state={barrierState}>
+                  <rect
+                    x="149"
+                    y="102"
+                    width="58"
+                    height="8"
+                    rx="4"
+                    fill={!gateActive ? "#e5ddd0" : blocked ? "#fce0dc" : "#e2f2d7"}
+                    stroke={!gateActive ? "#9e9386" : blocked ? "#a8402f" : "#244019"}
+                    strokeWidth="1.5"
+                    strokeDasharray={!gateActive ? "3 2" : undefined}
+                  />
+                  {gateActive && (
+                    <>
+                      <rect x="160" y="103" width="8" height="6" fill={blocked ? "#d9534f" : "#3d8b37"} />
+                      <rect x="176" y="103" width="8" height="6" fill={blocked ? "#d9534f" : "#3d8b37"} />
+                      <rect x="192" y="103" width="8" height="6" fill={blocked ? "#d9534f" : "#3d8b37"} />
+                    </>
+                  )}
+                </g>
+
+                {/* Live Moving Packet on Road */}
+                {!gateActive && (
+                  <>
+                    <circle r="4.2" fill="#d9534f" stroke="#2a2622" strokeWidth="1.1">
+                      <animateMotion dur="0.9s" repeatCount="indefinite" begin="0s" path="M 118 122 L 218 122" />
+                    </circle>
+                    <circle r="4.2" fill="#d9534f" stroke="#2a2622" strokeWidth="1.1">
+                      <animateMotion dur="0.9s" repeatCount="indefinite" begin="-0.45s" path="M 118 122 L 218 122" />
+                    </circle>
+                  </>
+                )}
+                {gateActive && !blocked && (
+                  <circle r="4.4" fill="#3d8b37" stroke="#2a2622" strokeWidth="1.1">
+                    <animateMotion dur="1.5s" repeatCount="indefinite" path="M 118 122 L 218 122" />
+                  </circle>
+                )}
+                {gateActive && blocked && (
+                  <circle r="4.4" fill="#d9534f" stroke="#2a2622" strokeWidth="1.1">
+                    <animateMotion dur="1.15s" repeatCount="indefinite" path="M 118 122 L 144 122 L 118 122" />
+                  </circle>
+                )}
+
+                {/* Caption under road */}
+                <text x="196" y="161" textAnchor="middle" fontSize="8.4" fontWeight="800" fill="#5b534a">
+                  {!gateActive
+                    ? "Spam floods straight into the app"
+                    : blocked
+                      ? "Arm drops · only spammer paused"
+                      : "Arm lifts · real users glide in"}
+                </text>
+              </svg>
+
+              {/* Status Banner + Refill Action */}
+              <div className={s.gateStatusBox} data-tone={statusTone}>
+                <span>
+                  {!gateActive
+                    ? "⚠ No limit active — 1 spam bot floods checkout and freezes every real shopper!"
+                    : blocked
+                      ? "429 Blocked · Bucket empty (0/5). Retry in 4s — real shoppers stay fast!"
+                      : refilled
+                        ? "✓ +2 fresh passes refilled — barrier opens cleanly and traffic resumes!"
+                        : `200 OK · 1 pass used (${tokens}/5 left) — instant green entry!`}
                 </span>
               </div>
 
-              {/* Token Bucket with 5 glowing coins */}
-              <div className={s.bucketTray}>
-                <div className={s.bucketHead}>
-                  <span>Caller Token Bucket (Max 5 coins)</span>
-                  <span className={s.bucketCount} data-empty={tokens === 0}>
-                    {tokens} / 5 coins left
-                  </span>
-                </div>
-                <div className={s.coinRow} aria-label={`${tokens} of 5 tokens available`}>
-                  {[0, 1, 2, 3, 4].map((slot) => {
-                    const filled = slot < tokens;
-                    const fresh = refilled && filled;
-                    return (
-                      <div key={slot} className={s.coinSlot} data-filled={filled} data-fresh={fresh}>
-                        {filled ? "● 1" : "○"}
-                      </div>
-                    );
-                  })}
-                </div>
-              </div>
-
-              <div className={s.actionRow}>
-                <button
-                  type="button"
-                  className={s.actionBtn}
-                  data-hot={step === 1}
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    handleSendOne();
-                  }}
-                >
-                  Send Request →
-                </button>
-                <button
-                  type="button"
-                  className={s.burstBtn}
-                  data-hot={step === 2}
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    handleBurstThree();
-                  }}
-                >
-                  Burst 3×
-                </button>
+              <div className={s.gateActions}>
                 <button
                   type="button"
                   className={s.refillBtn}
+                  data-hot={step === 3}
                   onClick={(e) => {
                     e.stopPropagation();
                     handleRefill();
                   }}
                 >
-                  Refill +2
+                  Refill +2 Passes ↻
                 </button>
-              </div>
-
-              <div className={s.resultBox} data-tone={statusTone}>
-                <div className={s.resultTop}>
-                  <span className={s.resultStatus} data-tone={statusTone}>
-                    {step === 0 && !cur
-                      ? "⚠ Warning: 1 spammer bot slows down every real customer!"
-                      : blocked
-                        ? "429 Too Many Requests · Retry in 2s"
-                        : refilled
-                          ? "✓ Bucket refilled cleanly (+2 coins) — requests flow again!"
-                          : "200 OK · Request allowed (spent coin)"}
-                  </span>
-                </div>
-                <div className={s.resultStats}>
-                  <span className={s.statChip} data-tone={blocked ? "bad" : "ok"}>
-                    {blocked ? "Bucket empty (0 left)" : step === 1 && !cur ? "Coins: 5 → 3" : `Coins left: ${tokens}`}
-                  </span>
-                  <span className={s.statChip}>Requests tried: {sent}</span>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* RIGHT: Server Health Phone */}
-          <div
-            className={s.phoneFrame}
-            data-focus={focusPhone}
-            data-point-now={focusPhone ? "" : undefined}
-            data-point-under={focusPhone ? "" : undefined}
-            onClick={() => onPick?.(step === 0 ? 1 : 2)}
-          >
-            <div className={s.phoneNotch} aria-hidden="true" />
-            <div className={s.phoneScreen}>
-              <div className={s.phoneHeader}>
-                <span>Server Health</span>
-                <span>Live · Green</span>
-              </div>
-
-              <div className={s.phoneBody}>
-                <div className={s.healthCard}>
-                  <span className={s.healthTitle}>✓ Protected · Normal users fast!</span>
-                  <span className={s.healthSub}>
-                    {step === 0
-                      ? "Without a limit, 1 spammer bot floods checkout and slows down every real customer."
-                      : blocked
-                        ? "Spam burst was stopped at the front gate — real shoppers never feel a slowdown."
-                        : refilled
-                          ? "Fresh coins drop in every second so polite apps keep running smoothly."
-                          : "Each normal request takes 1 coin and reaches your servers in milliseconds."}
-                  </span>
-                </div>
-
-                <div className={s.metricMiniRow}>
-                  <div className={s.metricMiniBox}>
-                    <small>Real Users</small>
-                    <b>42 ms ✓</b>
-                  </div>
-                  <div className={s.metricMiniBox}>
-                    <small>Server Load</small>
-                    <b>34% Calm</b>
-                  </div>
-                </div>
-
-                {step === 0 ? (
-                  <span className={s.painBadge}>⚠ 1 spammer bot slows down every real customer!</span>
-                ) : (
-                  <span className={s.solvedBadge}>
-                    {blocked ? "✓ 429 sent to spammer · App safe" : refilled ? "✓ +2 coins added cleanly" : "✓ Guard active at front door"}
-                  </span>
-                )}
-
-                <div className={s.openedCard} role="status">
-                  <span className={s.openedHead}>✓ Protected · Normal users fast!</span>
-                  <span className={s.openedSub}>
-                    {blocked ? "Blocked caller waits 2s; everyone else checks out smoothly." : "Fair coin allowance keeps traffic smooth and predictable."}
-                  </span>
-                </div>
+                <span className={s.healthPill} data-tone={!gateActive ? "bad" : "ok"}>
+                  {!gateActive ? "Real Users: 4.8 s ⚠" : "Real Users: 42 ms ✓"}
+                </span>
               </div>
             </div>
           </div>
@@ -289,13 +691,13 @@ export function DistRateIntroScene({ at, onPick }: { at: number; onPick?: (idx: 
               <span className={s.introAppPill}>Cloudflare</span>
               <span className={s.introAppPill}>Stripe</span>
               <span className={s.introAppPill}>GitHub</span>
-              <span className={s.introAppPill}>AWS</span>
+              <span className={s.introAppPill}>Twitter / X</span>
             </div>
           </div>
         </div>
 
         <div className={s.introBridge}>
-          <span>That&apos;s the full end-user story! Ready to see how engineers build it at 1M RPS?</span>
+          <span>That&apos;s the full everyday story! Ready to see how engineers build this for millions of users?</span>
           <span>Step 2: Core Design →</span>
         </div>
       </div>

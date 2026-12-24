@@ -20,52 +20,65 @@ import s from "./DistQueueScene.module.css";
 
 const INTRO_STEPS = ["1 · The Pain", "2 · Drop Order In", "3 · Wait Safely", "4 · Worker Finishes"] as const;
 
-const INTRO_ORDERS = [
-  { id: "#1", item: "Margherita Pizza" },
-  { id: "#2", item: "Garlic Knots" },
-  { id: "#3", item: "Iced Lemonade" },
+const SHOP_ITEMS = [
+  { label: "Shoes", name: "Cloud Sneakers", price: "$89", ticket: "#101" },
+  { label: "Earbuds", name: "Studio Earbuds", price: "$64", ticket: "#102" },
+  { label: "Mug", name: "Smart Coffee Mug", price: "$38", ticket: "#103" },
+] as const;
+
+const HELPER_WORKERS = [
+  { id: "email", icon: "✉", name: "Email", pain: "Timed out ✕", ready: "Ready", paused: "Paused ⏸", done: "Sent #101 ✓" },
+  { id: "inventory", icon: "📦", name: "Inventory", pain: "Blocked ✕", ready: "Ready", paused: "Paused ⏸", done: "Packed #102 ✓" },
+  { id: "receipt", icon: "🧾", name: "Receipt", pain: "Frozen ✕", ready: "Ready", paused: "Paused ⏸", done: "Saved #103 ✓" },
 ] as const;
 
 export function DistQueueIntroScene({ at, onPick }: { at: number; onPick?: (idx: number) => void }) {
   const step = Math.min(Math.max(0, at), INTRO_STEPS.length - 1);
-  const [override, setOverride] = useState<{ at: number; sent?: boolean; paused?: boolean; cooked?: boolean } | null>(null);
+  const [itemIdx, setItemIdx] = useState(0);
+  const [dropCount, setDropCount] = useState(0);
+  const [override, setOverride] = useState<{ at: number; paused?: boolean } | null>(null);
 
   const cur = override && override.at === step ? override : null;
-  const isSent = cur?.sent ?? step >= 1;
+  const isPain = step === 0;
   const isPaused = cur?.paused ?? step === 2;
-  const isCooked = cur?.cooked ?? step >= 3;
+  const isDone = step === 3 && !isPaused;
 
-  const focusPhone = step === 0 || step === 3;
+  const activeItem = SHOP_ITEMS[itemIdx];
+  const latestTicketNum = 101 + (dropCount % 9);
+  const focusRight = step === 2 || step === 3;
 
-  const handleSendOrders = () => {
-    setOverride({ at: step, sent: true, paused: step === 2, cooked: false });
-    if (step === 0) onPick?.(1);
+  const queueState: "pain" | "queued" | "waiting" | "done" = isPain
+    ? "pain"
+    : isPaused
+      ? "waiting"
+      : isDone
+        ? "done"
+        : "queued";
+
+  const handlePlaceOrder = () => {
+    setDropCount((n) => n + 1);
+    if (step === 0) {
+      setOverride(null);
+      onPick?.(1);
+    }
   };
 
   const handleTogglePause = () => {
     if (!isPaused) {
-      setOverride({ at: step, sent: true, paused: true, cooked: false });
+      setOverride({ at: step, paused: true });
       onPick?.(2);
     } else {
-      setOverride({ at: step, sent: true, paused: false, cooked: true });
+      setOverride({ at: step, paused: false });
       onPick?.(3);
     }
   };
 
-  const slotState: "lost" | "queued" | "waiting" | "done" = !isSent
-    ? "lost"
-    : isPaused
-      ? "waiting"
-      : isCooked
-        ? "done"
-        : "queued";
-
   return (
     <div className={s.wrap}>
       <div className={s.goalBanner}>
-        <span className={s.goalTag}>User story</span>
+        <span className={s.goalTag}>Real app view</span>
         <span>
-          See why a busy shop puts a <b>safe waiting line</b> between checkout and the kitchen so sudden rushes never drop paid orders — try clicking <b>Send 3 Orders →</b> or <b>Pause Worker</b>!
+          Watch what happens during a <b>flash sale</b> when 100 shoppers tap <b>Place Order</b> at once — tap <b>Place Order →</b> on the phone or <b>Pause Helpers</b> on the ticket belt!
         </span>
       </div>
 
@@ -78,7 +91,10 @@ export function DistQueueIntroScene({ at, onPick }: { at: number; onPick?: (idx:
                 type="button"
                 className={s.pillCompact}
                 aria-pressed={step === i}
-                onClick={() => onPick?.(i)}
+                onClick={() => {
+                  setOverride(null);
+                  onPick?.(i);
+                }}
               >
                 {label}
               </button>
@@ -87,205 +103,405 @@ export function DistQueueIntroScene({ at, onPick }: { at: number; onPick?: (idx:
           <span className={s.stageBadge} data-tone="client">No jargon yet</span>
         </div>
 
-        <div className={s.appDemoGrid}>
-          {/* LEFT: Interactive Shop Order Stream (queue.bus) */}
+        <div className={s.checkoutDemoGrid}>
+          {/* LEFT: Order Checkout Phone */}
           <div
-            className={s.browserFrame}
-            data-focus={!focusPhone}
-            data-point-now={!focusPhone ? "" : undefined}
-            data-point-under={!focusPhone ? "" : undefined}
-            onClick={() => onPick?.(step === 2 ? 2 : 1)}
+            className={s.mobileDevice}
+            data-focus={!focusRight}
+            data-point-now={!focusRight ? "" : undefined}
+            data-point-under={!focusRight ? "" : undefined}
+            onClick={() => onPick?.(step === 0 ? 0 : 1)}
           >
-            <div className={s.browserBar}>
-              <div className={s.browserDots} aria-hidden="true">
-                <i />
-                <i />
-                <i />
-              </div>
-              <div className={s.browserUrl}>https://queue.bus/shop-orders</div>
-            </div>
-
-            <div className={s.browserBody}>
-              <div className={s.appBrandRow}>
-                <div className={s.appBrand}>
-                  <img src="/icons/dmq/broker-pipe.jpg" alt="queue.bus order line icon" />
-                  <span>Shop Order Stream (queue.bus)</span>
-                </div>
-                <span className={s.appStepHint}>
-                  {slotState === "lost"
-                    ? "1 · No Line Yet"
-                    : slotState === "queued"
-                      ? "2 · Numbered Slots"
-                      : slotState === "waiting"
-                        ? "3 · Safely Held"
-                        : "4 · Finished In Order"}
+            <div className={s.mobileNotch} aria-hidden="true" />
+            <div className={s.mobileScreen}>
+              <div className={s.mobileStatus}>
+                <span>9:41 · Shop App</span>
+                <span
+                  className={s.rolePill}
+                  data-tone={
+                    queueState === "pain"
+                      ? "bad"
+                      : queueState === "waiting"
+                        ? "warn"
+                        : "online"
+                  }
+                >
+                  {queueState === "pain"
+                    ? "Timed out"
+                    : queueState === "waiting"
+                      ? "Safe queue"
+                      : queueState === "done"
+                        ? "All done ✓"
+                        : "Confirmed ✓"}
                 </span>
               </div>
 
-              <div className={s.actionRow}>
-                <button
-                  type="button"
-                  className={s.shortenBtn}
-                  data-hot={step === 0 || (step === 1 && !isSent)}
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    handleSendOrders();
-                  }}
-                >
-                  Send 3 Orders →
-                </button>
-                <button
-                  type="button"
-                  className={s.pauseToggleBtn}
-                  aria-pressed={isPaused}
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    handleTogglePause();
-                  }}
-                >
-                  {isPaused ? "Resume Worker ▶" : "Pause Worker"}
-                </button>
-              </div>
+              <div className={s.phoneBody}>
+                <div className={s.shopHeroCard}>
+                  <div className={s.shopHeroTop}>
+                    <span className={s.shopSaleTag}>⚡ Flash Sale</span>
+                    <span className={s.shopBuyerCount}>100 buyers</span>
+                  </div>
+                  <div className={s.shopItemRow}>
+                    <div>
+                      <b>{activeItem.name}</b>
+                      <small>Ticket {activeItem.ticket} · Ready to ship</small>
+                    </div>
+                    <span className={s.shopPrice}>{activeItem.price}</span>
+                  </div>
+                  <div className={s.itemChips}>
+                    {SHOP_ITEMS.map((it, i) => (
+                      <button
+                        key={it.label}
+                        type="button"
+                        className={s.itemChip}
+                        aria-pressed={itemIdx === i}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setItemIdx(i);
+                        }}
+                      >
+                        {it.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
 
-              {/* Numbered Order Slots */}
-              <div className={s.slotTrack} aria-label="Numbered order slots">
-                {INTRO_ORDERS.map((ord) => (
-                  <div key={ord.id} className={s.orderSlot} data-state={slotState}>
-                    <span className={s.slotNum}>{ord.id}</span>
-                    <span className={s.slotItem}>{ord.item}</span>
-                    <span className={s.slotTag}>
-                      {slotState === "lost"
-                        ? "✕ Dropped"
-                        : slotState === "queued"
-                          ? "In Slot"
-                          : slotState === "waiting"
-                            ? "Buffered ✓"
-                            : "Cooked ✓"}
+                {/* Step-synced checkout result card */}
+                {queueState === "pain" && (
+                  <div className={s.checkoutAlert} data-tone="bad">
+                    <b>⚠ Direct Call Timed Out!</b>
+                    <span>
+                      Waiting on Email, Inventory &amp; Receipt one by one froze checkout — paid orders dropped!
                     </span>
                   </div>
-                ))}
-              </div>
+                )}
+                {queueState === "queued" && (
+                  <div className={s.checkoutAlert} data-tone="ok">
+                    <b>✓ Order #{latestTicketNum} Confirmed!</b>
+                    <span>
+                      Ticket dropped onto the conveyor belt in 1 blink — shopper is done instantly!
+                    </span>
+                  </div>
+                )}
+                {queueState === "waiting" && (
+                  <div className={s.checkoutAlert} data-tone="warn">
+                    <b>✓ Instant Checkout Still Works!</b>
+                    <span>
+                      Helpers paused for a break, yet every tap drops safely onto the belt with 0 lost orders.
+                    </span>
+                  </div>
+                )}
+                {queueState === "done" && (
+                  <div className={s.checkoutAlert} data-tone="ok">
+                    <b>✓ #101 → #102 → #103 Complete!</b>
+                    <span>
+                      Shoppers paid in 1 blink while Email, Inventory &amp; Receipt finished smoothly behind the scenes.
+                    </span>
+                  </div>
+                )}
 
-              <div
-                className={s.resultBox}
-                data-empty={slotState === "lost"}
-                data-wait={slotState === "waiting"}
-              >
-                {slotState === "lost" && (
-                  <div className={s.resultStats}>
-                    <span className={s.statChip} data-tone="bad">⚠ Sudden traffic crash loses paid orders!</span>
-                    <span>Without a waiting line, a busy kitchen drops incoming checkout requests.</span>
-                  </div>
-                )}
-                {slotState === "queued" && (
-                  <div className={s.resultStats}>
-                    <span className={s.statChip} data-tone="ok">Slots #1, #2, #3 saved</span>
-                    <span>Checkout finishes instantly — orders land safely inside numbered slots.</span>
-                  </div>
-                )}
-                {slotState === "waiting" && (
-                  <div className={s.resultStats}>
-                    <span className={s.statChip} data-tone="warn">Worker paused · 0 lost!</span>
-                    <span>Even while the kitchen takes a break, #1, #2, and #3 wait safely in line.</span>
-                  </div>
-                )}
-                {slotState === "done" && (
-                  <div className={s.resultStats}>
-                    <span className={s.statChip} data-hot="true">✓ #1 → #2 → #3 Complete</span>
-                    <span>Worker resumed and cooked every single order in exact arrival order!</span>
-                  </div>
-                )}
+                <button
+                  type="button"
+                  className={s.placeOrderBtn}
+                  data-hot={queueState === "pain"}
+                  data-tone={queueState === "pain" ? "warn" : "ok"}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    handlePlaceOrder();
+                  }}
+                >
+                  {queueState === "pain"
+                    ? "Add Queue & Place Order →"
+                    : `Place Order #${latestTicketNum + 1} →`}
+                </button>
               </div>
             </div>
           </div>
 
-          {/* RIGHT: Kitchen / Worker Phone */}
+          {/* RIGHT: Live Conveyor-Belt Ticket Queue SVG + Parallel Helper Workers */}
           <div
-            className={s.phoneFrame}
-            data-focus={focusPhone}
-            data-point-now={focusPhone ? "" : undefined}
-            data-point-under={focusPhone ? "" : undefined}
-            onClick={() => onPick?.(step === 0 ? 0 : 3)}
+            className={s.queueBoardFrame}
+            data-focus={focusRight}
+            data-point-now={focusRight ? "" : undefined}
+            data-point-under={focusRight ? "" : undefined}
+            onClick={() => onPick?.(step === 2 ? 2 : 3)}
           >
-            <div className={s.phoneNotch} aria-hidden="true" />
-            <div className={s.phoneScreen}>
-              <div className={s.phoneHeader}>
-                <span>Kitchen / Worker</span>
+            <div className={s.queueBoardBar}>
+              <div className={s.queueBoardTitle}>
+                <span className={s.queueDot} data-tone={queueState} aria-hidden="true" />
                 <span>
-                  {slotState === "lost"
-                    ? "Overloaded ✕"
-                    : slotState === "waiting"
-                      ? "Paused ⏸"
-                      : slotState === "done"
-                        ? "All Done ✓"
-                        : "Ready"}
+                  {queueState === "pain"
+                    ? "Direct Calls (No Waiting Line)"
+                    : "Conveyor-Belt Ticket Queue"}
                 </span>
               </div>
+              <button
+                type="button"
+                className={s.pauseToggleBtn}
+                aria-pressed={isPaused}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  handleTogglePause();
+                }}
+              >
+                {isPaused ? "Resume Helpers ▶" : "Pause Helpers"}
+              </button>
+            </div>
 
-              <div className={s.chatArea}>
-                {INTRO_ORDERS.map((ord) => (
-                  <div
-                    key={ord.id}
-                    className={s.ticketRow}
-                    data-state={slotState === "done" ? "done" : slotState === "waiting" ? "waiting" : slotState === "lost" ? "lost" : undefined}
-                  >
-                    <span>{ord.id} {ord.item}</span>
-                    <span>
-                      {slotState === "lost"
-                        ? "Lost ✕"
-                        : slotState === "queued"
-                          ? "Queued"
-                          : slotState === "waiting"
-                            ? "Waiting"
-                            : "✓ Cooked"}
+            <div className={s.queueBoardBody}>
+              {/* Live Animated Conveyor-Belt Ticket Queue SVG */}
+              <svg
+                className={s.beltSvg}
+                viewBox="0 0 380 132"
+                role="img"
+                aria-label="Live conveyor-belt ticket queue showing orders #101, #102, and #103 gliding smoothly to parallel helper workers"
+              >
+                <rect x="0" y="0" width="380" height="132" rx="11" fill="#faf7f2" stroke="#e4dacb" strokeWidth="1.2" />
+
+                {queueState === "pain" ? (
+                  <g>
+                    {/* Overwhelmed direct caller lines */}
+                    <path d="M 78 66 C 140 66, 155 28, 286 28" stroke="#a8402f" strokeWidth="2.2" strokeDasharray="5 4" fill="none" />
+                    <path d="M 78 66 L 286 66" stroke="#a8402f" strokeWidth="2.4" strokeDasharray="5 4" fill="none" />
+                    <path d="M 78 66 C 140 66, 155 104, 286 104" stroke="#a8402f" strokeWidth="2.2" strokeDasharray="5 4" fill="none" />
+
+                    {/* Animated jammed red parcel dots */}
+                    <circle r="4.5" fill="#a8402f" stroke="#2a2622" strokeWidth="1">
+                      <animateMotion dur="1.4s" repeatCount="indefinite" path="M 78 66 L 178 66" />
+                    </circle>
+                    <circle r="4.5" fill="#a8402f" stroke="#2a2622" strokeWidth="1">
+                      <animateMotion dur="1.6s" repeatCount="indefinite" begin="-0.5s" path="M 78 66 C 125 66, 145 36, 178 36" />
+                    </circle>
+                    <circle r="4.5" fill="#a8402f" stroke="#2a2622" strokeWidth="1">
+                      <animateMotion dur="1.5s" repeatCount="indefinite" begin="-0.9s" path="M 78 66 C 125 66, 145 96, 178 96" />
+                    </circle>
+
+                    {/* Left checkout node */}
+                    <rect x="12" y="42" width="68" height="48" rx="10" fill="#fce0dc" stroke="#a8402f" strokeWidth="1.6" />
+                    <text x="46" y="63" textAnchor="middle" fontSize="9.4" fontWeight="800" fill="#7c271b">Checkout</text>
+                    <text x="46" y="77" textAnchor="middle" fontSize="8" fontWeight="700" fill="#a8402f">100 taps!</text>
+
+                    {/* Center jam badge */}
+                    <rect x="132" y="45" width="116" height="42" rx="10" fill="#fce0dc" stroke="#a8402f" strokeWidth="1.7" />
+                    <text x="190" y="63" textAnchor="middle" fontSize="9.6" fontWeight="900" fill="#7c271b">⚠ JAM · TIMEOUT</text>
+                    <text x="190" y="77" textAnchor="middle" fontSize="8" fontWeight="700" fill="#a8402f">No buffer line!</text>
+
+                    {/* Right blocked helper pills */}
+                    {[
+                      { y: 14, label: "Email ✕" },
+                      { y: 52, label: "Inventory ✕" },
+                      { y: 90, label: "Receipt ✕" },
+                    ].map((h) => (
+                      <g key={h.label}>
+                        <rect x="286" y={h.y} width="80" height="28" rx="8" fill="#fff" stroke="#a8402f" strokeWidth="1.4" />
+                        <text x="326" y={h.y + 17.5} textAnchor="middle" fontSize="9" fontWeight="800" fill="#7c271b">
+                          {h.label}
+                        </text>
+                      </g>
+                    ))}
+                  </g>
+                ) : (
+                  <g>
+                    {/* Drop-in chute from Checkout Phone */}
+                    <path d="M 14 54 L 68 54" stroke="#1e3568" strokeWidth="2.4" fill="none" />
+                    <polygon points="68,54 61,49 61,59" fill="#1e3568" />
+                    <text x="40" y="42" textAnchor="middle" fontSize="8.2" fontWeight="800" fill="#1e3568">
+                      Drop in
+                    </text>
+
+                    {/* Animated parcel dot dropping into the belt (re-pulses on tap!) */}
+                    <circle key={`drop-${dropCount}`} r="4.8" fill="#1e3568" stroke="#fff" strokeWidth="1.2">
+                      <animateMotion dur="1.3s" repeatCount="indefinite" path="M 12 54 L 68 54" />
+                    </circle>
+                    {dropCount > 0 && (
+                      <circle key={`extra-${dropCount}`} r="4.4" fill="#b7852b" stroke="#2a2622" strokeWidth="1">
+                        <animateMotion dur="1.1s" repeatCount="indefinite" begin="-0.55s" path="M 12 54 L 68 54" />
+                      </circle>
+                    )}
+
+                    {/* Conveyor-Belt Body */}
+                    <rect
+                      x="70"
+                      y="24"
+                      width="224"
+                      height="62"
+                      rx="14"
+                      fill={queueState === "waiting" ? "#fff8e6" : "#fff"}
+                      stroke={queueState === "waiting" ? "#b7852b" : "#2a2622"}
+                      strokeWidth="1.8"
+                    />
+
+                    {/* Conveyor roller rail underneath tickets */}
+                    <rect x="82" y="72" width="200" height="8" rx="4" fill="#ebe3d5" stroke="#2a2622" strokeWidth="1.2" />
+                    <line
+                      x1="88"
+                      y1="76"
+                      x2="276"
+                      y2="76"
+                      stroke="#6f665c"
+                      strokeWidth="1.5"
+                      strokeDasharray="6 6"
+                    >
+                      {queueState !== "waiting" && (
+                        <animate attributeName="stroke-dashoffset" from="12" to="0" dur="0.9s" repeatCount="indefinite" />
+                      )}
+                    </line>
+                    <circle cx="88" cy="76" r="3" fill="#2a2622" />
+                    <circle cx="182" cy="76" r="3" fill="#2a2622" />
+                    <circle cx="276" cy="76" r="3" fill="#2a2622" />
+
+                    {/* Top status caption inside belt */}
+                    <text
+                      x="182"
+                      y="17"
+                      textAnchor="middle"
+                      fontSize="8.6"
+                      fontWeight="800"
+                      fill={queueState === "waiting" ? "#6b4910" : queueState === "done" ? "#244019" : "#1e3568"}
+                    >
+                      {queueState === "waiting"
+                        ? "🛡 Helpers paused — #101, #102, #103 held safely (0 lost)"
+                        : queueState === "done"
+                          ? "✓ Gliding smoothly to Email, Inventory & Receipt"
+                          : "Order tickets gliding in exact arrival order →"}
+                    </text>
+
+                    {/* Gliding Tickets #101, #102, #103 */}
+                    <g>
+                      {queueState !== "waiting" && (
+                        <animateTransform
+                          attributeName="transform"
+                          type="translate"
+                          values="-4 0; 6 0; -4 0"
+                          dur="2.6s"
+                          repeatCount="indefinite"
+                        />
+                      )}
+                      {[
+                        { x: 84, id: "#101", fill: "#dfebf9", stroke: "#1e3568", text: "#1e3568", tag: "Shoes" },
+                        { x: 152, id: "#102", fill: "#fff3d6", stroke: "#b7852b", text: "#6b4910", tag: "Buds" },
+                        { x: 220, id: "#103", fill: "#e2f2d7", stroke: "#244019", text: "#244019", tag: "Mug" },
+                      ].map((t) => (
+                        <g key={t.id}>
+                          <rect
+                            x={t.x}
+                            y="32"
+                            width="58"
+                            height="35"
+                            rx="8"
+                            fill={queueState === "waiting" ? "#fff3d6" : t.fill}
+                            stroke={queueState === "waiting" ? "#b7852b" : t.stroke}
+                            strokeWidth="1.5"
+                          />
+                          <text
+                            x={t.x + 29}
+                            y="47"
+                            textAnchor="middle"
+                            fontSize="10.2"
+                            fontWeight="900"
+                            fill={queueState === "waiting" ? "#6b4910" : t.text}
+                          >
+                            {t.id}
+                          </text>
+                          <text x={t.x + 29} y="60" textAnchor="middle" fontSize="7.8" fontWeight="700" fill="#4f473f">
+                            {t.tag}
+                          </text>
+                        </g>
+                      ))}
+                    </g>
+
+                    {/* Right dispatch chutes into Parallel Helper Workers */}
+                    {queueState === "waiting" ? (
+                      <g>
+                        <rect x="304" y="38" width="64" height="34" rx="9" fill="#fff3d6" stroke="#b7852b" strokeWidth="1.5" />
+                        <text x="336" y="53" textAnchor="middle" fontSize="9.2" fontWeight="800" fill="#6b4910">Paused ⏸</text>
+                        <text x="336" y="65" textAnchor="middle" fontSize="7.6" fontWeight="700" fill="#6b4910">Safe on belt</text>
+                      </g>
+                    ) : (
+                      <g>
+                        <path d="M 294 55 C 312 55, 312 24, 332 24" stroke="#244019" strokeWidth="1.9" fill="none" />
+                        <path d="M 294 55 L 332 55" stroke="#244019" strokeWidth="1.9" fill="none" />
+                        <path d="M 294 55 C 312 55, 312 86, 332 86" stroke="#244019" strokeWidth="1.9" fill="none" />
+                        {queueState === "done" && (
+                          <>
+                            <circle r="4" fill="#244019" stroke="#fff" strokeWidth="1">
+                              <animateMotion dur="1.3s" repeatCount="indefinite" path="M 294 55 C 312 55, 312 24, 332 24" />
+                            </circle>
+                            <circle r="4" fill="#244019" stroke="#fff" strokeWidth="1">
+                              <animateMotion dur="1.5s" repeatCount="indefinite" begin="-0.4s" path="M 294 55 L 332 55" />
+                            </circle>
+                            <circle r="4" fill="#244019" stroke="#fff" strokeWidth="1">
+                              <animateMotion dur="1.4s" repeatCount="indefinite" begin="-0.8s" path="M 294 55 C 312 55, 312 86, 332 86" />
+                            </circle>
+                          </>
+                        )}
+                        <text x="355" y="27" textAnchor="middle" fontSize="8.2" fontWeight="800" fill="#244019">✉ Mail</text>
+                        <text x="355" y="58" textAnchor="middle" fontSize="8.2" fontWeight="800" fill="#244019">📦 Stock</text>
+                        <text x="355" y="89" textAnchor="middle" fontSize="8.2" fontWeight="800" fill="#244019">🧾 Bill</text>
+                      </g>
+                    )}
+
+                    {/* Bottom belt caption */}
+                    <text x="190" y="114" textAnchor="middle" fontSize="8.3" fontWeight="700" fill="#5b534a">
+                      {queueState === "waiting"
+                        ? "Tap Resume Helpers ▶ to watch all 3 helpers clear the line"
+                        : queueState === "done"
+                          ? "Each helper pulls tickets at its own steady speed — zero overload!"
+                          : "Checkout hands off the ticket and moves on to the next shopper"}
+                    </text>
+                  </g>
+                )}
+              </svg>
+
+              {/* Parallel Helper Workers Row */}
+              <div className={s.workersGrid} aria-label="Parallel helper workers">
+                {HELPER_WORKERS.map((w) => (
+                  <div key={w.id} className={s.workerCard} data-state={queueState}>
+                    <div className={s.workerHead}>
+                      <span>{w.icon}</span>
+                      <b>{w.name}</b>
+                    </div>
+                    <span className={s.workerStatus}>
+                      {queueState === "pain"
+                        ? w.pain
+                        : queueState === "waiting"
+                          ? w.paused
+                          : queueState === "done"
+                            ? w.done
+                            : w.ready}
                     </span>
                   </div>
                 ))}
-
-                {slotState === "lost" && (
-                  <span className={s.painBadge}>⚠ Kitchen crashed — 3 paid orders vanished!</span>
-                )}
-                {slotState === "queued" && (
-                  <span className={s.solvedBadge}>✓ 3 tickets lined up — try Pause Worker!</span>
-                )}
-                {slotState === "waiting" && (
-                  <span className={s.painBadge}>⏸ Worker paused — 0 orders lost in line!</span>
-                )}
-                {slotState === "done" && (
-                  <div className={s.openedCard} role="status">
-                    <span className={s.openedHead}>✓ Live Ticket Completion</span>
-                    <span className={s.openedUrl}>✓ #1 Cooked → #2 Cooked → #3 Cooked</span>
-                  </div>
-                )}
               </div>
             </div>
           </div>
         </div>
 
-        {/* Compact footer: Why people love it + Real examples */}
+        {/* Compact footer: Why people love it + Real apps */}
         <div className={s.introFooterRow}>
           <div className={s.introMiniStrip}>
             <small>Why people love it</small>
             <div className={s.introPillGroup}>
+              <span className={s.introBenefitPill}>Instant checkout</span>
               <span className={s.introBenefitPill}>Zero lost orders</span>
-              <span className={s.introBenefitPill}>Absorbs bursts</span>
-              <span className={s.introBenefitPill}>Ordered delivery</span>
-              <span className={s.introBenefitPill}>Easy replay</span>
+              <span className={s.introBenefitPill}>Ordered tickets</span>
+              <span className={s.introBenefitPill}>Steady helpers</span>
             </div>
           </div>
           <div className={s.introMiniStrip}>
-            <small>Real examples you already use</small>
+            <small>Real apps you already use</small>
             <div className={s.introPillGroup}>
-              <span className={s.introAppPill}>Kafka</span>
-              <span className={s.introAppPill}>RabbitMQ</span>
-              <span className={s.introAppPill}>SQS</span>
-              <span className={s.introAppPill}>Pulsar</span>
+              <span className={s.introAppPill}>Uber</span>
+              <span className={s.introAppPill}>Amazon</span>
+              <span className={s.introAppPill}>Instagram</span>
+              <span className={s.introAppPill}>Stripe</span>
             </div>
           </div>
         </div>
 
         <div className={s.introBridge}>
-          <span>That&apos;s the everyday waiting-line story! Ready to see how engineers scale it to 1M messages/sec?</span>
+          <span>That&apos;s the everyday conveyor-belt story! Ready to see how engineers scale it to 1M messages/sec?</span>
           <span>Step 2: Core Design →</span>
         </div>
       </div>

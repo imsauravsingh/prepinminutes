@@ -109,7 +109,7 @@ export const collaborativeDocumentEditorLesson: Lesson = {
               rpCard(
                 "what",
                 "What happens when both open the link",
-                "Both Maya and Leo see the same document instantly. A blue cursor shows where Maya is typing and a green cursor shows where Leo is editing — no saving, emailing, or refreshing required.",
+                "Both Maya and Leo see the same document instantly. A blue cursor shows where Maya is typing and an amber cursor shows where Leo is editing — no saving, emailing, or refreshing required.",
               ),
           },
           {

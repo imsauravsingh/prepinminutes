@@ -83,7 +83,7 @@ export const distributedCacheLesson: Lesson = {
             html: true,
             text:
               rpPill("Problem first · Slow loading", "bad") +
-              rpFlow("Tap trending product → Wait on main storage", "Spinning loader · Slow & frustrating", "bad") +
+              rpFlow("Tap Top Sneakers → Walk to Back Warehouse", "45 ms MISS · Spinning loader", "bad") +
               rpCard(
                 "tip",
                 "Think of it like…",
@@ -92,15 +92,15 @@ export const distributedCacheLesson: Lesson = {
               rpCard(
                 "what",
                 "Why apps feel sluggish without a cache",
-                "Every time someone opens a popular product page, social profile, or trending video, fetching the exact same details from slow main disk storage takes tens of <b>ms (milliseconds)</b> — and when thousands of people tap at once, the page stalls with a loading spinner. Press <b>Next</b> to fix it!",
+                "Every time someone opens <b>Top Sneakers</b>, a live <b>Match Score</b>, or <b>Breaking News</b>, fetching the exact same details from slow main storage takes <b>45 ms (milliseconds)</b> — and when thousands of people tap at once, the page stalls with a loading spinner. Press <b>Next</b> to fix it!",
               ),
           },
           {
             label: "2 · Ask for Item",
             html: true,
             text:
-              rpPill("First lookup · Check quick shelf first", "info") +
-              rpFlow("User opens item #42 → Quick shelf empty", "Fetch once from main storage", "warn") +
+              rpPill("First lookup · Check Nearby Counter first", "info") +
+              rpFlow("Tap Top Sneakers → Nearby Counter empty", "45 ms MISS · Fetch once from Back Warehouse", "warn") +
               rpCard(
                 "tip",
                 "Think of it like…",
@@ -109,7 +109,7 @@ export const distributedCacheLesson: Lesson = {
               rpCard(
                 "what",
                 "What happens on the very first visit",
-                "When the first shopper taps a brand-new sneaker deal, the app checks its fast temporary memory shelf first. Because nobody has asked for it yet, that is a <b>miss</b> — so the app fetches the details once from main storage.",
+                "When the first shopper taps <b>Top Sneakers</b>, the app checks its fast <b>Nearby Counter</b> memory shelf first. Because nobody has asked for it yet, that is a <b>miss</b> — so the app fetches the details once from the <b>Back Warehouse</b> in <b>45 ms (milliseconds)</b>.",
               ),
           },
           {
@@ -117,7 +117,7 @@ export const distributedCacheLesson: Lesson = {
             html: true,
             text:
               rpPill("Keep a fast copy · RAM (Random Access Memory)", "ok") +
-              rpFlow("Copy item #42 into fast RAM", "Ready for every shopper next", "ok") +
+              rpFlow("Pin Top Sneakers on Nearby Counter (RAM)", "Stocked & ready for every shopper next", "ok") +
               rpCard(
                 "tip",
                 "Think of it like…",
@@ -126,7 +126,7 @@ export const distributedCacheLesson: Lesson = {
               rpCard(
                 "what",
                 "Saving a ready-to-serve copy in RAM (Random Access Memory)",
-                "Before replying to that first shopper, the app saves a quick copy of the item inside ultra-fast <b>RAM (Random Access Memory)</b> — memory that is 100× faster than spinning or solid-state disks — shared across a fleet of fast memory servers so every user benefits.",
+                "Before replying to that first shopper, the app pins a hot copy of <b>Top Sneakers</b> onto its ultra-fast <b>Nearby Counter</b> in <b>RAM (Random Access Memory)</b> — memory that is dozens of times faster than disks — shared across a fleet of fast memory servers so every user benefits.",
               ),
           },
           {
@@ -134,7 +134,7 @@ export const distributedCacheLesson: Lesson = {
             html: true,
             text:
               rpPill("End payoff · Instant page load", "ok") +
-              rpFlow("Next 10,000 shoppers tap item #42", "Served from RAM in < 1 ms!", "ok") +
+              rpFlow("Next 50,000 shoppers tap Top Sneakers", "1 ms HIT from Nearby Counter (45× faster!)", "ok") +
               rpCard(
                 "tip",
                 "Think of it like…",
@@ -143,7 +143,7 @@ export const distributedCacheLesson: Lesson = {
               rpCard(
                 "what",
                 "Why people love cached apps",
-                "Every shopper who taps that deal next gets an <b>instant hit</b> straight from fast <b>RAM (Random Access Memory)</b> in under <b>1 ms (milliseconds)</b>. Apps you use every day — Amazon product pages, Instagram feeds, Netflix home screens, and Twitter timelines — rely on a distributed cache to feel instant.",
+                "Every shopper who taps that item next gets an <b>instant hit</b> straight from the <b>Nearby Counter</b> in <b>1 ms (milliseconds)</b> — <b>45× faster</b> than the Back Warehouse! Apps you use every day — Amazon product pages, Instagram feeds, Netflix home screens, and live sports scores — rely on a distributed cache to feel instant.",
               ),
           },
         ],

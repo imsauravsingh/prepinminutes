@@ -15,7 +15,7 @@ import { useState } from "react";
 import s from "./DistCacheScene.module.css";
 
 /* ============================================================================
- * 0. STEP 1 — WHAT IS A DISTRIBUTED CACHE? (4-Step Next-Synced User Story)
+ * 0. STEP 1 — WHAT IS A DISTRIBUTED CACHE? (Smartphone App ↔ Speed Race Shelf)
  * ========================================================================== */
 
 const INTRO_STEPS = [
@@ -27,22 +27,28 @@ const INTRO_STEPS = [
 
 const INTRO_ITEMS = [
   {
-    label: "Homepage Top 10",
-    key: "homepage:top10",
-    preview: "10 trending deals · 4.9★",
-    detail: "Requested by 50,000 shoppers every second",
+    label: "Top Sneakers",
+    category: "Shop · Trending",
+    headline: "Air Glide Runner",
+    preview: "$89 · 4.9★ · In Stock",
+    crowd: "50,000 shoppers tapping now",
+    tag: "HOT DEAL",
   },
   {
-    label: "User Profile #42",
-    key: "profile:user_42",
-    preview: "Maya Patel · Gold Member",
-    detail: "Loaded on every page tap & checkout screen",
+    label: "Match Score",
+    category: "Sports · Live",
+    headline: "Final Over Update",
+    preview: "248 / 4 · 42.3 overs",
+    crowd: "200,000 fans refreshing now",
+    tag: "LIVE",
   },
   {
-    label: "Shoe Price #99",
-    key: "price:shoe_99",
-    preview: "$79.00 · In Stock (14 left)",
-    detail: "Checked repeatedly during flash-sale drop",
+    label: "Breaking News",
+    category: "News · Front Page",
+    headline: "Moon Rover Lands",
+    preview: "Live photos · 2m ago",
+    crowd: "120,000 readers opening now",
+    tag: "BREAKING",
   },
 ] as const;
 
@@ -55,65 +61,32 @@ export function DistCacheIntroScene({
 }) {
   const step = Math.min(Math.max(0, at), INTRO_STEPS.length - 1);
   const [itemIdx, setItemIdx] = useState(0);
-  const [override, setOverride] = useState<{
-    at: number;
-    fetched?: boolean;
-    saved?: boolean;
-    hit?: boolean;
-    flushed?: boolean;
-  } | null>(null);
 
-  const cur = override && override.at === step ? override : null;
-  const isFlushed = cur?.flushed ?? false;
-  const isFetched = cur?.fetched ?? step >= 1;
-  const isSaved = cur?.saved ?? (!isFlushed && step >= 2);
-  const isHit = cur?.hit ?? (!isFlushed && step >= 3);
+  const isFetched = step >= 1;
+  const isSaved = step >= 2;
+  const isHit = step >= 3;
 
   const activeItem = INTRO_ITEMS[itemIdx];
-  const focusPhone = step === 0 || step === 3;
+  const focusShelf = step === 1 || step === 2;
 
-  const pickItem = (i: number) => {
-    setItemIdx(i);
-    setOverride({ at: step, fetched: false, saved: false, hit: false, flushed: false });
-    onPick?.(0);
+  const handlePrimaryTap = () => {
+    if (step === 0) onPick?.(1);
+    else if (step === 1) onPick?.(2);
+    else if (step === 2) onPick?.(3);
+    else onPick?.(0);
   };
 
-  const handleFetch = () => {
-    if (!isFetched || isFlushed) {
-      setOverride({ at: step, fetched: true, saved: false, hit: false, flushed: false });
-      onPick?.(1);
-    } else if (!isSaved) {
-      setOverride({ at: step, fetched: true, saved: true, hit: false, flushed: false });
-      onPick?.(2);
-    } else {
-      setOverride({ at: step, fetched: true, saved: true, hit: true, flushed: false });
-      onPick?.(3);
-    }
-  };
-
-  const handleFlushToggle = () => {
-    const nextFlushed = !isFlushed;
-    if (nextFlushed) {
-      setOverride({ at: step, fetched: false, saved: false, hit: false, flushed: true });
-      onPick?.(0);
-    } else {
-      setOverride({ at: step, fetched: true, saved: true, hit: true, flushed: false });
-      onPick?.(3);
-    }
-  };
-
-  const latencyMs = isHit ? 2 : 80;
-  const speedPct = isHit ? 10 : 94;
-  const resultState = isHit ? "hit" : isFetched ? "miss" : "pain";
+  const bridgeTone = isHit ? "ok" : isSaved ? "cache" : isFetched ? "warn" : "bad";
+  const bridgeStroke = isHit ? "#244019" : isSaved ? "#7b2541" : isFetched ? "#b7852b" : "#a8402f";
+  const bridgeDot = isHit ? "#244019" : isSaved ? "#b8456c" : isFetched ? "#b7852b" : "#a8402f";
 
   return (
     <div className={s.wrap}>
       <div className={s.goalBanner}>
-        <span className={s.goalTag}>User story</span>
+        <span className={s.goalTag}>Real app view</span>
         <span>
-          See why big apps feel instant: instead of walking to the slow warehouse database every time, a{" "}
-          <b>Distributed Cache</b> keeps a hot copy on a glowing fast memory shelf right next to the app — try clicking{" "}
-          <b>Fetch Item →</b> or toggling <b>Cold Start / Flush</b>!
+          See why popular apps feel instant: tap any hot item on the <b>Shopper Phone</b> and compare the{" "}
+          <b>Nearby Counter (1 ms HIT)</b> against walking all the way to the <b>Back Warehouse (45 ms MISS)</b>!
         </span>
       </div>
 
@@ -126,10 +99,7 @@ export function DistCacheIntroScene({
                 type="button"
                 className={s.pillCompact}
                 aria-pressed={step === i}
-                onClick={() => {
-                  setOverride(null);
-                  onPick?.(i);
-                }}
+                onClick={() => onPick?.(i)}
               >
                 {label}
               </button>
@@ -140,210 +110,258 @@ export function DistCacheIntroScene({
           </span>
         </div>
 
-        <div className={s.appDemoGrid}>
-          {/* LEFT: App Lookup Console (cache.fast) */}
+        <div className={s.cacheDemoGrid}>
+          {/* LEFT: AUTHENTIC SMARTPHONE APP */}
           <div
-            className={s.browserFrame}
-            data-focus={!focusPhone}
-            data-point-now={!focusPhone ? "" : undefined}
-            data-point-under={!focusPhone ? "" : undefined}
-            onClick={() => onPick?.(step === 0 ? 1 : step)}
+            className={s.mobileDevice}
+            data-focus={!focusShelf}
+            data-point-now={!focusShelf ? "" : undefined}
+            data-point-under={!focusShelf ? "" : undefined}
+            onClick={() => onPick?.(isHit ? 3 : 0)}
           >
-            <div className={s.browserBar}>
-              <div className={s.browserDots} aria-hidden="true">
-                <i />
-                <i />
-                <i />
-              </div>
-              <div className={s.browserUrl}>https://cache.fast</div>
-            </div>
-
-            <div className={s.browserBody}>
-              <div className={s.appBrandRow}>
-                <div className={s.appBrand}>
-                  <img src="/icons/dch/cache-ram.jpg" alt="cache.fast icon" />
-                  <span>App Lookup Console</span>
-                </div>
-                <span className={s.appStepHint}>
-                  {isHit ? "4 · Instant Hit!" : isSaved ? "3 · Warm RAM Shelf" : isFetched ? "2 · Cache Miss" : "1 · Cold Disk"}
+            <div className={s.mobileNotch} aria-hidden="true" />
+            <div className={s.mobileScreen}>
+              <div className={s.mobileStatus}>
+                <span>9:41 · Everyday App</span>
+                <span
+                  className={s.rolePill}
+                  data-tone={isHit ? "hit" : isSaved ? "warm" : isFetched ? "miss" : "slow"}
+                >
+                  {isHit ? "⚡ 1 ms HIT" : isSaved ? "Shelf Warm" : isFetched ? "45 ms MISS" : "45 ms Slow"}
                 </span>
               </div>
 
-              <div className={s.presetRow}>
-                <span className={s.presetLabel}>Item:</span>
-                {INTRO_ITEMS.map((it, i) => (
-                  <button
-                    key={it.label}
-                    type="button"
-                    className={s.presetBtn}
-                    aria-pressed={itemIdx === i}
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      pickItem(i);
-                    }}
-                  >
-                    {it.label}
-                  </button>
-                ))}
-              </div>
+              <div className={s.mobileBody}>
+                <div className={s.itemPickerLabel}>Tap a popular item:</div>
+                <div className={s.itemChips} role="group" aria-label="Popular app items">
+                  {INTRO_ITEMS.map((it, i) => (
+                    <button
+                      key={it.label}
+                      type="button"
+                      className={s.itemChip}
+                      aria-pressed={itemIdx === i}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setItemIdx(i);
+                      }}
+                    >
+                      {it.label}
+                    </button>
+                  ))}
+                </div>
 
-              <div className={s.actionRow}>
+                {/* LIVE APP SCREEN CARD */}
+                <div
+                  className={s.appItemCard}
+                  data-state={isHit ? "hit" : isSaved ? "warm" : isFetched ? "miss" : "pain"}
+                >
+                  <div className={s.appItemTop}>
+                    <span className={s.appItemCat}>{activeItem.category}</span>
+                    <span className={s.appItemTag} data-hit={isHit}>
+                      {isHit ? "⚡ INSTANT" : activeItem.tag}
+                    </span>
+                  </div>
+
+                  {step === 0 ? (
+                    <div className={s.loaderRow}>
+                      <svg className={s.spinnerSvg} viewBox="0 0 28 28" aria-hidden="true">
+                        <circle cx="14" cy="14" r="10" fill="none" stroke="#e9cfc9" strokeWidth="3.2" />
+                        <path d="M 14 4 A 10 10 0 0 1 24 14" fill="none" stroke="#a8402f" strokeWidth="3.2" strokeLinecap="round">
+                          <animateTransform
+                            attributeName="transform"
+                            type="rotate"
+                            from="0 14 14"
+                            to="360 14 14"
+                            dur="1.1s"
+                            repeatCount="indefinite"
+                          />
+                        </path>
+                      </svg>
+                      <div className={s.loaderText}>
+                        <b>Loading {activeItem.label}…</b>
+                        <span>Waiting 45 ms on Back Warehouse every single tap</span>
+                      </div>
+                    </div>
+                  ) : (
+                    <div className={s.loadedContent}>
+                      <div className={s.loadedHeadline}>{activeItem.headline}</div>
+                      <div className={s.loadedPreview}>{activeItem.preview}</div>
+                      <div className={s.loadedCrowd}>{activeItem.crowd}</div>
+                    </div>
+                  )}
+
+                  <div className={s.latencyFooter} data-fast={isHit}>
+                    <span>{isHit ? "Served from Nearby Counter" : "Fetched from Back Warehouse"}</span>
+                    <b>{isHit ? "1 ms · 45× faster!" : "45 ms"}</b>
+                  </div>
+                </div>
+
+                {/* INTERACTIVE PHONE CTA */}
                 <button
                   type="button"
-                  className={s.fetchBtn}
-                  data-hot={!isHit}
+                  className={s.phoneActionBtn}
+                  data-tone={isHit ? "hit" : isSaved ? "warm" : isFetched ? "miss" : "pain"}
                   onClick={(e) => {
                     e.stopPropagation();
-                    handleFetch();
+                    handlePrimaryTap();
                   }}
                 >
-                  Fetch Item →
+                  {step === 0 && `Tap "${activeItem.label}" →`}
+                  {step === 1 && "Keep Copy on Nearby Counter →"}
+                  {step === 2 && "Tap Again (Feel 1 ms Hit!) →"}
+                  {step === 3 && "Clear Shelf (Try Cold Start) ↺"}
                 </button>
-                <button
-                  type="button"
-                  className={s.flushBtn}
-                  aria-pressed={isFlushed || !isSaved}
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    handleFlushToggle();
-                  }}
-                >
-                  {isSaved ? "Cold Start / Flush" : "Cache Empty (Cold)"}
-                </button>
-              </div>
-
-              <div className={s.ramShelfBox} data-warm={isSaved}>
-                <div className={s.ramShelfHead}>
-                  <span>Fast RAM Shelf (Front Counter)</span>
-                  <span className={s.ramShelfBadge} data-warm={isSaved}>
-                    {isSaved ? "Warm Copy Saved ✓" : "Empty Slot"}
-                  </span>
-                </div>
-                <div className={s.ramSlotRow}>
-                  <span>{activeItem.key}</span>
-                  <span>{isSaved ? activeItem.preview : "— not cached yet —"}</span>
-                </div>
-              </div>
-
-              <div className={s.resultBox} data-state={resultState}>
-                {resultState === "pain" && (
-                  <>
-                    <div className={s.resultTop}>
-                      <span className={s.resultShort} data-tone="bad">
-                        ⚠ Reading the slow warehouse DB every time takes 80 ms!
-                      </span>
-                    </div>
-                    <div className={s.resultStats}>
-                      <span className={s.statChip} data-tone="bad">
-                        Warehouse Disk: 80 ms
-                      </span>
-                      <span>Click <b>Fetch Item →</b> or <b>Next</b> to see the first lookup.</span>
-                    </div>
-                  </>
-                )}
-
-                {resultState === "miss" && !isSaved && (
-                  <>
-                    <div className={s.resultTop}>
-                      <span className={s.resultShort} data-tone="warn">
-                        Cache Miss → 80 ms
-                      </span>
-                      <span className={s.statChip} data-tone="warn">
-                        Fetched from Warehouse DB
-                      </span>
-                    </div>
-                    <div className={s.resultStats}>
-                      <span>Not on the fast shelf yet, so the app walked to the back-room database. Next step saves a copy!</span>
-                    </div>
-                  </>
-                )}
-
-                {resultState === "miss" && isSaved && (
-                  <>
-                    <div className={s.resultTop}>
-                      <span className={s.resultShort}>
-                        Saved Copy in Fast RAM Shelf ✓
-                      </span>
-                      <span className={s.statChip} data-tone="ok">
-                        Ready for next shopper
-                      </span>
-                    </div>
-                    <div className={s.resultStats}>
-                      <span>The app pinned <b>{activeItem.label}</b> right on the front counter. Click <b>Fetch Item →</b> again!</span>
-                    </div>
-                  </>
-                )}
-
-                {resultState === "hit" && (
-                  <>
-                    <div className={s.resultTop}>
-                      <span className={s.resultShort}>
-                        Cache Hit → 2 ms · 40× faster!
-                      </span>
-                      <span className={s.statChip} data-tone="ok">
-                        0 Database trips ✓
-                      </span>
-                    </div>
-                    <div className={s.resultStats}>
-                      <span className={s.statChip} data-tone="ok">
-                        80 ms → 2 ms
-                      </span>
-                      <span>Served straight from glowing RAM while the database rests!</span>
-                    </div>
-                  </>
-                )}
               </div>
             </div>
           </div>
 
-          {/* RIGHT: Shopper Phone Speed Meter */}
+          {/* MIDDLE: LIVE REQUEST BRIDGE */}
+          <div className={s.requestBridge} aria-hidden="true">
+            <span className={s.bridgePill} data-tone={bridgeTone}>
+              {isHit ? "← 1 ms" : isSaved ? "Save ✓" : isFetched ? "Miss →" : "45 ms →"}
+            </span>
+            <svg width="46" height="32" viewBox="0 0 46 32">
+              <path
+                d="M 4 16 L 42 16"
+                stroke={bridgeStroke}
+                strokeWidth="2.2"
+                strokeDasharray="4 3"
+                fill="none"
+              />
+              <circle r="3.8" fill={bridgeDot} stroke="#2a2622" strokeWidth="1.1">
+                <animateMotion
+                  dur={isHit ? "0.65s" : "1.8s"}
+                  repeatCount="indefinite"
+                  path={isHit ? "M 42 16 L 4 16" : "M 4 16 L 42 16"}
+                />
+              </circle>
+            </svg>
+            <span className={s.bridgeSub} data-tone={bridgeTone}>
+              {isHit ? "45× fast" : isSaved ? "Pinned" : isFetched ? "Back trip" : "Slow"}
+            </span>
+          </div>
+
+          {/* RIGHT: TWO-SHELF SPEED RACE CARD */}
           <div
-            className={s.phoneFrame}
-            data-focus={focusPhone}
-            data-point-now={focusPhone ? "" : undefined}
-            data-point-under={focusPhone ? "" : undefined}
-            onClick={() => onPick?.(isHit ? 3 : 0)}
+            className={s.shelfCard}
+            data-focus={focusShelf}
+            data-point-now={focusShelf ? "" : undefined}
+            data-point-under={focusShelf ? "" : undefined}
+            onClick={() => onPick?.(step < 2 ? 2 : 3)}
           >
-            <div className={s.phoneNotch} aria-hidden="true" />
-            <div className={s.phoneScreen}>
-              <div className={s.phoneHeader}>
-                <span>Shopper Phone</span>
-                <span>{isHit ? "Lightning RAM" : "Slow Disk"}</span>
+            <div className={s.shelfHeader}>
+              <div className={s.shelfHeaderTitle}>
+                <img src="/icons/dch/cache-ram.jpg" alt="Fast memory shelf" />
+                <span>Two-Shelf Speed Race</span>
+              </div>
+              <button
+                type="button"
+                className={s.clearShelfBtn}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onPick?.(isSaved ? 0 : 2);
+                }}
+              >
+                {isSaved ? "Flush Shelf" : "Stock Shelf"}
+              </button>
+            </div>
+
+            <div className={s.shelfBody}>
+              {/* SHELF 1: NEARBY COUNTER / CACHE SHELF (PINK) */}
+              <div className={s.shelfRow} data-kind="cache" data-active={isSaved}>
+                <div className={s.shelfRowTop}>
+                  <span className={s.shelfName}>Nearby Counter · Cache Shelf</span>
+                  <span className={s.shelfBadge} data-tone={isHit ? "hit" : isSaved ? "cache" : "empty"}>
+                    {isHit ? "⚡ 1 ms HIT" : isSaved ? "Stocked · Ready" : "Empty · MISS"}
+                  </span>
+                </div>
+                <div className={s.shelfSlot} data-filled={isSaved}>
+                  <span>{isSaved ? activeItem.label : "— empty front counter —"}</span>
+                  <b>{isSaved ? activeItem.preview : "0 copies"}</b>
+                </div>
               </div>
 
-              <div className={s.phoneBody}>
-                <div className={s.speedCard} data-fast={isHit}>
-                  <span className={s.speedLabel}>Live Load Speed Meter</span>
-                  <span className={s.speedValue} data-fast={isHit}>
-                    {isHit ? "2 ms (lightning RAM!)" : "80 ms (slow disk)"}
-                  </span>
-                  <div className={s.speedTrack} aria-hidden="true">
-                    <div
-                      className={s.speedFill}
-                      data-fast={isHit}
-                      style={{ width: `${speedPct}%` }}
-                    />
-                  </div>
-                  <span className={s.phonePreviewMeta}>
-                    {isHit
-                      ? `Instant reply (${latencyMs} ms) — 40× faster than disk!`
-                      : `Waiting on warehouse disk (${latencyMs} ms)...`}
+              {/* SHELF 2: BACK WAREHOUSE / MAIN STORAGE (PURPLE) */}
+              <div className={s.shelfRow} data-kind="warehouse" data-active={!isHit}>
+                <div className={s.shelfRowTop}>
+                  <span className={s.shelfName}>Back Warehouse · Main Storage</span>
+                  <span className={s.shelfBadge} data-tone={!isHit ? "warehouse" : "resting"}>
+                    {isHit ? "0 trips · Resting" : "45 ms MISS"}
                   </span>
                 </div>
-
-                {!isHit ? (
-                  <span className={s.painBadge}>
-                    {isSaved ? "Shelf is warm — tap Fetch Item →!" : "⚠ Slow when 50,000 shoppers tap at once"}
-                  </span>
-                ) : (
-                  <span className={s.solvedBadge}>✓ Instant tap · 40× faster!</span>
-                )}
-
-                <div className={s.phonePreviewCard} role="status">
-                  <span className={s.phonePreviewHead}>{activeItem.label}</span>
-                  <span className={s.phonePreviewMeta}>{activeItem.preview}</span>
-                  <span className={s.phonePreviewMeta}>{activeItem.detail}</span>
+                <div className={s.shelfSlot} data-filled="true">
+                  <span>All store records (slow disk)</span>
+                  <b>{isHit ? "Idle ✓" : "45 ms walk"}</b>
                 </div>
+              </div>
+
+              {/* ANIMATED SVG STOPWATCH RACE BARS */}
+              <div className={s.raceCard}>
+                <div className={s.raceHead}>
+                  <span>⏱ Live Stopwatch Race</span>
+                  <span className={s.raceWinner} data-fast={isHit}>
+                    {isHit ? "Counter wins · 45× faster!" : isSaved ? "Ready for 1 ms sprint" : "Warehouse takes 45 ms"}
+                  </span>
+                </div>
+                <svg
+                  className={s.raceSvg}
+                  viewBox="0 0 280 76"
+                  role="img"
+                  aria-label="Animated stopwatch speed race comparing 1 ms Nearby Counter cache hit against 45 ms Back Warehouse miss"
+                >
+                  {/* Track 1: Nearby Counter (Pink / 1 ms) */}
+                  <text x="2" y="13" fontSize="9.2" fontWeight="800" fill="#7b2541">
+                    Nearby Counter (Cache)
+                  </text>
+                  <text x="278" y="13" textAnchor="end" fontSize="9.2" fontWeight="800" fill={isHit ? "#244019" : "#7b2541"}>
+                    {isSaved ? "1 ms HIT" : "Empty"}
+                  </text>
+                  <rect x="2" y="19" width="276" height="13" rx="6.5" fill="#fde9ef" stroke="#e3a8bc" strokeWidth="1.2" />
+                  {isSaved && (
+                    <rect
+                      x="3"
+                      y="20"
+                      width={isHit ? 22 : 16}
+                      height="11"
+                      rx="5.5"
+                      fill={isHit ? "#7ea863" : "#d46a8e"}
+                    >
+                      {isHit && (
+                        <animate attributeName="width" values="10;24;20" dur="0.9s" repeatCount="indefinite" />
+                      )}
+                    </rect>
+                  )}
+                  {isHit && (
+                    <text x="32" y="29" fontSize="8.5" fontWeight="800" fill="#244019">
+                      Done in 1 ms! ⚡
+                    </text>
+                  )}
+
+                  {/* Track 2: Back Warehouse (Purple / 45 ms) */}
+                  <text x="2" y="49" fontSize="9.2" fontWeight="800" fill="#4f3285">
+                    Back Warehouse (Main Storage)
+                  </text>
+                  <text x="278" y="49" textAnchor="end" fontSize="9.2" fontWeight="800" fill="#4f3285">
+                    45 ms MISS
+                  </text>
+                  <rect x="2" y="55" width="276" height="13" rx="6.5" fill="#f2eaf9" stroke="#c5afe8" strokeWidth="1.2" />
+                  <rect
+                    x="3"
+                    y="56"
+                    width="260"
+                    height="11"
+                    rx="5.5"
+                    fill="#8b6cc1"
+                    opacity={isHit ? 0.35 : 0.92}
+                  >
+                    {!isHit && (
+                      <animate attributeName="width" values="28;260;260" dur="2.2s" repeatCount="indefinite" />
+                    )}
+                  </rect>
+                  <text x="256" y="65" textAnchor="end" fontSize="8.2" fontWeight="800" fill="#fff">
+                    45 ms
+                  </text>
+                </svg>
               </div>
             </div>
           </div>
@@ -354,10 +372,10 @@ export function DistCacheIntroScene({
           <div className={s.introMiniStrip}>
             <small>Why people love it</small>
             <div className={s.introPillGroup}>
-              <span className={s.introBenefitPill}>40× faster reads</span>
-              <span className={s.introBenefitPill}>Protects databases</span>
+              <span className={s.introBenefitPill}>45× faster reads</span>
+              <span className={s.introBenefitPill}>Protects main storage</span>
               <span className={s.introBenefitPill}>Survives traffic spikes</span>
-              <span className={s.introBenefitPill}>Lowers cloud cost</span>
+              <span className={s.introBenefitPill}>Lowers server cost</span>
             </div>
           </div>
           <div className={s.introMiniStrip}>
@@ -365,8 +383,8 @@ export function DistCacheIntroScene({
             <div className={s.introPillGroup}>
               <span className={s.introAppPill}>Redis</span>
               <span className={s.introAppPill}>Memcached</span>
-              <span className={s.introAppPill}>Cloudflare</span>
-              <span className={s.introAppPill}>CDN Edge</span>
+              <span className={s.introAppPill}>Amazon</span>
+              <span className={s.introAppPill}>Instagram</span>
             </div>
           </div>
         </div>

@@ -742,97 +742,74 @@
   line-height: 1.35;
 }
 
-/* ---------- Step 1: Interactive End-User App Demo (Sender + Partner Phone) ---------- */
-.appDemoGrid {
+/* ---------- Step 1: Payment App ↔ Animated Doorbell Bridge ↔ Partner Shop Server ---------- */
+.webhookStageGrid {
   display: grid;
-  grid-template-columns: minmax(0, 1.32fr) minmax(0, 0.92fr);
-  gap: 14px;
+  grid-template-columns: minmax(0, 1.08fr) 118px minmax(0, 1fr);
+  gap: 8px;
   align-items: stretch;
+  margin-bottom: 6px;
 }
 
-.browserFrame {
+.paymentCard,
+.receiverCard {
   border: 2px solid #2a2622;
-  border-radius: 15px;
+  border-radius: 18px;
   background: #fff;
   box-shadow: 3px 4px 0 #2a2622;
   overflow: hidden;
   display: flex;
   flex-direction: column;
-  transition: box-shadow 0.16s ease, border-color 0.16s ease;
+  cursor: pointer;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease;
 }
 
-.browserFrame[data-focus="true"] {
+.paymentCard[data-focus="true"] {
   border-color: #1e3568;
   box-shadow: 3px 4px 0 #1e3568;
 }
 
-.browserBar {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 7px 11px;
-  background: #f5efe6;
-  border-bottom: 1.5px solid #2a2622;
+.receiverCard[data-focus="true"] {
+  border-color: #244019;
+  box-shadow: 3px 4px 0 #244019;
 }
 
-.browserDots {
-  display: flex;
-  gap: 5px;
+.receiverCard[data-focus="true"][data-pain="true"] {
+  border-color: #a8402f;
+  box-shadow: 3px 4px 0 #a8402f;
 }
 
-.browserDots i {
-  width: 8px;
-  height: 8px;
-  border-radius: 999px;
-  border: 1px solid #2a2622;
-  background: #fff;
-  display: block;
-}
-
-.browserDots i:nth-child(1) {
-  background: #f7b3a9;
-}
-.browserDots i:nth-child(2) {
-  background: #f9db97;
-}
-.browserDots i:nth-child(3) {
-  background: #b7dda1;
-}
-
-.browserUrl {
-  flex: 1;
-  background: #fff;
-  border: 1.2px solid #d7cbba;
-  border-radius: 999px;
-  padding: 2px 10px;
-  font-size: 10.5px;
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-weight: 700;
-  color: #4f473f;
-}
-
-.browserBody {
-  padding: 12px 13px;
-  display: flex;
-  flex-direction: column;
-  gap: 9px;
-  flex: 1;
-}
-
-.appBrandRow {
+.appCardHeader {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
+  padding: 9px 11px;
+  background: #faf6ef;
+  border-bottom: 1.5px solid #2a2622;
+}
+
+.appCardHeader[data-tone="sender"] {
+  background: #dfebf9;
+}
+
+.appCardHeader[data-tone="ok"] {
+  background: #e2f2d7;
+}
+
+.appCardHeader[data-tone="bad"] {
+  background: #fce0dc;
+}
+
+.appCardHeader[data-tone="idle"] {
+  background: #fff3d6;
 }
 
 .appBrand {
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  font-size: 13px;
-  font-weight: 800;
-  color: #2a2622;
+  min-width: 0;
 }
 
 .appBrand img {
@@ -840,301 +817,566 @@
   height: 28px;
   object-fit: contain;
   mix-blend-mode: multiply;
+  flex-shrink: 0;
 }
 
-.appStepHint {
-  font-size: 9.8px;
+.shopIconBadge {
+  width: 28px;
+  height: 28px;
+  border-radius: 9px;
+  border: 1.3px solid #2a2622;
+  background: #fff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  flex-shrink: 0;
+}
+
+.appBrandText {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.18;
+  min-width: 0;
+}
+
+.appBrandText span {
+  font-size: 12px;
+  font-weight: 800;
+  color: #2a2622;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.appBrandText small {
+  font-size: 9.2px;
+  font-weight: 700;
+  color: #5b534a;
+}
+
+.cardStatusPill {
+  font-size: 9.4px;
+  font-weight: 800;
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1.2px solid #2a2622;
+  background: #fff;
+  color: #2a2622;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.cardStatusPill[data-tone="ok"] {
+  background: #e2f2d7;
+  color: #244019;
+  border-color: #244019;
+}
+
+.cardStatusPill[data-tone="warn"] {
+  background: #fff3d6;
+  color: #6b4910;
+  border-color: #b7852b;
+}
+
+.cardStatusPill[data-tone="bad"] {
+  background: #fce0dc;
+  color: #7c271b;
+  border-color: #a8402f;
+}
+
+.cardStatusPill[data-tone="client"] {
+  background: #dfebf9;
+  color: #1e3568;
+  border-color: #9bbbe8;
+}
+
+.appCardBody {
+  padding: 10px 11px 11px;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  flex: 1;
+}
+
+.triggerSection {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.triggerHeading {
+  font-size: 9.5px;
   font-weight: 800;
   text-transform: uppercase;
   letter-spacing: 0.04em;
-  padding: 2px 8px;
-  border-radius: 999px;
-  border: 1.2px solid #9bbbe8;
-  background: #dfebf9;
-  color: #1e3568;
-}
-
-.presetRow {
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  flex-wrap: wrap;
-}
-
-.presetLabel {
-  font-size: 10px;
-  font-weight: 800;
   color: #6f665c;
-  margin-right: 2px;
 }
 
-.presetBtn {
-  font-size: 10.5px;
-  font-weight: 700;
-  padding: 3px 9px;
-  border-radius: 999px;
-  border: 1.3px solid #2a2622;
+.triggerPillRow {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 5px;
+}
+
+.triggerChip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 5px 5px;
+  border-radius: 10px;
+  border: 1.3px solid #d5cab9;
   background: #fff;
   color: #2a2622;
-  cursor: pointer;
-}
-
-.presetBtn[aria-pressed="true"] {
-  background: #fff3d6;
-  box-shadow: 1px 1.5px 0 #2a2622;
-}
-
-.urlInputLabel {
-  font-size: 10.5px;
+  font-size: 9.8px;
   font-weight: 800;
-  color: #4f473f;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: border-color 140ms ease, background-color 140ms ease, box-shadow 140ms ease;
 }
 
-.urlInput {
-  width: 100%;
-  box-sizing: border-box;
+.triggerChip:hover {
+  border-color: #2a2622;
+}
+
+.triggerChip[aria-pressed="true"] {
+  border-color: #2a2622;
+  background: #fff3d6;
+  color: #6b4910;
+  box-shadow: 1.5px 2px 0 #2a2622;
+}
+
+.eventTicket {
   border: 1.5px solid #2a2622;
-  border-radius: 10px;
-  padding: 6px 9px;
-  font-size: 10.4px;
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  color: #2a2622;
-  background: #fbf9f5;
+  border-radius: 12px;
+  background: #fbfaf7;
+  padding: 8px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  flex: 1;
 }
 
-.actionRow {
+.eventTicket[data-tone="warn"] {
+  background: #fffaf0;
+  border-color: #b7852b;
+}
+
+.eventTicket[data-tone="ok"] {
+  background: #f4faf0;
+  border-color: #244019;
+}
+
+.eventTicket[data-tone="bad"] {
+  background: #fdf4f2;
+  border-color: #c96f62;
+}
+
+.ticketTop {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  gap: 6px;
   flex-wrap: wrap;
 }
 
-.shortenBtn {
-  padding: 7px 14px;
+.ticketBadge {
+  font-size: 11px;
+  font-weight: 800;
+  color: #2a2622;
+}
+
+.ticketCode {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 9.6px;
+  font-weight: 800;
+  padding: 1.5px 6px;
+  border-radius: 6px;
+  background: #dfebf9;
+  border: 1px solid #9bbbe8;
+  color: #1e3568;
+}
+
+.ticketSummary {
+  font-size: 10.8px;
+  line-height: 1.35;
+  font-weight: 600;
+  color: #4f473f;
+}
+
+.ticketFooter {
+  margin-top: auto;
+  padding-top: 5px;
+  border-top: 1px dashed #d6cfc4;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.ticketRoute {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 9.3px;
+  font-weight: 700;
+  color: #5b534a;
+  word-break: break-all;
+}
+
+.ticketNote {
+  font-size: 10px;
+  font-weight: 800;
+  padding: 3px 7px;
+  border-radius: 8px;
+  border: 1.1px solid transparent;
+}
+
+.ticketNote[data-tone="bad"] {
+  background: #fce0dc;
+  border-color: #e09a8e;
+  color: #7c271b;
+}
+
+.ticketNote[data-tone="warn"] {
+  background: #fff3d6;
+  border-color: #e2c179;
+  color: #6b4910;
+}
+
+.ticketNote[data-tone="ok"] {
+  background: #e2f2d7;
+  border-color: #9ec57f;
+  color: #244019;
+}
+
+.cardActionRow {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.fireEventBtn {
+  flex: 1;
+  padding: 7px 10px;
   border-radius: 10px;
   border: 1.6px solid #2a2622;
   background: #e2f2d7;
   color: #244019;
-  font-size: 11.6px;
+  font-size: 10.8px;
   font-weight: 800;
   cursor: pointer;
+  white-space: nowrap;
   box-shadow: 2px 2.5px 0 #2a2622;
 }
 
-.shortenBtn:active {
+.fireEventBtn:active {
   transform: translate(1px, 1px);
   box-shadow: 1px 1px 0 #2a2622;
 }
 
-.shortenBtn[data-hot="true"] {
+.fireEventBtn[data-hot="true"] {
   background: #fff3d6;
   color: #6b4910;
-  box-shadow: 0 0 0 3px rgba(183, 133, 43, 0.28), 2px 2.5px 0 #2a2622;
+  box-shadow: 0 0 0 3px rgba(183, 133, 43, 0.25), 2px 2.5px 0 #2a2622;
 }
 
-.toggleDownBtn {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 6px 10px;
+.outageToggleBtn {
+  padding: 6.5px 9px;
   border-radius: 10px;
   border: 1.4px solid #2a2622;
   background: #fbfaf7;
   color: #4f473f;
-  font-size: 10.6px;
+  font-size: 10px;
   font-weight: 800;
   cursor: pointer;
+  white-space: nowrap;
 }
 
-.toggleDownBtn[aria-pressed="true"] {
+.outageToggleBtn[aria-pressed="true"] {
   background: #fce0dc;
   border-color: #a8402f;
   color: #7c271b;
   box-shadow: 1.5px 2px 0 #a8402f;
 }
 
-.resultBox {
-  border: 1.5px dashed #244019;
-  border-radius: 11px;
-  background: #f3f9ee;
-  padding: 8px 10px;
+/* Middle: Animated Doorbell Delivery Bridge */
+.doorbellBridge {
   display: flex;
   flex-direction: column;
-  gap: 6px;
-}
-
-.resultBox[data-empty="true"] {
-  border-color: #cfc4b4;
-  background: #faf7f2;
-}
-
-.resultBox[data-warn="true"] {
-  border-color: #b7852b;
-  background: #fff8e8;
-}
-
-.resultTop {
-  display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 8px;
+  justify-content: center;
+  gap: 6px;
+  padding: 4px 0;
 }
 
-.resultShort {
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 12.2px;
+.bridgeSvg {
+  width: 116px;
+  height: auto;
+  display: block;
+  overflow: visible;
+}
+
+.bridgePill,
+.bridgeSubPill {
+  font-size: 9px;
   font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1.2px solid #d5cab9;
+  background: #fff;
+  color: #4f473f;
+  white-space: nowrap;
+}
+
+.bridgePill[data-tone="bad"] {
+  border-color: #a8402f;
+  background: #fce0dc;
+  color: #7c271b;
+}
+
+.bridgePill[data-tone="warn"] {
+  border-color: #b7852b;
+  background: #fff3d6;
+  color: #6b4910;
+}
+
+.bridgePill[data-tone="ok"] {
+  border-color: #244019;
+  background: #e2f2d7;
   color: #244019;
 }
 
-.resultStats {
+/* Right Card: Partner Shop Server Receiver */
+.pollLogBox {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.pollLogRow {
   display: flex;
   align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 6px 8px;
+  border-radius: 9px;
+  border: 1.2px solid #e09a8e;
+  background: #fdf4f2;
+  font-size: 10px;
+  color: #2a2622;
+}
+
+.pollLogRow b {
+  font-size: 9.6px;
+  color: #7c271b;
+  white-space: nowrap;
+}
+
+.pollLogRow span {
+  flex: 1;
+  font-weight: 600;
+  color: #4f473f;
+}
+
+.pollNo {
+  font-style: normal;
+  font-size: 9.2px;
+  font-weight: 800;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: #fce0dc;
+  color: #a8402f;
+  border: 1px solid #e09a8e;
+}
+
+.painBanner {
+  padding: 6px 8px;
+  border-radius: 9px;
+  border: 1.3px solid #a8402f;
+  background: #fce0dc;
+  color: #7c271b;
+  font-size: 10.2px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.switchPushBtn {
+  margin-top: auto;
+  width: 100%;
+  padding: 7px 10px;
+  border-radius: 10px;
+  border: 1.5px solid #2a2622;
+  background: #2a2622;
+  color: #fff;
+  font-size: 10.6px;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 1.5px 2px 0 rgba(42, 38, 34, 0.25);
+}
+
+.standbyCard {
+  border: 1.5px dashed #b7852b;
+  border-radius: 12px;
+  background: #fffaf0;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  flex: 1;
+}
+
+.standbyTitle {
+  font-size: 11px;
+  font-weight: 800;
+  color: #6b4910;
+}
+
+.standbyText {
+  margin: 0;
+  font-size: 10.4px;
+  line-height: 1.42;
+  color: #4f473f;
+}
+
+.standbyText code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 9.4px;
+  background: #fff;
+  border: 1px solid #e2d6c6;
+  border-radius: 5px;
+  padding: 0 4px;
+  color: #1e3568;
+}
+
+.receiverMetaRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
   gap: 6px;
   flex-wrap: wrap;
-  font-size: 10.3px;
+}
+
+.waitingChip {
+  font-size: 9.5px;
+  font-weight: 800;
+  color: #6f665c;
+}
+
+.incomingPushCard {
+  border: 1.4px solid #4f3285;
+  border-radius: 11px;
+  background: #faf7fe;
+  padding: 8px 9px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.incomingTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 10.4px;
+  font-weight: 800;
+  color: #2a2622;
+}
+
+.sealChip {
+  font-size: 9.2px;
+  font-weight: 800;
+  padding: 1.5px 7px;
+  border-radius: 999px;
+  background: #f2eaf9;
+  border: 1.1px solid #4f3285;
+  color: #4f3285;
+  white-space: nowrap;
+}
+
+.incomingPayload {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 9.4px;
   font-weight: 700;
   color: #4f473f;
 }
 
-.statChip {
-  padding: 1.5px 7px;
-  border-radius: 999px;
-  background: #fff;
-  border: 1.1px solid #d5cab9;
-  color: #2a2622;
-}
-
-.statChip[data-tone="ok"] {
-  background: #e2f2d7;
-  border-color: #7ea863;
-  color: #244019;
-}
-
-.statChip[data-tone="warn"] {
-  background: #fff3d6;
-  border-color: #d8b263;
-  color: #6b4910;
-}
-
-.statChip[data-tone="bad"] {
-  background: #fce0dc;
-  border-color: #e09a8e;
-  color: #7c271b;
-}
-
-.statChip[data-hot="true"] {
-  background: #e2f2d7;
-  border-color: #244019;
-  color: #244019;
-  box-shadow: 0 0 0 2.5px rgba(36, 64, 25, 0.18);
-}
-
-/* Right: Partner's App Server Phone Mockup */
-.phoneFrame {
-  border: 2px solid #2a2622;
-  border-radius: 22px;
-  background: #2a2622;
-  padding: 8px;
-  display: flex;
-  flex-direction: column;
-  box-shadow: 3px 4px 0 #2a2622;
-  transition: border-color 0.16s ease, box-shadow 0.16s ease;
-}
-
-.phoneFrame[data-focus="true"] {
-  border-color: #4f3285;
-  box-shadow: 3px 4px 0 #4f3285;
-}
-
-.phoneNotch {
-  width: 56px;
-  height: 5px;
-  border-radius: 999px;
-  background: #4f4a44;
-  margin: 0 auto 7px;
-}
-
-.phoneScreen {
-  flex: 1;
-  background: #f4efe6;
-  border-radius: 15px;
-  overflow: hidden;
-  display: flex;
-  flex-direction: column;
-}
-
-.phoneHeader {
-  background: #dfebf9;
-  border-bottom: 1.4px solid #2a2622;
-  padding: 6px 10px;
+.retrySummaryStrip {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  font-size: 10.6px;
+  gap: 4px;
+  padding-top: 4px;
+  border-top: 1px dashed #d6cfc4;
+  font-size: 9px;
   font-weight: 800;
-  color: #1e3568;
 }
 
-.chatArea {
-  flex: 1;
-  padding: 10px;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.chatBubbleOut {
-  align-self: stretch;
-  border: 1.4px solid #2a2622;
-  border-radius: 12px;
-  padding: 7px 9px;
-  background: #e2f2d7;
-  font-size: 10.7px;
-  line-height: 1.38;
-  color: #2a2622;
-}
-
-.chatBubbleOut[data-messy="true"] {
+.retryStepBad {
+  padding: 1.5px 6px;
+  border-radius: 999px;
   background: #fce0dc;
-}
-
-.chatBubbleOut[data-warn="true"] {
-  background: #fff3d6;
-}
-
-.chatLinkMessy {
-  display: block;
-  margin-top: 3px;
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 9.2px;
   color: #7c271b;
-  word-break: break-all;
+  border: 1px solid #e09a8e;
 }
 
-.openedCard {
+.retryStepWarn {
+  padding: 1.5px 6px;
+  border-radius: 999px;
+  background: #fff3d6;
+  color: #6b4910;
+  border: 1px solid #e2c179;
+}
+
+.retryStepOk {
+  padding: 1.5px 6px;
+  border-radius: 999px;
+  background: #e2f2d7;
+  color: #244019;
+  border: 1px solid #9ec57f;
+}
+
+.unlockedReceipt {
   margin-top: auto;
-  border: 1.4px solid #244019;
-  border-radius: 10px;
-  background: #fff;
-  padding: 7px 8px;
+  border: 1.6px solid #244019;
+  border-radius: 12px;
+  background: #e2f2d7;
+  padding: 9px 10px;
   display: flex;
   flex-direction: column;
-  gap: 3px;
+  gap: 4px;
+  box-shadow: 2px 2.5px 0 #244019;
 }
 
-.openedHead {
-  font-size: 9.9px;
-  font-weight: 800;
+.unlockedTitle {
+  font-size: 11.4px;
+  font-weight: 900;
   color: #244019;
 }
 
-.openedUrl {
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 9px;
-  color: #554c43;
-  word-break: break-all;
+.unlockedAction {
+  font-size: 10.6px;
+  font-weight: 700;
+  line-height: 1.32;
+  color: #2a2622;
+}
+
+.unlockedChips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 2px;
+}
+
+.unlockedChips span {
+  font-size: 8.8px;
+  font-weight: 800;
+  padding: 1.5px 6px;
+  border-radius: 999px;
+  background: #fff;
+  border: 1px solid #7ea863;
+  color: #244019;
 }
 
 /* Compact footer strip: Benefits + Real Apps */
@@ -1243,8 +1485,15 @@
   .storyboardGrid,
   .qaGrid,
   .storyStrip,
-  .appDemoGrid,
+  .webhookStageGrid,
   .introFooterRow {
+    grid-template-columns: 1fr;
+  }
+  .doorbellBridge {
+    flex-direction: row;
+    padding: 4px 0;
+  }
+  .triggerPillRow {
     grid-template-columns: 1fr;
   }
 }

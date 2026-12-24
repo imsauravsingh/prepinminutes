@@ -15,7 +15,7 @@ import { useState } from "react";
 import s from "./DynamoScene.module.css";
 
 /* ============================================================================
- * 1. STEP 1 — WHAT IS A DISTRIBUTED KEY-VALUE STORE? (4-Step User Story)
+ * 1. STEP 1 — WHAT IS A DISTRIBUTED KEY-VALUE STORE? (Mini CLI ↔ 3-Locker Cluster)
  * ========================================================================== */
 
 const INTRO_STEPS = [
@@ -26,16 +26,27 @@ const INTRO_STEPS = [
 ] as const;
 
 const INTRO_KEYS = [
-  { key: "user:42", val: "Maya", label: 'user:42 → "Maya"' },
-  { key: "cart:7", val: "Shoes", label: 'cart:7 → "Shoes"' },
-  { key: "theme:9", val: "Dark", label: 'theme:9 → "Dark"' },
+  { key: "user:42", val: "Maya", label: "user:42 → Maya", fill: "#dfebf9", stroke: "#1e3568", ink: "#1e3568" },
+  { key: "cart:9", val: "2 items", label: "cart:9 → 2 items", fill: "#fff3d6", stroke: "#b7852b", ink: "#6b4910" },
+  { key: "theme:1", val: "Dark", label: "theme:1 → Dark", fill: "#f2eaf9", stroke: "#4f3285", ink: "#4f3285" },
 ] as const;
+
+function DataCubeGlyph({ fill, stroke }: { fill: string; stroke: string }) {
+  return (
+    <g>
+      <rect x="-7.5" y="-6.5" width="15" height="13" rx="3.5" fill={fill} stroke={stroke} strokeWidth="1.6" />
+      <line x1="-3.5" y1="-1.8" x2="3.5" y2="-1.8" stroke={stroke} strokeWidth="1.3" strokeLinecap="round" />
+      <line x1="-3.5" y1="2.2" x2="1.8" y2="2.2" stroke={stroke} strokeWidth="1.3" strokeLinecap="round" />
+    </g>
+  );
+}
 
 export function DynamoIntroScene({ at, onPick }: { at: number; onPick?: (idx: number) => void }) {
   const step = Math.min(Math.max(0, at), INTRO_STEPS.length - 1);
   const [keyIdx, setKeyIdx] = useState(0);
   const [override, setOverride] = useState<{
     at: number;
+    op?: "PUT" | "GET";
     saved?: boolean;
     copied3?: boolean;
     bDead?: boolean;
@@ -43,42 +54,98 @@ export function DynamoIntroScene({ at, onPick }: { at: number; onPick?: (idx: nu
   } | null>(null);
 
   const cur = override && override.at === step ? override : null;
+  const activeOp: "PUT" | "GET" = cur?.op ?? (step === 3 ? "GET" : "PUT");
   const isSaved = cur?.saved ?? step >= 1;
   const isCopied3 = cur?.copied3 ?? step >= 2;
   const isBDead = cur?.bDead ?? step >= 3;
   const readCount = cur?.readCount ?? (step >= 3 ? 1 : 0);
 
   const activeKv = INTRO_KEYS[keyIdx];
-  const focusPhone = step === 0 || step === 3;
+  const focusCluster = step === 2 || step === 3;
 
   const pickKey = (i: number) => {
     setKeyIdx(i);
-    setOverride({ at: step, saved: step >= 1, copied3: step >= 2, bDead: step >= 3, readCount: step >= 3 ? 1 : 0 });
+    setOverride({
+      at: step,
+      op: activeOp,
+      saved: step >= 1,
+      copied3: step >= 2,
+      bDead: step >= 3,
+      readCount: step >= 3 ? Math.max(1, readCount) : 0,
+    });
   };
 
-  const handleSave = () => {
-    setOverride({ at: step, saved: true, copied3: step >= 2, bDead: isBDead, readCount });
-    if (step === 0) onPick?.(1);
-    else if (step === 1) onPick?.(2);
+  const handlePut = () => {
+    if (step === 0) {
+      setOverride({ at: 1, op: "PUT", saved: true, copied3: false, bDead: false, readCount: 0 });
+      onPick?.(1);
+    } else if (step === 1) {
+      setOverride({ at: 2, op: "PUT", saved: true, copied3: true, bDead: false, readCount: 0 });
+      onPick?.(2);
+    } else {
+      setOverride({ at: step, op: "PUT", saved: true, copied3: true, bDead: isBDead, readCount });
+    }
   };
 
-  const handleToggleKillB = () => {
+  const handleGet = () => {
+    setOverride({
+      at: step,
+      op: "GET",
+      saved: step >= 1 || isSaved,
+      copied3: step >= 2 || isCopied3,
+      bDead: isBDead,
+      readCount: readCount + 1,
+    });
+  };
+
+  const handleToggleNodeB = () => {
     const nextDead = !isBDead;
-    setOverride({ at: step, saved: true, copied3: true, bDead: nextDead, readCount: nextDead ? Math.max(1, readCount) : readCount });
-    if (nextDead && step < 3) onPick?.(3);
+    if (nextDead && step < 3) {
+      setOverride({ at: 3, op: "GET", saved: true, copied3: true, bDead: true, readCount: Math.max(1, readCount) });
+      onPick?.(3);
+    } else {
+      setOverride({
+        at: step,
+        op: nextDead ? "GET" : activeOp,
+        saved: true,
+        copied3: true,
+        bDead: nextDead,
+        readCount: nextDead ? Math.max(1, readCount) : readCount,
+      });
+    }
   };
 
-  const handleGetKey = () => {
-    setOverride({ at: step, saved: true, copied3: true, bDead: isBDead, readCount: readCount + 1 });
-    if (step < 3 && isBDead) onPick?.(3);
-  };
+  const cliCommand =
+    activeOp === "GET"
+      ? `GET ${activeKv.key}`
+      : `PUT ${activeKv.key} "${activeKv.val}"`;
+
+  const cliReply =
+    step === 0
+      ? `✕ Error: Locker A offline — cannot reach "${activeKv.key}"`
+      : activeOp === "GET"
+        ? isBDead
+          ? `← "${activeKv.val}" · 4 ms (read from Locker A & C ✓)`
+          : isCopied3
+            ? `← "${activeKv.val}" · 3 ms (3 healthy copies ✓)`
+            : `← "${activeKv.val}" · 3 ms (read from Locker A)`
+        : isBDead
+          ? `✓ Saved to Locker A & C (2/3 live copies)`
+          : isCopied3
+            ? `✓ Copied to Locker A, B & C (3/3 safe!)`
+            : `✓ Saved in Locker A (1 copy so far)`;
+
+  const showFanoutCubes = isCopied3 && activeOp === "PUT" && !isBDead;
+  const showSingleWriteCube = step === 1 && activeOp === "PUT" && !isCopied3;
+  const showSurvivingWriteCubes = isCopied3 && activeOp === "PUT" && isBDead;
+  const showReadReplyCubes = step >= 1 && activeOp === "GET";
 
   return (
     <div className={s.wrap}>
       <div className={s.goalBanner}>
-        <span className={s.goalTag}>User story</span>
+        <span className={s.goalTag}>Real app view</span>
         <span>
-          See why apps never trust just <b>one computer</b> with your data: save a tiny label-and-value pair, copy it across <b>3 servers</b>, and watch the app stay online even when a server crashes!
+          See how an app saves tiny <b>key → value</b> pairs into <b>3 storage lockers</b>: pick a sample key, send <b>PUT</b> or <b>GET</b>, and watch reads still succeed even when <b>Node B goes down</b>!
         </span>
       </div>
 
@@ -100,233 +167,498 @@ export function DynamoIntroScene({ at, onPick }: { at: number; onPick?: (idx: nu
           <span className={s.stageBadge} data-tone="client">No jargon yet</span>
         </div>
 
-        <div className={s.appDemoGrid}>
-          {/* LEFT: Simple App Console (kv.store) */}
+        <div className={s.kvDemoGrid}>
+          {/* LEFT: Developer App / Mini CLI Request Card */}
           <div
-            className={s.browserFrame}
-            data-focus={!focusPhone}
-            data-point-now={!focusPhone ? "" : undefined}
-            data-point-under={!focusPhone ? "" : undefined}
+            className={s.devAppCard}
+            data-focus={!focusCluster}
+            data-point-now={!focusCluster ? "" : undefined}
+            data-point-under={!focusCluster ? "" : undefined}
             onClick={() => onPick?.(step === 0 ? 1 : step)}
           >
-            <div className={s.browserBar}>
-              <div className={s.browserDots} aria-hidden="true">
-                <i />
-                <i />
-                <i />
+            <div className={s.devCardHeader}>
+              <div className={s.devBrand}>
+                <span className={s.devCubeDot} style={{ background: activeKv.fill, borderColor: activeKv.stroke }} aria-hidden="true" />
+                <span>App · Mini CLI</span>
               </div>
-              <div className={s.browserUrl}>https://kv.store</div>
+              <span
+                className={s.rolePill}
+                data-tone={step === 0 ? "bad" : isBDead ? "online" : isCopied3 ? "online" : "ping"}
+              >
+                {step === 0 ? "App offline" : isBDead ? "2/3 Alive ✓" : isCopied3 ? "3× Synced" : "1 Copy"}
+              </span>
             </div>
 
-            <div className={s.browserBody}>
-              <div className={s.appBrandRow}>
-                <div className={s.appBrand}>
-                  <img src="/icons/dynamo/quorum-nodes.jpg" alt="kv.store icon" />
-                  <span>kv.store App Console</span>
+            <div className={s.devCardBody}>
+              {/* Sample Key Picker */}
+              <div className={s.keyPickerGroup}>
+                <span className={s.presetLabel}>Pick a sample key:</span>
+                <div className={s.keyChipRow}>
+                  {INTRO_KEYS.map((it, i) => (
+                    <button
+                      key={it.key}
+                      type="button"
+                      className={s.keyChip}
+                      aria-pressed={keyIdx === i}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        pickKey(i);
+                      }}
+                    >
+                      <i className={s.keyChipSwatch} style={{ background: it.fill, borderColor: it.stroke }} aria-hidden="true" />
+                      <span>{it.label}</span>
+                    </button>
+                  ))}
                 </div>
-                <span className={s.appStepHint}>
-                  {step === 0
-                    ? "1 · Single Server Risk"
-                    : step === 1
-                      ? "2 · Key Saved"
-                      : step === 2
-                        ? "3 · 3 Safe Copies"
-                        : "4 · Crash Survived"}
-                </span>
               </div>
 
-              <div className={s.presetRow}>
-                <span className={s.presetLabel}>Pick a key:</span>
-                {INTRO_KEYS.map((it, i) => (
-                  <button
-                    key={it.key}
-                    type="button"
-                    className={s.presetBtn}
-                    aria-pressed={keyIdx === i}
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      pickKey(i);
-                    }}
-                  >
-                    {it.label}
-                  </button>
-                ))}
+              {/* Mini CLI Request / Response Box */}
+              <div className={s.cliBox} data-bad={step === 0}>
+                <div className={s.cliTopBar}>
+                  <span className={s.cliPromptLabel}>Live Request</span>
+                  <div className={s.opToggleRow}>
+                    <button
+                      type="button"
+                      className={s.opBtn}
+                      data-op="put"
+                      aria-pressed={activeOp === "PUT"}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handlePut();
+                      }}
+                    >
+                      PUT
+                    </button>
+                    <button
+                      type="button"
+                      className={s.opBtn}
+                      data-op="get"
+                      aria-pressed={activeOp === "GET"}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handleGet();
+                      }}
+                    >
+                      GET
+                    </button>
+                  </div>
+                </div>
+
+                <div className={s.cliCmdLine}>
+                  <span className={s.cliCaret} aria-hidden="true">&gt;</span>
+                  <code>{cliCommand}</code>
+                </div>
+
+                <div className={s.cliReplyLine} data-tone={step === 0 ? "bad" : "ok"}>
+                  {cliReply}
+                </div>
               </div>
 
-              <div className={s.actionRow}>
-                <button
-                  type="button"
-                  className={s.saveBtn}
-                  data-hot={step === 0 || step === 1}
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    handleSave();
-                  }}
-                >
-                  Save Key →
-                </button>
-                <button
-                  type="button"
-                  className={s.killBtn}
-                  aria-pressed={isBDead}
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    handleToggleKillB();
-                  }}
-                >
-                  {isBDead ? "Revive Server B" : "Kill Server B"}
-                </button>
-                {isCopied3 && (
+              {/* Contextual Step Status & Primary Action */}
+              {step === 0 && (
+                <div className={s.devStatusCard} data-tone="bad">
+                  <b>⚠ 1 single locker crashed!</b>
+                  <span>
+                    Your app cannot read <code>{activeKv.key}</code> because there is no backup copy anywhere.
+                  </span>
+                </div>
+              )}
+
+              {step === 1 && (
+                <div className={s.devStatusCard} data-tone="warn">
+                  <b>✓ Key saved in Locker A</b>
+                  <span>
+                    Fast lookup by label (<code>{activeKv.key} → &quot;{activeKv.val}&quot;</code>), but still only 1 copy!
+                  </span>
+                </div>
+              )}
+
+              {step === 2 && (
+                <div className={s.devStatusCard} data-tone="ok">
+                  <b>✓ Fan-out saved to 3 lockers!</b>
+                  <span>
+                    One <code>PUT</code> copies your colored data cube into Locker A, Locker B &amp; Locker C at once.
+                  </span>
+                </div>
+              )}
+
+              {step === 3 && (
+                <div className={s.devStatusCard} data-tone="ok">
+                  <b>✓ Node B down — app stays online!</b>
+                  <span>
+                    Reads succeed from Locker A &amp; C in 4 ms with zero hiccups (Reads: {readCount}).
+                  </span>
+                </div>
+              )}
+
+              <div className={s.devActionRow}>
+                {step === 0 && (
                   <button
                     type="button"
-                    className={s.getBtn}
-                    data-hot={isBDead}
+                    className={s.primaryActionBtn}
+                    data-tone="warn"
                     onClick={(e) => {
                       e.stopPropagation();
-                      handleGetKey();
+                      handlePut();
                     }}
                   >
-                    Get Key →
+                    Run PUT {activeKv.key} →
                   </button>
                 )}
-              </div>
-
-              {/* 3 Colored Mini Servers (A, B, C) */}
-              <div className={s.serverRow}>
-                <div className={s.miniServer} data-tone="a" data-dim={!isSaved}>
-                  <div className={s.miniServerHead}>
-                    <span>Server A</span>
-                    <span>{isSaved ? "● ON" : "○ EMPTY"}</span>
-                  </div>
-                  <div className={s.miniServerVal}>
-                    {isSaved ? `${activeKv.key} → "${activeKv.val}"` : "No backup yet"}
-                  </div>
-                </div>
-
-                <div className={s.miniServer} data-tone="b" data-dead={isBDead} data-dim={!isCopied3 && !isBDead}>
-                  <div className={s.miniServerHead}>
-                    <span>Server B</span>
-                    <span>{isBDead ? "✕ DEAD" : isCopied3 ? "● COPY" : "○ IDLE"}</span>
-                  </div>
-                  <div className={s.miniServerVal}>
-                    {isBDead ? "Offline · Crashed" : isCopied3 ? `${activeKv.key} → "${activeKv.val}"` : "Waiting..."}
-                  </div>
-                </div>
-
-                <div className={s.miniServer} data-tone="c" data-dim={!isCopied3}>
-                  <div className={s.miniServerHead}>
-                    <span>Server C</span>
-                    <span>{isCopied3 ? "● COPY" : "○ IDLE"}</span>
-                  </div>
-                  <div className={s.miniServerVal}>
-                    {isCopied3 ? `${activeKv.key} → "${activeKv.val}"` : "Waiting..."}
-                  </div>
-                </div>
-              </div>
-
-              <div className={s.resultBox} data-warn={step === 0}>
-                {step === 0 ? (
-                  <span className={s.resultStats}>
-                    <span className={s.statChip} data-tone="bad">⚠ Danger</span>
-                    <span>
-                      <b>1 single server dies = your app goes offline!</b> Click <b>Save Key →</b> or <b>Next</b> to store and copy safely.
-                    </span>
-                  </span>
-                ) : isBDead ? (
-                  <div className={s.resultStats}>
-                    <span className={s.statChip} data-tone="ok">
-                      Get({activeKv.key}) → &quot;{activeKv.val}&quot; ✓
-                    </span>
-                    <span>
-                      Server B is down, so A &amp; C answered instantly! (Reads: {readCount})
-                    </span>
-                  </div>
-                ) : isCopied3 ? (
-                  <div className={s.resultStats}>
-                    <span className={s.statChip} data-tone="ok">3/3 Copies Saved ✓</span>
-                    <span>
-                      Now click <b>Kill Server B</b> or <b>Next</b> to test a crash!
-                    </span>
-                  </div>
-                ) : (
-                  <div className={s.resultStats}>
-                    <span className={s.statChip} data-tone="ok">Saved {activeKv.key}</span>
-                    <span>Stored on Server A — next step copies it automatically to B &amp; C.</span>
-                  </div>
+                {step === 1 && (
+                  <button
+                    type="button"
+                    className={s.primaryActionBtn}
+                    data-tone="ok"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      handlePut();
+                    }}
+                  >
+                    Copy to 3 Lockers →
+                  </button>
+                )}
+                {step === 2 && (
+                  <button
+                    type="button"
+                    className={s.primaryActionBtn}
+                    data-tone="bad"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      handleToggleNodeB();
+                    }}
+                  >
+                    Crash Node B →
+                  </button>
+                )}
+                {step === 3 && (
+                  <>
+                    <button
+                      type="button"
+                      className={s.primaryActionBtn}
+                      data-tone="client"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handleGet();
+                      }}
+                    >
+                      GET {activeKv.key} →
+                    </button>
+                    <button
+                      type="button"
+                      className={s.secondaryActionBtn}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handleToggleNodeB();
+                      }}
+                    >
+                      {isBDead ? "Revive Node B" : "Crash Node B"}
+                    </button>
+                  </>
                 )}
               </div>
             </div>
           </div>
 
-          {/* RIGHT: Phone App Status Mockup */}
+          {/* MIDDLE: LIVE SYNC BRIDGE */}
+          <div className={s.syncBridge} aria-hidden="true">
+            <span
+              className={s.signalLabel}
+              data-tone={step === 0 ? "pain" : showReadReplyCubes ? "read" : isCopied3 ? "sync" : "write"}
+            >
+              {step === 0 ? "Blocked" : showReadReplyCubes ? "← GET" : isCopied3 ? "3× PUT" : "PUT →"}
+            </span>
+            <svg width="54" height="38" viewBox="0 0 54 38">
+              {step === 0 ? (
+                <>
+                  <path d="M 4 19 L 21 19" stroke="#c96f62" strokeWidth="2.2" strokeDasharray="4 3" fill="none" />
+                  <path d="M 33 19 L 50 19" stroke="#c96f62" strokeWidth="2.2" strokeDasharray="4 3" fill="none" />
+                  <circle cx="27" cy="19" r="7" fill="#fce0dc" stroke="#a8402f" strokeWidth="1.5" />
+                  <text x="27" y="22.5" textAnchor="middle" fontSize="9" fontWeight="900" fill="#a8402f">✕</text>
+                </>
+              ) : (
+                <>
+                  <path
+                    d="M 4 19 L 50 19"
+                    stroke={showReadReplyCubes ? "#1e3568" : isCopied3 ? "#244019" : "#b7852b"}
+                    strokeWidth="2.2"
+                    strokeDasharray="4 3"
+                    fill="none"
+                  />
+                  {isCopied3 && activeOp === "PUT" && (
+                    <>
+                      <path d="M 4 19 Q 27 8 50 8" stroke="#244019" strokeWidth="1.5" strokeDasharray="3 3" fill="none" opacity="0.65" />
+                      <path d="M 4 19 Q 27 30 50 30" stroke="#244019" strokeWidth="1.5" strokeDasharray="3 3" fill="none" opacity="0.65" />
+                    </>
+                  )}
+                  <rect width="10" height="8" rx="2.5" x="-5" y="-4" fill={activeKv.fill} stroke={activeKv.stroke} strokeWidth="1.5">
+                    <animateMotion
+                      dur="1.35s"
+                      repeatCount="indefinite"
+                      path={showReadReplyCubes ? "M 50 19 L 4 19" : "M 4 19 L 50 19"}
+                    />
+                  </rect>
+                </>
+              )}
+            </svg>
+            <span className={s.signalLabel}>
+              {step === 0 ? "0/1 Up" : isBDead ? "4 ms" : isCopied3 ? "3 Copies" : "1 Copy"}
+            </span>
+          </div>
+
+          {/* RIGHT: 3-LOCKER STORAGE CLUSTER SVG CARD */}
           <div
-            className={s.phoneFrame}
-            data-focus={focusPhone}
-            data-point-now={focusPhone ? "" : undefined}
-            data-point-under={focusPhone ? "" : undefined}
-            onClick={() => onPick?.(step === 0 ? 0 : 3)}
+            className={s.clusterCard}
+            data-focus={focusCluster}
+            data-point-now={focusCluster ? "" : undefined}
+            data-point-under={focusCluster ? "" : undefined}
+            onClick={() => onPick?.(step < 2 ? 2 : 3)}
           >
-            <div className={s.phoneNotch} aria-hidden="true" />
-            <div className={s.phoneScreen}>
-              <div className={s.phoneHeader}>
-                <span>Phone App Status</span>
-                <span>{step === 0 ? "1 Server · Fragile" : isBDead ? "2/3 Alive" : "Online"}</span>
+            <div className={s.devCardHeader}>
+              <div className={s.devBrand}>
+                <span>3-Locker Storage Cluster</span>
               </div>
+              <span
+                className={s.rolePill}
+                data-tone={step === 0 ? "bad" : isBDead ? "ping" : isCopied3 ? "online" : "ping"}
+              >
+                {step === 0 ? "Locker A Down" : isBDead ? "Node B down!" : isCopied3 ? "3/3 Healthy" : "1/3 Used"}
+              </span>
+            </div>
 
-              <div className={s.chatArea}>
-                {step === 0 && (
+            <div className={s.clusterBody}>
+              <svg
+                className={s.clusterSvg}
+                viewBox="0 0 290 194"
+                role="img"
+                aria-label="3-Locker storage cluster showing Locker A, Locker B, and Locker C with animated data cubes"
+              >
+                {/* Soft drafting backdrop */}
+                <rect x="0" y="0" width="290" height="194" rx="12" fill="#fbf9f5" />
+
+                {/* Left Entry Hub */}
+                <g transform="translate(26, 97)">
+                  <rect x="-18" y="-20" width="36" height="40" rx="10" fill="#dfebf9" stroke="#1e3568" strokeWidth="1.8" />
+                  <text x="0" y="-3" textAnchor="middle" fontSize="8" fontWeight="900" fill="#1e3568">Entry</text>
+                  <text x="0" y="8" textAnchor="middle" fontSize="7.4" fontWeight="800" fill="#1e3568">Door</text>
+                </g>
+
+                {/* Connecting Bus Lines from Entry Door to Locker A, B, C */}
+                {/* Wire to Locker A */}
+                <path
+                  d="M 44 97 C 66 97, 68 34, 96 34"
+                  fill="none"
+                  stroke={step === 0 ? "#c96f62" : "#1e3568"}
+                  strokeWidth="2"
+                  strokeDasharray={step === 0 ? "4 3" : isSaved ? "none" : "4 3"}
+                  opacity={step === 0 ? 0.75 : 0.9}
+                />
+                {/* Wire to Locker B */}
+                <path
+                  d="M 44 97 L 96 97"
+                  fill="none"
+                  stroke={isBDead ? "#a8402f" : isCopied3 ? "#b7852b" : "#cfc4b4"}
+                  strokeWidth="2"
+                  strokeDasharray={isBDead || !isCopied3 ? "4 3" : "none"}
+                  opacity={isBDead ? 0.85 : isCopied3 ? 0.9 : 0.65}
+                />
+                {/* Wire to Locker C */}
+                <path
+                  d="M 44 97 C 66 97, 68 160, 96 160"
+                  fill="none"
+                  stroke={isCopied3 ? "#244019" : "#cfc4b4"}
+                  strokeWidth="2"
+                  strokeDasharray={isCopied3 ? "none" : "4 3"}
+                  opacity={isCopied3 ? 0.9 : 0.65}
+                />
+
+                {/* Animated Colored Data Cubes Flying into Lockers (PUT) */}
+                {showSingleWriteCube && (
+                  <g>
+                    <DataCubeGlyph fill={activeKv.fill} stroke={activeKv.stroke} />
+                    <animateMotion dur="1.5s" repeatCount="indefinite" path="M 44 97 C 66 97, 68 34, 96 34" />
+                  </g>
+                )}
+
+                {showFanoutCubes && (
                   <>
-                    <div className={s.phoneStatusCard} data-bad="true">
-                      <b>✕ App Offline!</b>
-                      <span>Your single database computer crashed. Users see a loading spinner and cannot open their profile or cart.</span>
-                    </div>
-                    <span className={s.painBadge}>⚠ 1 single server dies = app offline!</span>
+                    <g>
+                      <DataCubeGlyph fill={activeKv.fill} stroke={activeKv.stroke} />
+                      <animateMotion dur="1.55s" repeatCount="indefinite" path="M 44 97 C 66 97, 68 34, 96 34" />
+                    </g>
+                    <g>
+                      <DataCubeGlyph fill={activeKv.fill} stroke={activeKv.stroke} />
+                      <animateMotion dur="1.55s" begin="0.18s" repeatCount="indefinite" path="M 44 97 L 96 97" />
+                    </g>
+                    <g>
+                      <DataCubeGlyph fill={activeKv.fill} stroke={activeKv.stroke} />
+                      <animateMotion dur="1.55s" begin="0.34s" repeatCount="indefinite" path="M 44 97 C 66 97, 68 160, 96 160" />
+                    </g>
                   </>
                 )}
 
-                {step === 1 && (
+                {showSurvivingWriteCubes && (
                   <>
-                    <div className={s.phoneStatusCard} data-wait="true">
-                      <b>✓ Key Saved!</b>
-                      <span>App wrote your data in one quick step:</span>
-                      <div className={s.phoneKvPreview}>
-                        {activeKv.key} → &quot;{activeKv.val}&quot;
-                      </div>
-                    </div>
-                    <span className={s.painBadge}>Only 1 copy so far — let&apos;s add backups!</span>
+                    <g>
+                      <DataCubeGlyph fill={activeKv.fill} stroke={activeKv.stroke} />
+                      <animateMotion dur="1.55s" repeatCount="indefinite" path="M 44 97 C 66 97, 68 34, 96 34" />
+                    </g>
+                    <g>
+                      <DataCubeGlyph fill={activeKv.fill} stroke={activeKv.stroke} />
+                      <animateMotion dur="1.55s" begin="0.22s" repeatCount="indefinite" path="M 44 97 C 66 97, 68 160, 96 160" />
+                    </g>
                   </>
                 )}
 
-                {step === 2 && (
+                {/* Animated Reply Cubes Flying Back from Surviving Lockers (GET) */}
+                {showReadReplyCubes && (
                   <>
-                    <div className={s.phoneStatusCard}>
-                      <b>✓ Copied to A, B &amp; C!</b>
-                      <span>Three separate servers now hold the exact same pair:</span>
-                      <div className={s.phoneKvPreview}>
-                        {activeKv.key} → &quot;{activeKv.val}&quot;
-                      </div>
-                    </div>
-                    <span className={s.solvedBadge}>✓ Safe against crashes — kill Server B!</span>
+                    <g>
+                      <DataCubeGlyph fill={activeKv.fill} stroke={activeKv.stroke} />
+                      <animateMotion dur="1.5s" repeatCount="indefinite" path="M 96 34 C 68 34, 66 97, 44 97" />
+                    </g>
+                    {isCopied3 && (
+                      <g>
+                        <DataCubeGlyph fill={activeKv.fill} stroke={activeKv.stroke} />
+                        <animateMotion dur="1.5s" begin="0.3s" repeatCount="indefinite" path="M 96 160 C 68 160, 66 97, 44 97" />
+                      </g>
+                    )}
                   </>
                 )}
 
-                {step === 3 && (
-                  <>
-                    <div className={s.phoneStatusCard}>
-                      <b>✓ Still Online · Read from A &amp; C!</b>
-                      <span>Server B crashed, yet your user never noticed a single hiccup.</span>
-                      <div className={s.phoneKvPreview}>
-                        GET {activeKv.key} → &quot;{activeKv.val}&quot;
-                      </div>
-                    </div>
-                    <div className={s.openedCard} role="status">
-                      <span className={s.openedHead}>✓ Still Online · Read from A &amp; C!</span>
-                      <span className={s.openedUrl}>
-                        Instant reply (&lt; 5 ms) · Zero downtime ✓
-                      </span>
-                    </div>
-                  </>
+                {/* LOCKER A */}
+                <g transform="translate(98, 10)">
+                  <rect
+                    x="0"
+                    y="0"
+                    width="180"
+                    height="48"
+                    rx="11"
+                    fill={step === 0 ? "#fce0dc" : "#dfebf9"}
+                    stroke={step === 0 ? "#a8402f" : "#1e3568"}
+                    strokeWidth="1.9"
+                    strokeDasharray={step === 0 ? "5 3" : "none"}
+                  />
+                  {/* Locker handle & vents */}
+                  <rect x="9" y="13" width="6" height="22" rx="3" fill="#fff" stroke={step === 0 ? "#a8402f" : "#1e3568"} strokeWidth="1.2" />
+                  <text x="24" y="18" fontSize="10.2" fontWeight="900" fill={step === 0 ? "#7c271b" : "#1e3568"}>
+                    Locker A
+                  </text>
+                  <rect
+                    x="114"
+                    y="7"
+                    width="58"
+                    height="15"
+                    rx="7.5"
+                    fill={step === 0 ? "#a8402f" : "#e2f2d7"}
+                    stroke={step === 0 ? "#7c271b" : "#244019"}
+                    strokeWidth="1"
+                  />
+                  <text x="143" y="17.2" textAnchor="middle" fontSize="7.8" fontWeight="800" fill={step === 0 ? "#fff" : "#244019"}>
+                    {step === 0 ? "✕ CRASHED" : "● SAVED"}
+                  </text>
+                  <rect x="24" y="25" width="148" height="16" rx="5" fill="#fff" stroke={step === 0 ? "#e09a8e" : "#9bbbe8"} strokeWidth="1" />
+                  <text x="30" y="36" fontSize="8.8" fontWeight="800" fontFamily="ui-monospace, Menlo, monospace" fill={step === 0 ? "#a8402f" : "#2a2622"}>
+                    {step === 0 ? "Offline · data unreachable" : `${activeKv.key} → "${activeKv.val}"`}
+                  </text>
+                </g>
+
+                {/* LOCKER B (clickable to crash/revive) */}
+                <g
+                  transform="translate(98, 73)"
+                  style={{ cursor: "pointer" }}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    handleToggleNodeB();
+                  }}
+                >
+                  <rect
+                    x="0"
+                    y="0"
+                    width="180"
+                    height="48"
+                    rx="11"
+                    fill={isBDead ? "#fce0dc" : isCopied3 ? "#fff3d6" : "#f5f1ea"}
+                    stroke={isBDead ? "#a8402f" : isCopied3 ? "#b7852b" : "#cfc4b4"}
+                    strokeWidth="1.9"
+                    strokeDasharray={isBDead || !isCopied3 ? "5 3" : "none"}
+                  />
+                  <rect x="9" y="13" width="6" height="22" rx="3" fill="#fff" stroke={isBDead ? "#a8402f" : isCopied3 ? "#b7852b" : "#b8ae9f"} strokeWidth="1.2" />
+                  <text x="24" y="18" fontSize="10.2" fontWeight="900" fill={isBDead ? "#7c271b" : isCopied3 ? "#6b4910" : "#7c7369"}>
+                    Locker B
+                  </text>
+                  <rect
+                    x="104"
+                    y="7"
+                    width="68"
+                    height="15"
+                    rx="7.5"
+                    fill={isBDead ? "#a8402f" : isCopied3 ? "#e2f2d7" : "#ebe5dc"}
+                    stroke={isBDead ? "#7c271b" : isCopied3 ? "#244019" : "#cfc4b4"}
+                    strokeWidth="1"
+                  />
+                  <text x="138" y="17.2" textAnchor="middle" fontSize="7.6" fontWeight="800" fill={isBDead ? "#fff" : isCopied3 ? "#244019" : "#6f665c"}>
+                    {isBDead ? "✕ Node B down!" : isCopied3 ? "● COPY 2" : "○ EMPTY"}
+                  </text>
+                  <rect x="24" y="25" width="148" height="16" rx="5" fill="#fff" stroke={isBDead ? "#e09a8e" : isCopied3 ? "#e2c179" : "#dfd7cb"} strokeWidth="1" />
+                  <text x="30" y="36" fontSize="8.8" fontWeight="800" fontFamily="ui-monospace, Menlo, monospace" fill={isBDead ? "#a8402f" : isCopied3 ? "#2a2622" : "#8b8176"}>
+                    {isBDead ? "Power cut · unreachable" : isCopied3 ? `${activeKv.key} → "${activeKv.val}"` : step === 0 ? "Not added yet" : "Waiting for copy..."}
+                  </text>
+                </g>
+
+                {/* LOCKER C */}
+                <g transform="translate(98, 136)">
+                  <rect
+                    x="0"
+                    y="0"
+                    width="180"
+                    height="48"
+                    rx="11"
+                    fill={isCopied3 ? "#e2f2d7" : "#f5f1ea"}
+                    stroke={isCopied3 ? "#244019" : "#cfc4b4"}
+                    strokeWidth="1.9"
+                    strokeDasharray={!isCopied3 ? "5 3" : "none"}
+                  />
+                  <rect x="9" y="13" width="6" height="22" rx="3" fill="#fff" stroke={isCopied3 ? "#244019" : "#b8ae9f"} strokeWidth="1.2" />
+                  <text x="24" y="18" fontSize="10.2" fontWeight="900" fill={isCopied3 ? "#244019" : "#7c7369"}>
+                    Locker C
+                  </text>
+                  <rect
+                    x="114"
+                    y="7"
+                    width="58"
+                    height="15"
+                    rx="7.5"
+                    fill={isCopied3 ? "#e2f2d7" : "#ebe5dc"}
+                    stroke={isCopied3 ? "#244019" : "#cfc4b4"}
+                    strokeWidth="1"
+                  />
+                  <text x="143" y="17.2" textAnchor="middle" fontSize="7.8" fontWeight="800" fill={isCopied3 ? "#244019" : "#6f665c"}>
+                    {isCopied3 ? "● COPY 3" : "○ EMPTY"}
+                  </text>
+                  <rect x="24" y="25" width="148" height="16" rx="5" fill="#fff" stroke={isCopied3 ? "#9ec57f" : "#dfd7cb"} strokeWidth="1" />
+                  <text x="30" y="36" fontSize="8.8" fontWeight="800" fontFamily="ui-monospace, Menlo, monospace" fill={isCopied3 ? "#2a2622" : "#8b8176"}>
+                    {isCopied3 ? `${activeKv.key} → "${activeKv.val}"` : step === 0 ? "Not added yet" : "Waiting for copy..."}
+                  </text>
+                </g>
+
+                {/* Red X indicator on dead Locker B wire */}
+                {isBDead && (
+                  <g transform="translate(70, 97)">
+                    <circle r="7.5" fill="#fce0dc" stroke="#a8402f" strokeWidth="1.5" />
+                    <text x="0" y="3.2" textAnchor="middle" fontSize="8.8" fontWeight="900" fill="#a8402f">✕</text>
+                  </g>
                 )}
+              </svg>
+
+              <div className={s.clusterNote} data-tone={step === 0 ? "bad" : isBDead ? "ok" : isCopied3 ? "ok" : "warn"}>
+                {step === 0
+                  ? "⚠ Only 1 locker holds your data — if it crashes, the whole app stops."
+                  : step === 1
+                    ? `Saved ${activeKv.key} in Locker A. Next, copy it to Locker B & C for safety!`
+                    : isBDead
+                      ? `✓ Node B down! Locker A & C still serve "${activeKv.val}" instantly.`
+                      : `✓ 3/3 copies live! Click Locker B above or "Crash Node B" to test a failure.`}
               </div>
             </div>
           </div>

@@ -87,7 +87,7 @@ export const distributedMessageQueueLesson: Lesson = {
             html: true,
             text:
               rpPill("Problem first · End-user view", "bad") +
-              rpFlow("Flash sale sends 100 orders at once", "Checkout freezes · Receipts lost!", "bad") +
+              rpFlow("Flash sale sends 100 orders at once", "Checkout times out · Orders lost!", "bad") +
               rpCard(
                 "tip",
                 "Think of it like…",
@@ -96,7 +96,7 @@ export const distributedMessageQueueLesson: Lesson = {
               rpCard(
                 "what",
                 "Why apps break without a waiting line",
-                "When a store runs a flash sale, hundreds of shoppers tap <b>Place Order</b> in the same second. If checkout waits for email, shipping, and loyalty points to finish one by one, the screen spins forever or crashes. Press <b>Next</b> to fix it!",
+                "When a store runs a flash sale, 100 shoppers tap <b>Place Order</b> in the same second. If checkout waits for <b>Email</b>, <b>Inventory</b>, and <b>Receipt</b> to finish one by one, the screen freezes and times out. Press <b>Next</b> to fix it!",
               ),
           },
           {
@@ -104,16 +104,16 @@ export const distributedMessageQueueLesson: Lesson = {
             html: true,
             text:
               rpPill("Instant handoff · Zero waiting", "info") +
-              rpFlow("Shopper taps Buy → Ticket dropped in box", "Checkout says Confirmed in 1 blink!", "ok") +
+              rpFlow("Shopper taps Place Order → #101 on belt", "Checkout says Confirmed in 1 blink!", "ok") +
               rpCard(
                 "tip",
                 "Think of it like…",
-                "A <b>restaurant cashier clipping paper order tickets onto a metal rail</b>: the customer pays in 5 seconds and smiles, while the ticket sits neatly in order for the kitchen!",
+                "A <b>restaurant cashier clipping paper order tickets onto a metal rail</b>: the customer pays in 5 seconds and smiles, while tickets #101, #102, and #103 glide neatly in order!",
               ) +
               rpCard(
                 "what",
                 "How dropping an order in solves checkout lag",
-                "Instead of doing slow background chores right away, the app drops a neat order note into a shared <b>message queue</b> and immediately tells the shopper <b>Order Confirmed!</b>",
+                "Instead of doing slow background chores right away, the phone drops a numbered ticket onto a shared <b>conveyor-belt queue</b> and immediately tells the shopper <b>Order #101 Confirmed!</b>",
               ),
           },
           {
@@ -121,7 +121,7 @@ export const distributedMessageQueueLesson: Lesson = {
             html: true,
             text:
               rpPill("Safe shock absorber · Nothing lost", "warn") +
-              rpFlow("Huge rush arrives → Orders line up safely", "Even if a worker naps, tickets stay put", "ok") +
+              rpFlow("Helpers pause → #101, #102, #103 stay put", "0 orders lost · Checkout stays fast!", "ok") +
               rpCard(
                 "tip",
                 "Think of it like…",
@@ -130,7 +130,7 @@ export const distributedMessageQueueLesson: Lesson = {
               rpCard(
                 "what",
                 "Why bursts never crash the app anymore",
-                "If a sudden rush drops 50 orders in one second — or if the email helper restarts for a minute — the queue holds every single note safely until a worker is ready to pick it up.",
+                "If a sudden rush drops dozens of orders in one second — or if the <b>Email</b>, <b>Inventory</b>, and <b>Receipt</b> helpers pause for a minute — the belt holds every single ticket safely until they resume.",
               ),
           },
           {
@@ -138,11 +138,11 @@ export const distributedMessageQueueLesson: Lesson = {
             html: true,
             text:
               rpPill("End payoff · Steady & reliable", "ok") +
-              rpFlow("Workers pull next ticket at steady pace", "Email sent · Box packed · Zero overload", "ok") +
+              rpFlow("Helpers pull #101 → #102 → #103 smoothly", "Email sent · Stock packed · Receipt saved", "ok") +
               rpCard(
                 "tip",
                 "Think of it like…",
-                "Three <b>baristas pulling cups off the ticket rail</b> one after another: each works at a calm, steady speed, and adding one more barista immediately clears the morning rush twice as fast!",
+                "Three <b>baristas pulling cups off the ticket rail</b> side by side: each works at a calm, steady speed, and adding one more helper clears the morning rush even faster!",
               ) +
               rpCard(
                 "what",

@@ -15,84 +15,192 @@ import { useState } from "react";
 import s from "./ConfScene.module.css";
 
 /* ============================================================================
- * 0. STEP 1 — WHAT IS VIDEO CONFERENCING? (4-Step Next-Synced User Story, ZERO JARGON)
+ * 0. STEP 1 — WHAT IS VIDEO CONFERENCING? (4-Step Interactive Live Call Grid, ZERO JARGON)
  * ========================================================================== */
 
 const INTRO_STEPS = ["1 · The Pain", "2 · Join Room", "3 · Live Tiles", "4 · Smooth Audio"] as const;
 
-const ROOM_PRESETS = [
-  {
-    label: "4-Person Standup",
-    people: 4,
-    directStreams: 3,
-    directNote: "3 separate video uploads — fine on fast Wi-Fi, warm laptop.",
-    roomSlug: "standup-4",
-  },
-  {
-    label: "25-Person Class",
-    people: 25,
-    directStreams: 24,
-    directNote: "24 separate video uploads from 1 laptop — home Wi-Fi chokes immediately!",
-    roomSlug: "class-25",
-  },
-  {
-    label: "100-Person All-Hands",
-    people: 100,
-    directStreams: 99,
-    directNote: "99 separate video uploads from 1 laptop — instant freeze & dropped call!",
-    roomSlug: "allhands-100",
-  },
+type CallParticipant = {
+  id: "you" | "maya" | "leo" | "sam";
+  name: string;
+  city: string;
+  tone: "lilac" | "blue" | "mint" | "cream";
+  shirt: string;
+  hair: string;
+  skin: string;
+  hairStyle: "short" | "bob" | "curly" | "parted";
+};
+
+const CALL_PARTICIPANTS: readonly CallParticipant[] = [
+  { id: "you", name: "You", city: "Seattle", tone: "lilac", shirt: "#7255ad", hair: "#2a2622", skin: "#f6d4b7", hairStyle: "parted" },
+  { id: "maya", name: "Maya", city: "London", tone: "blue", shirt: "#2f5a9e", hair: "#472919", skin: "#e6b68f", hairStyle: "bob" },
+  { id: "leo", name: "Leo", city: "Austin", tone: "mint", shirt: "#386b3d", hair: "#2a2622", skin: "#f2cba9", hairStyle: "curly" },
+  { id: "sam", name: "Sam", city: "Tokyo", tone: "cream", shirt: "#b37424", hair: "#3d2618", skin: "#d99f77", hairStyle: "short" },
 ] as const;
 
-const PARTICIPANTS = [
-  { name: "Maya (Host)", role: "Speaking", tone: "blue" as const },
-  { name: "Devon", role: "Listening", tone: "mint" as const },
-  { name: "Priya", role: "Sharing slides", tone: "cream" as const },
-  { name: "Sam (You)", role: "Camera on", tone: "lilac" as const },
-] as const;
+function CallerAvatar({
+  person,
+  speaking,
+  frozen,
+  softVideo,
+  camOff,
+}: {
+  person: CallParticipant;
+  speaking: boolean;
+  frozen: boolean;
+  softVideo: boolean;
+  camOff: boolean;
+}) {
+  if (camOff) {
+    return (
+      <svg className={s.avatarSvg} viewBox="0 0 64 64" aria-hidden="true">
+        <circle cx="32" cy="32" r="24" fill="#fff" stroke="#2a2622" strokeWidth="1.8" strokeDasharray="3 3" />
+        <text x="32" y="36" textAnchor="middle" fontSize="13" fontWeight="800" fill="#5b534a">
+          {person.name.slice(0, 2).toUpperCase()}
+        </text>
+      </svg>
+    );
+  }
+
+  return (
+    <svg
+      className={s.avatarSvg}
+      viewBox="0 0 64 64"
+      aria-hidden="true"
+      style={{ opacity: frozen ? 0.62 : softVideo ? 0.85 : 1 }}
+    >
+      {/* Subtle speaking pulse ring */}
+      {speaking && !frozen && (
+        <circle cx="32" cy="32" r="26" fill="none" stroke="#244019" strokeWidth="1.6" opacity="0.45">
+          <animate attributeName="r" values="24;30;24" dur="1.5s" repeatCount="indefinite" />
+          <animate attributeName="opacity" values="0.6;0.08;0.6" dur="1.5s" repeatCount="indefinite" />
+        </circle>
+      )}
+
+      {/* Soft portrait circle */}
+      <circle cx="32" cy="32" r="24" fill="#ffffff" stroke="#2a2622" strokeWidth="1.6" />
+
+      {/* Shoulders / shirt */}
+      <path
+        d="M 14 52 C 16 42 23 39 32 39 C 41 39 48 42 50 52 Z"
+        fill={person.shirt}
+        stroke="#2a2622"
+        strokeWidth="1.4"
+      />
+
+      {/* Back hair for bob */}
+      {person.hairStyle === "bob" && (
+        <path
+          d="M 18 28 C 18 16 46 16 46 28 L 47 38 C 44 40 20 40 17 38 Z"
+          fill={person.hair}
+          stroke="#2a2622"
+          strokeWidth="1.3"
+        />
+      )}
+
+      {/* Head */}
+      <circle cx="32" cy="27" r="11.5" fill={person.skin} stroke="#2a2622" strokeWidth="1.4" />
+
+      {/* Front hair */}
+      {person.hairStyle === "bob" && (
+        <path d="M 20 25 C 22 15 42 15 44 25 C 39 21 26 21 20 25 Z" fill={person.hair} />
+      )}
+      {person.hairStyle === "parted" && (
+        <path d="M 20.5 25 C 21 15 43 15 43.5 25 C 38 19 28 22 20.5 25 Z" fill={person.hair} />
+      )}
+      {person.hairStyle === "curly" && (
+        <path
+          d="M 20 24 C 19 16 26 14 32 15 C 38 14 45 16 44 24 C 41 21 37 20 32 21 C 27 20 23 21 20 24 Z"
+          fill={person.hair}
+        />
+      )}
+      {person.hairStyle === "short" && (
+        <path d="M 21 23 C 22 15 42 15 43 23 C 38 19 26 19 21 23 Z" fill={person.hair} />
+      )}
+
+      {/* Eyes */}
+      <circle cx="28" cy="27.5" r="1.4" fill="#2a2622" />
+      <circle cx="36" cy="27.5" r="1.4" fill="#2a2622" />
+
+      {/* Mouth: frozen grimace, animated talking oval, or warm smile */}
+      {frozen ? (
+        <path d="M 28.5 33 L 35.5 33" stroke="#a8402f" strokeWidth="1.6" strokeLinecap="round" />
+      ) : speaking ? (
+        <ellipse cx="32" cy="32.8" rx="3.2" ry="2.2" fill="#a8402f" stroke="#2a2622" strokeWidth="1">
+          <animate attributeName="ry" values="1.2;2.9;1.4;2.5;1.2" dur="0.7s" repeatCount="indefinite" />
+        </ellipse>
+      ) : (
+        <path d="M 28.5 32.2 Q 32 35.2 35.5 32.2" fill="none" stroke="#2a2622" strokeWidth="1.4" strokeLinecap="round" />
+      )}
+
+      {/* Frozen buffering spinner badge */}
+      {frozen && (
+        <g transform="translate(47, 17)">
+          <circle r="7.5" fill="#fce0dc" stroke="#a8402f" strokeWidth="1.3" />
+          <path d="M 0 -3.5 A 3.5 3.5 0 1 1 -3.2 1.5" fill="none" stroke="#a8402f" strokeWidth="1.6" strokeLinecap="round">
+            <animateTransform attributeName="transform" type="rotate" from="0" to="360" dur="1.4s" repeatCount="indefinite" />
+          </path>
+        </g>
+      )}
+    </svg>
+  );
+}
+
+function SoundWaveBars({ active, bad }: { active: boolean; bad?: boolean }) {
+  const fill = bad ? "#a8402f" : active ? "#244019" : "#9c9388";
+  return (
+    <svg className={s.waveSvg} viewBox="0 0 18 14" aria-hidden="true">
+      <rect x="1" y="5" width="2.6" height="4" rx="1.3" fill={fill}>
+        {active && !bad && <animate attributeName="height" values="3;10;4;9;3" dur="0.75s" repeatCount="indefinite" />}
+        {active && !bad && <animate attributeName="y" values="5.5;2;5;2.5;5.5" dur="0.75s" repeatCount="indefinite" />}
+      </rect>
+      <rect x="5.5" y="3" width="2.6" height="8" rx="1.3" fill={fill}>
+        {active && !bad && <animate attributeName="height" values="5;12;3;11;5" dur="0.62s" repeatCount="indefinite" />}
+        {active && !bad && <animate attributeName="y" values="4.5;1;5.5;1.5;4.5" dur="0.62s" repeatCount="indefinite" />}
+      </rect>
+      <rect x="10" y="4" width="2.6" height="6" rx="1.3" fill={fill}>
+        {active && !bad && <animate attributeName="height" values="4;11;5;8;4" dur="0.82s" repeatCount="indefinite" />}
+        {active && !bad && <animate attributeName="y" values="5;1.5;4.5;3;5" dur="0.82s" repeatCount="indefinite" />}
+      </rect>
+      <rect x="14.5" y="5.5" width="2.6" height="3" rx="1.3" fill={fill}>
+        {active && !bad && <animate attributeName="height" values="3;8;3;7;3" dur="0.7s" repeatCount="indefinite" />}
+        {active && !bad && <animate attributeName="y" values="5.5;3;5.5;3.5;5.5" dur="0.7s" repeatCount="indefinite" />}
+      </rect>
+    </svg>
+  );
+}
 
 export function ConfIntroScene({ at, onPick }: { at: number; onPick?: (idx: number) => void }) {
   const step = Math.min(Math.max(0, at), INTRO_STEPS.length - 1);
-  const [presetIdx, setPresetIdx] = useState(1);
-  const [override, setOverride] = useState<{ at: number; joined?: boolean; tiles?: boolean; slowWifi?: boolean } | null>(null);
+  const [micMuted, setMicMuted] = useState(false);
+  const [camOff, setCamOff] = useState(false);
+  const [sharingScreen, setSharingScreen] = useState(false);
+  const [handRaised, setHandRaised] = useState(false);
+  const [wifiOverride, setWifiOverride] = useState<{ at: number; weak: boolean } | null>(null);
 
-  const cur = override && override.at === step ? override : null;
-  const isJoined = cur?.joined ?? step >= 1;
-  const showTiles = cur?.tiles ?? step >= 2;
-  const isSlowWifi = cur?.slowWifi ?? step >= 3;
+  const isPain = step === 0;
+  const isJoining = step === 1;
+  const isLive = step >= 2;
+  const isWeakWifi = wifiOverride && wifiOverride.at === step ? wifiOverride.weak : step === 3;
+  const focusFriends = step === 2 || step === 3;
 
-  const room = ROOM_PRESETS[presetIdx];
-  const focusPhone = step === 2 || step === 3;
+  const activeSpeakerId: CallParticipant["id"] = "maya";
 
-  const pickRoom = (i: number) => {
-    setPresetIdx(i);
-    setOverride({ at: step, joined: isJoined, tiles: showTiles, slowWifi: isSlowWifi });
+  const toggleWeakWifi = () => {
+    const nextWeak = !isWeakWifi;
+    setWifiOverride({ at: step, weak: nextWeak });
+    if (nextWeak && step < 3) onPick?.(3);
   };
 
-  const handleJoin = () => {
-    if (step === 0) {
-      setOverride({ at: step, joined: true, tiles: false, slowWifi: false });
-      onPick?.(1);
-    } else if (step === 1) {
-      setOverride({ at: step, joined: true, tiles: true, slowWifi: false });
-      onPick?.(2);
-    } else {
-      setOverride({ at: step, joined: true, tiles: true, slowWifi: isSlowWifi });
-    }
-  };
-
-  const handleToggleWifi = () => {
-    const nextSlow = !isSlowWifi;
-    setOverride({ at: step, joined: true, tiles: true, slowWifi: nextSlow });
-    if (nextSlow && step < 3) onPick?.(3);
-  };
+  const videoPct = isPain ? 18 : isJoining ? 60 : isWeakWifi ? 54 : 100;
+  const voicePct = isPain ? 22 : isJoining ? 72 : 100;
 
   return (
     <div className={s.wrap}>
       <div className={s.goalBanner}>
-        <span className={s.goalTag}>User story</span>
+        <span className={s.goalTag}>Real app view</span>
         <span>
-          See why sending video directly to every teammate breaks big calls, how a <b>central meeting relay</b> connects everyone smoothly, and how calls protect <b>clear voice</b> when Wi-Fi slows down!
+          Experience a <b>50-person team huddle</b> live! Watch laggy, frozen direct video turn into <b>4 crisp HD tiles</b> through a central relay — and try muting, sharing slides, or dipping Wi-Fi to see voice stay crystal clear.
         </span>
       </div>
 
@@ -114,209 +222,371 @@ export function ConfIntroScene({ at, onPick }: { at: number; onPick?: (idx: numb
           <span className={s.stageBadge} data-tone="client">No jargon yet</span>
         </div>
 
-        <div className={s.appDemoGrid}>
-          {/* LEFT: Interactive Meeting Room (meetly.call) */}
+        <div className={s.callDemoGrid}>
+          {/* LEFT: YOUR LAPTOP — Live Video Call Grid + Interactive Call Bar */}
           <div
-            className={s.browserFrame}
-            data-focus={!focusPhone}
-            data-point-now={!focusPhone ? "" : undefined}
-            data-point-under={!focusPhone ? "" : undefined}
+            className={s.laptopCallFrame}
+            data-focus={!focusFriends}
+            data-pain={isPain}
+            data-point-now={!focusFriends ? "" : undefined}
+            data-point-under={!focusFriends ? "" : undefined}
             onClick={() => onPick?.(step === 0 ? 1 : step)}
           >
-            <div className={s.browserBar}>
-              <div className={s.browserDots} aria-hidden="true">
-                <i />
-                <i />
-                <i />
+            {/* Authentic Video Call Header (no generic browser bar) */}
+            <div className={s.callTopHeader}>
+              <div className={s.callRoomInfo}>
+                <span className={s.liveDot} data-state={isPain ? "bad" : isJoining ? "warn" : "ok"} aria-hidden="true" />
+                <span className={s.callRoomName}>Your Laptop · Team Huddle (50)</span>
               </div>
-              <div className={s.browserUrl}>https://meetly.call/{room.roomSlug}</div>
+              <span
+                className={s.callStatusPill}
+                data-tone={isPain ? "bad" : isJoining ? "warn" : isWeakWifi ? "warn" : "ok"}
+              >
+                {isPain ? "⚠ Frozen · 1.4s lag" : isJoining ? "Green Room · < 2s" : isWeakWifi ? "Weak Wi-Fi · Audio 1st" : "HD Live · < 150 ms"}
+              </span>
             </div>
 
-            <div className={s.browserBody}>
-              <div className={s.appBrandRow}>
-                <div className={s.appBrand}>
-                  <img src="/icons/conf/video-cam.jpg" alt="meetly.call camera icon" />
-                  <span>meetly.call Meeting Room</span>
-                </div>
-                <span className={s.appStepHint}>
-                  {step === 0 ? "Before · Direct" : step === 1 ? "Room Joined" : isSlowWifi ? "Slow Wi-Fi Mode" : "Live Relay ✓"}
-                </span>
-              </div>
-
-              <div className={s.presetRow}>
-                <span className={s.presetLabel}>Meeting size:</span>
-                {ROOM_PRESETS.map((it, i) => (
+            <div className={s.callStageBody}>
+              {/* Optional Screen Share Strip */}
+              {sharingScreen && isLive && (
+                <div className={s.shareBanner}>
+                  <span>🖥 Presenting: <b>Q3-Launch-Slides.pdf</b></span>
                   <button
-                    key={it.label}
                     type="button"
-                    className={s.presetBtn}
-                    aria-pressed={presetIdx === i}
+                    className={s.stopShareBtn}
                     onClick={(e) => {
                       e.stopPropagation();
-                      pickRoom(i);
+                      setSharingScreen(false);
                     }}
                   >
-                    {it.label}
+                    Stop
                   </button>
-                ))}
-              </div>
+                </div>
+              )}
 
-              <div className={s.actionRow}>
-                <button
-                  type="button"
-                  className={s.joinBtn}
-                  data-hot={step === 0 || step === 1}
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    handleJoin();
-                  }}
-                >
-                  {!isJoined ? "Join Call →" : showTiles ? "In Call ✓" : "Show Live Tiles →"}
-                </button>
-                <button
-                  type="button"
-                  className={s.wifiBtn}
-                  aria-pressed={isSlowWifi}
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    handleToggleWifi();
-                  }}
-                >
-                  {isSlowWifi ? "Slow Wi-Fi: ON" : "Toggle Slow Wi-Fi"}
-                </button>
-              </div>
+              {/* 2×2 Pastel Live Video Call Grid: You, Maya, Leo, Sam */}
+              <div className={s.callTileGrid}>
+                {CALL_PARTICIPANTS.map((p) => {
+                  const isYou = p.id === "you";
+                  const isSpeaker = p.id === activeSpeakerId && isLive;
+                  const tileCamOff = isYou && camOff;
+                  const tileMuted = isYou && micMuted;
+                  const tileFrozen = isPain;
+                  const tileSoft = isLive && isWeakWifi;
 
-              {showTiles ? (
-                <div className={s.tileGrid}>
-                  {PARTICIPANTS.map((p) => (
+                  return (
                     <div
-                      key={p.name}
-                      className={s.videoTile}
+                      key={p.id}
+                      className={s.callTile}
                       data-tone={p.tone}
-                      data-slow={isSlowWifi}
+                      data-speaking={isSpeaker && !tileFrozen}
+                      data-frozen={tileFrozen}
+                      data-soft={tileSoft}
                     >
-                      <div className={s.tileTop}>
-                        <span className={s.tileName}>{p.name}</span>
-                        <span className={s.tileQual}>
-                          {isSlowWifi ? "Soft video" : "Crisp HD"}
+                      <div className={s.callTileTop}>
+                        <span className={s.callTileBadge} data-tone={tileFrozen ? "bad" : isSpeaker ? "ok" : tileSoft ? "warn" : "info"}>
+                          {tileFrozen
+                            ? "Frozen"
+                            : isJoining
+                              ? isYou
+                                ? "Preview"
+                                : "Waiting"
+                              : isSpeaker
+                                ? "Speaking"
+                                : tileSoft
+                                  ? "Soft video"
+                                  : "HD Live"}
+                        </span>
+                        {isYou && handRaised && <span className={s.handChip}>✋ Hand</span>}
+                        {!isYou && isSpeaker && <SoundWaveBars active={!tileFrozen} bad={tileFrozen} />}
+                      </div>
+
+                      <div className={s.avatarCenter}>
+                        <CallerAvatar
+                          person={p}
+                          speaking={isSpeaker || (isYou && !tileMuted && isJoining)}
+                          frozen={tileFrozen}
+                          softVideo={tileSoft}
+                          camOff={tileCamOff}
+                        />
+                      </div>
+
+                      <div className={s.callTileFooter}>
+                        <span className={s.callerName}>
+                          {p.name}
+                          <small>{p.city}</small>
+                        </span>
+                        <span className={s.tileMicState} data-muted={tileMuted || tileFrozen}>
+                          {tileFrozen ? "Choppy" : tileMuted ? "Muted" : isSpeaker ? "Crisp" : "Clear"}
                         </span>
                       </div>
-                      <span className={s.tileSub}>
-                        {isSlowWifi ? "Voice crystal clear ✓" : `${p.role} · Central relay`}
-                      </span>
                     </div>
-                  ))}
-                </div>
-              ) : (
-                <div className={s.resultBox} data-warn={!isJoined} data-empty={isJoined && !showTiles}>
-                  {!isJoined ? (
-                    <>
-                      <span className={s.resultStats}>
-                        <b>⚠ Direct-to-everyone pain:</b> In a <b>{room.label}</b>, sending your video directly to every person means uploading <b>{room.directStreams} separate copies</b> at once!
-                      </span>
-                      <div className={s.resultStats}>
-                        <span className={s.statChip} data-tone="bad">
-                          {room.directNote}
-                        </span>
-                      </div>
-                    </>
-                  ) : (
-                    <>
-                      <span className={s.resultStats}>
-                        <b>✓ Room joined!</b> You upload just <b>1 video stream</b> to the central meeting relay instead of {room.directStreams} copies.
-                      </span>
-                      <div className={s.resultStats}>
-                        <span className={s.statChip} data-tone="ok">
-                          {room.people} attendees ready · Click Next for live tiles!
-                        </span>
-                      </div>
-                    </>
-                  )}
+                  );
+                })}
+              </div>
+
+              {/* Contextual Action / Status Strip inside Laptop Call */}
+              {isPain && (
+                <div className={s.callNoticeRow} data-tone="bad">
+                  <span>
+                    <b>49 direct uploads</b> choke home Wi-Fi — faces freeze and voices echo!
+                  </span>
+                  <button
+                    type="button"
+                    className={s.callPrimaryBtn}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      onPick?.(1);
+                    }}
+                  >
+                    Open Meeting Link →
+                  </button>
                 </div>
               )}
 
-              {showTiles && (
-                <div className={s.resultBox} data-warn={false}>
-                  <div className={s.resultStats}>
-                    <span className={s.statChip} data-tone="ok">
-                      1 upload → {room.people} people via central relay
-                    </span>
-                    <span className={s.statChip} data-tone={isSlowWifi ? "warn" : "ok"}>
-                      {isSlowWifi
-                        ? "Slow Wi-Fi: lowered video, kept voice crystal clear ✓"
-                        : "All 4 live tiles smooth & in sync"}
-                    </span>
-                  </div>
+              {isJoining && (
+                <div className={s.callNoticeRow} data-tone="warn">
+                  <span>
+                    <b>Camera &amp; mic look great!</b> One click enters the central meeting room.
+                  </span>
+                  <button
+                    type="button"
+                    className={s.callPrimaryBtn}
+                    data-tone="ok"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      onPick?.(2);
+                    }}
+                  >
+                    Join Meeting →
+                  </button>
                 </div>
               )}
+
+              {/* Interactive Call Bar: Mute Mic · Camera · Share Screen · Raise Hand */}
+              <div className={s.callControlBar} role="group" aria-label="Interactive call controls">
+                <button
+                  type="button"
+                  className={s.callCtrlBtn}
+                  data-off={micMuted}
+                  aria-pressed={micMuted}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setMicMuted((m) => !m);
+                  }}
+                >
+                  <svg viewBox="0 0 16 16" aria-hidden="true">
+                    <rect x="6" y="2" width="4" height="7" rx="2" fill="currentColor" />
+                    <path d="M4 8a4 4 0 0 0 8 0M8 12v2M6 14h4" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+                    {micMuted && <path d="M2.5 2.5l11 11" stroke="#a8402f" strokeWidth="1.8" strokeLinecap="round" />}
+                  </svg>
+                  <span>{micMuted ? "Muted" : "Mute Mic"}</span>
+                </button>
+
+                <button
+                  type="button"
+                  className={s.callCtrlBtn}
+                  data-off={camOff}
+                  aria-pressed={camOff}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setCamOff((c) => !c);
+                  }}
+                >
+                  <svg viewBox="0 0 16 16" aria-hidden="true">
+                    <rect x="2" y="4.5" width="8.5" height="7" rx="1.6" fill="currentColor" />
+                    <path d="M11 6.5l3-1.8v6.6l-3-1.8Z" fill="currentColor" />
+                    {camOff && <path d="M2.5 2.5l11 11" stroke="#a8402f" strokeWidth="1.8" strokeLinecap="round" />}
+                  </svg>
+                  <span>{camOff ? "Cam Off" : "Camera"}</span>
+                </button>
+
+                <button
+                  type="button"
+                  className={s.callCtrlBtn}
+                  data-active={sharingScreen}
+                  aria-pressed={sharingScreen}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setSharingScreen((v) => !v);
+                    if (step < 2) onPick?.(2);
+                  }}
+                >
+                  <svg viewBox="0 0 16 16" aria-hidden="true">
+                    <rect x="2" y="3" width="12" height="8.5" rx="1.5" fill="none" stroke="currentColor" strokeWidth="1.5" />
+                    <path d="M8 9.5V5.5m0 0-2 2m2-2 2 2M5.5 13.5h5" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+                  </svg>
+                  <span>{sharingScreen ? "Sharing" : "Share"}</span>
+                </button>
+
+                <button
+                  type="button"
+                  className={s.callCtrlBtn}
+                  data-active={handRaised}
+                  aria-pressed={handRaised}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setHandRaised((h) => !h);
+                  }}
+                >
+                  <span aria-hidden="true" style={{ fontSize: "11px", lineHeight: 1 }}>✋</span>
+                  <span>{handRaised ? "Hand Up" : "Raise Hand"}</span>
+                </button>
+              </div>
             </div>
           </div>
 
-          {/* RIGHT: Attendee's Phone Call Mockup */}
+          {/* MIDDLE: LIVE RELAY BRIDGE (Your Laptop ↔ Live Relay Bridge ↔ Friends' Grid) */}
+          <div className={s.relayBridge} aria-hidden="true">
+            <span className={s.relayLabel} data-tone={isPain ? "bad" : isJoining ? "warn" : "ok"}>
+              {isPain ? "49× direct" : isJoining ? "Join < 2s" : isWeakWifi ? "Voice 1st" : "1× Relay"}
+            </span>
+            <svg width="48" height="28" viewBox="0 0 48 28">
+              <path
+                d="M 4 14 L 44 14"
+                stroke={isPain ? "#c96f62" : isJoining ? "#b7852b" : "#244019"}
+                strokeWidth="2.2"
+                strokeDasharray="4 3"
+                fill="none"
+              />
+              {isPain ? (
+                <text x="24" y="18" textAnchor="middle" fontSize="11" fontWeight="900" fill="#a8402f">
+                  ✕
+                </text>
+              ) : (
+                <>
+                  <circle r="3.6" fill={isJoining ? "#b7852b" : "#244019"} stroke="#2a2622" strokeWidth="1">
+                    <animateMotion dur="1.3s" repeatCount="indefinite" path="M 4 14 L 44 14" />
+                  </circle>
+                  {isLive && (
+                    <circle r="3.1" fill="#1e3568" stroke="#2a2622" strokeWidth="0.9">
+                      <animateMotion dur="1.6s" begin="-0.7s" repeatCount="indefinite" path="M 44 14 L 4 14" />
+                    </circle>
+                  )}
+                </>
+              )}
+            </svg>
+            <span className={s.relaySubLabel}>
+              {isPain ? "Choked!" : isJoining ? "Nearest hub" : isWeakWifi ? "Auto step" : "Live Bridge"}
+            </span>
+          </div>
+
+          {/* RIGHT: FRIENDS' GRID + LIVE CALL QUALITY STRIP */}
           <div
-            className={s.phoneFrame}
-            data-focus={focusPhone}
-            data-point-now={focusPhone ? "" : undefined}
-            data-point-under={focusPhone ? "" : undefined}
+            className={s.friendsDevice}
+            data-focus={focusFriends}
+            data-point-now={focusFriends ? "" : undefined}
+            data-point-under={focusFriends ? "" : undefined}
             onClick={() => onPick?.(step < 2 ? 2 : 3)}
           >
-            <div className={s.phoneNotch} aria-hidden="true" />
-            <div className={s.phoneScreen}>
-              <div className={s.phoneHeader}>
-                <span>Attendee&apos;s Phone</span>
-                <span>{showTiles ? (isSlowWifi ? "Weak Wi-Fi" : "Live Call") : "Waiting"}</span>
+            <div className={s.friendsNotch} aria-hidden="true" />
+            <div className={s.friendsScreen}>
+              <div className={s.friendsHeader}>
+                <span>Friends&apos; Grid</span>
+                <span className={s.friendsCountPill} data-tone={isPain ? "bad" : isLive ? "ok" : "warn"}>
+                  {isPain ? "Lagging" : isJoining ? "49 waiting" : isWeakWifi ? "Voice Clear" : "49 in sync"}
+                </span>
               </div>
 
-              <div className={s.phoneCallArea}>
-                {!isJoined ? (
-                  <>
-                    <span className={s.painBadge}>⚠ Video freezing &amp; choppy voice</span>
-                    <div className={s.openedCard} style={{ borderColor: "#a8402f" }}>
-                      <span className={s.openedHead} style={{ color: "#7c271b" }}>
-                        Bandwidth explodes at {room.people} people!
-                      </span>
-                      <span className={s.openedSub}>
-                        Sending video directly to {room.directStreams} others clogs home internet and drains phone battery fast.
-                      </span>
-                    </div>
-                  </>
-                ) : !showTiles ? (
-                  <>
-                    <span className={s.solvedBadge}>✓ Connected to meetly.call</span>
-                    <div className={s.openedCard}>
-                      <span className={s.openedHead}>Joined {room.label}</span>
-                      <span className={s.openedSub}>
-                        Handing 1 video feed to the central relay — getting live participant tiles ready!
-                      </span>
-                    </div>
-                  </>
-                ) : (
-                  <>
-                    <div className={s.phoneTileGrid}>
-                      {PARTICIPANTS.map((p) => (
-                        <div key={p.name} className={s.phoneTile}>
-                          <b>{p.name.split(" ")[0]}</b>
-                          <span>{isSlowWifi ? "Smooth · low data" : "Live · clear"}</span>
-                        </div>
-                      ))}
-                    </div>
-
-                    <span className={s.solvedBadge}>Audio crisp · &lt; 150 ms</span>
-
-                    <div className={s.openedCard}>
-                      <span className={s.openedHead}>
-                        {isSlowWifi
-                          ? "✓ Voice stayed crystal clear on slow Wi-Fi!"
-                          : "✓ Natural back-and-forth conversation"}
-                      </span>
-                      <span className={s.openedSub}>
-                        {isSlowWifi
-                          ? "The app trimmed video sharpness slightly so Maya's voice never skips or stutters."
-                          : "Under 150 milliseconds delay means teammates never talk over each other."}
-                      </span>
-                    </div>
-                  </>
+              <div className={s.friendsBody}>
+                {/* Synced Screen Share Indicator on Friends' Side */}
+                {sharingScreen && isLive && (
+                  <div className={s.friendsShareChip}>
+                    🖥 Viewing Your Slides · Crisp text ✓
+                  </div>
                 )}
+
+                {/* Mini 4-Tile Synced Friends' Grid */}
+                <div className={s.friendsMiniGrid}>
+                  {CALL_PARTICIPANTS.map((p) => {
+                    const isYou = p.id === "you";
+                    const isSpeaker = p.id === activeSpeakerId && isLive;
+                    return (
+                      <div
+                        key={p.id}
+                        className={s.friendsMiniTile}
+                        data-tone={p.tone}
+                        data-frozen={isPain}
+                        data-soft={isLive && isWeakWifi}
+                        data-speaking={isSpeaker}
+                      >
+                        <div className={s.friendsMiniTop}>
+                          <b>{p.name}</b>
+                          {isYou && handRaised ? (
+                            <span aria-label="Hand raised">✋</span>
+                          ) : isSpeaker ? (
+                            <SoundWaveBars active={!isPain} bad={isPain} />
+                          ) : (
+                            <span className={s.miniDot} data-state={isPain ? "bad" : isLive ? "ok" : "warn"} />
+                          )}
+                        </div>
+                        <span className={s.friendsMiniSub}>
+                          {isPain
+                            ? "Frozen · echo"
+                            : isJoining
+                              ? "Ready"
+                              : isYou && camOff
+                                ? "Cam off · clear"
+                                : isWeakWifi
+                                  ? "Soft · clear voice"
+                                  : isSpeaker
+                                    ? "Spotlight HD"
+                                    : "Crisp tile"}
+                        </span>
+                      </div>
+                    );
+                  })}
+                </div>
+
+                {/* Live Call Quality Meter Strip */}
+                <div className={s.qualityCard} data-tone={isPain ? "bad" : isWeakWifi ? "warn" : "ok"}>
+                  <div className={s.qualityHeader}>
+                    <b>Call Quality</b>
+                    <span className={s.latencyChip} data-tone={isPain ? "bad" : "ok"}>
+                      {isPain ? "1,400 ms lag" : isJoining ? "Joining…" : "< 150 ms"}
+                    </span>
+                  </div>
+
+                  <div className={s.meterRow}>
+                    <div className={s.meterLabels}>
+                      <span>Video clarity</span>
+                      <b>{isPain ? "Frozen" : isJoining ? "Preview" : isWeakWifi ? "Soft (Auto)" : "Crisp HD"}</b>
+                    </div>
+                    <div className={s.meterTrack}>
+                      <div
+                        className={s.meterFill}
+                        data-tone={isPain ? "bad" : isWeakWifi || isJoining ? "warn" : "ok"}
+                        style={{ width: `${videoPct}%` }}
+                      />
+                    </div>
+                  </div>
+
+                  <div className={s.meterRow}>
+                    <div className={s.meterLabels}>
+                      <span>Voice clarity</span>
+                      <b>{isPain ? "Choppy" : isJoining ? "Ready" : "Crystal Clear ✓"}</b>
+                    </div>
+                    <div className={s.meterTrack}>
+                      <div
+                        className={s.meterFill}
+                        data-tone={isPain ? "bad" : isJoining ? "warn" : "ok"}
+                        style={{ width: `${voicePct}%` }}
+                      />
+                    </div>
+                  </div>
+
+                  <button
+                    type="button"
+                    className={s.weakWifiToggle}
+                    aria-pressed={isWeakWifi}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      toggleWeakWifi();
+                    }}
+                  >
+                    {isWeakWifi ? "Weak Wi-Fi ON · Voice OK ✓" : "Simulate Weak Wi-Fi Dip"}
+                  </button>
+                </div>
               </div>
             </div>
           </div>

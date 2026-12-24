@@ -15,57 +15,38 @@ import { useState } from "react";
 import s from "./CollabScene.module.css";
 
 /* ============================================================================
- * 0. STEP 1 — WHAT IS A COLLABORATIVE EDITOR? (4-Step Next-Synced User Story)
+ * 0. STEP 1 — WHAT IS A COLLABORATIVE EDITOR? (Side-by-Side Live Shared Doc)
  * ========================================================================== */
 
 const INTRO_STEPS = ["1 · The Pain", "2 · Type Together", "3 · Auto Merge", "4 · Same Final Doc"] as const;
 
 export function CollabIntroScene({ at, onPick }: { at: number; onPick?: (idx: number) => void }) {
   const step = Math.min(Math.max(0, at), INTRO_STEPS.length - 1);
-  const [override, setOverride] = useState<{ at: number; mayaAdded?: boolean; leoAdded?: boolean } | null>(null);
+  const [titleEdited, setTitleEdited] = useState(false);
+  const [bulletAdded, setBulletAdded] = useState(false);
+  const [highlighted, setHighlighted] = useState(false);
 
-  const cur = override && override.at === step ? override : null;
-  const mayaAdded = cur?.mayaAdded ?? step >= 1;
-  const leoAdded = cur?.leoAdded ?? step >= 1;
+  const isPain = step === 0;
+  const isTyping = step === 1;
   const isMerging = step === 2;
   const isFinal = step === 3;
-  const focusPhone = step === 2;
+  const focusTablet = step === 2;
 
-  const handleMayaAdd = () => {
-    setOverride({ at: step, mayaAdded: true, leoAdded: true });
-    if (step === 0) onPick?.(1);
-    else if (step === 1) onPick?.(2);
-    else if (step === 2) onPick?.(3);
-  };
+  const mayaTitle = titleEdited ? "Big Launch Announcement!" : "Launch Announcement";
+  const leoTitle = isPain ? "Launch Announcement (Old)" : mayaTitle;
 
-  const mayaDocText =
-    step === 0
-      ? "Team Plan: "
-      : isFinal
-        ? "Team Plan: Launch Monday ✓"
-        : isMerging
-          ? "Team Plan: Launch Monday"
-          : mayaAdded
-            ? "Team Plan: Launch"
-            : "Team Plan: ";
+  const mayaHasHighlight = !isPain && highlighted;
+  const leoHasHighlight = highlighted;
 
-  const leoDocText =
-    step === 0
-      ? "v2_FINAL_really_final.docx"
-      : isFinal
-        ? "Team Plan: Launch Monday ✓"
-        : isMerging
-          ? "Team Plan: Launch Monday"
-          : leoAdded
-            ? "Team Plan: Monday"
-            : "Team Plan: ";
+  const mayaBulletVisible = bulletAdded;
+  const leoBulletVisible = !isPain && bulletAdded;
 
   return (
     <div className={s.wrap}>
       <div className={s.goalBanner}>
-        <span className={s.goalTag}>User story</span>
+        <span className={s.goalTag}>Real app view</span>
         <span>
-          Watch two teammates edit the exact same sentence at the exact same moment — from painful emailed file copies to a <b>live shared document</b> where both screens land on the same final text!
+          Watch <b>Maya&apos;s Laptop</b> and <b>Leo&apos;s Tablet</b> edit the exact same note side by side — try the quick-edit buttons to see how live cursors and instant merge replace overwritten file copies!
         </span>
       </div>
 
@@ -87,132 +68,432 @@ export function CollabIntroScene({ at, onPick }: { at: number; onPick?: (idx: nu
           <span className={s.stageBadge} data-tone="client">No jargon yet</span>
         </div>
 
-        <div className={s.appDemoGrid}>
-          {/* LEFT: Maya's Laptop (docs.live) */}
+        <div className={s.dualDocGrid}>
+          {/* LEFT: Maya's Laptop — Shared Document Window */}
           <div
-            className={s.browserFrame}
-            data-focus={!focusPhone}
-            data-point-now={!focusPhone ? "" : undefined}
-            data-point-under={!focusPhone ? "" : undefined}
-            onClick={() => onPick?.(step === 3 ? 3 : 1)}
+            className={s.laptopDevice}
+            data-focus={!focusTablet}
+            data-point-now={!focusTablet ? "" : undefined}
+            data-point-under={!focusTablet ? "" : undefined}
+            onClick={() => onPick?.(step === 0 ? 1 : step)}
           >
-            <div className={s.browserBar}>
-              <div className={s.browserDots} aria-hidden="true">
-                <i />
-                <i />
-                <i />
-              </div>
-              <div className={s.browserUrl}>https://docs.live/team-plan</div>
-            </div>
-
-            <div className={s.browserBody}>
-              <div className={s.appBrandRow}>
-                <div className={s.appBrand}>
-                  <img src="/icons/collab/collab-doc.jpg" alt="docs.live icon" />
-                  <span>Maya&apos;s Laptop · docs.live</span>
+            <div className={s.docWindowScreen}>
+              {/* App Header (no generic browser bar) */}
+              <div className={s.docAppHeader} data-owner="maya">
+                <div className={s.docAppTitleWrap}>
+                  <span className={s.docAppGlyph} aria-hidden="true">📄</span>
+                  <div className={s.docAppMeta}>
+                    <b>Maya&apos;s Laptop</b>
+                    <small>{isPain ? "Report_v3_FINAL2.docx" : "Shared Note · Live"}</small>
+                  </div>
                 </div>
-                <span className={s.appStepHint}>
-                  {step === 0 ? "Old Way" : step === 1 ? "Typing Live" : step === 2 ? "Auto Merge" : "Synced ✓"}
-                </span>
-              </div>
-
-              <div className={s.docCanvas} data-pain={step === 0} data-synced={isFinal}>
-                <div className={s.docTitleLine}>
-                  <span>{step === 0 ? "Attachment: v2_FINAL_really_final.docx" : "Shared Doc · 2 people online"}</span>
-                  <span className={s.cursorFlagMaya}>Maya</span>
-                </div>
-                <div className={s.docLiveText}>
-                  <span>{mayaDocText}</span>
-                  {step >= 1 && !isFinal && <span className={s.cursorFlagMaya}>| Maya</span>}
-                  {isMerging && <span className={s.cursorFlagLeo}>| Leo</span>}
+                <div className={s.docPresenceGroup}>
+                  <div className={s.avatarStack} aria-hidden="true">
+                    <span className={s.avatarChip} data-user="maya">M</span>
+                    {!isPain && <span className={s.avatarChip} data-user="leo">L</span>}
+                  </div>
+                  <span
+                    className={s.docStatusPill}
+                    data-tone={isPain ? "bad" : isMerging ? "warn" : isFinal ? "ok" : "live"}
+                  >
+                    {isPain ? "Local copy" : isTyping ? "2 online" : isMerging ? "Merging" : "Saved ✓"}
+                  </span>
                 </div>
               </div>
 
-              <div className={s.actionRow}>
+              {/* Interactive Quick-Edit Toolbar */}
+              <div className={s.docToolbar}>
+                <span className={s.toolbarLabel}>Try edit:</span>
                 <button
                   type="button"
-                  className={s.actionBtn}
-                  data-hot={step === 0 || step === 1}
+                  className={s.quickEditBtn}
+                  aria-pressed={titleEdited}
                   onClick={(e) => {
                     e.stopPropagation();
-                    handleMayaAdd();
+                    setTitleEdited((v) => !v);
                   }}
                 >
-                  {isFinal ? 'Both synced: "Launch Monday ✓"' : 'Maya adds "Launch" →'}
+                  Edit title
+                </button>
+                <button
+                  type="button"
+                  className={s.quickEditBtn}
+                  aria-pressed={bulletAdded}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setBulletAdded((v) => !v);
+                  }}
+                >
+                  Add bullet
+                </button>
+                <button
+                  type="button"
+                  className={s.quickEditBtn}
+                  aria-pressed={highlighted}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setHighlighted((v) => !v);
+                  }}
+                >
+                  Highlight
                 </button>
               </div>
 
-              <div className={s.resultBox} data-empty={step === 0} data-merging={isMerging}>
-                {step === 0 ? (
-                  <span className={s.resultStats}>
-                    ⚠ Problem: emailing <b>v2_FINAL_really_final.docx</b> back and forth overwrites teammates&apos; edits! Click <b>Maya adds &quot;Launch&quot; →</b> or <b>Next</b>.
-                  </span>
-                ) : step === 1 ? (
-                  <div className={s.resultStats}>
-                    <span className={s.statChip}>Maya typed &quot;Launch&quot;</span>
-                    <span className={s.statChip}>Leo typed &quot;Monday&quot; at the same second!</span>
+              {/* Live Document Paper */}
+              <div className={s.docPaper} data-pain={isPain} data-synced={isFinal}>
+                {isPain && (
+                  <div className={s.conflictBanner}>
+                    <span>⚠ Saved copy overwritten!</span>
+                    <small>Emailed file misses Leo&apos;s fixes</small>
                   </div>
-                ) : step === 2 ? (
-                  <div className={s.resultStats}>
-                    <span className={s.statChip} data-tone="ok">Auto-merge keeps BOTH words</span>
-                    <span className={s.statChip}>Zero overwrites · Zero popups</span>
+                )}
+
+                {isMerging && (
+                  <div className={s.mergeBanner}>
+                    <span>↻ Auto-merging both edits live</span>
+                    <small>Zero popups</small>
+                  </div>
+                )}
+
+                {isFinal && (
+                  <div className={s.syncedBanner}>
+                    <span>✓ Auto-saved · Matches Leo&apos;s Tablet</span>
+                  </div>
+                )}
+
+                <div className={s.noteTitle}>{mayaTitle}</div>
+
+                <div className={s.noteParagraph}>
+                  {isPain ? (
+                    <>
+                      <span>Go live on </span>
+                      <span className={s.mayaEditText}>Monday 9 AM</span>
+                      <span> for all teams.</span>
+                    </>
+                  ) : isTyping ? (
+                    <>
+                      <span>Go live: </span>
+                      <span className={s.mayaEditText}>
+                        {mayaHasHighlight ? <mark className={s.noteHighlight}>Monday</mark> : "Monday"}
+                      </span>
+                      <span className={s.liveCursor} data-user="maya">
+                        <span className={s.cursorBar} />
+                        <span className={s.cursorTag}>Maya</span>
+                      </span>
+                      <span> </span>
+                      <span className={s.leoEditText}>
+                        {mayaHasHighlight ? <mark className={s.noteHighlight}>9 AM</mark> : "9 AM"}
+                      </span>
+                      <span className={s.liveCursor} data-user="leo">
+                        <span className={s.cursorBar} />
+                        <span className={s.cursorTag}>Leo</span>
+                      </span>
+                    </>
+                  ) : isMerging ? (
+                    <>
+                      <span className={s.mayaEditText}>Big </span>
+                      <span className={s.liveCursor} data-user="maya">
+                        <span className={s.cursorBar} />
+                        <span className={s.cursorTag}>Maya</span>
+                      </span>
+                      <span>launch on </span>
+                      <span className={mayaHasHighlight ? s.noteHighlight : undefined}>Monday 9 AM</span>
+                      <span className={s.leoEditText}> — All Ready!</span>
+                      <span className={s.liveCursor} data-user="leo">
+                        <span className={s.cursorBar} />
+                        <span className={s.cursorTag}>Leo</span>
+                      </span>
+                    </>
+                  ) : (
+                    <>
+                      <span>Big launch on </span>
+                      <span className={mayaHasHighlight ? s.noteHighlight : s.mergedWord}>Monday 9 AM</span>
+                      <span> — All Ready! ✓</span>
+                    </>
+                  )}
+                </div>
+
+                <ul className={s.noteList}>
+                  <li>Share one live link with the team</li>
+                  {mayaBulletVisible && (
+                    <li className={s.addedBullet} data-user="maya">
+                      Live demo walkthrough at 3 PM
+                    </li>
+                  )}
+                </ul>
+              </div>
+
+              {/* Bottom Action / Status Bar */}
+              <div className={s.docFooterBar}>
+                {isPain ? (
+                  <button
+                    type="button"
+                    className={s.primaryCtaBtn}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      onPick?.(1);
+                    }}
+                  >
+                    Open 1 Shared Live Link →
+                  </button>
+                ) : isFinal ? (
+                  <div className={s.footerSyncedRow}>
+                    <span className={s.historyChip}>History: 12 edits saved</span>
+                    <button
+                      type="button"
+                      className={s.replayBtn}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        onPick?.(0);
+                      }}
+                    >
+                      Replay ↺
+                    </button>
                   </div>
                 ) : (
-                  <div className={s.resultStats}>
-                    <span className={s.statChip} data-hot="true">Team Plan: Launch Monday ✓</span>
-                    <span className={s.statChip} data-tone="ok">Exact match on both screens</span>
+                  <div className={s.cursorLegendRow}>
+                    <span className={s.legendPill} data-user="maya">● Maya (blue)</span>
+                    <span className={s.legendPill} data-user="leo">● Leo (amber)</span>
                   </div>
                 )}
               </div>
             </div>
+            <div className={s.laptopBase} aria-hidden="true" />
           </div>
 
-          {/* RIGHT: Leo's Phone Editor */}
+          {/* MIDDLE: Live Sync Bridge */}
+          <div className={s.syncBridge} aria-hidden="true">
+            <span
+              className={s.syncPill}
+              data-tone={isPain ? "pain" : isMerging ? "merge" : isFinal ? "ok" : "live"}
+            >
+              {isPain ? "No sync" : isTyping ? "Live ↔" : isMerging ? "Merge" : "Synced"}
+            </span>
+
+            <svg width="54" height="44" viewBox="0 0 54 44" className={s.syncSvg}>
+              {isPain ? (
+                <>
+                  <path d="M 4 22 L 20 22" stroke="#c96f62" strokeWidth="2.2" strokeDasharray="3 3" fill="none" />
+                  <path d="M 34 22 L 50 22" stroke="#c96f62" strokeWidth="2.2" strokeDasharray="3 3" fill="none" />
+                  <circle cx="27" cy="22" r="9" fill="#fce0dc" stroke="#a8402f" strokeWidth="1.4" />
+                  <text x="27" y="25.5" textAnchor="middle" fontSize="10" fontWeight="800" fill="#a8402f">✕</text>
+                </>
+              ) : (
+                <>
+                  {/* Top stream: Maya -> Leo (blue) */}
+                  <path
+                    d="M 4 14 L 50 14"
+                    stroke={isFinal ? "#244019" : "#1e3568"}
+                    strokeWidth="2"
+                    strokeDasharray={isFinal ? undefined : "4 3"}
+                    fill="none"
+                  />
+                  {/* Bottom stream: Leo -> Maya (amber) */}
+                  <path
+                    d="M 50 30 L 4 30"
+                    stroke={isFinal ? "#244019" : "#b7852b"}
+                    strokeWidth="2"
+                    strokeDasharray={isFinal ? undefined : "4 3"}
+                    fill="none"
+                  />
+                  <circle r="3.6" fill={isFinal ? "#244019" : "#1e3568"} stroke="#fff" strokeWidth="1">
+                    <animateMotion dur="1.4s" repeatCount="indefinite" path="M 4 14 L 50 14" />
+                  </circle>
+                  <circle r="3.6" fill={isFinal ? "#244019" : "#b7852b"} stroke="#fff" strokeWidth="1">
+                    <animateMotion dur="1.4s" begin="-0.7s" repeatCount="indefinite" path="M 50 30 L 4 30" />
+                  </circle>
+                  {isMerging && (
+                    <rect
+                      x="21"
+                      y="16"
+                      width="12"
+                      height="12"
+                      rx="3"
+                      fill="#fff3d6"
+                      stroke="#6b4910"
+                      strokeWidth="1.4"
+                      transform="rotate(45 27 22)"
+                    />
+                  )}
+                </>
+              )}
+            </svg>
+
+            <span className={s.syncSubPill}>
+              {isPain ? "2 copies" : isTyping ? "Char-by-char" : isMerging ? "Zero loss" : "100% same"}
+            </span>
+          </div>
+
+          {/* RIGHT: Leo's Tablet — Shared Document Window */}
           <div
-            className={s.phoneFrame}
-            data-focus={focusPhone}
-            data-point-now={focusPhone ? "" : undefined}
-            data-point-under={focusPhone ? "" : undefined}
+            className={s.tabletDevice}
+            data-focus={focusTablet}
+            data-point-now={focusTablet ? "" : undefined}
+            data-point-under={focusTablet ? "" : undefined}
             onClick={() => onPick?.(step < 3 ? step + 1 : 3)}
           >
-            <div className={s.phoneNotch} aria-hidden="true" />
-            <div className={s.phoneScreen}>
-              <div className={s.phoneHeader}>
-                <span>Leo&apos;s Phone Editor</span>
-                <span>{step === 0 ? "Email Copy" : isFinal ? "Synced ✓" : "Live"}</span>
+            <div className={s.tabletCam} aria-hidden="true" />
+            <div className={s.docWindowScreen}>
+              <div className={s.docAppHeader} data-owner="leo">
+                <div className={s.docAppTitleWrap}>
+                  <span className={s.docAppGlyph} aria-hidden="true">📝</span>
+                  <div className={s.docAppMeta}>
+                    <b>Leo&apos;s Tablet</b>
+                    <small>{isPain ? "Report_v3_FINAL_new.docx" : "Shared Note · Live"}</small>
+                  </div>
+                </div>
+                <div className={s.docPresenceGroup}>
+                  <span
+                    className={s.docStatusPill}
+                    data-tone={isPain ? "bad" : isMerging ? "warn" : isFinal ? "ok" : "amber"}
+                  >
+                    {isPain ? "Outdated" : isTyping ? "Typing…" : isMerging ? "Merged ✓" : "Synced ✓"}
+                  </span>
+                </div>
               </div>
 
-              <div className={s.phoneBody}>
-                <div className={s.phoneDocCard} data-messy={step === 0} data-synced={isFinal}>
-                  <div className={s.docTitleLine}>
-                    <span>{step === 0 ? "Inbox Attachment" : "docs.live · Mobile"}</span>
-                    <span className={s.cursorFlagLeo}>| Leo</span>
+              {/* Leo's Quick Action Strip */}
+              <div className={s.docToolbar} data-owner="leo">
+                <span className={s.toolbarLabel}>Leo&apos;s view:</span>
+                <button
+                  type="button"
+                  className={s.quickEditBtn}
+                  data-user="leo"
+                  aria-pressed={highlighted}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setHighlighted((v) => !v);
+                  }}
+                >
+                  Highlight date
+                </button>
+                <span className={s.syncHintText}>
+                  {isPain
+                    ? titleEdited || bulletAdded
+                      ? "Missed Maya's edit!"
+                      : "Separate file"
+                    : "Mirrors instantly"}
+                </span>
+              </div>
+
+              {/* Leo's Live Document Paper */}
+              <div className={s.docPaper} data-pain={isPain} data-synced={isFinal}>
+                {isPain && (
+                  <div className={s.conflictBanner}>
+                    <span>⚠ Saved copy overwritten!</span>
+                    <small>Different date · Maya&apos;s text lost</small>
                   </div>
-                  <div className={s.phoneDocMono}>{leoDocText}</div>
-                  {step === 1 && (
-                    <span style={{ fontSize: 10, fontWeight: 700, color: "#4f3285" }}>
-                      Leo taps &quot;Monday&quot; while Maya types &quot;Launch&quot;
-                    </span>
-                  )}
-                </div>
-
-                {step === 0 && (
-                  <span className={s.painBadge}>⚠ Outdated copy — Maya&apos;s edits lost!</span>
-                )}
-
-                {step === 1 && (
-                  <span className={s.mergeBadge}>⚡ Both typing at the exact same moment</span>
                 )}
 
                 {isMerging && (
-                  <span className={s.mergeBadge}>↻ Live merge combining both edits smoothly</span>
+                  <div className={s.mergeBanner}>
+                    <span>✓ Shifted cleanly · Both kept</span>
+                  </div>
                 )}
 
                 {isFinal && (
-                  <div className={s.openedCard} role="status">
-                    <span className={s.openedHead}>✓ Exact same final document!</span>
-                    <span className={s.openedUrl}>Team Plan: Launch Monday ✓</span>
+                  <div className={s.syncedBanner}>
+                    <span>✓ Exact match with Maya&apos;s Laptop</span>
                   </div>
+                )}
+
+                <div className={s.noteTitle}>{leoTitle}</div>
+
+                <div className={s.noteParagraph}>
+                  {isPain ? (
+                    <>
+                      <span>Go live on </span>
+                      <span className={s.conflictWord}>
+                        {leoHasHighlight ? <mark className={s.noteHighlight}>Tuesday 2 PM</mark> : "Tuesday 2 PM"}
+                      </span>
+                      <span> for all teams.</span>
+                    </>
+                  ) : isTyping ? (
+                    <>
+                      <span>Go live: </span>
+                      <span className={s.mayaEditText}>
+                        {leoHasHighlight ? <mark className={s.noteHighlight}>Monday</mark> : "Monday"}
+                      </span>
+                      <span className={s.liveCursor} data-user="maya">
+                        <span className={s.cursorBar} />
+                        <span className={s.cursorTag}>Maya</span>
+                      </span>
+                      <span> </span>
+                      <span className={s.leoEditText}>
+                        {leoHasHighlight ? <mark className={s.noteHighlight}>9 AM</mark> : "9 AM"}
+                      </span>
+                      <span className={s.liveCursor} data-user="leo">
+                        <span className={s.cursorBar} />
+                        <span className={s.cursorTag}>Leo</span>
+                      </span>
+                    </>
+                  ) : isMerging ? (
+                    <>
+                      <span className={s.mayaEditText}>Big </span>
+                      <span className={s.liveCursor} data-user="maya">
+                        <span className={s.cursorBar} />
+                        <span className={s.cursorTag}>Maya</span>
+                      </span>
+                      <span>launch on </span>
+                      <span className={leoHasHighlight ? s.noteHighlight : undefined}>Monday 9 AM</span>
+                      <span className={s.leoEditText}> — All Ready!</span>
+                      <span className={s.liveCursor} data-user="leo">
+                        <span className={s.cursorBar} />
+                        <span className={s.cursorTag}>Leo</span>
+                      </span>
+                    </>
+                  ) : (
+                    <>
+                      <span>Big launch on </span>
+                      <span className={leoHasHighlight ? s.noteHighlight : s.mergedWord}>Monday 9 AM</span>
+                      <span> — All Ready! ✓</span>
+                    </>
+                  )}
+                </div>
+
+                <ul className={s.noteList}>
+                  <li>{isPain ? "Email updated attachment back" : "Share one live link with the team"}</li>
+                  {leoBulletVisible && (
+                    <li className={s.addedBullet} data-user="maya">
+                      Live demo walkthrough at 3 PM
+                    </li>
+                  )}
+                </ul>
+              </div>
+
+              <div className={s.docFooterBar}>
+                {isPain ? (
+                  <span className={s.painFooterNote}>
+                    ⚠ Two conflicting copies — whose edits win?
+                  </span>
+                ) : isTyping ? (
+                  <button
+                    type="button"
+                    className={s.primaryCtaBtn}
+                    data-tone="amber"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      onPick?.(2);
+                    }}
+                  >
+                    Type at Same Second →
+                  </button>
+                ) : isMerging ? (
+                  <button
+                    type="button"
+                    className={s.primaryCtaBtn}
+                    data-tone="ok"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      onPick?.(3);
+                    }}
+                  >
+                    See Same Final Doc ✓
+                  </button>
+                ) : (
+                  <span className={s.okFooterNote}>
+                    ✓ Zero lost edits · Every character matches
+                  </span>
                 )}
               </div>
             </div>

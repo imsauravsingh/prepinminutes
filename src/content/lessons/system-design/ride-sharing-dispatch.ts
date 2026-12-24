@@ -37,8 +37,8 @@ export const rideSharingDispatchLesson: Lesson = {
   minutes: 20,
   noLegend: true,
   nodes: [
-    { id: "drivers", label: "Drivers", caption: "250K GPS pings/s", captionIcon: "users", shape: "crowd", color: "client", u: 0, v: -1, size: 0.92 },
-    { id: "riders", label: "Riders", caption: "1.5K trips/s peak", captionIcon: "users", shape: "crowd", color: "crowd", u: 0, v: 9, size: 0.92 },
+    { id: "drivers", label: "Drivers", caption: "250K GPS pings/s", captionIcon: "car", shape: "cars", color: "client", u: 0, v: -1, size: 0.94 },
+    { id: "riders", label: "Riders", caption: "1.5K trips/s peak", captionIcon: "users", shape: "people", color: "crowd", u: 0, v: 9, size: 0.94 },
     { id: "lb", label: "API Gateway\n& LB", sub: "TLS + WebSockets", shape: "hex", color: "lb", icon: "route", u: 5.5, v: 4, size: 0.94 },
     { id: "loc", label: "Location\nService", sub: "250K pings/s", shape: "hex", color: "server", icon: "server", u: 11, v: -1, size: 0.92 },
     { id: "geo", label: "Geo Index", sub: "H3 hex RAM", shape: "cyl", color: "cache", icon: "globe", u: 17, v: -1, size: 0.84 },
