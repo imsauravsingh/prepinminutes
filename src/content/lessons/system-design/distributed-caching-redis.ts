@@ -1,13 +1,18 @@
-import type { ExchangeDiagram, Lesson, LessonStep } from "@/components/lessons/types";
+import type { Lesson, LessonStep } from "@/components/lessons/types";
 import type { LiveSim, TraceSim } from "@/components/sim/types";
 
 /*
- * Distributed Caching: Redis, Strategies, Eviction & Invalidation. The candidate leaves able to pick a cache and a write strategy by its
- * stale or loss window, explain the update race and why we delete after commit plus a TTL, choose an eviction policy, name stampede,
- * hot key, penetration and avalanche with one fix each, compare Sentinel and Cluster (16384 slots), explain async replication loss
- * and say what happens when the cache dies.
- * Engines per step (owner's pattern): 1 overview · 2 exchanges + columns · 3 PrepSim trace · 4 exchanges + explain · 5 PrepSim live ·
- * 6 exchanges + columns · 7 simChapters (trace, live) · 8 compare · 9 exchanges + explain recap.
+ * Distributed Caching: Redis, Strategies, Eviction & Invalidation.
+ * Core-concepts-first 6-step fresher-friendly blueprint:
+ *   1 3 Pillars      · Side-by-side overview of Caching Patterns, Failures & Fixes, and Redis Scale (HA)
+ *   2 Write Patterns · Cache-Aside, Write-Through, Write-Behind, and Delete-After-Commit + TTL
+ *   3 TTL & Eviction · Stampede (single-flight), Penetration/Avalanche (nulls + jitter), Hot Keys, and Eviction policies
+ *   4 Redis Cluster  · Sentinel (HA) vs Cluster (16,384 hash slots), async replication loss, and Redis-down protection
+ *   5 Choose         · Match real workloads (Catalogue, Flash-Sale Prices, View Counters, Sessions & Carts)
+ *   6 Interview      · Interactive whiteboard Q&As covering Caching Patterns, Stampede/TTL, Stale Data, and Redis Outage
+ *
+ * Preserved simulation exports (used by engines/src/prepsim.tsx and engines/src/walkthrough.tsx):
+ *   RACE_SIM, FAILURE_SIM, REPLICATION_SIM, CACHE_DOWN_SIM.
  * All numbers are illustrative.
  */
 const base = (s: Omit<LessonStep, "show" | "metrics"> & Partial<Pick<LessonStep, "show" | "metrics">>): LessonStep => ({
@@ -16,7 +21,16 @@ const base = (s: Omit<LessonStep, "show" | "metrics"> & Partial<Pick<LessonStep,
   ...s,
 });
 
-/** Step 3: price 10 is cached with TTL 300 s. Two writers race; then the same writers with delete after commit. */
+const rpCard = (kind: "what" | "why" | "good" | "bad" | "tip", label: string, body: string) =>
+  `<div class="rp-card" data-kind="${kind}"><small>${label}</small>${body}</div>`;
+const rpFlow = (left: string, right: string, tone: "ok" | "bad" | "warn" | "info" = "info") =>
+  `<div class="rp-flow"><code>${left}</code><span aria-hidden="true">→</span><code${
+    tone === "ok" || tone === "bad" || tone === "warn" ? ` class="rp-out-${tone}"` : ""
+  }>${right}</code></div>`;
+const rpPill = (text: string, tone: "ok" | "bad" | "warn" | "info" = "info") =>
+  `<span class="rp-pill" data-tone="${tone}">${text}</span>`;
+
+/** Preserved for engines/src/prepsim.tsx: price 10 is cached with TTL 300 s. Two writers race; then delete after commit. */
 export const RACE_SIM: TraceSim = {
   v: 1,
   kind: "trace",
@@ -104,7 +118,7 @@ export const RACE_SIM: TraceSim = {
   ],
 };
 
-/** Step 5: shares of requests per path (weights total 100). The check recomputes every counter and note. */
+/** Preserved for engines/src/prepsim.tsx: shares of requests per path (weights total 100). */
 export const FAILURE_SIM: LiveSim = {
   v: 1,
   kind: "live",
@@ -180,7 +194,7 @@ export const FAILURE_SIM: LiveSim = {
   ],
 };
 
-/** Step 7 chapter A: async replication loss, then WAIT 1. */
+/** Preserved for engines/src/walkthrough.tsx: async replication loss, then WAIT 1. */
 export const REPLICATION_SIM: TraceSim = {
   v: 1,
   kind: "trace",
@@ -235,7 +249,7 @@ export const REPLICATION_SIM: TraceSim = {
   ],
 };
 
-/** Step 7 chapter B: cache down at 20,000 req/s against a database sized for 2,000/s. Weights total 100. */
+/** Preserved for engines/src/walkthrough.tsx: cache down at 20,000 req/s against a database sized for 2,000/s. */
 export const CACHE_DOWN_SIM: LiveSim = {
   v: 1,
   kind: "live",
@@ -303,604 +317,688 @@ export const CACHE_DOWN_SIM: LiveSim = {
   ],
 };
 
-/** Message diagrams reused across steps. */
-const exchanges = {
-  inProcess: {
-    name: "In-process cache",
-    caller: "App server 1",
-    service: "Its own memory (8 servers, 8 copies)",
-    messages: [
-      { direction: "send", label: "Get price for product 42 · server 1 holds 10" },
-      { direction: "receive", label: "10 · server 2 already holds 12 · no server can invalidate the others" },
-    ],
-    takeaway: "Fastest reads, but N copies drift apart and each dies with its process. A shared Redis gives one copy.",
-  },
-  writeThrough: {
-    name: "Write-through",
-    caller: "Price service",
-    service: "Cache layer, then database",
-    messages: [
-      { direction: "send", label: "Write price 12 · cache layer writes cache and database together" },
-      { direction: "receive", label: "Done once both are written · slower, and the two writes can fail apart" },
-    ],
-    takeaway: "No stale value with a single writer. Concurrent writers can still interleave, so it is not a race fix.",
-  },
-  writeBehind: {
-    name: "Write-behind",
-    caller: "View counter service",
-    service: "Cache, then database later",
-    messages: [
-      { direction: "send", label: "Increment views · cache answers at once" },
-      { direction: "receive", label: "Database written in batches every 5 s · a crash loses up to 5 s of writes" },
-    ],
-    takeaway: "Very fast writes, but unflushed writes are gone if the cache dies. Fine for counters, wrong for prices.",
-  },
-  lfu: {
-    name: "Eviction under memory pressure",
-    caller: "App",
-    service: "Redis (allkeys-lfu)",
-    messages: [
-      { direction: "send", label: "SET product:900 · memory is full" },
-      { direction: "receive", label: "Evicts a rarely used key from a sample of 5 · the write succeeds" },
-    ],
-    takeaway: "Eviction frees memory by dropping keys. It is approximate: Redis samples 5 keys by default, not the whole set.",
-  },
-  oom: {
-    name: "noeviction",
-    caller: "App",
-    service: "Redis (noeviction)",
-    messages: [
-      { direction: "send", label: "SET session:77 · memory is full" },
-      { direction: "receive", label: "OOM command not allowed · nothing is evicted, reads still work" },
-    ],
-    takeaway: "Right for data you cannot lose, wrong for a cache that must keep accepting writes.",
-  },
-  expiry: {
-    name: "Expiry is not eviction",
-    caller: "Redis",
-    service: "Key product:42",
-    messages: [
-      { direction: "send", label: "TTL of 300 s reached · memory is mostly free" },
-      { direction: "receive", label: "Key removed because of time, not memory pressure" },
-    ],
-    takeaway: "Expiry is time. Eviction is memory pressure. They are separate settings.",
-  },
-  sentinel: {
-    name: "Sentinel: one dataset",
-    topology: {
-      nodes: [
-        [65, 40, "App"],
-        [282, 40, "Primary", "all the data"],
-        [282, 135, "Replica", "full copy"],
-        [65, 135, "Sentinels", "3 monitors"],
-      ],
-      edges: [
-        [0, 1, "reads, writes"],
-        [1, 2, "async copy"],
-        [3, 2, "fail over"],
-      ],
-      description:
-        "One primary holds the whole dataset and one replica copies it. Three Sentinels watch them. If the primary dies, they promote the replica. Nothing is split.",
-    },
-    takeaway: "Sentinel monitors and fails over. It does not shard data.",
-  },
-  cluster: {
-    name: "Cluster: 16384 slots",
-    wide: true,
-    topology: {
-      width: 600,
-      height: 240,
-      nodes: [
-        [80, 120, "Client", "CRC16(key) mod 16384"],
-        [330, 40, "Master 1", "slots 0-5460"],
-        [330, 120, "Master 2", "slots 5461-10922"],
-        [330, 200, "Master 3", "slots 10923-16383"],
-        [540, 40, "Replica 1"],
-        [540, 120, "Replica 2"],
-        [540, 200, "Replica 3"],
-      ],
-      edges: [
-        [0, 1],
-        [0, 2, "MOVED redirect"],
-        [0, 3],
-        [1, 4, "async"],
-        [2, 5, "async"],
-        [3, 6, "async"],
-      ],
-      description:
-        "Three masters own fixed slot ranges that together cover slots 0 to 16383. The client hashes the key to a slot and calls the owner. A wrong node answers with a MOVED redirect. Each master has a replica.",
-    },
-    takeaway: "Cluster uses 16384 fixed slots, not a hash ring. Keys that share a hash tag land in one slot.",
-  },
-  update: {
-    name: "Price update: delete path",
-    caller: "Price service",
-    service: "Database, then Redis",
-    messages: [
-      { direction: "send", label: "COMMIT price 15, then DEL product:42" },
-      { direction: "receive", label: "Next read misses, loads 15 and caches it · TTL 300 s bounds any late refill" },
-    ],
-    takeaway: "Commit, then delete, with a TTL as the backstop. Never set the cache from the writer.",
-  },
-  degraded: {
-    name: "Cache down: degraded path",
-    caller: "App server",
-    service: "Redis (down), then database",
-    messages: [
-      { direction: "send", label: "GET product:42 · connection refused" },
-      { direction: "receive", label: "Merge repeats, limit the database to 1,800/s, shed the rest with a default" },
-    ],
-    takeaway: "Protect the database first. A degraded answer beats a dead system.",
-  },
-} satisfies Record<string, ExchangeDiagram>;
-
-const recapDiagrams: ExchangeDiagram[] = [
-  {
-    name: "Final design: near-cache, Redis Cluster, one loader",
-    wide: true,
-    topology: {
-      width: 600,
-      height: 220,
-      nodes: [
-        [75, 50, "App 1", "near-cache 1 s"],
-        [75, 170, "App 2", "near-cache 1 s"],
-        [300, 110, "Redis Cluster", "3 masters + replicas"],
-        [520, 110, "Database", "source of truth"],
-      ],
-      edges: [
-        [0, 2, "get"],
-        [1, 2, "get"],
-        [2, 3, "one loader"],
-      ],
-      description:
-        "App servers keep a small near-cache for very hot keys, then ask a Redis Cluster of three masters with replicas. On a miss, single-flight (a short lock on the key, or a merge per app server) lets one request load from the database for each key.",
-    },
-    takeaway: "Short near-cache for hot keys, Cluster for size, single-flight to protect the database.",
-  },
-  exchanges.update,
-  exchanges.degraded,
-];
-
-const OVERVIEW = base({
-  short: "Start here",
-  tag: "PROBLEM",
-  title: "20,000 reads a second, and prices change",
-  overview: {
-    title: "How does the shop cache product prices?",
-    context:
-      "The product page serves 20,000 reads/s (illustrative) and the database can take about 2,000/s. A price change from 10 to 12 must show quickly. Ask how stale a price may be, whether a lost write matters, and what happens when the cache is down.",
-    options: [
-      {
-        name: "No cache",
-        interaction: "Every read goes to the database.",
-        useWhen: "Low traffic or data that must always be exact.",
-        poorFit: "20,000 reads/s against a database sized for 2,000/s.",
-        example: "Each page view runs a SELECT on the product row.",
-        benefit: "Always fresh, nothing extra to run.",
-        cost: "The database needs 10x capacity.",
-        limitation: "A traffic peak slows or kills the database.",
-      },
-      {
-        name: "In-process cache",
-        interaction: "Each app server keeps its own map in memory.",
-        useWhen: "Small, rarely changing data where seconds of drift are fine.",
-        poorFit: "Prices that must change everywhere at once.",
-        example: "Eight servers each hold their own copy of product 42.",
-        benefit: "Fastest read, no network hop.",
-        cost: "N copies drift apart and none can invalidate the others.",
-        limitation: "Dies with the process and warms up again after each deploy.",
-      },
-      {
-        name: "Shared Redis",
-        interaction: "All app servers read one cache over the network.",
-        useWhen: "Many servers need one consistent copy with quick invalidation.",
-        poorFit: "Data that must survive every failure.",
-        example: "Servers GET product:42 from Redis and fall back to the database.",
-        benefit: "One copy, one place to invalidate.",
-        cost: "A network hop and a system to run and size.",
-        limitation: "Redis failing sends all reads to the database.",
-      },
-      {
-        name: "Write strategy",
-        interaction: "Choose how writes reach the cache and database.",
-        useWhen: "You must state the stale window and the loss window.",
-        poorFit: "Treating the cache as a source of truth.",
-        example: "Cache-aside deletes the key after commit; write-behind batches writes.",
-        benefit: "Matches the cost of stale or lost data to the data.",
-        cost: "More moving parts to reason about.",
-        limitation: "Every strategy has a window; none gives both speed and zero risk.",
-      },
-    ],
-    stages: [
-      { label: "Read path", summary: "Where the price is read and who loads it on a miss." },
-      { label: "Write path", summary: "How a price change reaches the cache and database." },
-      { label: "Failure", summary: "Eviction, stampede, failover and a dead cache." },
-      { label: "Scale", summary: "Replicas, Sentinel and Cluster slots." },
-    ],
-    comparisons: [
-      {
-        label: "How long a wrong price may show",
-        question: "Is a stale price annoying, or does it cost money?",
-        cases: [
-          {
-            situation: "A catalogue page where a 60 s old price is fine (illustrative).",
-            choice: "Cache-aside with a TTL",
-            path: ["App reads Redis", "Miss loads the database", "TTL expires the key"],
-            benefit: "Simple, no loss window.",
-            cost: "A price can be stale for up to the TTL.",
-          },
-          {
-            situation: "A flash-sale price that must change within a second.",
-            choice: "Cache-aside, delete after commit, short TTL",
-            path: ["Commit to database", "Delete the key", "Next read reloads"],
-            benefit: "Stale window of about one read.",
-            cost: "A miss after each change, and the TTL is still needed.",
-          },
-        ],
-        exercise: {
-          prompt: "Price 10 becomes 12. How long can a shopper still see 10?",
-          choices: [
-            {
-              label: "In-process cache, 60 s TTL, 8 servers",
-              consequence: "Up to 60 s on each server, and different shoppers see different prices at the same time.",
-            },
-            {
-              label: "Redis cache-aside, delete after commit",
-              consequence: "Usually until the next read after the delete. A rare race can last until the TTL, so keep a TTL.",
-            },
-            {
-              label: "Write-behind, 5 s batch",
-              consequence: "Shoppers see 12 at once, but the database may lack it for up to 5 s, and a crash loses it.",
-            },
-          ],
-        },
-      },
-    ],
-  },
-  text: [
-    "The shop reads <b>20,000 prices/s</b>; the database handles about <b>2,000/s</b> (illustrative). A cache is not optional, so the questions are <b>where</b> it lives and <b>how writes reach it</b>.",
-    "Compare four options, then decide how long a shopper may see the old price when 10 becomes 12.",
-  ],
-  metrics: { read: ["20,000/s"], window: ["—"], risk: ["Stale or lost"] },
-  learned: 0,
-});
-
-const WRITE_STRATEGIES = base({
-  short: "Write strategies",
-  tag: "TECHNIQUE",
-  title: "Where is the cache, and how do writes reach it?",
-  exchanges: [exchanges.inProcess, exchanges.writeThrough, exchanges.writeBehind],
-  text: [
-    "A cache inside each app server is the fastest but gives <b>N different copies</b>. A shared Redis gives one. Then pick a write strategy by two windows: how long data can be <b>stale</b>, and how much can be <b>lost</b>.",
-    "Open <b>Comparison table</b> and reveal each row. Write-behind with a 5 s batch can lose up to 5 s of writes. For prices, keep cache-aside.",
-  ],
-  learned: 1,
-  metrics: { read: ["Shared copy"], window: ["Stale vs loss"], risk: ["Write-behind loss"] },
-  board: {
-    mode: "columns",
-    prompt: "Four write strategies, four questions",
-    columns: [
-      { id: "load", label: "Who loads" },
-      { id: "write", label: "Write path" },
-      { id: "stale", label: "Stale window" },
-      { id: "loss", label: "Loss window" },
-    ],
-    cards: [
-      { id: "l1", text: "The app, on a miss", col: "load" },
-      { id: "l2", text: "The cache layer's loader", col: "load" },
-      { id: "l3", text: "The cache layer", col: "load" },
-      { id: "l4", text: "The cache layer", col: "load" },
-      { id: "w1", text: "DB first, then delete key", col: "write" },
-      { id: "w2", text: "DB first, then delete key", col: "write" },
-      { id: "w3", text: "Cache and DB at once", col: "write" },
-      { id: "w4", text: "Cache first, DB later", col: "write" },
-      { id: "s1", text: "Until delete or TTL", col: "stale" },
-      { id: "s2", text: "Until delete or TTL", col: "stale" },
-      { id: "s3", text: "None with a single writer", col: "stale" },
-      { id: "s4", text: "DB lags the cache", col: "stale" },
-      { id: "x1", text: "None", col: "loss" },
-      { id: "x2", text: "None", col: "loss" },
-      { id: "x3", text: "None; two writes can fail apart", col: "loss" },
-      { id: "x4", text: "Queued writes, e.g. 5 s", col: "loss" },
-    ],
-    compare: {
-      rows: ["Cache-aside", "Read-through", "Write-through", "Write-behind"],
-      reveal: true,
-      guided: true,
-      notes: [
-        "The app checks the cache, loads on a miss and deletes on a write. The default for prices.",
-        "Same as cache-aside, but the loader sits in the cache layer so apps stay simple.",
-        "Slower writes, no stale value with one writer. Concurrent writers can still race.",
-        "Fast writes, but a crash loses what was not flushed. Fine for view counters.",
-      ],
-      summary: {
-        title: "Say the difference",
-        points: [
-          "In-process: N copies that drift. Shared Redis: one copy.",
-          "Name the stale window and the loss window for each strategy.",
-          "Prices: cache-aside. Counters: write-behind. Never write-behind for money.",
-        ],
-      },
-    },
-  },
-});
-
-const RACE = base({
-  short: "Update race",
-  tag: "TECHNIQUE",
-  title: "Why delete the key, not set it",
-  sim: RACE_SIM,
-  text: [
-    "Two writers change one price: A sets 12, B sets 15. The trace has <b>13 frames</b>; press the arrow. Numbers are <b>illustrative</b>, with a TTL of 300 s.",
-    "First, both writers <b>set the cache</b> and the slow A lands last: cache 12, database 15, wrong for up to 300 s. Then the same writers <b>delete after commit</b>: the key is empty and the next read loads 15.",
-    "A reader that was already loading can still refill the old price, so keep the <b>TTL</b>. Delete before commit is worse.",
-  ],
-  learned: 2,
-  metrics: { read: ["Miss reloads"], window: ["Up to TTL"], risk: ["Set races"] },
-});
-
-const EVICTION = base({
-  short: "Eviction",
-  tag: "TECHNIQUE",
-  title: "Memory is full: what does Redis do?",
-  exchanges: [exchanges.lfu, exchanges.oom, exchanges.expiry],
-  explain: [
-    {
-      label: "Scan pollution",
-      question: "A one-off job reads 1 million catalogue pages once. Which policy keeps the hot products?",
-      example: "Each scanned page is touched once and never again, but it is the most recent key.",
-      reasoning:
-        "allkeys-lfu. LRU keeps the newest keys, so the scan pushes hot products out. LFU counts use, so one-off keys stay at the bottom. Redis LRU is also approximate: it samples 5 keys by default.",
-    },
-    {
-      label: "Stable popular set",
-      question: "The same 5,000 products draw most traffic for weeks. Which policy fits?",
-      example: "A few products are read thousands of times; the long tail is read rarely.",
-      reasoning:
-        "allkeys-lfu keeps the frequently used keys through quiet spells. allkeys-lru also works if popularity shifts quickly. Pick allkeys-* when the whole instance is a cache.",
-    },
-    {
-      label: "Cache and sessions together",
-      question: "Cache keys and session keys share one Redis. Which policy is safe?",
-      example: "Sessions also carry TTLs, so volatile-* policies see them as candidates too.",
-      reasoning:
-        "None. Both LRU and LFU families can evict a live session, which logs a shopper out. Put sessions in their own instance sized for them, with <b>noeviction</b> and a memory alert. Keep the cache on allkeys-lfu.",
-    },
-    {
-      label: "Full with noeviction",
-      question: "Memory is full and the policy is noeviction. What happens?",
-      example: "Writes fail with an OOM error. Reads still work and nothing is dropped.",
-      reasoning:
-        "noeviction is right for a primary store or sessions, where losing a key is worse than refusing a write. The OOM errors are wrong for a cache, where dropping the coldest key is the whole point. Eviction is memory pressure; expiry is a TTL.",
-    },
-  ],
-  text: [
-    "When memory reaches <b>maxmemory</b>, the policy decides what goes. Redis defaults to no maxmemory limit and <b>noeviction</b>, so a cache needs both set. <b>allkeys-*</b> may evict any key; <b>volatile-*</b> only keys with a TTL; <b>noeviction</b> refuses writes with an OOM error.",
-    "Open <b>Worked example</b> and read the four cases, naming the policy for each before you open it. Expiry removes a key by time; eviction removes keys by memory pressure.",
-  ],
-  learned: 3,
-  metrics: { read: ["Keep hot keys"], window: ["—"], risk: ["Wrong policy"] },
-});
-
-const FAILURES = base({
-  short: "Failure patterns",
-  tag: "TECHNIQUE",
-  title: "Four ways a cache hurts the database",
-  sim: FAILURE_SIM,
-  text: [
-    "All numbers are <b>illustrative</b>. Counters are shares of requests: <b>reaching the database</b>, <b>on the hot node</b> and <b>average latency</b>. Exact rates are in each switch note.",
-    "Each switch shows a problem, then the same problem with its fix. <b>Stampede</b>: single-flight, 500 loads become 1. <b>Hot key</b>: copies price#0..#7, 100,000 reads/s become about 12,500 each. <b>Penetration</b>: cache the null. <b>Avalanche</b>: TTL jitter.",
-    "A bigger cache fixes none of these.",
-  ],
-  learned: 4,
-  metrics: { read: ["Counters"], window: ["Spike vs spread"], risk: ["DB overload"] },
-});
-
-const TOPOLOGY = base({
-  short: "Sentinel vs Cluster",
-  tag: "TECHNIQUE",
-  title: "One dataset or many slots?",
-  exchanges: [exchanges.sentinel, exchanges.cluster],
-  text: [
-    "<b>Sentinel</b> keeps one dataset on a primary with replicas. It monitors and fails over, and does not split data. <b>Cluster</b> splits keys over <b>16384 fixed slots</b> using CRC16(key) mod 16384, each master owning a range.",
-    "Open <b>Comparison table</b>. Cluster is not a hash ring. A client follows a MOVED redirect, and multi-key operations need hash tags so keys share a slot.",
-  ],
-  learned: 5,
-  metrics: { read: ["Slots"], window: ["—"], risk: ["Multi-key ops"] },
-  board: {
-    mode: "columns",
-    prompt: "Sentinel and Cluster, four questions",
-    columns: [
-      { id: "split", label: "Splits data?" },
-      { id: "fail", label: "Failover" },
-      { id: "client", label: "Client needs" },
-      { id: "cost", label: "Cost" },
-    ],
-    cards: [
-      { id: "s1", text: "No, one dataset", col: "split" },
-      { id: "s2", text: "Yes, 16384 slots", col: "split" },
-      { id: "f1", text: "Sentinel picks a replica", col: "fail" },
-      { id: "f2", text: "Masters vote in a replica", col: "fail" },
-      { id: "c1", text: "Ask Sentinel for the primary", col: "client" },
-      { id: "c2", text: "Follow MOVED, use hash tags", col: "client" },
-      { id: "k1", text: "Limited by one node's memory", col: "cost" },
-      { id: "k2", text: "More nodes, no cross-slot ops", col: "cost" },
-    ],
-    compare: {
-      rows: ["Sentinel", "Cluster"],
-      reveal: true,
-      guided: true,
-      notes: [
-        "Good while the data fits one node. It adds high availability only.",
-        "Good when data or throughput outgrows one node. It shards and fails over.",
-      ],
-      summary: {
-        title: "Say the difference",
-        points: [
-          "Sentinel: failover only, no sharding.",
-          "Cluster: 16384 fixed slots, not a ring; each master owns a range.",
-          "Both replicate async, so both can lose the last writes.",
-        ],
-      },
-    },
-  },
-});
-
-const FAILOVER = base({
-  short: "Loss and outage",
-  tag: "TECHNIQUE",
-  title: "When Redis fails: what is lost?",
-  simChapters: [
-    {
-      label: "Replication loss",
-      instruction: "Press the arrow through 7 frames. See the primary ack before the replica has the write, then WAIT 1.",
-      sim: REPLICATION_SIM,
-    },
-    {
-      label: "Cache down",
-      instruction: "Switch on each option in turn. Watch the database share against the 10% overload line (2,000 of 20,000/s).",
-      sim: CACHE_DOWN_SIM,
-    },
-  ],
-  text: [
-    "Two failures, both <b>illustrative</b>. In the first, the primary answers OK before the replica has the write. Crash, failover, and the write is gone. <b>WAIT 1</b> narrows the window but does not close it.",
-    "In the second, Redis dies at <b>20,000 req/s</b>. The database that normally sees 1,000/s now gets 20,000/s against a capacity of 2,000/s, <b>10x</b>. Coalescing helps only repeated keys, so combine it with shedding, and restart warm.",
-  ],
-  learned: 5,
-  metrics: { read: ["20,000/s"], window: ["Last writes"], risk: ["10x overload"] },
-});
-
 export const distributedCachingLesson: Lesson = {
   slug: "distributed-caching-redis",
   title: "Distributed Caching: Redis, Strategies, Eviction & Invalidation",
-  subtitle: "Where the cache lives, how writes reach it, how it fails, and what you protect when it does.",
+  subtitle: "Learn caching patterns, TTL & eviction, failure fixes, and Redis Cluster — and how to keep your database safe.",
   level: "Intermediate",
-  minutes: 14,
-  nodes: [
-    { id: "app", label: "App servers", shape: "hex", color: "client", icon: "server", u: 0, v: 5, size: 1.0 },
-    { id: "cache", label: "Redis", shape: "cyl", color: "cache", u: 5, v: 5, size: 1.0 },
-    { id: "db", label: "Database", shape: "cyl", color: "db", u: 11, v: 5, size: 1.0 },
-  ],
-  links: [
-    { a: "app", b: "cache" },
-    { a: "cache", b: "db" },
-  ],
-  metricsSpec: [
-    { id: "read", label: "Reads", icon: "activity" },
-    { id: "window", label: "Window", icon: "gauge" },
-    { id: "risk", label: "Watch for", icon: "alert" },
-  ],
+  minutes: 12,
+  noLegend: true,
+  nodes: [],
+  links: [],
+  metricsSpec: [],
   learn: [
-    "Choose in-process or shared cache and a write strategy by its stale and loss window",
-    "Explain the update race and why we delete after commit plus a TTL",
-    "Pick an eviction policy and keep sessions safe",
-    "Name stampede, hot key, penetration and avalanche with one fix each",
-    "Compare Sentinel and Cluster (16384 slots) and the loss from async replication",
-    "Say what happens when the cache dies and how to protect the database",
+    "Compare Cache-Aside, Write-Through, Write-Behind, and delete-after-commit + TTL in plain English",
+    "Fix cache stampede, penetration, avalanche, and hot keys before they crush your database",
+    "Pick the right eviction policy (allkeys-lfu vs noeviction) and keep user sessions safe",
+    "Tell Redis Sentinel (failover only) apart from Redis Cluster (16,384 hash slots)",
+    "Explain async replication loss and how to protect your database when Redis goes down",
   ],
   steps: [
-    OVERVIEW,
-    WRITE_STRATEGIES,
-    RACE,
-    EVICTION,
-    FAILURES,
-    TOPOLOGY,
-    FAILOVER,
     base({
-      short: "Choose",
-      tag: "SOLUTION",
-      title: "Which cache design for which workload?",
-      compare: {
-        subject: "The shop",
-        question: "How stale may data be, and what does losing it cost?",
-        cases: [
+      short: "3 Pillars",
+      tag: "PROBLEM",
+      title: "Why apps add Redis — and the 3 pillars you must master",
+      scene: {
+        kind: "caching-pillars",
+        fill: true,
+        expand: true,
+        promoteMoment: true,
+        sectionLabel: "3 caching pillars",
+        moments: [
           {
-            title: "Read-heavy catalogue",
-            signal: "Tolerates 60 s stale",
-            bestFit: "Cache-aside + TTL + jitter",
-            situation: "Product descriptions and images, read thousands of times a second and edited rarely.",
-            rationale: "Simple and no loss window. Jitter stops a mass expiry. Accept up to 60 s of stale data.",
-            reconsider: "If a change must show within seconds, add a delete after commit.",
+            label: "1 · Caching Patterns",
+            html: true,
+            text:
+              rpPill("How reads & writes move", "info") +
+              rpFlow("App", "Check Redis → DB fallback → Save copy", "ok") +
+              rpCard(
+                "tip",
+                "Think of it like…",
+                "Keeping your <b>most-checked phone numbers on a sticky note</b> on your desk instead of walking to the basement filing room (your database) 20,000 times a second!",
+              ) +
+              rpCard(
+                "what",
+                "What it solves",
+                "Decides <b>who fills the cache</b> and <b>how updates stay fresh</b> — using Cache-Aside, Write-Through, Write-Behind, and deleting old keys after saving to the database.",
+              ) +
+              rpCard(
+                "bad",
+                "Watch out",
+                "A fast cache that shows the wrong price is worse than a slow database — always know how stale a copy can get.",
+              ),
           },
           {
-            title: "Price must change fast",
-            signal: "Correctness matters",
-            bestFit: "Cache-aside, delete after commit, short TTL",
-            situation: "A flash-sale price that must be right within a second or two.",
-            rationale: "Commit, then delete; the TTL bounds any late refill. Accept one miss after each change.",
-            reconsider: "If misses overload the database, add single-flight on the loader.",
-            exchange: exchanges.update,
+            label: "2 · Failures & Fixes",
+            html: true,
+            text:
+              rpPill("Protect the database", "warn") +
+              rpFlow("Key expires / RAM full", "Stampede, hot keys, or eviction", "bad") +
+              rpCard(
+                "tip",
+                "Think of it like…",
+                "A <b>popular bakery running out of croissants at 9:00 AM</b> — if 500 hungry customers rush the kitchen at once (a <i>cache stampede</i>), the kitchen shuts down!",
+              ) +
+              rpCard(
+                "what",
+                "What it solves",
+                "Handles expiry timers (<i>TTL</i>), full-memory cleanups (<i>eviction</i>), and the four classic cache storms: <b>stampede</b>, <b>penetration</b>, <b>avalanche</b>, and <b>hot keys</b>.",
+              ) +
+              rpCard(
+                "good",
+                "Big win",
+                "Simple guards like single-flight locks, random timer jitter, and smart eviction keep your database calm even during spikes.",
+              ),
           },
           {
-            title: "View counters",
-            signal: "100,000 writes/s, loss OK",
-            bestFit: "Write-behind",
-            situation: "Page-view counters updated 100,000 times a second where losing a few seconds is fine.",
-            rationale: "Batching turns many writes into few. Accept losing the unflushed seconds on a crash.",
-            reconsider: "If the count is billed or audited, write synchronously.",
-            exchange: exchanges.writeBehind,
-          },
-          {
-            title: "Sessions and carts",
-            signal: "Dataset beyond one node",
-            bestFit: "Redis Cluster + replicas, noeviction",
-            situation: "Sessions and carts that no longer fit in one node's memory.",
-            rationale:
-              "Cluster splits the data over slots, and replicas cover node loss. Use noeviction sized with headroom: evicting a session logs a shopper out. Accept that async replication can lose the last writes.",
-            reconsider: "If it fits one node, Sentinel is simpler. If carts must never be lost, store them in the database.",
+            label: "3 · Redis Scale (HA)",
+            html: true,
+            text:
+              rpPill("High availability & sharding", "ok") +
+              rpFlow("1 Redis box → Many shards (slices)", "Sentinel (HA) or Cluster (16,384 slots)", "ok") +
+              rpCard(
+                "tip",
+                "Think of it like…",
+                "Having a <b>backup cashier ready to step in</b> if one gets sick (<i>Sentinel</i>), or opening <b>3 checkout lanes split by last name</b> when one lane gets too busy (<i>Cluster</i>).",
+              ) +
+              rpCard(
+                "what",
+                "What it solves",
+                "Keeps your cache alive when a server crashes and splits huge datasets across multiple Redis machines so memory and traffic scale smoothly.",
+              ) +
+              rpCard(
+                "bad",
+                "Watch out",
+                "Redis copies data to backups in the background (<i>async replication</i>), so a sudden crash can lose the last few writes — never treat Redis as the only home for money.",
+              ),
           },
         ],
       },
-      text: [
-        "Match the design to how stale the data may be and what losing it costs. Select each case and say the cost you accept.",
-        "Persistence (RDB, AOF) does not make a cache the source of truth.",
-      ],
-      learned: 6,
-      metrics: { read: ["Fit the data"], window: ["Name it"], risk: ["Accepted cost"] },
+      text: ["Click each pillar to see how caching patterns, failure guards, and Redis scaling work together."],
+      learned: 1,
     }),
+
     base({
-      short: "Interview answer",
+      short: "Write Patterns",
+      tag: "TECHNIQUE",
+      title: "Caching patterns: how reads and writes stay in sync",
+      scene: {
+        kind: "caching-patterns",
+        fill: true,
+        expand: true,
+        promoteMoment: true,
+        sectionLabel: "Caching patterns",
+        moments: [
+          {
+            label: "Pattern 1: Cache-Aside (Check Cache First)",
+            html: true,
+            text:
+              rpPill("Most common · Default pick", "ok") +
+              rpFlow("App → Check Redis", "Miss → Load DB → Save + TTL", "ok") +
+              rpCard(
+                "tip",
+                "Think of it like…",
+                "Checking your <b>desk sticky note first</b>. If the price is there, answer in 1 ms! If not, walk to the filing room (the database), grab the price, and write a new sticky note with an expiry time.",
+              ) +
+              rpCard(
+                "what",
+                "How it works",
+                "In <b>Cache-Aside</b> (lazy loading), your app controls both Redis and the database. Only data people actually ask for gets cached, saving memory.",
+              ) +
+              rpCard(
+                "good",
+                "Big win",
+                "Zero lost writes (every write goes safely to the database) and if Redis restarts empty, the app simply falls back to the database.",
+              ),
+          },
+          {
+            label: "Pattern 2: Write-Through (Update Both Together)",
+            html: true,
+            text:
+              rpPill("Always fresh · Slower writes", "info") +
+              rpFlow("App writes price", "Update Redis + DB together", "ok") +
+              rpCard(
+                "tip",
+                "Think of it like…",
+                "Updating both the <b>front-desk whiteboard AND the master ledger</b> before telling the customer “done!” — nobody reads an old number, but every update takes two stops.",
+              ) +
+              rpCard(
+                "what",
+                "How it works",
+                "Every write passes through the cache layer, which updates Redis and the database synchronously before returning <code>OK</code>.",
+              ) +
+              rpCard(
+                "bad",
+                "Watch out",
+                "Writes are slower, you waste RAM caching items nobody ever reads, and two simultaneous writers can still interleave.",
+              ),
+          },
+          {
+            label: "Pattern 3: Write-Behind (Fast Cache, Batched DB)",
+            html: true,
+            text:
+              rpPill("Ultra-fast writes · Loss risk!", "warn") +
+              rpFlow("App writes counter", "Redis OK now → Flush DB every 5 s", "warn") +
+              rpCard(
+                "tip",
+                "Think of it like…",
+                "Tallying <b>coffee shop visitors on a clicker counter</b> all minute and writing the total in the logbook once every 5 minutes — super fast, but if the clicker breaks you lose the last few taps!",
+              ) +
+              rpCard(
+                "what",
+                "How it works",
+                "In <b>Write-Behind</b> (write-back), the app writes straight to Redis and gets an instant <code>OK</code>. A background worker batches updates to the database every few seconds.",
+              ) +
+              rpCard(
+                "bad",
+                "Watch out",
+                "If Redis crashes before flushing, those queued writes are gone forever. Great for YouTube view counts; <b>never</b> use it for bank balances or orders.",
+              ),
+          },
+          {
+            label: "Pattern 4: Delete After Commit + TTL (Stop Update Races)",
+            html: true,
+            text:
+              rpPill("Golden invalidation rule", "ok") +
+              rpFlow("DB COMMIT price 15", "DEL product:42 (never SET!)", "ok") +
+              rpCard(
+                "tip",
+                "Think of it like…",
+                "<b>Tearing off the old sticky note</b> after updating the master ledger instead of writing over it — if two coworkers race to edit the note, tearing it off guarantees the next reader fetches the real final price!",
+              ) +
+              rpCard(
+                "what",
+                "Why delete beats set",
+                "If slow Writer A (price 12) overwrites fast Writer B (price 15) in Redis, shoppers see the wrong price for minutes. Saving to the DB first and running <code>DEL</code> avoids that race, and a short <b>TTL</b> (time-to-live expiry) catches any rare slow reader.",
+              ) +
+              rpCard(
+                "why",
+                "Why interviewers ask this",
+                "Knowing <i>commit → delete + TTL</i> immediately separates real production experience from textbook guessing.",
+              ),
+          },
+        ],
+      },
+      flowOverview: {
+        buttonLabel: "View full flow",
+        title: "Cache-Aside Read & Safe Invalidation Flow",
+        subtitle: "How an app serves fast reads from Redis, falls back safely on a miss, and keeps prices fresh.",
+        chain: ["App", "Check Redis", "DB fallback", "Populate + TTL"],
+        items: [
+          { badge: "App", label: "App receives GET product:42", detail: "Instead of hitting the database directly, it asks the shared Redis cache first.", tone: "info" },
+          { badge: "Cache", label: "Check Redis for the key", detail: "A cache hit answers in ~1–2 ms; a cache miss moves to the database.", tone: "ok" },
+          { badge: "DB", label: "Load authoritative row from DB", detail: "The database remains the single source of truth for prices and orders.", tone: "warn" },
+          { badge: "Refill", label: "Populate Redis with a TTL", detail: "Store the value with an expiry timer (and DEL on writes) so stale data never lives forever.", tone: "ok" },
+        ],
+      },
+      text: ["Step through 1→4 to compare Cache-Aside, Write-Through, Write-Behind, and delete-after-commit + TTL."],
+      learned: 2,
+    }),
+
+    base({
+      short: "TTL & Eviction",
+      tag: "TECHNIQUE",
+      title: "TTL, eviction & the 4 cache failures that crush databases",
+      scene: {
+        kind: "caching-eviction",
+        fill: true,
+        expand: true,
+        promoteMoment: true,
+        sectionLabel: "TTL, eviction & failures",
+        moments: [
+          {
+            label: "Failure 1: Cache Stampede → Single-Flight Lock",
+            html: true,
+            text:
+              rpPill("Thundering herd fix", "bad") +
+              rpFlow("Hot key expires", "1 loader fetches DB · 99 wait", "ok") +
+              rpCard(
+                "tip",
+                "Think of it like…",
+                "Sending <b>one teammate to grab coffee for the whole table</b> instead of 100 people cramming through the doorway at the exact same second!",
+              ) +
+              rpCard(
+                "what",
+                "What happens & how to fix it",
+                "When a popular key's timer (<i>TTL</i>) expires, hundreds of requests miss at once and slam the database. A <b>single-flight lock</b> (request coalescing) lets just 1 request query the DB and refill Redis while the others wait a few milliseconds for its answer.",
+              ) +
+              rpCard(
+                "good",
+                "Extra win",
+                "Refreshing hot keys slightly <i>before</i> their timer hits zero avoids even that brief wait.",
+              ),
+          },
+          {
+            label: "Failure 2: Penetration & Avalanche → Null Cache + Jitter",
+            html: true,
+            text:
+              rpPill("Missing IDs & mass expiry", "warn") +
+              rpFlow("Fake ID / 100k expire", "Cache 'not found' + TTL ±10%", "ok") +
+              rpCard(
+                "tip",
+                "Think of it like…",
+                "Putting a <b>“Sold Out” sign on the door</b> so people stop asking for items that don't exist (<i>penetration</i>), and staggering shop closing times so all 100,000 alarms don't ring at once (<i>avalanche</i>)!",
+              ) +
+              rpCard(
+                "what",
+                "Two simple fixes",
+                "For <b>Penetration</b> (requests for non-existent IDs that always miss), cache a short <code>null</code> / “not found” marker (or check a fast yes/no <i>Bloom filter</i>). For <b>Avalanche</b> (thousands of keys expiring together), add random <b>TTL jitter</b> (e.g. 600 s ±10% = 540–660 s) to spread refills out.",
+              ) +
+              rpCard(
+                "why",
+                "Why a bigger Redis won't help",
+                "Adding more RAM does not stop fake IDs or synced timers — you must fix the access pattern.",
+              ),
+          },
+          {
+            label: "Failure 3: Hot Key → Local Near-Cache or Key Copies",
+            html: true,
+            text:
+              rpPill("1 viral key melts 1 shard", "warn") +
+              rpFlow("100k req/s on 1 key", "1 s app near-cache or price#0..#7", "ok") +
+              rpCard(
+                "tip",
+                "Think of it like…",
+                "A <b>celebrity flash sale</b> where everyone asks for the exact same sneaker — instead of one cashier answering 100,000 times, print 8 copies of the price tag across 8 counters!",
+              ) +
+              rpCard(
+                "what",
+                "How to spread the load",
+                "Even in a multi-node Redis Cluster, one viral key lives on just one shard. Keep a tiny <b>1-second in-app cache</b> (near-cache) on each web server, or split the key into 8 copies (<code>price#0..#7</code>) so reads spread evenly.",
+              ) +
+              rpCard(
+                "bad",
+                "Watch out",
+                "Key copies make updates slightly trickier because you must delete or expire all 8 copies.",
+              ),
+          },
+          {
+            label: "Eviction: When Redis RAM Is Full (LFU vs LRU vs Noeviction)",
+            html: true,
+            text:
+              rpPill("Time = TTL · RAM = Eviction", "info") +
+              rpFlow("RAM hits maxmemory (memory cap)", "Cache: allkeys-lfu · Sessions: noeviction", "ok") +
+              rpCard(
+                "tip",
+                "Think of it like…",
+                "Cleaning out a <b>full bookshelf</b>: <i>LRU (Least Recently Used)</i> tosses the book you haven't opened lately, while <i>LFU (Least Frequently Used)</i> tosses the book you've read the fewest times overall — so one giant catalog scan doesn't kick out your bestsellers!",
+              ) +
+              rpCard(
+                "what",
+                "Pick the right policy",
+                "<b>Expiry (TTL)</b> removes a key because time ran out; <b>Eviction</b> drops keys because memory is full. Use <code>allkeys-lfu</code> for caches with stable popular items, and put user <b>sessions</b> in their own Redis with <code>noeviction</code> so a full cache never logs shoppers out.",
+              ) +
+              rpCard(
+                "bad",
+                "Common fresher trap",
+                "Never mix disposable cache keys and login sessions in the same evicting Redis instance!",
+              ),
+          },
+        ],
+      },
+      flowOverview: {
+        buttonLabel: "View full flow",
+        title: "Stampede Protection & Safe Refill Flow",
+        subtitle: "How single-flight locking stops 100 simultaneous cache misses from crashing your database.",
+        chain: ["Key expires", "100 requests rush DB", "Single-flight lock", "Safe refill"],
+        items: [
+          { badge: "Expire", label: "Popular key's TTL hits zero", detail: "The key vanishes from Redis while heavy traffic is still arriving.", tone: "warn" },
+          { badge: "Rush", label: "100 concurrent requests miss", detail: "Without protection, all 100 queries stampede straight into the database.", tone: "bad" },
+          { badge: "Lock", label: "Single-flight picks 1 loader", detail: "One request acquires a short key lock and queries the database while 99 wait.", tone: "info" },
+          { badge: "Refill", label: "Redis refills with jittered TTL", detail: "The single DB result populates Redis and unblocks all waiting callers safely.", tone: "ok" },
+        ],
+      },
+      text: ["Step through 1→4 to see how single-flight, null caching, TTL jitter, hot-key copies, and LFU eviction protect your DB."],
+      learned: 3,
+    }),
+
+    base({
+      short: "Redis Cluster",
+      tag: "TECHNIQUE",
+      title: "Scaling Redis: Sentinel, 16,384 hash slots & outages",
+      scene: {
+        kind: "caching-cluster",
+        fill: true,
+        expand: true,
+        promoteMoment: true,
+        sectionLabel: "Redis scale & HA",
+        moments: [
+          {
+            label: "Scale 1: Redis Sentinel (Backup Failover, 1 Dataset)",
+            html: true,
+            text:
+              rpPill("High availability · No sharding", "info") +
+              rpFlow("Primary crashes", "3 Sentinels promote Replica", "ok") +
+              rpCard(
+                "tip",
+                "Think of it like…",
+                "<b>Three lifeguards watching one head cashier and a backup</b>. If the head cashier faints, 2 of the 3 lifeguards agree and instantly point customers to the backup!",
+              ) +
+              rpCard(
+                "what",
+                "When to use Sentinel",
+                "Use <b>Redis Sentinel</b> when all your data fits comfortably on <b>one machine's RAM</b>, and you just want automatic failover if that machine crashes. Sentinel monitors and fails over — it does <b>not</b> split data.",
+              ) +
+              rpCard(
+                "bad",
+                "Watch out",
+                "Once your dataset or write traffic outgrows one server, Sentinel alone cannot scale horizontally.",
+              ),
+          },
+          {
+            label: "Scale 2: Redis Cluster (16,384 Fixed Hash Slots)",
+            html: true,
+            text:
+              rpPill("Sharded RAM + built-in HA", "ok") +
+              rpFlow("CRC16(key) mod 16384 (fast hash)", "Routes straight to owning Shard", "ok") +
+              rpCard(
+                "tip",
+                "Think of it like…",
+                "<b>16,384 numbered mailboxes split across 3 post offices</b> (Office 1 owns 0–5460, Office 2 owns 5461–10922, Office 3 owns 10923–16383). Every key's name deterministically picks its mailbox!",
+              ) +
+              rpCard(
+                "what",
+                "How Cluster routes keys",
+                "<b>Redis Cluster</b> splits keys across <b>16,384 fixed hash slots</b> (simple numbered buckets mapped by a fast hash). If a client asks the wrong shard, Redis replies with a <code>MOVED</code> redirect. Need multi-key commands? Wrap a shared prefix in curly braces like <code>{user:42}:cart</code> (<i>hash tags</i>) so both keys land in the same slot.",
+              ) +
+              rpCard(
+                "good",
+                "Big win",
+                "Each master shard has its own replica, so you get both horizontal RAM scaling and automatic failover.",
+              ),
+          },
+          {
+            label: "Scale 3: Async Replication & Failover Write Loss",
+            html: true,
+            text:
+              rpPill("Fast OK · Small loss window", "warn") +
+              rpFlow("Primary answers OK", "Crash before copy → Write lost", "bad") +
+              rpCard(
+                "tip",
+                "Think of it like…",
+                "A cashier handing you a <b>receipt before photocopying it</b> for the backup binder — if a fire starts two milliseconds later, the backup binder doesn't have your latest update!",
+              ) +
+              rpCard(
+                "what",
+                "How replication works",
+                "Both Sentinel and Cluster copy writes to replicas in the background (<i>async replication</i>) to stay blazingly fast. Using <code>WAIT 1</code> tells Redis to wait for 1 replica copy, narrowing the risk window — but never shrinking it to zero.",
+              ) +
+              rpCard(
+                "why",
+                "Rule to remember",
+                "Redis is a speed layer, <b>not</b> a durable source of truth for money or orders.",
+              ),
+          },
+          {
+            label: "Scale 4: When Redis Dies Completely (Protect the DB!)",
+            html: true,
+            text:
+              rpPill("Outage survival plan", "bad") +
+              rpFlow("Redis down (20k/s)", "Coalesce + Shed to 1.8k/s → Warm restart", "ok") +
+              rpCard(
+                "tip",
+                "Think of it like…",
+                "When the <b>express checkout lane shuts down</b>, a store manager holds a velvet rope at the back counter so 20,000 shoppers don't crush a kitchen built for 2,000!",
+              ) +
+              rpCard(
+                "what",
+                "3 steps to survive a cache outage",
+                "1) <b>Coalesce</b> repeated misses (single-flight), 2) <b>Rate-limit / shed</b> excess traffic at your DB's safe cap with a degraded default answer, and 3) <b>Warm restart</b> (pre-load hot keys or restore a replica) so an empty Redis doesn't cause a second crash.",
+              ) +
+              rpCard(
+                "good",
+                "Interview gold",
+                "A degraded answer for 11% of users always beats a completely dead database for 100% of users.",
+              ),
+          },
+        ],
+      },
+      flowOverview: {
+        buttonLabel: "View full flow",
+        title: "Redis Cluster Slot Routing & Failover Flow",
+        subtitle: "How an app hashes a key to one of 16,384 slots, hits the right shard, and survives a node crash.",
+        chain: ["App", "Hash slot", "Redis Shard", "Replica failover"],
+        items: [
+          { badge: "App", label: "App requests key product:42", detail: "Smart Redis client caches the cluster slot map locally.", tone: "info" },
+          { badge: "Slot", label: "Compute CRC16(key) mod 16384", detail: "Deterministically maps the key to one of 16,384 fixed slots.", tone: "info" },
+          { badge: "Shard", label: "Route directly to owning Master", detail: "Master serves the read/write in ~1–2 ms and replicates asynchronously.", tone: "ok" },
+          { badge: "Failover", label: "Promote Replica if Master dies", detail: "Remaining masters vote to promote the replica automatically with zero manual intervention.", tone: "warn" },
+        ],
+      },
+      text: ["Step through 1→4 to compare Sentinel vs Cluster, understand async failover loss, and plan for a Redis outage."],
+      learned: 4,
+    }),
+
+    base({
+      short: "Choose",
+      tag: "SOLUTION",
+      title: "Match each real-world workload to the right caching setup",
+      scene: {
+        kind: "caching-choose",
+        fill: true,
+        expand: true,
+        promoteMoment: true,
+        sectionLabel: "When to pick which",
+        moments: [
+          {
+            label: "Case 1: Read-Heavy Product Catalogue → Cache-Aside + TTL Jitter",
+            html: true,
+            text:
+              rpPill("Pick Cache-Aside + Jitter", "ok") +
+              rpFlow("20k reads/s · Rare edits", "Cache-Aside + 60 s TTL ±10%", "ok") +
+              rpCard(
+                "tip",
+                "Think of it like…",
+                "Printing a <b>daily café menu</b> — customers read it thousands of times a day, and waiting 60 seconds for a typo fix is totally fine!",
+              ) +
+              rpCard(
+                "good",
+                "Why this wins",
+                "Simple, zero write-loss risk, and random TTL jitter stops 100,000 catalogue keys from expiring in the same second (avalanche).",
+              ) +
+              rpCard(
+                "what",
+                "When to switch later",
+                "If edits must appear within a second, add delete-after-commit on writes.",
+              ),
+          },
+          {
+            label: "Case 2: Flash-Sale Prices → Delete-After-Commit + Single-Flight",
+            html: true,
+            text:
+              rpPill("Pick Delete-After-Commit", "info") +
+              rpFlow("DB COMMIT → DEL key", "Next read refills via Single-Flight", "ok") +
+              rpCard(
+                "tip",
+                "Think of it like…",
+                "<b>Tearing down the old sale sign</b> the instant the price changes, and letting one clerk check the new price sheet while everyone else waits a split second.",
+              ) +
+              rpCard(
+                "good",
+                "Why this wins",
+                "Avoids the two-writer update race, bounds any rare slow-reader refill with a short TTL, and prevents a stampede right after each delete.",
+              ) +
+              rpCard(
+                "what",
+                "Watch out",
+                "Always commit to the database <i>before</i> deleting the Redis key — deleting first lets a concurrent reader refill the old price.",
+              ),
+          },
+          {
+            label: "Case 3: High-Write View Counters → Write-Behind (Batched)",
+            html: true,
+            text:
+              rpPill("Pick Write-Behind", "warn") +
+              rpFlow("100k increments/s", "INCR in Redis → Flush DB every 5 s", "ok") +
+              rpCard(
+                "tip",
+                "Think of it like…",
+                "Using a <b>tally clicker at a concert gate</b> and recording the total every 5 minutes — losing 3 seconds of clicks during a power blip won't hurt anyone!",
+              ) +
+              rpCard(
+                "good",
+                "Why this wins",
+                "Batching collapses 100,000 tiny writes into a handful of fast database updates while keeping user latency at ~1 ms.",
+              ) +
+              rpCard(
+                "bad",
+                "When NOT to use it",
+                "Never use Write-Behind for payments, inventory, or anything audited — switch to synchronous database writes there.",
+              ),
+          },
+          {
+            label: "Case 4: User Sessions & Carts at Scale → Cluster + Noeviction",
+            html: true,
+            text:
+              rpPill("Pick Cluster + noeviction", "ok") +
+              rpFlow("Exceeds 1 node RAM", "16,384 slots + Replicas + noeviction", "ok") +
+              rpCard(
+                "tip",
+                "Think of it like…",
+                "Giving <b>checked luggage its own dedicated, spacious locker room</b> instead of mixing suitcases into a coat rack that throws old coats away when full!",
+              ) +
+              rpCard(
+                "good",
+                "Why this wins",
+                "Redis Cluster shards memory across nodes with automatic replica failover, and <code>noeviction</code> (with memory alerts) ensures active shoppers are never randomly logged out.",
+              ) +
+              rpCard(
+                "what",
+                "When to switch later",
+                "If all sessions fit comfortably on one machine, Redis Sentinel is simpler. If carts must never lose a single item on failover, back them with your primary DB.",
+              ),
+          },
+        ],
+      },
+      text: ["Click each workload to see which caching pattern, eviction policy, and Redis topology fits best."],
+      learned: 5,
+    }),
+
+    base({
+      short: "Interview",
       tag: "RECAP",
-      title: "A short answer that shows your reasoning",
-      exchanges: recapDiagrams,
-      explain: [
-        {
-          label: "Evidence",
-          question: "What did the traces and sims show?",
-          example:
-            "Set raced to cache 12 against database 15 for up to 300 s. An async-replicated write vanished on failover. A dead cache sent 20,000/s to a 2,000/s database (illustrative).",
-          reasoning:
-            "Caches drift, replicas lag and a dead cache moves all load to the database. Each needs a bounded window and a plan.",
-        },
-        {
-          label: "Decision",
-          question: "How would the shop cache prices?",
-          example: "Read-heavy, with prices that must be right within seconds, on a Cluster.",
-          reasoning:
-            "Cache-aside with commit, then delete, and a TTL with jitter as backstop. allkeys-lfu for the cache, sessions in their own noeviction instance. Single-flight on miss, a small near-cache for hot keys, and a limiter to protect the database.",
-        },
-        {
-          label: "Change the choice",
-          question: "What if writes become 100,000 a second of counters?",
-          example: "A lost few seconds of counts is acceptable to the business.",
-          reasoning:
-            "Switch that data to write-behind. Keep prices on cache-aside. If a master's memory fills, shard with Cluster. Do not use write-behind for money.",
-        },
-        {
-          label: "Interview answer",
-          question: "How would you say it in 30 seconds?",
-          example:
-            "“Shared Redis, cache-aside: commit to the database, then delete the key, with a TTL as backstop. Eviction is allkeys-lfu for the cache; sessions get their own noeviction instance.”",
-          reasoning:
-            "Add: “Stampede, hot key, penetration and avalanche get single-flight, key copies, null caching and TTL jitter. Cluster uses 16384 slots; replication is async, so failover can lose the last writes. If Redis dies, I merge repeats, limit the database and restart warm.” Next: Consistent Hashing and Rate Limiting.",
-        },
-      ],
-      text: [
-        "“Shared Redis with cache-aside: commit to the database, then delete the key, with a TTL as backstop. allkeys-lfu for the cache; sessions in their own noeviction instance.”",
-        "“Single-flight, key copies, null caching and TTL jitter handle stampede, hot key, penetration and avalanche. Cluster shards over 16384 slots; replication is async. If Redis dies, I limit the database and restart warm.”",
-      ],
-      learned: 6,
-      metrics: { read: ["Delete, TTL"], window: ["Named, bounded"], risk: ["Cache outage"] },
+      title: "How to explain Distributed Caching & Redis in an interview",
+      scene: {
+        kind: "caching-interview",
+        fill: true,
+        expand: true,
+        promoteMoment: true,
+        sectionLabel: "Interview whiteboard",
+        moments: [
+          {
+            label: "Full flow",
+            html: true,
+            text:
+              rpPill("30-second answer", "ok") +
+              rpFlow("Caching Patterns", "Failures/TTL + Sentinel/Cluster", "ok") +
+              rpCard(
+                "tip",
+                "Think of it like…",
+                "<b>Sticky notes on your desk</b> (Caching Patterns), with a <b>bouncer and staggered timers</b> (Stampede & TTL guards), backed by <b>multiple checkout lanes</b> (Sentinel or Cluster)!",
+              ) +
+              rpCard(
+                "what",
+                "Say this in simple words",
+                "<i>“For caching patterns, I default to shared Redis with <b>Cache-Aside</b> (commit to the DB, then delete the key, plus a TTL backstop). I protect against failures using <b>single-flight</b> for stampedes, <b>TTL jitter</b> for avalanches, <b>null caching</b> for penetration, and <code>allkeys-lfu</code> for cache eviction (keeping sessions in a separate <code>noeviction</code> store). I start with <b>Sentinel</b> for failover and move to <b>Redis Cluster</b> (16,384 slots) when data outgrows one node.”</i>",
+              ) +
+              rpCard(
+                "why",
+                "Why interviewers love this",
+                "Covers all three pillars — Caching Patterns, Failures/TTL, and Sentinel/Cluster — in 30 crisp, jargon-free seconds.",
+              ),
+          },
+          {
+            label: "Q1 · Cache-Aside",
+            html: true,
+            text:
+              rpPill("Caching Patterns", "info") +
+              rpFlow("Cache-Aside vs Write-Through", "Safe default · Write-Behind for counters", "ok") +
+              rpCard(
+                "tip",
+                "Think of it like…",
+                "<b>Only writing sticky notes for numbers people actually ask for</b> (Cache-Aside) instead of copying every page of the phonebook upfront (Write-Through).",
+              ) +
+              rpCard(
+                "what",
+                "Say this in simple words",
+                "<i>“Among caching patterns, <b>Cache-Aside</b> is my default for read-heavy data like prices because it only caches hot keys, has zero write-loss risk, and pairs cleanly with a TTL backstop and stampede lock. I pick <b>Write-Behind</b> only for high-write counters where losing a few seconds on a Sentinel or Cluster crash is acceptable — never for money.”</i>",
+              ) +
+              rpCard(
+                "why",
+                "Why interviewers ask this",
+                "Checks whether you choose patterns by stale window and loss window rather than guessing.",
+              ),
+          },
+          {
+            label: "Q2 · Stampede",
+            html: true,
+            text:
+              rpPill("Failures · Stampede & TTL", "warn") +
+              rpFlow("Hot TTL expires", "Single-flight lock + TTL jitter", "ok") +
+              rpCard(
+                "tip",
+                "Think of it like…",
+                "<b>Sending one person into the kitchen</b> when a popular dish runs out instead of letting 500 diners rush the stove at once!",
+              ) +
+              rpCard(
+                "what",
+                "Say this in simple words",
+                "<i>“When a popular key's <b>TTL</b> expires, hundreds of Cache-Aside misses cause a <b>stampede</b> on the database. I add a <b>single-flight lock</b> so only 1 request queries the DB while others wait, add <b>±10% TTL jitter</b> to prevent mass avalanches, and use a 1-second local near-cache or key copies if a single hot key pins one Redis Cluster shard.”</i>",
+              ) +
+              rpCard(
+                "bad",
+                "Common fresher trap",
+                "Saying “I'll just add more Redis RAM or Sentinel replicas” — bigger RAM never fixes a stampede or a hot key!",
+              ),
+          },
+          {
+            label: "Q3 · Stale data",
+            html: true,
+            text:
+              rpPill("Invalidation · Update race", "info") +
+              rpFlow("DB COMMIT → DEL key", "TTL backstop bounds rare race", "ok") +
+              rpCard(
+                "tip",
+                "Think of it like…",
+                "<b>Ripping off the old price tag</b> after updating the register instead of letting two clerks overwrite each other's handwriting!",
+              ) +
+              rpCard(
+                "what",
+                "Say this in simple words",
+                "<i>“In Cache-Aside caching patterns, two writers calling <code>SET</code> can finish out of order and leave a stale price stuck until the <b>TTL</b> expires. Instead, I always <b>commit to the database first, then <code>DEL</code> the key</b> in Redis, and keep a short TTL as a safety net for any slow reader — even across Sentinel or Cluster failovers.”</i>",
+              ) +
+              rpCard(
+                "bad",
+                "Common fresher trap",
+                "Never delete the cache <i>before</i> committing to the DB — a concurrent read will immediately refill the old value!",
+              ),
+          },
+          {
+            label: "Q4 · Redis down?",
+            html: true,
+            text:
+              rpPill("Outage · Sentinel & Cluster", "bad") +
+              rpFlow("Redis dies (10x DB load)", "Coalesce + Shed + Warm restart", "ok") +
+              rpCard(
+                "tip",
+                "Think of it like…",
+                "<b>Putting up a velvet rope at the kitchen door</b> when the express counter closes — serving fewer people slowly beats burning down the whole restaurant!",
+              ) +
+              rpCard(
+                "what",
+                "Say this in simple words",
+                "<i>“If Redis Sentinel or Cluster goes down completely, Cache-Aside traffic jumps straight to the database (a 10x stampede!). First I <b>coalesce</b> repeated in-flight misses, then I <b>rate-limit and shed</b> excess requests below the DB's safe cap with a degraded fallback, and finally I do a <b>warm restart</b> with jittered TTLs so an empty cache doesn't re-trigger the crash.”</i>",
+              ) +
+              rpCard(
+                "why",
+                "Why interviewers ask this",
+                "Separates senior-thinking engineers who protect the database first from candidates who assume the cache never dies.",
+              ),
+          },
+        ],
+      },
+      text: ["Practice the 30-second pitch and all 4 interview follow-up questions covering Caching Patterns, Stampede/TTL, and Redis Cluster."],
+      learned: 5,
     }),
   ],
 };

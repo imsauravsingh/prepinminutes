@@ -33,6 +33,22 @@ import {
   IndexingPoolScene,
 } from "./IndexingScene";
 import {
+  CachingChooseScene,
+  CachingClusterScene,
+  CachingEvictionScene,
+  CachingInterviewScene,
+  CachingPatternsScene,
+  CachingPillarsScene,
+} from "./CachingScene";
+import {
+  RateLimitAdmissionScene,
+  RateLimitAlgosScene,
+  RateLimitChooseScene,
+  RateLimitDistributedScene,
+  RateLimitInterviewScene,
+  RateLimitPillarsScene,
+} from "./RateLimitScene";
+import {
   StorageBlockScene,
   StorageChooseScene,
   StorageFileScene,
@@ -361,6 +377,104 @@ export type StepScene =
       promoteMoment?: boolean;
       sectionLabel?: string;
       moments: { label: string; text: string; html?: boolean }[];
+    }
+  /** Distributed Caching (Redis) interactive scenes. */
+  | {
+      kind: "caching-pillars";
+      fill?: boolean;
+      expand?: boolean;
+      promoteMoment?: boolean;
+      sectionLabel?: string;
+      moments: { label: string; text: string; html?: boolean }[];
+    }
+  | {
+      kind: "caching-patterns";
+      fill?: boolean;
+      expand?: boolean;
+      promoteMoment?: boolean;
+      sectionLabel?: string;
+      moments: { label: string; text: string; html?: boolean }[];
+    }
+  | {
+      kind: "caching-eviction";
+      fill?: boolean;
+      expand?: boolean;
+      promoteMoment?: boolean;
+      sectionLabel?: string;
+      moments: { label: string; text: string; html?: boolean }[];
+    }
+  | {
+      kind: "caching-cluster";
+      fill?: boolean;
+      expand?: boolean;
+      promoteMoment?: boolean;
+      sectionLabel?: string;
+      moments: { label: string; text: string; html?: boolean }[];
+    }
+  | {
+      kind: "caching-choose";
+      fill?: boolean;
+      expand?: boolean;
+      promoteMoment?: boolean;
+      sectionLabel?: string;
+      moments: { label: string; text: string; html?: boolean }[];
+    }
+  | {
+      kind: "caching-interview";
+      fill?: boolean;
+      expand?: boolean;
+      promoteMoment?: boolean;
+      sectionLabel?: string;
+      moments: { label: string; text: string; html?: boolean }[];
+    }
+  /** Rate Limiting & Admission Control interactive scenes. */
+  | {
+      kind: "ratelimit-pillars";
+      fill?: boolean;
+      expand?: boolean;
+      promoteMoment?: boolean;
+      sectionLabel?: string;
+      moments: { label: string; text: string; html?: boolean }[];
+    }
+  | {
+      kind: "ratelimit-algos";
+      fill?: boolean;
+      expand?: boolean;
+      promoteMoment?: boolean;
+      sectionLabel?: string;
+      moments: { label: string; text: string; html?: boolean }[];
+    }
+  | {
+      kind: "ratelimit-distributed";
+      fill?: boolean;
+      expand?: boolean;
+      promoteMoment?: boolean;
+      sectionLabel?: string;
+      moments: { label: string; text: string; html?: boolean }[];
+    }
+  | {
+      kind: "ratelimit-admission";
+      fill?: boolean;
+      expand?: boolean;
+      promoteMoment?: boolean;
+      sectionLabel?: string;
+      moments: { label: string; text: string; html?: boolean }[];
+    }
+  | {
+      kind: "ratelimit-choose";
+      fill?: boolean;
+      expand?: boolean;
+      promoteMoment?: boolean;
+      sectionLabel?: string;
+      moments: { label: string; text: string; html?: boolean }[];
+    }
+  | {
+      kind: "ratelimit-interview";
+      fill?: boolean;
+      expand?: boolean;
+      promoteMoment?: boolean;
+      sectionLabel?: string;
+      moments: { label: string; text: string; html?: boolean }[];
     };
 type Fact = { name: string; value: string; bad?: boolean };
 
@@ -472,6 +586,18 @@ export function StepPicture({ scene, at, onPick }: { scene: StepScene; at: numbe
   if (scene.kind === "indexing-nplus1") return <IndexingNplus1Scene at={i} onPick={onPick} />;
   if (scene.kind === "indexing-pool") return <IndexingPoolScene at={i} onPick={onPick} />;
   if (scene.kind === "indexing-interview") return <IndexingInterviewScene at={i} onPick={onPick} />;
+  if (scene.kind === "caching-pillars") return <CachingPillarsScene at={i} onPick={onPick} />;
+  if (scene.kind === "caching-patterns") return <CachingPatternsScene at={i} onPick={onPick} />;
+  if (scene.kind === "caching-eviction") return <CachingEvictionScene at={i} onPick={onPick} />;
+  if (scene.kind === "caching-cluster") return <CachingClusterScene at={i} onPick={onPick} />;
+  if (scene.kind === "caching-choose") return <CachingChooseScene at={i} onPick={onPick} />;
+  if (scene.kind === "caching-interview") return <CachingInterviewScene at={i} onPick={onPick} />;
+  if (scene.kind === "ratelimit-pillars") return <RateLimitPillarsScene at={i} onPick={onPick} />;
+  if (scene.kind === "ratelimit-algos") return <RateLimitAlgosScene at={i} onPick={onPick} />;
+  if (scene.kind === "ratelimit-distributed") return <RateLimitDistributedScene at={i} onPick={onPick} />;
+  if (scene.kind === "ratelimit-admission") return <RateLimitAdmissionScene at={i} onPick={onPick} />;
+  if (scene.kind === "ratelimit-choose") return <RateLimitChooseScene at={i} onPick={onPick} />;
+  if (scene.kind === "ratelimit-interview") return <RateLimitInterviewScene at={i} onPick={onPick} />;
   const f = DRAIN[Math.min(i, DRAIN.length - 1)];
   const facts: Fact[] = [
     { name: "Node A connections", value: fmt(f.a.n) },

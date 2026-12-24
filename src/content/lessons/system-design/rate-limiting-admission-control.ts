@@ -1,19 +1,31 @@
-import type { ExchangeDiagram, Lesson, LessonStep } from "@/components/lessons/types";
+import type { Lesson, LessonStep } from "@/components/lessons/types";
 import type { LiveSim, TraceSim } from "@/components/sim/types";
 
 /*
- * Rate Limiter, Throttling & Admission Control. The candidate leaves able to pick a limit key and place, compare the five algorithms,
- * compute allow/reject decisions, build a correct distributed limiter on Redis, answer limited clients and decide fail-open vs
- * fail-closed, and say why a request-rate limit is not a concurrency limit.
- * Engines per step (owner's pattern): 1 overview · 2 exchanges + columns · 3 simChapters (trace x3) · 4 PrepSim trace ·
- * 5 exchanges + explain · 6 PrepSim live · 7 PrepCompare · 8 exchanges + explain recap.
- * All numbers are illustrative.
+ * Rate Limiter, Throttling & Admission Control.
+ * Core-concepts-first 6-step fresher-friendly blueprint:
+ *   1 3 Pillars       · Why limit traffic, Rate Limiter (per-user), Admission Control (server load)
+ *   2 Algorithms      · Fixed Window, Sliding Window, Token Bucket, Leaky Bucket
+ *   3 Distributed     · Race condition, Atomic Redis (INCR/Lua), Local+Global batching, Fail-open vs Fail-closed
+ *   4 Admission Ctrl  · Slow downstream & Little's Law, In-flight cap, Priority load shedding, 429 vs 503
+ *   5 Choose          · Match real workloads to the right guard & algorithm
+ *   6 Interview       · Interactive whiteboard Q&As covering algorithms, Redis+Lua, Redis outage, and 429 vs 503
+ * Preserves MODEL, BOUNDARY_SIM, SLIDING_SIM, BUCKET_SIM, REDIS_SIM, ADMIT, and ADMIT_SIM exports verbatim.
  */
 const base = (s: Omit<LessonStep, "show" | "metrics"> & Partial<Pick<LessonStep, "show" | "metrics">>): LessonStep => ({
   show: [],
   metrics: {},
   ...s,
 });
+
+const rpCard = (kind: "what" | "why" | "good" | "bad" | "tip", label: string, body: string) =>
+  `<div class="rp-card" data-kind="${kind}"><small>${label}</small>${body}</div>`;
+const rpFlow = (left: string, right: string, tone: "ok" | "bad" | "warn" | "info" = "info") =>
+  `<div class="rp-flow"><code>${left}</code><span aria-hidden="true">→</span><code${
+    tone === "ok" || tone === "bad" || tone === "warn" ? ` class="rp-out-${tone}"` : ""
+  }>${right}</code></div>`;
+const rpPill = (text: string, tone: "ok" | "bad" | "warn" | "info" = "info") =>
+  `<span class="rp-pill" data-tone="${tone}">${text}</span>`;
 
 /** Step 3 maths, recomputed by the check. */
 export const MODEL = {
@@ -281,526 +293,688 @@ export const ADMIT_SIM: LiveSim = {
   ],
 };
 
-const exchanges = {
-  fixed: {
-    name: "Fixed window",
-    topology: {
-      nodes: [
-        [65, 40, "Burst A", "100 at 00:59.5"],
-        [282, 40, "Window 1", "count 100"],
-        [65, 135, "Burst B", "100 at 01:00.5"],
-        [282, 135, "Window 2", "count 100"],
-      ],
-      edges: [
-        [0, 1, "allowed"],
-        [2, 3, "allowed"],
-      ],
-      description:
-        "The counter resets at 01:00, so both bursts are allowed: 200 requests in 1 second at a limit of 100 per minute.",
-    },
-    takeaway: "Fixed window: one counter, cheap, but up to 2x the limit across a boundary.",
-  },
-  token: {
-    name: "Token bucket",
-    topology: {
-      nodes: [
-        [65, 40, "Client"],
-        [282, 40, "Bucket", "10, +2/s"],
-        [282, 135, "Service"],
-      ],
-      edges: [
-        [0, 1, "request"],
-        [1, 2, "if token"],
-      ],
-      description:
-        "Each request takes one token. The bucket refills 2 per second up to 10, so a quiet client can burst up to 10.",
-    },
-    takeaway: "Token bucket: two values per key, bursts up to capacity, steady rate over time.",
-  },
-  leaky: {
-    name: "Leaky bucket",
-    topology: {
-      nodes: [
-        [65, 40, "Client"],
-        [282, 40, "Queue", "holds 10"],
-        [282, 135, "Service", "2 per second"],
-      ],
-      edges: [
-        [0, 1, "request"],
-        [1, 2, "drain"],
-      ],
-      description: "Requests wait in a queue of 10 and leave at 2 per second. A full queue drops the rest.",
-    },
-    takeaway: "Leaky bucket: smooth output for a fixed-rate downstream, at the cost of waiting.",
-  },
-  search429: {
-    name: "429 on public search",
-    caller: "Client",
-    service: "Gateway limiter",
-    messages: [
-      { direction: "send", label: "GET /search · 101st request, 45 s into the minute" },
-      { direction: "receive", label: "429 Too Many Requests · Retry-After: 15 (60 - 45)" },
-    ],
-    takeaway: "Tell the client when to come back: Retry-After in seconds. Well-behaved clients wait and add jitter.",
-  },
-  checkout429: {
-    name: "429 on checkout",
-    caller: "Client",
-    service: "Checkout limiter",
-    messages: [
-      { direction: "send", label: "POST /checkout · bucket empty" },
-      { direction: "receive", label: "429 · Retry-After: 1 (next token in 0.5 s, rounded up)" },
-    ],
-    takeaway: "An empty bucket refilling 2 per second has a token in 0.5 s. Retry-After uses whole seconds, so say 1.",
-  },
-  place: {
-    name: "Gateway vs service",
-    topology: {
-      nodes: [
-        [65, 40, "Gateway", "per key"],
-        [282, 40, "Service", "per resource"],
-        [65, 135, "Client"],
-      ],
-      edges: [
-        [2, 0, "request"],
-        [0, 1, "passed"],
-      ],
-      description:
-        "The gateway applies coarse per-key and per-IP limits before work starts. The service applies per-resource or cost-based limits it alone can see.",
-    },
-    takeaway: "Gateway for coarse per-key limits. Service for per-resource or cost-based limits.",
-  },
-} satisfies Record<string, ExchangeDiagram>;
-
-const recapDiagrams: ExchangeDiagram[] = [
-  {
-    name: "Final design: limit at the edge, cap work inside",
-    wide: true,
-    topology: {
-      width: 600,
-      height: 240,
-      nodes: [
-        [70, 150, "Client"],
-        [250, 150, "Gateway", "local bucket"],
-        [250, 40, "Redis", "global count"],
-        [480, 150, "Service", "20 slots"],
-      ],
-      edges: [
-        [0, 1, "request"],
-        [1, 2, "INCR"],
-        [1, 3, "admitted"],
-      ],
-      description:
-        "The client calls the gateway. The gateway spends tokens from a local bucket and refills them from Redis in batches. Admitted requests reach the service, which caps work in flight at 20 slots.",
-    },
-    takeaway: "Rate limit by key at the edge. Concurrency limit by slots inside.",
-  },
-  {
-    name: "Limited client",
-    caller: "Client",
-    service: "Gateway",
-    messages: [
-      { direction: "send", label: "POST /login · over 5 per minute" },
-      { direction: "receive", label: "429 · Retry-After: 30" },
-    ],
-    takeaway: "Always say 429 with Retry-After. A silent drop makes clients retry harder.",
-  },
-  {
-    name: "Redis down",
-    caller: "Gateway",
-    service: "Redis",
-    messages: [
-      { direction: "send", label: "INCR login:ip:account · no answer in 20 ms" },
-      { direction: "receive", label: "Fallback: local bucket decides. Browsing fails open, login fails closed" },
-    ],
-    takeaway: "Decide the failure mode per route before the outage, not during it.",
-  },
-];
-
-const OVERVIEW = base({
-  short: "Start here",
-  tag: "PROBLEM",
-  title: "Let good traffic in, stop the rest",
-  overview: {
-    title: "How does the shop API stay up under abuse?",
-    context:
-      "Four pressures hit the shop API: a scraper at 500 requests per second on public search, a brute-force attacker on login, one noisy partner using the whole shared budget, and a cost spike from an expensive endpoint. Ask who the caller is, what one request costs, and what happens if the limiter fails.",
-    options: [
-      {
-        name: "No limit",
-        interaction: "Every request is served.",
-        useWhen: "A private tool with a few trusted callers.",
-        poorFit: "A public API.",
-        example: "A scraper at 500 req/s starves normal shoppers.",
-        benefit: "Nothing to build.",
-        cost: "One bad caller can take everyone down.",
-        limitation: "No protection, no fairness.",
-      },
-      {
-        name: "Static block list",
-        interaction: "Known bad addresses are refused.",
-        useWhen: "A known attacker with a fixed address.",
-        poorFit: "Rotating botnets and shared addresses.",
-        example: "Block 203.0.113.9 after the first scrape.",
-        benefit: "Cheap and simple.",
-        cost: "Someone must notice and update it.",
-        limitation: "Always reacts after the damage.",
-      },
-      {
-        name: "Per-key limit",
-        interaction: "Count requests per key and reject above a rate.",
-        useWhen: "Any public API with identifiable callers.",
-        poorFit: "A slow dependency that overloads at a low rate.",
-        example: "100 requests per minute per API key.",
-        benefit: "Fair share, automatic.",
-        cost: "A counter per key, shared across gateways.",
-        limitation: "Counts requests, not work in progress.",
-      },
-      {
-        name: "Limit plus admission control",
-        interaction: "Rate limit by key, and cap in-flight work.",
-        useWhen: "A dependency can slow down, such as payments.",
-        poorFit: "A tiny internal tool.",
-        example: "20 slots, 15 reserved for checkout.",
-        benefit: "Protects from slow dependencies and keeps checkout alive.",
-        cost: "More to tune and explain.",
-        limitation: "Reserved slots can sit idle.",
-      },
-    ],
-    stages: [
-      { label: "Identify", summary: "Pick the key: IP, account, API key or endpoint." },
-      { label: "Count", summary: "Track usage with an algorithm and a store." },
-      { label: "Decide", summary: "Allow, delay or reject; open or closed on failure." },
-      { label: "Respond", summary: "Send 429 with Retry-After." },
-    ],
-    comparisons: [
-      {
-        label: "Choose the key",
-        question: "Who exactly are you limiting?",
-        cases: [
-          {
-            situation: "A scraper hits public search at 500 req/s with one API key.",
-            choice: "Limit by API key",
-            path: ["Request", "Key lookup", "100 per minute"],
-            benefit: "Stops that caller; others are unaffected.",
-            cost: "A new key evades it, so key signup needs care.",
-          },
-          {
-            situation: "An attacker tries passwords on one account, 5 tries per minute allowed.",
-            choice: "Limit by IP plus account",
-            path: ["Request", "IP and account", "5 per minute"],
-            benefit: "Stops one IP guessing on one account. Add a lower global cap per account to stop many IPs.",
-            cost: "Two keys to store and a lock-out risk.",
-          },
-        ],
-        exercise: {
-          prompt: "Login brute force from 200 office users behind one shared NAT address. Which key?",
-          choices: [
-            {
-              label: "IP only",
-              consequence:
-                "All 200 users share one address, so a few failed logins block the whole office. A botnet rotating IPs gets through.",
-            },
-            {
-              label: "Account only",
-              consequence: "Stops guessing on one account, but an attacker can lock any user out by guessing on purpose.",
-            },
-            {
-              label: "IP plus account",
-              consequence:
-                "The best fit: limit each account per IP, with a lower global cap per account. One office does not block another.",
-            },
-          ],
-        },
-      },
-    ],
-  },
-  text: [
-    "A limit protects the shop four ways: <b>abuse</b> (scrapers, brute force), <b>fairness</b> (one noisy partner), <b>cost</b> (an expensive endpoint) and <b>protection</b> (the system stays up).",
-    "Every limiter picks a <b>key</b>, a <b>place</b> and an <b>answer</b>. Compare four approaches, then pick the key for the exercise. IP alone fails behind a shared NAT.",
-  ],
-  metrics: { ask: ["Who and how much?"], algo: ["—"], fail: ["—"] },
-  learned: 0,
-});
-
 export const rateLimitingLesson: Lesson = {
   slug: "rate-limiting-admission-control",
   title: "Rate Limiter, Throttling & Admission Control",
-  subtitle: "Pick a key, count with the right algorithm, share it across servers, answer politely and cap work in flight.",
+  subtitle: "Stop abuse with per-user rate limits, share counts atomically in Redis, and protect servers with admission control.",
   level: "Intermediate",
-  minutes: 14,
-  nodes: [
-    { id: "client", label: "Client", shape: "hex", color: "client", icon: "users", u: 0, v: 4, size: 1.0 },
-    { id: "gate", label: "Gateway", sub: "limiter", shape: "hex", color: "lb", icon: "server", u: 6, v: 4, size: 1.0 },
-  ],
-  links: [{ a: "client", b: "gate" }],
-  metricsSpec: [
-    { id: "ask", label: "Ask", icon: "activity" },
-    { id: "algo", label: "Algorithm", icon: "gauge" },
-    { id: "fail", label: "Watch for", icon: "alert" },
-  ],
+  minutes: 12,
+  noLegend: true,
+  nodes: [],
+  links: [],
+  metricsSpec: [],
   learn: [
-    "Say why a system limits traffic and choose the limit key and the place",
-    "Compare fixed window, sliding log, sliding window counter, token bucket and leaky bucket",
-    "Work out allow and reject decisions for three algorithms",
-    "Design a distributed limiter on Redis and name its failure modes",
-    "Answer limited clients and choose fail-open or fail-closed, throttle or reject",
-    "Tell admission control from rate limiting",
+    "Tell per-user rate limiting apart from server-load admission control using everyday mental models",
+    "Compare Fixed Window, Sliding Window, Token Bucket, and Leaky Bucket—and pick the right one for bursts",
+    "Prevent race conditions and hot keys across multiple gateways using atomic Redis Lua scripts and local batches",
+    "Cap live in-flight work, shed low-priority traffic during slowdowns, and return polite 429 vs 503 responses",
+    "Answer common interview follow-ups on algorithms, distributed Redis races, fail-open vs fail-closed, and 429 vs 503",
   ],
   steps: [
-    OVERVIEW,
+    base({
+      short: "3 Pillars",
+      tag: "PROBLEM",
+      title: "3 guards that keep your API standing under heavy traffic",
+      scene: {
+        kind: "ratelimit-pillars",
+        fill: true,
+        expand: true,
+        promoteMoment: true,
+        sectionLabel: "3 traffic guards",
+        moments: [
+          {
+            label: "1 · Why Limit Traffic",
+            html: true,
+            text:
+              rpPill("Stop abuse · Stay fair", "warn") +
+              rpFlow("500 req/s scraper", "Starves normal shoppers", "bad") +
+              rpCard(
+                "tip",
+                "Think of it like…",
+                "A <b>popular bakery with no line rules</b>. If one person orders 500 croissants at once, the oven melts down and every regular customer walks out hungry!",
+              ) +
+              rpCard(
+                "what",
+                "4 problems limits solve",
+                "They stop <b>abuse</b> (scrapers and password-guessing bots), keep things <b>fair</b> (one noisy partner can't hog the whole app), control <b>cloud bills</b> (expensive AI/search endpoints), and keep the system <b>alive</b>.",
+              ) +
+              rpCard(
+                "good",
+                "First question to ask",
+                "<b>Who are you counting?</b> Pick the right key: API key for partners, or <b>IP + account</b> for login (IP alone blocks a whole office sharing one Wi-Fi router, known as a shared NAT).",
+              ),
+          },
+          {
+            label: "2 · Rate Limiter (Per-User)",
+            html: true,
+            text:
+              rpPill("Quota per caller · 429", "info") +
+              rpFlow("Caller key", "Max 100 requests / min", "ok") +
+              rpCard(
+                "tip",
+                "Think of it like…",
+                "An <b>amusement park punch card</b>. Every guest gets 10 ride punches per hour—once your card is full, you wait until the next hour while everyone else keeps riding!",
+              ) +
+              rpCard(
+                "what",
+                "What it is",
+                "A traffic guard at your front door (<b>API Gateway</b>) that counts how many requests each caller sends over time—like <code>100 req/min</code> per API key. Over-limit callers get <b>429 Too Many Requests</b>.",
+              ) +
+              rpCard(
+                "bad",
+                "Blind spot",
+                "A rate limit only counts how fast requests <i>arrive</i>—it has no idea if your database or payment provider suddenly got 5× slower!",
+              ),
+          },
+          {
+            label: "3 · Admission Control (Load)",
+            html: true,
+            text:
+              rpPill("Server health · 503", "ok") +
+              rpFlow("Live work = 20 slots", "Shed extras before crash", "ok") +
+              rpCard(
+                "tip",
+                "Think of it like…",
+                "A <b>restaurant fire-code occupancy sign</b>: max 20 diners seated inside at once. Even if guests arrive politely, no one else enters until a table opens—and VIP checkout tables stay reserved!",
+              ) +
+              rpCard(
+                "what",
+                "What it is",
+                "A safety cap inside your service that limits <b>live in-flight requests</b> (concurrency slots). When the server is full, it drops cheap requests fast (<i>load shedding</i>) with <b>503 Service Unavailable</b> so checkout stays fast.",
+              ) +
+              rpCard(
+                "why",
+                "Why you need both",
+                "<b>Rate limiting</b> protects you from greedy callers. <b>Admission control</b> protects your servers from melting when a downstream dependency slows down.",
+              ),
+          },
+        ],
+      },
+      text: ["Compare why traffic limits exist, how per-user Rate Limiting works, and why Admission Control caps live server load."],
+      learned: 1,
+    }),
+
     base({
       short: "Algorithms",
       tag: "TECHNIQUE",
-      title: "Five ways to count",
-      exchanges: [exchanges.fixed, exchanges.token, exchanges.leaky],
-      text: [
-        "At a limit of <b>100 per minute</b>, the five algorithms differ in memory per key, burst behaviour and accuracy. Open <b>Comparison table</b> and reveal each row.",
-        "Fixed window is cheapest but lets a burst through at the boundary. Sliding log is exact but stores every timestamp. Token bucket and leaky bucket are <b>not</b> the same: one allows bursts, the other smooths output.",
-      ],
-      learned: 1,
-      metrics: { ask: ["How much memory?"], algo: ["Five options"], fail: ["Boundary burst"] },
-      board: {
-        mode: "columns",
-        prompt: "Five algorithms at 100 per minute",
-        columns: [
-          { id: "mem", label: "Memory per key" },
-          { id: "burst", label: "Bursts" },
-          { id: "acc", label: "Exact?" },
-          { id: "best", label: "Best for" },
-        ],
-        cards: [
-          { id: "m1", text: "1 counter", col: "mem" },
-          { id: "m2", text: "Up to 100 times", col: "mem" },
-          { id: "m3", text: "2 counters", col: "mem" },
-          { id: "m4", text: "2 values", col: "mem" },
-          { id: "m5", text: "A queue", col: "mem" },
-          { id: "b1", text: "2x at the edge", col: "burst" },
-          { id: "b2", text: "None above the limit", col: "burst" },
-          { id: "b3", text: "Small", col: "burst" },
-          { id: "b4", text: "Up to capacity", col: "burst" },
-          { id: "b5", text: "None, output is smooth", col: "burst" },
-          { id: "a1", text: "Exact per window only", col: "acc" },
-          { id: "a2", text: "Exact", col: "acc" },
-          { id: "a3", text: "Close, not exact", col: "acc" },
-          { id: "a4", text: "Exact average rate", col: "acc" },
-          { id: "a5", text: "Exact output rate", col: "acc" },
-          { id: "f1", text: "Simple quotas", col: "best" },
-          { id: "f2", text: "Login, small limits", col: "best" },
-          { id: "f3", text: "Public API at scale", col: "best" },
-          { id: "f4", text: "Legit bursty users", col: "best" },
-          { id: "f5", text: "Fixed-rate target", col: "best" },
-        ],
-        compare: {
-          rows: ["Fixed window", "Sliding log", "Sliding window counter", "Token bucket", "Leaky bucket"],
-          reveal: true,
-          guided: true,
-          notes: [
-            "One counter per window. The counter resets, so 100 at the end plus 100 at the start is 200 in 1 s.",
-            "Stores a timestamp per allowed request. Exact, but memory grows with the limit.",
-            "Weights the previous window: two counters, close to exact.",
-            "Tokens refill at a fixed rate. A full bucket allows a burst up to capacity.",
-            "Requests queue and leave at a fixed rate. Smooth for the next system, slower for the caller.",
-          ],
-          summary: {
-            title: "Say the trade-off",
-            points: [
-              "Fixed window: cheap, boundary burst. Sliding log: exact, memory heavy.",
-              "Sliding counter: cheap and close. Token bucket: bursts allowed.",
-              "Leaky bucket: smooth output, added waiting.",
-            ],
+      title: "4 ways to count requests without letting bursts break your app",
+      scene: {
+        kind: "ratelimit-algos",
+        fill: true,
+        expand: true,
+        promoteMoment: true,
+        sectionLabel: "Counting algorithms",
+        moments: [
+          {
+            label: "Algo 1: Fixed Window (Cheap, But 2× Edge Burst!)",
+            html: true,
+            text:
+              rpPill("1 counter · Boundary bug", "warn") +
+              rpFlow("100 at :59 + 100 at :00", "200 in 1 second!", "bad") +
+              rpCard(
+                "tip",
+                "Think of it like…",
+                "A <b>cookie jar that resets every hour on the dot</b>. A sneaky kid eats 100 cookies at 1:59 PM and 100 more at 2:00 PM—200 cookies in two minutes!",
+              ) +
+              rpCard(
+                "what",
+                "How it works",
+                "Keep one tiny counter per clock minute (e.g., <code>limit = 100/min</code>). Super cheap in memory, but when the clock flips from <code>00:59</code> to <code>01:00</code>, the counter resets to zero—letting up to <b>2× the limit</b> slip through right across the edge.",
+              ) +
+              rpCard(
+                "good",
+                "Best for",
+                "Simple internal quotas where a short double-burst won't hurt your backend.",
+              ),
           },
-        },
+          {
+            label: "Algo 2: Sliding Window (Exact Log vs Weighted Counter)",
+            html: true,
+            text:
+              rpPill("No boundary burst", "info") +
+              rpFlow("84 × 75% + 36", "Est = 99 (< 100 → Allow)", "ok") +
+              rpCard(
+                "tip",
+                "Think of it like…",
+                "Checking the <b>last 60 seconds on a moving stopwatch</b> instead of resetting at the top of the minute—no midnight loophole!",
+              ) +
+              rpCard(
+                "what",
+                "Two flavors",
+                "<b>Sliding Log</b> saves every request timestamp (100% exact, great for tight 5/min login caps, but uses more memory). <b>Sliding Window Counter</b> keeps just 2 numbers (previous minute + current minute) and blends them by overlap time—tiny memory and nearly exact!",
+              ) +
+              rpCard(
+                "good",
+                "Best for",
+                "<b>Sliding Log</b> for strict login security; <b>Sliding Window Counter</b> for millions of public API keys.",
+              ),
+          },
+          {
+            label: "Algo 3: Token Bucket (Friendly Bursts + Steady Refill)",
+            html: true,
+            text:
+              rpPill("Most popular · Bursts OK", "ok") +
+              rpFlow("14 burst (cap 10, +2/s)", "10 Allowed · 4 get 429", "ok") +
+              rpCard(
+                "tip",
+                "Think of it like…",
+                "An <b>arcade token jar</b> that holds up to 10 tokens and drips in 2 fresh tokens every second. A quiet user builds up 10 tokens and can click fast in a burst, then settles to 2 per second!",
+              ) +
+              rpCard(
+                "what",
+                "How it works",
+                "Store only <b>2 values per user</b> (current tokens + last refill time). Each request spends 1 token; if the jar is empty, reply immediately with <b>429 Too Many Requests</b> and <code>Retry-After: 1</code> (telling the client to wait 1 second).",
+              ) +
+              rpCard(
+                "why",
+                "Why APIs love it",
+                "Real humans click in short bursts and then pause. Token Bucket feels natural while still enforcing a strict long-term average rate.",
+              ),
+          },
+          {
+            label: "Algo 4: Leaky Bucket (Smooth Steady Drip)",
+            html: true,
+            text:
+              rpPill("Smooth output · Adds wait", "info") +
+              rpFlow("Spiky 14 requests", "Queue 10 · Drain 2/s", "warn") +
+              rpCard(
+                "tip",
+                "Think of it like…",
+                "A <b>funnel with a tiny hole at the bottom</b>. No matter how fast you pour water in, it drips out at one calm, steady pace—and overflows if the funnel fills up!",
+              ) +
+              rpCard(
+                "what",
+                "How it works",
+                "Incoming requests wait in a fixed-size queue (say 10 slots) and leave at a strict steady rate (2/sec). Extra requests past the queue size are dropped.",
+              ) +
+              rpCard(
+                "bad",
+                "Trade-off vs Token Bucket",
+                "Protects fragile fixed-rate partners (like a legacy payment bank), but queuing adds <b>extra waiting time (latency)</b> for callers.",
+              ),
+          },
+        ],
       },
+      flowOverview: {
+        buttonLabel: "View full flow",
+        title: "Per-Request Rate Limit Decision Flow",
+        subtitle: "How the gateway checks a caller's quota and either forwards the request or replies politely with 429.",
+        chain: ["Request", "Check quota", "Allow (200) or Reject (429)"],
+        items: [
+          { badge: "Arrive", label: "Request hits the API Gateway", detail: "Extract the limit key (API key, user ID, or IP + account for login).", tone: "info" },
+          { badge: "Check", label: "Run the chosen algorithm (e.g., Token Bucket)", detail: "Refill tokens based on elapsed time and check if at least 1 token is available.", tone: "info" },
+          { badge: "Allow", label: "Token available → forward to backend (200 OK)", detail: "Deduct 1 token and attach remaining quota headers so the client knows its budget.", tone: "ok" },
+          { badge: "Reject", label: "Bucket empty → stop at the edge (429)", detail: "Return 429 Too Many Requests with Retry-After seconds so the backend does zero wasted work.", tone: "warn" },
+        ],
+      },
+      text: ["Step through Fixed Window, Sliding Window, Token Bucket, and Leaky Bucket to see how each handles bursts and memory."],
+      learned: 2,
     }),
+
     base({
-      short: "Do the maths",
+      short: "Distributed",
       tag: "TECHNIQUE",
-      title: "Compute the decision",
-      simChapters: [
-        {
-          label: "Boundary burst",
-          instruction: "Press the arrow through 4 frames. Fixed window vs sliding log at 100 per minute.",
-          sim: BOUNDARY_SIM,
-        },
-        {
-          label: "Sliding counter",
-          instruction: "Press the arrow through 3 frames. Weight the previous window, add the current one.",
-          sim: SLIDING_SIM,
-        },
-        {
-          label: "Buckets",
-          instruction: "Press the arrow through 4 frames. 14 requests at once, then 6 after 3 s.",
-          sim: BUCKET_SIM,
-        },
-      ],
-      text: [
-        "Three short traces, <b>press the arrow</b> in each. All numbers are illustrative.",
-        "<b>1</b>: fixed window allows 200 in 1 s; sliding log allows 100. <b>2</b>: estimate 84 x 45/60 + 36 = 99, so allow. <b>3</b>: token bucket allows 10 and rejects 4, then allows 6 after 3 s. Leaky bucket queues 10 and drops 4.",
-      ],
+      title: "Many gateways, one shared limit (without races or melting Redis)",
+      scene: {
+        kind: "ratelimit-distributed",
+        fill: true,
+        expand: true,
+        promoteMoment: true,
+        sectionLabel: "Distributed limiter",
+        moments: [
+          {
+            label: "Distributed 1: The Race Condition (Read, Then Write)",
+            html: true,
+            text:
+              rpPill("Race bug · Over limit!", "bad") +
+              rpFlow("GW A & B both read 99", "Both write 100 → 101 allowed!", "bad") +
+              rpCard(
+                "tip",
+                "Think of it like…",
+                "<b>Two bouncers at two doors checking the same clipboard</b>. Both glance at <i>99 inside</i> at the exact same second, both let 1 more guest in, and both write <i>100</i>—now 101 people are inside!",
+              ) +
+              rpCard(
+                "what",
+                "Why it happens",
+                "When 3 gateways share one counter in <b>Redis</b> (a fast shared in-memory counter store) using separate <code>GET</code> and <code>SET</code> commands, two requests arriving together read the same old count and overwrite each other (a <i>race condition</i>).",
+              ) +
+              rpCard(
+                "bad",
+                "Under heavy bots",
+                "A bot blasting 100 parallel requests can sneak way past your limit before the counter catches up.",
+              ),
+          },
+          {
+            label: "Distributed 2: One-Step Atomic Check (Redis INCR & Lua)",
+            html: true,
+            text:
+              rpPill("Atomic · Zero races", "ok") +
+              rpFlow("3 Gateways → Redis Lua", "100 Allow · 101 Reject", "ok") +
+              rpCard(
+                "tip",
+                "Think of it like…",
+                "A <b>single turnstile clicker</b> that only lets one person click through at a time—no two bouncers can ever read the same number!",
+              ) +
+              rpCard(
+                "what",
+                "How to fix it",
+                "For simple counters, use Redis <b>atomic INCR</b> (adds 1 and returns the new number in one unbreakable step, plus <code>EXPIRE 60</code> to auto-reset after 60 s). For Token Bucket, run read + refill + deduct inside <b>one Redis Lua script</b> (a tiny script that runs completely inside Redis as one atomic unit).",
+              ) +
+              rpCard(
+                "good",
+                "Interview keyword",
+                "Always say <i>“atomic Redis Lua script”</i>—it eliminates both the race condition and extra network round trips!",
+              ),
+          },
+          {
+            label: "Distributed 3: Hot Key Relief (Local Batch + Global Redis)",
+            html: true,
+            text:
+              rpPill("96% fewer Redis calls", "info") +
+              rpFlow("4 Gateways × 25 batch", "1 Redis call per 25 reqs", "ok") +
+              rpCard(
+                "tip",
+                "Think of it like…",
+                "Instead of every cashier walking to the bank vault for <b>every single dollar</b>, each cashier grabs a <b>$25 stack of tokens</b> and hands them out locally until the stack runs low!",
+              ) +
+              rpCard(
+                "what",
+                "The hot-key problem",
+                "If one viral IP sends 50,000 req/s to a single Redis key, that one Redis shard (single Redis server slice) overloads. With <b>local + global batching</b>, each gateway pulls 25 tokens at once from Redis—cutting Redis traffic down to 4%.",
+              ) +
+              rpCard(
+                "bad",
+                "Trade-off to mention",
+                "You accept a tiny bit of looseness (up to 1 batch of slack per gateway) in exchange for massive speed and lower Redis load.",
+              ),
+          },
+          {
+            label: "Distributed 4: When Redis Goes Down (Fail-Open vs Fail-Closed)",
+            html: true,
+            text:
+              rpPill("Decide per route!", "warn") +
+              rpFlow("Redis timeout (20 ms)", "Browse: Open · Login: Closed", "warn") +
+              rpCard(
+                "tip",
+                "Think of it like…",
+                "If the <b>ticket scanner breaks at a mall</b>, you wave shoppers into the open food court (<i>fail open</i>), but you keep the jewelry vault locked (<i>fail closed</i>)!",
+              ) +
+              rpCard(
+                "what",
+                "How real teams handle outages",
+                "Set a tight Redis timeout (like 20 ms) and fall back to a <b>local in-memory bucket</b> on each gateway. For public browsing/search, <b>fail open</b> so you don't take the store down. For login/payments, <b>fail closed</b> (or strict local cap) so attackers can't brute-force.",
+              ) +
+              rpCard(
+                "why",
+                "Why interviewers ask this",
+                "Proves you never let a helper component like Redis become a single point of failure for the entire site.",
+              ),
+          },
+        ],
+      },
+      flowOverview: {
+        buttonLabel: "View full flow",
+        title: "Distributed Rate Limiter Flow Across 3 Gateways",
+        subtitle: "How multiple gateways share one accurate global limit in Redis without race conditions or hot-key meltdowns.",
+        chain: ["3 Gateways", "Atomic Redis check", "Accurate global limit"],
+        items: [
+          { badge: "Edge", label: "Traffic lands across 3 API Gateways", detail: "Load balancer spreads the same user's requests across multiple gateway servers.", tone: "info" },
+          { badge: "Atomic", label: "Gateway runs 1-step Redis Lua script (or INCR)", detail: "Refill, check, and deduct happen atomically inside Redis—zero GET-then-SET races.", tone: "ok" },
+          { badge: "Scale", label: "Optional local batching for hot keys", detail: "Grab 25 tokens at a time per gateway to cut Redis calls by 96% under massive traffic.", tone: "info" },
+          { badge: "Fallback", label: "Per-route policy if Redis times out", detail: "Fail open (local fallback) for browsing; fail closed (strict cap) for login & payments.", tone: "warn" },
+        ],
+      },
+      text: ["See how distributed gateways avoid Redis race conditions, survive hot keys with local batches, and handle Redis outages."],
       learned: 3,
-      metrics: { ask: ["Allow or reject?"], algo: ["Do the sum"], fail: ["Off-by-one"] },
     }),
+
     base({
-      short: "Shared limiter",
+      short: "Admission Ctrl",
       tag: "TECHNIQUE",
-      title: "Many gateways, one count",
-      sim: REDIS_SIM,
-      text: [
-        "Several gateways must share one count. The trace has <b>7 frames</b>: <b>press the arrow</b>. Numbers are illustrative.",
-        "GET then SET races: both read 99 and both allow, true count 101. <b>Atomic INCR</b> (or one Lua script) returns 100 and 101, so the second is rejected. A hot key overloads one shard; a <b>local plus global</b> split cuts Redis calls to 1 per 25 requests.",
-      ],
+      title: "Admission Control: cap live work when dependencies slow down",
+      scene: {
+        kind: "ratelimit-admission",
+        fill: true,
+        expand: true,
+        promoteMoment: true,
+        sectionLabel: "Admission control",
+        moments: [
+          {
+            label: "Admission 1: Why Rate Limits Fail During a Slowdown",
+            html: true,
+            text:
+              rpPill("Rate limit blind spot", "bad") +
+              rpFlow("100 req/s × 1.0 s slow", "100 live in flight → Timeouts!", "bad") +
+              rpCard(
+                "tip",
+                "Think of it like…",
+                "A <b>car wash that lets 1 car enter every minute</b>. Normally each wash takes 12 seconds (fine!). If the soap machine slows down to 1 minute, cars pile up out onto the highway even though the arrival rate never changed!",
+              ) +
+              rpCard(
+                "what",
+                "The simple math (Little's Law)",
+                "<code>Live in-flight work = request rate × latency</code>. At 100 req/s and 0.2 s payments, only <b>20 requests</b> are live at once. When payments slow to 1 s, the exact same 100 req/s creates <b>100 live requests</b>—filling every worker thread until 80% time out!",
+              ) +
+              rpCard(
+                "why",
+                "Key takeaway",
+                "Rate limiting watches the <i>front door speed</i>; it cannot see that the <i>kitchen is backed up</i>.",
+              ),
+          },
+          {
+            label: "Admission 2: Cap In-Flight Work (Concurrency Slots)",
+            html: true,
+            text:
+              rpPill("20 live slots · Fast reject", "ok") +
+              rpFlow("Slot 21 arrives", "Reject in 5 ms (503) — No queue!", "ok") +
+              rpCard(
+                "tip",
+                "Think of it like…",
+                "Handing out <b>20 physical pagers at a busy diner</b>. When all 20 pagers are in use, the host politely tells the 21st guest right away instead of making them wait 45 minutes for cold food!",
+              ) +
+              rpCard(
+                "what",
+                "How concurrency limits work",
+                "Cap the service at <b>20 in-flight requests</b> (concurrency limit). Admitted requests finish cleanly in 1 s, while excess requests are rejected in <b>5 ms</b> instead of hanging for 5 seconds and crashing memory.",
+              ) +
+              rpCard(
+                "good",
+                "Big win",
+                "Your server stays healthy at 100% steady output instead of collapsing into a timeout spiral.",
+              ),
+          },
+          {
+            label: "Admission 3: Priority Lanes (Shed Cheap Calls, Save Checkout)",
+            html: true,
+            text:
+              rpPill("Load shedding · Save revenue", "ok") +
+              rpFlow("Browse flood (85 req/s)", "15 Checkout ✓ · 5 Browse · Drop rest", "ok") +
+              rpCard(
+                "tip",
+                "Think of it like…",
+                "An <b>airport security checkpoint</b> during a holiday rush: keep the express lane open for passengers whose flights board in 10 minutes, while non-urgent visitors wait!",
+              ) +
+              rpCard(
+                "what",
+                "How priority shedding works",
+                "If all 20 slots are shared, a flood of browsing traffic starves paying customers (checkout drops to 3/15!). Reserve <b>15 slots for checkout</b> and <b>5 for browse</b>—dropping cheap calls (<i>load shedding</i>) so 100% of checkouts succeed.",
+              ) +
+              rpCard(
+                "why",
+                "Interview gold",
+                "Tag every request with a priority tier (<code>critical</code>, <code>normal</code>, <code>bulk</code>) so admission control always sheds the cheapest work first.",
+              ),
+          },
+          {
+            label: "Admission 4: Answer Politely (429 vs 503 + Retry-After)",
+            html: true,
+            text:
+              rpPill("429 vs 503 + Jitter", "info") +
+              rpFlow("Reject + Retry-After", "Client backs off + random jitter", "ok") +
+              rpCard(
+                "tip",
+                "Think of it like…",
+                "Saying <b>“Come back in 15 seconds”</b> instead of slamming the door silently—silent drops make impatient users mash the refresh button even harder!",
+              ) +
+              rpCard(
+                "what",
+                "Pick the right status code",
+                "Return <b>429 Too Many Requests</b> when <i>this caller</i> exceeded their quota (rate limit). Return <b>503 Service Unavailable</b> when <i>the server</i> is overloaded (admission control). Always include <code>Retry-After</code> in whole seconds.",
+              ) +
+              rpCard(
+                "good",
+                "Stop retry storms",
+                "Tell clients to add a tiny random delay (<i>jitter</i>) on top of <code>Retry-After</code> so 10,000 waiting apps don't stampede back at the exact same millisecond!",
+              ),
+          },
+        ],
+      },
+      flowOverview: {
+        buttonLabel: "View full flow",
+        title: "Admission Control & Priority Load Shedding Flow",
+        subtitle: "How an in-flight concurrency cap drops cheap calls in 5 ms so paying checkout traffic stays alive during a slowdown.",
+        chain: ["Spike", "In-flight cap full", "Shed cheap calls", "Protect checkout"],
+        items: [
+          { badge: "Spike", label: "Payment slows down or browse traffic floods in", detail: "Live in-flight work rises (in-flight = rate × latency) even if requests/sec stays flat.", tone: "warn" },
+          { badge: "Cap", label: "20 in-flight concurrency slots fill up", detail: "Admission gate tracks active work right now—not just requests per minute.", tone: "info" },
+          { badge: "Shed", label: "Cheap browse calls rejected fast in 5 ms (503)", detail: "Low-priority traffic is shed with Retry-After before it can bloat queues or memory.", tone: "warn" },
+          { badge: "Protect", label: "15 reserved slots keep checkout 100% healthy", detail: "Paying customers still complete orders smoothly while the downstream recovers.", tone: "ok" },
+        ],
+      },
+      text: ["See why a rate limit alone fails when payments slow down, and how concurrency slots and priority shedding protect checkout."],
       learned: 4,
-      metrics: { ask: ["Who counts?"], algo: ["INCR or Lua"], fail: ["Race, hot key"] },
     }),
-    base({
-      short: "Answer them",
-      tag: "TECHNIQUE",
-      title: "What does the limited client get?",
-      exchanges: [exchanges.search429, exchanges.checkout429, exchanges.place],
-      explain: [
-        {
-          label: "Login brute force",
-          question: "Five tries a minute on one account. Key, place, and what if Redis dies?",
-          example: "Key IP plus account, 5 per minute, at the gateway. Pressure: a brute-force attacker.",
-          reasoning:
-            "IP alone fails: a shared NAT blocks a whole office and a botnet rotates IPs. <b>Fail closed</b> or use a strict local fallback: open means no protection exactly when someone attacks.",
-        },
-        {
-          label: "Scraper on search",
-          question: "A scraper hits public search. What does it get back?",
-          example: "Key API key, 100 per minute, at the gateway. It is at 45 s into the window.",
-          reasoning:
-            "<b>429</b> with <b>Retry-After: 15</b> (60 - 45). Fail <b>open</b> here: if the limiter breaks, browsing should keep working. Reject, do not queue: queuing a scraper wastes memory.",
-        },
-        {
-          label: "Checkout burst",
-          question: "A legit shopper bursts 14 requests. Throttle or reject?",
-          example: "Key user, token bucket 10 with +2/s, empty after the burst.",
-          reasoning:
-            "<b>Reject</b> with 429 and <b>Retry-After: 1</b> (0.5 s rounded up) when the user can retry. <b>Throttle</b> (delay or queue) when the client cannot, at the cost of latency. A cost spike on one expensive endpoint is limited by endpoint, in the service.",
-        },
-        {
-          label: "Noisy partner",
-          question: "One partner uses the shared budget. Key and place?",
-          example: "Key the partner's API key, quota per tier (free vs paid), enforced at the gateway.",
-          reasoning:
-            "The gateway sees the key before any work starts. Send <b>X-RateLimit-*</b> headers (de facto, not a standard) so the partner sees the quota. Per-resource and cost-based limits belong in the service.",
-        },
-      ],
-      text: [
-        "A limited client should get <b>429 Too Many Requests</b> and a <b>Retry-After</b> in seconds. Reject, or <b>throttle</b> by delaying. Decide <b>fail-open</b> or <b>fail-closed</b> per route.",
-        "Open <b>Worked example</b> and read the four cases. Keys by pressure: scraper by API key, login by IP plus account, partner by API key, cost spike by endpoint.",
-      ],
-      learned: 5,
-      metrics: { ask: ["What to say?"], algo: ["429 + Retry-After"], fail: ["Open or closed"] },
-    }),
-    base({
-      short: "Cap in-flight",
-      tag: "TECHNIQUE",
-      title: "A rate limit is not enough",
-      sim: ADMIT_SIM,
-      text: [
-        "Numbers are <b>illustrative</b>. In-flight = rate x latency. Checkout takes 0.2 s, so 20 slots serve 100 per second (20 / 0.2). Try the switches in order.",
-        "When payment slows to 1 s, the same 100/s means <b>100</b> in flight (100 x 1) and queues and timeouts follow. A <b>concurrency limit of 20</b> rejects the excess fast. With a browse flood, <b>15</b> slots for checkout and <b>5</b> for browse protect checkout.",
-        "Next: Backpressure and Load Shedding, Circuit Breaker and Bulkhead.",
-      ],
-      learned: 6,
-      metrics: { ask: ["How many in flight?"], algo: ["Slots"], fail: ["Slow dependency"] },
-    }),
+
     base({
       short: "Choose",
       tag: "SOLUTION",
-      title: "Which algorithm for which job?",
-      compare: {
-        subject: "The shop",
-        question: "What matters most: exactness, scale, bursts or a fixed downstream rate?",
-        cases: [
+      title: "Which guard & algorithm fits your real-world traffic?",
+      scene: {
+        kind: "ratelimit-choose",
+        fill: true,
+        expand: true,
+        promoteMoment: true,
+        sectionLabel: "When to pick which",
+        moments: [
           {
-            title: "Login attacks",
-            signal: "5 tries per minute per account",
-            bestFit: "Sliding log",
-            situation: "Attackers guess passwords on one account.",
-            rationale:
-              "Small limits need exact counts. A fixed counter would allow 10 tries across a boundary. Memory for 5 timestamps per key is cheap.",
-            reconsider: "If the limit grows to thousands, move to a sliding window counter.",
+            label: "Case 1: Login Brute Force (5 tries/min) → Sliding Window Log",
+            html: true,
+            text:
+              rpPill("Pick Sliding Log + IP & Account", "info") +
+              rpFlow("Login 5/min", "Exact timestamps · Fail closed", "ok") +
+              rpCard(
+                "tip",
+                "Think of it like…",
+                "A <b>strict bank PIN pad</b> that counts every single wrong guess in the last 60 seconds—no resetting at the top of the minute!",
+              ) +
+              rpCard(
+                "good",
+                "Why this wins",
+                "Storing 5 timestamps per key costs almost zero memory and stops the 2× boundary burst (10 tries in 1 s). Key by <b>IP + account</b> (plus a low per-account cap) so one shared office NAT doesn't lock out coworkers.",
+              ) +
+              rpCard(
+                "what",
+                "Outage policy",
+                "<b>Fail closed</b> (or use a strict local cap) if Redis dies—never leave login wide open during an attack.",
+              ),
           },
           {
-            title: "Public API fairness",
-            signal: "Millions of keys, 100 per minute",
-            bestFit: "Sliding window counter",
-            situation: "Many API keys, each with the same fair share.",
-            rationale: "Two counters per key and no boundary burst. Accept an approximation.",
-            reconsider: "If billing needs exact counts, count usage separately.",
+            label: "Case 2: Public API Fairness (Millions of Keys) → Sliding Window Counter",
+            html: true,
+            text:
+              rpPill("Pick Sliding Window Counter", "ok") +
+              rpFlow("Millions of API keys", "2 counters/key · No 2× edge", "ok") +
+              rpCard(
+                "tip",
+                "Think of it like…",
+                "Tracking <b>just last minute's and this minute's tally</b> on a tiny sticky note—light enough to scale to millions of users!",
+              ) +
+              rpCard(
+                "good",
+                "Why this wins",
+                "Uses only 2 counters per key (huge memory savings over Sliding Log) while smoothing away Fixed Window's 2× boundary burst.",
+              ) +
+              rpCard(
+                "what",
+                "When to switch later",
+                "If strict billing requires 100% exact per-request counts, log usage asynchronously for billing separate from rate limiting.",
+              ),
           },
           {
-            title: "Checkout with real bursts",
-            signal: "Legit bursts of about 10",
-            bestFit: "Token bucket",
-            situation: "Shoppers click fast, then go quiet.",
-            rationale: "Allows a burst up to capacity and a steady rate over time. Accept bursts reaching the service.",
-            reconsider: "If the service cannot take a burst, add a concurrency limit.",
+            label: "Case 3: Bursty Shopper Checkout → Token Bucket + Redis Lua",
+            html: true,
+            text:
+              rpPill("Pick Token Bucket", "ok") +
+              rpFlow("Cap 10, +2/s refill", "Allows legit bursts · 429 excess", "ok") +
+              rpCard(
+                "tip",
+                "Think of it like…",
+                "Giving real shoppers a <b>small burst allowance</b> for rapid page loads without letting a bot hammer checkout forever.",
+              ) +
+              rpCard(
+                "good",
+                "Why this wins",
+                "Only 2 values per key, handles natural human bursts gracefully, and runs race-free in Redis with one atomic Lua script (plus local batching for hot keys).",
+              ) +
+              rpCard(
+                "what",
+                "Watch out",
+                "Token Bucket still passes bursts of size 10 straight to your service—pair it with Admission Control if downstream can slow down.",
+              ),
           },
           {
-            title: "Fixed-rate target",
-            signal: "Payment takes 2 per second",
-            bestFit: "Leaky bucket or concurrency limit",
-            situation: "A downstream that must see a steady stream.",
-            rationale: "Smooth output protects it. Accept added latency while requests wait.",
-            reconsider: "If callers cannot wait, reject with 429 instead.",
+            label: "Case 4: Slow Payment Downstream → Admission Control (Reserved Slots)",
+            html: true,
+            text:
+              rpPill("Pick Admission Control", "warn") +
+              rpFlow("20 live slots", "15 Checkout ✓ · 5 Browse · 503 rest", "ok") +
+              rpCard(
+                "tip",
+                "Think of it like…",
+                "Putting a <b>live headcount cap inside the restaurant</b> with reserved tables for VIP orders whenever the kitchen slows down!",
+              ) +
+              rpCard(
+                "good",
+                "Why this wins",
+                "A per-minute rate limit cannot save you when latency jumps 5×. Capping live in-flight slots rejects excess work in 5 ms (<code>503</code>) and keeps checkout healthy.",
+              ) +
+              rpCard(
+                "what",
+                "Extra credit",
+                "In production, combine both: <b>Token Bucket at the gateway</b> for caller fairness + <b>Admission Control in the service</b> for overload survival.",
+              ),
           },
         ],
       },
-      text: [
-        "Pick by the signal: how exact, how many keys, how bursty, what is downstream. Select each case and say the cost you accept.",
-        "Rate limiting counts requests. Admission control caps work in flight. Many systems use both.",
-      ],
-      learned: 6,
-      metrics: { ask: ["Fit the job"], algo: ["Name the cost"], fail: ["Over-engineering"] },
+      text: ["Click each real-world scenario to match it with the right rate-limiting algorithm or admission control guard."],
+      learned: 5,
     }),
+
     base({
-      short: "Interview answer",
+      short: "Interview",
       tag: "RECAP",
-      title: "A short answer that shows your reasoning",
-      exchanges: recapDiagrams,
-      explain: [
-        {
-          label: "Evidence",
-          question: "What did the traces show?",
-          example:
-            "Fixed window allowed 200 in 1 s at a limit of 100 per minute, GET then SET let 101 through, and a 100/s rate limit still had 100 in flight when payment slowed to 1 s (illustrative).",
-          reasoning:
-            "Each simple design has a failure: boundary bursts, races, and slow dependencies. Name the failure when you pick a design.",
-        },
-        {
-          label: "Decision",
-          question: "What would you build?",
-          example: "A public shop API on several gateways.",
-          reasoning:
-            "Token bucket per key at the gateway, refilled from Redis in batches of 25 tokens (one atomic Lua script or INCR), 429 with Retry-After, and a 20-slot concurrency limit with 15 reserved for checkout.",
-        },
-        {
-          label: "Change the choice",
-          question: "What if Redis is down for 30 s?",
-          example: "Browsing and login both rely on the shared count.",
-          reasoning:
-            "Fail open allows everything and leaves login unprotected. Fail closed rejects everything and takes the shop down. Use a local fallback bucket per node, open for browsing and strict for login.",
-        },
-        {
-          label: "Interview answer",
-          question: "How would you say it in 30 seconds?",
-          example:
-            "“I pick a key per threat: API key for partners, IP plus account for login. At the gateway I run a token bucket, with atomic counts in Redis and a local batch to keep calls low.”",
-          reasoning:
-            "Add the rest: “Limited clients get 429 with Retry-After. If Redis fails I fall back to local buckets, open for browsing and closed for login. I also cap in-flight work, because a rate limit does not protect against a slow dependency.” Next: Backpressure and Load Shedding, Circuit Breaker and Bulkhead.",
-        },
-      ],
-      text: [
-        "“I pick a key per threat and run a token bucket at the gateway, with atomic counts in Redis and a local batch to keep Redis calls low. Limited clients get 429 with Retry-After.”",
-        "“If Redis fails, a local fallback decides: open for browsing, closed for login. I also cap in-flight work and reserve slots for checkout, since a rate limit does not protect against a slow dependency.”",
-      ],
-      learned: 6,
-      metrics: { ask: ["Key, place, answer"], algo: ["Token bucket"], fail: ["Redis down"] },
+      title: "How to explain Rate Limiting & Admission Control in an interview",
+      scene: {
+        kind: "ratelimit-interview",
+        fill: true,
+        expand: true,
+        promoteMoment: true,
+        sectionLabel: "Interview whiteboard",
+        moments: [
+          {
+            label: "Full flow: Rate Limiter + Redis Lua + Admission Control",
+            html: true,
+            text:
+              rpPill("30-second answer", "ok") +
+              rpFlow("Gateway (Token Bucket)", "Redis Lua → Service (20 slots)", "ok") +
+              rpCard(
+                "tip",
+                "Think of it like…",
+                "A <b>punch card at the front gate</b> (per-user Rate Limiter) backed by one <b>shared atomic clicker</b> (Redis + Lua) plus a <b>20-seat occupancy cap inside</b> (Admission Control)!",
+              ) +
+              rpCard(
+                "what",
+                "Say this in simple words",
+                "<i>“I use two layers. At the API Gateway, I run a <b>Token Bucket</b> (or <b>Sliding Window Counter</b> for huge public APIs) keyed by API key or IP+account, backed by <b>Distributed Redis + Lua</b> so multiple gateways share one atomic count. Inside the service, I add <b>Admission Control</b> with reserved concurrency slots so a slow downstream never takes checkout down.”</i>",
+              ) +
+              rpCard(
+                "why",
+                "Why interviewers love this",
+                "You immediately separate caller fairness (Rate Limiting) from server survival (Admission Control) and show real distributed-systems judgment!",
+              ),
+          },
+          {
+            label: "Q1 · Algorithm? Token Bucket vs Sliding Window",
+            html: true,
+            text:
+              rpPill("Pick by burst & memory", "info") +
+              rpFlow("Bursts → Token Bucket", "Strict/Scale → Sliding Window", "ok") +
+              rpCard(
+                "tip",
+                "Think of it like…",
+                "Picking between an <b>arcade token jar</b> (Token Bucket for friendly bursts) and a <b>moving 60-second stopwatch</b> (Sliding Window for strict fairness without the Fixed Window 2× edge bug).",
+              ) +
+              rpCard(
+                "what",
+                "Say this in simple words",
+                "<i>“For most APIs I default to <b>Token Bucket</b> (2 values per key, allows short real-user bursts, enforces steady rate) executed atomically in <b>Distributed Redis + Lua</b>. For strict small limits like 5/min login I use <b>Sliding Window Log</b>, for millions of keys <b>Sliding Window Counter</b>, and for slow downstream protection I still pair it with <b>Admission Control</b>.”</i>",
+              ) +
+              rpCard(
+                "bad",
+                "Common fresher trap",
+                "Don't confuse Token Bucket (allows bursts up to capacity) with Leaky Bucket (queues requests to smooth output, adding latency)!",
+              ),
+          },
+          {
+            label: "Q2 · Race cond: Multiple Gateways Sharing One Limit",
+            html: true,
+            text:
+              rpPill("Atomic Redis + Lua", "ok") +
+              rpFlow("GET+SET (Race!)", "1 Lua script + Local batch ✓", "ok") +
+              rpCard(
+                "tip",
+                "Think of it like…",
+                "Replacing two bouncers sharing a messy clipboard with <b>one atomic turnstile</b>—and letting each door grab a 25-ticket stack if one celebrity user creates a hot key!",
+              ) +
+              rpCard(
+                "what",
+                "Say this in simple words",
+                "<i>“Separate <code>GET</code> and <code>SET</code> calls race across gateways—two servers read 99 and both allow. I run my <b>Token Bucket</b> or <b>Sliding Window</b> check inside a single <b>Distributed Redis + Lua</b> script (or atomic <code>INCR</code>). For hot keys at 50k req/s, gateways pull local batches (e.g., 25 tokens) from Redis, while <b>Admission Control</b> protects backend slots.”</i>",
+              ) +
+              rpCard(
+                "why",
+                "Why interviewers ask this",
+                "Tests whether you think about concurrency across multiple stateless gateways and single-shard Redis hot keys.",
+              ),
+          },
+          {
+            label: "Q3 · Redis down? Fail-Open vs Fail-Closed",
+            html: true,
+            text:
+              rpPill("Per-route fallback", "warn") +
+              rpFlow("Redis timeout (20 ms)", "Browse: Open · Login: Closed", "warn") +
+              rpCard(
+                "tip",
+                "Think of it like…",
+                "If the ticket scanner breaks, keep the <b>public store open</b> with a local clicker, but keep the <b>login vault locked</b>!",
+              ) +
+              rpCard(
+                "what",
+                "Say this in simple words",
+                "<i>“Never let <b>Distributed Redis + Lua</b> take the whole site down. I set a tight ~20 ms timeout and fall back to a local in-memory <b>Token Bucket</b> or <b>Sliding Window</b> per gateway: <b>fail open</b> for browsing/search so revenue keeps flowing, <b>fail closed</b> (or strict local cap) for login/payments—while in-service <b>Admission Control</b> still caps live load.”</i>",
+              ) +
+              rpCard(
+                "bad",
+                "Common fresher trap",
+                "Never give a blanket “always fail open” or “always fail closed” answer—always decide per route by business and security risk!",
+              ),
+          },
+          {
+            label: "Q4 · 429 vs 503: Rate Limiting vs Admission Control",
+            html: true,
+            text:
+              rpPill("Caller quota vs Server load", "ok") +
+              rpFlow("429 (Your quota)", "503 (Server full) + Retry-After", "ok") +
+              rpCard(
+                "tip",
+                "Think of it like…",
+                "<b>429</b> says <i>“You used all your ride tickets”</i> (Rate Limiter). <b>503</b> says <i>“The rollercoaster is full right now—come back in a moment”</i> (Admission Control)!",
+              ) +
+              rpCard(
+                "what",
+                "Say this in simple words",
+                "<i>“I return <b>429 Too Many Requests</b> when a caller hits their <b>Token Bucket</b> or <b>Sliding Window</b> quota tracked in <b>Distributed Redis + Lua</b>. I return <b>503 Service Unavailable</b> when <b>Admission Control</b> sheds excess traffic because live in-flight slots are full (like a slow payment API)—always with <code>Retry-After</code> plus random jitter.”</i>",
+              ) +
+              rpCard(
+                "good",
+                "Extra credit detail",
+                "Mentioning Little's Law (<code>in-flight = rate × latency</code>) and reserved slots for checkout instantly signals senior-level clarity!",
+              ),
+          },
+        ],
+      },
+      text: ["Practice the 30-second pitch and all 4 interview follow-up questions on algorithms, Redis races, outages, and 429 vs 503."],
+      learned: 5,
     }),
   ],
 };
