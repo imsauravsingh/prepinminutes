@@ -59,6 +59,7 @@ import { encryptionLesson } from "./system-design/encryption-data-security";
 import { threatModelingLesson } from "./system-design/threat-modeling-defense";
 import { multiRegionLesson } from "./system-design/multi-region-architecture";
 import { disasterRecoveryLesson } from "./system-design/disaster-recovery-rpo-rto";
+import { interviewApproachLesson } from "./system-design/design-interview-approach";
 
 /** Lessons keyed by curriculum topic slug. */
 const LESSONS: Record<string, Lesson> = {
@@ -122,6 +123,7 @@ const LESSONS: Record<string, Lesson> = {
   [threatModelingLesson.slug]: threatModelingLesson,
   [multiRegionLesson.slug]: multiRegionLesson,
   [disasterRecoveryLesson.slug]: disasterRecoveryLesson,
+  [interviewApproachLesson.slug]: interviewApproachLesson,
 };
 
 export function getLesson(topicSlug: string | null | undefined): Lesson | null {

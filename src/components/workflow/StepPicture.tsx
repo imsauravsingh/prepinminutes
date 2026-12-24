@@ -277,6 +277,22 @@ import {
   DrTiersScene,
 } from "./DrScene";
 import {
+  ApproachChooseScene,
+  ApproachInterviewScene,
+  ApproachMinutesScene,
+  ApproachPillarsScene,
+  ApproachSignalsScene,
+  ApproachSizingScene,
+} from "./ApproachScene";
+import {
+  UrlArchScene,
+  UrlChooseScene,
+  UrlDecisionsScene,
+  UrlInterviewScene,
+  UrlPillarsScene,
+  UrlSizingScene,
+} from "./UrlShortenerScene";
+import {
   StorageBlockScene,
   StorageChooseScene,
   StorageFileScene,
@@ -2092,6 +2108,104 @@ export type StepScene =
       promoteMoment?: boolean;
       sectionLabel?: string;
       moments: { label: string; text: string; html?: boolean }[];
+    }
+  /** System Design Interview Approach interactive scenes. */
+  | {
+      kind: "approach-pillars";
+      fill?: boolean;
+      expand?: boolean;
+      promoteMoment?: boolean;
+      sectionLabel?: string;
+      moments: { label: string; text: string; html?: boolean }[];
+    }
+  | {
+      kind: "approach-minutes";
+      fill?: boolean;
+      expand?: boolean;
+      promoteMoment?: boolean;
+      sectionLabel?: string;
+      moments: { label: string; text: string; html?: boolean }[];
+    }
+  | {
+      kind: "approach-sizing";
+      fill?: boolean;
+      expand?: boolean;
+      promoteMoment?: boolean;
+      sectionLabel?: string;
+      moments: { label: string; text: string; html?: boolean }[];
+    }
+  | {
+      kind: "approach-signals";
+      fill?: boolean;
+      expand?: boolean;
+      promoteMoment?: boolean;
+      sectionLabel?: string;
+      moments: { label: string; text: string; html?: boolean }[];
+    }
+  | {
+      kind: "approach-choose";
+      fill?: boolean;
+      expand?: boolean;
+      promoteMoment?: boolean;
+      sectionLabel?: string;
+      moments: { label: string; text: string; html?: boolean }[];
+    }
+  | {
+      kind: "approach-interview";
+      fill?: boolean;
+      expand?: boolean;
+      promoteMoment?: boolean;
+      sectionLabel?: string;
+      moments: { label: string; text: string; html?: boolean }[];
+    }
+  /** Design a URL Shortener interactive scenes. */
+  | {
+      kind: "url-pillars";
+      fill?: boolean;
+      expand?: boolean;
+      promoteMoment?: boolean;
+      sectionLabel?: string;
+      moments: { label: string; text: string; html?: boolean }[];
+    }
+  | {
+      kind: "url-sizing";
+      fill?: boolean;
+      expand?: boolean;
+      promoteMoment?: boolean;
+      sectionLabel?: string;
+      moments: { label: string; text: string; html?: boolean }[];
+    }
+  | {
+      kind: "url-architecture";
+      fill?: boolean;
+      expand?: boolean;
+      promoteMoment?: boolean;
+      sectionLabel?: string;
+      moments: { label: string; text: string; html?: boolean }[];
+    }
+  | {
+      kind: "url-decisions";
+      fill?: boolean;
+      expand?: boolean;
+      promoteMoment?: boolean;
+      sectionLabel?: string;
+      moments: { label: string; text: string; html?: boolean }[];
+    }
+  | {
+      kind: "url-choose";
+      fill?: boolean;
+      expand?: boolean;
+      promoteMoment?: boolean;
+      sectionLabel?: string;
+      moments: { label: string; text: string; html?: boolean }[];
+    }
+  | {
+      kind: "url-interview";
+      fill?: boolean;
+      expand?: boolean;
+      promoteMoment?: boolean;
+      sectionLabel?: string;
+      moments: { label: string; text: string; html?: boolean }[];
     };
 type Fact = { name: string; value: string; bad?: boolean };
 
@@ -2385,6 +2499,18 @@ export function StepPicture({ scene, at, onPick }: { scene: StepScene; at: numbe
   if (scene.kind === "dr-drills") return <DrDrillsScene at={i} onPick={onPick} />;
   if (scene.kind === "dr-choose") return <DrChooseScene at={i} onPick={onPick} />;
   if (scene.kind === "dr-interview") return <DrInterviewScene at={i} onPick={onPick} />;
+  if (scene.kind === "approach-pillars") return <ApproachPillarsScene at={i} onPick={onPick} />;
+  if (scene.kind === "approach-minutes") return <ApproachMinutesScene at={i} onPick={onPick} />;
+  if (scene.kind === "approach-sizing") return <ApproachSizingScene at={i} onPick={onPick} />;
+  if (scene.kind === "approach-signals") return <ApproachSignalsScene at={i} onPick={onPick} />;
+  if (scene.kind === "approach-choose") return <ApproachChooseScene at={i} onPick={onPick} />;
+  if (scene.kind === "approach-interview") return <ApproachInterviewScene at={i} onPick={onPick} />;
+  if (scene.kind === "url-pillars") return <UrlPillarsScene at={i} onPick={onPick} />;
+  if (scene.kind === "url-sizing") return <UrlSizingScene at={i} onPick={onPick} />;
+  if (scene.kind === "url-architecture") return <UrlArchScene at={i} onPick={onPick} />;
+  if (scene.kind === "url-decisions") return <UrlDecisionsScene at={i} onPick={onPick} />;
+  if (scene.kind === "url-choose") return <UrlChooseScene at={i} onPick={onPick} />;
+  if (scene.kind === "url-interview") return <UrlInterviewScene at={i} onPick={onPick} />;
   const f = DRAIN[Math.min(i, DRAIN.length - 1)];
   const facts: Fact[] = [
     { name: "Node A connections", value: fmt(f.a.n) },

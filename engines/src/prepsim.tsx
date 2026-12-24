@@ -1,6 +1,6 @@
 import { enginePage, pick, player } from "./shared/page";
 import type { Lesson } from "@/components/lessons/types";
-import { urlShortenerLesson } from "@/content/lessons/system-design/url-shortener";
+import { URL_SHORTENER_DEMO } from "@/content/lessons/system-design/url-shortener";
 import { FAILURE_SIM, RACE_SIM } from "@/content/lessons/system-design/distributed-caching-redis";
 
 const cacheSimsLesson: Lesson = {
@@ -49,8 +49,8 @@ live:  { v: 1, kind: "live", title, nodes, paths: [{ id, label, weight, hops, ms
 check with validateSim (src/components/sim/validate.ts). Numbers are illustrative.`,
   files: ["src/components/sim/PrepSim.tsx", "src/components/sim/types.ts", "src/components/sim/validate.ts"],
   demos: [
-    player("Trace", "Press Next to move one frame.", pick(urlShortenerLesson, "Trace", (s) => s.sim?.kind === "trace")),
-    player("Live traffic", "Requests keep flowing. Use the switches.", pick(urlShortenerLesson, "Live traffic", (s) => s.sim?.kind === "live")),
+    player("Trace", "Press Next to move one frame.", pick(URL_SHORTENER_DEMO, "Trace", (s) => s.sim?.kind === "trace")),
+    player("Live traffic", "Requests keep flowing. Use the switches.", pick(URL_SHORTENER_DEMO, "Live traffic", (s) => s.sim?.kind === "live")),
     player("Cache: trace and live", "Two more real examples.", cacheSimsLesson),
   ],
 });

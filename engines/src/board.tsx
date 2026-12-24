@@ -2,7 +2,7 @@ import { enginePage, pick, player } from "./shared/page";
 import type { LessonStep } from "@/components/lessons/types";
 import { cachingFundamentalsLesson } from "@/content/lessons/system-design/caching-fundamentals";
 import { spofRedundancyLesson } from "@/content/lessons/system-design/spof-redundancy";
-import { urlShortenerLesson } from "@/content/lessons/system-design/url-shortener";
+import { URL_SHORTENER_DEMO } from "@/content/lessons/system-design/url-shortener";
 import { tradeoffsTechnologySelectionLesson } from "@/content/lessons/system-design/tradeoffs-technology-selection";
 
 const mode = (m: string) => (s: LessonStep) => s.board?.mode === m;
@@ -29,6 +29,6 @@ enginePage({
     player("Guided pick", "Walk the options in order.",
       pick(tradeoffsTechnologySelectionLesson, "Guided pick", (s) => s.board?.mode === "pick" && s.board.guided)),
     player("Flip", "Tap a card to see the answer.", pick(cachingFundamentalsLesson, "Flip cards", mode("flip"))),
-    player("Brief", "The opening of a practice problem.", pick(urlShortenerLesson, "Problem brief", mode("brief"))),
+    player("Brief", "The opening of a practice problem.", pick(URL_SHORTENER_DEMO, "Problem brief", mode("brief"))),
   ],
 });

@@ -38,6 +38,13 @@ Never force every topic into 6 identical templates, and never jump into advanced
 | **Choose** | `SOLUTION` | Bespoke topic-specific decision scene | 4 clickable real-world scenario cards + animated winning architecture lane + *"Why pick this?"* / *"When to switch later"* cards (never reuse a generic static table). |
 | **Interview** | `RECAP` | Interactive fresher-first interview whiteboard | 3-branch whiteboard SVG + **5 single-line tabs** (`Full flow`, `Q1..Q4`) synced 1-to-1 with right panel + `Say while pointing:` bar + clickable Q&A cards + speakable **30-second pitch** with Copy button + 6 memory pills + 3-step story + *Say this / Avoid this*. |
 
+### Practice Lessons: Interactive `System Diagram` Before `Full Architecture`
+- In every **Practice** system design lesson (e.g., `Design a URL Shortener`), insert a dedicated **interactive isometric `System Diagram` step** (`LessonScene` style matching **Fundamentals → Client–Server Basics**) **right BEFORE `Full Architecture`**, keeping `Full Architecture` and all other steps intact.
+- Configure the step with `nodes`, `links`, `focus`, `promoteFocus: true`, `autoPlay: true`, `flowOverview`, and tuned `zoom` (e.g. `0.78`) so top-most nodes (like `DNS`) keep clean top clearance inside the stage.
+- **Per-focus `PanelLink` target:** set `explains: "<nodeId>"` inside each `StepFocus.view` (`src/components/lessons/types.ts` supports `"explains"`), choosing an outer-edge node on the full-map overview so the dotted connector **never crosses sibling nodes**.
+- **Consistent right-panel cards:** render every focus view with `html: true` and `rp-pill` + `rp-flow` + `rp-card` (`Think of it like…` → **Why we added it** → **Drawback / Trade-off**).
+- **Single-line pill row & clean captions:** keep all focus pill labels short so **6–7 pills fit on 1 horizontal line** at `1280×800`; prefer clean bottom `captions` over redundant floating `badges` that overlap incoming edges/packets (and on clustered nodes like stacked shards, place a single summary caption under the bottom-most node only). Always match diagram edge/node labels exactly to right-panel analogies (e.g. `0–k, l–Q, R–Z`).
+
 ### When to Preserve Existing Engines vs Build Flat Cards
 - **Prefer crisp flat rounded pastel cards + custom matte-clay 3D icons** by default — only use isometric 3D boxes when spatial depth genuinely teaches the concept (e.g., edge proxy/gateway layers), never cluttered isometric boxes for flows, eviction, queues, auth, or SLOs.
 - **Keep beloved interactive engines when they *are* the hero:**

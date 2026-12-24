@@ -23,6 +23,7 @@ export const READY_LESSON_SLUGS: ReadonlySet<string> = new Set([
   "data-serialization-schema",
   "database-indexing-optimization",
   "db-replication-sharding",
+  "design-interview-approach",
   "disaster-recovery-rpo-rto",
   "distributed-caching-redis",
   "distributed-clocks-ordering",

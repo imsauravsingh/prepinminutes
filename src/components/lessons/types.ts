@@ -222,7 +222,7 @@ export interface StepFocus {
   /** Optional promoted title for the right-side bubble panel. */
   title?: string;
   /** Changes applied to the step while this target is on. */
-  view: Partial<Pick<LessonStep, "show" | "badges" | "state" | "flows" | "captions" | "metrics">>;
+  view: Partial<Pick<LessonStep, "show" | "badges" | "state" | "flows" | "captions" | "metrics" | "explains">>;
   /** Line (or rich HTML cards when `html: true`) shown for this target. */
   text: string;
   html?: boolean;
