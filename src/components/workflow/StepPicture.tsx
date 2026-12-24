@@ -105,6 +105,14 @@ import {
   AutoScalePillarsScene,
 } from "./AutoScaleScene";
 import {
+  CapChooseScene,
+  CapInterviewScene,
+  CapNuanceScene,
+  CapPacelcScene,
+  CapPillarsScene,
+  CapTheoremScene,
+} from "./CapScene";
+import {
   StorageBlockScene,
   StorageChooseScene,
   StorageFileScene,
@@ -874,6 +882,55 @@ export type StepScene =
       promoteMoment?: boolean;
       sectionLabel?: string;
       moments: { label: string; text: string; html?: boolean }[];
+    }
+  /** CAP & PACELC Theorems interactive scenes. */
+  | {
+      kind: "cap-pillars";
+      fill?: boolean;
+      expand?: boolean;
+      promoteMoment?: boolean;
+      sectionLabel?: string;
+      moments: { label: string; text: string; html?: boolean }[];
+    }
+  | {
+      kind: "cap-theorem";
+      fill?: boolean;
+      expand?: boolean;
+      promoteMoment?: boolean;
+      sectionLabel?: string;
+      moments: { label: string; text: string; html?: boolean }[];
+    }
+  | {
+      kind: "cap-pacelc";
+      fill?: boolean;
+      expand?: boolean;
+      promoteMoment?: boolean;
+      sectionLabel?: string;
+      moments: { label: string; text: string; html?: boolean }[];
+    }
+  | {
+      kind: "cap-nuance";
+      fill?: boolean;
+      expand?: boolean;
+      promoteMoment?: boolean;
+      sectionLabel?: string;
+      moments: { label: string; text: string; html?: boolean }[];
+    }
+  | {
+      kind: "cap-choose";
+      fill?: boolean;
+      expand?: boolean;
+      promoteMoment?: boolean;
+      sectionLabel?: string;
+      moments: { label: string; text: string; html?: boolean }[];
+    }
+  | {
+      kind: "cap-interview";
+      fill?: boolean;
+      expand?: boolean;
+      promoteMoment?: boolean;
+      sectionLabel?: string;
+      moments: { label: string; text: string; html?: boolean }[];
     };
 type Fact = { name: string; value: string; bad?: boolean };
 
@@ -1039,6 +1096,12 @@ export function StepPicture({ scene, at, onPick }: { scene: StepScene; at: numbe
   if (scene.kind === "scale-limits") return <AutoScaleLimitsScene at={i} onPick={onPick} />;
   if (scene.kind === "scale-choose") return <AutoScaleChooseScene at={i} onPick={onPick} />;
   if (scene.kind === "scale-interview") return <AutoScaleInterviewScene at={i} onPick={onPick} />;
+  if (scene.kind === "cap-pillars") return <CapPillarsScene at={i} onPick={onPick} />;
+  if (scene.kind === "cap-theorem") return <CapTheoremScene at={i} onPick={onPick} />;
+  if (scene.kind === "cap-pacelc") return <CapPacelcScene at={i} onPick={onPick} />;
+  if (scene.kind === "cap-nuance") return <CapNuanceScene at={i} onPick={onPick} />;
+  if (scene.kind === "cap-choose") return <CapChooseScene at={i} onPick={onPick} />;
+  if (scene.kind === "cap-interview") return <CapInterviewScene at={i} onPick={onPick} />;
   const f = DRAIN[Math.min(i, DRAIN.length - 1)];
   const facts: Fact[] = [
     { name: "Node A connections", value: fmt(f.a.n) },

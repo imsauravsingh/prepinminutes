@@ -223,10 +223,28 @@ function SectionList({
           })),
         }))
         .filter((g) => g.categories.some((c) => c.rows.length > 0));
+  const sectionStorageKey = `pim.nav.openSection.${detail.slug}`;
   const [openSlug, setOpenSlug] = useState<string | null>(() => {
-    const g = currentTopic ? groups.find((x) => x.categories.some((c) => c.rows.some((t) => t.slug === currentTopic))) : null;
-    return g?.slug ?? null;
+    const currentGroup = currentTopic
+      ? groups.find((x) => x.categories.some((c) => c.rows.some((t) => t.slug === currentTopic)))
+      : null;
+    if (currentGroup) return currentGroup.slug;
+    if (typeof window !== "undefined") {
+      try {
+        const saved = sessionStorage.getItem(sectionStorageKey);
+        if (saved && groups.some((x) => x.slug === saved)) return saved;
+      } catch {}
+    }
+    return null;
   });
+  const toggleSection = (slug: string) => {
+    const next = openSlug === slug ? null : slug;
+    setOpenSlug(next);
+    try {
+      if (next) sessionStorage.setItem(sectionStorageKey, next);
+      else sessionStorage.removeItem(sectionStorageKey);
+    } catch {}
+  };
   // Problem filter hidden for now; flip to true to bring back "All problems | Must solve".
   const hasProblems = detail.categories.some((c) => c.topics.some((t) => t.problems.length > 0));
   const [openTopic, setOpenTopic] = useState<string | null>(currentTopic ?? null);
@@ -272,7 +290,7 @@ function SectionList({
                 type="button"
                 aria-expanded={open}
                 aria-controls={id}
-                onClick={() => setOpenSlug(open ? null : g.slug)}
+                onClick={() => toggleSection(g.slug)}
                 className={`flex w-full flex-col gap-1.5 rounded-xl px-3 py-2.5 text-left transition-colors hover:bg-white/80 ${
                   open ? "bg-white/80" : ""
                 }`}

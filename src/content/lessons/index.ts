@@ -38,6 +38,7 @@ import { rateLimitingLesson } from "./system-design/rate-limiting-admission-cont
 import { blockFileObjectLesson } from "./system-design/block-file-object-storage";
 import { authnAuthzIdentityLesson } from "./system-design/authn-authz-identity";
 import { tradeoffsTechnologySelectionLesson } from "./system-design/tradeoffs-technology-selection";
+import { capPacelcLesson } from "./system-design/cap-pacelc-theorems";
 
 /** Lessons keyed by curriculum topic slug. */
 const LESSONS: Record<string, Lesson> = {
@@ -80,6 +81,7 @@ const LESSONS: Record<string, Lesson> = {
   [dataSerializationLesson.slug]: dataSerializationLesson,
   [blockFileObjectLesson.slug]: blockFileObjectLesson,
   [authnAuthzIdentityLesson.slug]: authnAuthzIdentityLesson,
+  [capPacelcLesson.slug]: capPacelcLesson,
 };
 
 export function getLesson(topicSlug: string | null | undefined): Lesson | null {

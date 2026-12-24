@@ -13,6 +13,7 @@ export const READY_LESSON_SLUGS: ReadonlySet<string> = new Set([
   "backpressure-load-shedding",
   "block-file-object-storage",
   "caching-fundamentals",
+  "cap-pacelc-theorems",
   "cdn-edge-caching",
   "circuit-breaker-bulkhead",
   "client-server-request-lifecycle",
