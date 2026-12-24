@@ -72,6 +72,17 @@ import { videoStreamingPlatformLesson } from "./system-design/video-streaming-pl
 import { searchEngineCrawlerLesson } from "./system-design/search-engine-crawler";
 import { cloudFileSyncLesson } from "./system-design/cloud-file-sync";
 import { metricsObservabilityPlatformLesson } from "./system-design/metrics-observability-platform";
+import { rideSharingDispatchLesson } from "./system-design/ride-sharing-dispatch";
+import { paymentGatewayLedgerLesson } from "./system-design/payment-gateway-ledger";
+import { distributedKeyValueStoreLesson } from "./system-design/distributed-key-value-store";
+import { fraudRiskDetectionLesson } from "./system-design/fraud-risk-detection";
+import { videoConferencingStreamingLesson } from "./system-design/video-conferencing-streaming";
+import { collaborativeDocumentEditorLesson } from "./system-design/collaborative-document-editor";
+import { distributedWorkflowSchedulerLesson } from "./system-design/distributed-workflow-scheduler";
+import { distributedRateLimiterLesson } from "./system-design/design-distributed-rate-limiter";
+import { distributedCacheLesson } from "./system-design/design-distributed-cache";
+import { distributedMessageQueueLesson } from "./system-design/design-distributed-message-queue";
+import { webhookDeliveryLesson } from "./system-design/design-webhook-delivery";
 
 /** Lessons keyed by curriculum topic slug. */
 const LESSONS: Record<string, Lesson> = {
@@ -148,6 +159,17 @@ const LESSONS: Record<string, Lesson> = {
   [searchEngineCrawlerLesson.slug]: searchEngineCrawlerLesson,
   [cloudFileSyncLesson.slug]: cloudFileSyncLesson,
   [metricsObservabilityPlatformLesson.slug]: metricsObservabilityPlatformLesson,
+  [rideSharingDispatchLesson.slug]: rideSharingDispatchLesson,
+  [paymentGatewayLedgerLesson.slug]: paymentGatewayLedgerLesson,
+  [distributedKeyValueStoreLesson.slug]: distributedKeyValueStoreLesson,
+  [fraudRiskDetectionLesson.slug]: fraudRiskDetectionLesson,
+  [videoConferencingStreamingLesson.slug]: videoConferencingStreamingLesson,
+  [collaborativeDocumentEditorLesson.slug]: collaborativeDocumentEditorLesson,
+  [distributedWorkflowSchedulerLesson.slug]: distributedWorkflowSchedulerLesson,
+  [distributedRateLimiterLesson.slug]: distributedRateLimiterLesson,
+  [distributedCacheLesson.slug]: distributedCacheLesson,
+  [distributedMessageQueueLesson.slug]: distributedMessageQueueLesson,
+  [webhookDeliveryLesson.slug]: webhookDeliveryLesson,
 };
 
 export function getLesson(topicSlug: string | null | undefined): Lesson | null {

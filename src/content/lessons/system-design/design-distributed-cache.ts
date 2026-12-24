@@ -1,0 +1,1285 @@
+import type { Lesson, LessonStep } from "@/components/lessons/types";
+
+/*
+ * Design a Distributed Cache (Redis / Memcached) — Hard Practice System Design Lesson.
+ * Core-concepts-first 8-step fresher-friendly blueprint (31 bespoke scene moments + 7 isometric System Diagram focus views):
+ *   1 What Is It?         · Everyday end-user view: The Pain, Ask for Item, Save in Fast RAM, Instant Hit! (zero backend jargon)
+ *   2 Core Design         · Shard & Replicate (RAM) vs Eviction & Expiry (LRU / TTL) side by side
+ *   3 Scope & Sizing      · Scope & SLA, 500K QPS, 1 TB Hot RAM, 16+ Shards, Consistent Hash, LRU & TTL Math
+ *   4 System Diagram      · Interactive isometric flow (Client–Server Basics style) — why each box exists & its drawback
+ *   5 Full Architecture   · Single Node, Hash Ring, L1 + L2 Tiers, Replication, Stampede Guard, Observability
+ *   6 Trade-offs & Scale  · Cache-Aside vs Write-Through, LRU vs LFU Eviction, Consistent Hash vs Mod N, Stale Data & Invalidation
+ *   7 Scenarios           · E-Commerce Product Page, Social Feed & Sessions, Banking / Inventory, Global Viral Hot Key
+ *   8 Interview           · Full flow, Q1 · Cache Stampede, Q2 · Hot Key, Q3 · Stale Writes, Q4 · Shard Dies
+ */
+
+const base = (s: Omit<LessonStep, "show" | "metrics"> & Partial<Pick<LessonStep, "show" | "metrics">>): LessonStep => ({
+  show: [],
+  metrics: {},
+  ...s,
+});
+
+const rpCard = (kind: "what" | "why" | "good" | "bad" | "tip", label: string, body: string) =>
+  `<div class="rp-card" data-kind="${kind}"><small>${label}</small>${body}</div>`;
+const rpFlow = (left: string, right: string, tone: "ok" | "bad" | "warn" | "info" = "info") =>
+  `<div class="rp-flow"><code>${left}</code><span aria-hidden="true">→</span><code${
+    tone === "ok" || tone === "bad" || tone === "warn" ? ` class="rp-out-${tone}"` : ""
+  }>${right}</code></div>`;
+const rpPill = (text: string, tone: "ok" | "bad" | "warn" | "info" = "info") =>
+  `<span class="rp-pill" data-tone="${tone}">${text}</span>`;
+
+export const distributedCacheLesson: Lesson = {
+  slug: "design-distributed-cache",
+  title: "Design a Distributed Cache",
+  subtitle:
+    "Design a sub-millisecond distributed in-memory cache like Redis or Memcached: size 500K peak QPS (Queries Per Second) and 1 TB (terabytes) of RAM (Random Access Memory), shard with consistent hashing, evict in O(1) with LRU (Least Recently Used) and TTL (Time To Live), and survive stampedes, hot keys, and shard failures.",
+  level: "Practice",
+  minutes: 20,
+  noLegend: true,
+  nodes: [
+    { id: "clients", label: "Clients", caption: "500K req/s peak", captionIcon: "users", shape: "crowd", color: "crowd", u: 0, v: 4, size: 0.95 },
+    { id: "app", label: "App\nServers", sub: "stateless API", shape: "hex", color: "server", icon: "server", u: 5.5, v: 4, size: 0.96 },
+    { id: "l1", label: "L1 Local\nCache", sub: "in-process RAM", shape: "hex", color: "dns", icon: "cpu", u: 5.5, v: -3, size: 0.88 },
+    { id: "router", label: "Hash Ring\nRouter", sub: "consistent hash", shape: "hex", color: "lb", icon: "route", u: 11, v: 4, size: 0.96 },
+    { id: "shard1", label: "Shard 1", sub: "keys A–M · RAM", shape: "cyl", color: "cache", icon: "key", u: 17, v: -2, size: 0.84 },
+    { id: "shard2", label: "Shard 2", sub: "keys N–Z · RAM", shape: "cyl", color: "cache", icon: "key", u: 17, v: 4, size: 0.84 },
+    { id: "replica", label: "Read\nReplica", sub: "async failover", shape: "cyl", color: "cache", icon: "rotate", u: 17, v: 10, size: 0.84 },
+    { id: "db", label: "Origin\nDB", sub: "source of truth", shape: "cyl", color: "db", icon: "db", u: 11, v: 11, size: 0.84 },
+    { id: "metrics", label: "Metrics &\nAlerts", sub: "hit rate · p99", shape: "hex", color: "cdn", icon: "gauge", u: 5.5, v: 11, size: 0.86 },
+  ],
+  links: [
+    { a: "clients", b: "app" },
+    { a: "app", b: "l1" },
+    { a: "app", b: "router" },
+    { a: "app", b: "metrics", dash: true },
+    { a: "app", b: "db", via: [[8.2, 4], [8.2, 11]] },
+    { a: "router", b: "shard1", via: [[14, 4], [14, -2]] },
+    { a: "router", b: "shard2" },
+    { a: "router", b: "replica", via: [[14, 4], [14, 10]] },
+    { a: "shard2", b: "replica", dash: true },
+  ],
+  metricsSpec: [],
+  learn: [
+    "Size a 500K QPS (Queries Per Second) cache cluster: compute ~1 TB (terabytes) of hot RAM (Random Access Memory) across 16+ shards with replicas for HA (High Availability)",
+    "Distribute keys cleanly across shards with a consistent hash ring + virtual nodes so adding or losing a machine moves only 1/N of cached keys",
+    "Cap memory in O(1) time using LRU (Least Recently Used) and LFU (Least Frequently Used) eviction paired with lazy + active TTL (Time To Live) expiry",
+    "Choose the right read/write pattern (Cache-Aside, Write-Through, Write-Back) and layer L1 local caches to tame viral hot keys",
+    "Defend production clusters against cache stampedes, stale writes, and dead shards in senior system design interviews",
+  ],
+  steps: [
+    base({
+      short: "What Is It?",
+      tag: "PROBLEM",
+      title: "First, see what a distributed cache does for everyday app users",
+      scene: {
+        kind: "dch-intro",
+        fill: true,
+        expand: true,
+        promoteMoment: true,
+        sectionLabel: "What Is It?",
+        moments: [
+          {
+            label: "1 · The Pain",
+            html: true,
+            text:
+              rpPill("Problem first · Slow loading", "bad") +
+              rpFlow("Tap trending product → Wait on main storage", "Spinning loader · Slow & frustrating", "bad") +
+              rpCard(
+                "tip",
+                "Think of it like…",
+                "Asking a barista for the <b>exact same iced latte</b> that 500 people ordered this morning, and watching them walk all the way to the basement storeroom to fetch fresh milk every single time!",
+              ) +
+              rpCard(
+                "what",
+                "Why apps feel sluggish without a cache",
+                "Every time someone opens a popular product page, social profile, or trending video, fetching the exact same details from slow main disk storage takes tens of <b>ms (milliseconds)</b> — and when thousands of people tap at once, the page stalls with a loading spinner. Press <b>Next</b> to fix it!",
+              ),
+          },
+          {
+            label: "2 · Ask for Item",
+            html: true,
+            text:
+              rpPill("First lookup · Check quick shelf first", "info") +
+              rpFlow("User opens item #42 → Quick shelf empty", "Fetch once from main storage", "warn") +
+              rpCard(
+                "tip",
+                "Think of it like…",
+                "Checking the <b>small sticky-note pad right beside your keyboard</b> before digging through a giant filing cabinet in the hallway — if the note is not there yet, you look it up once!",
+              ) +
+              rpCard(
+                "what",
+                "What happens on the very first visit",
+                "When the first shopper taps a brand-new sneaker deal, the app checks its fast temporary memory shelf first. Because nobody has asked for it yet, that is a <b>miss</b> — so the app fetches the details once from main storage.",
+              ),
+          },
+          {
+            label: "3 · Save in Fast RAM",
+            html: true,
+            text:
+              rpPill("Keep a fast copy · RAM (Random Access Memory)", "ok") +
+              rpFlow("Copy item #42 into fast RAM", "Ready for every shopper next", "ok") +
+              rpCard(
+                "tip",
+                "Think of it like…",
+                "Putting a pitcher of cold milk <b>right on the espresso counter</b> after the first trip downstairs — now it is within arm's reach for the next hundred customers!",
+              ) +
+              rpCard(
+                "what",
+                "Saving a ready-to-serve copy in RAM (Random Access Memory)",
+                "Before replying to that first shopper, the app saves a quick copy of the item inside ultra-fast <b>RAM (Random Access Memory)</b> — memory that is 100× faster than spinning or solid-state disks — shared across a fleet of fast memory servers so every user benefits.",
+              ),
+          },
+          {
+            label: "4 · Instant Hit!",
+            html: true,
+            text:
+              rpPill("End payoff · Instant page load", "ok") +
+              rpFlow("Next 10,000 shoppers tap item #42", "Served from RAM in < 1 ms!", "ok") +
+              rpCard(
+                "tip",
+                "Think of it like…",
+                "Handing out <b>pre-poured cups straight from the counter</b> — the line flies through with zero waiting, and the storeroom stays completely calm!",
+              ) +
+              rpCard(
+                "what",
+                "Why people love cached apps",
+                "Every shopper who taps that deal next gets an <b>instant hit</b> straight from fast <b>RAM (Random Access Memory)</b> in under <b>1 ms (milliseconds)</b>. Apps you use every day — Amazon product pages, Instagram feeds, Netflix home screens, and Twitter timelines — rely on a distributed cache to feel instant.",
+              ),
+          },
+        ],
+      },
+      text: ["Walk through 1→4 to feel why everyday apps keep popular data in fast shared RAM instead of hitting slow storage every time."],
+      learned: 1,
+    }),
+
+    base({
+      short: "Core Design",
+      tag: "PROBLEM",
+      title: "Two core pillars every distributed cache must solve",
+      scene: {
+        kind: "dch-pillars",
+        fill: true,
+        expand: true,
+        promoteMoment: true,
+        sectionLabel: "Core Design",
+        moments: [
+          {
+            label: "1 · Shard & Replicate (RAM)",
+            html: true,
+            text:
+              rpPill("Pillar 1 · Scale beyond 1 machine", "info") +
+              rpFlow("hash(key) → Shard on ring (RAM)", "Async copy → Read Replica (HA)", "ok") +
+              rpCard(
+                "tip",
+                "Think of it like…",
+                "Spreading a giant <b>coat-check room across 16 numbered racks</b> (so one rack never overflows) and keeping a <b>backup list of each rack</b> so one broken hanger never shuts down the whole theater!",
+              ) +
+              rpCard(
+                "what",
+                "Why a single cache server is never enough",
+                "One server's <b>RAM (Random Access Memory)</b> tops out around 64–256 <b>GB (gigabytes)</b> and becomes a <b>SPOF (Single Point of Failure)</b> if it reboots. A distributed cache <b>shards</b> keys across many memory machines (horizontal scaling to <b>1 TB (terabytes)</b>+) and <b>replicates</b> each shard to a standby node for <b>HA (High Availability)</b>.",
+              ) +
+              rpCard(
+                "good",
+                "The big win",
+                "Adding more shards multiplies both total <b>RAM (Random Access Memory)</b> and network throughput linearly, serving <b>500,000+ QPS (Queries Per Second)</b> under <b>1 ms (milliseconds)</b>.",
+              ),
+          },
+          {
+            label: "2 · Eviction & Expiry (LRU / TTL)",
+            html: true,
+            text:
+              rpPill("Pillar 2 · Keep RAM full of hot, fresh data", "warn") +
+              rpFlow("RAM full → Evict coldest key (LRU / LFU)", "Timer up → Expire stale key (TTL)", "ok") +
+              rpCard(
+                "tip",
+                "Think of it like…",
+                "A <b>small kitchen counter next to the stove</b>: you only keep the spices you cooked with today (<b>LRU</b>) and throw out anything past its best-by date (<b>TTL</b>) so the counter never piles up!",
+              ) +
+              rpCard(
+                "what",
+                "How a cache decides what to delete",
+                "<b>RAM (Random Access Memory)</b> is expensive and finite — you cannot cache every row in the <b>DB (Database)</b> forever. Every shard combines two rules:<br/>• <b>Eviction policy:</b> when memory hits its cap, drop the least useful key using <b>LRU (Least Recently Used)</b> or <b>LFU (Least Frequently Used)</b> in O(1) time.<br/>• <b>Expiration:</b> attach a <b>TTL (Time To Live)</b> (e.g., 60 seconds or 10 minutes) so stale values automatically vanish.",
+              ) +
+              rpCard(
+                "why",
+                "Why both rules are mandatory",
+                "Without eviction, the server crashes with Out-Of-Memory; without <b>TTL (Time To Live)</b>, users see yesterday's prices even when memory has plenty of free space.",
+              ),
+          },
+        ],
+      },
+      text: ["Compare the two core pillars of a distributed cache: scaling RAM via sharding & replication, and keeping memory fresh via eviction & expiry."],
+      learned: 1,
+    }),
+
+    base({
+      short: "Scope & Sizing",
+      tag: "TECHNIQUE",
+      title: "Size QPS, hot RAM, shard count, consistent hashing, and O(1) LRU",
+      scene: {
+        kind: "dch-sizing",
+        fill: true,
+        expand: true,
+        promoteMoment: true,
+        sectionLabel: "Scope & Sizing",
+        moments: [
+          {
+            label: "1 · Scope & SLA",
+            html: true,
+            text:
+              rpPill("Clarify API & SLA first", "info") +
+              rpFlow("GET(k) · SET(k, v, ttl) · DEL(k)", "< 1 ms p99 · 99.99% HA · Best-effort RAM", "ok") +
+              rpCard(
+                "tip",
+                "Think of it like…",
+                "Agreeing on <b>parcel locker dimensions and pickup speed</b> before building a post office — lockers hold small quick-pickup packages, not lifelong furniture storage!",
+              ) +
+              rpCard(
+                "what",
+                "Lock in the API (Application Programming Interface) and SLA (Service Level Agreement)",
+                "<b>In scope:</b> simple key-value operations — <code>GET(key)</code>, <code>SET(key, value, ttl)</code>, and <code>DELETE(key)</code> — with an internal <b>SLA (Service Level Agreement)</b> of <b>&lt; 1 ms (milliseconds)</b> at <b>p99 (99th percentile)</b> and <b>99.99% HA (High Availability)</b>.<br/><b>Out of scope:</b> durable disk transactions, SQL joins, or cross-key ACID commits (the origin <b>DB (Database)</b> remains the source of truth).",
+              ) +
+              rpCard(
+                "why",
+                "Why interviewers love this boundary",
+                "Stating up front that a cache is <i>volatile speed infrastructure</i> (not a primary database) unlocks clean trade-offs like async replication and fast eviction.",
+              ),
+          },
+          {
+            label: "2 · 500K QPS",
+            html: true,
+            text:
+              rpPill("Traffic math · 90:10 read-heavy", "warn") +
+              rpFlow("450K reads/s + 50K writes/s", "500K peak QPS (RPS) across cluster", "warn") +
+              rpCard(
+                "tip",
+                "Think of it like…",
+                "A <b>live sports scoreboard</b>: half a million fans glance at the score every second, while the referee updates the score only once every few minutes!",
+              ) +
+              rpCard(
+                "what",
+                "Back-of-the-envelope QPS (Queries Per Second) & bandwidth",
+                "In an example high-scale web platform:<br/>• <b>Peak throughput:</b> <b>500,000 QPS (Queries Per Second)</b> — also measured as <b>500,000 RPS (Requests Per Second)</b> — split ~90% reads (450K/s) and ~10% writes/refills (50K/s).<br/>• <b>Network bandwidth:</b> at ~2 KB average value size, 500K × 2 KB ≈ <b>1 GB/s (8 Gbps)</b> total outbound traffic — easily handled once spread across 16+ cache shards.",
+              ) +
+              rpCard(
+                "good",
+                "What this number decides",
+                "A single Redis thread handles ~50K–100K simple commands/sec comfortably, so <b>500K peak QPS</b> immediately proves we need <b>multiple sharded nodes</b>.",
+              ),
+          },
+          {
+            label: "3 · 1 TB Hot RAM",
+            html: true,
+            text:
+              rpPill("Working-set memory sizing", "info") +
+              rpFlow("500M hot keys × 2 KB = 1 TB raw", "Add 30% overhead → ~1.3 TB usable RAM", "warn") +
+              rpCard(
+                "tip",
+                "Think of it like…",
+                "Measuring how much <b>fridge shelf space</b> you need for this week's groceries — plus leaving 30% breathing room so cold air circulates and doors still shut!",
+              ) +
+              rpCard(
+                "what",
+                "Sizing the hot working set in RAM (Random Access Memory)",
+                "• <b>Hot keys:</b> suppose the 20% hottest items equal <b>500 million keys</b>.<br/>• <b>Average entry size:</b> ~2 KB (key + JSON/binary value + pointer metadata).<br/>• <b>Raw dataset:</b> 500M × 2 KB = <b>1 TB (terabytes)</b> of active data.<br/>• <b>Safety headroom:</b> never run <b>RAM (Random Access Memory)</b> at 100% (fragmentation + eviction spikes). Reserve ~25–30% free headroom → plan for <b>~1.3 TB (terabytes)</b> of primary capacity (<b>~2.6 TB</b> total with 1× replicas).",
+              ) +
+              rpCard(
+                "why",
+                "Why headroom matters in production",
+                "Running Redis above ~75–80% memory triggers constant eviction churn and slows background forks.",
+              ),
+          },
+          {
+            label: "4 · 16+ Shards",
+            html: true,
+            text:
+              rpPill("Cluster node count · Shards + Replicas", "ok") +
+              rpFlow("1.3 TB ÷ 64 GB usable/node ≈ 20 shards", "20 Primaries + 20 Replicas = 40 nodes", "ok") +
+              rpCard(
+                "tip",
+                "Think of it like…",
+                "Splitting a <b>1,300-pound shipment across 20 delivery vans</b> (each rated for 64–80 pounds safely) plus keeping a backup van ready for each route!",
+              ) +
+              rpCard(
+                "what",
+                "Turning 1 TB (terabytes) into real servers",
+                "• <b>Per-node hardware:</b> standard 128 <b>GB (gigabytes)</b> memory machine → ~64–80 <b>GB (gigabytes)</b> usable per shard after OS and headroom.<br/>• <b>Primary shards:</b> <code>1,300 GB ÷ 64 GB ≈ 20 primary shards</code> (16–24 shards in practice).<br/>• <b>Throughput check:</b> 500K <b>QPS (Queries Per Second)</b> ÷ 20 shards = only <b>~25,000 QPS per shard</b> — comfortably below single-node CPU and network limits.<br/>• <b>Replication:</b> add 1 read replica per shard in another availability zone → <b>40 nodes total</b> for <b>HA (High Availability)</b>.",
+              ) +
+              rpCard(
+                "good",
+                "Both bottlenecks solved together",
+                "20 shards solve both the <b>1 TB RAM</b> capacity limit and the <b>500K QPS</b> throughput limit in one clean horizontal tier.",
+              ),
+          },
+          {
+            label: "5 · Consistent Hash",
+            html: true,
+            text:
+              rpPill("Key routing · Consistent hash ring", "ok") +
+              rpFlow("hash(key) → clockwise to next virtual node", "Add/remove 1 shard → only ~1/N keys move", "ok") +
+              rpCard(
+                "tip",
+                "Think of it like…",
+                "Seating <b>20 clerks around a circular clock face</b>: each customer walks clockwise from their ticket's minute mark to the first clerk they meet. If one clerk takes a break, only <i>their</i> small slice of the clock shifts to the next clerk!",
+              ) +
+              rpCard(
+                "what",
+                "Why Consistent Hashing beats hash(key) % N",
+                "With naive <code>hash(key) % N</code>, changing <code>N</code> from 20 to 21 remaps <b>~95% of all keys</b>, causing a massive cache miss storm that melts the <b>DB (Database)</b>. On a <b>consistent hash ring</b> (0 to 2³²−1), each shard owns multiple <b>virtual nodes</b> (e.g., 100–200 positions around the ring). Adding or losing 1 of 20 shards remaps only <b>~5% (1/N)</b> of keys and keeps load balanced evenly.",
+              ) +
+              rpCard(
+                "good",
+                "Bonus benefit of virtual nodes",
+                "Stronger machines can receive more virtual nodes so heterogeneous hardware shares traffic proportionally.",
+              ),
+          },
+          {
+            label: "6 · LRU & TTL Math",
+            html: true,
+            text:
+              rpPill("Inside each shard · O(1) data structures", "ok") +
+              rpFlow("Hash Map + Doubly Linked List", "O(1) GET · O(1) SET · O(1) LRU Evict", "ok") +
+              rpCard(
+                "tip",
+                "Think of it like…",
+                "A <b>restaurant plate stack with a quick index card</b>: every time someone uses a plate you move it to the very top in one smooth motion, and when the stack gets full you slide out the dustiest plate at the bottom!",
+              ) +
+              rpCard(
+                "what",
+                "How each shard runs LRU (Least Recently Used) & TTL (Time To Live) in O(1)",
+                "• <b>Hash Map:</b> maps <code>key → node pointer</code> for O(1) lookup.<br/>• <b>Doubly Linked List:</b> keeps the most recently used key at the <b>head</b> and the coldest key at the <b>tail</b>. On every hit, move the node to the head in O(1); when <b>RAM (Random Access Memory)</b> is full, evict the tail in O(1).<br/>• <b>TTL (Time To Live) expiry:</b> combine <b>lazy expiry</b> (check timestamp on <code>GET</code>) with <b>active sampling</b> (background loop checks ~20 random keys every 100 <b>ms (milliseconds)</b> and deletes expired ones).",
+              ) +
+              rpCard(
+                "why",
+                "Production nuance (Redis)",
+                "Real Redis uses <b>approximated LRU</b> (sampling 5–10 random keys and evicting the oldest) to save pointer memory while achieving nearly identical hit rates.",
+              ),
+          },
+        ],
+      },
+      flowOverview: {
+        buttonLabel: "View full flow",
+        title: "From 500K QPS sizing to consistent hashing & O(1) LRU shards",
+        subtitle: "How traffic math, RAM headroom, hash rings, and eviction structures lock in the cluster design",
+        chain: [
+          "500K Peak QPS (90:10)",
+          "1 TB Hot Set (~1.3 TB RAM)",
+          "20 Shards + 20 Replicas",
+          "Consistent Hash Ring",
+          "O(1) LRU + Lazy/Active TTL",
+        ],
+        items: [
+          {
+            badge: "SLA",
+            label: "Sub-1 ms (milliseconds) p99 & 99.99% HA",
+            detail: "Simple GET/SET/DELETE key-value API; origin DB remains the durable source of truth.",
+            tone: "info",
+          },
+          {
+            badge: "Sizing",
+            label: "500K QPS & ~1.3 TB usable RAM",
+            detail: "500M hot keys × 2 KB = 1 TB raw; 30% headroom yields ~20 primary shards (~25K QPS each).",
+            tone: "warn",
+          },
+          {
+            badge: "Routing",
+            label: "Consistent Hash Ring + Virtual Nodes",
+            detail: "Adding or losing 1 shard remaps only ~1/N (~5%) of keys instead of triggering a 95% miss storm.",
+            tone: "ok",
+          },
+          {
+            badge: "Eviction",
+            label: "Hash Map + Doubly Linked List + TTL",
+            detail: "O(1) LRU eviction caps memory cleanly while lazy + active TTL clears stale keys.",
+            tone: "ok",
+          },
+        ],
+      },
+      text: ["Step through 1→6 to size 500K QPS and 1 TB RAM, pick 20 shards, route via consistent hashing, and implement O(1) LRU + TTL."],
+      learned: 2,
+    }),
+
+    base({
+      short: "System Diagram",
+      tag: "TECHNIQUE",
+      title: "Live system map: why every cache layer exists & what breaks without it",
+      sectionLabel: "System Diagram",
+      promoteFocus: true,
+      autoPlay: true,
+      zoom: 0.78,
+      show: ["clients", "app", "l1", "router", "shard1", "shard2", "replica", "db", "metrics"],
+      flows: [
+        { from: "clients", to: "app", kind: "request", count: 3, speed: 0.55, label: "500K/s" },
+        { from: "app", to: "l1", kind: "lookup", count: 2, speed: 0.65, label: "hot L1" },
+        { from: "app", to: "router", kind: "request", count: 3, speed: 0.55, label: "GET key" },
+        { from: "router", to: "shard1", kind: "lookup", count: 2, speed: 0.58, label: "A–M" },
+        { from: "router", to: "shard2", kind: "lookup", count: 2, speed: 0.58, label: "N–Z" },
+        { from: "shard2", to: "replica", kind: "health", count: 1, speed: 0.35, label: "sync" },
+        { from: "app", to: "db", kind: "slow", count: 1, speed: 0.38, label: "5% miss" },
+        { from: "app", to: "metrics", kind: "health", count: 1, speed: 0.32, label: "p99" },
+      ],
+      captions: {
+        replica: "async failover",
+      },
+      explains: "shard2",
+      text: ["Step through each box below to see what it does, why we added it, and its trade-off or drawback."],
+      focus: [
+        {
+          id: "map",
+          label: "1 · Map",
+          title: "Full Distributed Cache Architecture — End to End",
+          html: true,
+          view: {
+            explains: "shard2",
+            show: ["clients", "app", "l1", "router", "shard1", "shard2", "replica", "db", "metrics"],
+            flows: [
+              { from: "clients", to: "app", kind: "request", count: 3, speed: 0.55, label: "500K/s" },
+              { from: "app", to: "l1", kind: "lookup", count: 2, speed: 0.65, label: "hot L1" },
+              { from: "app", to: "router", kind: "request", count: 3, speed: 0.55, label: "GET key" },
+              { from: "router", to: "shard1", kind: "lookup", count: 2, speed: 0.58, label: "A–M" },
+              { from: "router", to: "shard2", kind: "lookup", count: 2, speed: 0.58, label: "N–Z" },
+              { from: "shard2", to: "replica", kind: "health", count: 1, speed: 0.35, label: "sync" },
+              { from: "app", to: "db", kind: "slow", count: 1, speed: 0.38, label: "5% miss" },
+              { from: "app", to: "metrics", kind: "health", count: 1, speed: 0.32, label: "p99" },
+            ],
+            captions: {
+              replica: "async failover",
+            },
+          },
+          text:
+            rpPill("Live Blueprint · 500K peak QPS", "info") +
+            rpFlow("Clients → App (+ L1) → Hash Router", "Shards (RAM) + Replica · 5% DB Miss + Metrics", "ok") +
+            rpCard(
+              "tip",
+              "Think of it like…",
+              "A bustling coffee bar: regulars grab pre-made drinks right at the counter (<b>L1 Local Cache</b>), a host directs orders to numbered stations (<b>Hash Ring Router → Shard 1 &amp; Shard 2</b>), a backup barista shadows the station (<b>Read Replica</b>), only rare custom orders walk to the back pantry (<b>Origin DB</b>), and a manager watches wait times (<b>Metrics</b>)!",
+            ) +
+            rpCard(
+              "what",
+              "How to walk through this diagram",
+              "Press <b>Next point →</b> (or click any pill below) to isolate each layer one by one. For every component, you will see <b>why we added it</b> and <b>what trade-off or drawback</b> it introduces.",
+            ),
+        },
+        {
+          id: "l1",
+          label: "2 · L1 Local",
+          title: "L1 Local In-Process Cache — Zero-Network Shield for Hot Keys",
+          html: true,
+          view: {
+            explains: "l1",
+            show: ["clients", "app", "l1"],
+            flows: [
+              { from: "clients", to: "app", kind: "request", count: 3, speed: 0.55, label: "hot key" },
+              { from: "app", to: "l1", kind: "lookup", count: 3, speed: 0.68, label: "0.05 ms hit" },
+            ],
+            captions: {
+              l1: "in-process · ~5s TTL",
+            },
+          },
+          text:
+            rpPill("Tier 1 · Ultra-Fast Local RAM", "ok") +
+            rpFlow("Hot key lookup → App local RAM", "0 network hops (~0.05 ms)", "ok") +
+            rpCard(
+              "tip",
+              "Think of it like…",
+              "Keeping the <b>Wi-Fi password on a sticky note taped to your own monitor</b> instead of walking across the office to ask the front desk every five minutes!",
+            ) +
+            rpCard(
+              "what",
+              "Why we added an L1 Local Cache",
+              "When one celebrity profile or flash-sale item gets <b>100,000 QPS (Queries Per Second)</b>, even a single remote Redis shard can saturate its network card. A tiny in-process <b>L1 cache</b> (e.g., 100 MB in each App Server's own <b>RAM (Random Access Memory)</b>) absorbs viral hot keys with <b>zero network hops</b>.",
+            ) +
+            rpCard(
+              "bad",
+              "Drawback / Trade-off",
+              "Each App Server holds its own private copy, so updating a value in the cluster does not instantly update every server's L1 — keep L1 <b>TTL (Time To Live)</b> very short (e.g., 5–15 seconds) so staleness stays bounded.",
+            ),
+        },
+        {
+          id: "router",
+          label: "3 · Router",
+          title: "Hash Ring Router — Deterministic Consistent-Hash Routing",
+          html: true,
+          view: {
+            explains: "router",
+            show: ["app", "router", "shard1", "shard2"],
+            flows: [
+              { from: "app", to: "router", kind: "request", count: 3, speed: 0.55, label: "key" },
+              { from: "router", to: "shard1", kind: "lookup", count: 2, speed: 0.58, label: "A–M" },
+              { from: "router", to: "shard2", kind: "lookup", count: 2, speed: 0.58, label: "N–Z" },
+            ],
+            captions: {
+              router: "hash ring + vnodes",
+            },
+          },
+          text:
+            rpPill("Routing Layer · Consistent Hashing", "info") +
+            rpFlow("hash(key) → Ring lookup", "Exactly 1 owner shard (no broadcast)", "ok") +
+            rpCard(
+              "tip",
+              "Think of it like…",
+              "A <b>library floor directory</b> that tells you immediately “Books A–M are in Room 1, N–Z are in Room 2” so you walk straight to the right shelf without searching the whole building!",
+            ) +
+            rpCard(
+              "what",
+              "Why we added a Hash Ring Router (Smart Client or Proxy)",
+              "Whether embedded as a smart client library (like Redis Cluster client) or a stateless proxy (like Twemproxy / Envoy), the router hashes each key onto the <b>consistent hash ring</b> with virtual nodes and forwards the request directly to the single owning shard.",
+            ) +
+            rpCard(
+              "bad",
+              "Drawback / Trade-off",
+              "A dedicated proxy adds one extra network hop (~0.3 <b>ms (milliseconds)</b>) and must itself be replicated to avoid becoming a <b>SPOF (Single Point of Failure)</b>; a smart client avoids the hop but requires every language SDK to stay synced with ring membership changes.",
+            ),
+        },
+        {
+          id: "shard1",
+          label: "4 · Shard 1",
+          title: "Cache Shard 1 — Partitioned In-Memory Store (Keys A–M)",
+          html: true,
+          view: {
+            explains: "shard1",
+            show: ["router", "shard1"],
+            flows: [{ from: "router", to: "shard1", kind: "lookup", count: 3, speed: 0.62, label: "keys A–M" }],
+            captions: {
+              shard1: "64 GB RAM · O(1) LRU",
+            },
+          },
+          text:
+            rpPill("Storage Partition · Keys A–M", "ok") +
+            rpFlow("GET / SET key in A–M", "Hash Map + LRU List in RAM (< 1 ms)", "ok") +
+            rpCard(
+              "tip",
+              "Think of it like…",
+              "One <b>dedicated express checkout lane</b> handling only baskets A–M: it never touches N–Z, so its counter stays tiny, fast, and uncluttered!",
+            ) +
+            rpCard(
+              "what",
+              "Why we split memory into Shard 1 (and 19+ peers)",
+              "Each shard holds ~64 <b>GB (gigabytes)</b> of usable <b>RAM (Random Access Memory)</b> and runs an <b>O(1) LRU (Least Recently Used)</b> eviction list plus <b>TTL (Time To Live)</b> timers. Sharding lets us scale to <b>1 TB (terabytes)</b>+ of total cache memory without buying exotic giant servers.",
+            ) +
+            rpCard(
+              "bad",
+              "Drawback / Trade-off",
+              "Multi-key operations (<code>MGET</code> across keys on different shards) must fan out to multiple nodes and wait for the slowest shard, and uneven key popularity can still overheat one shard (the hot-key problem).",
+            ),
+        },
+        {
+          id: "shard2",
+          label: "5 · Shard 2",
+          title: "Cache Shard 2 — Parallel Partition & Replication Leader (Keys N–Z)",
+          html: true,
+          view: {
+            explains: "shard2",
+            show: ["router", "shard2", "replica"],
+            flows: [
+              { from: "router", to: "shard2", kind: "lookup", count: 3, speed: 0.6, label: "keys N–Z" },
+              { from: "shard2", to: "replica", kind: "health", count: 2, speed: 0.4, label: "async copy" },
+            ],
+            captions: {
+              shard2: "leader · writes + reads",
+            },
+          },
+          text:
+            rpPill("Storage Partition · Keys N–Z + Leader", "ok") +
+            rpFlow("Writes to Shard 2 (Leader)", "Streams async updates → Read Replica", "ok") +
+            rpCard(
+              "tip",
+              "Think of it like…",
+              "A <b>head chef calling out every new dish to a sous-chef</b> beside them: the head chef serves diners immediately without pausing, while the sous-chef mirrors every prep bowl in the background!",
+            ) +
+            rpCard(
+              "what",
+              "Why every shard acts as a replication leader",
+              "Shard 2 handles all writes for keys <code>N–Z</code> at sub-millisecond speed and streams changes asynchronously to its <b>Read Replica</b> in another availability zone. If Shard 2 crashes, its replica already holds warm <b>RAM (Random Access Memory)</b>.",
+            ) +
+            rpCard(
+              "bad",
+              "Drawback / Trade-off",
+              "Because replication is <b>asynchronous</b> (to protect our <b>&lt; 1 ms (milliseconds)</b> write latency), a sudden primary crash can lose the last few milliseconds of writes — acceptable for a cache, never for a bank ledger.",
+            ),
+        },
+        {
+          id: "replica",
+          label: "6 · Replica",
+          title: "Read Replica — High Availability Failover & Extra Read Scale",
+          html: true,
+          view: {
+            explains: "replica",
+            show: ["router", "shard2", "replica"],
+            flows: [
+              { from: "shard2", to: "replica", kind: "health", count: 2, speed: 0.4, label: "async stream" },
+              { from: "router", to: "replica", kind: "lookup", count: 2, speed: 0.52, label: "read offload" },
+            ],
+            captions: {
+              replica: "warm standby · HA failover",
+            },
+          },
+          text:
+            rpPill("Resilience Layer · HA (High Availability)", "ok") +
+            rpFlow("Primary dies → Promote warm Replica", "Zero cold-cache DB storm", "ok") +
+            rpCard(
+              "tip",
+              "Think of it like…",
+              "A <b>co-pilot sitting in the cockpit with live instruments already running</b>: if the captain steps away, the co-pilot takes the controls in seconds without restarting the plane!",
+            ) +
+            rpCard(
+              "what",
+              "Why we attach Read Replicas to every shard",
+              "1) <b>Instant failover:</b> if Shard 2 dies, the cluster promotes its warm replica in seconds instead of dumping 25K <b>QPS (Queries Per Second)</b> onto the origin <b>DB (Database)</b>.<br/>2) <b>Read scaling:</b> for read-heavy shards, the router can also spread <code>GET</code> traffic across replicas.",
+            ) +
+            rpCard(
+              "bad",
+              "Drawback / Trade-off",
+              "Doubles your <b>RAM (Random Access Memory)</b> hardware bill (~2.6 <b>TB (terabytes)</b> instead of 1.3 TB), and reading from an async replica can briefly return slightly stale data during replication lag.",
+            ),
+        },
+        {
+          id: "db",
+          label: "7 · Origin DB",
+          title: "Origin Database & Metrics — Durable Fallback & Health Guardrails",
+          html: true,
+          view: {
+            explains: "db",
+            show: ["clients", "app", "router", "db", "metrics"],
+            flows: [
+              { from: "clients", to: "app", kind: "request", count: 2, speed: 0.5 },
+              { from: "app", to: "router", kind: "lookup", count: 2, speed: 0.55, label: "miss" },
+              { from: "app", to: "db", kind: "slow", count: 1, speed: 0.36, label: "5% fallback" },
+              { from: "app", to: "metrics", kind: "health", count: 1, speed: 0.36, label: "hit % · p99" },
+            ],
+            captions: {
+              db: "durable source of truth",
+              metrics: "alert if hit% drops",
+            },
+          },
+          text:
+            rpPill("Source of Truth · Protected by Cache", "warn") +
+            rpFlow("5% cache miss → Origin DB (~15 ms)", "Refill cache + emit hit-rate metrics", "ok") +
+            rpCard(
+              "tip",
+              "Think of it like…",
+              "The <b>bank's fireproof main vault</b> paired with a <b>dashboard gauge</b>: customers rarely wait for the vault door because tellers keep cash at the window, and an alarm rings the second cash runs low!",
+            ) +
+            rpCard(
+              "what",
+              "Why Origin DB (Database) & Metrics complete the system",
+              "• <b>Origin DB:</b> stores 100% of durable data on disk. With a 95% cache hit rate, it only sees 5% of reads (~25K/s instead of 500K/s).<br/>• <b>Metrics &amp; Alerts:</b> continuously tracks hit ratio, <b>p99 (99th percentile)</b> latency, eviction spikes, and hot keys so engineers spot trouble before the DB melts.",
+            ) +
+            rpCard(
+              "bad",
+              "Drawback / Trade-off",
+              "If a bad deploy or stampede drops cache hit rate from 95% to 75%, Origin <b>DB (Database)</b> traffic jumps <b>5× overnight</b> — which is why single-flight coalescing and rate limits are mandatory.",
+            ),
+        },
+      ],
+      flowOverview: {
+        buttonLabel: "View full flow",
+        title: "End-to-end Distributed Cache system diagram",
+        subtitle: "Every component from client request to L1, hash ring, RAM shards, replicas, origin DB, and metrics",
+        chain: [
+          "Clients (500K/s)",
+          "App + L1 Local Cache",
+          "Hash Ring Router",
+          "RAM Shards (A–M, N–Z)",
+          "Async Read Replicas",
+          "Origin DB (5% Miss) + Metrics",
+        ],
+        items: [
+          {
+            badge: "L1",
+            label: "In-Process L1 Local Cache",
+            detail: "Absorbs ultra-hot keys in App Server RAM with zero network hops and a short 5–15 s TTL.",
+            tone: "ok",
+          },
+          {
+            badge: "Route",
+            label: "Consistent Hash Ring Router",
+            detail: "Maps each key deterministically to 1 shard using virtual nodes so topology changes move only 1/N keys.",
+            tone: "info",
+          },
+          {
+            badge: "Shards",
+            label: "20 RAM Shards (~64 GB usable each)",
+            detail: "Serves < 1 ms hits with O(1) LRU eviction and lazy + active TTL expiration.",
+            tone: "ok",
+          },
+          {
+            badge: "HA",
+            label: "Async Read Replicas",
+            detail: "Provides warm standby failover in seconds and read offload at the cost of 2× RAM.",
+            tone: "ok",
+          },
+          {
+            badge: "DB",
+            label: "Origin DB + Observability Metrics",
+            detail: "Durable source of truth handling ~5% misses, guarded by hit-rate, eviction, and p99 alerts.",
+            tone: "warn",
+          },
+        ],
+      },
+      learned: 2,
+    }),
+
+    base({
+      short: "Full Architecture",
+      tag: "TECHNIQUE",
+      title: "Evolve from one cache box to a resilient multi-tier cluster",
+      scene: {
+        kind: "dch-architecture",
+        fill: true,
+        expand: true,
+        promoteMoment: true,
+        sectionLabel: "Full Architecture",
+        moments: [
+          {
+            label: "1 · Single Node",
+            html: true,
+            text:
+              rpPill("Stage 1 · Simplest working cache", "warn") +
+              rpFlow("App → 1 Redis Node (64 GB)", "Fast at small scale · Breaks at 1 TB / SPOF", "bad") +
+              rpCard(
+                "tip",
+                "Think of it like…",
+                "Putting <b>every coat from a sold-out stadium onto one single rolling rack</b> — works great for a small dinner party, collapses under a concert crowd!",
+              ) +
+              rpCard(
+                "what",
+                "Stage 1: App Servers + Single Cache Node",
+                "Every system starts simple: drop one Redis or Memcached box in front of your <b>DB (Database)</b>. At 10K <b>QPS (Queries Per Second)</b> and 20 <b>GB (gigabytes)</b> of hot keys, one box is effortless and hits sub-millisecond reads.",
+              ) +
+              rpCard(
+                "bad",
+                "Where Stage 1 breaks",
+                "1) <b>RAM ceiling:</b> 1 <b>TB (terabytes)</b> of hot data will not fit on one box.<br/>2) <b>CPU/Network ceiling:</b> 500K <b>QPS (Queries Per Second)</b> overwhelms one network card.<br/>3) <b>SPOF (Single Point of Failure):</b> one reboot sends 100% of traffic straight into the <b>DB (Database)</b>.",
+              ),
+          },
+          {
+            label: "2 · Hash Ring",
+            html: true,
+            text:
+              rpPill("Stage 2 · Horizontal sharding", "ok") +
+              rpFlow("Consistent Hash Ring + Virtual Nodes", "20 Shards × 64 GB = 1.3 TB RAM · 500K QPS", "ok") +
+              rpCard(
+                "tip",
+                "Think of it like…",
+                "Replacing one cramped counter with <b>20 express stations arranged in a circle</b> — every customer knows their exact station from their order number, and opening station #21 barely shifts anyone's line!",
+              ) +
+              rpCard(
+                "what",
+                "Stage 2: Partitioning across 20 shards with Consistent Hashing",
+                "We hash each key onto a <b>consistent hash ring</b> where each of the 20 shards owns ~150 <b>virtual nodes</b>. Lookups take 1 hop directly to the owning shard, total <b>RAM (Random Access Memory)</b> scales past <b>1 TB (terabytes)</b>, and adding or removing a shard only re-routes ~5% of keys.",
+              ) +
+              rpCard(
+                "good",
+                "Why virtual nodes are non-negotiable",
+                "Without virtual nodes, 20 random points on a ring create lopsided slices where one unlucky shard gets 3× more keys than its neighbor.",
+              ),
+          },
+          {
+            label: "3 · L1 + L2 Tiers",
+            html: true,
+            text:
+              rpPill("Stage 3 · Two-tier hot-key shield", "info") +
+              rpFlow("L1 In-Process RAM (~0.05 ms) → L2 Distributed Cluster (~0.8 ms)", "Viral hot keys absorbed before network", "ok") +
+              rpCard(
+                "tip",
+                "Think of it like…",
+                "Keeping <b>today's #1 bestselling book stacked right beside every cashier</b> (L1) while the full bookstore shelves (L2) sit behind them — nobody jams the main aisle for the same hit title!",
+              ) +
+              rpCard(
+                "what",
+                "Stage 3: Adding an L1 Local Cache inside App Servers",
+                "Consistent hashing spreads <i>many</i> keys evenly, but it cannot split <i>one</i> viral key (like a breaking-news post getting 100K <b>RPS (Requests Per Second)</b>) — all 100K requests still hit the single shard owning that key. Adding a small in-process <b>L1 cache</b> with a 5–15 second <b>TTL (Time To Live)</b> absorbs hot-key spikes locally in each App Server's <b>RAM (Random Access Memory)</b>.",
+              ) +
+              rpCard(
+                "why",
+                "Alternate weapon: Key Salting",
+                "For write-rare mega-hot keys, you can also replicate <code>hot_key#0 .. hot_key#9</code> across 10 shards and let readers pick a random suffix.",
+              ),
+          },
+          {
+            label: "4 · Replication",
+            html: true,
+            text:
+              rpPill("Stage 4 · Multi-AZ HA (High Availability)", "ok") +
+              rpFlow("Primary Shard → Async Read Replica (AZ-2)", "Auto-failover in seconds · Zero cold storm", "ok") +
+              rpCard(
+                "tip",
+                "Think of it like…",
+                "Every train locomotive pulling a <b>warmed-up backup engine right behind it</b> — if the front engine stalls, the backup takes over on the spot so passengers barely feel a bump!",
+              ) +
+              rpCard(
+                "what",
+                "Stage 4: Primary-Replica pairs + Heartbeat Failover",
+                "Each primary shard streams mutations asynchronously to a <b>Read Replica</b> in a second availability zone. A cluster coordinator (like Redis Sentinel/Cluster gossip or etcd) monitors heartbeats and promotes the warm replica automatically if a primary stops responding.",
+              ) +
+              rpCard(
+                "good",
+                "Why async beats sync replication here",
+                "Waiting for cross-zone synchronous acknowledgments would double write latency past our <b>1 ms (milliseconds)</b> <b>SLA (Service Level Agreement)</b>; async keeps writes blazing fast while still protecting <b>HA (High Availability)</b>.",
+              ),
+          },
+          {
+            label: "5 · Stampede Guard",
+            html: true,
+            text:
+              rpPill("Stage 5 · Protect the Origin DB", "warn") +
+              rpFlow("1,000 concurrent misses on 1 key", "Single-Flight coalescing → 1 DB query + jittered TTL", "ok") +
+              rpCard(
+                "tip",
+                "Think of it like…",
+                "Ten coworkers wanting coffee when the pot runs empty: instead of all ten driving to the café separately, <b>one person makes the run</b> and pours cups for everyone when they get back!",
+              ) +
+              rpCard(
+                "what",
+                "Stage 5: Defeating Cache Stampedes (Thundering Herd)",
+                "When a hot key's <b>TTL (Time To Live)</b> expires at peak traffic, 1,000 requests miss simultaneously and all 1,000 hammer the origin <b>DB (Database)</b> at once. Defend with three simple layers:<br/>1) <b>Single-flight coalescing / mutex lock:</b> only 1 request queries the DB; the other 999 wait ~10 <b>ms (milliseconds)</b> and share the refilled value.<br/>2) <b>Jittered TTL:</b> set <code>TTL = 300s + random(0..60s)</code> so keys never expire in synchronized waves.<br/>3) <b>Probabilistic early refresh:</b> refresh ultra-hot keys in the background right before expiry.",
+              ) +
+              rpCard(
+                "good",
+                "Bonus defense: Negative Caching",
+                "Cache “not found” results with a short <b>TTL (Time To Live)</b> (e.g., 30 s) or a Bloom Filter so bots requesting fake IDs cannot bypass the cache and hammer the <b>DB (Database)</b>.",
+              ),
+          },
+          {
+            label: "6 · Observability",
+            html: true,
+            text:
+              rpPill("Stage 6 · Run it safely in production", "info") +
+              rpFlow("Track Hit % · p99 Latency · Evictions/s · Hot Keys", "Auto-alert before DB overloads", "ok") +
+              rpCard(
+                "tip",
+                "Think of it like…",
+                "A <b>car's dashboard gauges</b> (fuel, engine temperature, oil pressure): you want a yellow warning light ten miles before the engine overheats, not smoke pouring out on the highway!",
+              ) +
+              rpCard(
+                "what",
+                "Stage 6: The 4 golden metrics every cache team watches",
+                "• <b>Cache Hit Ratio:</b> target &gt; 90–95%; a sudden 10% drop triples <b>DB (Database)</b> load.<br/>• <b>p99 (99th percentile) Latency:</b> must stay under <b>1–2 ms (milliseconds)</b>; spikes reveal GC pauses, huge values, or slow <code>KEYS *</code> commands.<br/>• <b>Eviction Rate &amp; Memory %:</b> rising evictions mean your working set outgrew <b>RAM (Random Access Memory)</b> — time to add shards.<br/>• <b>Hot-Key &amp; Per-Shard Skew:</b> catches a single viral key overheating one shard early.",
+              ) +
+              rpCard(
+                "why",
+                "Why mentioning observability stands out",
+                "Senior engineers do not just draw boxes — they explain how they detect a degrading cache <i>before</i> users see errors.",
+              ),
+          },
+        ],
+      },
+      flowOverview: {
+        buttonLabel: "View full flow",
+        title: "Production-grade Distributed Cache evolution",
+        subtitle: "How sharding, L1+L2 tiers, replication, stampede guards, and metrics protect 500K QPS",
+        chain: [
+          "L1 Local Cache",
+          "Consistent Hash Ring",
+          "20 Shards + 20 Replicas",
+          "Single-Flight + Jittered TTL",
+          "Hit % & p99 Alerts",
+        ],
+        items: [
+          {
+            badge: "Sharding",
+            label: "Consistent Hash Ring + Virtual Nodes",
+            detail: "Scales past 1 TB RAM and 500K QPS while keeping topology changes limited to ~1/N key movement.",
+            tone: "ok",
+          },
+          {
+            badge: "Hot Keys",
+            label: "L1 Local Cache + Key Salting",
+            detail: "Shields individual shards from 100K RPS viral keys with short-TTL in-process memory.",
+            tone: "info",
+          },
+          {
+            badge: "HA",
+            label: "Multi-AZ Async Replicas",
+            detail: "Automatic failover promotes warm replicas in seconds so dead shards never trigger cold DB storms.",
+            tone: "ok",
+          },
+          {
+            badge: "Guards",
+            label: "Single-Flight, Jittered TTL & Metrics",
+            detail: "Stops thundering-herd stampedes, negative-lookup attacks, and silent hit-rate regressions.",
+            tone: "warn",
+          },
+        ],
+      },
+      text: ["Step through 1→6 to evolve from a single cache node to a sharded, replicated, stampede-proof production cluster."],
+      learned: 3,
+    }),
+
+    base({
+      short: "Trade-offs & Scale",
+      tag: "TECHNIQUE",
+      title: "Four core cache trade-offs interviewers always probe",
+      scene: {
+        kind: "dch-tradeoffs",
+        fill: true,
+        expand: true,
+        promoteMoment: true,
+        sectionLabel: "Trade-offs & Scale",
+        moments: [
+          {
+            label: "1/4 · Cache-Aside vs Write-Through",
+            html: true,
+            text:
+              rpPill("Read & Write Patterns", "info") +
+              rpFlow("Cache-Aside: Lazy fill on miss", "Write-Through: Always sync DB + Cache", "ok") +
+              rpCard(
+                "tip",
+                "Think of it like…",
+                "<b>Fetching a tool only when you need it (Cache-Aside)</b> versus <b>putting every newly bought tool on both your workbench and the garage wall right away (Write-Through)</b>!",
+              ) +
+              rpCard(
+                "what",
+                "Comparing the 3 classic caching patterns",
+                "• <b>Cache-Aside (Lazy Loading — most common):</b> app reads cache first; on miss, reads <b>DB (Database)</b> and populates cache. Only actually-requested data consumes <b>RAM (Random Access Memory)</b>, and the app still works if the cache restarts.<br/>• <b>Write-Through:</b> every write updates cache and DB together. Data is always fresh with zero cold misses, but writes are slower (2 hops) and rarely-read data wastes RAM.<br/>• <b>Write-Back (Write-Behind):</b> writes hit cache only and flush to DB asynchronously — fastest writes, but risks losing data if a cache node crashes before flushing.",
+              ) +
+              rpCard(
+                "good",
+                "Default interview rule",
+                "Start with <b>Cache-Aside + TTL (Time To Live)</b> for general read-heavy systems; add Write-Through only when fresh reads matter more than write latency.",
+              ),
+          },
+          {
+            label: "2/4 · LRU vs LFU Eviction",
+            html: true,
+            text:
+              rpPill("Eviction Algorithms · When RAM is full", "ok") +
+              rpFlow("LRU: Drop oldest untouched key", "LFU: Drop fewest-hits key (scan-proof)", "ok") +
+              rpCard(
+                "tip",
+                "Think of it like…",
+                "Cleaning out your phone's home screen: <b>LRU</b> removes the app you have not opened all week, while <b>LFU</b> removes the app you only opened once even if you tapped it ten minutes ago!",
+              ) +
+              rpCard(
+                "what",
+                "LRU (Least Recently Used) vs LFU (Least Frequently Used)",
+                "• <b>LRU (Least Recently Used):</b> evicts the key untouched for the longest time. Simple O(1) Hash Map + Doubly Linked List; adapts quickly to sudden trends, but a one-time batch scan can flush out truly popular items.<br/>• <b>LFU (Least Frequently Used):</b> tracks hit frequency (with time decay so yesterday's viral hit eventually cools off). Protects perennial bestsellers from one-off scans, at the cost of extra counter metadata and slower adaptation to brand-new spikes.",
+              ) +
+              rpCard(
+                "why",
+                "Modern hybrid tip",
+                "Mentioning <b>W-TinyLFU</b> (used by Caffeine) or Redis's <b>allkeys-lfu</b> shows deep awareness of how real production caches prevent scan pollution.",
+              ),
+          },
+          {
+            label: "3/4 · Consistent Hash vs Mod N",
+            html: true,
+            text:
+              rpPill("Partitioning Math · Scaling Shards", "ok") +
+              rpFlow("hash(k) % N → ~95% keys move on resize", "Consistent Hash Ring → only ~1/N (~5%) move", "ok") +
+              rpCard(
+                "tip",
+                "Think of it like…",
+                "Renumbering <b>every single house on a street</b> whenever one new house is built (<code>mod N</code>) versus just giving the new house number <code>12B</code> so nobody else's mail changes (<b>Consistent Hashing</b>)!",
+              ) +
+              rpCard(
+                "what",
+                "Why Naive Modulo Breaks During Auto-Scaling",
+                "With <code>shard = hash(key) % 20</code>, adding 1 shard changes the formula to <code>% 21</code> — almost every key maps to a brand-new shard, turning a 95% hit rate into a 5% hit rate overnight and crushing the origin <b>DB (Database)</b>. A <b>consistent hash ring with virtual nodes</b> moves only <code>1 / (N + 1)</code> of keys (about 5% when growing from 20 to 21 shards).",
+              ) +
+              rpCard(
+                "good",
+                "Alternative in Redis Cluster",
+                "Redis Cluster uses <b>16,384 fixed hash slots</b> (<code>CRC16(key) % 16384</code>) mapped to shards — a clean table-driven way to achieve the exact same minimal key movement during resharding.",
+              ),
+          },
+          {
+            label: "4/4 · Stale Data & Invalidation",
+            html: true,
+            text:
+              rpPill("Cache Consistency · The Hardest Bug", "warn") +
+              rpFlow("Update DB first → Delete (invalidate) Cache", "Avoid race overwrites + TTL safety net", "ok") +
+              rpCard(
+                "tip",
+                "Think of it like…",
+                "<b>Erasing the old price from the chalkboard</b> right after changing the master menu — instead of trying to shout two competing prices at the chalkboard at the exact same second!",
+              ) +
+              rpCard(
+                "what",
+                "Why Delete beats Update on writes",
+                "When a user updates their profile, updating the <b>DB (Database)</b> and then <b>deleting</b> the cache key is safer than writing the new value to both: two concurrent writes (<code>W1</code> then <code>W2</code>) can finish in reverse order in Redis and leave stale <code>W1</code> stuck in <b>RAM (Random Access Memory)</b>. Deleting forces the next read to pull the latest truth cleanly.",
+              ) +
+              rpCard(
+                "bad",
+                "What if the delete call fails?",
+                "Always pair invalidation with a bounded <b>TTL (Time To Live)</b> as a safety net, and for strict consistency stream <b>DB (Database)</b> change logs (CDC / Change Data Capture) asynchronously to invalidate cache keys reliably.",
+              ),
+          },
+        ],
+      },
+      flowOverview: {
+        buttonLabel: "View full flow",
+        title: "Four high-leverage distributed cache trade-offs",
+        subtitle: "How write patterns, eviction algorithms, hash rings, and invalidation rules shape production behavior",
+        chain: [
+          "Cache-Aside vs Write-Through",
+          "LRU vs LFU Eviction",
+          "Consistent Hash vs Mod N",
+          "DB-First Delete + TTL Net",
+        ],
+        items: [
+          {
+            badge: "Pattern",
+            label: "Cache-Aside default · Write-Through for freshness",
+            detail: "Cache-Aside fills RAM lazily on demand; Write-Through keeps cache warm at the cost of slower writes.",
+            tone: "info",
+          },
+          {
+            badge: "Evict",
+            label: "LRU (recency) vs LFU (frequency)",
+            detail: "LRU adapts fast to new spikes; LFU resists one-time scan pollution using decayed frequency counters.",
+            tone: "ok",
+          },
+          {
+            badge: "Shard",
+            label: "Consistent Hashing / 16,384 Hash Slots",
+            detail: "Limits key movement to ~1/N during scale-out or node failure instead of ~95% with mod N.",
+            tone: "ok",
+          },
+          {
+            badge: "Fresh",
+            label: "Update DB → Delete Key + Bounded TTL",
+            detail: "Prevents concurrent write-order corruption; CDC + TTL guarantee stale values self-heal.",
+            tone: "warn",
+          },
+        ],
+      },
+      text: ["Compare Cache-Aside vs Write-Through, LRU vs LFU, Consistent Hashing vs Mod N, and DB-first cache invalidation."],
+      learned: 4,
+    }),
+
+    base({
+      short: "Scenarios",
+      tag: "SOLUTION",
+      title: "Pick the right distributed cache setup for 4 real-world workloads",
+      scene: {
+        kind: "dch-choose",
+        fill: true,
+        expand: true,
+        promoteMoment: true,
+        sectionLabel: "Scenarios",
+        moments: [
+          {
+            label: "E-Commerce Product Page",
+            html: true,
+            text:
+              rpPill("Best fit: Cache-Aside + L1 + Short TTL", "ok") +
+              rpFlow("98% read-heavy catalog + flash sales", "L1 (5 s) + Redis Cluster + Single-Flight", "ok") +
+              rpCard(
+                "tip",
+                "Think of it like…",
+                "Printing <b>today's Black Friday flyer right at the store entrance</b> so thousands of shoppers see the deal price instantly without crowding the customer service desk!",
+              ) +
+              rpCard(
+                "what",
+                "Why E-Commerce pages use Cache-Aside + L1",
+                "Product descriptions, photos, and reviews are 98% reads and tolerate a few seconds of staleness. Use <b>Cache-Aside</b> in a sharded Redis cluster with a 5-minute <b>TTL (Time To Live)</b>, add a 5-second <b>L1 local cache</b> for flash-sale SKUs, and use <b>single-flight coalescing</b> so expiring deals never stampede the origin <b>DB (Database)</b>.",
+              ) +
+              rpCard(
+                "good",
+                "When to switch later",
+                "Keep live checkout inventory count <i>out</i> of long-TTL caches — verify stock directly against the <b>DB (Database)</b> (or atomic Redis decrement) when the user clicks Buy.",
+              ),
+          },
+          {
+            label: "Social Feed & Sessions",
+            html: true,
+            text:
+              rpPill("Best fit: Sharded Redis + LRU + Replicas", "info") +
+              rpFlow("High-write sessions & timelines", "20+ Shards · Multi-AZ Replicas · LRU", "ok") +
+              rpCard(
+                "tip",
+                "Think of it like…",
+                "A <b>hotel lobby key-rack for active guests</b>: guests checking in and out all day get instant access, and once someone checks out their slot is freed automatically for new arrivals!",
+              ) +
+              rpCard(
+                "what",
+                "Why Social Feeds & Auth Sessions love Redis Clusters",
+                "User sessions and pre-computed home timelines see massive <b>QPS (Queries Per Second)</b> and frequent updates. Store them in a <b>consistent-hash Redis cluster</b> with <b>LRU (Least Recently Used)</b> eviction (inactive users naturally drop out of <b>RAM (Random Access Memory)</b>) and multi-zone <b>Read Replicas</b> for <b>HA (High Availability)</b> so logins never drop during a node reboot.",
+              ) +
+              rpCard(
+                "bad",
+                "Avoid this trap",
+                "Do not run without replicas for auth sessions — losing a primary shard would suddenly log out 5% of all active users at once!",
+              ),
+          },
+          {
+            label: "Banking / Inventory",
+            html: true,
+            text:
+              rpPill("Best fit: Write-Through + Strict Invalidation", "warn") +
+              rpFlow("Update DB + Cache atomically / CDC delete", "Freshness first · Never serve stale balance", "ok") +
+              rpCard(
+                "tip",
+                "Think of it like…",
+                "A <b>bank teller updating both your receipt and the central ledger before handing back your card</b> — speed is nice, but showing the wrong balance is unacceptable!",
+              ) +
+              rpCard(
+                "what",
+                "Why Financial & Stock Systems avoid long-TTL Cache-Aside",
+                "Showing a stale account balance or overselling the last concert ticket costs real money. Use <b>Write-Through</b> (or <b>DB (Database)</b>-first writes with synchronous invalidation + CDC backup), keep <b>TTL (Time To Live)</b> very short, and bypass the cache entirely on the final transactional debit.",
+              ) +
+              rpCard(
+                "good",
+                "Golden rule",
+                "Never use <b>Write-Back</b> (async flush to DB) for financial records — a single power loss in cache <b>RAM (Random Access Memory)</b> would permanently lose committed money transfers.",
+              ),
+          },
+          {
+            label: "Global Viral Hot Key",
+            html: true,
+            text:
+              rpPill("Best fit: L1 Local + Key Salting + Replicas", "ok") +
+              rpFlow("1 celebrity key = 200K RPS", "Spread across L1 RAM + 10 salted shard copies", "ok") +
+              rpCard(
+                "tip",
+                "Think of it like…",
+                "Putting <b>10 identical souvenir booths around a stadium</b> instead of making 200,000 fans queue at Booth #4 for the same championship jersey!",
+              ) +
+              rpCard(
+                "what",
+                "How to survive a single key taking 200K RPS (Requests Per Second)",
+                "Even with 20 shards, consistent hashing routes one key to <b>one single shard</b>, which will max out its network interface. Combine three defenses: (1) serve it from <b>L1 in-process RAM</b> in every App Server with a 5–10 s <b>TTL (Time To Live)</b>; (2) <b>salt the key</b> into <code>viral#0 .. viral#9</code> across 10 shards; and (3) route reads to <b>Read Replicas</b>.",
+              ) +
+              rpCard(
+                "why",
+                "How you spot it automatically",
+                "Enable top-key sampling (like Redis <code>--hotkeys</code> / Count-Min Sketch) so the router detects hot keys in real time and promotes them to L1 automatically.",
+              ),
+          },
+        ],
+      },
+      text: ["Click each real-world workload to see how Cache-Aside, Write-Through, L1 caches, LRU, and key salting adapt to business needs."],
+      learned: 5,
+    }),
+
+    base({
+      short: "Interview",
+      tag: "RECAP",
+      title: "The 30-second pitch and 4 follow-up questions interviewers ask",
+      scene: {
+        kind: "dch-interview",
+        fill: true,
+        expand: true,
+        promoteMoment: true,
+        sectionLabel: "Interview whiteboard",
+        moments: [
+          {
+            label: "Full flow",
+            html: true,
+            text:
+              rpPill("30-second whiteboard pitch", "ok") +
+              rpFlow("500K QPS · 1 TB RAM · 20 Shards + Replicas", "L1 + Hash Ring + O(1) LRU/TTL + Single-Flight", "ok") +
+              rpCard(
+                "tip",
+                "Think of it like…",
+                "<b>Explaining a stadium's express drink network in one breath</b>: tiny counters at every gate (L1), 20 numbered stations on a ring (Shards), backup staff ready to swap in (Replicas), and rules so shelves stay fresh (LRU + TTL)!",
+              ) +
+              rpCard(
+                "what",
+                "Say this in simple words",
+                "<i>“I design a distributed in-memory cache for sub-<b>1 ms (milliseconds)</b> <b>p99 (99th percentile)</b> reads and <b>99.99% HA (High Availability)</b>. For a 500K <b>QPS (Queries Per Second)</b> workload with ~1 <b>TB (terabytes)</b> of hot data, I shard across ~20 <b>RAM (Random Access Memory)</b> nodes (~64 <b>GB (gigabytes)</b> usable each) using a <b>consistent hash ring with virtual nodes</b> so scaling moves only 1/N of keys. Each shard runs O(1) <b>LRU (Least Recently Used)</b> eviction plus lazy and active <b>TTL (Time To Live)</b> expiry, paired with async multi-zone <b>Read Replicas</b> for fast failover. In front, an <b>L1 local cache</b> absorbs viral hot keys, while <b>single-flight coalescing</b> and jittered TTLs protect the origin <b>DB (Database)</b> from stampedes.”</i>",
+              ) +
+              rpCard(
+                "why",
+                "Why interviewers love this",
+                "Every architectural piece — L1, consistent hashing, LRU/TTL, async replicas, and stampede guards — ties straight back to latency, memory, and failure resilience.",
+              ),
+          },
+          {
+            label: "Q1 · Cache Stampede",
+            html: true,
+            text:
+              rpPill("Follow-up 1 · Thundering Herd", "bad") +
+              rpFlow("Hot key expires → 1,000 misses hit DB", "Single-Flight Lock + Jittered TTL + Early Refresh", "ok") +
+              rpCard(
+                "tip",
+                "Think of it like…",
+                "<b>One designated runner fetching fresh coffee for the whole office</b> while everyone else waits ten seconds at their desk instead of ten cars jamming the drive-thru at once!",
+              ) +
+              rpCard(
+                "what",
+                "Say this in simple words",
+                "<i>“When a popular key's <b>TTL (Time To Live)</b> expires under heavy traffic, thousands of requests miss simultaneously and stampede the origin <b>DB (Database)</b>. I prevent this in three layers: first, <b>single-flight request coalescing</b> (or a per-key mutex) so only 1 request queries the DB while concurrent callers share the refilled value; second, <b>randomized TTL jitter</b> (e.g., 300 s + random 0–60 s) so keys never expire in lockstep; and third, <b>probabilistic early refresh</b> to renew ultra-hot keys in the background before they expire.”</i>",
+              ) +
+              rpCard(
+                "bad",
+                "Common fresher trap",
+                "Setting the exact same flat 60-minute TTL on every key during a bulk warm-up — guaranteeing a synchronized outage exactly 60 minutes later!",
+              ),
+          },
+          {
+            label: "Q2 · Hot Key",
+            html: true,
+            text:
+              rpPill("Follow-up 2 · Single-Shard Overload", "warn") +
+              rpFlow("1 viral key = 200K RPS on 1 shard", "L1 Local RAM + Key Salting (#0..#9) + Replicas", "ok") +
+              rpCard(
+                "tip",
+                "Think of it like…",
+                "<b>Opening ten pop-up merch stands around the arena</b> when one superstar shirt sells out — instead of letting 200,000 fans crush a single booth!",
+              ) +
+              rpCard(
+                "what",
+                "Say this in simple words",
+                "<i>“Consistent hashing balances many keys, but a single viral key still maps to one shard and saturates its CPU or network. I solve hot keys with three tactics: first, a tiny <b>L1 in-process cache</b> in each App Server's <b>RAM (Random Access Memory)</b> with a short 5–10 s <b>TTL (Time To Live)</b> so reads never even hit the network; second, <b>key salting</b> (writing <code>key#0 .. key#9</code> across 10 shards and reading a random suffix); and third, offloading reads onto <b>Read Replicas</b> while monitoring top-keys with Count-Min Sketch.”</i>",
+              ) +
+              rpCard(
+                "why",
+                "Bonus senior signal",
+                "Noting the trade-off of key salting (writes must update all N salted copies, so it fits read-heavy hot keys best) shows real production judgment.",
+              ),
+          },
+          {
+            label: "Q3 · Stale Writes",
+            html: true,
+            text:
+              rpPill("Follow-up 3 · Cache-DB Consistency", "info") +
+              rpFlow("Write DB first → Delete cache key", "Bounded TTL + CDC invalidation safety net", "ok") +
+              rpCard(
+                "tip",
+                "Think of it like…",
+                "<b>Wiping the old schedule off the lobby whiteboard</b> right after updating the master calendar — so the next visitor reads the single latest truth instead of two racing edits!",
+              ) +
+              rpCard(
+                "what",
+                "Say this in simple words",
+                "<i>“Dual-writing to the <b>DB (Database)</b> and cache in parallel invites race conditions where an older write overwrites a newer one in cache <b>RAM (Random Access Memory)</b>. Instead, I use <b>Cache-Aside with DB-first invalidation</b>: commit the write to the DB first, then <b>delete</b> the cache key so the next read refills fresh data. To survive dropped network calls, I always enforce a bounded <b>TTL (Time To Live)</b> and, for stricter freshness, tail the DB's Change Data Capture (CDC) stream to guarantee invalidation.”</i>",
+              ) +
+              rpCard(
+                "bad",
+                "Common fresher trap",
+                "Deleting the cache <i>before</i> updating the DB — another reader can immediately miss, read the old DB row, and re-cache the stale value right before the write commits.",
+              ),
+          },
+          {
+            label: "Q4 · Shard Dies",
+            html: true,
+            text:
+              rpPill("Follow-up 4 · Failover & Blast Radius", "bad") +
+              rpFlow("Primary shard crashes → Promote warm Replica", "Consistent hash limits blast radius to 1/N", "ok") +
+              rpCard(
+                "tip",
+                "Think of it like…",
+                "Having a <b>warm standby generator on each floor</b> plus circuit breakers — if one floor's power trips, its backup kicks in within seconds and the other 19 floors never even flicker!",
+              ) +
+              rpCard(
+                "what",
+                "Say this in simple words",
+                "<i>“If a primary shard crashes, consistent hashing already confines the blast radius to just <b>1/N (~5%)</b> of keys — the other 19 shards keep humming. Because every shard has an <b>async Read Replica</b> in another availability zone, cluster health checks detect the dead node and promote the warm replica in seconds, avoiding a cold-cache storm. If an entire shard pair is lost, the ring skips it, <b>single-flight coalescing</b> plus circuit breakers (<b>HTTP (Hypertext Transfer Protocol)</b> <code>503</code> load shedding) protect the origin <b>DB (Database)</b> while a replacement node warms up.”</i>",
+              ) +
+              rpCard(
+                "why",
+                "Why interviewers love this answer",
+                "It covers both the normal case (fast warm-replica failover) and the worst case (protecting the DB when a full shard is cold).",
+              ),
+          },
+        ],
+      },
+      text: ["Practice the 30-second Distributed Cache pitch and all 4 senior follow-up questions on stampedes, hot keys, stale writes, and dead shards."],
+      learned: 5,
+    }),
+  ],
+};

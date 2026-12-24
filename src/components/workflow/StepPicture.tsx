@@ -402,6 +402,105 @@ import {
   MetricsTradeoffsScene,
 } from "./MetricsScene";
 import {
+  RideArchScene,
+  RideChooseScene,
+  RideInterviewScene,
+  RideIntroScene,
+  RidePillarsScene,
+  RideSizingScene,
+  RideTradeoffsScene,
+} from "./RideScene";
+import {
+  PaymentArchScene,
+  PaymentChooseScene,
+  PaymentInterviewScene,
+  PaymentIntroScene,
+  PaymentPillarsScene,
+  PaymentSizingScene,
+  PaymentTradeoffsScene,
+} from "./PaymentScene";
+import {
+  DynamoArchScene,
+  DynamoChooseScene,
+  DynamoInterviewScene,
+  DynamoIntroScene,
+  DynamoPillarsScene,
+  DynamoSizingScene,
+  DynamoTradeoffsScene,
+} from "./DynamoScene";
+import {
+  FraudArchScene,
+  FraudChooseScene,
+  FraudInterviewScene,
+  FraudIntroScene,
+  FraudPillarsScene,
+  FraudSizingScene,
+  FraudTradeoffsScene,
+} from "./FraudScene";
+import {
+  ConfArchScene,
+  ConfChooseScene,
+  ConfInterviewScene,
+  ConfIntroScene,
+  ConfPillarsScene,
+  ConfSizingScene,
+  ConfTradeoffsScene,
+} from "./ConfScene";
+import {
+  CollabArchScene,
+  CollabChooseScene,
+  CollabInterviewScene,
+  CollabIntroScene,
+  CollabPillarsScene,
+  CollabSizingScene,
+  CollabTradeoffsScene,
+} from "./CollabScene";
+import {
+  SchedulerArchScene,
+  SchedulerChooseScene,
+  SchedulerInterviewScene,
+  SchedulerIntroScene,
+  SchedulerPillarsScene,
+  SchedulerSizingScene,
+  SchedulerTradeoffsScene,
+} from "./SchedulerScene";
+import {
+  DistRateArchScene,
+  DistRateChooseScene,
+  DistRateInterviewScene,
+  DistRateIntroScene,
+  DistRatePillarsScene,
+  DistRateSizingScene,
+  DistRateTradeoffsScene,
+} from "./DistRateScene";
+import {
+  DistCacheArchScene,
+  DistCacheChooseScene,
+  DistCacheInterviewScene,
+  DistCacheIntroScene,
+  DistCachePillarsScene,
+  DistCacheSizingScene,
+  DistCacheTradeoffsScene,
+} from "./DistCacheScene";
+import {
+  DistQueueArchScene,
+  DistQueueChooseScene,
+  DistQueueInterviewScene,
+  DistQueueIntroScene,
+  DistQueuePillarsScene,
+  DistQueueSizingScene,
+  DistQueueTradeoffsScene,
+} from "./DistQueueScene";
+import {
+  WebhookArchScene,
+  WebhookChooseScene,
+  WebhookInterviewScene,
+  WebhookIntroScene,
+  WebhookPillarsScene,
+  WebhookSizingScene,
+  WebhookTradeoffsScene,
+} from "./WebhookScene";
+import {
   StorageBlockScene,
   StorageChooseScene,
   StorageFileScene,
@@ -2515,6 +2614,182 @@ export type StepScene =
       promoteMoment?: boolean;
       sectionLabel?: string;
       moments: { label: string; text: string; html?: boolean }[];
+    }
+  /** Ride-Sharing (Uber) interactive scenes. */
+  | {
+      kind:
+        | "ride-intro"
+        | "ride-pillars"
+        | "ride-sizing"
+        | "ride-architecture"
+        | "ride-tradeoffs"
+        | "ride-choose"
+        | "ride-interview";
+      fill?: boolean;
+      expand?: boolean;
+      promoteMoment?: boolean;
+      sectionLabel?: string;
+      moments: { label: string; text: string; html?: boolean }[];
+    }
+  /** Payment Gateway interactive scenes. */
+  | {
+      kind:
+        | "pay-intro"
+        | "pay-pillars"
+        | "pay-sizing"
+        | "pay-architecture"
+        | "pay-tradeoffs"
+        | "pay-choose"
+        | "pay-interview";
+      fill?: boolean;
+      expand?: boolean;
+      promoteMoment?: boolean;
+      sectionLabel?: string;
+      moments: { label: string; text: string; html?: boolean }[];
+    }
+  /** Key-Value Store (Dynamo) interactive scenes. */
+  | {
+      kind:
+        | "dyn-intro"
+        | "dyn-pillars"
+        | "dyn-sizing"
+        | "dyn-architecture"
+        | "dyn-tradeoffs"
+        | "dyn-choose"
+        | "dyn-interview";
+      fill?: boolean;
+      expand?: boolean;
+      promoteMoment?: boolean;
+      sectionLabel?: string;
+      moments: { label: string; text: string; html?: boolean }[];
+    }
+  /** Fraud Detection interactive scenes. */
+  | {
+      kind:
+        | "frd-intro"
+        | "frd-pillars"
+        | "frd-sizing"
+        | "frd-architecture"
+        | "frd-tradeoffs"
+        | "frd-choose"
+        | "frd-interview";
+      fill?: boolean;
+      expand?: boolean;
+      promoteMoment?: boolean;
+      sectionLabel?: string;
+      moments: { label: string; text: string; html?: boolean }[];
+    }
+  /** Video Conferencing (Zoom) interactive scenes. */
+  | {
+      kind:
+        | "conf-intro"
+        | "conf-pillars"
+        | "conf-sizing"
+        | "conf-architecture"
+        | "conf-tradeoffs"
+        | "conf-choose"
+        | "conf-interview";
+      fill?: boolean;
+      expand?: boolean;
+      promoteMoment?: boolean;
+      sectionLabel?: string;
+      moments: { label: string; text: string; html?: boolean }[];
+    }
+  /** Collaborative Editor (Docs) interactive scenes. */
+  | {
+      kind:
+        | "col-intro"
+        | "col-pillars"
+        | "col-sizing"
+        | "col-architecture"
+        | "col-tradeoffs"
+        | "col-choose"
+        | "col-interview";
+      fill?: boolean;
+      expand?: boolean;
+      promoteMoment?: boolean;
+      sectionLabel?: string;
+      moments: { label: string; text: string; html?: boolean }[];
+    }
+  /** Job Scheduler & Workflows interactive scenes. */
+  | {
+      kind:
+        | "sch-intro"
+        | "sch-pillars"
+        | "sch-sizing"
+        | "sch-architecture"
+        | "sch-tradeoffs"
+        | "sch-choose"
+        | "sch-interview";
+      fill?: boolean;
+      expand?: boolean;
+      promoteMoment?: boolean;
+      sectionLabel?: string;
+      moments: { label: string; text: string; html?: boolean }[];
+    }
+  /** Distributed Rate Limiter interactive scenes. */
+  | {
+      kind:
+        | "drl-intro"
+        | "drl-pillars"
+        | "drl-sizing"
+        | "drl-architecture"
+        | "drl-tradeoffs"
+        | "drl-choose"
+        | "drl-interview";
+      fill?: boolean;
+      expand?: boolean;
+      promoteMoment?: boolean;
+      sectionLabel?: string;
+      moments: { label: string; text: string; html?: boolean }[];
+    }
+  /** Distributed Cache interactive scenes. */
+  | {
+      kind:
+        | "dch-intro"
+        | "dch-pillars"
+        | "dch-sizing"
+        | "dch-architecture"
+        | "dch-tradeoffs"
+        | "dch-choose"
+        | "dch-interview";
+      fill?: boolean;
+      expand?: boolean;
+      promoteMoment?: boolean;
+      sectionLabel?: string;
+      moments: { label: string; text: string; html?: boolean }[];
+    }
+  /** Distributed Message Queue interactive scenes. */
+  | {
+      kind:
+        | "dmq-intro"
+        | "dmq-pillars"
+        | "dmq-sizing"
+        | "dmq-architecture"
+        | "dmq-tradeoffs"
+        | "dmq-choose"
+        | "dmq-interview";
+      fill?: boolean;
+      expand?: boolean;
+      promoteMoment?: boolean;
+      sectionLabel?: string;
+      moments: { label: string; text: string; html?: boolean }[];
+    }
+  /** Webhook Delivery interactive scenes. */
+  | {
+      kind:
+        | "whk-intro"
+        | "whk-pillars"
+        | "whk-sizing"
+        | "whk-architecture"
+        | "whk-tradeoffs"
+        | "whk-choose"
+        | "whk-interview";
+      fill?: boolean;
+      expand?: boolean;
+      promoteMoment?: boolean;
+      sectionLabel?: string;
+      moments: { label: string; text: string; html?: boolean }[];
     };
 type Fact = { name: string; value: string; bad?: boolean };
 
@@ -2905,6 +3180,83 @@ export function StepPicture({ scene, at, onPick }: { scene: StepScene; at: numbe
   if (scene.kind === "met-tradeoffs") return <MetricsTradeoffsScene at={i} onPick={onPick} />;
   if (scene.kind === "met-choose") return <MetricsChooseScene at={i} onPick={onPick} />;
   if (scene.kind === "met-interview") return <MetricsInterviewScene at={i} onPick={onPick} />;
+  if (scene.kind === "ride-intro") return <RideIntroScene at={i} onPick={onPick} />;
+  if (scene.kind === "ride-pillars") return <RidePillarsScene at={i} onPick={onPick} />;
+  if (scene.kind === "ride-sizing") return <RideSizingScene at={i} onPick={onPick} />;
+  if (scene.kind === "ride-architecture") return <RideArchScene at={i} onPick={onPick} />;
+  if (scene.kind === "ride-tradeoffs") return <RideTradeoffsScene at={i} onPick={onPick} />;
+  if (scene.kind === "ride-choose") return <RideChooseScene at={i} onPick={onPick} />;
+  if (scene.kind === "ride-interview") return <RideInterviewScene at={i} onPick={onPick} />;
+  if (scene.kind === "pay-intro") return <PaymentIntroScene at={i} onPick={onPick} />;
+  if (scene.kind === "pay-pillars") return <PaymentPillarsScene at={i} onPick={onPick} />;
+  if (scene.kind === "pay-sizing") return <PaymentSizingScene at={i} onPick={onPick} />;
+  if (scene.kind === "pay-architecture") return <PaymentArchScene at={i} onPick={onPick} />;
+  if (scene.kind === "pay-tradeoffs") return <PaymentTradeoffsScene at={i} onPick={onPick} />;
+  if (scene.kind === "pay-choose") return <PaymentChooseScene at={i} onPick={onPick} />;
+  if (scene.kind === "pay-interview") return <PaymentInterviewScene at={i} onPick={onPick} />;
+  if (scene.kind === "dyn-intro") return <DynamoIntroScene at={i} onPick={onPick} />;
+  if (scene.kind === "dyn-pillars") return <DynamoPillarsScene at={i} onPick={onPick} />;
+  if (scene.kind === "dyn-sizing") return <DynamoSizingScene at={i} onPick={onPick} />;
+  if (scene.kind === "dyn-architecture") return <DynamoArchScene at={i} onPick={onPick} />;
+  if (scene.kind === "dyn-tradeoffs") return <DynamoTradeoffsScene at={i} onPick={onPick} />;
+  if (scene.kind === "dyn-choose") return <DynamoChooseScene at={i} onPick={onPick} />;
+  if (scene.kind === "dyn-interview") return <DynamoInterviewScene at={i} onPick={onPick} />;
+  if (scene.kind === "frd-intro") return <FraudIntroScene at={i} onPick={onPick} />;
+  if (scene.kind === "frd-pillars") return <FraudPillarsScene at={i} onPick={onPick} />;
+  if (scene.kind === "frd-sizing") return <FraudSizingScene at={i} onPick={onPick} />;
+  if (scene.kind === "frd-architecture") return <FraudArchScene at={i} onPick={onPick} />;
+  if (scene.kind === "frd-tradeoffs") return <FraudTradeoffsScene at={i} onPick={onPick} />;
+  if (scene.kind === "frd-choose") return <FraudChooseScene at={i} onPick={onPick} />;
+  if (scene.kind === "frd-interview") return <FraudInterviewScene at={i} onPick={onPick} />;
+  if (scene.kind === "conf-intro") return <ConfIntroScene at={i} onPick={onPick} />;
+  if (scene.kind === "conf-pillars") return <ConfPillarsScene at={i} onPick={onPick} />;
+  if (scene.kind === "conf-sizing") return <ConfSizingScene at={i} onPick={onPick} />;
+  if (scene.kind === "conf-architecture") return <ConfArchScene at={i} onPick={onPick} />;
+  if (scene.kind === "conf-tradeoffs") return <ConfTradeoffsScene at={i} onPick={onPick} />;
+  if (scene.kind === "conf-choose") return <ConfChooseScene at={i} onPick={onPick} />;
+  if (scene.kind === "conf-interview") return <ConfInterviewScene at={i} onPick={onPick} />;
+  if (scene.kind === "col-intro") return <CollabIntroScene at={i} onPick={onPick} />;
+  if (scene.kind === "col-pillars") return <CollabPillarsScene at={i} onPick={onPick} />;
+  if (scene.kind === "col-sizing") return <CollabSizingScene at={i} onPick={onPick} />;
+  if (scene.kind === "col-architecture") return <CollabArchScene at={i} onPick={onPick} />;
+  if (scene.kind === "col-tradeoffs") return <CollabTradeoffsScene at={i} onPick={onPick} />;
+  if (scene.kind === "col-choose") return <CollabChooseScene at={i} onPick={onPick} />;
+  if (scene.kind === "col-interview") return <CollabInterviewScene at={i} onPick={onPick} />;
+  if (scene.kind === "sch-intro") return <SchedulerIntroScene at={i} onPick={onPick} />;
+  if (scene.kind === "sch-pillars") return <SchedulerPillarsScene at={i} onPick={onPick} />;
+  if (scene.kind === "sch-sizing") return <SchedulerSizingScene at={i} onPick={onPick} />;
+  if (scene.kind === "sch-architecture") return <SchedulerArchScene at={i} onPick={onPick} />;
+  if (scene.kind === "sch-tradeoffs") return <SchedulerTradeoffsScene at={i} onPick={onPick} />;
+  if (scene.kind === "sch-choose") return <SchedulerChooseScene at={i} onPick={onPick} />;
+  if (scene.kind === "sch-interview") return <SchedulerInterviewScene at={i} onPick={onPick} />;
+  if (scene.kind === "drl-intro") return <DistRateIntroScene at={i} onPick={onPick} />;
+  if (scene.kind === "drl-pillars") return <DistRatePillarsScene at={i} onPick={onPick} />;
+  if (scene.kind === "drl-sizing") return <DistRateSizingScene at={i} onPick={onPick} />;
+  if (scene.kind === "drl-architecture") return <DistRateArchScene at={i} onPick={onPick} />;
+  if (scene.kind === "drl-tradeoffs") return <DistRateTradeoffsScene at={i} onPick={onPick} />;
+  if (scene.kind === "drl-choose") return <DistRateChooseScene at={i} onPick={onPick} />;
+  if (scene.kind === "drl-interview") return <DistRateInterviewScene at={i} onPick={onPick} />;
+  if (scene.kind === "dch-intro") return <DistCacheIntroScene at={i} onPick={onPick} />;
+  if (scene.kind === "dch-pillars") return <DistCachePillarsScene at={i} onPick={onPick} />;
+  if (scene.kind === "dch-sizing") return <DistCacheSizingScene at={i} onPick={onPick} />;
+  if (scene.kind === "dch-architecture") return <DistCacheArchScene at={i} onPick={onPick} />;
+  if (scene.kind === "dch-tradeoffs") return <DistCacheTradeoffsScene at={i} onPick={onPick} />;
+  if (scene.kind === "dch-choose") return <DistCacheChooseScene at={i} onPick={onPick} />;
+  if (scene.kind === "dch-interview") return <DistCacheInterviewScene at={i} onPick={onPick} />;
+  if (scene.kind === "dmq-intro") return <DistQueueIntroScene at={i} onPick={onPick} />;
+  if (scene.kind === "dmq-pillars") return <DistQueuePillarsScene at={i} onPick={onPick} />;
+  if (scene.kind === "dmq-sizing") return <DistQueueSizingScene at={i} onPick={onPick} />;
+  if (scene.kind === "dmq-architecture") return <DistQueueArchScene at={i} onPick={onPick} />;
+  if (scene.kind === "dmq-tradeoffs") return <DistQueueTradeoffsScene at={i} onPick={onPick} />;
+  if (scene.kind === "dmq-choose") return <DistQueueChooseScene at={i} onPick={onPick} />;
+  if (scene.kind === "dmq-interview") return <DistQueueInterviewScene at={i} onPick={onPick} />;
+  if (scene.kind === "whk-intro") return <WebhookIntroScene at={i} onPick={onPick} />;
+  if (scene.kind === "whk-pillars") return <WebhookPillarsScene at={i} onPick={onPick} />;
+  if (scene.kind === "whk-sizing") return <WebhookSizingScene at={i} onPick={onPick} />;
+  if (scene.kind === "whk-architecture") return <WebhookArchScene at={i} onPick={onPick} />;
+  if (scene.kind === "whk-tradeoffs") return <WebhookTradeoffsScene at={i} onPick={onPick} />;
+  if (scene.kind === "whk-choose") return <WebhookChooseScene at={i} onPick={onPick} />;
+  if (scene.kind === "whk-interview") return <WebhookInterviewScene at={i} onPick={onPick} />;
   const f = DRAIN[Math.min(i, DRAIN.length - 1)];
   const facts: Fact[] = [
     { name: "Node A connections", value: fmt(f.a.n) },
