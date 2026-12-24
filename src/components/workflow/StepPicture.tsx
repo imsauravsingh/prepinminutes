@@ -149,6 +149,54 @@ import {
   ConsistentHashingTuningScene,
 } from "./ConsistentHashingScene";
 import {
+  QuorumChooseScene,
+  QuorumConfigsScene,
+  QuorumInterviewScene,
+  QuorumPillarsScene,
+  QuorumRepairScene,
+  QuorumVotingScene,
+} from "./QuorumScene";
+import {
+  IdGenApproachesScene,
+  IdGenChooseScene,
+  IdGenHazardsScene,
+  IdGenInterviewScene,
+  IdGenPillarsScene,
+  IdGenSnowflakeScene,
+} from "./IdGenScene";
+import {
+  ProbBloomScene,
+  ProbChooseScene,
+  ProbHllScene,
+  ProbInterviewScene,
+  ProbPillarsScene,
+  ProbSystemsScene,
+} from "./ProbScene";
+import {
+  KafkaChooseScene,
+  KafkaConsumersScene,
+  KafkaDurabilityScene,
+  KafkaInterviewScene,
+  KafkaLogScene,
+  KafkaPillarsScene,
+} from "./KafkaScene";
+import {
+  DeliveryCdcScene,
+  DeliveryChooseScene,
+  DeliveryDualWriteScene,
+  DeliveryInterviewScene,
+  DeliveryPatternsScene,
+  DeliveryPillarsScene,
+} from "./DeliveryScene";
+import {
+  SagaChooseScene,
+  SagaCompareScene,
+  SagaCqrsScene,
+  SagaFlowsScene,
+  SagaInterviewScene,
+  SagaPillarsScene,
+} from "./SagaCqrsScene";
+import {
   StorageBlockScene,
   StorageChooseScene,
   StorageFileScene,
@@ -1180,6 +1228,300 @@ export type StepScene =
       promoteMoment?: boolean;
       sectionLabel?: string;
       moments: { label: string; text: string; html?: boolean }[];
+    }
+  /** Quorum Reads & Writes interactive scenes. */
+  | {
+      kind: "quorum-pillars";
+      fill?: boolean;
+      expand?: boolean;
+      promoteMoment?: boolean;
+      sectionLabel?: string;
+      moments: { label: string; text: string; html?: boolean }[];
+    }
+  | {
+      kind: "quorum-voting";
+      fill?: boolean;
+      expand?: boolean;
+      promoteMoment?: boolean;
+      sectionLabel?: string;
+      moments: { label: string; text: string; html?: boolean }[];
+    }
+  | {
+      kind: "quorum-repair";
+      fill?: boolean;
+      expand?: boolean;
+      promoteMoment?: boolean;
+      sectionLabel?: string;
+      moments: { label: string; text: string; html?: boolean }[];
+    }
+  | {
+      kind: "quorum-configs";
+      fill?: boolean;
+      expand?: boolean;
+      promoteMoment?: boolean;
+      sectionLabel?: string;
+      moments: { label: string; text: string; html?: boolean }[];
+    }
+  | {
+      kind: "quorum-choose";
+      fill?: boolean;
+      expand?: boolean;
+      promoteMoment?: boolean;
+      sectionLabel?: string;
+      moments: { label: string; text: string; html?: boolean }[];
+    }
+  | {
+      kind: "quorum-interview";
+      fill?: boolean;
+      expand?: boolean;
+      promoteMoment?: boolean;
+      sectionLabel?: string;
+      moments: { label: string; text: string; html?: boolean }[];
+    }
+  /** Distributed ID Generation interactive scenes. */
+  | {
+      kind: "idgen-pillars";
+      fill?: boolean;
+      expand?: boolean;
+      promoteMoment?: boolean;
+      sectionLabel?: string;
+      moments: { label: string; text: string; html?: boolean }[];
+    }
+  | {
+      kind: "idgen-snowflake";
+      fill?: boolean;
+      expand?: boolean;
+      promoteMoment?: boolean;
+      sectionLabel?: string;
+      moments: { label: string; text: string; html?: boolean }[];
+    }
+  | {
+      kind: "idgen-hazards";
+      fill?: boolean;
+      expand?: boolean;
+      promoteMoment?: boolean;
+      sectionLabel?: string;
+      moments: { label: string; text: string; html?: boolean }[];
+    }
+  | {
+      kind: "idgen-approaches";
+      fill?: boolean;
+      expand?: boolean;
+      promoteMoment?: boolean;
+      sectionLabel?: string;
+      moments: { label: string; text: string; html?: boolean }[];
+    }
+  | {
+      kind: "idgen-choose";
+      fill?: boolean;
+      expand?: boolean;
+      promoteMoment?: boolean;
+      sectionLabel?: string;
+      moments: { label: string; text: string; html?: boolean }[];
+    }
+  | {
+      kind: "idgen-interview";
+      fill?: boolean;
+      expand?: boolean;
+      promoteMoment?: boolean;
+      sectionLabel?: string;
+      moments: { label: string; text: string; html?: boolean }[];
+    }
+  /** Bloom Filters & HyperLogLog interactive scenes. */
+  | {
+      kind: "prob-pillars";
+      fill?: boolean;
+      expand?: boolean;
+      promoteMoment?: boolean;
+      sectionLabel?: string;
+      moments: { label: string; text: string; html?: boolean }[];
+    }
+  | {
+      kind: "prob-bloom";
+      fill?: boolean;
+      expand?: boolean;
+      promoteMoment?: boolean;
+      sectionLabel?: string;
+      moments: { label: string; text: string; html?: boolean }[];
+    }
+  | {
+      kind: "prob-hll";
+      fill?: boolean;
+      expand?: boolean;
+      promoteMoment?: boolean;
+      sectionLabel?: string;
+      moments: { label: string; text: string; html?: boolean }[];
+    }
+  | {
+      kind: "prob-systems";
+      fill?: boolean;
+      expand?: boolean;
+      promoteMoment?: boolean;
+      sectionLabel?: string;
+      moments: { label: string; text: string; html?: boolean }[];
+    }
+  | {
+      kind: "prob-choose";
+      fill?: boolean;
+      expand?: boolean;
+      promoteMoment?: boolean;
+      sectionLabel?: string;
+      moments: { label: string; text: string; html?: boolean }[];
+    }
+  | {
+      kind: "prob-interview";
+      fill?: boolean;
+      expand?: boolean;
+      promoteMoment?: boolean;
+      sectionLabel?: string;
+      moments: { label: string; text: string; html?: boolean }[];
+    }
+  /** Kafka & Event Streaming interactive scenes. */
+  | {
+      kind: "kafka-pillars";
+      fill?: boolean;
+      expand?: boolean;
+      promoteMoment?: boolean;
+      sectionLabel?: string;
+      moments: { label: string; text: string; html?: boolean }[];
+    }
+  | {
+      kind: "kafka-log";
+      fill?: boolean;
+      expand?: boolean;
+      promoteMoment?: boolean;
+      sectionLabel?: string;
+      moments: { label: string; text: string; html?: boolean }[];
+    }
+  | {
+      kind: "kafka-consumers";
+      fill?: boolean;
+      expand?: boolean;
+      promoteMoment?: boolean;
+      sectionLabel?: string;
+      moments: { label: string; text: string; html?: boolean }[];
+    }
+  | {
+      kind: "kafka-durability";
+      fill?: boolean;
+      expand?: boolean;
+      promoteMoment?: boolean;
+      sectionLabel?: string;
+      moments: { label: string; text: string; html?: boolean }[];
+    }
+  | {
+      kind: "kafka-choose";
+      fill?: boolean;
+      expand?: boolean;
+      promoteMoment?: boolean;
+      sectionLabel?: string;
+      moments: { label: string; text: string; html?: boolean }[];
+    }
+  | {
+      kind: "kafka-interview";
+      fill?: boolean;
+      expand?: boolean;
+      promoteMoment?: boolean;
+      sectionLabel?: string;
+      moments: { label: string; text: string; html?: boolean }[];
+    }
+  /** Delivery Guarantees (Transactional Outbox & CDC) interactive scenes. */
+  | {
+      kind: "delivery-pillars";
+      fill?: boolean;
+      expand?: boolean;
+      promoteMoment?: boolean;
+      sectionLabel?: string;
+      moments: { label: string; text: string; html?: boolean }[];
+    }
+  | {
+      kind: "delivery-dualwrite";
+      fill?: boolean;
+      expand?: boolean;
+      promoteMoment?: boolean;
+      sectionLabel?: string;
+      moments: { label: string; text: string; html?: boolean }[];
+    }
+  | {
+      kind: "delivery-cdc";
+      fill?: boolean;
+      expand?: boolean;
+      promoteMoment?: boolean;
+      sectionLabel?: string;
+      moments: { label: string; text: string; html?: boolean }[];
+    }
+  | {
+      kind: "delivery-patterns";
+      fill?: boolean;
+      expand?: boolean;
+      promoteMoment?: boolean;
+      sectionLabel?: string;
+      moments: { label: string; text: string; html?: boolean }[];
+    }
+  | {
+      kind: "delivery-choose";
+      fill?: boolean;
+      expand?: boolean;
+      promoteMoment?: boolean;
+      sectionLabel?: string;
+      moments: { label: string; text: string; html?: boolean }[];
+    }
+  | {
+      kind: "delivery-interview";
+      fill?: boolean;
+      expand?: boolean;
+      promoteMoment?: boolean;
+      sectionLabel?: string;
+      moments: { label: string; text: string; html?: boolean }[];
+    }
+  /** Sagas & CQRS interactive scenes. */
+  | {
+      kind: "saga-pillars";
+      fill?: boolean;
+      expand?: boolean;
+      promoteMoment?: boolean;
+      sectionLabel?: string;
+      moments: { label: string; text: string; html?: boolean }[];
+    }
+  | {
+      kind: "saga-flows";
+      fill?: boolean;
+      expand?: boolean;
+      promoteMoment?: boolean;
+      sectionLabel?: string;
+      moments: { label: string; text: string; html?: boolean }[];
+    }
+  | {
+      kind: "saga-cqrs";
+      fill?: boolean;
+      expand?: boolean;
+      promoteMoment?: boolean;
+      sectionLabel?: string;
+      moments: { label: string; text: string; html?: boolean }[];
+    }
+  | {
+      kind: "saga-compare";
+      fill?: boolean;
+      expand?: boolean;
+      promoteMoment?: boolean;
+      sectionLabel?: string;
+      moments: { label: string; text: string; html?: boolean }[];
+    }
+  | {
+      kind: "saga-choose";
+      fill?: boolean;
+      expand?: boolean;
+      promoteMoment?: boolean;
+      sectionLabel?: string;
+      moments: { label: string; text: string; html?: boolean }[];
+    }
+  | {
+      kind: "saga-interview";
+      fill?: boolean;
+      expand?: boolean;
+      promoteMoment?: boolean;
+      sectionLabel?: string;
+      moments: { label: string; text: string; html?: boolean }[];
     };
 type Fact = { name: string; value: string; bad?: boolean };
 
@@ -1377,6 +1719,42 @@ export function StepPicture({ scene, at, onPick }: { scene: StepScene; at: numbe
   if (scene.kind === "lsm-interview") return <LsmInterviewScene at={i} onPick={onPick} />;
   if (scene.kind === "consistent-hashing-pillars") return <ConsistentHashingPillarsScene at={i} onPick={onPick} />;
   if (scene.kind === "consistent-hashing-tuning") return <ConsistentHashingTuningScene at={i} onPick={onPick} />;
+  if (scene.kind === "quorum-pillars") return <QuorumPillarsScene at={i} onPick={onPick} />;
+  if (scene.kind === "quorum-voting") return <QuorumVotingScene at={i} onPick={onPick} />;
+  if (scene.kind === "quorum-repair") return <QuorumRepairScene at={i} onPick={onPick} />;
+  if (scene.kind === "quorum-configs") return <QuorumConfigsScene at={i} onPick={onPick} />;
+  if (scene.kind === "quorum-choose") return <QuorumChooseScene at={i} onPick={onPick} />;
+  if (scene.kind === "quorum-interview") return <QuorumInterviewScene at={i} onPick={onPick} />;
+  if (scene.kind === "idgen-pillars") return <IdGenPillarsScene at={i} onPick={onPick} />;
+  if (scene.kind === "idgen-snowflake") return <IdGenSnowflakeScene at={i} onPick={onPick} />;
+  if (scene.kind === "idgen-hazards") return <IdGenHazardsScene at={i} onPick={onPick} />;
+  if (scene.kind === "idgen-approaches") return <IdGenApproachesScene at={i} onPick={onPick} />;
+  if (scene.kind === "idgen-choose") return <IdGenChooseScene at={i} onPick={onPick} />;
+  if (scene.kind === "idgen-interview") return <IdGenInterviewScene at={i} onPick={onPick} />;
+  if (scene.kind === "prob-pillars") return <ProbPillarsScene at={i} onPick={onPick} />;
+  if (scene.kind === "prob-bloom") return <ProbBloomScene at={i} onPick={onPick} />;
+  if (scene.kind === "prob-hll") return <ProbHllScene at={i} onPick={onPick} />;
+  if (scene.kind === "prob-systems") return <ProbSystemsScene at={i} onPick={onPick} />;
+  if (scene.kind === "prob-choose") return <ProbChooseScene at={i} onPick={onPick} />;
+  if (scene.kind === "prob-interview") return <ProbInterviewScene at={i} onPick={onPick} />;
+  if (scene.kind === "kafka-pillars") return <KafkaPillarsScene at={i} onPick={onPick} />;
+  if (scene.kind === "kafka-log") return <KafkaLogScene at={i} onPick={onPick} />;
+  if (scene.kind === "kafka-consumers") return <KafkaConsumersScene at={i} onPick={onPick} />;
+  if (scene.kind === "kafka-durability") return <KafkaDurabilityScene at={i} onPick={onPick} />;
+  if (scene.kind === "kafka-choose") return <KafkaChooseScene at={i} onPick={onPick} />;
+  if (scene.kind === "kafka-interview") return <KafkaInterviewScene at={i} onPick={onPick} />;
+  if (scene.kind === "delivery-pillars") return <DeliveryPillarsScene at={i} onPick={onPick} />;
+  if (scene.kind === "delivery-dualwrite") return <DeliveryDualWriteScene at={i} onPick={onPick} />;
+  if (scene.kind === "delivery-cdc") return <DeliveryCdcScene at={i} onPick={onPick} />;
+  if (scene.kind === "delivery-patterns") return <DeliveryPatternsScene at={i} onPick={onPick} />;
+  if (scene.kind === "delivery-choose") return <DeliveryChooseScene at={i} onPick={onPick} />;
+  if (scene.kind === "delivery-interview") return <DeliveryInterviewScene at={i} onPick={onPick} />;
+  if (scene.kind === "saga-pillars") return <SagaPillarsScene at={i} onPick={onPick} />;
+  if (scene.kind === "saga-flows") return <SagaFlowsScene at={i} onPick={onPick} />;
+  if (scene.kind === "saga-cqrs") return <SagaCqrsScene at={i} onPick={onPick} />;
+  if (scene.kind === "saga-compare") return <SagaCompareScene at={i} onPick={onPick} />;
+  if (scene.kind === "saga-choose") return <SagaChooseScene at={i} onPick={onPick} />;
+  if (scene.kind === "saga-interview") return <SagaInterviewScene at={i} onPick={onPick} />;
   const f = DRAIN[Math.min(i, DRAIN.length - 1)];
   const facts: Fact[] = [
     { name: "Node A connections", value: fmt(f.a.n) },

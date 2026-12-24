@@ -43,6 +43,12 @@ import { replShardLesson } from "./system-design/db-replication-sharding";
 import { consistencyModelsLesson } from "./system-design/consistency-models";
 import { distributedSqlLesson } from "./system-design/distributed-newsql-databases";
 import { lsmTreesLesson } from "./system-design/storage-engines-lsm-trees";
+import { quorumReadsWritesLesson } from "./system-design/quorum-reads-writes";
+import { distributedIdLesson } from "./system-design/distributed-id-generation";
+import { probabilisticLesson } from "./system-design/probabilistic-data-structures";
+import { kafkaStreamingLesson } from "./system-design/kafka-event-streaming";
+import { deliveryGuaranteesLesson } from "./system-design/transactional-outbox-cdc";
+import { sagaCqrsLesson } from "./system-design/saga-pattern-cqrs";
 
 /** Lessons keyed by curriculum topic slug. */
 const LESSONS: Record<string, Lesson> = {
@@ -90,6 +96,12 @@ const LESSONS: Record<string, Lesson> = {
   [consistencyModelsLesson.slug]: consistencyModelsLesson,
   [distributedSqlLesson.slug]: distributedSqlLesson,
   [lsmTreesLesson.slug]: lsmTreesLesson,
+  [quorumReadsWritesLesson.slug]: quorumReadsWritesLesson,
+  [distributedIdLesson.slug]: distributedIdLesson,
+  [probabilisticLesson.slug]: probabilisticLesson,
+  [kafkaStreamingLesson.slug]: kafkaStreamingLesson,
+  [deliveryGuaranteesLesson.slug]: deliveryGuaranteesLesson,
+  [sagaCqrsLesson.slug]: sagaCqrsLesson,
 };
 
 export function getLesson(topicSlug: string | null | undefined): Lesson | null {
