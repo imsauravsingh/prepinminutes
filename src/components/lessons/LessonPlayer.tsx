@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
+import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { JetBrains_Mono } from "next/font/google";
 import {
   Activity,
@@ -86,9 +86,21 @@ interface LessonPlayerProps {
   /** Shown on the last step, e.g. to open the interview. */
   onFinish?: () => void;
   finishLabel?: string;
+  /** When true, render `completeContent` directly inside the diagram stage instead of replacing the lesson UI. */
+  completed?: boolean;
+  completeContent?: ReactNode;
+  onDismissComplete?: () => void;
 }
 
-export function LessonPlayer({ lesson, crumb, onFinish, finishLabel = "Start the interview" }: LessonPlayerProps) {
+export function LessonPlayer({
+  lesson,
+  crumb,
+  onFinish,
+  finishLabel = "Start the interview",
+  completed = false,
+  completeContent,
+  onDismissComplete,
+}: LessonPlayerProps) {
   const svgRef = useRef<SVGSVGElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
   // The figures box floats over the diagram's top-left corner. The diagram is moved down by the box's height, so a title or
@@ -148,7 +160,8 @@ export function LessonPlayer({ lesson, crumb, onFinish, finishLabel = "Start the
     : explained && !s.board && !s.explain && !s.overview && !s.compare && !s.sim && !s.simChapters && !s.scene
       ? `[data-lesson-node="${explained}"]`
       : "[data-lesson-stage]"; // boards, cards, tables: the whole working area is the part being explained
-  const showTrafficControls = !s.board && !s.explain && !s.overview && !s.compare;
+  const showComplete = Boolean(completed && completeContent);
+  const showTrafficControls = !showComplete && !s.board && !s.explain && !s.overview && !s.compare;
   // metrics flash when their value differs from what was on screen a moment ago
   const [shown, setShown] = useState(s.metrics);
   useEffect(() => {
@@ -171,6 +184,7 @@ export function LessonPlayer({ lesson, crumb, onFinish, finishLabel = "Start the
 
   const go = useCallback(
     (i: number, atEnd = false) => {
+      if (completed) onDismissComplete?.();
       const n = Math.max(0, Math.min(total - 1, i));
       const target = subStepsOf(lesson.steps[n]);
       const shouldPlay = Boolean(lesson.steps[n]?.autoPlay);
@@ -187,7 +201,7 @@ export function LessonPlayer({ lesson, crumb, onFinish, finishLabel = "Start the
         /* ignore */
       }
     },
-    [cur, total, lesson],
+    [completed, cur, lesson, onDismissComplete, total],
   );
 
   const forward = () => {
@@ -200,7 +214,8 @@ export function LessonPlayer({ lesson, crumb, onFinish, finishLabel = "Start the
   const backToIntro = introPanels > 0 && introPanel >= introPanels && !canStepBack;
 
   const back = () => {
-    if (backToIntro) setIntroPanel(introPanels - 1);
+    if (completed) onDismissComplete?.();
+    else if (backToIntro) setIntroPanel(introPanels - 1);
     else if (canStepBack) setOpened(opened.slice(0, -1));
     else go(cur - 1, true);
   };
@@ -266,18 +281,28 @@ export function LessonPlayer({ lesson, crumb, onFinish, finishLabel = "Start the
   const isLast = cur === total - 1;
   const intro = cur === 0 && next ? s.overview : undefined;
   // Back and Next live in one bar on top of the content card (LessonBar), with the card's tools beside them.
-  const finishing = isLast && !!onFinish && !nextPoint;
-  const nextButton = {
-    label: finishing
-      ? finishLabel
-      : nextPoint && subSteps
-        ? `Next point (${opened.length + 1}/${subSteps.points.length})`
-        : next
-          ? `Next: ${next.short}`
-          : "Start again",
-    onClick: finishing ? onFinish! : () => (isLast && !nextPoint ? go(0) : forward()),
-  };
-  const backButton = { onClick: back, disabled: cur === 0 && !canStepBack && !backToIntro };
+  const finishing = !showComplete && isLast && !!onFinish && !nextPoint;
+  const nextButton = showComplete
+    ? {
+        label: "Start again",
+        onClick: () => {
+          onDismissComplete?.();
+          go(0);
+        },
+      }
+    : {
+        label: finishing
+          ? finishLabel
+          : nextPoint && subSteps
+            ? `Next point (${opened.length + 1}/${subSteps.points.length})`
+            : next
+              ? `Next: ${next.short}`
+              : "Start again",
+        onClick: finishing ? onFinish! : () => (isLast && !nextPoint ? go(0) : forward()),
+      };
+  const backButton = showComplete
+    ? { onClick: () => onDismissComplete?.(), disabled: false }
+    : { onClick: back, disabled: cur === 0 && !canStepBack && !backToIntro };
 
   const stageTools = (
       <>
@@ -328,7 +353,7 @@ export function LessonPlayer({ lesson, crumb, onFinish, finishLabel = "Start the
       }}
       data-bubble-host=""
     >
-      {lightLesson && <PanelLink host={rootEl} target="[data-point-now]" fallback={sceneTarget} last={!!s.database} clear={s.database ? '[data-kind="slab"],[data-kind="app"],[data-kind="card"],[data-kind="callout"]' : undefined} />}
+      {lightLesson && !showComplete && <PanelLink host={rootEl} target="[data-point-now]" fallback={sceneTarget} last={!!s.database} clear={s.database ? '[data-kind="slab"],[data-kind="app"],[data-kind="card"],[data-kind="callout"]' : undefined} />}
       <section className={`${styles.card} ${styles.sceneCard}`}>
         <div className={styles.head}>
           <div>
@@ -432,14 +457,15 @@ export function LessonPlayer({ lesson, crumb, onFinish, finishLabel = "Start the
           )}
           <div
             data-lesson-stage=""
-            className={`${styles.stage} ${s.database || s.simChapters?.some((c) => c.sim.kind === "database") ? styles.dbStage : ""} ${s.database?.plain?.compact ? styles.dbCompact : ""} ${s.compare || (s.scene && (s.scene.kind === "interview-answer" || ("expand" in s.scene && s.scene.expand))) ? styles.autoStage : ""}`}
+            className={`${styles.stage} ${!showComplete && (s.database || s.simChapters?.some((c) => c.sim.kind === "database")) ? styles.dbStage : ""} ${!showComplete && s.database?.plain?.compact ? styles.dbCompact : ""} ${showComplete || s.compare || (s.scene && (s.scene.kind === "interview-answer" || ("expand" in s.scene && s.scene.expand))) ? styles.autoStage : ""}`}
             ref={stageRef}
           >
             <svg
-              aria-hidden={(s.explain || s.overview || s.compare || s.scene) && !s.sceneTab ? true : undefined}
+              aria-hidden={showComplete || ((s.explain || s.overview || s.compare || s.scene) && !s.sceneTab) ? true : undefined}
               style={
-                ((s.overview && !intro) || s.scene || s.board || s.sim || s.simChapters || s.database || s.compare || s.explain) &&
-                s.show.length === 0
+                showComplete ||
+                (((s.overview && !intro) || s.scene || s.board || s.sim || s.simChapters || s.database || s.compare || s.explain) &&
+                  s.show.length === 0)
                   ? { display: "none" }
                   : undefined
               }
@@ -447,6 +473,10 @@ export function LessonPlayer({ lesson, crumb, onFinish, finishLabel = "Start the
               preserveAspectRatio="xMidYMid meet"
               aria-label="Animated diagram"
             />
+            {showComplete ? (
+              completeContent
+            ) : (
+            <>
             {/* Only the numbers this step has; no box when it has none. */}
             {lesson.metricsSpec.some((m) => hasValue(s.metrics[m.id])) && (
               <dl ref={fitMetrics} className={styles.metrics}>
@@ -502,10 +532,12 @@ export function LessonPlayer({ lesson, crumb, onFinish, finishLabel = "Start the
               </div>
             )}
             {intro && <div className={styles.stageBtns}>{stageTools}</div>}
+            </>
+            )}
           </div>
         </div>
 
-        {focus && activeFocus && (
+        {!showComplete && focus && activeFocus && (
           <div className={styles.focus}>
             <div role="radiogroup" aria-label="Pick one to see what it changes">
               {focus.map((f) => (
@@ -573,7 +605,7 @@ export function LessonPlayer({ lesson, crumb, onFinish, finishLabel = "Start the
               aria-hidden
             />
             {lesson.steps.map((st, k) => (
-              <li key={k} className={`${k < cur ? styles.done : k === cur ? styles.now : ""} ${styles["t_" + st.tag]}`}>
+              <li key={k} className={`${showComplete || k < cur ? styles.done : k === cur ? styles.now : ""} ${styles["t_" + st.tag]}`}>
                 <button type="button" onClick={() => go(k)} title={st.title}>
                   <span className={styles.dot}>{k + 1}</span>
                   <span className={styles.stepName}>{st.short}</span>
@@ -588,16 +620,30 @@ export function LessonPlayer({ lesson, crumb, onFinish, finishLabel = "Start the
         <div className={`${styles.card} ${styles.panel}`} data-comic-panel="">
           <div className={styles.panelTop}>
             <span>
-              STEP {cur + 1} / {total}
+              {showComplete ? `DONE · ${total} / ${total}` : `STEP ${cur + 1} / ${total}`}
             </span>
-            <span className={`${styles.tag} ${styles[s.tag]}`}>{s.tag}</span>
+            <span className={`${styles.tag} ${showComplete ? styles.SOLUTION : styles[s.tag]}`}>
+              {showComplete ? "COMPLETE" : s.tag}
+            </span>
           </div>
           <div
-            key={cur}
+            key={showComplete ? "complete" : cur}
             className={`${styles.textIn} ${styles.guideIn}`}
             style={{ "--slide": `${cur >= prev ? 16 : -16}px` } as CSSProperties}
           >
-            {((s.scene && "promoteMoment" in s.scene && s.scene.promoteMoment) || (s.focus && s.promoteFocus) || (s.compare && s.promoteCompare)) && subSteps && point ? (
+            {showComplete ? (
+              <>
+                <h2>Nice work — lesson complete!</h2>
+                <p>
+                  You walked through all <strong>{total} steps</strong> of <strong>{lesson.title}</strong>.
+                  Your celebration and next suggested topics are right there in the diagram area.
+                </p>
+                <p>
+                  Click <strong>Back</strong> to revisit the last step, click any circle in <strong>In this lesson</strong> below,
+                  or pick one of the next topics on the left.
+                </p>
+              </>
+            ) : ((s.scene && "promoteMoment" in s.scene && s.scene.promoteMoment) || (s.focus && s.promoteFocus) || (s.compare && s.promoteCompare)) && subSteps && point ? (
               <>
                 <div className={styles.subDots} aria-hidden style={{ marginBottom: 10 }}>
                   {subSteps.points.map((p) => (
@@ -625,9 +671,17 @@ export function LessonPlayer({ lesson, crumb, onFinish, finishLabel = "Start the
             ) : (
               <>
                 <h2>{s.title}</h2>
-                {s.text.map((p, k) => (
-                  <p key={k} dangerouslySetInnerHTML={{ __html: p }} />
-                ))}
+                {s.text.some((p) => p.includes("rp-")) ? (
+                  <div className={styles.promotedBody}>
+                    {s.text.map((p, k) => (
+                      <div key={k} dangerouslySetInnerHTML={{ __html: p }} />
+                    ))}
+                  </div>
+                ) : (
+                  s.text.map((p, k) => (
+                    <p key={k} dangerouslySetInnerHTML={{ __html: p }} />
+                  ))
+                )}
                 {subSteps && (
                   <div className={styles.subPanel} aria-live="polite">
                     <h6>
@@ -663,7 +717,7 @@ export function LessonPlayer({ lesson, crumb, onFinish, finishLabel = "Start the
                 )}
               </>
             )}
-            {s.note && (
+            {!showComplete && s.note && (
               <div className={`${styles.note} ${styles[s.note.type]}`}>
                 {(() => {
                   const NoteIcon = NOTE_ICONS[s.note.type] || Lightbulb;
@@ -675,7 +729,7 @@ export function LessonPlayer({ lesson, crumb, onFinish, finishLabel = "Start the
                 </div>
               </div>
             )}
-            {s.changed && (
+            {!showComplete && s.changed && (
               <div className={styles.changed}>
                 <h6>WHAT CHANGED</h6>
                 <ul>
@@ -691,7 +745,7 @@ export function LessonPlayer({ lesson, crumb, onFinish, finishLabel = "Start the
               </div>
             )}
           </div>
-          {s.flowOverview && (
+          {!showComplete && s.flowOverview && (
             <button type="button" className={styles.flowBtn} onClick={() => setFlowOpen(true)}>
               {s.flowOverview.buttonLabel ?? "View full flow"} →
             </button>
@@ -753,7 +807,7 @@ export function LessonPlayer({ lesson, crumb, onFinish, finishLabel = "Start the
           <h6>YOU&apos;LL LEARN</h6>
           <ul>
             {lesson.learn.map((t, k) => (
-              <li key={k} className={k < s.learned ? styles.ok : ""}>
+              <li key={k} className={showComplete || k < s.learned ? styles.ok : ""}>
                 <i />
                 {t}
               </li>

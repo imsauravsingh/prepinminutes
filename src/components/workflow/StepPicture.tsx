@@ -113,6 +113,42 @@ import {
   CapTheoremScene,
 } from "./CapScene";
 import {
+  ReplShardChooseScene,
+  ReplShardInterviewScene,
+  ReplShardPillarsScene,
+  ReplShardReplicationScene,
+  ReplShardShardingScene,
+  ReplShardTogetherScene,
+} from "./ReplShardScene";
+import {
+  ConsistencyChooseScene,
+  ConsistencyInterviewScene,
+  ConsistencyPillarsScene,
+  ConsistencySessionScene,
+  ConsistencySpectrumScene,
+  ConsistencySystemsScene,
+} from "./ConsistencyScene";
+import {
+  NewSqlArchitectureScene,
+  NewSqlChooseScene,
+  NewSqlClocksScene,
+  NewSqlDbsScene,
+  NewSqlInterviewScene,
+  NewSqlPillarsScene,
+} from "./NewSqlScene";
+import {
+  LsmBtreeScene,
+  LsmChooseScene,
+  LsmEngineScene,
+  LsmInterviewScene,
+  LsmPillarsScene,
+  LsmTradeoffsScene,
+} from "./LsmScene";
+import {
+  ConsistentHashingPillarsScene,
+  ConsistentHashingTuningScene,
+} from "./ConsistentHashingScene";
+import {
   StorageBlockScene,
   StorageChooseScene,
   StorageFileScene,
@@ -931,6 +967,219 @@ export type StepScene =
       promoteMoment?: boolean;
       sectionLabel?: string;
       moments: { label: string; text: string; html?: boolean }[];
+    }
+  /** Replication & Sharding interactive scenes. */
+  | {
+      kind: "replshard-pillars";
+      fill?: boolean;
+      expand?: boolean;
+      promoteMoment?: boolean;
+      sectionLabel?: string;
+      moments: { label: string; text: string; html?: boolean }[];
+    }
+  | {
+      kind: "replshard-replication";
+      fill?: boolean;
+      expand?: boolean;
+      promoteMoment?: boolean;
+      sectionLabel?: string;
+      moments: { label: string; text: string; html?: boolean }[];
+    }
+  | {
+      kind: "replshard-sharding";
+      fill?: boolean;
+      expand?: boolean;
+      promoteMoment?: boolean;
+      sectionLabel?: string;
+      moments: { label: string; text: string; html?: boolean }[];
+    }
+  | {
+      kind: "replshard-together";
+      fill?: boolean;
+      expand?: boolean;
+      promoteMoment?: boolean;
+      sectionLabel?: string;
+      moments: { label: string; text: string; html?: boolean }[];
+    }
+  | {
+      kind: "replshard-choose";
+      fill?: boolean;
+      expand?: boolean;
+      promoteMoment?: boolean;
+      sectionLabel?: string;
+      moments: { label: string; text: string; html?: boolean }[];
+    }
+  | {
+      kind: "replshard-interview";
+      fill?: boolean;
+      expand?: boolean;
+      promoteMoment?: boolean;
+      sectionLabel?: string;
+      moments: { label: string; text: string; html?: boolean }[];
+    }
+  /** Consistency Models interactive scenes. */
+  | {
+      kind: "consistency-pillars";
+      fill?: boolean;
+      expand?: boolean;
+      promoteMoment?: boolean;
+      sectionLabel?: string;
+      moments: { label: string; text: string; html?: boolean }[];
+    }
+  | {
+      kind: "consistency-spectrum";
+      fill?: boolean;
+      expand?: boolean;
+      promoteMoment?: boolean;
+      sectionLabel?: string;
+      moments: { label: string; text: string; html?: boolean }[];
+    }
+  | {
+      kind: "consistency-session";
+      fill?: boolean;
+      expand?: boolean;
+      promoteMoment?: boolean;
+      sectionLabel?: string;
+      moments: { label: string; text: string; html?: boolean }[];
+    }
+  | {
+      kind: "consistency-systems";
+      fill?: boolean;
+      expand?: boolean;
+      promoteMoment?: boolean;
+      sectionLabel?: string;
+      moments: { label: string; text: string; html?: boolean }[];
+    }
+  | {
+      kind: "consistency-choose";
+      fill?: boolean;
+      expand?: boolean;
+      promoteMoment?: boolean;
+      sectionLabel?: string;
+      moments: { label: string; text: string; html?: boolean }[];
+    }
+  | {
+      kind: "consistency-interview";
+      fill?: boolean;
+      expand?: boolean;
+      promoteMoment?: boolean;
+      sectionLabel?: string;
+      moments: { label: string; text: string; html?: boolean }[];
+    }
+  /** Distributed SQL interactive scenes. */
+  | {
+      kind: "newsql-pillars";
+      fill?: boolean;
+      expand?: boolean;
+      promoteMoment?: boolean;
+      sectionLabel?: string;
+      moments: { label: string; text: string; html?: boolean }[];
+    }
+  | {
+      kind: "newsql-architecture";
+      fill?: boolean;
+      expand?: boolean;
+      promoteMoment?: boolean;
+      sectionLabel?: string;
+      moments: { label: string; text: string; html?: boolean }[];
+    }
+  | {
+      kind: "newsql-clocks";
+      fill?: boolean;
+      expand?: boolean;
+      promoteMoment?: boolean;
+      sectionLabel?: string;
+      moments: { label: string; text: string; html?: boolean }[];
+    }
+  | {
+      kind: "newsql-dbs";
+      fill?: boolean;
+      expand?: boolean;
+      promoteMoment?: boolean;
+      sectionLabel?: string;
+      moments: { label: string; text: string; html?: boolean }[];
+    }
+  | {
+      kind: "newsql-choose";
+      fill?: boolean;
+      expand?: boolean;
+      promoteMoment?: boolean;
+      sectionLabel?: string;
+      moments: { label: string; text: string; html?: boolean }[];
+    }
+  | {
+      kind: "newsql-interview";
+      fill?: boolean;
+      expand?: boolean;
+      promoteMoment?: boolean;
+      sectionLabel?: string;
+      moments: { label: string; text: string; html?: boolean }[];
+    }
+  /** B-Trees vs LSM-Trees interactive scenes. */
+  | {
+      kind: "lsm-pillars";
+      fill?: boolean;
+      expand?: boolean;
+      promoteMoment?: boolean;
+      sectionLabel?: string;
+      moments: { label: string; text: string; html?: boolean }[];
+    }
+  | {
+      kind: "lsm-btree";
+      fill?: boolean;
+      expand?: boolean;
+      promoteMoment?: boolean;
+      sectionLabel?: string;
+      moments: { label: string; text: string; html?: boolean }[];
+    }
+  | {
+      kind: "lsm-engine";
+      fill?: boolean;
+      expand?: boolean;
+      promoteMoment?: boolean;
+      sectionLabel?: string;
+      moments: { label: string; text: string; html?: boolean }[];
+    }
+  | {
+      kind: "lsm-tradeoffs";
+      fill?: boolean;
+      expand?: boolean;
+      promoteMoment?: boolean;
+      sectionLabel?: string;
+      moments: { label: string; text: string; html?: boolean }[];
+    }
+  | {
+      kind: "lsm-choose";
+      fill?: boolean;
+      expand?: boolean;
+      promoteMoment?: boolean;
+      sectionLabel?: string;
+      moments: { label: string; text: string; html?: boolean }[];
+    }
+  | {
+      kind: "lsm-interview";
+      fill?: boolean;
+      expand?: boolean;
+      promoteMoment?: boolean;
+      sectionLabel?: string;
+      moments: { label: string; text: string; html?: boolean }[];
+    }
+  /** Consistent Hashing & Virtual Nodes interactive white-stage scenes (Steps 1 & 8). */
+  | {
+      kind: "consistent-hashing-pillars";
+      fill?: boolean;
+      expand?: boolean;
+      promoteMoment?: boolean;
+      sectionLabel?: string;
+      moments: { label: string; text: string; html?: boolean }[];
+    }
+  | {
+      kind: "consistent-hashing-tuning";
+      fill?: boolean;
+      expand?: boolean;
+      promoteMoment?: boolean;
+      sectionLabel?: string;
+      moments: { label: string; text: string; html?: boolean }[];
     };
 type Fact = { name: string; value: string; bad?: boolean };
 
@@ -1102,6 +1351,32 @@ export function StepPicture({ scene, at, onPick }: { scene: StepScene; at: numbe
   if (scene.kind === "cap-nuance") return <CapNuanceScene at={i} onPick={onPick} />;
   if (scene.kind === "cap-choose") return <CapChooseScene at={i} onPick={onPick} />;
   if (scene.kind === "cap-interview") return <CapInterviewScene at={i} onPick={onPick} />;
+  if (scene.kind === "replshard-pillars") return <ReplShardPillarsScene at={i} onPick={onPick} />;
+  if (scene.kind === "replshard-replication") return <ReplShardReplicationScene at={i} onPick={onPick} />;
+  if (scene.kind === "replshard-sharding") return <ReplShardShardingScene at={i} onPick={onPick} />;
+  if (scene.kind === "replshard-together") return <ReplShardTogetherScene at={i} onPick={onPick} />;
+  if (scene.kind === "replshard-choose") return <ReplShardChooseScene at={i} onPick={onPick} />;
+  if (scene.kind === "replshard-interview") return <ReplShardInterviewScene at={i} onPick={onPick} />;
+  if (scene.kind === "consistency-pillars") return <ConsistencyPillarsScene at={i} onPick={onPick} />;
+  if (scene.kind === "consistency-spectrum") return <ConsistencySpectrumScene at={i} onPick={onPick} />;
+  if (scene.kind === "consistency-session") return <ConsistencySessionScene at={i} onPick={onPick} />;
+  if (scene.kind === "consistency-systems") return <ConsistencySystemsScene at={i} onPick={onPick} />;
+  if (scene.kind === "consistency-choose") return <ConsistencyChooseScene at={i} onPick={onPick} />;
+  if (scene.kind === "consistency-interview") return <ConsistencyInterviewScene at={i} onPick={onPick} />;
+  if (scene.kind === "newsql-pillars") return <NewSqlPillarsScene at={i} onPick={onPick} />;
+  if (scene.kind === "newsql-architecture") return <NewSqlArchitectureScene at={i} onPick={onPick} />;
+  if (scene.kind === "newsql-clocks") return <NewSqlClocksScene at={i} onPick={onPick} />;
+  if (scene.kind === "newsql-dbs") return <NewSqlDbsScene at={i} onPick={onPick} />;
+  if (scene.kind === "newsql-choose") return <NewSqlChooseScene at={i} onPick={onPick} />;
+  if (scene.kind === "newsql-interview") return <NewSqlInterviewScene at={i} onPick={onPick} />;
+  if (scene.kind === "lsm-pillars") return <LsmPillarsScene at={i} onPick={onPick} />;
+  if (scene.kind === "lsm-btree") return <LsmBtreeScene at={i} onPick={onPick} />;
+  if (scene.kind === "lsm-engine") return <LsmEngineScene at={i} onPick={onPick} />;
+  if (scene.kind === "lsm-tradeoffs") return <LsmTradeoffsScene at={i} onPick={onPick} />;
+  if (scene.kind === "lsm-choose") return <LsmChooseScene at={i} onPick={onPick} />;
+  if (scene.kind === "lsm-interview") return <LsmInterviewScene at={i} onPick={onPick} />;
+  if (scene.kind === "consistent-hashing-pillars") return <ConsistentHashingPillarsScene at={i} onPick={onPick} />;
+  if (scene.kind === "consistent-hashing-tuning") return <ConsistentHashingTuningScene at={i} onPick={onPick} />;
   const f = DRAIN[Math.min(i, DRAIN.length - 1)];
   const facts: Fact[] = [
     { name: "Node A connections", value: fmt(f.a.n) },

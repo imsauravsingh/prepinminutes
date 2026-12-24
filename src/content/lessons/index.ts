@@ -39,6 +39,10 @@ import { blockFileObjectLesson } from "./system-design/block-file-object-storage
 import { authnAuthzIdentityLesson } from "./system-design/authn-authz-identity";
 import { tradeoffsTechnologySelectionLesson } from "./system-design/tradeoffs-technology-selection";
 import { capPacelcLesson } from "./system-design/cap-pacelc-theorems";
+import { replShardLesson } from "./system-design/db-replication-sharding";
+import { consistencyModelsLesson } from "./system-design/consistency-models";
+import { distributedSqlLesson } from "./system-design/distributed-newsql-databases";
+import { lsmTreesLesson } from "./system-design/storage-engines-lsm-trees";
 
 /** Lessons keyed by curriculum topic slug. */
 const LESSONS: Record<string, Lesson> = {
@@ -82,6 +86,10 @@ const LESSONS: Record<string, Lesson> = {
   [blockFileObjectLesson.slug]: blockFileObjectLesson,
   [authnAuthzIdentityLesson.slug]: authnAuthzIdentityLesson,
   [capPacelcLesson.slug]: capPacelcLesson,
+  [replShardLesson.slug]: replShardLesson,
+  [consistencyModelsLesson.slug]: consistencyModelsLesson,
+  [distributedSqlLesson.slug]: distributedSqlLesson,
+  [lsmTreesLesson.slug]: lsmTreesLesson,
 };
 
 export function getLesson(topicSlug: string | null | undefined): Lesson | null {

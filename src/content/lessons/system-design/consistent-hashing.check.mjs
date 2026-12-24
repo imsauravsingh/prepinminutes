@@ -294,7 +294,7 @@ ok("every shown node exists, metrics use declared ids, one engine per step", () 
     st.show.forEach((id) => assert.ok(ids.has(id), id));
     Object.keys(st.metrics).forEach((k) => assert.ok(mids.has(k), k));
     Object.keys(st.rings || {}).forEach((id) => assert.ok(ids.has(id)));
-    assert.ok([st.board, st.sim, st.show.length ? 1 : 0].filter(Boolean).length === 1, st.title);
+    assert.ok([st.board, st.sim, st.scene, st.show.length ? 1 : 0].filter(Boolean).length === 1, st.title);
     assert.ok(st.text.length >= 1 && st.text.length <= 4);
   }
   assert.equal(L.steps.length, 10);

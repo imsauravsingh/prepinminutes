@@ -33,8 +33,8 @@ Never force every topic into 6 identical templates, and never jump into advanced
 
 | Step | Tag | Purpose | Required Elements |
 | --- | --- | --- | --- |
-| **Step 1** | `PROBLEM` | Direct visual overview of the headline concepts | Skip old `Watch both` / `Start here` overview tabs. Show **3–5 clickable pastel cards** with bespoke matte-clay 3D icons (`data-point-now` + `data-point-under` + `30px` open bottom channel) + dynamic **`<Selection> — At a glance`** 4-pointer card + `✓ Big win` / `⚠ Watch out`. |
-| **Steps 2..N** | `TECHNIQUE` | One dedicated step per core concept (in title order) | **`End goal`** banner first + crisp **flat rounded-card SVG** (animated `<animateMotion>` dots painted *before* status pills) + **`Step by step \| See all steps`** toggle (with **`Play step →`** jump) + **`flowOverview`** modal (`View full flow`) starting from the user/request end-to-end. |
+| **Step 1** | `PROBLEM` | Direct visual overview of the headline concepts | Skip old `Watch both` / `Start here` overview tabs. **Strict Step 1 focus:** show **only headline title concepts** as **2–5 clickable pastel cards** (never promote an internal condition or sub-mechanism like `Network Partitions` into a peer pillar card). Explain *what* the concepts are and *where* they are used **before any math/modulo drills** (move `mod N`, formulas, or tuning runs into a later step). Each card uses a bespoke matte-clay 3D icon (`data-point-now` + `data-point-under` + `30px` open bottom channel) + dynamic **`<Selection> — At a glance`** 4-pointer card containing an **animated high-level mini overview diagram** synced to the selected concept + `✓ Big win` / `⚠ Watch out`. |
+| **Steps 2..N** | `TECHNIQUE` | One dedicated step per core concept (in title order) | **`End goal`** banner first + **Zero-to-Advanced ramp** (*What → Why → Where → How to choose a DB/system → Scenarios*, never jump straight into failure/edge scenarios) + crisp **flat rounded-card SVG** (animated `<animateMotion>` dots painted *before* status pills) + **`Step by step \| See all steps`** toggle (with **`Play step →`** jump) + **`flowOverview`** modal (`View full flow`) starting from the user/request end-to-end. For real DB/system matrices, split **each category/class into its own `Next`-synced spotlight sub-step** (e.g., `1/3 · CP Databases`, `2/3 · AP Databases`, `3/3 · 1-Node / Tunable`) with rim-aligned `PanelLink` dot and dedicated right-panel detail. |
 | **Choose** | `SOLUTION` | Bespoke topic-specific decision scene | 4 clickable real-world scenario cards + animated winning architecture lane + *"Why pick this?"* / *"When to switch later"* cards (never reuse a generic static table). |
 | **Interview** | `RECAP` | Interactive fresher-first interview whiteboard | 3-branch whiteboard SVG + **5 single-line tabs** (`Full flow`, `Q1..Q4`) synced 1-to-1 with right panel + `Say while pointing:` bar + clickable Q&A cards + speakable **30-second pitch** with Copy button + 6 memory pills + 3-step story + *Say this / Avoid this*. |
 
@@ -42,7 +42,8 @@ Never force every topic into 6 identical templates, and never jump into advanced
 - **Prefer crisp flat rounded pastel cards + custom matte-clay 3D icons** by default — only use isometric 3D boxes when spatial depth genuinely teaches the concept (e.g., edge proxy/gateway layers), never cluttered isometric boxes for flows, eviction, queues, auth, or SLOs.
 - **Keep beloved interactive engines when they *are* the hero:**
   - `PrepDB` flying-row animations → embed `<PrepDB appearance="white" hideControls />` with a `Look here first` spotlight bar + full-width highlighted SQL bar directly below.
-  - Interactive `TryIt` sliders / `PrepSim` / `PimDecide` → wrap cleanly inside the white stage with **NO** duplicate `Replay / − / □ / +` toolbar inside the canvas.
+  - **Never mix dark `PrepSim` boxes inside white-stage lessons:** when upgrading legacy lessons with dark simulation steps (like `mod N` or `How many?`), rebuild them on the same white drafting-dot + pastel palette (`Step by step | See all steps`, pastel bar charts/tables) while keeping `*_SIM` exports intact if `.check.mjs` tests verify them.
+  - Interactive `TryIt` sliders / `PrepSim` / `PimDecide` (when already white-mode) → wrap cleanly inside the white stage with **NO** duplicate `Replay / − / □ / +` toolbar inside the canvas.
 
 ---
 
@@ -66,6 +67,8 @@ Write every topic for a **complete beginner** who has never heard the term befor
      `<span class="rp-pill" data-tone="${tone}">${text}</span>`;
    ```
    - `rpPill` tones are strictly **`"ok" | "bad" | "warn" | "info"`** (never `"good"`).
+   - **Use `rp-pill` + `rp-flow` + `rp-card` on *all* steps** (including legacy `ring` / `board` steps — `LessonPlayer.tsx` auto-applies `.promotedBody` whenever `s.text` contains `rp-`).
+   - **Plain, literal stepper names (no idioms):** avoid vague labels like `"In the wild"` — use clear beginner-friendly names like **`"Real Systems"`** (*Where It Is Used*).
    - **Never** write `"3D"` meta-jargon in candidate-facing headings or prose.
    - **Never** put literal markdown backticks inside HTML or JSX strings (use `<code>...</code>` in HTML strings).
    - **Keep `show: []` and `metrics: {}`** on bespoke white-stage steps (no stray top-left metrics).
@@ -99,14 +102,15 @@ Write every topic for a **complete beginner** who has never heard the term befor
 - **SVG top-half anchors** (`y < viewBox.height / 2`): place the invisible `<rect data-point-now="" width="2" height="2" />` **flush on the TOP center rim** of the highlighted box/card so the vertical stem exits straight **UP** into empty whitespace.
 - **SVG bottom-half anchors** (`y >= viewBox.height / 2`): place `<rect data-point-now="" width="2" height="2" />` **flush on the BOTTOM center rim** of the highlighted box/card (including Step 6 Branch 3 boxes and bottom lanes!) so the vertical stem exits straight **DOWN** — **never** on the top rim of a bottom-half card!
 - **Never park an anchor statically** — it must move dynamically with the active moment/tab (`dx = 0`).
-- **Right-panel wrapping:** `.rp-card` and `.rp-card code` enforce `overflow-wrap: anywhere; word-break: break-word;` so long JSON/URL strings never overflow `[data-comic-panel]`.
+- **Right-panel wrapping & `.subFact` spacing:** `.rp-card` and `.rp-card code` enforce `overflow-wrap: anywhere; word-break: break-word;` so long JSON/URL strings never overflow `[data-comic-panel]`. Keep `.subPanel .subFact` left label column wide (`84px`, `gap: 10px`) so uppercase names like `MEMCACHED` never touch the value column.
+- **SVG badge & inner-wire clearance:** Verify compact matrix rows and winning-lane cards leave clean horizontal space before right-aligned pills (like `PICK ✓`), and route animated dashed curves *around* inner ring text labels (never through center text).
 
 ---
 
 ## 5. Completion Celebration, Instant Sidebar Checkmark & Next Topics
 
 Already wired globally — keep these invariants intact:
-1. **`Finish lesson`** saves immediately and renders in-page **`LessonCompleteCard`** (`src/components/lessons/LessonCompleteCard.tsx`): shows **`Successfully Completed`**, explicit **`Progress saved`** (or **`Not saved · Retry`**), and **4 clickable next-topic cards** — **NO** auto-redirect, **NO** `Browse all topics` / `Review this lesson` buttons.
+1. **`Finish lesson`** saves immediately and renders **`LessonCompleteCard` embedded directly inside `[data-lesson-stage]`** (`src/components/lessons/LessonCompleteCard.tsx` with `embedded` prop): keeps the normal lesson header, `Back` / `Start again` / `Full screen` bar, `IN THIS LESSON` stepper, and right panel (`DONE · N/N · COMPLETE` + all `YOU'LL LEARN` green), hides `Replay`/`Play` and `PanelLink`, drops outer borders/shadows (no double box), shows **`Successfully Completed`**, explicit **`Progress saved`** (or **`Not saved · Retry`**), and **4 clickable next-topic cards** — **NO** full-page replacement, **NO** auto-redirect, **NO** `Browse all topics` / `Review this lesson` buttons.
 2. **Instant left-sidebar green checkmark (no refresh, no full reload):** `setStoredCandidateOverlay` in `src/hooks/useCurriculum.ts` broadcasts `TOPIC_PROGRESS_EVENT` (`pim:topic-progress-updated`). `src/hooks/useAreaDetail.ts` keeps a **shared module-level in-memory store (`areaStore`) + `localStorage` cache (`pim_dashboard_progress_cache_v1`)** with **in-flight deduplication** and a **5-min freshness TTL** (`useCompanyFocus.ts` has the same 10-min TTL + deduplication), while `AreaNav.tsx` persists the open section in `sessionStorage` (`pim.nav.openSection.<domain>`). On `TOPIC_PROGRESS_EVENT`, `patchTopicProgressInStore` updates **only that single `topicSlug`** — zero sidebar reload, zero checkmark flash, zero redundant API calls when switching menus.
 3. **Dynamic upcoming recommendations:** Both `SystemDesignTopicTabs.tsx` (live `navSections` + `practiced` state) and `/login-dev/lesson/[slug]/page.tsx` call **`getUpcomingTopics`** (`src/lib/upcomingTopics.ts`) to suggest the next **4 upcoming uncompleted topics** right after the current lesson (never a hardcoded old list).
 
@@ -146,7 +150,8 @@ Every topic must pass **all** of these before committing:
   - [ ] `consoleErrors: 0`, `brokenImages: 0`
   - [ ] `horizOverflow: 0 px` & `panelOverflow: 0 px`
   - [ ] `Step by step | See all steps` toggle works & sits on 1 line
-  - [ ] Bottom pill rows & Step 6 tabs sit on 1 line and stay 1-to-1 synced with right panel
+  - [ ] Bottom pill rows (especially 6–8 pills) & Step 6 tabs sit on 1 line (`fitsContainer: true`, `0 px` overflow) and stay 1-to-1 synced with right panel
+  - [ ] Compact SVG table rows, winning-lane badges (e.g., `PICK ✓`), `.subFact` labels, and inner mini-diagram curves have clean spacing with zero text collisions
   - [ ] Every `PanelLink` dot has `dx = 0` **AND** its entire vertical + horizontal dashed path crosses **zero** boxes, pills, or text
   - [ ] Full forms shown for every acronym/short form in both visual cards and right panel
   - [ ] Zero `"3D"` meta-jargon, zero literal backticks in rendered UI
