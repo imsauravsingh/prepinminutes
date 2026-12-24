@@ -181,27 +181,32 @@ Before committing or presenting **any** upgraded lesson, confirm every item belo
 - `api-communication-fundamentals` (API Protocols)
 - `data-serialization-schema` (Serialization & Schemas)
 
-### Completed & Open in Menu (6 / 17 active)
+### Completed & Open in Menu (17 / 17 active — COMPLETE!)
 | Slug | Title | Bespoke Highlights |
 | --- | --- | --- |
 | `api-gateway-reverse-proxy` | Proxies & API Gateway | 5 isometric edge roles, 4-scenario pipeline (`200/401/429/504`), Thin vs God boundary |
 | `monolith-to-microservices` | Monolith vs Microservices | 3 shapes + `At a glance`, isometric `1 DB vs 3 DBs` (incl. Modular), 6-step Strangler migration, 5-step Slow Inventory walkthrough |
 | `event-driven-pub-sub` | Event-Driven & Pub/Sub | 3D horizontal `topic` cylinder w/ flowing dots, 3-lane fan-out buffers, Risk/Fix SVGs, bespoke Choose (`#0..#4` retained log tape) |
-| `service-discovery-health` | Service Discovery | **Latest Gold Standard** — 7 custom 3D clay icons, open isometric `Why discovery` w/ flicker-free hover/click tooltips, animated Lifecycle + Probe blast-radius SVGs, bespoke `Choose`, **1-to-1 synced interactive `Interview Whiteboard`** with dynamic connectors |
-| `message-queues-async-processing` | Message Queues | Standard/FIFO/DLQ + `At a glance`, `autoPlay` pipe, 6-stage Visibility Timeout conveyor, DLQ SVGs, bespoke `Choose` *(can optionally receive 3D clay icons + interactive Interview Whiteboard pass later)* |
-| `block-file-object-storage` | Block, File & Object Storage | Storage types + `At a glance`, presigned upload flow, 4-chunk multipart upload, 3× vs 6+3 erasure coding, bespoke `Choose` *(can optionally receive 3D clay icons + interactive Interview Whiteboard pass later)* |
+| `service-discovery-health` | Service Discovery | 7 custom 3D clay icons, open isometric `Why discovery` w/ flicker-free hover/click tooltips, animated Lifecycle + Probe blast-radius SVGs, bespoke `Choose`, 1-to-1 synced interactive `Interview Whiteboard` |
+| `message-queues-async-processing` | Message Queues | Standard/FIFO/DLQ + `At a glance`, `autoPlay` pipe, 6-stage Visibility Timeout conveyor, DLQ SVGs, bespoke `Choose` |
+| `block-file-object-storage` | Block, File & Object Storage | Core-concepts-first: `3 Types → Block → File → Object → Choose → Interview` + 4 clay icons |
+| `acid-transactions-consistency` | ACID & Transactions | `PrepDB` white flying-row anomalies + `Step by step | See all steps`, MVCC, 5-tab whiteboard |
+| `database-indexing-optimization` | Database Indexing | Core-concepts-first: `3 Pillars → Indexing → EXPLAIN & N+1 → Sort & Page (PrepDB) → Conn Pooling → Interview` + 5 clay icons |
+| `distributed-caching-redis` | Distributed Caching (Redis) | Classic clean flat rounded-card design (owner preferred flat over isometric 3D!) + 3 clay icons, 4 preserved sims |
+| `rate-limiting-admission-control` | Rate Limiting | 3 clay icons, Token/Sliding/Leaky algorithms, Redis Lua atomic, admission control, 5-tab whiteboard |
+| `circuit-breaker-bulkhead` | Circuit Breakers & Retries | 3 clay icons, physical breaker lever + 20-call window, jitter bars, `Idempotency-Key`, Little's Law bulkheads, `CIRCUIT_BREAKER_DEMO` engine decoupled |
+| `authn-authz-identity` | Authentication & Authorization | 3 clay icons, Sessions vs JWT + JWKS, OAuth + PKCE, 401/403/ABAC/IDOR/mTLS, 5-tab whiteboard |
+| `latency-throughput-slos` | SLA, SLO & SLI | 3 clay icons, `good ÷ valid` + QPS curve, `158 ms` mean vs `3,000 ms` p99, merged histograms, hedging, `10M/30d` budgets & dual-window burn alerts |
+| `fault-tolerance-failover` | Fault Tolerance & Failover | 3 clay icons, Cold/Warm/Hot + Active-Active, RTO clock (DNS `43s` vs VIP `16s`), 2/3-zone headroom, quorum + fencing `41/42`, Game Day `41s` drill |
+| `backpressure-load-shedding` | Backpressure & Load Shedding | 3 clay icons, unbounded flood vs `cap=200`, LIFO/FIFO, pull credits/TCP window, priority shedding + stale cache, retry storm fix |
+| `observability-logs-metrics-tracing` | Observability | 3 clay icons, Metrics/Cardinality (`1,200` vs `10M`), RED/USE, `1,800 ms` animated waterfall + `traceparent`, Head vs Tail sampling, OTel JSON/PII |
+| `auto-scaling-elasticity` | Auto Scaling | 3 clay icons, `ceil(current × metric / target)` + `0.1` tolerance, `210 s` lag + `50%` headroom, flapping `5 min` window, DB cap/pooler/drain, `AUTO_SCALING_DEMO` engine decoupled |
 
-### Remaining Queue in `MENU_SOON` (11 / 17 active)
-| # | Slug | Engine Dep? | Suggested Custom 3D Icons / Signature Visual |
-| --- | --- | --- | --- |
-| 1 | `rate-limiting-admission-control` | No | Token bucket (refilling coins), leaky bucket funnel, sliding window counter, Redis counter cylinder |
-| 2 | `authn-authz-identity` | No | ID badge / OAuth lock, JWT token card, key vault, role matrix shield |
-| 3 | `latency-throughput-slos` | No | Stopwatch / percentile bell (`p50/p95/p99`), highway throughput gauge, burning error-budget jar |
-| 4 | `fault-tolerance-failover` | No | Primary/Standby pair, health switch, replica heartbeat, split-brain barrier |
-| 5 | `backpressure-load-shedding` | No | Pressure valve, bounded queue tray, priority lane gate (`shed low, save checkout`) |
-| 6 | `observability-logs-metrics-tracing` | No | Log scroll, metrics dashboard dial, distributed trace flame-graph waterfall |
-| 7 | `acid-transactions-consistency` | **Yes** (`engines/src/prepdb.tsx`) | Keep exported `simChapters`! Vault lock, undo ledger, bank transfer atomicity visual |
-| 8 | `database-indexing-optimization` | **Yes** (`engines/src/prepdb.tsx`) | Keep `ORDER_PAGE_SIM` & `simChapters`! B-tree index cabinet, magnifying glass, page scan vs index seek |
-| 9 | `distributed-caching-redis` | **Yes** (`walkthrough.tsx`, `prepsim.tsx`) | Keep exports! Fast RAM cache tray, cache-aside/write-through toggle, stampede lock |
-| 10 | `circuit-breaker-bulkhead` | **Yes** (`prepexplain.tsx`, `prepcompare.tsx`) | Keep exports! Physical Closed/Open/Half-Open breaker switch, ship bulkhead compartments |
-| 11 | `auto-scaling-elasticity` | **Yes** (`engines/src/exchange.tsx`) | Keep exports! Elastic pod rack, CPU thermometer trigger, warm-up cooldown clock |
+### Permanent Owner QA Rules (Never Require Repeating!)
+1. **Always show FULL FORMS for every short form / acronym (ALL visuals & right panel)**: Never write bare abbreviations like `HA vs FT`, `DR`, `RTO`, `RPO`, `VIP`, `FIFO`, `LIFO`, `OOM`, `RED`, `USE`, `PII`, `OTel`, `HPA`, `JWT`, `RBAC`, `ABAC`, `IDOR`, `mTLS`, `SLI/SLO/SLA` without showing what they stand for (e.g., `HA (High Availability) vs FT (Fault Tolerance)`). Keep tiny button pills short (1 line), and spell the full form clearly right inside the card subtitle, `At a glance` pointer, `End goal` banner, `stepNote`, `Say while pointing:` bar, and right-panel explanation.
+2. **Dotted lines (`PanelLink`) NEVER overlap ANY box, pill, or text**: Route SVG connectors cleanly **outside** SVG bounds (`frame.top - 8` / `frame.bottom + 8`), never cutting across inner diagrams (`frame.top + 12` / `frame.bottom - 12`). Always check the **entire dashed path**, not just `dx = 0`.
+2. **Instant green done checkmark in left sidebar**: On `Finish lesson`, `setStoredCandidateOverlay` emits `TOPIC_PROGRESS_EVENT`, so `useAreaDetail` / `Sidebar` / `AreaPathWorkspace` immediately flip to done (`green checkmark` + updated counts) **with zero page refresh**.
+3. **Prefer crisp flat rounded pastel cards + custom clay 3D icons over cluttered isometric boxes** whenever flat diagrams communicate more clearly to freshers (learned from `Distributed Caching (Redis)` side-by-side comparison).
+
+### Remaining Queue in `MENU_SOON` (0 / 17 active)
+All 17 active Intermediate topics are now live and open! (3 hidden topics in `MENU_HIDDEN` remain untouched per owner instruction.)

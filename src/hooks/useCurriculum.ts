@@ -17,6 +17,21 @@ import { getPracticeSessionUrl } from "@/lib/practice-router";
 export const DOMAINS_CACHE_KEY = "pim_curriculum_cache_v42_domains";
 export const HIERARCHY_CACHE_PREFIX = "pim_curriculum_cache_v42_hierarchy_";
 export const CANDIDATE_OVERLAYS_KEY = "pim_candidate_topic_overlays";
+export const TOPIC_PROGRESS_EVENT = "pim:topic-progress-updated";
+
+export interface TopicProgressEventDetail {
+  topicSlug: string;
+  overlay: Partial<CandidateTopicOverlay>;
+}
+
+export function emitTopicProgressUpdated(topicSlug: string, overlay: Partial<CandidateTopicOverlay>): void {
+  if (typeof window === "undefined") return;
+  window.dispatchEvent(
+    new CustomEvent<TopicProgressEventDetail>(TOPIC_PROGRESS_EVENT, {
+      detail: { topicSlug, overlay },
+    })
+  );
+}
 
 export interface CachedItem<T> {
   data: T;
@@ -73,6 +88,7 @@ export function setStoredCandidateOverlay(
     },
   };
   writeLocalStorage(CANDIDATE_OVERLAYS_KEY, updated);
+  emitTopicProgressUpdated(topicSlug, overlay);
   return updated;
 }
 
@@ -219,6 +235,17 @@ export function useCurriculumHierarchy(domainSlug: string) {
     }
     fetchHierarchy();
   }, [domainSlug, cacheKey, fetchHierarchy]);
+
+  // Keep overlays in sync immediately across components/tabs when a lesson finishes.
+  useEffect(() => {
+    const sync = () => setOverlays(getStoredCandidateOverlays());
+    window.addEventListener(TOPIC_PROGRESS_EVENT, sync);
+    window.addEventListener("storage", sync);
+    return () => {
+      window.removeEventListener(TOPIC_PROGRESS_EVENT, sync);
+      window.removeEventListener("storage", sync);
+    };
+  }, []);
 
   // Toggle star status for a topic
   const toggleStar = useCallback((topicSlug: string) => {

@@ -49,6 +49,62 @@ import {
   RateLimitPillarsScene,
 } from "./RateLimitScene";
 import {
+  ResilienceBreakerScene,
+  ResilienceBulkheadScene,
+  ResilienceChooseScene,
+  ResilienceInterviewScene,
+  ResiliencePillarsScene,
+  ResilienceRetriesScene,
+} from "./ResilienceScene";
+import {
+  AuthChooseScene,
+  AuthInterviewScene,
+  AuthOauthScene,
+  AuthPillarsScene,
+  AuthRbacScene,
+  AuthSessionsScene,
+} from "./AuthScene";
+import {
+  SloBudgetScene,
+  SloChooseScene,
+  SloInterviewScene,
+  SloMetricsScene,
+  SloPillarsScene,
+  SloTailScene,
+} from "./SloScene";
+import {
+  FailoverCapacityScene,
+  FailoverChooseScene,
+  FailoverInterviewScene,
+  FailoverPillarsScene,
+  FailoverSplitBrainScene,
+  FailoverStandbyScene,
+} from "./FailoverScene";
+import {
+  BackpressureChooseScene,
+  BackpressureInterviewScene,
+  BackpressurePillarsScene,
+  BackpressureQueuesScene,
+  BackpressureShedScene,
+  BackpressureSignalScene,
+} from "./BackpressureScene";
+import {
+  ObsChooseScene,
+  ObsInterviewScene,
+  ObsLogsScene,
+  ObsMetricsScene,
+  ObsPillarsScene,
+  ObsTracingScene,
+} from "./ObservabilityScene";
+import {
+  AutoScaleChooseScene,
+  AutoScaleFormulaScene,
+  AutoScaleInterviewScene,
+  AutoScaleLagScene,
+  AutoScaleLimitsScene,
+  AutoScalePillarsScene,
+} from "./AutoScaleScene";
+import {
   StorageBlockScene,
   StorageChooseScene,
   StorageFileScene,
@@ -475,6 +531,349 @@ export type StepScene =
       promoteMoment?: boolean;
       sectionLabel?: string;
       moments: { label: string; text: string; html?: boolean }[];
+    }
+  /** Circuit Breakers, Retries, Jitter & Bulkheads interactive scenes. */
+  | {
+      kind: "resilience-pillars";
+      fill?: boolean;
+      expand?: boolean;
+      promoteMoment?: boolean;
+      sectionLabel?: string;
+      moments: { label: string; text: string; html?: boolean }[];
+    }
+  | {
+      kind: "resilience-breaker";
+      fill?: boolean;
+      expand?: boolean;
+      promoteMoment?: boolean;
+      sectionLabel?: string;
+      moments: { label: string; text: string; html?: boolean }[];
+    }
+  | {
+      kind: "resilience-retries";
+      fill?: boolean;
+      expand?: boolean;
+      promoteMoment?: boolean;
+      sectionLabel?: string;
+      moments: { label: string; text: string; html?: boolean }[];
+    }
+  | {
+      kind: "resilience-bulkhead";
+      fill?: boolean;
+      expand?: boolean;
+      promoteMoment?: boolean;
+      sectionLabel?: string;
+      moments: { label: string; text: string; html?: boolean }[];
+    }
+  | {
+      kind: "resilience-choose";
+      fill?: boolean;
+      expand?: boolean;
+      promoteMoment?: boolean;
+      sectionLabel?: string;
+      moments: { label: string; text: string; html?: boolean }[];
+    }
+  | {
+      kind: "resilience-interview";
+      fill?: boolean;
+      expand?: boolean;
+      promoteMoment?: boolean;
+      sectionLabel?: string;
+      moments: { label: string; text: string; html?: boolean }[];
+    }
+  /** Authentication, Authorization & Identity interactive scenes. */
+  | {
+      kind: "auth-pillars";
+      fill?: boolean;
+      expand?: boolean;
+      promoteMoment?: boolean;
+      sectionLabel?: string;
+      moments: { label: string; text: string; html?: boolean }[];
+    }
+  | {
+      kind: "auth-sessions";
+      fill?: boolean;
+      expand?: boolean;
+      promoteMoment?: boolean;
+      sectionLabel?: string;
+      moments: { label: string; text: string; html?: boolean }[];
+    }
+  | {
+      kind: "auth-oauth";
+      fill?: boolean;
+      expand?: boolean;
+      promoteMoment?: boolean;
+      sectionLabel?: string;
+      moments: { label: string; text: string; html?: boolean }[];
+    }
+  | {
+      kind: "auth-rbac";
+      fill?: boolean;
+      expand?: boolean;
+      promoteMoment?: boolean;
+      sectionLabel?: string;
+      moments: { label: string; text: string; html?: boolean }[];
+    }
+  | {
+      kind: "auth-choose";
+      fill?: boolean;
+      expand?: boolean;
+      promoteMoment?: boolean;
+      sectionLabel?: string;
+      moments: { label: string; text: string; html?: boolean }[];
+    }
+  | {
+      kind: "auth-interview";
+      fill?: boolean;
+      expand?: boolean;
+      promoteMoment?: boolean;
+      sectionLabel?: string;
+      moments: { label: string; text: string; html?: boolean }[];
+    }
+  /** SLA, SLO, SLI, Tail Latency & Error Budgets interactive scenes. */
+  | {
+      kind: "slo-pillars";
+      fill?: boolean;
+      expand?: boolean;
+      promoteMoment?: boolean;
+      sectionLabel?: string;
+      moments: { label: string; text: string; html?: boolean }[];
+    }
+  | {
+      kind: "slo-metrics";
+      fill?: boolean;
+      expand?: boolean;
+      promoteMoment?: boolean;
+      sectionLabel?: string;
+      moments: { label: string; text: string; html?: boolean }[];
+    }
+  | {
+      kind: "slo-tail";
+      fill?: boolean;
+      expand?: boolean;
+      promoteMoment?: boolean;
+      sectionLabel?: string;
+      moments: { label: string; text: string; html?: boolean }[];
+    }
+  | {
+      kind: "slo-budget";
+      fill?: boolean;
+      expand?: boolean;
+      promoteMoment?: boolean;
+      sectionLabel?: string;
+      moments: { label: string; text: string; html?: boolean }[];
+    }
+  | {
+      kind: "slo-choose";
+      fill?: boolean;
+      expand?: boolean;
+      promoteMoment?: boolean;
+      sectionLabel?: string;
+      moments: { label: string; text: string; html?: boolean }[];
+    }
+  | {
+      kind: "slo-interview";
+      fill?: boolean;
+      expand?: boolean;
+      promoteMoment?: boolean;
+      sectionLabel?: string;
+      moments: { label: string; text: string; html?: boolean }[];
+    }
+  /** Fault Tolerance, High Availability & Failover interactive scenes. */
+  | {
+      kind: "failover-pillars";
+      fill?: boolean;
+      expand?: boolean;
+      promoteMoment?: boolean;
+      sectionLabel?: string;
+      moments: { label: string; text: string; html?: boolean }[];
+    }
+  | {
+      kind: "failover-standby";
+      fill?: boolean;
+      expand?: boolean;
+      promoteMoment?: boolean;
+      sectionLabel?: string;
+      moments: { label: string; text: string; html?: boolean }[];
+    }
+  | {
+      kind: "failover-capacity";
+      fill?: boolean;
+      expand?: boolean;
+      promoteMoment?: boolean;
+      sectionLabel?: string;
+      moments: { label: string; text: string; html?: boolean }[];
+    }
+  | {
+      kind: "failover-splitbrain";
+      fill?: boolean;
+      expand?: boolean;
+      promoteMoment?: boolean;
+      sectionLabel?: string;
+      moments: { label: string; text: string; html?: boolean }[];
+    }
+  | {
+      kind: "failover-choose";
+      fill?: boolean;
+      expand?: boolean;
+      promoteMoment?: boolean;
+      sectionLabel?: string;
+      moments: { label: string; text: string; html?: boolean }[];
+    }
+  | {
+      kind: "failover-interview";
+      fill?: boolean;
+      expand?: boolean;
+      promoteMoment?: boolean;
+      sectionLabel?: string;
+      moments: { label: string; text: string; html?: boolean }[];
+    }
+  /** Backpressure, Load Shedding & Graceful Degradation interactive scenes. */
+  | {
+      kind: "backpressure-pillars";
+      fill?: boolean;
+      expand?: boolean;
+      promoteMoment?: boolean;
+      sectionLabel?: string;
+      moments: { label: string; text: string; html?: boolean }[];
+    }
+  | {
+      kind: "backpressure-queues";
+      fill?: boolean;
+      expand?: boolean;
+      promoteMoment?: boolean;
+      sectionLabel?: string;
+      moments: { label: string; text: string; html?: boolean }[];
+    }
+  | {
+      kind: "backpressure-signal";
+      fill?: boolean;
+      expand?: boolean;
+      promoteMoment?: boolean;
+      sectionLabel?: string;
+      moments: { label: string; text: string; html?: boolean }[];
+    }
+  | {
+      kind: "backpressure-shed";
+      fill?: boolean;
+      expand?: boolean;
+      promoteMoment?: boolean;
+      sectionLabel?: string;
+      moments: { label: string; text: string; html?: boolean }[];
+    }
+  | {
+      kind: "backpressure-choose";
+      fill?: boolean;
+      expand?: boolean;
+      promoteMoment?: boolean;
+      sectionLabel?: string;
+      moments: { label: string; text: string; html?: boolean }[];
+    }
+  | {
+      kind: "backpressure-interview";
+      fill?: boolean;
+      expand?: boolean;
+      promoteMoment?: boolean;
+      sectionLabel?: string;
+      moments: { label: string; text: string; html?: boolean }[];
+    }
+  /** Observability: Logging, Metrics & Distributed Tracing interactive scenes. */
+  | {
+      kind: "obs-pillars";
+      fill?: boolean;
+      expand?: boolean;
+      promoteMoment?: boolean;
+      sectionLabel?: string;
+      moments: { label: string; text: string; html?: boolean }[];
+    }
+  | {
+      kind: "obs-metrics";
+      fill?: boolean;
+      expand?: boolean;
+      promoteMoment?: boolean;
+      sectionLabel?: string;
+      moments: { label: string; text: string; html?: boolean }[];
+    }
+  | {
+      kind: "obs-tracing";
+      fill?: boolean;
+      expand?: boolean;
+      promoteMoment?: boolean;
+      sectionLabel?: string;
+      moments: { label: string; text: string; html?: boolean }[];
+    }
+  | {
+      kind: "obs-logs";
+      fill?: boolean;
+      expand?: boolean;
+      promoteMoment?: boolean;
+      sectionLabel?: string;
+      moments: { label: string; text: string; html?: boolean }[];
+    }
+  | {
+      kind: "obs-choose";
+      fill?: boolean;
+      expand?: boolean;
+      promoteMoment?: boolean;
+      sectionLabel?: string;
+      moments: { label: string; text: string; html?: boolean }[];
+    }
+  | {
+      kind: "obs-interview";
+      fill?: boolean;
+      expand?: boolean;
+      promoteMoment?: boolean;
+      sectionLabel?: string;
+      moments: { label: string; text: string; html?: boolean }[];
+    }
+  /** Auto Scaling & Elasticity interactive scenes. */
+  | {
+      kind: "scale-pillars";
+      fill?: boolean;
+      expand?: boolean;
+      promoteMoment?: boolean;
+      sectionLabel?: string;
+      moments: { label: string; text: string; html?: boolean }[];
+    }
+  | {
+      kind: "scale-formula";
+      fill?: boolean;
+      expand?: boolean;
+      promoteMoment?: boolean;
+      sectionLabel?: string;
+      moments: { label: string; text: string; html?: boolean }[];
+    }
+  | {
+      kind: "scale-lag";
+      fill?: boolean;
+      expand?: boolean;
+      promoteMoment?: boolean;
+      sectionLabel?: string;
+      moments: { label: string; text: string; html?: boolean }[];
+    }
+  | {
+      kind: "scale-limits";
+      fill?: boolean;
+      expand?: boolean;
+      promoteMoment?: boolean;
+      sectionLabel?: string;
+      moments: { label: string; text: string; html?: boolean }[];
+    }
+  | {
+      kind: "scale-choose";
+      fill?: boolean;
+      expand?: boolean;
+      promoteMoment?: boolean;
+      sectionLabel?: string;
+      moments: { label: string; text: string; html?: boolean }[];
+    }
+  | {
+      kind: "scale-interview";
+      fill?: boolean;
+      expand?: boolean;
+      promoteMoment?: boolean;
+      sectionLabel?: string;
+      moments: { label: string; text: string; html?: boolean }[];
     };
 type Fact = { name: string; value: string; bad?: boolean };
 
@@ -598,6 +997,48 @@ export function StepPicture({ scene, at, onPick }: { scene: StepScene; at: numbe
   if (scene.kind === "ratelimit-admission") return <RateLimitAdmissionScene at={i} onPick={onPick} />;
   if (scene.kind === "ratelimit-choose") return <RateLimitChooseScene at={i} onPick={onPick} />;
   if (scene.kind === "ratelimit-interview") return <RateLimitInterviewScene at={i} onPick={onPick} />;
+  if (scene.kind === "resilience-pillars") return <ResiliencePillarsScene at={i} onPick={onPick} />;
+  if (scene.kind === "resilience-breaker") return <ResilienceBreakerScene at={i} onPick={onPick} />;
+  if (scene.kind === "resilience-retries") return <ResilienceRetriesScene at={i} onPick={onPick} />;
+  if (scene.kind === "resilience-bulkhead") return <ResilienceBulkheadScene at={i} onPick={onPick} />;
+  if (scene.kind === "resilience-choose") return <ResilienceChooseScene at={i} onPick={onPick} />;
+  if (scene.kind === "resilience-interview") return <ResilienceInterviewScene at={i} onPick={onPick} />;
+  if (scene.kind === "auth-pillars") return <AuthPillarsScene at={i} onPick={onPick} />;
+  if (scene.kind === "auth-sessions") return <AuthSessionsScene at={i} onPick={onPick} />;
+  if (scene.kind === "auth-oauth") return <AuthOauthScene at={i} onPick={onPick} />;
+  if (scene.kind === "auth-rbac") return <AuthRbacScene at={i} onPick={onPick} />;
+  if (scene.kind === "auth-choose") return <AuthChooseScene at={i} onPick={onPick} />;
+  if (scene.kind === "auth-interview") return <AuthInterviewScene at={i} onPick={onPick} />;
+  if (scene.kind === "slo-pillars") return <SloPillarsScene at={i} onPick={onPick} />;
+  if (scene.kind === "slo-metrics") return <SloMetricsScene at={i} onPick={onPick} />;
+  if (scene.kind === "slo-tail") return <SloTailScene at={i} onPick={onPick} />;
+  if (scene.kind === "slo-budget") return <SloBudgetScene at={i} onPick={onPick} />;
+  if (scene.kind === "slo-choose") return <SloChooseScene at={i} onPick={onPick} />;
+  if (scene.kind === "slo-interview") return <SloInterviewScene at={i} onPick={onPick} />;
+  if (scene.kind === "failover-pillars") return <FailoverPillarsScene at={i} onPick={onPick} />;
+  if (scene.kind === "failover-standby") return <FailoverStandbyScene at={i} onPick={onPick} />;
+  if (scene.kind === "failover-capacity") return <FailoverCapacityScene at={i} onPick={onPick} />;
+  if (scene.kind === "failover-splitbrain") return <FailoverSplitBrainScene at={i} onPick={onPick} />;
+  if (scene.kind === "failover-choose") return <FailoverChooseScene at={i} onPick={onPick} />;
+  if (scene.kind === "failover-interview") return <FailoverInterviewScene at={i} onPick={onPick} />;
+  if (scene.kind === "backpressure-pillars") return <BackpressurePillarsScene at={i} onPick={onPick} />;
+  if (scene.kind === "backpressure-queues") return <BackpressureQueuesScene at={i} onPick={onPick} />;
+  if (scene.kind === "backpressure-signal") return <BackpressureSignalScene at={i} onPick={onPick} />;
+  if (scene.kind === "backpressure-shed") return <BackpressureShedScene at={i} onPick={onPick} />;
+  if (scene.kind === "backpressure-choose") return <BackpressureChooseScene at={i} onPick={onPick} />;
+  if (scene.kind === "backpressure-interview") return <BackpressureInterviewScene at={i} onPick={onPick} />;
+  if (scene.kind === "obs-pillars") return <ObsPillarsScene at={i} onPick={onPick} />;
+  if (scene.kind === "obs-metrics") return <ObsMetricsScene at={i} onPick={onPick} />;
+  if (scene.kind === "obs-tracing") return <ObsTracingScene at={i} onPick={onPick} />;
+  if (scene.kind === "obs-logs") return <ObsLogsScene at={i} onPick={onPick} />;
+  if (scene.kind === "obs-choose") return <ObsChooseScene at={i} onPick={onPick} />;
+  if (scene.kind === "obs-interview") return <ObsInterviewScene at={i} onPick={onPick} />;
+  if (scene.kind === "scale-pillars") return <AutoScalePillarsScene at={i} onPick={onPick} />;
+  if (scene.kind === "scale-formula") return <AutoScaleFormulaScene at={i} onPick={onPick} />;
+  if (scene.kind === "scale-lag") return <AutoScaleLagScene at={i} onPick={onPick} />;
+  if (scene.kind === "scale-limits") return <AutoScaleLimitsScene at={i} onPick={onPick} />;
+  if (scene.kind === "scale-choose") return <AutoScaleChooseScene at={i} onPick={onPick} />;
+  if (scene.kind === "scale-interview") return <AutoScaleInterviewScene at={i} onPick={onPick} />;
   const f = DRAIN[Math.min(i, DRAIN.length - 1)];
   const facts: Fact[] = [
     { name: "Node A connections", value: fmt(f.a.n) },

@@ -3,7 +3,12 @@
 import { useEffect, useMemo, useState } from "react";
 import { backendApi } from "@/lib/api-client";
 import type { CurriculumHierarchyResponse } from "@/types/curriculum";
-import { HIERARCHY_CACHE_PREFIX, type CachedItem } from "@/hooks/useCurriculum";
+import {
+  HIERARCHY_CACHE_PREFIX,
+  TOPIC_PROGRESS_EVENT,
+  type CachedItem,
+  type TopicProgressEventDetail,
+} from "@/hooks/useCurriculum";
 import { KEY_TO_SLUG, SHORT_NAME, WEIGHT_TO_SLUG, readJSON, todayKey, weekStartKey } from "@/hooks/usePrepDashboard";
 import { targetCompanyNames, useCompanyFocus } from "@/hooks/useCompanyFocus";
 import {
@@ -175,6 +180,34 @@ export function useAreaDetail(slug: string) {
       alive = false;
     };
   }, [slug]);
+
+  // Immediately reflect finished lessons (green checkmark + progress counts) in the sidebar without waiting for a reload.
+  useEffect(() => {
+    const onProgress = (event: Event) => {
+      const detail = (event as CustomEvent<TopicProgressEventDetail>).detail;
+      if (!detail?.topicSlug) return;
+      if (detail.overlay.status === "Practiced") {
+        setPracticed((prev) => {
+          if (prev.has(detail.topicSlug)) return prev;
+          const next = new Set(prev);
+          next.add(detail.topicSlug);
+          return next;
+        });
+        setProgressMap((prev) => ({
+          ...prev,
+          [detail.topicSlug]: { status: "done", score: prev[detail.topicSlug]?.score ?? 100 },
+        }));
+      } else if (detail.overlay.status === "In Progress") {
+        setProgressMap((prev) =>
+          prev[detail.topicSlug]?.status === "done"
+            ? prev
+            : { ...prev, [detail.topicSlug]: { status: "in-progress", score: prev[detail.topicSlug]?.score ?? null } }
+        );
+      }
+    };
+    window.addEventListener(TOPIC_PROGRESS_EVENT, onProgress);
+    return () => window.removeEventListener(TOPIC_PROGRESS_EVENT, onProgress);
+  }, []);
 
   const detail: AreaDetail | null = useMemo(() => {
     if (!hierarchy) return null;

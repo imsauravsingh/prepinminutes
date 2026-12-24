@@ -1,13 +1,17 @@
-import type { ExchangeDiagram, Lesson, LessonStep } from "@/components/lessons/types";
+import type { Lesson, LessonStep } from "@/components/lessons/types";
 import type { LiveSim, TraceSim } from "@/components/sim/types";
 
 /*
- * Authentication, Authorization & Identity. The candidate leaves able to separate "who are you" from "may you", map failures to
- * 401 and 403, choose sessions or signed JWTs and state the revocation window, say what a JWT holds and how an API verifies it,
- * walk OAuth code + PKCE and tell the ID token from the access token, place checks (gateway verifies, service authorizes),
- * and pick an identity mechanism per caller.
- * Engines per step (owner's pattern): 1 overview · 2 exchanges + columns · 3 simChapters (2 traces) · 4 exchanges + explain ·
- * 5 PrepSim trace · 6 exchanges + explain · 7 PrepSim live · 8 compare · 9 exchanges + explain recap.
+ * Authentication, Authorization & Identity.
+ * Core-concepts-first 6-step fresher-friendly blueprint:
+ *   1 AuthN vs AuthZ · Separate "Who are you?" (AuthN) from "May you?" (AuthZ) and map the identity flow
+ *   2 Sessions & JWT · Session cookie vs Signed JWT, JWT anatomy & JWKS, refresh rotation (R1→R2) & denylist
+ *   3 OAuth + PKCE   · Redirect + state, PKCE S256(V) challenge, code exchange, and ID token vs Access token
+ *   4 Roles & Access · 401 vs 403, RBAC & scopes, ABAC & IDOR ownership fix (42 vs 77), and internal mTLS
+ *   5 Choose         · Match Web login, Mobile app, Partner API, and Service-to-service callers
+ *   6 Interview      · Interactive whiteboard Q&As covering Session vs JWT, Revoke JWT, 401/403/IDOR, and OAuth + PKCE
+ *
+ * Preserved exports: ACCESS_MIN, REFRESH_SIM, WINDOW_SIM, PKCE_SIM, WHERE_SIM, authnAuthzIdentityLesson.
  * All times and numbers are illustrative.
  */
 const base = (s: Omit<LessonStep, "show" | "metrics"> & Partial<Pick<LessonStep, "show" | "metrics">>): LessonStep => ({
@@ -16,10 +20,19 @@ const base = (s: Omit<LessonStep, "show" | "metrics"> & Partial<Pick<LessonStep,
   ...s,
 });
 
+const rpCard = (kind: "what" | "why" | "good" | "bad" | "tip", label: string, body: string) =>
+  `<div class="rp-card" data-kind="${kind}"><small>${label}</small>${body}</div>`;
+const rpFlow = (left: string, right: string, tone: "ok" | "bad" | "warn" | "info" = "info") =>
+  `<div class="rp-flow"><code>${left}</code><span aria-hidden="true">→</span><code${
+    tone === "ok" || tone === "bad" || tone === "warn" ? ` class="rp-out-${tone}"` : ""
+  }>${right}</code></div>`;
+const rpPill = (text: string, tone: "ok" | "bad" | "warn" | "info" = "info") =>
+  `<span class="rp-pill" data-tone="${tone}">${text}</span>`;
+
 /** Access token lifetime used by both traces and the text, in minutes. */
 export const ACCESS_MIN = 10;
 
-/** Step 3, chapter 1: refresh rotation and reuse detection. The check recomputes every time shown. */
+/** Preserved trace: refresh rotation and reuse detection. */
 export const REFRESH_SIM: TraceSim = {
   v: 1,
   kind: "trace",
@@ -119,7 +132,7 @@ export const REFRESH_SIM: TraceSim = {
   ],
 };
 
-/** Step 3, chapter 2: how long a stolen access token works, with and without a denylist. */
+/** Preserved trace: how long a stolen access token works, with and without a denylist. */
 export const WINDOW_SIM: TraceSim = {
   v: 1,
   kind: "trace",
@@ -176,7 +189,7 @@ export const WINDOW_SIM: TraceSim = {
   ],
 };
 
-/** Step 5: OAuth code + PKCE, 8 frames. */
+/** Preserved trace: OAuth code + PKCE, 8 frames. */
 export const PKCE_SIM: TraceSim = {
   v: 1,
   kind: "trace",
@@ -242,7 +255,7 @@ export const PKCE_SIM: TraceSim = {
   ],
 };
 
-/** Step 7: 100 req/s split. 8 rejected at the gateway, 12 other-customer reads, 80 own reads. */
+/** Preserved live sim: 100 req/s split. 8 rejected at the gateway, 12 other-customer reads, 80 own reads. */
 export const WHERE_SIM: LiveSim = {
   v: 1,
   kind: "live",
@@ -305,597 +318,689 @@ export const WHERE_SIM: LiveSim = {
   ],
 };
 
-const exchanges = {
-  session: {
-    name: "Server session",
-    caller: "Browser",
-    service: "Order API, then session store",
-    messages: [
-      { direction: "send", label: "GET /orders · Cookie: sid=s-7f3a (fake id)" },
-      { direction: "receive", label: "API looked sid up in the session store: user 42, logged in · 200" },
-    ],
-    takeaway: "One lookup per request. Delete the session and the user is out at once.",
-  },
-  jwt: {
-    name: "Signed JWT",
-    caller: "App",
-    service: "Order API",
-    messages: [
-      { direction: "send", label: "GET /orders · Authorization: Bearer eyJ-fake.token.sig" },
-      { direction: "receive", label: "API verified the signature and exp locally, no lookup: user 42 · 200" },
-    ],
-    takeaway: "No shared store to scale. A signed token stays valid until exp, so revoking early needs extra work.",
-  },
-  verify: {
-    name: "Verify a token",
-    caller: "Gateway",
-    service: "Order API",
-    messages: [
-      {
-        direction: "send",
-        label: "Token with kid=k-2 · check iss, aud, exp, then the signature with key k-2 from the JWKS cache",
-      },
-      { direction: "receive", label: "Valid for orders-api, user 42 · pass the request on, or answer 401" },
-    ],
-    takeaway: "Four checks and no call to the auth server: signature, issuer, audience, expiry.",
-  },
-  noToken: {
-    name: "No token",
-    caller: "Client",
-    service: "Order API",
-    messages: [
-      { direction: "send", label: "GET /orders/9001 · no Authorization header" },
-      { direction: "receive", label: "401 Unauthorized · who are you?" },
-    ],
-    takeaway: "401 means not authenticated: the API does not know who is asking.",
-  },
-  other: {
-    name: "Another customer’s order",
-    caller: "Customer 42",
-    service: "Order API",
-    messages: [
-      { direction: "send", label: "GET /orders/9002 · valid token, sub=42" },
-      { direction: "receive", label: "403 Forbidden · order 9002 belongs to customer 77" },
-    ],
-    takeaway: "403 means authenticated but not allowed. Some teams answer 404 so the id is not confirmed.",
-  },
-  own: {
-    name: "Own order",
-    caller: "Customer 42",
-    service: "Order API",
-    messages: [
-      { direction: "send", label: "GET /orders/9001 · valid token, sub=42" },
-      { direction: "receive", label: "200 OK · order 9001 belongs to customer 42" },
-    ],
-    takeaway: "Who you are, plus owning the object, equals allowed.",
-  },
-  web: {
-    name: "Web login",
-    caller: "Browser",
-    service: "Shop backend",
-    messages: [
-      { direction: "send", label: "POST /login · password over TLS" },
-      { direction: "receive", label: "Set-Cookie: sid=s-7f3a; HttpOnly; Secure; SameSite=Lax (fake id)" },
-    ],
-    takeaway: "JavaScript cannot read an HttpOnly cookie, so an XSS bug cannot copy it.",
-  },
-  mobile: {
-    name: "Mobile app",
-    caller: "Mobile app",
-    service: "Auth server",
-    messages: [
-      { direction: "send", label: "POST /token · code + code_verifier" },
-      { direction: "receive", label: "access_token (10 min) + refresh_token · store the refresh token in Keychain or Keystore" },
-    ],
-    takeaway: "PKCE protects the code. The OS secure store protects the refresh token.",
-  },
-  service: {
-    name: "Service to service",
-    caller: "Order service",
-    service: "Payments service",
-    messages: [
-      { direction: "send", label: "mTLS handshake: both sides show certificates, then POST /charge" },
-      { direction: "receive", label: "Payments knows the caller is the order service · 200" },
-    ],
-    takeaway: "No human is involved. A machine proves itself with a certificate or a short client-credentials token.",
-  },
-} satisfies Record<string, ExchangeDiagram>;
-
-const recapDiagrams: ExchangeDiagram[] = [
-  {
-    name: "Final design: verify at the edge, authorize at the service",
-    wide: true,
-    topology: {
-      width: 600,
-      height: 220,
-      nodes: [
-        [60, 110, "Clients"],
-        [230, 110, "Gateway", "verifies token"],
-        [395, 110, "Order API", "checks owner"],
-        [540, 40, "Payments", "mTLS"],
-        [540, 180, "Orders DB"],
-        [230, 35, "Auth server", "JWKS"],
-      ],
-      edges: [
-        [0, 1, "token"],
-        [1, 2, "identity"],
-        [2, 3, "mTLS"],
-        [2, 4],
-        [1, 5, "fetch keys", true],
-      ],
-      description:
-        "Clients send a token to the gateway. The gateway verifies it with keys from the auth server’s JWKS and passes the identity on. The Order API checks the owner. Service calls to Payments use mTLS.",
-    },
-    takeaway: "The gateway verifies, the service authorizes, and services prove themselves with mTLS.",
-  },
-  {
-    name: "Login and refresh",
-    topology: {
-      nodes: [
-        [65, 40, "App"],
-        [282, 40, "Auth server", "rotates refresh"],
-        [282, 135, "Order API"],
-      ],
-      edges: [
-        [0, 1, "login, refresh"],
-        [0, 2, "access token"],
-      ],
-      description: "The app logs in and refreshes at the auth server, and calls the Order API with a short-lived access token.",
-    },
-    takeaway: "Access token 10 min; each refresh token works once, and reuse revokes the family.",
-  },
-  {
-    name: "Partner code flow",
-    topology: {
-      nodes: [
-        [65, 40, "Partner app"],
-        [282, 40, "Auth server", "consent"],
-        [282, 135, "Order API", "scope orders:read"],
-      ],
-      edges: [
-        [0, 1, "code + verifier"],
-        [0, 2, "access token"],
-      ],
-      description: "The partner app trades a code and PKCE verifier for a scoped access token, then calls the Order API with it.",
-    },
-    takeaway: "The partner gets only the scope the user approved, never the password.",
-  },
-];
-
-const jwtPicture: ExchangeDiagram = {
-  name: "Where the keys come from",
-  topology: {
-    nodes: [
-      [65, 40, "Gateway", "JWKS cache"],
-      [282, 40, "Auth server", "publishes JWKS"],
-      [65, 135, "Client"],
-    ],
-    edges: [
-      [2, 0, "kid k-2"],
-      [0, 1, "fetch keys", true],
-    ],
-    description:
-      "The gateway keeps the auth server’s public keys in a cache. It fetches them again only when it sees an unknown kid.",
-  },
-  takeaway: "Verifying needs the public key, so the API never calls the auth server per request.",
-};
-
-const OVERVIEW = base({
-  short: "Start here",
-  tag: "PROBLEM",
-  title: "Who are you, and what may you touch?",
-  overview: {
-    title: "How does the shop know who is calling and what they may do?",
-    context:
-      "The shop has web and mobile login, an order API, a partner app and service-to-service calls. Three questions come up on every request: who is this, what may they do, and whose data is it. Ask who the caller is (human, partner or machine), how fast a stolen credential must stop working, and who runs the login.",
-    options: [
-      {
-        name: "Session cookie",
-        interaction: "Server stores the session; browser sends a cookie id.",
-        useWhen: "A web app on one domain that needs instant logout.",
-        poorFit: "Mobile apps and many services that cannot share one store.",
-        example: "Cookie sid=s-7f3a (fake) maps to user 42 in a session store.",
-        benefit: "Revoke at once by deleting the session.",
-        cost: "A store lookup on every request, and a shared store to scale.",
-        limitation: "Hard to hand to a partner or another service.",
-      },
-      {
-        name: "Signed JWT",
-        interaction: "Server signs a token; any service verifies it locally.",
-        useWhen: "Many services and clients that must verify without a shared store.",
-        poorFit: "Cases that need instant revocation with no extra work.",
-        example: "An access token signed by auth.shop.com, valid 10 min.",
-        benefit: "No lookup and no shared store.",
-        cost: "Early revoke needs a short life, refresh rotation or a denylist.",
-        limitation: "Signed, not encrypted: do not put secrets inside.",
-      },
-      {
-        name: "OAuth with a partner",
-        interaction: "User approves a scoped access token for another app.",
-        useWhen: "A third-party app acts for the user without their password.",
-        poorFit: "Plain first-party login, where a session is simpler.",
-        example: "A partner app gets orders:read after the user taps Allow.",
-        benefit: "Least privilege and no shared password.",
-        cost: "More moving parts: redirects, scopes, PKCE.",
-        limitation: "OAuth grants access. It does not by itself tell the app who logged in; OIDC adds that.",
-      },
-    ],
-    stages: [
-      { label: "Login", summary: "Prove who you are with a password, passkey or provider." },
-      { label: "Token", summary: "The server issues a session id or signed token." },
-      { label: "Verify", summary: "Each API checks the token is real and meant for it." },
-      { label: "Authorize", summary: "The service checks this caller may touch this object." },
-    ],
-    comparisons: [
-      {
-        label: "Which status code",
-        question: "Is the caller unknown, or known but not allowed?",
-        cases: [
-          {
-            situation: "A user pastes order 9002 into the URL. The token is valid, but the order is someone else’s.",
-            choice: "403: authenticated, not allowed",
-            path: ["Token verified", "Owner is 77, caller is 42", "403"],
-            benefit: "The service enforces ownership.",
-            cost: "Needs a lookup of the order owner on every request.",
-          },
-          {
-            situation: "The app sends a token that expired a minute ago.",
-            choice: "401: not authenticated",
-            path: ["Token read", "exp has passed", "401"],
-            benefit: "The client knows to refresh or log in again.",
-            cost: "Clock skew can reject good tokens, so allow a small leeway.",
-          },
-        ],
-        exercise: {
-          prompt:
-            "Customer 42 sends a valid token and asks for order 9002, which belongs to customer 77. What should the API return?",
-          choices: [
-            {
-              label: "401 Unauthorized",
-              consequence:
-                "Wrong. The API knows who 42 is, so it is not an authentication failure. The client would only retry its login.",
-            },
-            {
-              label: "403 Forbidden",
-              consequence:
-                "Correct. 42 is authenticated but may not read this order. Returning 404 is also a valid policy, so the id is not confirmed.",
-            },
-            {
-              label: "200 with the order",
-              consequence: "This is an IDOR bug: logged in was treated as allowed, and one customer reads another’s order.",
-            },
-          ],
-        },
-      },
-    ],
-  },
-  text: [
-    "<b>Authentication</b> asks who you are. <b>Authorization</b> asks what you may do. Being logged in does not mean being allowed.",
-    "Compare three ways to carry identity, then name the status code for two failures. 401 means not authenticated; 403 means authenticated but not allowed.",
-  ],
-  metrics: { who: ["Authn: who?"], may: ["Authz: may they?"], risk: ["Logged in is not allowed"] },
-  learned: 0,
-});
-
 export const authnAuthzIdentityLesson: Lesson = {
   slug: "authn-authz-identity",
   title: "Authentication, Authorization & Identity",
-  subtitle: "Who are you, may you, and whose data is it",
+  subtitle: "Separate who is calling (Authentication) from what they may touch (Authorization) — using sessions, JSON Web Tokens (JWTs), Open Authorization (OAuth) + Proof Key for Code Exchange (PKCE), ownership checks, and Mutual Transport Layer Security (mTLS).",
   level: "Intermediate",
   minutes: 14,
+  noLegend: true,
   nodes: [],
   links: [],
-  metricsSpec: [
-    { id: "who", label: "Authentication", icon: "users" },
-    { id: "may", label: "Authorization", icon: "gauge" },
-    { id: "risk", label: "Watch for", icon: "alert" },
-  ],
+  metricsSpec: [],
   learn: [
-    "Separate authentication from authorization, and 401 from 403",
-    "Choose sessions or signed JWTs and state the revocation window",
-    "Say what a JWT holds and how an API verifies it",
-    "Walk OAuth code + PKCE and tell the ID token from the access token",
-    "Verify at the gateway, authorize at the service (RBAC, ABAC, IDOR)",
-    "Pick an identity mechanism per caller and store secrets safely",
+    "Separate Authentication (AuthN — Who are you? → 401 Unauthorized) from Authorization (AuthZ — May you? → 403 Forbidden)",
+    "Compare session cookies and signed JSON Web Tokens (JWTs), verify via JSON Web Key Set (JWKS), and bound revocation with rotation + denylist",
+    "Walk Open Authorization (OAuth 2.0) code + Proof Key for Code Exchange (PKCE) (S256 + state) and keep OpenID Connect (OIDC) id_token separate from access_token",
+    "Verify tokens at the gateway, enforce Role-Based Access Control (RBAC), scopes, and Attribute-Based Access Control (ABAC) ownership (Insecure Direct Object Reference / IDOR fix) at the service, and use Mutual Transport Layer Security (mTLS) internally",
+    "Pick the right identity setup for web, mobile, partner API, and service-to-service callers",
+    "Deliver a clear 30-second interview answer with concrete revocation, Insecure Direct Object Reference (IDOR), and Proof Key for Code Exchange (PKCE) reasoning",
   ],
   steps: [
-    OVERVIEW,
     base({
-      short: "Session or JWT",
-      tag: "TECHNIQUE",
-      title: "Where does the proof of login live?",
-      text: [
-        "A <b>server session</b> keeps the state on the server: the browser sends an id and the API looks it up. A <b>signed JWT</b> carries the state in the token, and any service verifies it without a lookup.",
-        "Open <b>Comparison table</b> and reveal each row. Sessions are easy to revoke. JWTs are easy to scale. The next step shows how to get both.",
-      ],
-      learned: 1,
-      exchanges: [exchanges.session, exchanges.jwt],
-      metrics: { who: ["Session or token"], may: ["—"], risk: ["Revocation"] },
-      board: {
-        mode: "columns",
-        prompt: "Session against signed JWT, row by row",
-        columns: [
-          { id: "session", label: "Server session" },
-          { id: "jwt", label: "Signed JWT" },
-        ],
-        cards: [
-          { id: "s1", text: "On the server, in a store", col: "session" },
-          { id: "s2", text: "One store lookup", col: "session" },
-          { id: "s3", text: "Delete the session: instant", col: "session" },
-          { id: "s4", text: "Needs a shared store", col: "session" },
-          { id: "s5", text: "HttpOnly Secure cookie", col: "session" },
-          { id: "j1", text: "Inside the signed token", col: "jwt" },
-          { id: "j2", text: "Local signature check", col: "jwt" },
-          { id: "j3", text: "Valid until exp", col: "jwt" },
-          { id: "j4", text: "Stateless, scales freely", col: "jwt" },
-          { id: "j5", text: "Cookie, not localStorage", col: "jwt" },
-        ],
-        compare: {
-          rows: ["Where state lives", "Cost per request", "Revocation", "Horizontal scaling", "Browser storage"],
-          reveal: true,
-          guided: true,
-          notes: [
-            "A session id points at server-side state. A JWT is the state, signed.",
-            "A session costs a lookup, often a fast cache. A JWT costs a signature check on the CPU.",
-            "Sessions revoke at once. A JWT keeps passing until exp unless you add a denylist.",
-            "Every API instance must reach the session store. JWT verifiers need only the public key.",
-            "Prefer an HttpOnly Secure SameSite cookie for either. XSS can read localStorage.",
-          ],
-          summary: {
-            title: "Say the difference",
-            points: [
-              "Session: state on the server, instant revoke, a lookup each time.",
-              "JWT: state in the token, no lookup, revoke only by expiry or denylist.",
-              "Store either in an HttpOnly Secure SameSite cookie in a browser, not in localStorage.",
-            ],
+      short: "AuthN vs AuthZ",
+      tag: "PROBLEM",
+      title: "Who are you, and what are you allowed to touch?",
+      scene: {
+        kind: "auth-pillars",
+        fill: true,
+        expand: true,
+        promoteMoment: true,
+        sectionLabel: "Identity pillars",
+        moments: [
+          {
+            label: "1 · Who? (AuthN)",
+            html: true,
+            text:
+              rpPill("Identity proof · 401 Unauthorized if missing", "info") +
+              rpFlow("Password / Passkey / Token", "Verified user 42 (or 401 Unauthorized)", "ok") +
+              rpCard(
+                "tip",
+                "Think of it like…",
+                "Showing your <b>passport at the airport check-in desk</b> — the clerk only wants to know <i>who you really are</i>, not which lounge you can enter.",
+              ) +
+              rpCard(
+                "what",
+                "What Authentication (AuthN) does",
+                "Proves who is calling using a password (stored with slow, salted <code>Argon2id</code> or <code>bcrypt</code>, never plain SHA-256), a passkey, or a login provider. If the proof is missing or expired, return <code>401 Unauthorized</code>.",
+              ) +
+              rpCard(
+                "bad",
+                "Watch out",
+                "Being logged in only proves <i>who</i> you are — it never automatically grants permission to read someone else's order!",
+              ),
           },
-        },
+          {
+            label: "2 · May You? (AuthZ)",
+            html: true,
+            text:
+              rpPill("Permission check · 403 Forbidden if denied", "warn") +
+              rpFlow("User 42 asks for Order 9002", "Owner is 77 → 403 Forbidden", "bad") +
+              rpCard(
+                "tip",
+                "Think of it like…",
+                "Scanning your <b>hotel keycard at Room 9002</b> — the front desk already checked your passport (Authentication / AuthN), but your keycard only opens <i>your own</i> room 9001 (Authorization / AuthZ)!",
+              ) +
+              rpCard(
+                "what",
+                "What Authorization (AuthZ) does",
+                "Decides what a known user may do: checking their <b>role</b> (<b>RBAC</b> — Role-Based Access Control), token <b>scope</b> (a narrow Open Authorization / OAuth permission tag), or <b>who owns the item</b> (<b>ABAC</b> — Attribute-Based Access Control). If user <code>42</code> asks for customer <code>77</code>'s order <code>9002</code>, return <code>403 Forbidden</code> (or <code>404</code> so the ID isn't confirmed).",
+              ) +
+              rpCard(
+                "good",
+                "Big win",
+                "Separating <code>401 Unauthorized</code> (unknown caller) from <code>403 Forbidden</code> (known, not allowed) stops cross-customer data leaks — known as <b>IDOR</b> (Insecure Direct Object Reference, peeking at someone else's ID).",
+              ),
+          },
+          {
+            label: "3 · Identity Flows",
+            html: true,
+            text:
+              rpPill("Match caller to proof", "ok") +
+              rpFlow("Login → Issue proof", "Gateway verifies → Service authorizes", "ok") +
+              rpCard(
+                "tip",
+                "Think of it like…",
+                "Picking the right pass for each visitor at a stadium: a <b>ticket stub</b> for fans (web cookie), a <b>stamped wristband</b> for mobile VIPs (signed <b>JWT</b> — JSON Web Token — + <b>PKCE</b> — Proof Key for Code Exchange — code lock), and a <b>staff badge</b> for kitchen workers (<b>mTLS</b> — Mutual Transport Layer Security — where both servers show certificates)!",
+              ) +
+              rpCard(
+                "what",
+                "The 4 stages on every request",
+                "Every system follows the same four steps: <b>1) Login</b> to prove identity, <b>2) Issue</b> a session cookie or signed token, <b>3) Verify</b> it at the gateway, and <b>4) Authorize</b> the specific action inside the service.",
+              ) +
+              rpCard(
+                "why",
+                "Why interviewers love this framing",
+                "Naming the caller (web, mobile, partner, or internal service) immediately tells you which credential and revocation window you need.",
+              ),
+          },
+        ],
       },
+      text: ["Click each pillar to separate Authentication (AuthN — Who?) from Authorization (AuthZ — May you?) and see how identity moves across your system."],
+      learned: 1,
     }),
+
     base({
-      short: "Revocation",
+      short: "Sessions & JWT",
       tag: "TECHNIQUE",
-      title: "How long does a stolen token keep working?",
-      simChapters: [
-        {
-          label: "Refresh rotation",
-          instruction:
-            "Press the arrow through 7 frames. A1 expires at 10:10, R1 rotates to R2, and a replay of R1 at 10:12 revokes the whole family. Watch the Result column.",
-          sim: REFRESH_SIM,
-        },
-        {
-          label: "Stolen access token",
-          instruction:
-            "Press the arrow through 7 frames. The first five show a token stolen at 10:03. The last two replay it with a denylist. Watch Attacker call.",
-          sim: WINDOW_SIM,
-        },
-      ],
-      text: [
-        "Use a <b>short access token</b> (10 min) and a <b>rotating refresh token</b>. Each refresh token works once. If a used one comes back, the server revokes the whole family.",
-        "A signed access token still passes local checks until exp, so a stolen one works for up to <b>10 minutes</b>. A denylist closes that gap at the price of a lookup on every call.",
-      ],
+      title: "Session cookies vs signed JWTs — and how to revoke them",
+      scene: {
+        kind: "auth-sessions",
+        fill: true,
+        expand: true,
+        promoteMoment: true,
+        sectionLabel: "Sessions & JWT",
+        moments: [
+          {
+            label: "1 · Session Cookie",
+            html: true,
+            text:
+              rpPill("State on server · Instant revoke", "ok") +
+              rpFlow("Cookie: sid=s-7f3a", "Lookup in Redis → User 42 · 200", "ok") +
+              rpCard(
+                "tip",
+                "Think of it like…",
+                "A <b>coat-check claim ticket</b> — the ticket only has a random number (<code>sid=s-7f3a</code>). The attendant checks the rack on the server to see whose coat it is, and throwing away the rack record logs you out instantly!",
+              ) +
+              rpCard(
+                "what",
+                "How it works",
+                "The server saves session state in a store (like Redis) and sends an opaque ID in a browser cookie with <code>HttpOnly; Secure; SameSite=Lax</code>. JavaScript cannot read <code>HttpOnly</code>, blocking <b>XSS</b> (Cross-Site Scripting — a malicious script injected into the page) from stealing it, and <code>SameSite=Lax</code> limits <b>CSRF</b> (Cross-Site Request Forgery — a forged request tricked from another website).",
+              ) +
+              rpCard(
+                "bad",
+                "Watch out",
+                "Every API call needs a fast store lookup, and all backend servers must share that session store to scale horizontally.",
+              ),
+          },
+          {
+            label: "2 · Signed JWT",
+            html: true,
+            text:
+              rpPill("Stateless · Valid until exp (expiration)", "info") +
+              rpFlow("Bearer header.payload.sig", "Verify locally (no DB) → User 42", "ok") +
+              rpCard(
+                "tip",
+                "Think of it like…",
+                "A <b>stamped nightclub wristband</b> — any bartender can glance at the UV stamp and expiry time right at the bar without calling the front door!",
+              ) +
+              rpCard(
+                "what",
+                "How it works",
+                "A <b>JSON Web Token (JWT)</b> carries the user's claims inside the token itself, signed by the auth server. Any service verifies it locally on CPU with zero database lookup — ideal across many microservices.",
+              ) +
+              rpCard(
+                "bad",
+                "Watch out",
+                "Because nobody calls the auth server per request, a stolen <b>JWT</b> (JSON Web Token) keeps working until its expiration (<code>exp</code>, e.g. <b>10 minutes</b>). Never store tokens in <code>localStorage</code> where <b>XSS</b> (Cross-Site Scripting) scripts can steal them.",
+              ),
+          },
+          {
+            label: "3 · JWT Anatomy & JWKS",
+            html: true,
+            text:
+              rpPill("Signed, NOT encrypted!", "warn") +
+              rpFlow("kid=k-2 + RS256 sig", "Check iss, aud, exp via cached JWKS", "ok") +
+              rpCard(
+                "tip",
+                "Think of it like…",
+                "A <b>wax-sealed postcard</b> — anyone who picks it up can read the message (the payload), so never write passwords on it! The wax seal (<code>RS256</code> — RSA + SHA-256 signature) only proves nobody altered the text.",
+              ) +
+              rpCard(
+                "what",
+                "4 local checks per request",
+                "A <b>JSON Web Token (JWT)</b> has a <b>header</b> (<code>alg: RS256</code> — RSA + SHA-256, <code>kid: k-2</code> — key ID), a <b>payload</b> (<code>sub: 42</code> — subject / user ID, <code>iss</code> — issuer, <code>aud: orders-api</code> — audience, <code>exp</code> — expiration, <code>scope</code>), and a <b>signature</b>. The gateway caches public keys from the auth server's <b>JWKS</b> (JSON Web Key Set) endpoint and checks signature, <code>iss</code> (issuer), <code>aud</code> (audience), and <code>exp</code> (expiration) locally.",
+              ) +
+              rpCard(
+                "good",
+                "Key rotation trick",
+                "If a token names an unknown <code>kid</code> (key ID, like <code>k-3</code>), refetch <b>JWKS</b> (JSON Web Key Set) <b>once</b>. If it still isn't there, reject with <code>401 Unauthorized</code> so attackers cannot flood your auth server.",
+              ),
+          },
+          {
+            label: "4 · Rotation & Revoke",
+            html: true,
+            text:
+              rpPill("10 min cap · Reuse kills family", "bad") +
+              rpFlow("R1 → R2 (replay R1!)", "Revoke family F1 · +1 ms denylist", "warn") +
+              rpCard(
+                "tip",
+                "Think of it like…",
+                "A <b>10-minute day pass plus a tear-off voucher book</b> — each voucher (refresh token <code>R1</code>) works only once to get <code>R2</code>. If a thief tries to turn in the already-torn <code>R1</code>, security cancels the whole book (family <code>F1</code>) immediately!",
+              ) +
+              rpCard(
+                "what",
+                "Bounding theft & instant logout",
+                "Pair a short <b>10-minute</b> access token (<code>A1</code>) with a one-time rotating refresh token (<code>R1→R2</code>). Reusing <code>R1</code> revokes family <code>F1</code> on the spot. A stolen access token still works up to <b>10 minutes</b> (e.g. 7 min if stolen at 10:03) unless you add a Redis <b>denylist</b> (checking <code>jti</code> — JWT ID, ~<b>1 ms</b> lookup per call) for instant “Log out everywhere”.",
+              ) +
+              rpCard(
+                "why",
+                "Why interviewers ask this",
+                "Knowing the exact trade-off — short 10-minute expiry + <code>R1→R2</code> family revocation vs a ~1 ms denylist lookup — proves you understand stateless auth.",
+              ),
+          },
+        ],
+      },
+      flowOverview: {
+        buttonLabel: "View full flow",
+        title: "Session & JWT Lifecycle Flow",
+        subtitle: "How a user signs in, receives a cookie or signed JSON Web Token (JWT), gets verified on every API call, and is rotated or revoked safely.",
+        chain: ["Sign in", "Issue cookie or JWT", "Verify per call", "Rotate / revoke"],
+        items: [
+          { badge: "Sign in", label: "Verify password (Argon2id) or passkey", detail: "Auth server checks credentials and confirms user identity.", tone: "info" },
+          { badge: "Issue", label: "Mint HttpOnly cookie or 10-min JWT + R1", detail: "Web apps get a SameSite cookie; APIs get RS256 (RSA + SHA-256) access + refresh tokens.", tone: "ok" },
+          { badge: "Verify", label: "Lookup session or verify JWKS locally", detail: "Check signature, iss (issuer), aud (audience), and exp (expiration) via JSON Web Key Set (JWKS), plus optional 1 ms denylist.", tone: "info" },
+          { badge: "Revoke", label: "Delete session or rotate R1→R2", detail: "Deleting a session logs out instantly; refresh replay revokes family F1.", tone: "warn" },
+        ],
+      },
+      text: ["Step through 1→4 to compare session cookies and signed JSON Web Tokens (JWTs), inspect JSON Web Key Set (JWKS) verification, and see how refresh rotation and denylists limit stolen tokens."],
       learned: 2,
-      metrics: { who: ["Access 10 min"], may: ["—"], risk: ["Up to 10 min"] },
-      note: {
-        type: "tip",
-        title: "Log out everywhere",
-        text: "Revoke the refresh family, then wait out the access token or add it to a denylist. Both numbers are illustrative.",
-      },
     }),
-    base({
-      short: "JWT anatomy",
-      tag: "TECHNIQUE",
-      title: "What is inside a token, and what does the API check?",
-      exchanges: [exchanges.verify, jwtPicture],
-      explain: [
-        {
-          label: "What is inside",
-          question: "What can anyone who holds the token read?",
-          example:
-            "Header: {alg: RS256, kid: k-2}. Payload: {sub: 42, iss: auth.shop.com, aud: orders-api, exp: 10:10, scope: orders:read}. Then the signature.",
-          reasoning:
-            "All of it. A JWT is <b>signed, not encrypted</b>: anyone can decode the payload, so put no secrets inside. The signature only proves nobody changed it.",
-        },
-        {
-          label: "Tampered payload",
-          question: "Someone edits sub from 42 to 77. Does the API accept it?",
-          example:
-            "The API reads kid k-2, takes key k-2 from its cached JWKS and recomputes the signature over header and payload.",
-          reasoning:
-            "No. The signature no longer matches the changed payload, so the API returns 401. Verification is local: the public key comes from the issuer’s JWKS, with no call per request.",
-        },
-        {
-          label: "Wrong audience, expired",
-          question: "A real token has aud payments-api, or exp has passed. Accept it?",
-          example: "The signature is valid in both cases. The Order API expects aud orders-api and a time before exp.",
-          reasoning:
-            "No, 401 in both. aud stops a token meant for Payments being replayed at Orders. exp bounds a stolen token. Allow a few seconds of clock skew leeway.",
-        },
-        {
-          label: "Unknown kid",
-          question: "The token names kid k-3, and the cache only has k-1 and k-2.",
-          example: "The auth server has rotated its signing key and the gateway has not seen the new one.",
-          reasoning:
-            "Refetch the JWKS once. If k-3 appears, verify and continue. If it still does not, reject with 401. Limiting it to one refetch stops attackers forcing floods of fetches.",
-        },
-      ],
-      text: [
-        "A JWT has a <b>header</b> (alg, kid), a <b>payload</b> (sub, iss, aud, exp, scope) and a <b>signature</b>. It is signed, not encrypted: no secrets inside.",
-        "Open <b>Worked example</b> and read four cases. The first shows the contents. The other three show tampering, a wrong aud or expiry, and an unknown kid.",
-      ],
-      learned: 3,
-      metrics: { who: ["sub, iss, aud, exp"], may: ["scope"], risk: ["Signed, not secret"] },
-    }),
+
     base({
       short: "OAuth + PKCE",
       tag: "TECHNIQUE",
-      title: "How does a partner or mobile app get a token safely?",
-      sim: PKCE_SIM,
-      text: [
-        "Walk the <b>authorization code flow with PKCE</b> in <b>8 frames</b>. Press the arrow to step through. The user logs in at the auth server and the app gets a code, then trades it for tokens.",
-        "PKCE ties the code to a secret only the app knows, so a stolen code fails. <b>OAuth</b> delegates access. <b>OIDC</b> adds login: the id_token says who logged in, and the access_token says what the app may call.",
-      ],
-      learned: 4,
-      metrics: { who: ["id_token: who"], may: ["access_token: what"], risk: ["Stolen code"] },
-      note: {
-        type: "warn",
-        title: "Do not send the ID token to the API",
-        text: "The ID token is for the app. The API accepts the access token, whose aud is the API.",
-      },
-    }),
-    base({
-      short: "401 and 403",
-      tag: "TECHNIQUE",
-      title: "Not who you are, but what you may touch",
-      exchanges: [exchanges.noToken, exchanges.other, exchanges.own],
-      explain: [
-        {
-          label: "No token",
-          question: "A request to GET /orders/9001 has no Authorization header. What happens?",
-          example: "The API cannot tell who is asking.",
-          reasoning: "401. This is an <b>authentication</b> failure: who are you? The client should log in or refresh.",
-        },
-        {
-          label: "Another’s order",
-          question: "Customer 42 has a valid token and asks for order 9002, owned by 77. Which rule decides?",
-          example: "The token is real and unexpired. The order row says customerId 77.",
-          reasoning:
-            "403, or 404 by policy. This is an <b>ABAC</b> rule: allow only when <b>order.customerId == token.sub</b>. Doing this check per object is called object-level authorization, and skipping it is an <b>IDOR</b> bug.",
-        },
-        {
-          label: "Own order",
-          question: "Customer 42 asks for order 9001, which they own. What is returned?",
-          example: "The token is valid, sub is 42, and order 9001 has customerId 42.",
-          reasoning:
-            "200. Authentication and authorization both pass. Two questions, two checks, and the second one needs the order.",
-        },
-        {
-          label: "Role and scope",
-          question: "A support agent reads any order. A partner token has only orders:read and sends POST. Results?",
-          example: "The agent token has role support-agent. The partner token has scope orders:read.",
-          reasoning:
-            "The agent gets 200 by <b>RBAC</b>: a role grants a whole class of access. The partner gets 403 on POST: the scope does not cover writes. Roles are coarse, attributes are fine-grained, and real systems use both.",
-        },
-      ],
-      text: [
-        "Four cases, one question each: <b>who are you</b> (401) and <b>may you</b> (403 or 200). A role (RBAC) can grant broad access, an attribute such as the owner (ABAC) limits it per object, and a scope limits what a token may do.",
-        "Open <b>Worked example</b> and read the four cases. Hiding ids or using UUIDs does not fix IDOR: the service must still check the owner.",
-      ],
-      learned: 5,
-      metrics: { who: ["401 = unknown"], may: ["403 = not allowed"], risk: ["IDOR"] },
-    }),
-    base({
-      short: "Where to check",
-      tag: "TECHNIQUE",
-      title: "The gateway verifies, the service authorizes",
-      sim: WHERE_SIM,
-      text: [
-        "Of <b>100 requests per second</b> (illustrative), 8 have no or an expired token, 12 are valid tokens for another customer’s order, and 80 are the customer’s own. Try the three switches. Only one is on at a time.",
-        "With <b>Service ownership check OFF</b>, the 12 return 200 and <b>Cross-customer reads</b> shows 12%. A gateway can verify a token, but only the service knows who owns an order. <b>Payments accepts any caller (no mTLS)</b> shows why services need their own identity.",
-      ],
-      learned: 5,
-      metrics: { who: ["Gateway: 401"], may: ["Service: 403"], risk: ["12% leak if OFF"] },
-    }),
-    base({
-      short: "Choose",
-      tag: "SOLUTION",
-      title: "Which identity mechanism for which caller?",
-      compare: {
-        subject: "The shop",
-        question: "Who is calling, and where does the credential live?",
-        cases: [
+      title: "OAuth 2.0 (Open Authorization) + PKCE (Proof Key for Code Exchange): letting apps act for users without passwords",
+      scene: {
+        kind: "auth-oauth",
+        fill: true,
+        expand: true,
+        promoteMoment: true,
+        sectionLabel: "OAuth 2.0 + PKCE",
+        moments: [
           {
-            title: "Web login",
-            signal: "Browser on the shop’s own domain",
-            bestFit: "Session cookie (HttpOnly, Secure, SameSite)",
-            situation:
-              "Customers log in on the shop website. Passwords are stored with salted Argon2id or bcrypt, never plain SHA-256.",
-            rationale:
-              "JavaScript cannot read an HttpOnly cookie, while XSS can read localStorage. SameSite limits CSRF. Accept a session store and a lookup per request. Add MFA or passkeys for phishing-resistant login.",
-            reconsider: "If many other services must verify the login, issue a short JWT from a backend for frontend.",
-            exchange: exchanges.web,
+            label: "1 · Redirect + State",
+            html: true,
+            text:
+              rpPill("No shared password · Blocks CSRF", "info") +
+              rpFlow("App → /authorize", "client_id, scope, state, hashed secret", "ok") +
+              rpCard(
+                "tip",
+                "Think of it like…",
+                "Handing a <b>valet key</b> to a parking attendant instead of your house keys — you log in directly at the auth server, approve only <code>orders:read</code>, and the partner app never sees your password!",
+              ) +
+              rpCard(
+                "what",
+                "Why the random state matters",
+                "The app redirects your browser to <code>/authorize</code> with its <code>client_id</code>, <code>redirect_uri</code>, requested <code>scope</code>, a one-way hashed secret (<code>S256(V)</code>), and a random <code>state</code> value. When the browser returns, matching <code>state</code> blocks forged login redirects (<b>login CSRF</b> — Cross-Site Request Forgery).",
+              ) +
+              rpCard(
+                "good",
+                "Big win",
+                "Passwords stay strictly inside the auth server, and the user sees a clear consent screen before approving any scope.",
+              ),
           },
           {
-            title: "Mobile app",
-            signal: "App on a customer’s phone",
-            bestFit: "Code + PKCE, refresh token in Keychain or Keystore",
-            situation: "The shop’s own iOS and Android apps call the Order API.",
-            rationale:
-              "A phone app cannot keep a client secret, so PKCE protects the code. Short access tokens plus a rotating refresh token limit theft. Accept the refresh-token plumbing.",
-            reconsider: "If the app is only a web view of the shop, use the web cookie.",
-            exchange: exchanges.mobile,
+            label: "2 · PKCE Challenge",
+            html: true,
+            text:
+              rpPill("Protects stolen codes", "ok") +
+              rpFlow("Secret V stays in app", "Send only hash S256(V)", "ok") +
+              rpCard(
+                "tip",
+                "Think of it like…",
+                "Dropping off a <b>padlocked box</b> (the hash <code>S256(V)</code>) while keeping the <b>only key</b> (secret <code>V</code>) in your pocket — even if someone grabs the pickup receipt in the hallway, they can't unlock the box!",
+              ) +
+              rpCard(
+                "what",
+                "How PKCE works for mobile & SPA apps",
+                "Before redirecting, the app creates a random secret <code>V</code> (<i>code_verifier</i>) and sends only its SHA-256 hash <code>S256(V)</code> (<i>code_challenge</i>). Mobile apps and <b>SPAs</b> (Single-Page Applications running in a browser) cannot hide a static client secret, so <b>PKCE</b> (Proof Key for Code Exchange) protects the flow instead.",
+              ) +
+              rpCard(
+                "why",
+                "Why interviewers ask this",
+                "<b>PKCE</b> (Proof Key for Code Exchange) is mandatory in modern <b>OAuth 2.0</b> (Open Authorization) for public clients because malicious apps on the same phone can intercept redirect URLs.",
+              ),
           },
           {
-            title: "Partner app",
-            signal: "Third party acts for the customer",
-            bestFit: "OAuth code flow, scopes, one client per partner",
-            situation: "A delivery partner reads orders for customers who approve it.",
-            rationale:
-              "The customer approves exact scopes such as orders:read. A separate client per partner lets you revoke one without the others. Accept a consent screen and review process.",
-            reconsider: "If the partner is a server with no user, use client credentials instead.",
+            label: "3 · Code Exchange",
+            html: true,
+            text:
+              rpPill("One-time code + verifier", "ok") +
+              rpFlow("POST /token (code + V)", "S256(V) == challenge → Tokens", "ok") +
+              rpCard(
+                "tip",
+                "Think of it like…",
+                "Walking up to the backstage window with both your <b>one-time claim slip</b> (<code>code=abc</code>) AND the <b>secret key from your pocket</b> (<code>V</code>) to collect your passes!",
+              ) +
+              rpCard(
+                "what",
+                "What happens at /token",
+                "After the user taps Allow, the browser returns a short-lived one-time <code>code=abc</code>. The app POSTs <code>code=abc</code> plus its secret <code>code_verifier V</code> to <code>/token</code>. The server hashes <code>V</code> and checks that <code>S256(V)</code> matches the stored challenge — a thief with only the code fails right here.",
+              ) +
+              rpCard(
+                "good",
+                "Tokens issued",
+                "Once <b>PKCE</b> (Proof Key for Code Exchange) passes, the auth server returns a <b>10-minute</b> <code>access_token</code>, a rotating <code>refresh_token</code>, and (if scope included <code>openid</code>) an <b>OIDC</b> (OpenID Connect) <code>id_token</code>.",
+              ),
           },
           {
-            title: "Service to service",
-            signal: "A machine calls a machine, no user",
-            bestFit: "mTLS or client credentials",
-            situation: "The order service calls Payments inside the cluster.",
-            rationale:
-              "Both sides show certificates (mTLS), or the caller gets a short client-credentials token. Network location alone is not identity. Accept certificate rotation or a token service.",
-            reconsider: "If a mesh already provides mTLS, use its identities and skip custom tokens.",
-            exchange: exchanges.service,
+            label: "4 · ID vs Access Token",
+            html: true,
+            text:
+              rpPill("Never send id_token to APIs!", "warn") +
+              rpFlow("id_token → App (OIDC)", "access_token → Order API (OAuth)", "ok") +
+              rpCard(
+                "tip",
+                "Think of it like…",
+                "Keeping your <b>name badge</b> (<code>id_token</code>) for the reception desk to greet you, while showing your <b>security keycard</b> (<code>access_token</code>) to unlock the warehouse door!",
+              ) +
+              rpCard(
+                "what",
+                "OAuth vs OpenID Connect (OIDC)",
+                "<b>OAuth 2.0</b> (Open Authorization) delegates access: the <code>access_token</code> tells the Order API <i>what</i> the app may call (<code>aud: orders-api</code> — audience, <code>scope: orders:read</code>). <b>OIDC</b> (OpenID Connect) adds login on top: the <code>id_token</code> tells the app <i>who</i> logged in.",
+              ) +
+              rpCard(
+                "bad",
+                "Common fresher trap",
+                "Never send the <code>id_token</code> as a Bearer token to your backend API — its audience (<code>aud</code>) is the client app, not the API!",
+              ),
           },
         ],
       },
-      text: [
-        "The caller decides the mechanism. Select each caller and say the cost you accept.",
-        "Keep tokens out of localStorage. Store passwords with a slow, salted hash such as Argon2id or bcrypt.",
-      ],
-      learned: 6,
-      metrics: { who: ["Per caller"], may: ["Least scope"], risk: ["Name the cost"] },
+      flowOverview: {
+        buttonLabel: "View full flow",
+        title: "Open Authorization (OAuth 2.0) Code + Proof Key for Code Exchange (PKCE) Flow",
+        subtitle: "How a mobile or partner app gets scoped tokens safely without ever touching the user's password.",
+        chain: ["Redirect + S256", "User approves", "Exchange code + verifier", "Use tokens"],
+        items: [
+          { badge: "Redirect", label: "Send S256(V) challenge + state", detail: "App keeps secret verifier V local and opens /authorize in the browser.", tone: "info" },
+          { badge: "Consent", label: "User logs in & approves scope", detail: "Authentication happens directly at the auth server; app never sees the password.", tone: "ok" },
+          { badge: "Exchange", label: "POST code=abc + verifier V to /token", detail: "Server checks S256(V) against the stored challenge; a stolen code alone fails.", tone: "ok" },
+          { badge: "Use", label: "Keep id_token in app, send access_token to API", detail: "Order API verifies access_token aud (audience) and scope on every request.", tone: "warn" },
+        ],
+      },
+      text: ["Step through 1→4 to trace Open Authorization (OAuth 2.0) with Proof Key for Code Exchange (PKCE) from redirect and state through code exchange to separating OpenID Connect (OIDC) ID tokens from access tokens."],
+      learned: 3,
     }),
+
     base({
-      short: "Interview answer",
+      short: "Roles & Access",
+      tag: "TECHNIQUE",
+      title: "Gateway verifies, service authorizes — stopping IDOR & spoofed calls",
+      scene: {
+        kind: "auth-rbac",
+        fill: true,
+        expand: true,
+        promoteMoment: true,
+        sectionLabel: "Roles, ownership & mTLS",
+        moments: [
+          {
+            label: "1 · 401 vs 403",
+            html: true,
+            text:
+              rpPill("Example: 8/100 rejected at edge", "info") +
+              rpFlow("No/expired token → 401", "Valid token, wrong owner → 403", "warn") +
+              rpCard(
+                "tip",
+                "Think of it like…",
+                "A <b>building lobby guard vs a floor keycard</b> — if you forgot your badge, the lobby stops you (<code>401 Unauthorized</code>: who are you?). If your badge is real but you try to enter the CEO's office, the floor lock says no (<code>403 Forbidden</code>: not allowed)!",
+              ) +
+              rpCard(
+                "what",
+                "Where each check sits (example 100 req/s stream)",
+                "In an example <b>100 req/s</b> stream, <b>8</b> have a missing or expired token and get <code>401 Unauthorized</code> right at the API Gateway. The remaining 92 carry valid tokens into the Order API: <b>80</b> read their own orders (<code>200</code>) and <b>12</b> try another customer's order (<code>403 Forbidden</code>).",
+              ) +
+              rpCard(
+                "good",
+                "Big win",
+                "Rejecting bad tokens at the edge saves backend CPU, while returning the exact status code tells clients whether to refresh login (<code>401 Unauthorized</code>) or stop retrying (<code>403 Forbidden</code>).",
+              ),
+          },
+          {
+            label: "2 · RBAC & Scopes",
+            html: true,
+            text:
+              rpPill("Coarse roles & token limits", "info") +
+              rpFlow("role=support-agent → 200", "scope=orders:read + POST → 403", "ok") +
+              rpCard(
+                "tip",
+                "Think of it like…",
+                "A <b>job title plus a visitor pass limit</b> — a hotel manager's role (<b>RBAC</b> — Role-Based Access Control) lets them inspect any room, while a delivery partner's <code>orders:read</code> scope only lets them look, never edit or delete!",
+              ) +
+              rpCard(
+                "what",
+                "How RBAC and OAuth scopes work together",
+                "<b>RBAC (Role-Based Access Control)</b> grants broad classes of permissions by role (e.g., <code>support-agent</code> reads any order). <b>OAuth</b> (Open Authorization) <b>scopes</b> narrow what a specific token can do (a partner with <code>orders:read</code> gets <code>403 Forbidden</code> on <code>POST</code>).",
+              ) +
+              rpCard(
+                "bad",
+                "Watch out",
+                "Roles are coarse — a normal <code>customer</code> role should never let customer <code>42</code> read customer <code>77</code>'s orders!",
+              ),
+          },
+          {
+            label: "3 · ABAC & IDOR Fix",
+            html: true,
+            text:
+              rpPill("Example: 12% leak if OFF!", "bad") +
+              rpFlow("GET /orders/9002 (sub=42)", "order.customerId (77) != 42 → 403", "ok") +
+              rpCard(
+                "tip",
+                "Think of it like…",
+                "Checking the <b>name printed on the package before handing it over</b> — just having a valid neighborhood ID doesn't mean you can grab your neighbor's box off the porch!",
+              ) +
+              rpCard(
+                "what",
+                "Object-level authorization stops IDOR",
+                "A gateway only verifies the token — it doesn't know who owns order <code>9002</code>. The Order API must enforce an <b>ABAC</b> (Attribute-Based Access Control) ownership rule: <code>order.customerId == token.sub</code> (where <code>sub</code> is the caller's subject / user ID — customer <code>42</code> owns <code>9001</code>, customer <code>77</code> owns <code>9002</code>). In our example 100 req/s stream, skipping it leaks <b>12%</b> as an <b>IDOR</b> (Insecure Direct Object Reference) bug.",
+              ) +
+              rpCard(
+                "bad",
+                "Common fresher trap",
+                "Switching to random UUIDs does <i>not</i> fix IDOR — the service must still verify the owner on every single object read or write!",
+              ),
+          },
+          {
+            label: "4 · Service mTLS",
+            html: true,
+            text:
+              rpPill("Example: +10 spoofed calls", "warn") +
+              rpFlow("Order svc ⇄ Payments", "Mutual TLS certs (both sides prove ID)", "ok") +
+              rpCard(
+                "tip",
+                "Think of it like…",
+                "<b>Two secret agents showing badges to each other</b> before trading briefcases — just being inside the same private office network (your cloud <b>VPC</b> — Virtual Private Cloud) doesn't prove a caller is really the Order service!",
+              ) +
+              rpCard(
+                "what",
+                "Regular TLS vs Mutual TLS (mTLS)",
+                "In regular HTTPS / <b>TLS</b> (Transport Layer Security), only the <b>server</b> proves who it is; in <b>mTLS</b> (Mutual Transport Layer Security), <b>both sides</b> present certificates so Payments verifies the caller is truly the Order service. Without it, in our example 100 req/s stream, <b>+10 spoofed internal calls/s</b> (<b>9%</b> of 110 req/s) slip straight into Payments.",
+              ) +
+              rpCard(
+                "good",
+                "Zero-trust rule",
+                "Network location is never identity: authenticate every internal hop — often handled automatically by a <b>service mesh</b> (a networking layer that rotates certificates between services for you).",
+              ),
+          },
+        ],
+      },
+      flowOverview: {
+        buttonLabel: "View full flow",
+        title: "Layered Verification & Authorization Flow",
+        subtitle: "How edge verification, service-level ownership checks, and internal Mutual Transport Layer Security (mTLS) defend every hop of a request.",
+        chain: ["Gateway 401", "Check role/scope", "Check owner (IDOR)", "Internal mTLS"],
+        items: [
+          { badge: "Edge", label: "Gateway verifies token (or 401)", detail: "Checks RS256 (RSA + SHA-256) signature, iss (issuer), aud (audience), and exp (expiration) locally; blocks 8/100 bad requests with 401 Unauthorized.", tone: "info" },
+          { badge: "RBAC", label: "Service checks role & token scope", detail: "Role-Based Access Control (RBAC) and Open Authorization (OAuth) scopes (orders:read) ensure staff roles and partner scopes match the action.", tone: "ok" },
+          { badge: "Owner", label: "Enforce order.customerId == token.sub", detail: "Attribute-Based Access Control (ABAC) blocks 12/100 cross-customer Insecure Direct Object Reference (IDOR) reads (42 asking for 77's order 9002) with 403 Forbidden.", tone: "warn" },
+          { badge: "mTLS", label: "Order API calls Payments over mTLS", detail: "Mutual Transport Layer Security (mTLS) verifies both services' certificates so +10 spoofed internal calls cannot reach Payments.", tone: "ok" },
+        ],
+      },
+      text: ["Step through 1→4 to see where 401 Unauthorized vs 403 Forbidden checks live, how Role-Based Access Control (RBAC) and Attribute-Based Access Control (ABAC) stop Insecure Direct Object Reference (IDOR) leaks, and why internal calls need Mutual Transport Layer Security (mTLS)."],
+      learned: 4,
+    }),
+
+    base({
+      short: "Choose",
+      tag: "SOLUTION",
+      title: "Pick the right identity mechanism for each caller",
+      scene: {
+        kind: "auth-choose",
+        fill: true,
+        expand: true,
+        promoteMoment: true,
+        sectionLabel: "Pick per caller",
+        moments: [
+          {
+            label: "1 · Web login",
+            html: true,
+            text:
+              rpPill("Session cookie · Instant logout", "ok") +
+              rpFlow("Browser on shop.com", "HttpOnly; Secure; SameSite=Lax", "ok") +
+              rpCard(
+                "tip",
+                "Think of it like…",
+                "A <b>coat-check ticket on your own website</b> — easy to cancel on the spot, and locked inside a safe browser pocket that page scripts can't touch!",
+              ) +
+              rpCard(
+                "good",
+                "Why this wins",
+                "Hash passwords with slow, salted <code>Argon2id</code> or <code>bcrypt</code> (never plain SHA-256), add <b>MFA</b> (Multi-Factor Authentication) or passkeys, and store the session ID in an <code>HttpOnly; Secure; SameSite=Lax</code> cookie — never <code>localStorage</code> where <b>XSS</b> (Cross-Site Scripting) can steal it.",
+              ) +
+              rpCard(
+                "what",
+                "When to switch later",
+                "If many separate microservices need stateless verification, keep the browser cookie at a Backend-for-Frontend (BFF) that mints short 10-minute <b>JWTs</b> (JSON Web Tokens) internally.",
+              ),
+          },
+          {
+            label: "2 · Mobile app",
+            html: true,
+            text:
+              rpPill("Code + PKCE · OS Keychain", "info") +
+              rpFlow("iOS / Android app", "PKCE S256 + 10 min JWT + rotating R1→R2", "ok") +
+              rpCard(
+                "tip",
+                "Think of it like…",
+                "Locking your <b>spare house key in a biometric safe</b> (Keychain / Keystore) while carrying a 10-minute pass for daily errands!",
+              ) +
+              rpCard(
+                "good",
+                "Why this wins",
+                "A phone app cannot keep a client secret, so <b>OAuth</b> (Open Authorization) code + <b>PKCE</b> (Proof Key for Code Exchange, <code>S256(V)</code>) protects the login code. Short <b>10-minute</b> <b>JWT</b> (JSON Web Token) access tokens plus a rotating refresh token (<code>R1→R2</code>) in iOS Keychain / Android Keystore limit theft.",
+              ) +
+              rpCard(
+                "what",
+                "When to switch later",
+                "If the mobile app is just a simple web view of your site, stick with the web session cookie.",
+              ),
+          },
+          {
+            label: "3 · Partner API",
+            html: true,
+            text:
+              rpPill("OAuth scopes · 1 client each", "warn") +
+              rpFlow("Delivery partner app", "Consent → scope orders:read", "ok") +
+              rpCard(
+                "tip",
+                "Think of it like…",
+                "Giving each delivery company its <b>own separate valet key</b> that only opens the trunk — if one partner misbehaves, you cancel their key without locking out everyone else!",
+              ) +
+              rpCard(
+                "good",
+                "Why this wins",
+                "Users approve exact scopes like <code>orders:read</code> via <b>OAuth</b> (Open Authorization) code + <b>PKCE</b> (Proof Key for Code Exchange) without sharing passwords. Giving every partner its own <code>client_id</code> lets you audit and revoke one partner cleanly.",
+              ) +
+              rpCard(
+                "what",
+                "When to switch later",
+                "If a partner backend syncs data with no human user involved, switch to OAuth <b>client credentials</b> (a direct machine-to-machine token request with no human login screen).",
+              ),
+          },
+          {
+            label: "4 · Service-to-service",
+            html: true,
+            text:
+              rpPill("mTLS or Client Credentials", "ok") +
+              rpFlow("Order API → Payments", "Mutual TLS certs (no human)", "ok") +
+              rpCard(
+                "tip",
+                "Think of it like…",
+                "Two <b>armored trucks exchanging cryptographic badges</b> before transferring cash — no human login screen, just automatic machine proof!",
+              ) +
+              rpCard(
+                "good",
+                "Why this wins",
+                "With <b>mTLS</b> (Mutual Transport Layer Security), both Order API and Payments present short-lived certificates, blocking spoofed internal callers (+10 req/s in our example). Alternatively, use <b>OAuth</b> (Open Authorization) <b>client credentials</b> (a machine-to-machine token request with no human login screen).",
+              ) +
+              rpCard(
+                "what",
+                "When to switch later",
+                "If your cluster already runs a service mesh (like Istio or Linkerd), use its built-in rotating <b>mTLS</b> (Mutual Transport Layer Security) identities instead of rolling custom tokens.",
+              ),
+          },
+        ],
+      },
+      text: ["Click each caller type to match the right credential, storage, and trade-off for web, mobile, partner, and internal traffic."],
+      learned: 5,
+    }),
+
+    base({
+      short: "Interview",
       tag: "RECAP",
-      title: "A short answer that shows your reasoning",
-      exchanges: recapDiagrams,
-      explain: [
-        {
-          label: "Evidence",
-          question: "What did the traces and the live sim show?",
-          example:
-            "A stolen access token worked from 10:03 to 10:10, 7 minutes, and the cap is 10. With the ownership check OFF, 12 of 100 requests per second leaked (illustrative).",
-          reasoning:
-            "Short tokens bound the damage and rotation catches a stolen refresh token. A valid token is not permission: the service must check the owner.",
-        },
-        {
-          label: "Decision",
-          question: "What would you build for the shop?",
-          example: "A web site, mobile apps, a partner app and internal services.",
-          reasoning:
-            "Cookie sessions for web. Code + PKCE for mobile and partners. A 10-minute JWT access token and a rotating refresh token. The gateway verifies, the service authorizes, and mTLS for services. Passwords with Argon2id.",
-        },
-        {
-          label: "Change the choice",
-          question: "What if the access token lived 60 minutes?",
-          example: "Fewer refreshes, but a stolen token works for up to 60 minutes instead of 10 (illustrative).",
-          reasoning:
-            "Longer life trades security for fewer refresh calls. If you must keep it long, add a denylist for emergency revoke and accept the lookup.",
-        },
-        {
-          label: "Interview answer",
-          question: "How would you say it in 30 seconds?",
-          example:
-            "“Authentication is who you are, authorization is what you may do: 401 against 403. I use short JWT access tokens with rotating refresh tokens, so a stolen token lives minutes and refresh reuse revokes the family.”",
-          reasoning:
-            "Add the placement: “The gateway verifies the signature, aud and exp. The service checks the owner, so one customer cannot read another’s order. Services use mTLS, passwords use Argon2id, MFA or passkeys harden login.” Next: API Gateway & Reverse Proxy Architecture, Rate Limiter, Throttling & Admission Control.",
-        },
-      ],
-      text: [
-        "“Authentication is who you are, authorization is what you may do: 401 against 403. I use short access tokens with rotating refresh tokens, so a stolen token lives minutes and refresh reuse revokes the family.”",
-        "“The gateway verifies the token. The service checks object ownership, so IDOR is blocked. Partners use OAuth code with PKCE, services use mTLS, and passwords use Argon2id.”",
-      ],
+      title: "How to explain Authentication (AuthN), Authorization (AuthZ) & Identity in an interview",
+      scene: {
+        kind: "auth-interview",
+        fill: true,
+        expand: true,
+        promoteMoment: true,
+        sectionLabel: "Interview whiteboard",
+        moments: [
+          {
+            label: "Full flow",
+            html: true,
+            text:
+              rpPill("30-second answer", "ok") +
+              rpFlow("Edge 401 · Service 403", "10 min JWT + R1→R2 + PKCE + mTLS", "ok") +
+              rpCard(
+                "tip",
+                "Think of it like…",
+                "A <b>passport check at the lobby</b> (Gateway <b>AuthN</b> — Authentication → <code>401 Unauthorized</code>), a <b>room keycard check at the door</b> (Service <b>AuthZ</b> — Authorization / <b>IDOR</b> — Insecure Direct Object Reference → <code>403 Forbidden</code>), and <b>staff badges backstage</b> (internal <b>mTLS</b> — Mutual Transport Layer Security)!",
+              ) +
+              rpCard(
+                "what",
+                "Say this in simple words",
+                "<i>“Authentication (AuthN) asks who you are (<code>401 Unauthorized</code>); Authorization (AuthZ) asks what you may touch (<code>403 Forbidden</code>). For web login I use <code>HttpOnly; Secure; SameSite=Lax</code> session cookies and <code>Argon2id</code> passwords. For APIs and mobile I use Open Authorization (OAuth) code + Proof Key for Code Exchange (PKCE) with 10-minute RS256 (RSA + SHA-256) JSON Web Tokens (JWTs) and rotating refresh tokens (<code>R1→R2</code>, where reuse revokes family <code>F1</code>). The gateway verifies tokens via cached JSON Web Key Set (JWKS) keys, the service enforces owner checks to stop Insecure Direct Object Reference (IDOR), and internal services prove their identity to each other with <b>mTLS</b> (Mutual Transport Layer Security).”</i>",
+              ) +
+              rpCard(
+                "why",
+                "Why interviewers love this",
+                "Covers every layer — cookies vs JWT, revocation window, PKCE, 401 vs 403, IDOR, and mTLS — in 30 crisp seconds.",
+              ),
+          },
+          {
+            label: "Q1 · Session vs JWT",
+            html: true,
+            text:
+              rpPill("Stateful vs Stateless", "info") +
+              rpFlow("Cookie → Instant revoke", "JWT → Local RS256 verify", "ok") +
+              rpCard(
+                "tip",
+                "Think of it like…",
+                "A <b>coat-check ticket</b> (session cookie — easy to cancel, needs a rack lookup) versus a <b>UV-stamped wristband</b> (<b>JWT</b> — JSON Web Token — checked on sight with zero lookup, valid until expiry)!",
+              ) +
+              rpCard(
+                "what",
+                "Say this in simple words",
+                "<i>“Server sessions keep state in Redis, so deleting the session logs a user out instantly at the cost of one lookup per call. Signed <b>JSON Web Tokens (JWTs)</b> verify locally with cached <b>JWKS</b> (JSON Web Key Set) public keys and scale cleanly across services, but stay valid until <code>exp</code> (expiration). In browsers, I store either in an <code>HttpOnly; Secure; SameSite=Lax</code> cookie — never <code>localStorage</code> (which is exposed to Cross-Site Scripting / XSS).”</i>",
+              ) +
+              rpCard(
+                "why",
+                "Why interviewers ask this",
+                "Tests whether you choose based on revocation speed and multi-service scaling instead of blindly saying “always JWT”.",
+              ),
+          },
+          {
+            label: "Q2 · Revoke JWT",
+            html: true,
+            text:
+              rpPill("10 min cap + 1 ms denylist", "warn") +
+              rpFlow("R1 replay → Kill F1", "Emergency logout → 1 ms denylist", "ok") +
+              rpCard(
+                "tip",
+                "Think of it like…",
+                "Issuing a <b>10-minute wristband plus one-time vouchers</b> — cancelling the voucher book (<code>F1</code>) stops future renewals, and a clipboard at the door (denylist) kicks someone out mid-song!",
+              ) +
+              rpCard(
+                "what",
+                "Say this in simple words",
+                "<i>“A signed <b>JSON Web Token (JWT)</b> passes local checks until <code>exp</code> (expiration), so I keep access tokens short (<b>10 minutes</b>) and pair them with one-time rotating refresh tokens (<code>R1→R2</code>). If a stolen <code>R1</code> is replayed, the auth server revokes the whole family <code>F1</code> immediately. If we need instant “Log out everywhere” inside that 10-minute window, I add a Redis denylist (~<b>1 ms</b> lookup per call).”</i>",
+              ) +
+              rpCard(
+                "bad",
+                "Common fresher trap",
+                "Saying “just delete the JWT from the database” — stateless JWTs aren't looked up in a database unless you explicitly add a denylist!",
+              ),
+          },
+          {
+            label: "Q3 · 401 vs 403 / IDOR",
+            html: true,
+            text:
+              rpPill("Verify edge · Authorize service", "bad") +
+              rpFlow("Bad token → 401", "sub=42 asks for 9002 (77) → 403", "ok") +
+              rpCard(
+                "tip",
+                "Think of it like…",
+                "Having a <b>valid apartment building fob</b> (passes <code>401 Unauthorized</code>) still shouldn't unlock your neighbor's door (<code>403 Forbidden</code>)!",
+              ) +
+              rpCard(
+                "what",
+                "Say this in simple words",
+                "<i>“<code>401 Unauthorized</code> means unauthenticated — a missing or expired token caught early at the gateway. <code>403 Forbidden</code> means authenticated but not allowed — enforced inside the owning service. For example, even with a valid token for customer <code>42</code>, the Order API must check <code>order.customerId == token.sub</code> (subject / user ID) before returning order <code>9002</code> (owned by <code>77</code>), or we leak another user's data (an <b>IDOR</b> — Insecure Direct Object Reference — bug). And for internal hops like Order API to Payments, we use <b>service-to-service mTLS</b> (Mutual Transport Layer Security) so spoofed callers inside the network are blocked too.”</i>",
+              ) +
+              rpCard(
+                "bad",
+                "Common fresher trap",
+                "Thinking the API Gateway or random UUIDs prevent IDOR — only the owning service knows which customer owns which record.",
+              ),
+          },
+          {
+            label: "Q4 · OAuth + PKCE",
+            html: true,
+            text:
+              rpPill("S256(V) + ID vs Access", "ok") +
+              rpFlow("code + V → /token", "id_token (app) · access_token (API)", "ok") +
+              rpCard(
+                "tip",
+                "Think of it like…",
+                "Using a <b>padlock hash</b> (<code>S256(V)</code>) so a stolen pickup slip is useless without the pocket key (<code>V</code>), and keeping your <b>name badge</b> (<code>id_token</code>) separate from your <b>warehouse keycard</b> (<code>access_token</code>)!",
+              ) +
+              rpCard(
+                "what",
+                "Say this in simple words",
+                "<i>“Mobile and <b>SPA</b> (Single-Page Application) apps can't hide a client secret, so we use <b>OAuth</b> (Open Authorization) authorization code + <b>PKCE</b> (Proof Key for Code Exchange): the app sends <code>S256(V)</code> and random <code>state</code> (stopping login <b>CSRF</b> — Cross-Site Request Forgery), then proves possession of secret <code>V</code> at <code>/token</code> so a stolen code fails. Finally, <b>OIDC</b>'s (OpenID Connect) <code>id_token</code> tells the app who logged in, while OAuth's scoped <code>access_token</code> is the only token sent to APIs.”</i>",
+              ) +
+              rpCard(
+                "why",
+                "Why interviewers ask this",
+                "Clearly distinguishing OAuth vs OIDC, PKCE vs state, and ID token vs access token is a classic senior-level signal.",
+              ),
+          },
+        ],
+      },
+      text: ["Practice the 30-second pitch and all 4 interview follow-up questions covering Session vs JWT, JWT revocation, 401/403 & IDOR, and OAuth + PKCE."],
       learned: 6,
-      metrics: { who: ["Short tokens"], may: ["Check the owner"], risk: ["Revocation window"] },
     }),
   ],
 };

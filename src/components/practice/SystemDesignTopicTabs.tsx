@@ -11,31 +11,9 @@ import { backendApi } from "@/lib/api-client";
 import { INTERVIEWS_ENABLED } from "@/lib/features";
 import { todayKey } from "@/hooks/usePrepDashboard";
 import { setStoredCandidateOverlay } from "@/hooks/useCurriculum";
-import { MENU_HIDDEN, MENU_SOON } from "@/lib/menuLabels";
+import { useAreaDetail } from "@/hooks/useAreaDetail";
+import { getUpcomingTopics } from "@/lib/upcomingTopics";
 import { LessonComingSoon } from "@/components/practice/LessonComingSoon";
-
-const RECOMMENDED_SLUGS = [
-  "api-gateway-reverse-proxy",
-  "monolith-to-microservices",
-  "event-driven-pub-sub",
-  "service-discovery-health",
-  "message-queues-async-processing",
-  "block-file-object-storage",
-  "acid-transactions-consistency",
-];
-
-function getNextTopics(currentSlug: string): NextTopicOption[] {
-  return RECOMMENDED_SLUGS.filter((slug) => slug !== currentSlug && !MENU_HIDDEN.has(slug) && !MENU_SOON.has(slug))
-    .map((slug) => getLesson(slug))
-    .filter((item): item is NonNullable<typeof item> => Boolean(item))
-    .slice(0, 4)
-    .map((item) => ({
-      slug: item.slug,
-      title: item.title,
-      level: item.level,
-      href: `/prepare/system-design/topic?topic=${encodeURIComponent(item.slug)}`,
-    }));
-}
 
 type Tab = "learn" | "interview";
 
@@ -46,6 +24,20 @@ export function SystemDesignTopicTabs() {
   // Links without a topic ("Continue to System Design") open the load balancing lesson while interviews are off.
   const topicSlug = params?.get("topic") || params?.get("topicSlug") || (INTERVIEWS_ENABLED ? null : "load-balancers-traffic");
   const lesson = getLesson(topicSlug);
+  const { detail, practiced } = useAreaDetail("system-design");
+  const orderedTopics = detail?.navSections?.flatMap((sec) =>
+    sec.categories.flatMap((cat) =>
+      cat.topics.map((t) => ({ slug: t.slug, title: t.title, ready: t.ready })),
+    ),
+  );
+  const nextTopics: NextTopicOption[] = lesson
+    ? getUpcomingTopics({
+        currentSlug: lesson.slug,
+        orderedTopics,
+        doneSlugs: practiced,
+        hrefFor: (slug) => `/prepare/system-design/topic?topic=${encodeURIComponent(slug)}`,
+      })
+    : [];
   const requested = params?.get("tab");
   const tab: Tab = !INTERVIEWS_ENABLED
     ? "learn"
@@ -119,7 +111,7 @@ export function SystemDesignTopicTabs() {
           {lesson && completedSlug === lesson.slug ? (
             <LessonCompleteCard
               lesson={lesson}
-              nextTopics={getNextTopics(lesson.slug)}
+              nextTopics={nextTopics}
               saveState={saveState === "failed" ? "failed" : saveState === "saving" ? "saving" : "saved"}
               onRetrySave={() => persistDone(lesson.slug)}
               onStartInterview={INTERVIEWS_ENABLED ? () => setTab("interview") : undefined}

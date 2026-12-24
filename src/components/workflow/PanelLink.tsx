@@ -102,7 +102,8 @@ export function PanelLink({
       } else if (side && overAttr && !inSvg) next.via = { y: next.dot.y - overLift, x: next.join.x - 14 };
       else if (side && !inSvg) next.join = { x: next.join.x, y: next.dot.y };
       else if (side) {
-        const run = frame ? (low ? frame.bottom - 12 : frame.top + 12) : a.top - 30;
+        // Route horizontally completely outside the SVG frame (never cutting across inner boxes, pills, or labels).
+        const run = frame ? (low ? frame.bottom + 8 : frame.top - 8) : a.top - 30;
         const y = rel({ x: 0, y: run }).y;
         next.via = { y: low ? Math.max(y, next.dot.y + 8) : Math.min(y, next.dot.y - 8), x: next.join.x - 14 };
       }
