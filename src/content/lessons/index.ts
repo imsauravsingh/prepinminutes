@@ -60,6 +60,10 @@ import { threatModelingLesson } from "./system-design/threat-modeling-defense";
 import { multiRegionLesson } from "./system-design/multi-region-architecture";
 import { disasterRecoveryLesson } from "./system-design/disaster-recovery-rpo-rto";
 import { interviewApproachLesson } from "./system-design/design-interview-approach";
+import { searchAutocompleteLesson } from "./system-design/search-autocomplete-typeahead";
+import { gamingLeaderboardLesson } from "./system-design/gaming-leaderboard";
+import { notificationPlatformLesson } from "./system-design/notification-platform";
+import { fileUploadStorageLesson } from "./system-design/file-upload-storage";
 
 /** Lessons keyed by curriculum topic slug. */
 const LESSONS: Record<string, Lesson> = {
@@ -124,6 +128,10 @@ const LESSONS: Record<string, Lesson> = {
   [multiRegionLesson.slug]: multiRegionLesson,
   [disasterRecoveryLesson.slug]: disasterRecoveryLesson,
   [interviewApproachLesson.slug]: interviewApproachLesson,
+  [searchAutocompleteLesson.slug]: searchAutocompleteLesson,
+  [gamingLeaderboardLesson.slug]: gamingLeaderboardLesson,
+  [notificationPlatformLesson.slug]: notificationPlatformLesson,
+  [fileUploadStorageLesson.slug]: fileUploadStorageLesson,
 };
 
 export function getLesson(topicSlug: string | null | undefined): Lesson | null {

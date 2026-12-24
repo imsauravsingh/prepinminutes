@@ -293,6 +293,38 @@ import {
   UrlSizingScene,
 } from "./UrlShortenerScene";
 import {
+  AutocompleteArchScene,
+  AutocompleteChooseScene,
+  AutocompleteInterviewScene,
+  AutocompletePillarsScene,
+  AutocompleteSizingScene,
+  AutocompleteTradeoffsScene,
+} from "./AutocompleteScene";
+import {
+  LeaderboardArchScene,
+  LeaderboardChooseScene,
+  LeaderboardInterviewScene,
+  LeaderboardPillarsScene,
+  LeaderboardSizingScene,
+  LeaderboardTradeoffsScene,
+} from "./LeaderboardScene";
+import {
+  NotificationArchScene,
+  NotificationChooseScene,
+  NotificationInterviewScene,
+  NotificationPillarsScene,
+  NotificationSizingScene,
+  NotificationTradeoffsScene,
+} from "./NotificationScene";
+import {
+  UploadArchScene,
+  UploadChooseScene,
+  UploadInterviewScene,
+  UploadPillarsScene,
+  UploadSizingScene,
+  UploadTradeoffsScene,
+} from "./UploadScene";
+import {
   StorageBlockScene,
   StorageChooseScene,
   StorageFileScene,
@@ -2206,6 +2238,66 @@ export type StepScene =
       promoteMoment?: boolean;
       sectionLabel?: string;
       moments: { label: string; text: string; html?: boolean }[];
+    }
+  /** Search Autocomplete interactive scenes. */
+  | {
+      kind:
+        | "auto-pillars"
+        | "auto-sizing"
+        | "auto-architecture"
+        | "auto-tradeoffs"
+        | "auto-choose"
+        | "auto-interview";
+      fill?: boolean;
+      expand?: boolean;
+      promoteMoment?: boolean;
+      sectionLabel?: string;
+      moments: { label: string; text: string; html?: boolean }[];
+    }
+  /** Gaming Leaderboard interactive scenes. */
+  | {
+      kind:
+        | "lb-pillars"
+        | "lb-sizing"
+        | "lb-architecture"
+        | "lb-tradeoffs"
+        | "lb-choose"
+        | "lb-interview";
+      fill?: boolean;
+      expand?: boolean;
+      promoteMoment?: boolean;
+      sectionLabel?: string;
+      moments: { label: string; text: string; html?: boolean }[];
+    }
+  /** Notification System interactive scenes. */
+  | {
+      kind:
+        | "notif-pillars"
+        | "notif-sizing"
+        | "notif-architecture"
+        | "notif-tradeoffs"
+        | "notif-choose"
+        | "notif-interview";
+      fill?: boolean;
+      expand?: boolean;
+      promoteMoment?: boolean;
+      sectionLabel?: string;
+      moments: { label: string; text: string; html?: boolean }[];
+    }
+  /** File Upload Service interactive scenes. */
+  | {
+      kind:
+        | "upl-pillars"
+        | "upl-sizing"
+        | "upl-architecture"
+        | "upl-tradeoffs"
+        | "upl-choose"
+        | "upl-interview";
+      fill?: boolean;
+      expand?: boolean;
+      promoteMoment?: boolean;
+      sectionLabel?: string;
+      moments: { label: string; text: string; html?: boolean }[];
     };
 type Fact = { name: string; value: string; bad?: boolean };
 
@@ -2511,6 +2603,30 @@ export function StepPicture({ scene, at, onPick }: { scene: StepScene; at: numbe
   if (scene.kind === "url-decisions") return <UrlDecisionsScene at={i} onPick={onPick} />;
   if (scene.kind === "url-choose") return <UrlChooseScene at={i} onPick={onPick} />;
   if (scene.kind === "url-interview") return <UrlInterviewScene at={i} onPick={onPick} />;
+  if (scene.kind === "auto-pillars") return <AutocompletePillarsScene at={i} onPick={onPick} />;
+  if (scene.kind === "auto-sizing") return <AutocompleteSizingScene at={i} onPick={onPick} />;
+  if (scene.kind === "auto-architecture") return <AutocompleteArchScene at={i} onPick={onPick} />;
+  if (scene.kind === "auto-tradeoffs") return <AutocompleteTradeoffsScene at={i} onPick={onPick} />;
+  if (scene.kind === "auto-choose") return <AutocompleteChooseScene at={i} onPick={onPick} />;
+  if (scene.kind === "auto-interview") return <AutocompleteInterviewScene at={i} onPick={onPick} />;
+  if (scene.kind === "lb-pillars") return <LeaderboardPillarsScene at={i} onPick={onPick} />;
+  if (scene.kind === "lb-sizing") return <LeaderboardSizingScene at={i} onPick={onPick} />;
+  if (scene.kind === "lb-architecture") return <LeaderboardArchScene at={i} onPick={onPick} />;
+  if (scene.kind === "lb-tradeoffs") return <LeaderboardTradeoffsScene at={i} onPick={onPick} />;
+  if (scene.kind === "lb-choose") return <LeaderboardChooseScene at={i} onPick={onPick} />;
+  if (scene.kind === "lb-interview") return <LeaderboardInterviewScene at={i} onPick={onPick} />;
+  if (scene.kind === "notif-pillars") return <NotificationPillarsScene at={i} onPick={onPick} />;
+  if (scene.kind === "notif-sizing") return <NotificationSizingScene at={i} onPick={onPick} />;
+  if (scene.kind === "notif-architecture") return <NotificationArchScene at={i} onPick={onPick} />;
+  if (scene.kind === "notif-tradeoffs") return <NotificationTradeoffsScene at={i} onPick={onPick} />;
+  if (scene.kind === "notif-choose") return <NotificationChooseScene at={i} onPick={onPick} />;
+  if (scene.kind === "notif-interview") return <NotificationInterviewScene at={i} onPick={onPick} />;
+  if (scene.kind === "upl-pillars") return <UploadPillarsScene at={i} onPick={onPick} />;
+  if (scene.kind === "upl-sizing") return <UploadSizingScene at={i} onPick={onPick} />;
+  if (scene.kind === "upl-architecture") return <UploadArchScene at={i} onPick={onPick} />;
+  if (scene.kind === "upl-tradeoffs") return <UploadTradeoffsScene at={i} onPick={onPick} />;
+  if (scene.kind === "upl-choose") return <UploadChooseScene at={i} onPick={onPick} />;
+  if (scene.kind === "upl-interview") return <UploadInterviewScene at={i} onPick={onPick} />;
   const f = DRAIN[Math.min(i, DRAIN.length - 1)];
   const facts: Fact[] = [
     { name: "Node A connections", value: fmt(f.a.n) },
