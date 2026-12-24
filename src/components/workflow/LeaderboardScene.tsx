@@ -2,12 +2,13 @@
 
 /*
  * Bespoke white-stage visual scenes for Design a Gaming Leaderboard:
- *   1. LeaderboardPillarsScene   (Step 1, moments: 2) — Score Update (Write) vs Rank Lookup (Read) + At a glance 4-pointer card + animated mini overview SVG
- *   2. LeaderboardSizingScene    (Step 2, moments: 6) — Scope, 50K Updates/s, Why SQL Hurts, Skip List Core, O(log N) Ops, Monthly Reset
- *   3. LeaderboardArchScene      (Step 3, moments: 6) — Basic, Sorted Set, Read Replicas, Top-10 Cache, Shard by Bucket, Tie-Break
- *   4. LeaderboardTradeoffsScene (Step 4, moments: 4) — 2×2 Next-synced spotlight grid: Bucket vs Hash Shard, Friends Board, Tie-Breaking, Anti-Cheat
- *   5. LeaderboardChooseScene    (Step 5, moments: 4) — Global Top-100, Nearby Rank ±5, Friends Only, Seasonal Cups
- *   6. LeaderboardInterviewScene (Step 6, moments: 5) — 3-branch whiteboard + 5 single-line tabs + 30s copyable pitch
+ *   0. LeaderboardIntroScene     (Step 1, moments: 4) — End-user intro: The Pain, Win a Match, Live Jump, Rival Alert
+ *   1. LeaderboardPillarsScene   (Step 2, moments: 2) — Score Update (Write) vs Rank Lookup (Read) + At a glance 4-pointer card + animated mini overview SVG
+ *   2. LeaderboardSizingScene    (Step 3, moments: 6) — Scope, 50K Updates/s, Why SQL Hurts, Skip List Core, O(log N) Ops, Monthly Reset
+ *   3. LeaderboardArchScene      (Step 5, moments: 6) — Basic, Sorted Set, Read Replicas, Top-10 Cache, Shard by Bucket, Tie-Break
+ *   4. LeaderboardTradeoffsScene (Step 6, moments: 4) — 2×2 Next-synced spotlight grid: Bucket vs Hash Shard, Friends Board, Tie-Breaking, Anti-Cheat
+ *   5. LeaderboardChooseScene    (Step 7, moments: 4) — Global Top-100, Nearby Rank ±5, Friends Only, Seasonal Cups
+ *   6. LeaderboardInterviewScene (Step 8, moments: 5) — 3-branch whiteboard + 5 single-line tabs + 30s copyable pitch
  */
 
 import { useState } from "react";
@@ -19,6 +20,360 @@ export type LeaderboardSceneProps = {
   onPick?: (idx: number) => void;
   reveal?: { opened: string[]; setOpened: (ids: string[]) => void };
 };
+
+/* ============================================================================
+ * 0. STEP 1 — WHAT IS A GAMING LEADERBOARD? (4-Step Next-Synced Player Story)
+ * ========================================================================== */
+
+const INTRO_STEPS = ["1 · The Pain", "2 · Win a Match", "3 · Live Jump", "4 · Rival Alert"] as const;
+
+const GAME_PRESETS = [
+  { label: "Racing", mode: "Turbo Cup · Lap 3", domain: "https://skyquest.gg/racing" },
+  { label: "Trivia", mode: "Daily Quiz · Round 5", domain: "https://skyquest.gg/trivia" },
+  { label: "Battle", mode: "Arena Squad · Match 8", domain: "https://skyquest.gg/battle" },
+] as const;
+
+const FRIENDS_RIVALS = [
+  { name: "Maya", score: 1720 },
+  { name: "Leo", score: 1590 },
+  { name: "Sam", score: 1540 },
+  { name: "Zoe", score: 1500 },
+  { name: "Kai", score: 1470 },
+  { name: "Nia", score: 1445 },
+] as const;
+
+const GLOBAL_RIVALS = [
+  { name: "Nova", score: 4920 },
+  { name: "Pixel", score: 4680 },
+  { name: "Maya", score: 1720 },
+  { name: "Leo", score: 1590 },
+  { name: "Sam", score: 1540 },
+  { name: "Zoe", score: 1500 },
+] as const;
+
+export function LeaderboardIntroScene({ at, frame, onPick }: LeaderboardSceneProps) {
+  const stepAt = at ?? frame ?? 0;
+  const step = Math.min(Math.max(0, stepAt), INTRO_STEPS.length - 1);
+  const [presetIdx, setPresetIdx] = useState(0);
+  const [boardScope, setBoardScope] = useState<"friends" | "global">("friends");
+  const [extraWins, setExtraWins] = useState<{ at: number; wins: number } | null>(null);
+
+  const curExtra = extraWins && extraWins.at === step ? extraWins.wins : 0;
+  const baseWins = step >= 1 ? 1 : 0;
+  const totalWins = baseWins + curExtra;
+  const score = 1420 + totalWins * 250;
+  const hasWon = totalWins > 0;
+
+  const activePreset = GAME_PRESETS[presetIdx];
+  const focusPhone = step === 0 || step === 2;
+
+  const rawPool = boardScope === "friends" ? FRIENDS_RIVALS : GLOBAL_RIVALS;
+  const rankedList = [
+    ...rawPool.map((p) => ({ name: p.name, score: p.score, isYou: false })),
+    { name: "You", score, isYou: true },
+  ].sort((a, b) => b.score - a.score || (a.isYou ? -1 : 1));
+
+  const yourRank = rankedList.findIndex((p) => p.isYou) + 1;
+  const mayaGap = Math.max(0, 1720 - score);
+  const visibleRows =
+    boardScope === "friends"
+      ? rankedList.slice(0, 4)
+      : [
+          rankedList[0],
+          rankedList[1],
+          ...rankedList.filter((_, idx) => idx >= 2 && idx <= Math.max(3, yourRank - 1)).slice(0, 2),
+        ];
+
+  const handlePreset = (i: number) => {
+    setPresetIdx(i);
+    setExtraWins({ at: step, wins: 0 });
+    onPick?.(0);
+  };
+
+  const handleWin = () => {
+    if (step === 0) {
+      setExtraWins({ at: 1, wins: 0 });
+      onPick?.(1);
+      return;
+    }
+    setExtraWins({ at: step, wins: curExtra + 1 });
+  };
+
+  return (
+    <div className={s.wrap}>
+      <div className={s.goalBanner}>
+        <span className={s.goalTag}>Player story</span>
+        <span>
+          Walk step by step through how a player finishes a match, earns <b>+250 points</b>, watches their <b>live rank jump</b>, and spots the next rival to beat — try clicking inside the app too!
+        </span>
+      </div>
+
+      <div className={s.openStage}>
+        <div className={s.stageTopBar}>
+          <div className={s.storyPills} role="group" aria-label="End-user story steps">
+            {INTRO_STEPS.map((label, i) => (
+              <button
+                key={label}
+                type="button"
+                className={s.pillCompact}
+                aria-pressed={step === i}
+                onClick={() => onPick?.(i)}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+          <span className={s.stageBadge} data-tone="client">No jargon yet</span>
+        </div>
+
+        <div className={s.appDemoGrid}>
+          {/* LEFT: Interactive Game Match Card (skyquest.gg) */}
+          <div
+            className={s.browserFrame}
+            data-focus={!focusPhone}
+            data-point-now={!focusPhone ? "" : undefined}
+            data-point-under={!focusPhone ? "" : undefined}
+            onClick={() => onPick?.(step === 3 ? 3 : 1)}
+          >
+            <div className={s.browserBar}>
+              <div className={s.browserDots} aria-hidden="true">
+                <i />
+                <i />
+                <i />
+              </div>
+              <div className={s.browserUrl}>{activePreset.domain}</div>
+            </div>
+
+            <div className={s.browserBody}>
+              <div className={s.appBrandRow}>
+                <div className={s.appBrand}>
+                  <img src="/icons/leaderboard/trophy-podium.jpg" alt="SkyQuest trophy icon" />
+                  <span>SkyQuest Match</span>
+                </div>
+                <span className={s.appStepHint}>
+                  {step === 3 ? "4 · Rival Alert" : step === 2 ? "3 · Live Jump" : step === 1 ? "2 · Win +250" : "1 · Unranked"}
+                </span>
+              </div>
+
+              <div className={s.presetRow}>
+                <span className={s.presetLabel}>Game:</span>
+                {GAME_PRESETS.map((it, i) => (
+                  <button
+                    key={it.label}
+                    type="button"
+                    className={s.presetBtn}
+                    aria-pressed={presetIdx === i}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      handlePreset(i);
+                    }}
+                  >
+                    {it.label}
+                  </button>
+                ))}
+              </div>
+
+              <div className={s.playerCard}>
+                <div className={s.playerIdentity}>
+                  <span className={s.playerAvatar} aria-hidden="true">Y</span>
+                  <div className={s.playerMeta}>
+                    <span className={s.playerName}>You · {score.toLocaleString()} pts</span>
+                    <span className={s.playerSub}>{activePreset.mode}</span>
+                  </div>
+                </div>
+                <span className={s.playerPoints}>{hasWon ? `#${yourRank}` : "Unranked"}</span>
+              </div>
+
+              <div className={s.actionRow}>
+                <button
+                  type="button"
+                  className={s.winBtn}
+                  data-hot={step === 0 || step === 1}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    handleWin();
+                  }}
+                >
+                  +250 pts Win →
+                </button>
+
+                {step === 3 && (
+                  <div className={s.scopeToggle} role="group" aria-label="Leaderboard scope">
+                    <button
+                      type="button"
+                      className={s.scopeBtn}
+                      aria-pressed={boardScope === "friends"}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setBoardScope("friends");
+                      }}
+                    >
+                      Friends Only
+                    </button>
+                    <button
+                      type="button"
+                      className={s.scopeBtn}
+                      aria-pressed={boardScope === "global"}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setBoardScope("global");
+                      }}
+                    >
+                      Global Top
+                    </button>
+                  </div>
+                )}
+              </div>
+
+              <div className={s.resultBox} data-empty={!hasWon}>
+                {!hasWon ? (
+                  <span className={s.resultPainText}>
+                    ⚠ Who is #1? No idea if I beat friends!
+                  </span>
+                ) : (
+                  <>
+                    <div className={s.resultTop}>
+                      <span className={s.resultHighlight}>
+                        {step >= 2
+                          ? `Rank jumped #7 → #${yourRank}!`
+                          : `Match won! Score jumped 1,420 → ${score.toLocaleString()} pts`}
+                      </span>
+                    </div>
+                    <div className={s.resultStats}>
+                      <span className={s.statChip} data-tone="ok">
+                        +{totalWins * 250} pts added
+                      </span>
+                      <span className={s.statChip} data-hot={step >= 2}>
+                        {step === 3
+                          ? boardScope === "friends"
+                            ? "Showing nearby friends"
+                            : "Showing global leaders"
+                          : `Live rank: #${yourRank}`}
+                      </span>
+                    </div>
+                  </>
+                )}
+              </div>
+            </div>
+          </div>
+
+          {/* RIGHT: Phone Live Leaderboard */}
+          <div
+            className={s.phoneFrame}
+            data-focus={focusPhone}
+            data-point-now={focusPhone ? "" : undefined}
+            data-point-under={focusPhone ? "" : undefined}
+            onClick={() => onPick?.(step === 0 ? 0 : 2)}
+          >
+            <div className={s.phoneNotch} aria-hidden="true" />
+            <div className={s.phoneScreen}>
+              <div className={s.phoneHeader}>
+                <span>Live Leaderboard</span>
+                <span>{!hasWon ? "Before · No Ranks" : boardScope === "friends" ? "Friends" : "Global"}</span>
+              </div>
+
+              <div className={s.boardArea}>
+                {!hasWon ? (
+                  <>
+                    <div className={s.boardRow} data-unranked="true">
+                      <span className={s.boardLeft}>
+                        <span className={s.rankPill}>?</span>
+                        <span>You</span>
+                      </span>
+                      <span className={s.boardScore}>1,420 pts</span>
+                    </div>
+                    <div className={s.boardRow}>
+                      <span className={s.boardLeft}>
+                        <span className={s.rankPill}>?</span>
+                        <span>Maya</span>
+                      </span>
+                      <span className={s.boardScore}>??? pts</span>
+                    </div>
+                    <div className={s.boardRow}>
+                      <span className={s.boardLeft}>
+                        <span className={s.rankPill}>?</span>
+                        <span>Leo</span>
+                      </span>
+                      <span className={s.boardScore}>??? pts</span>
+                    </div>
+                    <span className={s.painBadge}>
+                      ⚠ Who is #1? No idea if I beat friends!
+                    </span>
+                  </>
+                ) : (
+                  <>
+                    {visibleRows.map((row) => {
+                      const rank = rankedList.findIndex((p) => p.name === row.name && p.isYou === row.isYou) + 1;
+                      const isRival = step === 3 && !row.isYou && Math.abs(rank - yourRank) === 1;
+                      const medal = rank === 1 ? "🏆" : rank === 2 ? "🥈" : rank === 3 ? "🥉" : "";
+                      return (
+                        <div
+                          key={`${row.name}-${row.isYou ? "you" : "other"}`}
+                          className={s.boardRow}
+                          data-you={row.isYou}
+                          data-rival={isRival}
+                        >
+                          <span className={s.boardLeft}>
+                            <span className={s.rankPill}>#{rank}</span>
+                            <span>
+                              {row.name} {medal}
+                            </span>
+                          </span>
+                          <span className={s.boardScore}>{row.score.toLocaleString()} pts</span>
+                        </div>
+                      );
+                    })}
+
+                    {step === 1 && (
+                      <span className={s.solvedBadge}>✓ +250 pts saved — climbing live!</span>
+                    )}
+                    {step === 2 && (
+                      <span className={s.solvedBadge}>✓ Rank jumped #7 → #{yourRank}!</span>
+                    )}
+                    {step === 3 && (
+                      <div className={s.rivalAlertCard} role="status">
+                        {mayaGap > 0
+                          ? `✓ Beat Maya by ${mayaGap} pts to take #1!`
+                          : "✓ You took #1! Tap +250 to extend your lead!"}
+                      </div>
+                    )}
+                  </>
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Compact footer: Why it helps + Real apps */}
+        <div className={s.introFooterRow}>
+          <div className={s.introMiniStrip}>
+            <small>Why people love it</small>
+            <div className={s.introPillGroup}>
+              <span className={s.introBenefitPill}>Instant ranks</span>
+              <span className={s.introBenefitPill}>Friendly competition</span>
+              <span className={s.introBenefitPill}>See nearby rivals</span>
+              <span className={s.introBenefitPill}>Weekly rewards</span>
+            </div>
+          </div>
+          <div className={s.introMiniStrip}>
+            <small>Real examples you already use</small>
+            <div className={s.introPillGroup}>
+              <span className={s.introAppPill}>Fortnite</span>
+              <span className={s.introAppPill}>Clash Royale</span>
+              <span className={s.introAppPill}>Duolingo</span>
+              <span className={s.introAppPill}>Strava</span>
+            </div>
+          </div>
+        </div>
+
+        <div className={s.introBridge}>
+          <span>That&apos;s the full player story! Ready to see how engineers build it?</span>
+          <span>Step 2: Core Design →</span>
+        </div>
+      </div>
+    </div>
+  );
+}
 
 /* ============================================================================
  * 1. STEP 1 — TWO CORE PATHS: SCORE UPDATE (WRITE) vs RANK LOOKUP (READ)

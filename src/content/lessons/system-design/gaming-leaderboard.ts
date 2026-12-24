@@ -2,14 +2,15 @@ import type { Lesson, LessonStep } from "@/components/lessons/types";
 
 /*
  * Design a Gaming Leaderboard — Practice System Design Lesson.
- * Core-concepts-first 7-step fresher-friendly blueprint (27 bespoke moments + 7 isometric System Diagram focus views):
- *   1 Core Design         · Score Update (Write) vs Rank & Top-10 (Read)
- *   2 Scope & Sorted Set  · Scope, 5M DAU · 2.5K QPS, 650 MB RAM, Why SQL Fails, Redis Sorted Set, O(log N) Commands
- *   3 System Diagram      · Interactive isometric flow — why each box exists & its trade-off
- *   4 Full Architecture   · Server-Side Scoring, Redis ZINCRBY, Top-10 & Around Me, Profile Cache, HA & Failover, Rebuild from SQL
- *   5 Scale & Fairness    · Fixed Sharding, Hash Sharding, Tie-Breaking, Anti-Cheat & Seasons
- *   6 Scenarios           · Global Live Board, Friends Leaderboard, Massive 500M Sharded, Monthly Season Reset
- *   7 Interview           · Full flow, Q1 · Why Not SQL, Q2 · 500M Players, Q3 · Redis Crashes, Q4 · Tie-Breaking
+ * Core-concepts-first 8-step fresher-friendly blueprint (31 bespoke moments + 7 isometric System Diagram focus views):
+ *   1 What Is It?         · End-user intro: The Pain, Win a Match, Live Jump, Rival Alert
+ *   2 Core Design         · Score Update (Write) vs Rank & Top-10 (Read)
+ *   3 Scope & Sorted Set  · Scope, 5M DAU · 2.5K QPS, 650 MB RAM, Why SQL Fails, Redis Sorted Set, O(log N) Commands
+ *   4 System Diagram      · Interactive isometric flow — why each box exists & its trade-off
+ *   5 Full Architecture   · Server-Side Scoring, Redis ZINCRBY, Top-10 & Around Me, Profile Cache, HA & Failover, Rebuild from SQL
+ *   6 Scale & Fairness    · Fixed Sharding, Hash Sharding, Tie-Breaking, Anti-Cheat & Seasons
+ *   7 Scenarios           · Global Live Board, Friends Leaderboard, Massive 500M Sharded, Monthly Season Reset
+ *   8 Interview           · Full flow, Q1 · Why Not SQL, Q2 · 500M Players, Q3 · Redis Crashes, Q4 · Tie-Breaking
  *
  * Sizing numbers: 5M DAU (25M MAU), ~50 writes/s avg (~250 peak), ~500 reads/s avg (~2.5K peak),
  * ~25M monthly players × ~26 B ≈ ~650 MB in Redis RAM (fits comfortably in one 4–8 GB node with replicas).
@@ -36,7 +37,7 @@ export const gamingLeaderboardLesson: Lesson = {
   subtitle:
     "Design a real-time gaming leaderboard for 5M DAU (Daily Active Users): handle 2,500 peak QPS (Queries Per Second), rank millions of players in O(log N) using Redis Sorted Sets in RAM (Random Access Memory), shard to 500M players, and survive failover.",
   level: "Practice",
-  minutes: 16,
+  minutes: 18,
   noLegend: true,
   nodes: [
     {
@@ -81,6 +82,91 @@ export const gamingLeaderboardLesson: Lesson = {
     "Deliver a crisp 30-second leaderboard pitch and ace senior interview follow-ups on SQL limits, 500M-player scale, Redis crashes, and ties",
   ],
   steps: [
+    base({
+      short: "What Is It?",
+      tag: "PROBLEM",
+      title: "First, see what a live gaming leaderboard does for everyday players",
+      scene: {
+        kind: "lb-intro",
+        fill: true,
+        expand: true,
+        promoteMoment: true,
+        sectionLabel: "What Is It?",
+        moments: [
+          {
+            label: "1 · The Pain",
+            html: true,
+            text:
+              rpPill("Problem first · Player view", "bad") +
+              rpFlow("Your score: 1,420 pts", "No rank · No idea who is #1", "bad") +
+              rpCard(
+                "tip",
+                "Think of it like…",
+                "Running a 5K race alone with a stopwatch — you see your time, but you have <b>no clue if you finished 2nd or 200th</b> compared to your friends!",
+              ) +
+              rpCard(
+                "what",
+                "Why games need a live leaderboard",
+                "Look at the phone on the right: seeing only your own raw points (<b>1,420 pts</b>) feels flat and lonely. Players want to know where they stand, who is #1, and whether they just beat their friends. Press <b>Next</b> or click <b>+250 pts Win →</b>!",
+              ),
+          },
+          {
+            label: "2 · Win a Match",
+            html: true,
+            text:
+              rpPill("Player action · Match finished", "info") +
+              rpFlow("Win a match (+250 pts)", "Score jumps 1,420 → 1,670 pts", "ok") +
+              rpCard(
+                "tip",
+                "Think of it like…",
+                "Scoring a goal at a bowling alley — the overhead screen lights up immediately and adds your new points before you even sit back down!",
+              ) +
+              rpCard(
+                "what",
+                "What happens the moment you win",
+                "You finish a match in <b>SkyQuest</b> and earn <b>+250 points</b>. Your total climbs from <b>1,420</b> to <b>1,670 pts</b> right away — try switching between <b>Racing</b>, <b>Trivia</b>, and <b>Battle</b>, or tap <b>+250 pts Win →</b> again!",
+              ),
+          },
+          {
+            label: "3 · Live Jump",
+            html: true,
+            text:
+              rpPill("Instant payoff · Rank updated", "ok") +
+              rpFlow("1,670 pts recorded", "Rank jumped #7 → #2 live!", "ok") +
+              rpCard(
+                "tip",
+                "Think of it like…",
+                "A <b>magnetic scoreboard on a wall</b> where your nameplate slides straight past five friends into the #2 silver spot the second your match ends!",
+              ) +
+              rpCard(
+                "what",
+                "Why instant ranking feels so addictive",
+                "Look at the phone now: you didn't have to wait until midnight for a daily refresh. You immediately see <b>#2 You 🥈</b> climb above Leo and Sam — that instant feedback keeps players coming back for one more round.",
+              ),
+          },
+          {
+            label: "4 · Rival Alert",
+            html: true,
+            text:
+              rpPill("Friendly competition · Nearby rivals", "warn") +
+              rpFlow("#1 Maya (1,720) vs #2 You (1,670)", "Only 50 pts to take #1!", "ok") +
+              rpCard(
+                "tip",
+                "Think of it like…",
+                "Seeing the runner <b>just two steps ahead of you</b> near the finish line — you don't care about the world record, you just want to pass your friend!",
+              ) +
+              rpCard(
+                "what",
+                "Friends Only vs Global Top",
+                "Toggle <b>Friends Only</b> and <b>Global Top</b> on the left, or tap <b>+250 pts Win →</b> again to overtake Maya for <b>#1 🏆</b>! Games and apps like <code>Fortnite</code>, <code>Clash Royale</code>, <code>Duolingo</code>, and <code>Strava</code> use this exact loop.",
+              ),
+          },
+        ],
+      },
+      text: ["Walk through 1→4 to see what a live gaming leaderboard does for everyday players before diving into architecture."],
+      learned: 1,
+    }),
+
     base({
       short: "Core Design",
       tag: "PROBLEM",

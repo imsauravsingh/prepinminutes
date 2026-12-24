@@ -289,6 +289,7 @@ import {
   UrlChooseScene,
   UrlDecisionsScene,
   UrlInterviewScene,
+  UrlIntroScene,
   UrlPillarsScene,
   UrlSizingScene,
 } from "./UrlShortenerScene";
@@ -296,6 +297,7 @@ import {
   AutocompleteArchScene,
   AutocompleteChooseScene,
   AutocompleteInterviewScene,
+  AutocompleteIntroScene,
   AutocompletePillarsScene,
   AutocompleteSizingScene,
   AutocompleteTradeoffsScene,
@@ -304,6 +306,7 @@ import {
   LeaderboardArchScene,
   LeaderboardChooseScene,
   LeaderboardInterviewScene,
+  LeaderboardIntroScene,
   LeaderboardPillarsScene,
   LeaderboardSizingScene,
   LeaderboardTradeoffsScene,
@@ -312,6 +315,7 @@ import {
   NotificationArchScene,
   NotificationChooseScene,
   NotificationInterviewScene,
+  NotificationIntroScene,
   NotificationPillarsScene,
   NotificationSizingScene,
   NotificationTradeoffsScene,
@@ -320,6 +324,7 @@ import {
   UploadArchScene,
   UploadChooseScene,
   UploadInterviewScene,
+  UploadIntroScene,
   UploadPillarsScene,
   UploadSizingScene,
   UploadTradeoffsScene,
@@ -2192,6 +2197,14 @@ export type StepScene =
     }
   /** Design a URL Shortener interactive scenes. */
   | {
+      kind: "url-intro";
+      fill?: boolean;
+      expand?: boolean;
+      promoteMoment?: boolean;
+      sectionLabel?: string;
+      moments: { label: string; text: string; html?: boolean }[];
+    }
+  | {
       kind: "url-pillars";
       fill?: boolean;
       expand?: boolean;
@@ -2242,6 +2255,7 @@ export type StepScene =
   /** Search Autocomplete interactive scenes. */
   | {
       kind:
+        | "auto-intro"
         | "auto-pillars"
         | "auto-sizing"
         | "auto-architecture"
@@ -2257,6 +2271,7 @@ export type StepScene =
   /** Gaming Leaderboard interactive scenes. */
   | {
       kind:
+        | "lb-intro"
         | "lb-pillars"
         | "lb-sizing"
         | "lb-architecture"
@@ -2272,6 +2287,7 @@ export type StepScene =
   /** Notification System interactive scenes. */
   | {
       kind:
+        | "notif-intro"
         | "notif-pillars"
         | "notif-sizing"
         | "notif-architecture"
@@ -2287,6 +2303,7 @@ export type StepScene =
   /** File Upload Service interactive scenes. */
   | {
       kind:
+        | "upl-intro"
         | "upl-pillars"
         | "upl-sizing"
         | "upl-architecture"
@@ -2597,30 +2614,35 @@ export function StepPicture({ scene, at, onPick }: { scene: StepScene; at: numbe
   if (scene.kind === "approach-signals") return <ApproachSignalsScene at={i} onPick={onPick} />;
   if (scene.kind === "approach-choose") return <ApproachChooseScene at={i} onPick={onPick} />;
   if (scene.kind === "approach-interview") return <ApproachInterviewScene at={i} onPick={onPick} />;
+  if (scene.kind === "url-intro") return <UrlIntroScene at={i} onPick={onPick} />;
   if (scene.kind === "url-pillars") return <UrlPillarsScene at={i} onPick={onPick} />;
   if (scene.kind === "url-sizing") return <UrlSizingScene at={i} onPick={onPick} />;
   if (scene.kind === "url-architecture") return <UrlArchScene at={i} onPick={onPick} />;
   if (scene.kind === "url-decisions") return <UrlDecisionsScene at={i} onPick={onPick} />;
   if (scene.kind === "url-choose") return <UrlChooseScene at={i} onPick={onPick} />;
   if (scene.kind === "url-interview") return <UrlInterviewScene at={i} onPick={onPick} />;
+  if (scene.kind === "auto-intro") return <AutocompleteIntroScene at={i} onPick={onPick} />;
   if (scene.kind === "auto-pillars") return <AutocompletePillarsScene at={i} onPick={onPick} />;
   if (scene.kind === "auto-sizing") return <AutocompleteSizingScene at={i} onPick={onPick} />;
   if (scene.kind === "auto-architecture") return <AutocompleteArchScene at={i} onPick={onPick} />;
   if (scene.kind === "auto-tradeoffs") return <AutocompleteTradeoffsScene at={i} onPick={onPick} />;
   if (scene.kind === "auto-choose") return <AutocompleteChooseScene at={i} onPick={onPick} />;
   if (scene.kind === "auto-interview") return <AutocompleteInterviewScene at={i} onPick={onPick} />;
+  if (scene.kind === "lb-intro") return <LeaderboardIntroScene at={i} onPick={onPick} />;
   if (scene.kind === "lb-pillars") return <LeaderboardPillarsScene at={i} onPick={onPick} />;
   if (scene.kind === "lb-sizing") return <LeaderboardSizingScene at={i} onPick={onPick} />;
   if (scene.kind === "lb-architecture") return <LeaderboardArchScene at={i} onPick={onPick} />;
   if (scene.kind === "lb-tradeoffs") return <LeaderboardTradeoffsScene at={i} onPick={onPick} />;
   if (scene.kind === "lb-choose") return <LeaderboardChooseScene at={i} onPick={onPick} />;
   if (scene.kind === "lb-interview") return <LeaderboardInterviewScene at={i} onPick={onPick} />;
+  if (scene.kind === "notif-intro") return <NotificationIntroScene at={i} onPick={onPick} />;
   if (scene.kind === "notif-pillars") return <NotificationPillarsScene at={i} onPick={onPick} />;
   if (scene.kind === "notif-sizing") return <NotificationSizingScene at={i} onPick={onPick} />;
   if (scene.kind === "notif-architecture") return <NotificationArchScene at={i} onPick={onPick} />;
   if (scene.kind === "notif-tradeoffs") return <NotificationTradeoffsScene at={i} onPick={onPick} />;
   if (scene.kind === "notif-choose") return <NotificationChooseScene at={i} onPick={onPick} />;
   if (scene.kind === "notif-interview") return <NotificationInterviewScene at={i} onPick={onPick} />;
+  if (scene.kind === "upl-intro") return <UploadIntroScene at={i} onPick={onPick} />;
   if (scene.kind === "upl-pillars") return <UploadPillarsScene at={i} onPick={onPick} />;
   if (scene.kind === "upl-sizing") return <UploadSizingScene at={i} onPick={onPick} />;
   if (scene.kind === "upl-architecture") return <UploadArchScene at={i} onPick={onPick} />;

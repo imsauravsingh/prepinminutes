@@ -2,19 +2,442 @@
 
 /*
  * Bespoke white-stage visual scenes for Design a File Upload Service:
- *   1. UploadPillarsScene   (Step 1, moments: 2) — Control Plane (Ticket) vs Data Plane (Bytes) + At a glance 4-pointer card + animated mini overview SVG
- *   2. UploadSizingScene    (Step 2, moments: 6) — Scope, Why Skip App, Presigned URL, Multipart Chunks, Resume & Checksum, Async Workers
- *   3. UploadArchScene      (Step 3, moments: 6) — Naive Proxy, Presigned Pass, Multipart 5 MB, Resume Check, Virus & Thumb, CDN Serve
- *   4. UploadTradeoffsScene (Step 4, moments: 4) — 2×2 Next-synced spotlight grid: Small vs Huge, Orphan Cleanup, Security Checks, Storage Tiers
- *   5. UploadChooseScene    (Step 5, moments: 4) — Profile Avatar, 10 GB Video, Medical PDF, Mobile Drop-Out
- *   6. UploadInterviewScene (Step 6, moments: 5) — 3-branch whiteboard + 5 single-line tabs + 30s copyable pitch
+ *   0. UploadIntroScene     (Step 1, moments: 4) — End-user intro: The Pain, Pick a File, Smart Upload, Ready & Share
+ *   1. UploadPillarsScene   (Step 2, moments: 2) — Control Plane (Ticket) vs Data Plane (Bytes) + At a glance 4-pointer card + animated mini overview SVG
+ *   2. UploadSizingScene    (Step 3, moments: 6) — Scope, Why Skip App, Presigned URL, Multipart Chunks, Resume & Checksum, Async Workers
+ *   3. UploadArchScene      (Step 5, moments: 6) — Naive Proxy, Presigned Pass, Multipart 5 MB, Resume Check, Virus & Thumb, CDN Serve
+ *   4. UploadTradeoffsScene (Step 6, moments: 4) — 2×2 Next-synced spotlight grid: Small vs Huge, Orphan Cleanup, Security Checks, Storage Tiers
+ *   5. UploadChooseScene    (Step 7, moments: 4) — Profile Avatar, 10 GB Video, Medical PDF, Mobile Drop-Out
+ *   6. UploadInterviewScene (Step 8, moments: 5) — 3-branch whiteboard + 5 single-line tabs + 30s copyable pitch
  */
 
 import { useState } from "react";
 import s from "./UploadScene.module.css";
 
 /* ============================================================================
- * 1. STEP 1 — TWO CORE PLANES: CONTROL PLANE vs DATA PLANE (moments: 2)
+ * 0. STEP 1 — WHAT IS A FILE UPLOAD SERVICE? (4-Step Next-Synced User Story)
+ * ========================================================================== */
+
+const INTRO_STEPS = ["1 · The Pain", "2 · Pick a File", "3 · Smart Upload", "4 · Ready & Share"] as const;
+
+const INTRO_FILES = [
+  {
+    label: "Avatar · 2 MB",
+    fileName: "profile-photo.jpg",
+    size: "2 MB",
+    kind: "Photo",
+    shareUrl: "drop.app/f/av9k",
+    chatNote: "Here is my new profile picture!",
+    overEmailLimit: false,
+  },
+  {
+    label: "PDF Report · 40 MB",
+    fileName: "q4-team-report.pdf",
+    size: "40 MB",
+    kind: "Document",
+    shareUrl: "drop.app/f/rp4m",
+    chatNote: "Sharing the full Q4 slides & report:",
+    overEmailLimit: true,
+  },
+  {
+    label: "Vacation Video · 2 GB",
+    fileName: "beach-trip-4k.mp4",
+    size: "2 GB",
+    kind: "Video",
+    shareUrl: "drop.app/f/vd2g",
+    chatNote: "Watch our beach vacation video!",
+    overEmailLimit: true,
+  },
+] as const;
+
+const UPLOAD_CHUNKS = ["Chunk 1", "Chunk 2", "Chunk 3", "Chunk 4"] as const;
+
+export function UploadIntroScene({ at, onPick }: { at: number; onPick?: (idx: number) => void }) {
+  const step = Math.min(Math.max(0, at), INTRO_STEPS.length - 1);
+  const [fileIdx, setFileIdx] = useState(2);
+  const [wifiDrop, setWifiDrop] = useState(false);
+  const [resumedAt, setResumedAt] = useState<number | null>(null);
+  const [copied, setCopied] = useState(false);
+  const [previewed, setPreviewed] = useState(false);
+
+  const activeFile = INTRO_FILES[fileIdx] ?? INTRO_FILES[2];
+  const isResumed = resumedAt === step;
+  const isPaused = step === 2 && wifiDrop && !isResumed;
+  const isUploaded = step >= 3 || (step === 2 && isResumed);
+  const focusPhone = step === 0 || step === 2;
+
+  const pickPreset = (i: number) => {
+    setFileIdx(i);
+    setResumedAt(null);
+    setCopied(false);
+    setPreviewed(false);
+    if (step === 0) onPick?.(1);
+  };
+
+  const handleUploadClick = () => {
+    setResumedAt(null);
+    setCopied(false);
+    setPreviewed(false);
+    if (step < 2) {
+      onPick?.(2);
+    } else if (step === 2) {
+      if (wifiDrop && !isResumed) {
+        setResumedAt(step);
+        onPick?.(3);
+      } else {
+        onPick?.(3);
+      }
+    } else {
+      onPick?.(2);
+    }
+  };
+
+  const handleResume = () => {
+    setResumedAt(step);
+    onPick?.(3);
+  };
+
+  const handleToggleWifi = () => {
+    setWifiDrop((prev) => {
+      const next = !prev;
+      if (next) setResumedAt(null);
+      return next;
+    });
+    if (step < 2) onPick?.(2);
+  };
+
+  const handleCopyShare = () => {
+    try {
+      navigator.clipboard?.writeText?.(`https://${activeFile.shareUrl}`);
+    } catch {
+      /* ignore */
+    }
+    setCopied(true);
+    setTimeout(() => setCopied(false), 1600);
+  };
+
+  const handlePreview = () => {
+    if (!isUploaded) return;
+    setPreviewed(true);
+    onPick?.(3);
+  };
+
+  const progressPct = isUploaded ? 100 : isPaused ? 60 : step === 2 ? 75 : 0;
+
+  return (
+    <div className={s.wrap}>
+      <div className={s.goalBanner}>
+        <span className={s.goalTag}>User story</span>
+        <span>
+          Walk step by step through how an everyday user hits an <b>email size limit</b>, picks a file in a <b>Cloud Uploader</b>, uploads it in small pieces that survive Wi-Fi drops, and sends a clean share link — try clicking inside the app too!
+        </span>
+      </div>
+
+      <div className={s.openStage}>
+        <div className={s.stageTopBar}>
+          <div className={s.storyPills} role="group" aria-label="End-user story steps">
+            {INTRO_STEPS.map((label, i) => (
+              <button
+                key={label}
+                type="button"
+                className={s.pillCompact}
+                aria-pressed={step === i}
+                onClick={() => {
+                  setResumedAt(null);
+                  onPick?.(i);
+                }}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+          <span className={s.stageBadge} data-tone="client">No jargon yet</span>
+        </div>
+
+        <div className={s.appDemoGrid}>
+          {/* LEFT: Cloud Uploader Browser (drop.app) */}
+          <div
+            className={s.browserFrame}
+            data-focus={!focusPhone}
+            data-point-now={!focusPhone ? "" : undefined}
+            data-point-under={!focusPhone ? "" : undefined}
+            onClick={() => onPick?.(step === 3 ? 3 : 1)}
+          >
+            <div className={s.browserBar}>
+              <div className={s.browserDots} aria-hidden="true">
+                <i />
+                <i />
+                <i />
+              </div>
+              <div className={s.browserUrl}>https://drop.app</div>
+            </div>
+
+            <div className={s.browserBody}>
+              <div className={s.appBrandRow}>
+                <div className={s.appBrand}>
+                  <img src="/icons/uploads/cloud-chunk.jpg" alt="drop.app icon" />
+                  <span>drop.app Uploader</span>
+                </div>
+                <span className={s.appStepHint}>
+                  {step === 0
+                    ? "1 · Email Failed"
+                    : step === 1
+                      ? "2 · Dropzone Ready"
+                      : step === 2
+                        ? isPaused
+                          ? "Paused at 60%"
+                          : "3 · Uploading Pieces"
+                        : "4 · Link Ready"}
+                </span>
+              </div>
+
+              <div className={s.presetRow}>
+                <span className={s.presetLabel}>Pick a file:</span>
+                {INTRO_FILES.map((it, i) => (
+                  <button
+                    key={it.label}
+                    type="button"
+                    className={s.presetBtn}
+                    aria-pressed={fileIdx === i}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      pickPreset(i);
+                    }}
+                  >
+                    {it.label}
+                  </button>
+                ))}
+              </div>
+
+              {/* Dropzone / Status Panel */}
+              {step === 0 ? (
+                <div className={s.introErrorBox} role="status">
+                  <span className={s.introErrorHead}>⚠ Email bounced: &quot;File over 25 MB limit!&quot;</span>
+                  <span className={s.introErrorSub}>
+                    Trying to attach <b>{activeFile.fileName}</b> ({activeFile.size}) directly in email fails or freezes. Drop it into <b>drop.app</b> instead!
+                  </span>
+                </div>
+              ) : (
+                <div className={s.dropzoneBox} data-state={isUploaded ? "done" : isPaused ? "paused" : "ready"}>
+                  <div className={s.dropzoneTop}>
+                    <div className={s.dropFileMeta}>
+                      <b>{activeFile.fileName}</b>
+                      <span>{activeFile.kind} · {activeFile.size}</span>
+                    </div>
+                    <span className={s.dropStatusTag} data-tone={isUploaded ? "ok" : isPaused ? "bad" : "info"}>
+                      {isUploaded ? "✓ Safe & Ready" : isPaused ? "Wi-Fi Dropped · 60%" : step === 2 ? `Uploading · ${progressPct}%` : "Ready in dropzone"}
+                    </span>
+                  </div>
+
+                  {step === 2 && (
+                    <div className={s.chunkMeterWrap}>
+                      <div className={s.chunkBarRow} aria-label="Segmented upload progress">
+                        {UPLOAD_CHUNKS.map((chunkLabel, ci) => {
+                          const chunkState = isUploaded
+                            ? "done"
+                            : isPaused
+                              ? ci < 2
+                                ? "done"
+                                : ci === 2
+                                  ? "paused"
+                                  : "todo"
+                              : ci < 3
+                                ? "done"
+                                : "active";
+                          return (
+                            <div key={chunkLabel} className={s.chunkSeg} data-state={chunkState}>
+                              <span>{chunkLabel}</span>
+                            </div>
+                          );
+                        })}
+                      </div>
+                      <div className={s.chunkCaption}>
+                        {isPaused
+                          ? "Chunks 1–2 are already saved! Resume picks up right at Chunk 3 — never restarts from 0%."
+                          : "Splitting into small pieces lets the upload fly smoothly and recover if Wi-Fi blinks."}
+                      </div>
+                    </div>
+                  )}
+
+                  {isUploaded && (
+                    <div className={s.shareResultRow}>
+                      <span className={s.shareDoneText}>✓ Uploaded safely — Copy Share Link</span>
+                      <div className={s.shareLinkBar}>
+                        <span className={s.shareLinkUrl}>{activeFile.shareUrl}</span>
+                        <button
+                          type="button"
+                          className={s.shareCopyBtn}
+                          data-copied={copied}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            handleCopyShare();
+                          }}
+                        >
+                          {copied ? "Copied ✓" : "Copy Link"}
+                        </button>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {/* Action controls row */}
+              <div className={s.uploadActionRow}>
+                {isPaused ? (
+                  <button
+                    type="button"
+                    className={s.uploadPrimaryBtn}
+                    data-hot="true"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      handleResume();
+                    }}
+                  >
+                    Resume →
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    className={s.uploadPrimaryBtn}
+                    data-hot={step === 0 || step === 1}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      handleUploadClick();
+                    }}
+                  >
+                    {isUploaded ? "Upload another →" : "Upload File →"}
+                  </button>
+                )}
+
+                <button
+                  type="button"
+                  className={s.wifiToggleBtn}
+                  aria-pressed={wifiDrop}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    handleToggleWifi();
+                  }}
+                >
+                  {wifiDrop ? "Simulate Wi-Fi Drop: ON" : "Simulate Wi-Fi Drop"}
+                </button>
+              </div>
+            </div>
+          </div>
+
+          {/* RIGHT: Recipient's Phone Preview */}
+          <div
+            className={s.phoneFrame}
+            data-focus={focusPhone}
+            data-point-now={focusPhone ? "" : undefined}
+            data-point-under={focusPhone ? "" : undefined}
+            onClick={() => onPick?.(isUploaded ? 3 : step === 0 ? 0 : 2)}
+          >
+            <div className={s.phoneNotch} aria-hidden="true" />
+            <div className={s.phoneScreen}>
+              <div className={s.phoneHeader}>
+                <span>Recipient&apos;s Phone</span>
+                <span>{isUploaded ? "Ready · Link" : "Waiting"}</span>
+              </div>
+
+              <div className={s.chatArea}>
+                <div className={s.incomingMsgCard} data-ready={isUploaded}>
+                  <div className={s.incomingSender}>From: You</div>
+                  {isUploaded ? (
+                    <>
+                      <div className={s.incomingText}>{activeFile.chatNote}</div>
+                      <div className={s.filePreviewCard}>
+                        <div className={s.filePreviewTop}>
+                          <b>{activeFile.fileName}</b>
+                          <span>{activeFile.size}</span>
+                        </div>
+                        <span className={s.filePreviewStatus}>✓ Ready to view or download!</span>
+                        <div className={s.filePreviewActions}>
+                          <button
+                            type="button"
+                            className={s.phoneActionBtn}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              handlePreview();
+                            }}
+                          >
+                            {previewed ? "Opened ✓" : "Preview"}
+                          </button>
+                          <button
+                            type="button"
+                            className={s.phoneActionBtn}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              handleCopyShare();
+                            }}
+                          >
+                            {copied ? "Copied ✓" : "Copy Link"}
+                          </button>
+                        </div>
+                      </div>
+                    </>
+                  ) : (
+                    <div className={s.waitingBox}>
+                      <span className={s.waitingTitle}>Waiting for file…</span>
+                      <span className={s.waitingSub}>
+                        {step === 0
+                          ? "No attachment arrived — the email bounced!"
+                          : isPaused
+                            ? "Upload paused at 60% — click Resume → to finish."
+                            : "Once the upload finishes, a clean download card pops up here."}
+                      </span>
+                    </div>
+                  )}
+                </div>
+
+                {!isUploaded && (
+                  <span className={step === 0 ? s.painBadge : s.waitBadge}>
+                    {step === 0 ? "⚠ Attachment rejected (25 MB cap)" : isPaused ? "⏸ Paused — saved 60% so far" : "⏳ Uploading in background…"}
+                  </span>
+                )}
+
+                {isUploaded && (
+                  <span className={s.solvedBadge}>
+                    {previewed ? "✓ Playing crisp preview on phone!" : "✓ Virus-checked & ready — tap Preview!"}
+                  </span>
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Compact footer: Why people love it + Real examples */}
+        <div className={s.introFooterRow}>
+          <div className={s.introMiniStrip}>
+            <small>Why people love it</small>
+            <div className={s.introPillGroup}>
+              <span className={s.introBenefitPill}>Any file size</span>
+              <span className={s.introBenefitPill}>Resumes on drop</span>
+              <span className={s.introBenefitPill}>Safe virus scan</span>
+              <span className={s.introBenefitPill}>Easy share link</span>
+            </div>
+          </div>
+          <div className={s.introMiniStrip}>
+            <small>Real examples you already use</small>
+            <div className={s.introPillGroup}>
+              <span className={s.introAppPill}>Google Drive</span>
+              <span className={s.introAppPill}>Dropbox</span>
+              <span className={s.introAppPill}>iCloud</span>
+              <span className={s.introAppPill}>WeTransfer</span>
+            </div>
+          </div>
+        </div>
+
+        <div className={s.introBridge}>
+          <span>That&apos;s the full end-user story! Ready to see how engineers build it?</span>
+          <span>Step 2: Core Design →</span>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ============================================================================
+ * 1. STEP 2 — TWO CORE PLANES: CONTROL PLANE vs DATA PLANE (moments: 2)
  * ========================================================================== */
 
 const UPLOAD_PILLARS = [

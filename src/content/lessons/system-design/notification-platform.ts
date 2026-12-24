@@ -2,14 +2,15 @@ import type { Lesson, LessonStep } from "@/components/lessons/types";
 
 /*
  * Design a Notification System, SYS002 — Practice System Design Lesson.
- * Core-concepts-first 7-step fresher-friendly blueprint (27 bespoke moments + 7 isometric System Diagram focus views):
- *   1 Core Design         · Ingest & Fan-Out vs Multi-Channel Delivery side by side
- *   2 Scope & Channels    · Scope & SLAs, 10M Push/day, 1M SMS & 5M Email, Peak Bursts, Priority Tiers, Opt-Out & Prefs
- *   3 System Diagram      · Interactive isometric flow — why each box exists & its trade-off/drawback
- *   4 Full Architecture   · Direct Call, Prefs & Dedup, Channel Queues, Worker Pools, Retries & DLQ, Log & Receipts
- *   5 Reliability & Spam  · Exactly-Once Myth, Priority Isolation, Rate Limits & Caps, Failover & DLQ
- *   6 Scenarios           · OTP / Login Code, Flash Sale Promo, Order & Shipping, Urgent Fraud Alert
- *   7 Interview           · Full flow, Q1 · No Duplicates, Q2 · Promo vs OTP, Q3 · Provider Down, Q4 · Stop Spam
+ * Core-concepts-first 8-step fresher-friendly blueprint (31 bespoke moments + 7 isometric System Diagram focus views):
+ *   1 What Is It?         · End-user story: noisy/missed alerts → pick event → right channel & opt-out → tap & act
+ *   2 Core Design         · Ingest & Fan-Out vs Multi-Channel Delivery side by side
+ *   3 Scope & Channels    · Scope & SLAs, 10M Push/day, 1M SMS & 5M Email, Peak Bursts, Priority Tiers, Opt-Out & Prefs
+ *   4 System Diagram      · Interactive isometric flow — why each box exists & its trade-off/drawback
+ *   5 Full Architecture   · Direct Call, Prefs & Dedup, Channel Queues, Worker Pools, Retries & DLQ, Log & Receipts
+ *   6 Reliability & Spam  · Exactly-Once Myth, Priority Isolation, Rate Limits & Caps, Failover & DLQ
+ *   7 Scenarios           · OTP / Login Code, Flash Sale Promo, Order & Shipping, Urgent Fraud Alert
+ *   8 Interview           · Full flow, Q1 · No Duplicates, Q2 · Provider Down, Q3 · OTP First, Q4 · Stop Spam
  */
 
 const base = (s: Omit<LessonStep, "show" | "metrics"> & Partial<Pick<LessonStep, "show" | "metrics">>): LessonStep => ({
@@ -33,7 +34,7 @@ export const notificationPlatformLesson: Lesson = {
   subtitle:
     "Design a multi-channel Notification System delivering millions of Push, SMS (Short Message Service), and Email alerts: decouple ingestion with channel queues, isolate critical OTP (One-Time Password) traffic from bulk promos, prevent duplicates and spam, and survive third-party provider outages.",
   level: "Practice",
-  minutes: 16,
+  minutes: 18,
   noLegend: true,
   nodes: [
     {
@@ -100,6 +101,91 @@ export const notificationPlatformLesson: Lesson = {
     "Answer senior interview follow-ups on delivery guarantees, priority isolation, provider outages, and anti-spam controls",
   ],
   steps: [
+    base({
+      short: "What Is It?",
+      tag: "PROBLEM",
+      title: "First, understand what a Notification System does for everyday users",
+      scene: {
+        kind: "notif-intro",
+        fill: true,
+        expand: true,
+        promoteMoment: true,
+        sectionLabel: "What Is It?",
+        moments: [
+          {
+            label: "1 · The Pain",
+            html: true,
+            text:
+              rpPill("Problem first · End-user view", "bad") +
+              rpFlow("Noisy spam + late login code", "User misses urgent alerts", "bad") +
+              rpCard(
+                "tip",
+                "Think of it like…",
+                "A <b>stuffed mailbox</b> where junk flyers bury your urgent bank letter — you only notice the important envelope after it is already too late!",
+              ) +
+              rpCard(
+                "what",
+                "Why apps need a smart Notification System",
+                "Look at the lock screen on the right: without smart routing, repeated sale promos flood the phone while an urgent login code arrives 14 minutes late and expires. Press <b>Next</b> to fix it!",
+              ),
+          },
+          {
+            label: "2 · Pick Event",
+            html: true,
+            text:
+              rpPill("User action · Event & preferences", "info") +
+              rpFlow("Pick Login Code, Order, or Sale", "Check Promo Mute setting", "ok") +
+              rpCard(
+                "tip",
+                "Think of it like…",
+                "Sorting notes at a <b>front desk</b>: urgent security keys go by express text, package updates go by quick tap, and sales flyers respect a Do Not Disturb sign!",
+              ) +
+              rpCard(
+                "what",
+                "What the app checks before sending",
+                "Inside <b>alerts.app</b> on the left, pick any event (<b>Login Code</b>, <b>Order Shipped</b>, or <b>Flash Sale</b>) and try flipping <b>Promo Mute ON/OFF</b>. The app checks what kind of alert it is and whether the user opted out before ringing their phone.",
+              ),
+          },
+          {
+            label: "3 · Right Alert",
+            html: true,
+            text:
+              rpPill("Issue resolved · Right channel", "ok") +
+              rpFlow("Send Alert → Smart channel", "Clean banner (or muted promo)", "ok") +
+              rpCard(
+                "tip",
+                "Think of it like…",
+                "Receiving a <b>single crisp tap on the shoulder</b> for something that actually matters — instead of a megaphone shouting every five minutes!",
+              ) +
+              rpCard(
+                "what",
+                "How the problem is now solved",
+                "Look at the friend's phone now: a <b>Login Code</b> arrives immediately as an SMS (Short Message Service) text, an <b>Order Shipped</b> update pops up as a clean Push banner, and a <b>Flash Sale</b> stays quietly muted when <b>Promo Mute</b> is ON.",
+              ),
+          },
+          {
+            label: "4 · Tap & Act",
+            html: true,
+            text:
+              rpPill("End payoff · Delivered in 2s", "warn") +
+              rpFlow("Friend taps phone banner", "Opens straight to code or order", "ok") +
+              rpCard(
+                "tip",
+                "Think of it like…",
+                "A <b>shortcut door</b> straight to the exact room you need — one tap takes you right to your login code or live delivery map with zero hunting!",
+              ) +
+              rpCard(
+                "what",
+                "What happens when the user taps",
+                "The alert shows <b>Delivered in 2s</b> on the left, and tapping the lock-screen banner opens directly to the code or order tracker. Everyday apps like <b>WhatsApp</b>, <b>Uber</b>, <b>Amazon</b>, and <b>Banking Apps</b> rely on this exact experience.",
+              ),
+          },
+        ],
+      },
+      text: ["Walk through 1→4 to see what a Notification System does for everyday users before diving into architecture."],
+      learned: 1,
+    }),
+
     base({
       short: "Core Design",
       tag: "PROBLEM",

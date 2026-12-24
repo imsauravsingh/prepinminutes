@@ -2,16 +2,363 @@
 
 /*
  * Bespoke white-stage visual scenes for Design a Notification System:
- *   1. NotificationPillarsScene   (Step 1, moments: 2) — Ingest & Fan-Out vs Multi-Channel Delivery + At a glance 4-pointer card + animated mini overview SVG
- *   2. NotificationSizingScene    (Step 2, moments: 6) — Scope, 10M/day Volume, Push / SMS / Email, User Prefs, Rate Limits, Idempotency
- *   3. NotificationArchScene      (Step 3, moments: 6) — Basic, Separate Queues, Dedup & Limit, Retries & DLQ, Templates, Delivery Receipts
- *   4. NotificationTradeoffsScene (Step 4, moments: 4) — 2×2 Next-synced spotlight grid: At-Least-Once, Priority Lanes, Quiet Hours, Channel Fallback
- *   5. NotificationChooseScene    (Step 5, moments: 4) — OTP / Security, Order Shipped, Flash Sale Blast, Daily Digest
- *   6. NotificationInterviewScene (Step 6, moments: 5) — 3-branch whiteboard + 5 single-line tabs + 30s copyable pitch
+ *   0. NotificationIntroScene     (Step 1, moments: 4) — Interactive beginner end-user story: alerts.app panel + Phone Lock-Screen
+ *   1. NotificationPillarsScene   (Step 2, moments: 2) — Ingest & Fan-Out vs Multi-Channel Delivery + At a glance 4-pointer card + animated mini overview SVG
+ *   2. NotificationSizingScene    (Step 3, moments: 6) — Scope, 10M/day Volume, Push / SMS / Email, User Prefs, Rate Limits, Idempotency
+ *   3. NotificationArchScene      (Step 5, moments: 6) — Basic, Separate Queues, Dedup & Limit, Retries & DLQ, Templates, Delivery Receipts
+ *   4. NotificationTradeoffsScene (Step 6, moments: 4) — 2×2 Next-synced spotlight grid: At-Least-Once, Priority Lanes, Quiet Hours, Channel Fallback
+ *   5. NotificationChooseScene    (Step 7, moments: 4) — OTP / Security, Order Shipped, Flash Sale Blast, Daily Digest
+ *   6. NotificationInterviewScene (Step 8, moments: 5) — 3-branch whiteboard + 5 single-line tabs + 30s copyable pitch
  */
 
 import { useState } from "react";
 import s from "./NotificationScene.module.css";
+
+/* ============================================================================
+ * 0. STEP 1 — WHAT IS A NOTIFICATION SYSTEM? (4-Step Next-Synced User Story)
+ * ========================================================================== */
+
+const INTRO_STEPS = ["1 · The Pain", "2 · Pick Event", "3 · Right Alert", "4 · Tap & Act"] as const;
+
+const INTRO_EVENTS = [
+  {
+    id: "login",
+    label: "Login Code",
+    channel: "SMS",
+    urgency: "Urgent · Security",
+    bannerApp: "BankApp · SMS",
+    bannerTitle: "SMS: Your code is 482910",
+    bannerSub: "Expires in 5 minutes · Tap to copy",
+    openedDetail: "Code 482910 filled into your login screen right away.",
+    isPromo: false,
+  },
+  {
+    id: "order",
+    label: "Order Shipped",
+    channel: "Push",
+    urgency: "Helpful · Update",
+    bannerApp: "ShopApp · Push",
+    bannerTitle: "Push: Package arrives today at 5 pm",
+    bannerSub: "Out for delivery · Tap to track",
+    openedDetail: "Live map opened right to your front-door delivery tracker.",
+    isPromo: false,
+  },
+  {
+    id: "promo",
+    label: "Flash Sale",
+    channel: "Push",
+    urgency: "Promo · Optional",
+    bannerApp: "ShopApp · Promo",
+    bannerTitle: "Push: 40% off winter sale ends tonight!",
+    bannerSub: "Tap to browse deals",
+    openedDetail: "Sale catalog opened right to your saved items.",
+    isPromo: true,
+  },
+] as const;
+
+export function NotificationIntroScene({ at, onPick }: { at: number; onPick?: (idx: number) => void }) {
+  const step = Math.min(Math.max(0, at), INTRO_STEPS.length - 1);
+  const [eventIdx, setEventIdx] = useState(0);
+  const [promoMute, setPromoMute] = useState(true);
+  const [override, setOverride] = useState<{ at: number; picked?: boolean; sent?: boolean; tapped?: boolean } | null>(null);
+
+  const cur = override && override.at === step ? override : null;
+  const isPicked = cur?.picked ?? step >= 1;
+  const isSent = cur?.sent ?? step >= 2;
+  const isTapped = cur?.tapped ?? step >= 3;
+
+  const activeEvent = INTRO_EVENTS[eventIdx];
+  const isMutedPromo = activeEvent.isPromo && promoMute;
+  const focusPhone = step === 0 || step === 2;
+
+  const pickEvent = (i: number) => {
+    setEventIdx(i);
+    setOverride({ at: step, picked: true, sent: step >= 2, tapped: false });
+    if (step === 0) onPick?.(1);
+  };
+
+  const handleToggleMute = () => {
+    setPromoMute((prev) => !prev);
+  };
+
+  const handleSendAlert = () => {
+    setOverride({ at: step, picked: true, sent: true, tapped: false });
+    if (step < 2) onPick?.(2);
+  };
+
+  const handleBannerTap = () => {
+    if (!isSent || isMutedPromo) return;
+    setOverride({ at: step, picked: true, sent: true, tapped: true });
+    onPick?.(3);
+  };
+
+  return (
+    <div className={s.wrap}>
+      <div className={s.goalBanner}>
+        <span className={s.goalTag}>User story</span>
+        <span>
+          Walk step by step through how everyday apps fix <b>noisy or missed alerts</b> with a smart <b>Notification System</b> — pick an event, toggle <b>Promo Mute</b>, send the alert, and tap the phone!
+        </span>
+      </div>
+
+      <div className={s.openStage}>
+        <div className={s.stageTopBar}>
+          <div className={s.storyPills} role="group" aria-label="End-user story steps">
+            {INTRO_STEPS.map((label, i) => (
+              <button
+                key={label}
+                type="button"
+                className={s.pillCompact}
+                aria-pressed={step === i}
+                onClick={() => onPick?.(i)}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+          <span className={s.stageBadge} data-tone="client">No jargon yet</span>
+        </div>
+
+        <div className={s.appDemoGrid}>
+          {/* LEFT: App Event & Settings Panel (alerts.app) */}
+          <div
+            className={s.browserFrame}
+            data-focus={!focusPhone}
+            data-point-now={!focusPhone ? "" : undefined}
+            data-point-under={!focusPhone ? "" : undefined}
+            onClick={() => onPick?.(step === 3 ? 3 : 1)}
+          >
+            <div className={s.browserBar}>
+              <div className={s.browserDots} aria-hidden="true">
+                <i />
+                <i />
+                <i />
+              </div>
+              <div className={s.browserUrl}>https://alerts.app</div>
+            </div>
+
+            <div className={s.browserBody}>
+              <div className={s.appBrandRow}>
+                <div className={s.appBrand}>
+                  <img src="/icons/notifications/bell-alert.jpg" alt="alerts.app icon" />
+                  <span>alerts.app Control Panel</span>
+                </div>
+                <span className={s.appStepHint}>
+                  {step === 3 ? "4 · Delivered" : step === 2 ? "3 · Sent" : "Event & Prefs"}
+                </span>
+              </div>
+
+              <div className={s.presetRow}>
+                <span className={s.presetLabel}>Event:</span>
+                {INTRO_EVENTS.map((ev, i) => (
+                  <button
+                    key={ev.id}
+                    type="button"
+                    className={s.presetBtn}
+                    aria-pressed={eventIdx === i}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      pickEvent(i);
+                    }}
+                  >
+                    {ev.label}
+                  </button>
+                ))}
+              </div>
+
+              <div className={s.prefToggleRow}>
+                <div className={s.prefText}>
+                  <b>Promo Mute</b>
+                  <span>Skip marketing blasts when user opts out</span>
+                </div>
+                <button
+                  type="button"
+                  role="switch"
+                  aria-checked={promoMute}
+                  className={s.muteSwitch}
+                  data-on={promoMute}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    handleToggleMute();
+                  }}
+                >
+                  <span className={s.muteKnob} aria-hidden="true" />
+                  <span>Promo Mute: {promoMute ? "ON" : "OFF"}</span>
+                </button>
+              </div>
+
+              <div className={s.sendRow}>
+                <button
+                  type="button"
+                  className={s.sendBtn}
+                  data-hot={step === 0 || (step === 1 && !isSent)}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    handleSendAlert();
+                  }}
+                >
+                  {isSent ? "Send Again →" : "Send Alert →"}
+                </button>
+                <span className={s.channelTag}>
+                  Channel: <b>{isMutedPromo ? "Skipped (Muted)" : activeEvent.channel}</b>
+                </span>
+              </div>
+
+              <div className={s.resultBox} data-empty={step === 0 && !isSent} data-muted={isSent && isMutedPromo}>
+                {step === 0 && !isSent ? (
+                  <span className={s.painInline}>
+                    ⚠ Missed urgent code or flooded with promo spam — click <b>Next</b> or <b>Send Alert →</b> to fix it!
+                  </span>
+                ) : isSent ? (
+                  <>
+                    <div className={s.resultTop}>
+                      <span className={s.resultShort}>
+                        {isMutedPromo
+                          ? "Flash Sale skipped · User muted promos"
+                          : `${activeEvent.channel} routed for ${activeEvent.label}`}
+                      </span>
+                    </div>
+                    <div className={s.resultStats}>
+                      <span className={s.statChip} data-tone={isMutedPromo ? "warn" : "ok"} data-hot={step === 3}>
+                        {isMutedPromo
+                          ? "✓ Muted cleanly · 0 spam sent"
+                          : step === 3 || isTapped
+                            ? "✓ Delivered in 2s"
+                            : `✓ Sent via ${activeEvent.channel}`}
+                      </span>
+                      <span className={s.statChip}>{activeEvent.urgency}</span>
+                    </div>
+                  </>
+                ) : (
+                  <div className={s.resultStats}>
+                    <span className={s.statChip} data-tone="ok">
+                      Picked: {activeEvent.label}
+                    </span>
+                    <span className={s.statChip}>
+                      {isMutedPromo ? "Promo Mute ON → will skip" : `Ready for ${activeEvent.channel}`}
+                    </span>
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+
+          {/* RIGHT: Friend's Phone Lock-Screen */}
+          <div
+            className={s.phoneFrame}
+            data-focus={focusPhone}
+            data-point-now={focusPhone ? "" : undefined}
+            data-point-under={focusPhone ? "" : undefined}
+            onClick={() => onPick?.(isSent ? 3 : 0)}
+          >
+            <div className={s.phoneNotch} aria-hidden="true" />
+            <div className={s.phoneScreen}>
+              <div className={s.phoneHeader}>
+                <span>Friend&apos;s Phone</span>
+                <span>{isSent ? "After · Smart" : isPicked ? "Waiting…" : "Before · Noisy"}</span>
+              </div>
+
+              <div className={s.lockClock}>
+                <b>9:41</b>
+                <span>Tuesday · Lock Screen</span>
+              </div>
+
+              <div className={s.notifArea}>
+                {!isSent && step === 0 ? (
+                  <>
+                    <div className={s.spamBanner}>
+                      <small>ShopApp · 2m ago</small>
+                      <b>🔥 MEGA SALE! Buy now before midnight!!</b>
+                    </div>
+                    <div className={s.spamBanner}>
+                      <small>ShopApp · 1m ago</small>
+                      <b>🔥 Reminder: 40% off still waiting!</b>
+                    </div>
+                    <div className={s.spamBanner} data-late="true">
+                      <small>BankApp · 14m late</small>
+                      <b>Login code 482910 (expired)</b>
+                    </div>
+                    <span className={s.painBadge}>⚠ Missed urgent code or flooded with promo spam</span>
+                  </>
+                ) : !isSent ? (
+                  <div className={s.quietCard}>
+                    <b>Lock screen is calm</b>
+                    <span>
+                      Press <b>Send Alert →</b> or <b>Next</b> to send <b>{activeEvent.label}</b>.
+                    </span>
+                  </div>
+                ) : isMutedPromo ? (
+                  <>
+                    <div className={s.mutedBanner} role="status">
+                      <small>Promo Mute · ON</small>
+                      <b>Muted: user opted out of promos!</b>
+                      <span>No buzz, no lock-screen clutter. Try toggling Promo Mute OFF on the left!</span>
+                    </div>
+                    <span className={s.solvedBadge}>✓ User preferences respected</span>
+                  </>
+                ) : (
+                  <>
+                    <button
+                      type="button"
+                      className={s.notifBannerBtn}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handleBannerTap();
+                      }}
+                    >
+                      <span className={s.notifBannerTop}>
+                        <small>{activeEvent.bannerApp}</small>
+                        <small>now</small>
+                      </span>
+                      <b>{activeEvent.bannerTitle}</b>
+                      <span className={s.notifBannerSub}>{activeEvent.bannerSub}</span>
+                    </button>
+
+                    {!isTapped ? (
+                      <span className={s.solvedBadge}>✓ Right channel, right time — tap banner!</span>
+                    ) : (
+                      <div className={s.openedCard} role="status">
+                        <span className={s.openedHead}>✓ Opened right to order/code!</span>
+                        <span className={s.openedUrl}>{activeEvent.openedDetail}</span>
+                      </div>
+                    )}
+                  </>
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Compact footer: Why people love it + Real examples */}
+        <div className={s.introFooterRow}>
+          <div className={s.introMiniStrip}>
+            <small>Why people love it</small>
+            <div className={s.introPillGroup}>
+              <span className={s.introBenefitPill}>Timely alerts</span>
+              <span className={s.introBenefitPill}>Right channel</span>
+              <span className={s.introBenefitPill}>No spam</span>
+              <span className={s.introBenefitPill}>Easy opt-out</span>
+            </div>
+          </div>
+          <div className={s.introMiniStrip}>
+            <small>Real examples you already use</small>
+            <div className={s.introPillGroup}>
+              <span className={s.introAppPill}>WhatsApp</span>
+              <span className={s.introAppPill}>Uber</span>
+              <span className={s.introAppPill}>Amazon</span>
+              <span className={s.introAppPill}>Banking Apps</span>
+            </div>
+          </div>
+        </div>
+
+        <div className={s.introBridge}>
+          <span>That&apos;s the full end-user story! Ready to see how engineers build it?</span>
+          <span>Step 2: Core Design →</span>
+        </div>
+      </div>
+    </div>
+  );
+}
 
 /* ============================================================================
  * 1. STEP 1 — TWO CORE PILLARS: INGEST & FAN-OUT vs MULTI-CHANNEL DELIVERY (moments: 2)

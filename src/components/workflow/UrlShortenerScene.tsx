@@ -2,16 +2,339 @@
 
 /*
  * Bespoke white-stage visual scenes for Design a URL Shortener:
- *   1. UrlPillarsScene   (Step 1, moments: 2) — Create (Write) vs Redirect (Read) + At a glance 4-pointer card + animated mini overview SVG
- *   2. UrlSizingScene    (Step 2, moments: 7) — Scope, 40 W/s vs 10K R/s, 9 TB Data, 40 GB Cache, animated Base62 tape (11157 → 2TX), 3.5T Codes, Shuffle Tip
- *   3. UrlArchScene      (Step 3, moments: 7) — Basic, Redis (90%), ID Ranges (1M block), 3 Shards, Cache Down, Cold Cache, Rate Limit
- *   4. UrlDecisionsScene (Step 4, moments: 4) — 2×2 Next-synced spotlight grid: 301 Permanent, 302 Temporary, Hash vs Base62, Expiry / TTL
- *   5. UrlChooseScene    (Step 5, moments: 4) — Marketing Analytics, Pure Cheap Redirect, Private / Expiring, Custom Vanity Alias
- *   6. UrlInterviewScene (Step 6, moments: 5) — 3-branch whiteboard + 5 single-line tabs + 30s copyable pitch
+ *   0. UrlIntroScene     (Step 1, moments: 4) — End-user intro: The Problem, How It Works, Why Use It, Real Examples
+ *   1. UrlPillarsScene   (Step 2, moments: 2) — Create (Write) vs Redirect (Read) + At a glance 4-pointer card + animated mini overview SVG
+ *   2. UrlSizingScene    (Step 3, moments: 7) — Scope, 40 W/s vs 10K R/s, 9 TB Data, 40 GB Cache, animated Base62 tape (11157 → 2TX), 3.5T Codes, Shuffle Tip
+ *   3. UrlArchScene      (Step 5, moments: 7) — Basic, Redis (90%), ID Ranges (1M block), 3 Shards, Cache Down, Cold Cache, Rate Limit
+ *   4. UrlDecisionsScene (Step 6, moments: 4) — 2×2 Next-synced spotlight grid: 301 Permanent, 302 Temporary, Hash vs Base62, Expiry / TTL
+ *   5. UrlChooseScene    (Step 7, moments: 4) — Marketing Analytics, Pure Cheap Redirect, Private / Expiring, Custom Vanity Alias
+ *   6. UrlInterviewScene (Step 8, moments: 5) — 3-branch whiteboard + 5 single-line tabs + 30s copyable pitch
  */
 
 import { useState } from "react";
 import s from "./UrlShortenerScene.module.css";
+
+/* ============================================================================
+ * 0. STEP 1 — WHAT IS A URL SHORTENER? (4-Step Next-Synced User Story)
+ * ========================================================================== */
+
+const INTRO_STEPS = ["1 · The Pain", "2 · Paste & Shorten", "3 · Share Cleanly", "4 · Tap & Track"] as const;
+
+const INTRO_SAMPLES = [
+  {
+    label: "Shopping Deal",
+    long: "https://shop.example.com/deals/winter-boots?size=10&color=black&utm_source=whatsapp&ref=holiday",
+    code: "2TX",
+    chatMsg: "Check out these winter boots on sale!",
+  },
+  {
+    label: "YouTube Video",
+    long: "https://video.example.com/watch?v=dQw4w9WgXcQ&list=PLx0sYbCqOb8TBPRdmBHs5Iftvv9TPboYG&index=4",
+    code: "9kQ",
+    chatMsg: "Watch this tutorial I found!",
+  },
+  {
+    label: "Google Map",
+    long: "https://maps.example.com/place/Coffee+House/@12.9715987,77.5945627,17z/data=!3m1!4b1!4m6",
+    code: "7Km",
+    chatMsg: "Meet me at this cafe at 6 pm:",
+  },
+] as const;
+
+export function UrlIntroScene({ at, onPick }: { at: number; onPick?: (idx: number) => void }) {
+  const step = Math.min(Math.max(0, at), INTRO_STEPS.length - 1);
+  const [sampleIdx, setSampleIdx] = useState(0);
+  const [urlValue, setUrlValue] = useState<string>(INTRO_SAMPLES[0].long);
+  const [customCode, setCustomCode] = useState<string | null>(null);
+  const [copied, setCopied] = useState(false);
+  const [override, setOverride] = useState<{ at: number; shortened?: boolean; shared?: boolean; clicks?: number; opened?: boolean } | null>(null);
+
+  const cur = override && override.at === step ? override : null;
+  const isShortened = cur?.shortened ?? step >= 1;
+  const isShared = cur?.shared ?? step >= 2;
+  const isOpened = cur?.opened ?? step >= 3;
+  const clicks = cur?.clicks ?? (step >= 3 ? 1 : 0);
+
+  const activeSample = INTRO_SAMPLES[sampleIdx];
+  const makeCode = (input: string) => {
+    const clean = input.trim();
+    const match = INTRO_SAMPLES.find((x) => x.long === clean);
+    if (match) return match.code;
+    const chars = "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ";
+    let h = 11;
+    for (let i = 0; i < clean.length; i++) h = (h * 31 + clean.charCodeAt(i)) % 238328;
+    return chars[Math.floor(h / 3844) % 62] + chars[Math.floor(h / 62) % 62] + chars[h % 62];
+  };
+
+  const shortCode = isShortened ? (customCode ?? makeCode(urlValue)) : null;
+  const shortUrl = shortCode ? `sho.rt/${shortCode}` : `sho.rt/${makeCode(urlValue)}`;
+  const focusPhone = step === 0 || step === 2;
+
+  const pickPreset = (i: number) => {
+    setSampleIdx(i);
+    setUrlValue(INTRO_SAMPLES[i].long);
+    setCustomCode(null);
+    setCopied(false);
+    setOverride({ at: step, shortened: false, shared: false, opened: false, clicks: 0 });
+    onPick?.(0);
+  };
+
+  const handleShorten = () => {
+    const clean = urlValue.trim();
+    if (!clean) return;
+    setCustomCode(makeCode(clean));
+    setCopied(false);
+    setOverride({ at: step, shortened: true, shared: step >= 2, opened: false, clicks: 0 });
+    if (step === 0) onPick?.(1);
+  };
+
+  const handleCopy = () => {
+    if (!shortCode) return;
+    try {
+      navigator.clipboard?.writeText(`https://${shortUrl}`);
+    } catch {
+      /* ignore */
+    }
+    setCopied(true);
+    setTimeout(() => setCopied(false), 1500);
+    if (step < 2) {
+      setOverride({ at: step, shortened: true, shared: true, opened: false, clicks });
+      onPick?.(2);
+    }
+  };
+
+  const handleFriendTap = () => {
+    if (!isShared || !shortCode) return;
+    setOverride({ at: step, shortened: true, shared: true, opened: true, clicks: clicks + 1 });
+    onPick?.(3);
+  };
+
+  const longLen = Math.max(1, urlValue.trim().length);
+  const shortLen = shortUrl.length;
+  const savedPct = Math.max(0, Math.round(((longLen - shortLen) / longLen) * 100));
+
+  return (
+    <div className={s.wrap}>
+      <div className={s.goalBanner}>
+        <span className={s.goalTag}>User story</span>
+        <span>
+          Walk step by step through how an everyday user hits a <b>messy link problem</b>, fixes it with a <b>URL (Uniform Resource Locator) Shortener</b>, shares it cleanly, and tracks clicks — try clicking inside the app too!
+        </span>
+      </div>
+
+      <div className={s.openStage}>
+        <div className={s.stageTopBar}>
+          <div className={s.storyPills} role="group" aria-label="End-user story steps">
+            {INTRO_STEPS.map((label, i) => (
+              <button
+                key={label}
+                type="button"
+                className={s.pillCompact}
+                aria-pressed={step === i}
+                onClick={() => onPick?.(i)}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+          <span className={s.stageBadge} data-tone="client">No jargon yet</span>
+        </div>
+
+        <div className={s.appDemoGrid}>
+          {/* LEFT: Interactive Browser App Mockup */}
+          <div
+            className={s.browserFrame}
+            data-focus={!focusPhone}
+            data-point-now={!focusPhone ? "" : undefined}
+            data-point-under={!focusPhone ? "" : undefined}
+            onClick={() => onPick?.(step === 3 ? 3 : 1)}
+          >
+            <div className={s.browserBar}>
+              <div className={s.browserDots} aria-hidden="true">
+                <i />
+                <i />
+                <i />
+              </div>
+              <div className={s.browserUrl}>https://sho.rt</div>
+            </div>
+
+            <div className={s.browserBody}>
+              <div className={s.appBrandRow}>
+                <div className={s.appBrand}>
+                  <img src="/icons/urlshortener/short-link.jpg" alt="sho.rt icon" />
+                  <span>sho.rt Link Shortener</span>
+                </div>
+                <span className={s.appStepHint}>
+                  {step === 3 ? "4 · Live Click Count" : "Paste & Shorten"}
+                </span>
+              </div>
+
+              <div className={s.presetRow}>
+                <span className={s.presetLabel}>Example:</span>
+                {INTRO_SAMPLES.map((it, i) => (
+                  <button
+                    key={it.label}
+                    type="button"
+                    className={s.presetBtn}
+                    aria-pressed={sampleIdx === i && urlValue === it.long}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      pickPreset(i);
+                    }}
+                  >
+                    {it.label}
+                  </button>
+                ))}
+              </div>
+
+              <label className={s.urlInputLabel} htmlFor="url-demo-input">
+                Paste any long website link:
+              </label>
+              <input
+                id="url-demo-input"
+                type="text"
+                className={s.urlInput}
+                value={urlValue}
+                onChange={(e) => {
+                  setUrlValue(e.target.value);
+                  setCustomCode(null);
+                  setOverride({ at: step, shortened: false, shared: false, opened: false, clicks: 0 });
+                }}
+                onClick={(e) => e.stopPropagation()}
+                placeholder="https://example.com/very/long/link..."
+              />
+
+              <button
+                type="button"
+                className={s.shortenBtn}
+                data-hot={step === 0 || (step === 1 && !shortCode)}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  handleShorten();
+                }}
+              >
+                {shortCode ? "Shorten again" : "Shorten Link →"}
+              </button>
+
+              <div className={s.resultBox} data-empty={!shortCode}>
+                {shortCode ? (
+                  <>
+                    <div className={s.resultTop}>
+                      <span className={s.resultShort}>{shortUrl}</span>
+                      <button
+                        type="button"
+                        className={s.copyBtn}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleCopy();
+                        }}
+                      >
+                        {copied ? "Copied ✓" : "Copy"}
+                      </button>
+                    </div>
+                    <div className={s.resultStats}>
+                      <span className={s.statChip} data-tone="ok">
+                        {longLen} → {shortLen} chars ({savedPct}% shorter)
+                      </span>
+                      <span className={s.statChip} data-hot={step === 3 || clicks > 0}>
+                        Friend clicks: {clicks}
+                      </span>
+                    </div>
+                  </>
+                ) : (
+                  <span className={s.resultStats}>
+                    Problem: this {longLen}-character link looks messy in chat. Click <b>Next</b> or <b>Shorten Link →</b> to fix it!
+                  </span>
+                )}
+              </div>
+            </div>
+          </div>
+
+          {/* RIGHT: Friend's Phone Chat Mockup */}
+          <div
+            className={s.phoneFrame}
+            data-focus={focusPhone}
+            data-point-now={focusPhone ? "" : undefined}
+            data-point-under={focusPhone ? "" : undefined}
+            onClick={() => onPick?.(isShared ? 3 : 0)}
+          >
+            <div className={s.phoneNotch} aria-hidden="true" />
+            <div className={s.phoneScreen}>
+              <div className={s.phoneHeader}>
+                <span>Friend&apos;s Chat</span>
+                <span>{isShared ? "After · Clean" : "Before · Messy"}</span>
+              </div>
+
+              <div className={s.chatArea}>
+                <div className={s.chatBubbleOut} data-messy={!isShared}>
+                  <div>{activeSample.chatMsg}</div>
+                  {isShared && shortCode ? (
+                    <button
+                      type="button"
+                      className={s.chatLinkBtn}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handleFriendTap();
+                      }}
+                    >
+                      {shortUrl}
+                    </button>
+                  ) : (
+                    <span className={s.chatLinkMessy}>{urlValue}</span>
+                  )}
+                </div>
+
+                {!isShared && (
+                  <span className={s.painBadge}>
+                    {shortCode ? "Now click Copy to replace this!" : "⚠ Ugly, wraps & looks spammy"}
+                  </span>
+                )}
+
+                {isShared && !isOpened && (
+                  <span className={s.solvedBadge}>✓ Clean &amp; fits anywhere — tap link!</span>
+                )}
+
+                {isOpened && shortCode && (
+                  <div className={s.openedCard} role="status">
+                    <span className={s.openedHead}>✓ Opened original page instantly!</span>
+                    <span className={s.openedUrl}>{urlValue}</span>
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Compact footer: Why it helps + Real apps */}
+        <div className={s.introFooterRow}>
+          <div className={s.introMiniStrip}>
+            <small>Why people love it</small>
+            <div className={s.introPillGroup}>
+              <span className={s.introBenefitPill}>Fits SMS &amp; bios</span>
+              <span className={s.introBenefitPill}>Clean &amp; trusted</span>
+              <span className={s.introBenefitPill}>Tracks clicks</span>
+              <span className={s.introBenefitPill}>Can expire</span>
+            </div>
+          </div>
+          <div className={s.introMiniStrip}>
+            <small>Real examples you already use</small>
+            <div className={s.introPillGroup}>
+              <span className={s.introAppPill}>bit.ly</span>
+              <span className={s.introAppPill}>tinyurl.com</span>
+              <span className={s.introAppPill}>youtu.be</span>
+              <span className={s.introAppPill}>amzn.to</span>
+            </div>
+          </div>
+        </div>
+
+        <div className={s.introBridge}>
+          <span>That&apos;s the full end-user story! Ready to see how engineers build it?</span>
+          <span>Step 2: Core Design →</span>
+        </div>
+      </div>
+    </div>
+  );
+}
 
 /* ============================================================================
  * 1. STEP 1 — TWO CORE PATHS: CREATE (WRITE) vs REDIRECT (READ) (moments: 2)

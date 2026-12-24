@@ -1,4 +1,4 @@
-// Checks for the Search Autocomplete (Typeahead) Practice lesson (7-step gold standard incl. interactive isometric System Diagram).
+// Checks for the Search Autocomplete (Typeahead) Practice lesson (8-step gold standard incl. interactive Step 1 + isometric System Diagram).
 // Run: node --no-warnings --import ./src/components/motion/test/ts-resolve.mjs src/content/lessons/system-design/search-autocomplete-typeahead.check.mjs
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -16,7 +16,7 @@ const ok = (name, fn) => {
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const rawSource = readFileSync(join(__dirname, "search-autocomplete-typeahead.ts"), "utf8");
 
-ok("lesson metadata has exact slug line first, Practice level, 16 min, and noLegend: true", () => {
+ok("lesson metadata has exact slug line first, Practice level, 18 min, and noLegend: true", () => {
   assert.ok(
     rawSource.includes('\n  slug: "search-autocomplete-typeahead",\n'),
     "exact 2-space indent slug line required by ready.check.mjs",
@@ -28,7 +28,7 @@ ok("lesson metadata has exact slug line first, Practice level, 16 min, and noLeg
   );
   assert.equal(L.slug, "search-autocomplete-typeahead");
   assert.equal(L.level, "Practice");
-  assert.equal(L.minutes, 16);
+  assert.equal(L.minutes, 18);
   assert.equal(L.noLegend, true);
   assert.equal(L.nodes.length, 9, "9 isometric system diagram nodes");
   assert.ok(L.links.length >= 9, "isometric system diagram links present");
@@ -55,7 +55,7 @@ ok("nodes, links, and focus explains IDs use valid tokens, icons, and existing n
     assert.ok(nodeIds.has(link.a), `unknown link.a: ${link.a}`);
     assert.ok(nodeIds.has(link.b), `unknown link.b: ${link.b}`);
   }
-  const diagramStep = L.steps[2];
+  const diagramStep = L.steps[3];
   assert.equal(diagramStep.explains, "trie");
   assert.equal(diagramStep.zoom, 0.78);
   assert.equal(diagramStep.autoPlay, true);
@@ -78,9 +78,15 @@ ok("nodes, links, and focus explains IDs use valid tokens, icons, and existing n
   }
 });
 
-ok("7 core-concepts-first steps with interactive System Diagram before Full Architecture (27 scene moments + 7 focus views)", () => {
-  assert.equal(L.steps.length, 7);
+ok("8 core-concepts-first steps with interactive What Is It? + System Diagram before Full Architecture (31 scene moments + 7 focus views)", () => {
+  assert.equal(L.steps.length, 8);
   const expected = [
+    {
+      short: "What Is It?",
+      tag: "PROBLEM",
+      kind: "auto-intro",
+      count: 4,
+    },
     {
       short: "Core Design",
       tag: "PROBLEM",
@@ -153,15 +159,15 @@ ok("7 core-concepts-first steps with interactive System Diagram before Full Arch
   });
 });
 
-ok("Steps 2–5 include flowOverview with chain strips and >=4 items", () => {
-  for (const idx of [1, 2, 3, 4]) {
+ok("Steps 3–6 include flowOverview with chain strips and >=4 items", () => {
+  for (const idx of [2, 3, 4, 5]) {
     assert.equal(L.steps[idx].flowOverview?.buttonLabel, "View full flow");
     assert.ok((L.steps[idx].flowOverview?.chain?.length ?? 0) >= 4, `step ${idx + 1} flowOverview chain`);
     assert.ok((L.steps[idx].flowOverview?.items?.length ?? 0) >= 4, `step ${idx + 1} flowOverview items`);
   }
 });
 
-ok("all 27 scene moments open with a 'Think of it like…' fresher-first analogy", () => {
+ok("all 31 scene moments open with a 'Think of it like…' fresher-first analogy", () => {
   let count = 0;
   for (const s of L.steps) {
     for (const m of s.scene?.moments ?? []) {
@@ -176,7 +182,7 @@ ok("all 27 scene moments open with a 'Think of it like…' fresher-first analogy
       assert.ok(whatIdx === -1 || tipIdx < whatIdx, `analogy must appear before 'what' card in ${s.short} / ${m.label}`);
     }
   }
-  assert.equal(count, 27, "total scene moment count across 6 bespoke steps");
+  assert.equal(count, 31, "total scene moment count across 7 bespoke steps");
 });
 
 ok("clean copy hygiene: no '3D' jargon, no literal backticks in HTML, valid rpPill tones only, empty metrics", () => {

@@ -2,14 +2,15 @@ import type { Lesson, LessonStep } from "@/components/lessons/types";
 
 /*
  * Design Search Autocomplete (Typeahead), SYS002 — Practice System Design Lesson.
- * Core-concepts-first 7-step fresher-friendly blueprint (27 bespoke moments + 7 isometric System Diagram focus views):
- *   1 Core Design         · Query (Read) vs Gather (Write) side by side
- *   2 Scope & Trie        · Scope, 24K–50K QPS, 0.4 GB Storage, Trie Basics, Top-K Cache, Prefix Limit
- *   3 System Diagram      · Interactive isometric flow (Client–Server Basics style) — why each box exists & its drawback
- *   4 Full Architecture   · Browser Debounce, CDN Edge, Trie Servers, Sampled Logs, Weekly Rebuild, Trie Sharding
- *   5 Freshness & Scale   · Batch vs Live, Range Sharding, Eviction & Filter, Multi-Language
- *   6 Scenarios           · Global Web Search, E-Commerce Store, Breaking News / Social, IDE / Code Search
- *   7 Interview           · Full flow, Q1 · Sub-50 ms, Q2 · Hot Updates, Q3 · Trending Now, Q4 · Hot Shards
+ * Core-concepts-first 8-step fresher-friendly blueprint (31 bespoke moments + 7 isometric System Diagram focus views):
+ *   1 What Is It?         · End-user interactive Browser + Phone search story (The Pain → Type 2 Letters → Instant Picks → Tap & Search)
+ *   2 Core Design         · Query (Read) vs Gather (Write) side by side
+ *   3 Scope & Trie        · Scope, 24K–50K QPS, 0.4 GB Storage, Trie Basics, Top-K Cache, Prefix Limit
+ *   4 System Diagram      · Interactive isometric flow (Client–Server Basics style) — why each box exists & its drawback
+ *   5 Full Architecture   · Browser Debounce, CDN Edge, Trie Servers, Sampled Logs, Weekly Rebuild, Trie Sharding
+ *   6 Freshness & Scale   · Batch vs Live, Range Sharding, Eviction & Filter, Multi-Language
+ *   7 Scenarios           · Global Web Search, E-Commerce Store, Breaking News / Social, IDE / Code Search
+ *   8 Interview           · Full flow, Q1 · Sub-50 ms, Q2 · Hot Updates, Q3 · Trending Now, Q4 · Hot Shards
  */
 
 const base = (s: Omit<LessonStep, "show" | "metrics"> & Partial<Pick<LessonStep, "show" | "metrics">>): LessonStep => ({
@@ -33,7 +34,7 @@ export const searchAutocompleteLesson: Lesson = {
   subtitle:
     "Design a sub-50 ms (milliseconds) search autocomplete system like Google Search: size 50K peak QPS (Queries Per Second), store precomputed top-5 lists in a Trie in RAM (Random Access Memory), offload hot prefixes to a CDN (Content Delivery Network), and rebuild rankings asynchronously.",
   level: "Practice",
-  minutes: 16,
+  minutes: 18,
   noLegend: true,
   nodes: [
     { id: "users", label: "Users", caption: "50K keystrokes/s", captionIcon: "users", shape: "crowd", color: "crowd", u: 0, v: 4, size: 0.95 },
@@ -67,6 +68,91 @@ export const searchAutocompleteLesson: Lesson = {
     "Adapt the design for breaking news trends, e-commerce catalogs, content filtering, multi-language support, and senior interview follow-ups",
   ],
   steps: [
+    base({
+      short: "What Is It?",
+      tag: "PROBLEM",
+      title: "First, see what search autocomplete does for everyday users",
+      scene: {
+        kind: "auto-intro",
+        fill: true,
+        expand: true,
+        promoteMoment: true,
+        sectionLabel: "What Is It?",
+        moments: [
+          {
+            label: "1 · The Pain",
+            html: true,
+            text:
+              rpPill("Problem first · End-user view", "bad") +
+              rpFlow("Typing 28 chars by hand on mobile", "Slow thumbs · Easy typos", "bad") +
+              rpCard(
+                "tip",
+                "Think of it like…",
+                "Spelling out a <b>long tongue-twister address letter by letter</b> over the phone when the person on the other end could have finished it after the first word!",
+              ) +
+              rpCard(
+                "what",
+                "Why typing full searches feels painful",
+                "Look at the red search box on the phone: tapping 28 characters on a tiny screen is slow and leads to typos like <b>“systme desgin”</b>. Press <b>Next</b> to see how autocomplete fixes it!",
+              ),
+          },
+          {
+            label: "2 · Type 2 Letters",
+            html: true,
+            text:
+              rpPill("User action · Minimal effort", "info") +
+              rpFlow("Type just 'sy'", "Search box wakes up immediately", "ok") +
+              rpCard(
+                "tip",
+                "Think of it like…",
+                "Saying just <b>“Hey, can I get a car…”</b> at your favorite coffee shop — the barista already knows you mean “caramel latte”!",
+              ) +
+              rpCard(
+                "what",
+                "What the user does in the app",
+                "Instead of typing a full sentence, the user types just two letters — <b>sy</b> — into <b>search.app</b>. Try switching presets (<b>“we”</b> or <b>“pi”</b>) or typing your own letters in the box!",
+              ),
+          },
+          {
+            label: "3 · Instant Picks",
+            html: true,
+            text:
+              rpPill("Live dropdown · Top 5 matches", "ok") +
+              rpFlow("2 letters typed → Instant list", "Top 5 popular phrases appear", "ok") +
+              rpCard(
+                "tip",
+                "Think of it like…",
+                "A <b>helpful librarian holding up the 5 most-requested books</b> the moment you walk up to the desk — you just point at the one you want!",
+              ) +
+              rpCard(
+                "what",
+                "How autocomplete helps before you finish typing",
+                "Before you even hit a third key, a clean dropdown appears on both laptop and phone showing the <b>top 5 most searched phrases</b> starting with those letters — spelled right every time.",
+              ),
+          },
+          {
+            label: "4 · Tap & Search",
+            html: true,
+            text:
+              rpPill("End payoff · Faster + zero typos", "warn") +
+              rpFlow("Tap #1 suggestion", "Instant results · Saved ~22 keystrokes!", "ok") +
+              rpCard(
+                "tip",
+                "Think of it like…",
+                "Pressing a <b>speed-dial button</b> instead of punching in a 10-digit phone number — one tap gets you straight to the answer!",
+              ) +
+              rpCard(
+                "what",
+                "Why every major app relies on it",
+                "One tap runs the exact search with <b>zero typos</b> and saves ~22 keystrokes. Apps you use every day — <b>Google</b>, <b>Amazon</b>, <b>YouTube</b>, and <b>Netflix</b> — use this exact experience. Ready to see how engineers build it?",
+              ),
+          },
+        ],
+      },
+      text: ["Walk through 1→4 to see how search autocomplete helps everyday users before diving into the architecture."],
+      learned: 1,
+    }),
+
     base({
       short: "Core Design",
       tag: "PROBLEM",

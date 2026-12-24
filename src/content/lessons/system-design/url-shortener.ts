@@ -3,14 +3,15 @@ import type { LiveSim, TraceSim } from "@/components/sim/types";
 
 /*
  * Design a URL Shortener (TinyURL), SYS001 — Practice System Design Lesson.
- * Core-concepts-first 7-step fresher-friendly blueprint (29 bespoke moments + 7 isometric System Diagram focus views):
- *   1 Core Design         · Create (Write) vs Redirect (Read) side by side
- *   2 Scope & Base62      · Scope, 40 W/s & 10K R/s, 9 TB Data, 40 GB Cache, Base62 (11157), 3.5T Codes, Shuffle Tip
- *   3 System Diagram      · Interactive isometric flow (Client–Server Basics style) — why each box exists & its drawback
- *   4 Full Architecture   · Basic, Redis (90%), ID Ranges, 3 Shards, Cache Down, Cold Cache, Rate Limit
- *   5 301 vs 302 & Scale  · 301 Permanent, 302 Temporary, Hash vs Base62, Expiry / TTL
- *   6 Scenarios           · Marketing Analytics, Pure Cheap Redirect, Private / Expiring, Custom Vanity Alias
- *   7 Interview           · Full flow, Q1 · No Collision, Q2 · Scale 10K/s, Q3 · 301 vs 302, Q4 · Cache Dies
+ * Core-concepts-first 8-step fresher-friendly blueprint (33 bespoke moments + 7 isometric System Diagram focus views):
+ *   1 What Is It?         · Everyday end-user view: The Problem, How It Works, Why Use It, Real Examples (no jargon!)
+ *   2 Core Design         · Create (Write) vs Redirect (Read) side by side
+ *   3 Scope & Base62      · Scope, 40 W/s & 10K R/s, 9 TB Data, 40 GB Cache, Base62 (11157), 3.5T Codes, Shuffle Tip
+ *   4 System Diagram      · Interactive isometric flow (Client–Server Basics style) — why each box exists & its drawback
+ *   5 Full Architecture   · Basic, Redis (90%), ID Ranges, 3 Shards, Cache Down, Cold Cache, Rate Limit
+ *   6 301 vs 302 & Scale  · 301 Permanent, 302 Temporary, Hash vs Base62, Expiry / TTL
+ *   7 Scenarios           · Marketing Analytics, Pure Cheap Redirect, Private / Expiring, Custom Vanity Alias
+ *   8 Interview           · Full flow, Q1 · No Collision, Q2 · Scale 10K/s, Q3 · 301 vs 302, Q4 · Cache Dies
  *
  * Preserved backwards-compatibility exports (used by engines/src/board.tsx, engines/src/prepsim.tsx, and math tests):
  *   BASE62_SIM, CACHE_SIM, WHATIF_SIM, URL_SHORTENER_DEMO.
@@ -152,7 +153,7 @@ export const urlShortenerLesson: Lesson = {
   subtitle:
     "Design a high-scale URL (Uniform Resource Locator) shortener like TinyURL: size 10K peak QPS (Queries Per Second), encode collision-free Base62 codes, cache hot redirects in Redis RAM (Random Access Memory), shard 9 TB (terabytes), and nail 301 vs 302.",
   level: "Practice",
-  minutes: 16,
+  minutes: 18,
   noLegend: true,
   nodes: [
     { id: "users", label: "Users", caption: "10K clicks/s peak", captionIcon: "users", shape: "crowd", color: "crowd", u: 0, v: 4, size: 0.95 },
@@ -186,6 +187,91 @@ export const urlShortenerLesson: Lesson = {
     "Handle cache outages, cold restarts, custom vanity aliases, and senior interview follow-up questions with confidence",
   ],
   steps: [
+    base({
+      short: "What Is It?",
+      tag: "PROBLEM",
+      title: "First, understand what a URL shortener does for everyday users",
+      scene: {
+        kind: "url-intro",
+        fill: true,
+        expand: true,
+        promoteMoment: true,
+        sectionLabel: "What Is It?",
+        moments: [
+          {
+            label: "1 · The Pain",
+            html: true,
+            text:
+              rpPill("Problem first · End-user view", "bad") +
+              rpFlow("95-character messy link", "Breaks chats · Looks spammy", "bad") +
+              rpCard(
+                "tip",
+                "Think of it like…",
+                "Texting someone a <b>five-line GPS address full of numbers</b> instead of simply dropping a neat one-word pin name!",
+              ) +
+              rpCard(
+                "what",
+                "Why a user opens a URL Shortener",
+                "Look at the red message on the phone: real shopping, video, and map links are packed with tracking codes and wrap awkwardly across 4 lines in SMS, WhatsApp, or Instagram bios. Press <b>Next</b> to fix it!",
+              ),
+          },
+          {
+            label: "2 · Paste & Shorten",
+            html: true,
+            text:
+              rpPill("User action · One click", "info") +
+              rpFlow("Paste messy link → Shorten", "Get clean sho.rt/2TX (89% shorter)", "ok") +
+              rpCard(
+                "tip",
+                "Think of it like…",
+                "Handing a bulky paragraph to a <b>contact app</b> and saving it as one short nickname — “Boots Deal”!",
+              ) +
+              rpCard(
+                "what",
+                "What the app gives back",
+                "The user pastes their long link into <b>sho.rt</b> and taps <b>Shorten Link →</b>. The app instantly hands back a tiny 10-character link (<b>sho.rt/2TX</b>) with a one-click <b>Copy</b> button — try switching examples or typing your own!",
+              ),
+          },
+          {
+            label: "3 · Share Cleanly",
+            html: true,
+            text:
+              rpPill("Issue resolved · Ready to share", "ok") +
+              rpFlow("Replace ugly link", "Clean green bubble: sho.rt/2TX", "ok") +
+              rpCard(
+                "tip",
+                "Think of it like…",
+                "Replacing a crumpled handwritten note with a <b>neat printed business card</b> — people trust it and immediately want to tap it!",
+              ) +
+              rpCard(
+                "what",
+                "How the problem is now solved",
+                "Look at the friend's phone now: the message is short, clean, and trustworthy. It fits comfortably inside SMS limits, social media bios, QR codes, and printed flyers without breaking.",
+              ),
+          },
+          {
+            label: "4 · Tap & Track",
+            html: true,
+            text:
+              rpPill("End payoff · Instant open + counts", "warn") +
+              rpFlow("Friend taps sho.rt/2TX", "Real page opens + clicks: 1", "ok") +
+              rpCard(
+                "tip",
+                "Think of it like…",
+                "A <b>shop doorbell counter</b>: your friend walks straight in without noticing anything extra, and the owner sees the visitor count tick up!",
+              ) +
+              rpCard(
+                "what",
+                "What happens when someone clicks",
+                "Your friend opens the exact original webpage right away, and <b>Friend clicks</b> ticks up live on the left (tap <b>sho.rt/2TX</b> again to watch it climb!). Real apps like <code>bit.ly</code>, <code>tinyurl.com</code>, <code>youtu.be</code>, and <code>amzn.to</code> work the exact same way.",
+              ),
+          },
+        ],
+      },
+      text: ["Walk through 1→4 to see what a URL shortener does for everyday users before diving into architecture."],
+      learned: 1,
+    }),
+
     base({
       short: "Core Design",
       tag: "PROBLEM",

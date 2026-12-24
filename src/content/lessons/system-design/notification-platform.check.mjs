@@ -1,4 +1,4 @@
-// Checks for the Notification System Practice lesson (7-step gold standard incl. interactive isometric System Diagram).
+// Checks for the Notification System Practice lesson (8-step gold standard incl. What Is It? + interactive isometric System Diagram).
 // Run: node --no-warnings --import ./src/components/motion/test/ts-resolve.mjs src/content/lessons/system-design/notification-platform.check.mjs
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -19,7 +19,7 @@ const rawSource = readFileSync(join(__dirname, "notification-platform.ts"), "utf
 const VALID_COLORS = new Set(["crowd", "lb", "server", "cache", "db", "dns", "cdn"]);
 const VALID_ICONS = new Set(["users", "route", "server", "key", "db", "layers", "globe"]);
 
-ok("lesson metadata has exact 2-space slug line first, Practice level, 16 min, and noLegend: true", () => {
+ok("lesson metadata has exact 2-space slug line first, Practice level, 18 min, and noLegend: true", () => {
   assert.ok(
     rawSource.includes('\n  slug: "notification-platform",\n'),
     "exact 2-space indent slug line required by ready.check.mjs",
@@ -31,7 +31,7 @@ ok("lesson metadata has exact 2-space slug line first, Practice level, 16 min, a
   );
   assert.equal(L.slug, "notification-platform");
   assert.equal(L.level, "Practice");
-  assert.equal(L.minutes, 16);
+  assert.equal(L.minutes, 18);
   assert.equal(L.noLegend, true);
   assert.deepEqual(L.metricsSpec, []);
   assert.ok(L.learn.length >= 4, "learn bullets present");
@@ -56,7 +56,7 @@ ok("isometric System Diagram nodes, links, tokens, icons, and explains IDs are v
     assert.ok(nodeIds.has(link.b), `unknown link.b "${link.b}"`);
   }
 
-  const diagramStep = L.steps[2];
+  const diagramStep = L.steps[3];
   assert.equal(diagramStep.short, "System Diagram");
   assert.equal(diagramStep.zoom, 0.78);
   assert.equal(diagramStep.autoPlay, true);
@@ -74,9 +74,15 @@ ok("isometric System Diagram nodes, links, tokens, icons, and explains IDs are v
   }
 });
 
-ok("7 core-concepts-first steps with 27 scene moments + 7 System Diagram focus views", () => {
-  assert.equal(L.steps.length, 7);
+ok("8 core-concepts-first steps with 31 scene moments + 7 System Diagram focus views", () => {
+  assert.equal(L.steps.length, 8);
   const expected = [
+    {
+      short: "What Is It?",
+      tag: "PROBLEM",
+      kind: "notif-intro",
+      labels: ["1 · The Pain", "2 · Pick Event", "3 · Right Alert", "4 · Tap & Act"],
+    },
     {
       short: "Core Design",
       tag: "PROBLEM",
@@ -163,15 +169,15 @@ ok("7 core-concepts-first steps with 27 scene moments + 7 System Diagram focus v
   });
 });
 
-ok("Steps 2–5 include flowOverview with chain strips and >=4 items", () => {
-  for (const idx of [1, 2, 3, 4]) {
+ok("Steps 3–6 include flowOverview with chain strips and >=4 items", () => {
+  for (const idx of [2, 3, 4, 5]) {
     assert.equal(L.steps[idx].flowOverview?.buttonLabel, "View full flow");
     assert.ok((L.steps[idx].flowOverview?.chain?.length ?? 0) >= 4, `step ${idx + 1} flowOverview chain`);
     assert.ok((L.steps[idx].flowOverview?.items?.length ?? 0) >= 4, `step ${idx + 1} flowOverview items`);
   }
 });
 
-ok("all 27 scene moments open with a 'Think of it like…' fresher-first analogy", () => {
+ok("all 31 scene moments open with a 'Think of it like…' fresher-first analogy", () => {
   let count = 0;
   for (const s of L.steps) {
     for (const m of s.scene?.moments ?? []) {
@@ -186,7 +192,7 @@ ok("all 27 scene moments open with a 'Think of it like…' fresher-first analogy
       assert.ok(whatIdx === -1 || tipIdx < whatIdx, `analogy must appear before 'what' card in ${s.short} / ${m.label}`);
     }
   }
-  assert.equal(count, 27, "total scene moment count across 6 bespoke steps");
+  assert.equal(count, 31, "total scene moment count across 7 bespoke steps");
 });
 
 ok("clean copy hygiene: no '3D' jargon, no literal backticks in HTML, valid rpPill tones only, empty metrics", () => {

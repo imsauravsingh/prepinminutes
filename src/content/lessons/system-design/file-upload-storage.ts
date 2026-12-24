@@ -2,14 +2,15 @@ import type { Lesson, LessonStep } from "@/components/lessons/types";
 
 /*
  * Design a File Upload Service — Practice System Design Lesson.
- * Core-concepts-first 7-step fresher-friendly blueprint (27 bespoke moments + 7 isometric System Diagram focus views):
- *   1 Core Design         · Control Plane (Ticket) vs Data Plane (Bytes)
- *   2 Scope & Chunks      · Scope, Why Skip App, Presigned URL, Multipart Chunks, Resume & Checksum, Async Workers
- *   3 System Diagram      · Interactive isometric flow — why each box exists & its drawback
- *   4 Full Architecture   · Naive Proxy, Presigned Pass, Multipart 5 MB, Resume Check, Virus & Thumb, CDN Serve
- *   5 Safety & Cost       · Small vs Huge, Orphan Cleanup, Security Checks, Storage Tiers
- *   6 Scenarios           · Profile Avatar, 10 GB Video, Medical PDF, Mobile Drop-Out
- *   7 Interview           · Full flow, Q1 · Presigned URL, Q2 · Network Drops, Q3 · Virus Safety, Q4 · Orphan Files
+ * Core-concepts-first 8-step fresher-friendly blueprint (31 bespoke moments + 7 isometric System Diagram focus views):
+ *   1 What Is It?         · Everyday end-user view: The Pain, Pick a File, Smart Upload, Ready & Share (no jargon!)
+ *   2 Core Design         · Control Plane (Ticket) vs Data Plane (Bytes)
+ *   3 Scope & Chunks      · Scope, Why Skip App, Presigned URL, Multipart Chunks, Resume & Checksum, Async Workers
+ *   4 System Diagram      · Interactive isometric flow — why each box exists & its drawback
+ *   5 Full Architecture   · Naive Proxy, Presigned Pass, Multipart 5 MB, Resume Check, Virus & Thumb, CDN Serve
+ *   6 Safety & Cost       · Small vs Huge, Orphan Cleanup, Security Checks, Storage Tiers
+ *   7 Scenarios           · Profile Avatar, 10 GB Video, Medical PDF, Mobile Drop-Out
+ *   8 Interview           · Full flow, Q1 · Presigned URL, Q2 · Network Drops, Q3 · Virus Safety, Q4 · Orphan Files
  */
 
 const base = (s: Omit<LessonStep, "show" | "metrics"> & Partial<Pick<LessonStep, "show" | "metrics">>): LessonStep => ({
@@ -33,7 +34,7 @@ export const fileUploadStorageLesson: Lesson = {
   subtitle:
     "Design a scalable file upload and storage service (like Dropbox, Google Drive, or S3): split the tiny Control Plane from heavy Data Plane bytes using presigned URLs (Uniform Resource Locators), multipart 5 MB (megabytes) chunks, resumable SHA (Secure Hash Algorithm) checksums, async virus scanning, and CDN (Content Delivery Network) downloads.",
   level: "Practice",
-  minutes: 16,
+  minutes: 18,
   noLegend: true,
   nodes: [
     { id: "client", label: "Clients", caption: "Web & mobile apps", captionIcon: "users", shape: "crowd", color: "crowd", u: 0, v: 4, size: 0.95 },
@@ -67,6 +68,91 @@ export const fileUploadStorageLesson: Lesson = {
     "Prevent orphan storage leaks with TTL (Time To Live) lifecycle rules and answer the top 4 senior interview follow-ups",
   ],
   steps: [
+    base({
+      short: "What Is It?",
+      tag: "PROBLEM",
+      title: "First, understand what a file upload service does for everyday users",
+      scene: {
+        kind: "upl-intro",
+        fill: true,
+        expand: true,
+        promoteMoment: true,
+        sectionLabel: "What Is It?",
+        moments: [
+          {
+            label: "1 · The Pain",
+            html: true,
+            text:
+              rpPill("Problem first · End-user view", "bad") +
+              rpFlow("Attach 2 GB video to email", "Bounced · Over 25 MB limit!", "bad") +
+              rpCard(
+                "tip",
+                "Think of it like…",
+                "Trying to shove a <b>giant moving box through a tiny home mailbox slot</b> — it gets stuck immediately and bounces right back to you!",
+              ) +
+              rpCard(
+                "what",
+                "Why a user needs a File Upload Service",
+                "Everyday email and chat apps reject large files (usually over 25 MB) and lose all progress if your Wi-Fi blinks halfway through. Look at the red bounce error in the uploader and the waiting phone on the right — press <b>Next</b> to fix it!",
+              ),
+          },
+          {
+            label: "2 · Pick a File",
+            html: true,
+            text:
+              rpPill("User action · Drag & drop", "info") +
+              rpFlow("Drop photo, report, or 2 GB video", "Ready in drop.app dropzone", "ok") +
+              rpCard(
+                "tip",
+                "Think of it like…",
+                "Setting your suitcase on a <b>courier counter</b> — whether it is a small envelope or a heavy trunk, the service accepts it without complaining!",
+              ) +
+              rpCard(
+                "what",
+                "What the user does first",
+                "Pick any file preset on the left (a 2 MB photo, a 40 MB report, or a 2 GB vacation video) and click <b>Upload File →</b>. The app prepares your file in the dropzone so it can travel safely to cloud storage.",
+              ),
+          },
+          {
+            label: "3 · Smart Upload",
+            html: true,
+            text:
+              rpPill("Resilient upload · Small pieces", "warn") +
+              rpFlow("Split into Chunks 1..4", "Wi-Fi drops at 60% → Resume cleanly!", "ok") +
+              rpCard(
+                "tip",
+                "Think of it like…",
+                "Moving a big puzzle <b>one numbered tray at a time</b>: if you trip on tray 3, trays 1 and 2 are already safe on the table so you never start over!",
+              ) +
+              rpCard(
+                "what",
+                "How the upload survives bad Wi-Fi",
+                "Instead of sending one giant fragile stream, the uploader breaks the file into small pieces. Try turning on <b>Simulate Wi-Fi Drop</b> — it pauses at 60% and lets you click <b>Resume →</b> right where you left off!",
+              ),
+          },
+          {
+            label: "4 · Ready & Share",
+            html: true,
+            text:
+              rpPill("End payoff · Safe link & preview", "ok") +
+              rpFlow("Copy drop.app share link", "Friend previews or downloads instantly!", "ok") +
+              rpCard(
+                "tip",
+                "Think of it like…",
+                "Putting a gift in a <b>secure pickup locker</b> and texting your friend the locker code — they open it whenever they want without clogging their inbox!",
+              ) +
+              rpCard(
+                "what",
+                "What happens when the upload finishes",
+                "The file is scanned for viruses, saved safely, and turned into a clean share link. Look at the recipient&apos;s phone on the right: tap <b>Preview</b> or <b>Copy Link</b>! Apps like <code>Google Drive</code>, <code>Dropbox</code>, <code>iCloud</code>, and <code>WeTransfer</code> work the exact same way.",
+              ),
+          },
+        ],
+      },
+      text: ["Walk through 1→4 to see what a file upload service does for everyday users before diving into architecture."],
+      learned: 1,
+    }),
+
     base({
       short: "Core Design",
       tag: "PROBLEM",

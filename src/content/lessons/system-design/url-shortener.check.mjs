@@ -91,7 +91,7 @@ ok("a broken spec is refused", () => {
 
 /* ---------- Gold-standard 6-step / 29-moment Practice lesson assertions ---------- */
 
-ok("lesson metadata has exact slug line first, Practice level, 16 min, and noLegend: true", () => {
+ok("lesson metadata has exact slug line first, Practice level, 18 min, and noLegend: true", () => {
   assert.ok(
     rawSource.includes('\n  slug: "url-shortener",\n'),
     "exact 2-space indent slug line required by ready.check.mjs",
@@ -103,7 +103,7 @@ ok("lesson metadata has exact slug line first, Practice level, 16 min, and noLeg
   );
   assert.equal(L.slug, "url-shortener");
   assert.equal(L.level, "Practice");
-  assert.equal(L.minutes, 16);
+  assert.equal(L.minutes, 18);
   assert.equal(L.noLegend, true);
   assert.equal(L.nodes.length, 10, "10 isometric system diagram nodes");
   assert.equal(L.links.length, 9, "9 isometric system diagram links");
@@ -111,9 +111,15 @@ ok("lesson metadata has exact slug line first, Practice level, 16 min, and noLeg
   assert.ok(L.learn.length >= 4, "learn bullets present");
 });
 
-ok("7 core-concepts-first steps with interactive System Diagram before Full Architecture (29 scene moments + 7 focus views)", () => {
-  assert.equal(L.steps.length, 7);
+ok("8 core-concepts-first steps with end-user intro + interactive System Diagram before Full Architecture (33 scene moments + 7 focus views)", () => {
+  assert.equal(L.steps.length, 8);
   const expected = [
+    {
+      short: "What Is It?",
+      tag: "PROBLEM",
+      kind: "url-intro",
+      labels: ["1 · The Pain", "2 · Paste & Shorten", "3 · Share Cleanly", "4 · Tap & Track"],
+    },
     {
       short: "Core Design",
       tag: "PROBLEM",
@@ -214,15 +220,15 @@ ok("7 core-concepts-first steps with interactive System Diagram before Full Arch
   });
 });
 
-ok("Steps 2–5 include flowOverview with chain strips and >=4 items", () => {
-  for (const idx of [1, 2, 3, 4]) {
+ok("Steps 3–6 include flowOverview with chain strips and >=4 items", () => {
+  for (const idx of [2, 3, 4, 5]) {
     assert.equal(L.steps[idx].flowOverview?.buttonLabel, "View full flow");
     assert.ok((L.steps[idx].flowOverview?.chain?.length ?? 0) >= 4, `step ${idx + 1} flowOverview chain`);
     assert.ok((L.steps[idx].flowOverview?.items?.length ?? 0) >= 4, `step ${idx + 1} flowOverview items`);
   }
 });
 
-ok("all 29 scene moments open with a 'Think of it like…' fresher-first analogy", () => {
+ok("all 33 scene moments open with a 'Think of it like…' fresher-first analogy", () => {
   let count = 0;
   for (const s of L.steps) {
     for (const m of s.scene?.moments ?? []) {
@@ -237,7 +243,7 @@ ok("all 29 scene moments open with a 'Think of it like…' fresher-first analogy
       assert.ok(whatIdx === -1 || tipIdx < whatIdx, `analogy must appear before 'what' card in ${s.short} / ${m.label}`);
     }
   }
-  assert.equal(count, 29, "total scene moment count across 6 bespoke steps");
+  assert.equal(count, 33, "total scene moment count across 7 bespoke steps");
 });
 
 ok("clean copy hygiene: no '3D' jargon, no literal backticks in HTML, valid rpPill tones only, empty metrics", () => {

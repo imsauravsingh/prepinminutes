@@ -2,12 +2,13 @@
 
 /*
  * Bespoke white-stage visual scenes for Design Search Autocomplete:
- *   1. AutocompletePillarsScene   (Step 1, moments: 2) — Trie (Read Path) vs Log Collector (Write Path) + At a glance 4-pointer card + animated mini overview SVG
- *   2. AutocompleteSizingScene    (Step 2, moments: 6) — Scope, 24K QPS, Top-K Memory, Prefix Trie, Cached Top-5, Batch Rebuild
- *   3. AutocompleteArchScene      (Step 3, moments: 6) — Basic, Top-5 Cache, Async Logs, Hourly Merge, Shard by Prefix, CDN Edge
- *   4. AutocompleteTradeoffsScene (Step 4, moments: 4) — 2×2 Next-synced spotlight grid: Real-Time vs Batch, Debounce & Cancel, Prefix Sharding, Privacy & Filter
- *   5. AutocompleteChooseScene    (Step 5, moments: 4) — E-commerce Bar, Breaking News, Local App Search, Multi-Language
- *   6. AutocompleteInterviewScene (Step 6, moments: 5) — 3-branch whiteboard + 5 single-line tabs + 30s copyable pitch
+ *   0. AutocompleteIntroScene     (Step 1, moments: 4) — End-user Browser + Phone interactive search story (no jargon yet)
+ *   1. AutocompletePillarsScene   (Step 2, moments: 2) — Trie (Read Path) vs Log Collector (Write Path) + At a glance 4-pointer card + animated mini overview SVG
+ *   2. AutocompleteSizingScene    (Step 3, moments: 6) — Scope, 24K QPS, Top-K Memory, Prefix Trie, Cached Top-5, Batch Rebuild
+ *   3. AutocompleteArchScene      (Step 5, moments: 6) — Basic, Top-5 Cache, Async Logs, Hourly Merge, Shard by Prefix, CDN Edge
+ *   4. AutocompleteTradeoffsScene (Step 6, moments: 4) — 2×2 Next-synced spotlight grid: Real-Time vs Batch, Debounce & Cancel, Prefix Sharding, Privacy & Filter
+ *   5. AutocompleteChooseScene    (Step 7, moments: 4) — E-commerce Bar, Breaking News, Local App Search, Multi-Language
+ *   6. AutocompleteInterviewScene (Step 8, moments: 5) — 3-branch whiteboard + 5 single-line tabs + 30s copyable pitch
  */
 
 import { useState } from "react";
@@ -19,6 +20,421 @@ type SceneProps = {
   onPick?: (idx: number) => void;
   reveal?: { opened: string[]; setOpened: (ids: string[]) => void };
 };
+
+/* ============================================================================
+ * 0. STEP 1 — WHAT IS SEARCH AUTOCOMPLETE? (4-Step Next-Synced User Story)
+ * ========================================================================== */
+
+const INTRO_STEPS = [
+  "1 · The Pain",
+  "2 · Type 2 Letters",
+  "3 · Instant Picks",
+  "4 · Tap & Search",
+] as const;
+
+const INTRO_PRESETS = [
+  {
+    id: "sy",
+    label: '"sy"',
+    prefix: "sy",
+    painTyped: "systme desgin intrview guide",
+    painChars: 28,
+    suggestions: [
+      "system design interviews",
+      "system design basics",
+      "system design primer",
+      "system update settings",
+      "system monitor shortcut",
+    ],
+    resultSnippet: "Top guides, diagrams, and beginner walkthroughs ready in one tap.",
+  },
+  {
+    id: "we",
+    label: '"we"',
+    prefix: "we",
+    painTyped: "wether forcast tody near mee",
+    painChars: 28,
+    suggestions: [
+      "weather today near me",
+      "weather tomorrow hourly",
+      "weather radar live map",
+      "weather this weekend",
+      "weather 10 day forecast",
+    ],
+    resultSnippet: "72°F · Partly cloudy right now, light breeze through tonight.",
+  },
+  {
+    id: "pi",
+    label: '"pi"',
+    prefix: "pi",
+    painTyped: "piza near me opn late tonite",
+    painChars: 28,
+    suggestions: [
+      "pizza near me open now",
+      "pizza delivery deals",
+      "pizza dough recipe easy",
+      "pizza places open late",
+      "pizza oven backyard",
+    ],
+    resultSnippet: "4 top-rated pizza spots open nearby with 20-minute delivery.",
+  },
+] as const;
+
+const ALL_SUGGESTIONS: string[] = INTRO_PRESETS.flatMap((p) => [...p.suggestions]);
+
+function getLiveSuggestions(query: string, presetIdx: number): string[] {
+  const clean = query.trim().toLowerCase();
+  const preset = INTRO_PRESETS[presetIdx];
+  if (!clean) return [...preset.suggestions];
+  const matched = ALL_SUGGESTIONS.filter((item) => item.toLowerCase().startsWith(clean));
+  if (matched.length >= 5) return matched.slice(0, 5);
+  const extras = [
+    `${clean} near me`,
+    `${clean} guide`,
+    `${clean} examples`,
+    `${clean} tips`,
+    `${clean} today`,
+  ].filter((x) => !matched.includes(x));
+  return [...matched, ...extras].slice(0, 5);
+}
+
+export function AutocompleteIntroScene({ at, frame, onPick }: SceneProps) {
+  const activeAt = at ?? frame ?? 0;
+  const step = Math.min(Math.max(0, activeAt), INTRO_STEPS.length - 1);
+
+  const [presetIdx, setPresetIdx] = useState(0);
+  const [typedQuery, setTypedQuery] = useState<string>(INTRO_PRESETS[0].prefix);
+  const [selectedQuery, setSelectedQuery] = useState<string | null>(null);
+  const [override, setOverride] = useState<{
+    at: number;
+    showDropdown?: boolean;
+    searched?: string | null;
+  } | null>(null);
+
+  const preset = INTRO_PRESETS[presetIdx];
+  const cur = override && override.at === step ? override : null;
+
+  const isPain = step === 0 && !cur?.showDropdown && !cur?.searched;
+  const showDropdown = cur?.showDropdown ?? step === 2;
+  const searchedQuery = cur?.searched !== undefined
+    ? cur.searched
+    : step === 3
+      ? (selectedQuery ?? preset.suggestions[0])
+      : null;
+
+  const displayInput = isPain
+    ? preset.painTyped
+    : searchedQuery ?? typedQuery;
+
+  const suggestions = getLiveSuggestions(typedQuery, presetIdx);
+  const activePick = searchedQuery ?? selectedQuery ?? suggestions[0] ?? preset.suggestions[0];
+  const savedKeystrokes = Math.max(
+    1,
+    activePick.length - Math.max(1, typedQuery.trim().length),
+  );
+  const focusPhone = step === 0 || step === 2;
+
+  const pickPreset = (i: number) => {
+    const next = INTRO_PRESETS[i];
+    setPresetIdx(i);
+    setTypedQuery(next.prefix);
+    setSelectedQuery(null);
+    setOverride({ at: step, showDropdown: step >= 2, searched: step === 3 ? next.suggestions[0] : null });
+  };
+
+  const handleSelectSuggestion = (suggestion: string) => {
+    setSelectedQuery(suggestion);
+    setOverride({ at: step, showDropdown: false, searched: suggestion });
+    onPick?.(3);
+  };
+
+  const handleInputChange = (val: string) => {
+    setTypedQuery(val);
+    setSelectedQuery(null);
+    setOverride({ at: step, showDropdown: val.trim().length > 0, searched: null });
+    if (step === 0 && val.trim().length > 0) onPick?.(2);
+  };
+
+  const renderHighlighted = (text: string, prefix: string) => {
+    const cleanPrefix = prefix.trim().toLowerCase();
+    if (cleanPrefix && text.toLowerCase().startsWith(cleanPrefix)) {
+      return (
+        <>
+          <span className={s.matchPrefix}>{text.slice(0, cleanPrefix.length)}</span>
+          <span className={s.matchRest}>{text.slice(cleanPrefix.length)}</span>
+        </>
+      );
+    }
+    return <span className={s.matchRest}>{text}</span>;
+  };
+
+  return (
+    <div className={s.wrap}>
+      <div className={s.goalBanner}>
+        <span className={s.goalTag}>User story</span>
+        <span>
+          Walk step by step through how an everyday user hits <b>slow, typo-prone typing</b>, types just <b>2 letters</b>, sees <b>instant top-5 picks</b>, and taps to search — try typing or clicking inside the app too!
+        </span>
+      </div>
+
+      <div className={s.openStage}>
+        <div className={s.stageTopBar}>
+          <div className={s.storyPills} role="group" aria-label="End-user story steps">
+            {INTRO_STEPS.map((label, i) => (
+              <button
+                key={label}
+                type="button"
+                className={s.pillCompact}
+                aria-pressed={step === i}
+                onClick={() => onPick?.(i)}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+          <span className={s.stageBadge} data-tone="client">No jargon yet</span>
+        </div>
+
+        <div className={s.appDemoGrid}>
+          {/* LEFT: Interactive Search Browser App Mockup */}
+          <div
+            className={s.browserFrame}
+            data-focus={!focusPhone}
+            data-point-now={!focusPhone ? "" : undefined}
+            data-point-under={!focusPhone ? "" : undefined}
+            onClick={() => onPick?.(step === 3 ? 3 : 1)}
+          >
+            <div className={s.browserBar}>
+              <div className={s.browserDots} aria-hidden="true">
+                <i />
+                <i />
+                <i />
+              </div>
+              <div className={s.browserUrl}>https://search.app</div>
+            </div>
+
+            <div className={s.browserBody}>
+              <div className={s.appBrandRow}>
+                <div className={s.appBrand}>
+                  <img src="/icons/autocomplete/typeahead-bar.jpg" alt="search.app icon" />
+                  <span>search.app</span>
+                </div>
+                <span className={s.appStepHint}>
+                  {step === 0
+                    ? "1 · Slow Typing"
+                    : step === 1
+                      ? "2 · 2 Letters Typed"
+                      : step === 2
+                        ? "3 · Top-5 Dropdown"
+                        : "4 · Instant Search"}
+                </span>
+              </div>
+
+              <div className={s.presetRow}>
+                <span className={s.presetLabel}>Try prefix:</span>
+                {INTRO_PRESETS.map((it, i) => (
+                  <button
+                    key={it.id}
+                    type="button"
+                    className={s.presetBtn}
+                    aria-pressed={presetIdx === i}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      pickPreset(i);
+                    }}
+                  >
+                    {it.label} → {it.suggestions[0].split(" ").slice(0, 2).join(" ")}…
+                  </button>
+                ))}
+              </div>
+
+              <label className={s.searchInputLabel} htmlFor="auto-demo-input">
+                {isPain ? "Without autocomplete (typing every letter by hand):" : "Type 2 letters or edit below:"}
+              </label>
+
+              <div className={s.searchBarWrap} data-pain={isPain} data-hot={step === 1}>
+                <span className={s.searchIcon} aria-hidden="true">🔍</span>
+                <input
+                  id="auto-demo-input"
+                  type="text"
+                  className={s.searchInput}
+                  value={displayInput}
+                  onChange={(e) => handleInputChange(e.target.value)}
+                  onClick={(e) => e.stopPropagation()}
+                  placeholder="Type sy, we, or pi..."
+                />
+                {!isPain && (
+                  <button
+                    type="button"
+                    className={s.goBtn}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      handleSelectSuggestion(suggestions[0] ?? displayInput);
+                    }}
+                  >
+                    Search
+                  </button>
+                )}
+              </div>
+
+              {isPain && (
+                <div className={s.painAlertBox}>
+                  <span className={s.painBadge}>⚠ Typing {preset.painChars} chars by hand on mobile</span>
+                  <span className={s.painSub}>
+                    Slow thumbs, easy typos like <b>&ldquo;{preset.painTyped.split(" ")[0]}&rdquo;</b>, and zero help while typing. Press <b>Next</b> or type 2 letters!
+                  </span>
+                </div>
+              )}
+
+              {!isPain && step === 1 && !showDropdown && !searchedQuery && (
+                <div className={s.typingHintBox}>
+                  <span className={s.statChip} data-tone="ok">Only {typedQuery.trim().length || 2} letters typed</span>
+                  <span>
+                    As soon as you type <b>&ldquo;{typedQuery}&rdquo;</b>, the search box predicts what you mean — press <b>Next</b> to see top 5 picks!
+                  </span>
+                </div>
+              )}
+
+              {showDropdown && !searchedQuery && (
+                <div className={s.dropdownList} role="listbox" aria-label="Top 5 live suggestions">
+                  <div className={s.dropdownHead}>
+                    <span>Top 5 instant picks (click any!)</span>
+                    <span className={s.dropdownTag}>Live</span>
+                  </div>
+                  {suggestions.map((item, i) => (
+                    <button
+                      key={item}
+                      type="button"
+                      className={s.dropdownItem}
+                      data-top={i === 0}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handleSelectSuggestion(item);
+                      }}
+                    >
+                      <span className={s.dropdownRank}>#{i + 1}</span>
+                      <span className={s.dropdownText}>{renderHighlighted(item, typedQuery)}</span>
+                      <span className={s.dropdownTap}>{i === 0 ? "Tap →" : "Pick"}</span>
+                    </button>
+                  ))}
+                </div>
+              )}
+
+              {searchedQuery && (
+                <div className={s.resultBox}>
+                  <div className={s.resultTop}>
+                    <span className={s.resultQuery}>✓ Searched: &ldquo;{searchedQuery}&rdquo;</span>
+                    <span className={s.statChip} data-hot="true">
+                      Saved ~{savedKeystrokes} keystrokes!
+                    </span>
+                  </div>
+                  <div className={s.resultSnippet}>{preset.resultSnippet}</div>
+                </div>
+              )}
+            </div>
+          </div>
+
+          {/* RIGHT: Friend's Phone Search Preview */}
+          <div
+            className={s.phoneFrame}
+            data-focus={focusPhone}
+            data-point-now={focusPhone ? "" : undefined}
+            data-point-under={focusPhone ? "" : undefined}
+            onClick={() => onPick?.(step === 0 ? 0 : step === 2 ? 3 : 2)}
+          >
+            <div className={s.phoneNotch} aria-hidden="true" />
+            <div className={s.phoneScreen}>
+              <div className={s.phoneHeader}>
+                <span>Phone Search</span>
+                <span>{isPain ? "Before · Slow" : searchedQuery ? "After · Done" : "Live Picks"}</span>
+              </div>
+
+              <div className={s.phoneArea}>
+                <div className={s.phoneSearchBar} data-messy={isPain}>
+                  <span aria-hidden="true">🔍</span>
+                  <span className={s.phoneSearchText}>{displayInput}</span>
+                </div>
+
+                {isPain && (
+                  <>
+                    <span className={s.painBadge}>⚠ Typing {preset.painChars} chars by hand on mobile</span>
+                    <div className={s.phoneNoteCard} data-tone="bad">
+                      Tiny keyboard + spelling mistakes = frustrating search!
+                    </div>
+                  </>
+                )}
+
+                {!isPain && !showDropdown && !searchedQuery && (
+                  <>
+                    <span className={s.solvedBadge}>✓ Just 2 letters typed: &ldquo;{typedQuery}&rdquo;</span>
+                    <div className={s.phoneNoteCard}>
+                      No need to type the whole phrase — instant suggestions appear next!
+                    </div>
+                  </>
+                )}
+
+                {showDropdown && !searchedQuery && (
+                  <div className={s.phoneDropdown}>
+                    {suggestions.slice(0, 4).map((item, i) => (
+                      <button
+                        key={item}
+                        type="button"
+                        className={s.phoneSuggestBtn}
+                        data-top={i === 0}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleSelectSuggestion(item);
+                        }}
+                      >
+                        <span>{renderHighlighted(item, typedQuery)}</span>
+                        <small>{i === 0 ? "Tap" : "↗"}</small>
+                      </button>
+                    ))}
+                  </div>
+                )}
+
+                {searchedQuery && (
+                  <div className={s.openedCard} role="status">
+                    <span className={s.openedHead}>✓ Instant results — zero typos!</span>
+                    <span className={s.openedQuery}>{searchedQuery}</span>
+                    <span className={s.openedMeta}>{preset.resultSnippet}</span>
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Compact footer: Why people love it + Real examples */}
+        <div className={s.introFooterRow}>
+          <div className={s.introMiniStrip}>
+            <small>Why people love it</small>
+            <div className={s.introPillGroup}>
+              <span className={s.introBenefitPill}>Faster typing</span>
+              <span className={s.introBenefitPill}>Zero typos</span>
+              <span className={s.introBenefitPill}>Smart discovery</span>
+              <span className={s.introBenefitPill}>Works on phones</span>
+            </div>
+          </div>
+          <div className={s.introMiniStrip}>
+            <small>Real examples you already use</small>
+            <div className={s.introPillGroup}>
+              <span className={s.introAppPill}>Google</span>
+              <span className={s.introAppPill}>Amazon</span>
+              <span className={s.introAppPill}>YouTube</span>
+              <span className={s.introAppPill}>Netflix</span>
+            </div>
+          </div>
+        </div>
+
+        <div className={s.introBridge}>
+          <span>That&apos;s the full end-user story! Ready to see how engineers build it?</span>
+          <span>Step 2: Core Design →</span>
+        </div>
+      </div>
+    </div>
+  );
+}
 
 /* ============================================================================
  * 1. STEP 1 — TWO CORE PATHS: TRIE (READ) vs LOG COLLECTOR (WRITE) (moments: 2)
