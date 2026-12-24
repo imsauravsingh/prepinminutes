@@ -15,51 +15,77 @@ import { useState } from "react";
 import s from "./NotificationScene.module.css";
 
 /* ============================================================================
- * 0. STEP 1 — WHAT IS A NOTIFICATION SYSTEM? (4-Step Next-Synced User Story)
+ * 0. STEP 1 — WHAT IS A NOTIFICATION SYSTEM? (Event Trigger Card ↔ Live Bridge ↔ Lock Screen)
  * ========================================================================== */
 
 const INTRO_STEPS = ["1 · The Pain", "2 · Pick Event", "3 · Right Alert", "4 · Tap & Act"] as const;
 
+type IntroChannel = "Push" | "SMS" | "Email";
+
+const INTRO_CHANNELS: { id: IntroChannel; icon: string; speed: string }[] = [
+  { id: "Push", icon: "🔔", speed: "Instant banner" },
+  { id: "SMS", icon: "💬", speed: "Text message" },
+  { id: "Email", icon: "✉️", speed: "Inbox digest" },
+];
+
 const INTRO_EVENTS = [
-  {
-    id: "login",
-    label: "Login Code",
-    channel: "SMS",
-    urgency: "Urgent · Security",
-    bannerApp: "BankApp · SMS",
-    bannerTitle: "SMS: Your code is 482910",
-    bannerSub: "Expires in 5 minutes · Tap to copy",
-    openedDetail: "Code 482910 filled into your login screen right away.",
-    isPromo: false,
-  },
   {
     id: "order",
     label: "Order Shipped",
-    channel: "Push",
-    urgency: "Helpful · Update",
-    bannerApp: "ShopApp · Push",
-    bannerTitle: "Push: Package arrives today at 5 pm",
+    icon: "📦",
+    app: "ShopApp",
+    tone: "server" as const,
+    defaultChannel: "Push" as IntroChannel,
+    urgency: "Helpful",
+    bannerTitle: "Package arrives today at 5 pm",
     bannerSub: "Out for delivery · Tap to track",
-    openedDetail: "Live map opened right to your front-door delivery tracker.",
-    isPromo: false,
+    openedDetail: "Live delivery map opened right to your front-door tracker.",
   },
   {
-    id: "promo",
-    label: "Flash Sale",
-    channel: "Push",
-    urgency: "Promo · Optional",
-    bannerApp: "ShopApp · Promo",
-    bannerTitle: "Push: 40% off winter sale ends tonight!",
-    bannerSub: "Tap to browse deals",
-    openedDetail: "Sale catalog opened right to your saved items.",
-    isPromo: true,
+    id: "battery",
+    label: "Low Battery",
+    icon: "🔋",
+    app: "PhoneOS",
+    tone: "bad" as const,
+    defaultChannel: "Push" as IntroChannel,
+    urgency: "Urgent",
+    bannerTitle: "Battery at 10% — plug in soon",
+    bannerSub: "Tap to switch on Low Power Mode",
+    openedDetail: "Low Power Mode turned ON to stretch your remaining battery.",
+  },
+  {
+    id: "news",
+    label: "Breaking News",
+    icon: "📰",
+    app: "DailyNews",
+    tone: "warn" as const,
+    defaultChannel: "Email" as IntroChannel,
+    urgency: "Update",
+    bannerTitle: "City marathon road closures today",
+    bannerSub: "Morning briefing · Tap to read",
+    openedDetail: "Full headline story opened right at the route map.",
+  },
+  {
+    id: "friend",
+    label: "Friend Message",
+    icon: "💬",
+    app: "ChatApp",
+    tone: "client" as const,
+    defaultChannel: "SMS" as IntroChannel,
+    urgency: "Personal",
+    bannerTitle: "Maya: Coffee at 5? Saving you a seat!",
+    bannerSub: "Tap to reply right away",
+    openedDetail: "Chat thread with Maya opened with your reply box ready.",
   },
 ] as const;
 
 export function NotificationIntroScene({ at, onPick }: { at: number; onPick?: (idx: number) => void }) {
   const step = Math.min(Math.max(0, at), INTRO_STEPS.length - 1);
   const [eventIdx, setEventIdx] = useState(0);
-  const [promoMute, setPromoMute] = useState(true);
+  const [channel, setChannel] = useState<IntroChannel>(INTRO_EVENTS[0].defaultChannel);
+  const [dnd, setDnd] = useState(false);
+  const [sendTick, setSendTick] = useState(0);
+  const [unreadCleared, setUnreadCleared] = useState(false);
   const [override, setOverride] = useState<{ at: number; picked?: boolean; sent?: boolean; tapped?: boolean } | null>(null);
 
   const cur = override && override.at === step ? override : null;
@@ -68,36 +94,68 @@ export function NotificationIntroScene({ at, onPick }: { at: number; onPick?: (i
   const isTapped = cur?.tapped ?? step >= 3;
 
   const activeEvent = INTRO_EVENTS[eventIdx];
-  const isMutedPromo = activeEvent.isPromo && promoMute;
   const focusPhone = step === 0 || step === 2;
+
+  const unreadCount = unreadCleared
+    ? 0
+    : step === 0 && !isSent
+      ? 3
+      : isTapped
+        ? 0
+        : isSent
+          ? 1
+          : 0;
 
   const pickEvent = (i: number) => {
     setEventIdx(i);
+    setChannel(INTRO_EVENTS[i].defaultChannel);
+    setUnreadCleared(false);
+    setSendTick((n) => n + 1);
     setOverride({ at: step, picked: true, sent: step >= 2, tapped: false });
     if (step === 0) onPick?.(1);
   };
 
-  const handleToggleMute = () => {
-    setPromoMute((prev) => !prev);
+  const pickChannel = (ch: IntroChannel) => {
+    setChannel(ch);
+    setUnreadCleared(false);
+    setSendTick((n) => n + 1);
+    if (step === 0) onPick?.(1);
   };
 
   const handleSendAlert = () => {
+    setUnreadCleared(false);
+    setSendTick((n) => n + 1);
     setOverride({ at: step, picked: true, sent: true, tapped: false });
     if (step < 2) onPick?.(2);
   };
 
+  const handleToggleDnd = () => {
+    setDnd((prev) => !prev);
+    setSendTick((n) => n + 1);
+  };
+
   const handleBannerTap = () => {
-    if (!isSent || isMutedPromo) return;
+    if (!isSent || dnd) return;
+    setUnreadCleared(true);
     setOverride({ at: step, picked: true, sent: true, tapped: true });
     onPick?.(3);
   };
 
+  const bridgeTone =
+    step === 0 && !isSent
+      ? "pain"
+      : isSent && dnd
+        ? "ping"
+        : isSent
+          ? "ok"
+          : "ping";
+
   return (
     <div className={s.wrap}>
       <div className={s.goalBanner}>
-        <span className={s.goalTag}>User story</span>
+        <span className={s.goalTag}>Real app view</span>
         <span>
-          Walk step by step through how everyday apps fix <b>noisy or missed alerts</b> with a smart <b>Notification System</b> — pick an event, toggle <b>Promo Mute</b>, send the alert, and tap the phone!
+          See how everyday apps turn <b>real-world events</b> into clean <b>phone alerts</b> — pick an event, choose <b>Push / SMS / Email</b>, toggle <b>Do Not Disturb</b>, and tap the lock-screen banner!
         </span>
       </div>
 
@@ -119,72 +177,92 @@ export function NotificationIntroScene({ at, onPick }: { at: number; onPick?: (i
           <span className={s.stageBadge} data-tone="client">No jargon yet</span>
         </div>
 
-        <div className={s.appDemoGrid}>
-          {/* LEFT: App Event & Settings Panel (alerts.app) */}
+        <div className={s.introFlowGrid}>
+          {/* LEFT: EVENT TRIGGER APP CARD */}
           <div
-            className={s.browserFrame}
+            className={s.triggerCard}
             data-focus={!focusPhone}
             data-point-now={!focusPhone ? "" : undefined}
             data-point-under={!focusPhone ? "" : undefined}
             onClick={() => onPick?.(step === 3 ? 3 : 1)}
           >
-            <div className={s.browserBar}>
-              <div className={s.browserDots} aria-hidden="true">
-                <i />
-                <i />
-                <i />
+            <div className={s.triggerHeader}>
+              <div className={s.triggerBrand}>
+                <img src="/icons/notifications/bell-alert.jpg" alt="Event Trigger app icon" />
+                <div>
+                  <b>Event Trigger App</b>
+                  <span>Pick what happened &amp; how to send it</span>
+                </div>
               </div>
-              <div className={s.browserUrl}>https://alerts.app</div>
+              <span
+                className={s.rolePill}
+                data-tone={
+                  step === 0 && !isSent
+                    ? "bad"
+                    : isTapped
+                      ? "online"
+                      : isSent && dnd
+                        ? "ping"
+                        : isSent
+                          ? "online"
+                          : "ping"
+                }
+              >
+                {step === 0 && !isSent
+                  ? "Noisy"
+                  : isTapped
+                    ? "Opened ✓"
+                    : isSent && dnd
+                      ? "Held · DND"
+                      : isSent
+                        ? `${channel} sent`
+                        : "Pick event"}
+              </span>
             </div>
 
-            <div className={s.browserBody}>
-              <div className={s.appBrandRow}>
-                <div className={s.appBrand}>
-                  <img src="/icons/notifications/bell-alert.jpg" alt="alerts.app icon" />
-                  <span>alerts.app Control Panel</span>
-                </div>
-                <span className={s.appStepHint}>
-                  {step === 3 ? "4 · Delivered" : step === 2 ? "3 · Sent" : "Event & Prefs"}
-                </span>
-              </div>
-
-              <div className={s.presetRow}>
-                <span className={s.presetLabel}>Event:</span>
+            <div className={s.triggerBody}>
+              <div className={s.eventGrid} role="group" aria-label="Triggerable app events">
                 {INTRO_EVENTS.map((ev, i) => (
                   <button
                     key={ev.id}
                     type="button"
-                    className={s.presetBtn}
+                    className={s.eventTile}
+                    data-tone={ev.tone}
                     aria-pressed={eventIdx === i}
                     onClick={(e) => {
                       e.stopPropagation();
                       pickEvent(i);
                     }}
                   >
-                    {ev.label}
+                    <span className={s.eventTileTop}>
+                      <span className={s.eventEmoji} aria-hidden="true">{ev.icon}</span>
+                      <span className={s.eventUrgency}>{ev.urgency}</span>
+                    </span>
+                    <b>{ev.label}</b>
+                    <small>{ev.app}</small>
                   </button>
                 ))}
               </div>
 
-              <div className={s.prefToggleRow}>
-                <div className={s.prefText}>
-                  <b>Promo Mute</b>
-                  <span>Skip marketing blasts when user opts out</span>
+              <div className={s.channelRow}>
+                <span className={s.channelLabel}>Channel:</span>
+                <div className={s.channelPills} role="group" aria-label="Delivery channel">
+                  {INTRO_CHANNELS.map((ch) => (
+                    <button
+                      key={ch.id}
+                      type="button"
+                      className={s.channelPill}
+                      aria-pressed={channel === ch.id}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        pickChannel(ch.id);
+                      }}
+                    >
+                      <span aria-hidden="true">{ch.icon}</span>
+                      <span>{ch.id}</span>
+                    </button>
+                  ))}
                 </div>
-                <button
-                  type="button"
-                  role="switch"
-                  aria-checked={promoMute}
-                  className={s.muteSwitch}
-                  data-on={promoMute}
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    handleToggleMute();
-                  }}
-                >
-                  <span className={s.muteKnob} aria-hidden="true" />
-                  <span>Promo Mute: {promoMute ? "ON" : "OFF"}</span>
-                </button>
               </div>
 
               <div className={s.sendRow}>
@@ -197,36 +275,40 @@ export function NotificationIntroScene({ at, onPick }: { at: number; onPick?: (i
                     handleSendAlert();
                   }}
                 >
-                  {isSent ? "Send Again →" : "Send Alert →"}
+                  {step === 0 && !isSent
+                    ? "Fix & Send Alert →"
+                    : isSent
+                      ? `Send ${channel} Again →`
+                      : `Send via ${channel} →`}
                 </button>
                 <span className={s.channelTag}>
-                  Channel: <b>{isMutedPromo ? "Skipped (Muted)" : activeEvent.channel}</b>
+                  Mode: <b>{dnd ? "Quiet (DND)" : channel}</b>
                 </span>
               </div>
 
-              <div className={s.resultBox} data-empty={step === 0 && !isSent} data-muted={isSent && isMutedPromo}>
+              <div className={s.resultBox} data-empty={step === 0 && !isSent} data-muted={isSent && dnd}>
                 {step === 0 && !isSent ? (
                   <span className={s.painInline}>
-                    ⚠ Missed urgent code or flooded with promo spam — click <b>Next</b> or <b>Send Alert →</b> to fix it!
+                    ⚠ Promos flood the phone while urgent alerts get buried — tap any event or <b>Fix &amp; Send Alert →</b>!
                   </span>
                 ) : isSent ? (
                   <>
                     <div className={s.resultTop}>
                       <span className={s.resultShort}>
-                        {isMutedPromo
-                          ? "Flash Sale skipped · User muted promos"
-                          : `${activeEvent.channel} routed for ${activeEvent.label}`}
+                        {dnd
+                          ? `${activeEvent.label} held quietly · DND is ON`
+                          : `${activeEvent.icon} ${activeEvent.label} delivered via ${channel}`}
                       </span>
                     </div>
                     <div className={s.resultStats}>
-                      <span className={s.statChip} data-tone={isMutedPromo ? "warn" : "ok"} data-hot={step === 3}>
-                        {isMutedPromo
-                          ? "✓ Muted cleanly · 0 spam sent"
+                      <span className={s.statChip} data-tone={dnd ? "warn" : "ok"} data-hot={step === 3}>
+                        {dnd
+                          ? "🌙 Held silently · 0 buzz"
                           : step === 3 || isTapped
-                            ? "✓ Delivered in 2s"
-                            : `✓ Sent via ${activeEvent.channel}`}
+                            ? "✓ Delivered in 2s · Opened"
+                            : `✓ Delivered in 2s`}
                       </span>
-                      <span className={s.statChip}>{activeEvent.urgency}</span>
+                      <span className={s.statChip}>{activeEvent.app}</span>
                     </div>
                   </>
                 ) : (
@@ -235,7 +317,7 @@ export function NotificationIntroScene({ at, onPick }: { at: number; onPick?: (i
                       Picked: {activeEvent.label}
                     </span>
                     <span className={s.statChip}>
-                      {isMutedPromo ? "Promo Mute ON → will skip" : `Ready for ${activeEvent.channel}`}
+                      {dnd ? "DND ON → will hold quietly" : `Ready via ${channel}`}
                     </span>
                   </div>
                 )}
@@ -243,24 +325,112 @@ export function NotificationIntroScene({ at, onPick }: { at: number; onPick?: (i
             </div>
           </div>
 
-          {/* RIGHT: Friend's Phone Lock-Screen */}
+          {/* MIDDLE: LIVE DELIVERY BRIDGE */}
+          <div className={s.deliveryBridge} aria-hidden="true">
+            <span className={s.bridgePill} data-tone={bridgeTone}>
+              {step === 0 && !isSent
+                ? "Flood"
+                : isSent && dnd
+                  ? "Held 🌙"
+                  : isSent
+                    ? `${channel} →`
+                    : "Ready"}
+            </span>
+            <svg width="52" height="28" viewBox="0 0 52 28">
+              <path
+                d="M 4 14 L 48 14"
+                stroke={
+                  step === 0 && !isSent
+                    ? "#c96f62"
+                    : isSent && dnd
+                      ? "#b7852b"
+                      : isSent
+                        ? "#244019"
+                        : "#1e3568"
+                }
+                strokeWidth="2.2"
+                strokeDasharray="4 3"
+                fill="none"
+              />
+              {isSent && !dnd && (
+                <circle r="4" fill="#244019" stroke="#2a2622" strokeWidth="1.1">
+                  <animateMotion dur="1.25s" repeatCount="indefinite" path="M 4 14 L 48 14" />
+                </circle>
+              )}
+              {!isSent && step >= 1 && (
+                <circle r="3.4" fill="#b7852b" stroke="#2a2622" strokeWidth="1">
+                  <animateMotion dur="1.9s" repeatCount="indefinite" path="M 4 14 L 30 14" />
+                </circle>
+              )}
+              {isSent && dnd && (
+                <g transform="translate(26, 14)">
+                  <circle r="6" fill="#fff3d6" stroke="#b7852b" strokeWidth="1.4" />
+                  <text x="0" y="3" textAnchor="middle" fontSize="8" fontWeight="900" fill="#6b4910">
+                    ✕
+                  </text>
+                </g>
+              )}
+            </svg>
+            <span className={s.bridgePill}>
+              {step === 0 && !isSent
+                ? "Buried"
+                : isTapped
+                  ? "Opened"
+                  : isSent && dnd
+                    ? "Silent"
+                    : isSent
+                      ? "2s live"
+                      : channel}
+            </span>
+          </div>
+
+          {/* RIGHT: REALISTIC SMARTPHONE LOCK SCREEN */}
           <div
-            className={s.phoneFrame}
+            className={s.phoneDevice}
             data-focus={focusPhone}
             data-point-now={focusPhone ? "" : undefined}
             data-point-under={focusPhone ? "" : undefined}
             onClick={() => onPick?.(isSent ? 3 : 0)}
           >
-            <div className={s.phoneNotch} aria-hidden="true" />
-            <div className={s.phoneScreen}>
-              <div className={s.phoneHeader}>
-                <span>Friend&apos;s Phone</span>
-                <span>{isSent ? "After · Smart" : isPicked ? "Waiting…" : "Before · Noisy"}</span>
+            <div className={s.phoneIsland} aria-hidden="true" />
+            <div className={s.lockScreen}>
+              <div className={s.phoneStatusBar}>
+                <span className={s.statusTime}>🔒 9:41</span>
+                <div className={s.phoneToggles}>
+                  <button
+                    type="button"
+                    className={s.unreadPill}
+                    data-zero={unreadCount === 0}
+                    title="Click to clear or restore unread badge"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setUnreadCleared((prev) => !prev);
+                    }}
+                  >
+                    <span className={s.unreadDot} aria-hidden="true" />
+                    <span>{unreadCount} unread</span>
+                  </button>
+                  <button
+                    type="button"
+                    role="switch"
+                    aria-checked={dnd}
+                    className={s.dndPill}
+                    data-on={dnd}
+                    title="Toggle Do Not Disturb"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      handleToggleDnd();
+                    }}
+                  >
+                    <span aria-hidden="true">🌙</span>
+                    <span>{dnd ? "DND ON" : "DND"}</span>
+                  </button>
+                </div>
               </div>
 
               <div className={s.lockClock}>
                 <b>9:41</b>
-                <span>Tuesday · Lock Screen</span>
+                <span>{dnd ? "Tuesday · Do Not Disturb ON" : "Tuesday · Lock Screen"}</span>
               </div>
 
               <div className={s.notifArea}>
@@ -275,56 +445,66 @@ export function NotificationIntroScene({ at, onPick }: { at: number; onPick?: (i
                       <b>🔥 Reminder: 40% off still waiting!</b>
                     </div>
                     <div className={s.spamBanner} data-late="true">
-                      <small>BankApp · 14m late</small>
-                      <b>Login code 482910 (expired)</b>
+                      <small>PhoneOS · 14m late</small>
+                      <b>🔋 Battery at 5% — buried under spam</b>
                     </div>
-                    <span className={s.painBadge}>⚠ Missed urgent code or flooded with promo spam</span>
+                    <span className={s.painBadge}>⚠ Urgent alert buried in promo clutter</span>
                   </>
                 ) : !isSent ? (
                   <div className={s.quietCard}>
                     <b>Lock screen is calm</b>
                     <span>
-                      Press <b>Send Alert →</b> or <b>Next</b> to send <b>{activeEvent.label}</b>.
+                      Press <b>Send via {channel} →</b> or <b>Next</b> to deliver <b>{activeEvent.label}</b>.
                     </span>
                   </div>
-                ) : isMutedPromo ? (
+                ) : dnd ? (
                   <>
                     <div className={s.mutedBanner} role="status">
-                      <small>Promo Mute · ON</small>
-                      <b>Muted: user opted out of promos!</b>
-                      <span>No buzz, no lock-screen clutter. Try toggling Promo Mute OFF on the left!</span>
+                      <small>🌙 Do Not Disturb · Active</small>
+                      <b>Held quietly: {activeEvent.label}</b>
+                      <span>No buzz, no lock-screen clutter. Tap <b>🌙 DND ON</b> above to let banners slide in!</span>
                     </div>
-                    <span className={s.solvedBadge}>✓ User preferences respected</span>
+                    <span className={s.solvedBadge}>✓ Quiet hours respected</span>
                   </>
                 ) : (
                   <>
                     <button
+                      key={`${activeEvent.id}-${channel}-${sendTick}`}
                       type="button"
-                      className={s.notifBannerBtn}
+                      className={s.slideBanner}
                       onClick={(e) => {
                         e.stopPropagation();
                         handleBannerTap();
                       }}
                     >
-                      <span className={s.notifBannerTop}>
-                        <small>{activeEvent.bannerApp}</small>
-                        <small>now</small>
+                      <span className={s.appIconBadge} data-tone={activeEvent.tone} aria-hidden="true">
+                        {activeEvent.icon}
                       </span>
-                      <b>{activeEvent.bannerTitle}</b>
-                      <span className={s.notifBannerSub}>{activeEvent.bannerSub}</span>
+                      <span className={s.bannerContent}>
+                        <span className={s.notifBannerTop}>
+                          <small>
+                            {activeEvent.app} · {channel}
+                          </small>
+                          <small>now</small>
+                        </span>
+                        <b>{activeEvent.bannerTitle}</b>
+                        <span className={s.notifBannerSub}>{activeEvent.bannerSub}</span>
+                      </span>
                     </button>
 
                     {!isTapped ? (
                       <span className={s.solvedBadge}>✓ Right channel, right time — tap banner!</span>
                     ) : (
                       <div className={s.openedCard} role="status">
-                        <span className={s.openedHead}>✓ Opened right to order/code!</span>
+                        <span className={s.openedHead}>✓ Opened straight to {activeEvent.app}!</span>
                         <span className={s.openedUrl}>{activeEvent.openedDetail}</span>
                       </div>
                     )}
                   </>
                 )}
               </div>
+
+              <div className={s.phoneHomeBar} aria-hidden="true" />
             </div>
           </div>
         </div>
@@ -336,8 +516,8 @@ export function NotificationIntroScene({ at, onPick }: { at: number; onPick?: (i
             <div className={s.introPillGroup}>
               <span className={s.introBenefitPill}>Timely alerts</span>
               <span className={s.introBenefitPill}>Right channel</span>
-              <span className={s.introBenefitPill}>No spam</span>
-              <span className={s.introBenefitPill}>Easy opt-out</span>
+              <span className={s.introBenefitPill}>Quiet hours</span>
+              <span className={s.introBenefitPill}>One-tap open</span>
             </div>
           </div>
           <div className={s.introMiniStrip}>

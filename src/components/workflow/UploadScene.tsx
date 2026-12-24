@@ -15,95 +15,310 @@ import { useState } from "react";
 import s from "./UploadScene.module.css";
 
 /* ============================================================================
- * 0. STEP 1 — WHAT IS A FILE UPLOAD SERVICE? (4-Step Next-Synced User Story)
+ * 0. STEP 1 — WHAT IS A FILE UPLOAD SERVICE? (Camera Roll Phone ↔ Chunk Bridge ↔ Cloud Vault)
  * ========================================================================== */
 
 const INTRO_STEPS = ["1 · The Pain", "2 · Pick a File", "3 · Smart Upload", "4 · Ready & Share"] as const;
 
 const INTRO_FILES = [
   {
-    label: "Avatar · 2 MB",
-    fileName: "profile-photo.jpg",
-    size: "2 MB",
-    kind: "Photo",
-    shareUrl: "drop.app/f/av9k",
-    chatNote: "Here is my new profile picture!",
-    overEmailLimit: false,
+    chip: "Video · 2 GB",
+    fileName: "trip-4k.mp4",
+    size: "2 GB",
+    kind: "4K Video",
+    meta: "08:24 · 4K",
+    shareUrl: "drop.app/f/tr4k",
+    friendNote: "Watch our beach vacation clip!",
+    overEmailLimit: true,
+    thumbKind: "video" as const,
   },
   {
-    label: "PDF Report · 40 MB",
-    fileName: "q4-team-report.pdf",
+    chip: "PDF · 40 MB",
+    fileName: "q4-report.pdf",
     size: "40 MB",
     kind: "Document",
-    shareUrl: "drop.app/f/rp4m",
-    chatNote: "Sharing the full Q4 slides & report:",
+    meta: "28 pages",
+    shareUrl: "drop.app/f/q4rp",
+    friendNote: "Full Q4 slides & charts inside:",
     overEmailLimit: true,
+    thumbKind: "doc" as const,
   },
   {
-    label: "Vacation Video · 2 GB",
-    fileName: "beach-trip-4k.mp4",
-    size: "2 GB",
-    kind: "Video",
-    shareUrl: "drop.app/f/vd2g",
-    chatNote: "Watch our beach vacation video!",
-    overEmailLimit: true,
+    chip: "Photo · 2 MB",
+    fileName: "avatar.jpg",
+    size: "2 MB",
+    kind: "Photo",
+    meta: "2048 × 2048",
+    shareUrl: "drop.app/f/av2m",
+    friendNote: "Here is my new profile picture!",
+    overEmailLimit: false,
+    thumbKind: "photo" as const,
   },
 ] as const;
 
-const UPLOAD_CHUNKS = ["Chunk 1", "Chunk 2", "Chunk 3", "Chunk 4"] as const;
+const CHUNK_IDS = ["1/4", "2/4", "3/4", "4/4"] as const;
+
+function MediaThumbCanvas({
+  kind,
+  fileName,
+  size,
+  meta,
+  step,
+  isPaused,
+  isUploaded,
+  wifiDrop,
+}: {
+  kind: "video" | "doc" | "photo";
+  fileName: string;
+  size: string;
+  meta: string;
+  step: number;
+  isPaused: boolean;
+  isUploaded: boolean;
+  wifiDrop: boolean;
+}) {
+  return (
+    <svg
+      className={s.mediaCanvas}
+      viewBox="0 0 264 118"
+      role="img"
+      aria-label={`Camera roll preview of ${fileName} (${size})`}
+    >
+      {/* Background per media kind */}
+      {kind === "video" && (
+        <>
+          <rect x="0" y="0" width="264" height="118" fill="#dfebf9" />
+          {/* Warm sunset sun */}
+          <circle cx="196" cy="34" r="19" fill="#fff3d6" stroke="#e2c179" strokeWidth="1.4" />
+          {/* Soft clouds */}
+          <rect x="26" y="20" width="44" height="13" rx="6.5" fill="#fff" opacity="0.85" />
+          <rect x="116" y="16" width="38" height="11" rx="5.5" fill="#fff" opacity="0.78" />
+          {/* Pastel ocean & sandy beach */}
+          <path d="M 0 68 Q 66 56 132 68 T 264 66 L 264 118 L 0 118 Z" fill="#b8d5f2" />
+          <path d="M 0 86 Q 82 76 164 88 T 264 84 L 264 118 L 0 118 Z" fill="#fff3d6" />
+          <path d="M 18 76 Q 48 72 78 76" stroke="#fff" strokeWidth="2" strokeLinecap="round" fill="none" opacity="0.8" />
+          <path d="M 148 74 Q 182 70 216 74" stroke="#fff" strokeWidth="2" strokeLinecap="round" fill="none" opacity="0.8" />
+          {/* Play badge */}
+          <g transform="translate(132, 54)">
+            <circle r="16" fill="#2a2622" opacity="0.88" />
+            <polygon points="-4,-7 9,0 -4,7" fill="#fff" />
+          </g>
+        </>
+      )}
+
+      {kind === "doc" && (
+        <>
+          <rect x="0" y="0" width="264" height="118" fill="#f5f1e8" />
+          <rect x="52" y="12" width="160" height="94" rx="10" fill="#fff" stroke="#2a2622" strokeWidth="1.4" />
+          <rect x="66" y="24" width="68" height="7" rx="3.5" fill="#1e3568" />
+          <rect x="66" y="37" width="128" height="4.5" rx="2.2" fill="#d7cbba" />
+          <rect x="66" y="46" width="104" height="4.5" rx="2.2" fill="#d7cbba" />
+          {/* Mini pastel bar chart */}
+          <rect x="68" y="76" width="18" height="18" rx="3" fill="#dfebf9" stroke="#1e3568" strokeWidth="1" />
+          <rect x="94" y="64" width="18" height="30" rx="3" fill="#fff3d6" stroke="#6b4910" strokeWidth="1" />
+          <rect x="120" y="56" width="18" height="38" rx="3" fill="#e2f2d7" stroke="#244019" strokeWidth="1" />
+          <rect x="146" y="68" width="18" height="26" rx="3" fill="#f2eaf9" stroke="#4f3285" strokeWidth="1" />
+          <rect x="172" y="60" width="18" height="34" rx="3" fill="#e2f2d7" stroke="#244019" strokeWidth="1" />
+        </>
+      )}
+
+      {kind === "photo" && (
+        <>
+          <rect x="0" y="0" width="264" height="118" fill="#f2eaf9" />
+          <circle cx="132" cy="59" r="38" fill="#fff" stroke="#2a2622" strokeWidth="1.5" />
+          <circle cx="132" cy="48" r="13" fill="#fff3d6" stroke="#2a2622" strokeWidth="1.3" />
+          <path d="M 106 84 C 109 68 155 68 158 84" fill="#dfebf9" stroke="#2a2622" strokeWidth="1.3" />
+          <circle cx="127" cy="46" r="1.7" fill="#2a2622" />
+          <circle cx="137" cy="46" r="1.7" fill="#2a2622" />
+          <path d="M 128 52 Q 132 56 136 52" stroke="#2a2622" strokeWidth="1.3" fill="none" strokeLinecap="round" />
+        </>
+      )}
+
+      {/* Subtle 4-piece slice guides in Step 1 & Step 2 */}
+      {(step === 1 || step === 2) && (
+        <g opacity="0.55">
+          <line x1="66" y1="8" x2="66" y2="110" stroke="#1e3568" strokeWidth="1.2" strokeDasharray="3 3" />
+          <line x1="132" y1="8" x2="132" y2="110" stroke="#1e3568" strokeWidth="1.2" strokeDasharray="3 3" />
+          <line x1="198" y1="8" x2="198" y2="110" stroke="#1e3568" strokeWidth="1.2" strokeDasharray="3 3" />
+        </g>
+      )}
+
+      {/* Top-left file badge */}
+      <g transform="translate(8, 8)">
+        <rect x="0" y="0" width="128" height="20" rx="10" fill="#fff" stroke="#2a2622" strokeWidth="1.2" />
+        <text x="10" y="13" fontSize="8.8" fontWeight="800" fill="#2a2622" fontFamily="ui-monospace, SFMono-Regular, Menlo, monospace">
+          {fileName}
+        </text>
+      </g>
+
+      {/* Top-right size + meta pill */}
+      <g transform="translate(182, 8)">
+        <rect
+          x="0"
+          y="0"
+          width="74"
+          height="20"
+          rx="10"
+          fill={step === 0 ? "#fce0dc" : isUploaded ? "#e2f2d7" : "#fff3d6"}
+          stroke={step === 0 ? "#a8402f" : isUploaded ? "#244019" : "#2a2622"}
+          strokeWidth="1.2"
+        />
+        <text
+          x="37"
+          y="13"
+          textAnchor="middle"
+          fontSize="8.6"
+          fontWeight="800"
+          fill={step === 0 ? "#7c271b" : isUploaded ? "#244019" : "#6b4910"}
+        >
+          {size}
+        </text>
+      </g>
+
+      {/* Bottom status ribbon inside camera roll preview */}
+      <g transform="translate(8, 92)">
+        <rect
+          x="0"
+          y="0"
+          width="248"
+          height="19"
+          rx="9.5"
+          fill={
+            step === 0
+              ? "#fce0dc"
+              : isPaused
+                ? "#fce0dc"
+                : isUploaded
+                  ? "#e2f2d7"
+                  : "#fff"
+          }
+          stroke={
+            step === 0 || isPaused
+              ? "#a8402f"
+              : isUploaded
+                ? "#244019"
+                : "#2a2622"
+          }
+          strokeWidth="1.15"
+        />
+        <text
+          x="124"
+          y="12.5"
+          textAnchor="middle"
+          fontSize="8.5"
+          fontWeight="800"
+          fill={
+            step === 0 || isPaused
+              ? "#7c271b"
+              : isUploaded
+                ? "#244019"
+                : "#1e3568"
+          }
+        >
+          {step === 0
+            ? "⚠ Email limit: 25 MB max — attachment bounced!"
+            : step === 1
+              ? `${meta} · Ready to split into 4 small pieces`
+              : isPaused
+                ? wifiDrop
+                  ? "⚠ Wi-Fi dropped! Pieces 1/4 & 2/4 are already saved"
+                  : "⏸ Paused at 50% — tap Resume to continue from 3/4"
+                : isUploaded
+                  ? "✓ All 4/4 pieces safely stored in Cloud Vault"
+                  : "↑ Sending numbered pieces 1/4 → 4/4 smoothly…"}
+        </text>
+      </g>
+    </svg>
+  );
+}
 
 export function UploadIntroScene({ at, onPick }: { at: number; onPick?: (idx: number) => void }) {
   const step = Math.min(Math.max(0, at), INTRO_STEPS.length - 1);
-  const [fileIdx, setFileIdx] = useState(2);
+  const [fileIdx, setFileIdx] = useState(0);
   const [wifiDrop, setWifiDrop] = useState(false);
-  const [resumedAt, setResumedAt] = useState<number | null>(null);
+  const [override, setOverride] = useState<{
+    at: number;
+    paused?: boolean;
+    savedCount?: number;
+    done?: boolean;
+  } | null>(null);
   const [copied, setCopied] = useState(false);
   const [previewed, setPreviewed] = useState(false);
 
-  const activeFile = INTRO_FILES[fileIdx] ?? INTRO_FILES[2];
-  const isResumed = resumedAt === step;
-  const isPaused = step === 2 && wifiDrop && !isResumed;
-  const isUploaded = step >= 3 || (step === 2 && isResumed);
-  const focusPhone = step === 0 || step === 2;
+  const activeFile = INTRO_FILES[fileIdx] ?? INTRO_FILES[0];
+  const cur = override && override.at === step ? override : null;
 
-  const pickPreset = (i: number) => {
+  const isUploaded = step >= 3 || (step === 2 && cur?.done === true);
+  const isPaused = step === 2 && !isUploaded && (cur?.paused ?? wifiDrop);
+  const savedCount = isUploaded ? 4 : step === 2 ? (cur?.savedCount ?? (isPaused ? 2 : 3)) : 0;
+  const progressPct = isUploaded ? 100 : step === 2 ? savedCount * 25 : 0;
+  const focusVault = isUploaded;
+
+  const pickFile = (i: number) => {
     setFileIdx(i);
-    setResumedAt(null);
+    setOverride(null);
     setCopied(false);
     setPreviewed(false);
     if (step === 0) onPick?.(1);
   };
 
-  const handleUploadClick = () => {
-    setResumedAt(null);
-    setCopied(false);
-    setPreviewed(false);
+  const handleToggleWifi = () => {
+    const nextDrop = !wifiDrop;
+    setWifiDrop(nextDrop);
     if (step < 2) {
       onPick?.(2);
-    } else if (step === 2) {
-      if (wifiDrop && !isResumed) {
-        setResumedAt(step);
-        onPick?.(3);
-      } else {
-        onPick?.(3);
-      }
-    } else {
-      onPick?.(2);
+      setOverride(null);
+      return;
+    }
+    if (step === 2) {
+      setOverride({
+        at: step,
+        paused: nextDrop,
+        savedCount: nextDrop ? Math.max(2, Math.min(savedCount, 2)) : 3,
+        done: false,
+      });
     }
   };
 
-  const handleResume = () => {
-    setResumedAt(step);
-    onPick?.(3);
+  const handleTogglePauseResume = () => {
+    if (step < 2) {
+      setOverride(null);
+      onPick?.(2);
+      return;
+    }
+    if (isUploaded) {
+      setWifiDrop(false);
+      setOverride(null);
+      setCopied(false);
+      setPreviewed(false);
+      onPick?.(1);
+      return;
+    }
+    if (isPaused) {
+      setWifiDrop(false);
+      setOverride({ at: step, paused: false, savedCount: 3, done: false });
+    } else {
+      setOverride({ at: step, paused: true, savedCount: 2, done: false });
+    }
   };
 
-  const handleToggleWifi = () => {
-    setWifiDrop((prev) => {
-      const next = !prev;
-      if (next) setResumedAt(null);
-      return next;
-    });
-    if (step < 2) onPick?.(2);
+  const handleChunkClick = (idx: number) => {
+    if (step < 2) {
+      onPick?.(2);
+      return;
+    }
+    if (step === 2) {
+      if (idx === 3) {
+        setWifiDrop(false);
+        setOverride({ at: step, paused: false, savedCount: 4, done: true });
+        onPick?.(3);
+      } else if (isPaused && idx >= savedCount) {
+        setWifiDrop(false);
+        setOverride({ at: step, paused: false, savedCount: Math.max(2, idx + 1), done: false });
+      } else {
+        setOverride({ at: step, paused: !isPaused, savedCount: Math.max(2, idx + 1), done: false });
+      }
+    }
   };
 
   const handleCopyShare = () => {
@@ -116,20 +331,12 @@ export function UploadIntroScene({ at, onPick }: { at: number; onPick?: (idx: nu
     setTimeout(() => setCopied(false), 1600);
   };
 
-  const handlePreview = () => {
-    if (!isUploaded) return;
-    setPreviewed(true);
-    onPick?.(3);
-  };
-
-  const progressPct = isUploaded ? 100 : isPaused ? 60 : step === 2 ? 75 : 0;
-
   return (
     <div className={s.wrap}>
       <div className={s.goalBanner}>
-        <span className={s.goalTag}>User story</span>
+        <span className={s.goalTag}>Real app view</span>
         <span>
-          Walk step by step through how an everyday user hits an <b>email size limit</b>, picks a file in a <b>Cloud Uploader</b>, uploads it in small pieces that survive Wi-Fi drops, and sends a clean share link — try clicking inside the app too!
+          See how <b>Dropbox / Google Drive</b> works from your phone — pick <b>trip-4k.mp4 (2 GB)</b> from your Camera Roll, toggle <b>Wi-Fi Drop</b> or tap <b>Pause / Resume</b> on the chunks without restarting from 0%, and copy the share link from the Cloud Vault!
         </span>
       </div>
 
@@ -143,7 +350,7 @@ export function UploadIntroScene({ at, onPick }: { at: number; onPick?: (idx: nu
                 className={s.pillCompact}
                 aria-pressed={step === i}
                 onClick={() => {
-                  setResumedAt(null);
+                  setOverride(null);
                   onPick?.(i);
                 }}
               >
@@ -154,251 +361,446 @@ export function UploadIntroScene({ at, onPick }: { at: number; onPick?: (idx: nu
           <span className={s.stageBadge} data-tone="client">No jargon yet</span>
         </div>
 
-        <div className={s.appDemoGrid}>
-          {/* LEFT: Cloud Uploader Browser (drop.app) */}
+        <div className={s.uploadDemoGrid}>
+          {/* LEFT: CAMERA ROLL / PHONE UPLOADER */}
           <div
-            className={s.browserFrame}
-            data-focus={!focusPhone}
-            data-point-now={!focusPhone ? "" : undefined}
-            data-point-under={!focusPhone ? "" : undefined}
-            onClick={() => onPick?.(step === 3 ? 3 : 1)}
+            className={s.mobileDevice}
+            data-focus={!focusVault}
+            data-point-now={!focusVault ? "" : undefined}
+            data-point-under={!focusVault ? "" : undefined}
+            onClick={() => onPick?.(step === 0 ? 1 : step === 3 ? 2 : step)}
           >
-            <div className={s.browserBar}>
-              <div className={s.browserDots} aria-hidden="true">
-                <i />
-                <i />
-                <i />
-              </div>
-              <div className={s.browserUrl}>https://drop.app</div>
-            </div>
-
-            <div className={s.browserBody}>
-              <div className={s.appBrandRow}>
-                <div className={s.appBrand}>
-                  <img src="/icons/uploads/cloud-chunk.jpg" alt="drop.app icon" />
-                  <span>drop.app Uploader</span>
-                </div>
-                <span className={s.appStepHint}>
+            <div className={s.mobileNotch} aria-hidden="true" />
+            <div className={s.mobileScreen}>
+              <div className={s.mobileStatus}>
+                <span>9:41 · Camera Roll</span>
+                <span
+                  className={s.rolePill}
+                  data-tone={
+                    step === 0 || isPaused
+                      ? "bad"
+                      : isUploaded
+                        ? "online"
+                        : step === 2
+                          ? "ping"
+                          : undefined
+                  }
+                >
                   {step === 0
-                    ? "1 · Email Failed"
-                    : step === 1
-                      ? "2 · Dropzone Ready"
-                      : step === 2
-                        ? isPaused
-                          ? "Paused at 60%"
-                          : "3 · Uploading Pieces"
-                        : "4 · Link Ready"}
+                    ? "25 MB cap"
+                    : isPaused
+                      ? wifiDrop
+                        ? "Wi-Fi Off"
+                        : "Paused 50%"
+                      : isUploaded
+                        ? "Uploaded ✓"
+                        : step === 2
+                          ? `Sending · ${progressPct}%`
+                          : "Ready"}
                 </span>
               </div>
 
-              <div className={s.presetRow}>
-                <span className={s.presetLabel}>Pick a file:</span>
-                {INTRO_FILES.map((it, i) => (
-                  <button
-                    key={it.label}
-                    type="button"
-                    className={s.presetBtn}
-                    aria-pressed={fileIdx === i}
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      pickPreset(i);
-                    }}
-                  >
-                    {it.label}
-                  </button>
-                ))}
-              </div>
+              <MediaThumbCanvas
+                kind={activeFile.thumbKind}
+                fileName={activeFile.fileName}
+                size={activeFile.size}
+                meta={activeFile.meta}
+                step={step}
+                isPaused={isPaused}
+                isUploaded={isUploaded}
+                wifiDrop={wifiDrop}
+              />
 
-              {/* Dropzone / Status Panel */}
-              {step === 0 ? (
-                <div className={s.introErrorBox} role="status">
-                  <span className={s.introErrorHead}>⚠ Email bounced: &quot;File over 25 MB limit!&quot;</span>
-                  <span className={s.introErrorSub}>
-                    Trying to attach <b>{activeFile.fileName}</b> ({activeFile.size}) directly in email fails or freezes. Drop it into <b>drop.app</b> instead!
-                  </span>
+              <div className={s.bottomSheet}>
+                {/* Camera Roll file picker chips */}
+                <div className={s.fileChips} role="group" aria-label="Pick a file from Camera Roll">
+                  {INTRO_FILES.map((it, i) => (
+                    <button
+                      key={it.fileName}
+                      type="button"
+                      className={s.fileChip}
+                      aria-pressed={fileIdx === i}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        pickFile(i);
+                      }}
+                    >
+                      {it.chip}
+                    </button>
+                  ))}
                 </div>
-              ) : (
-                <div className={s.dropzoneBox} data-state={isUploaded ? "done" : isPaused ? "paused" : "ready"}>
-                  <div className={s.dropzoneTop}>
-                    <div className={s.dropFileMeta}>
-                      <b>{activeFile.fileName}</b>
-                      <span>{activeFile.kind} · {activeFile.size}</span>
-                    </div>
-                    <span className={s.dropStatusTag} data-tone={isUploaded ? "ok" : isPaused ? "bad" : "info"}>
-                      {isUploaded ? "✓ Safe & Ready" : isPaused ? "Wi-Fi Dropped · 60%" : step === 2 ? `Uploading · ${progressPct}%` : "Ready in dropzone"}
+
+                {/* Step 0: Email bounce card */}
+                {step === 0 && (
+                  <div className={s.phoneCallout} data-tone="bad" role="status">
+                    <b>⚠ Email bounced: over 25 MB limit</b>
+                    <span>
+                      Attaching <b>{activeFile.fileName}</b> ({activeFile.size}) fails or freezes. Send it through a Cloud Uploader instead!
                     </span>
                   </div>
-
-                  {step === 2 && (
-                    <div className={s.chunkMeterWrap}>
-                      <div className={s.chunkBarRow} aria-label="Segmented upload progress">
-                        {UPLOAD_CHUNKS.map((chunkLabel, ci) => {
-                          const chunkState = isUploaded
-                            ? "done"
-                            : isPaused
-                              ? ci < 2
-                                ? "done"
-                                : ci === 2
-                                  ? "paused"
-                                  : "todo"
-                              : ci < 3
-                                ? "done"
-                                : "active";
-                          return (
-                            <div key={chunkLabel} className={s.chunkSeg} data-state={chunkState}>
-                              <span>{chunkLabel}</span>
-                            </div>
-                          );
-                        })}
-                      </div>
-                      <div className={s.chunkCaption}>
-                        {isPaused
-                          ? "Chunks 1–2 are already saved! Resume picks up right at Chunk 3 — never restarts from 0%."
-                          : "Splitting into small pieces lets the upload fly smoothly and recover if Wi-Fi blinks."}
-                      </div>
-                    </div>
-                  )}
-
-                  {isUploaded && (
-                    <div className={s.shareResultRow}>
-                      <span className={s.shareDoneText}>✓ Uploaded safely — Copy Share Link</span>
-                      <div className={s.shareLinkBar}>
-                        <span className={s.shareLinkUrl}>{activeFile.shareUrl}</span>
-                        <button
-                          type="button"
-                          className={s.shareCopyBtn}
-                          data-copied={copied}
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            handleCopyShare();
-                          }}
-                        >
-                          {copied ? "Copied ✓" : "Copy Link"}
-                        </button>
-                      </div>
-                    </div>
-                  )}
-                </div>
-              )}
-
-              {/* Action controls row */}
-              <div className={s.uploadActionRow}>
-                {isPaused ? (
-                  <button
-                    type="button"
-                    className={s.uploadPrimaryBtn}
-                    data-hot="true"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      handleResume();
-                    }}
-                  >
-                    Resume →
-                  </button>
-                ) : (
-                  <button
-                    type="button"
-                    className={s.uploadPrimaryBtn}
-                    data-hot={step === 0 || step === 1}
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      handleUploadClick();
-                    }}
-                  >
-                    {isUploaded ? "Upload another →" : "Upload File →"}
-                  </button>
                 )}
 
-                <button
-                  type="button"
-                  className={s.wifiToggleBtn}
-                  aria-pressed={wifiDrop}
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    handleToggleWifi();
-                  }}
-                >
-                  {wifiDrop ? "Simulate Wi-Fi Drop: ON" : "Simulate Wi-Fi Drop"}
-                </button>
+                {/* Step 1: Ready to slice card */}
+                {step === 1 && (
+                  <div className={s.phoneCallout} data-tone="info">
+                    <b>{activeFile.fileName} · {activeFile.size}</b>
+                    <span>
+                      Selected from Camera Roll. Ready to slice into <b>4 tiny numbered pieces</b> so even shaky mobile Wi-Fi won&apos;t ruin it.
+                    </span>
+                  </div>
+                )}
+
+                {/* Step 2 & 3: Interactive clickable 1/4..4/4 chunk pills */}
+                {step >= 2 && (
+                  <div className={s.chunkControlCard} data-state={isUploaded ? "done" : isPaused ? "paused" : "active"}>
+                    <div className={s.chunkControlHead}>
+                      <span>{isUploaded ? "All 4 pieces delivered" : isPaused ? "Saved 2/4 — tap 3/4 to resume" : "Tap any chunk to pause / finish"}</span>
+                      <b>{progressPct}%</b>
+                    </div>
+                    <div className={s.chunkPillRow} role="group" aria-label="Interactive upload chunks">
+                      {CHUNK_IDS.map((cid, ci) => {
+                        const cState = isUploaded
+                          ? "done"
+                          : ci < savedCount
+                            ? isPaused && ci === savedCount
+                              ? "paused"
+                              : "done"
+                            : isPaused && ci === savedCount
+                              ? "paused"
+                              : !isPaused && ci === savedCount
+                                ? "active"
+                                : "todo";
+                        return (
+                          <button
+                            key={cid}
+                            type="button"
+                            className={s.chunkPillBtn}
+                            data-state={cState}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              handleChunkClick(ci);
+                            }}
+                          >
+                            <span>{cid}</span>
+                            <small>
+                              {cState === "done"
+                                ? "✓"
+                                : cState === "paused"
+                                  ? "⏸"
+                                  : cState === "active"
+                                    ? "↑"
+                                    : "·"}
+                            </small>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
+
+                {/* Controls: Primary action + Wi-Fi Drop toggle */}
+                <div className={s.phoneControlsRow}>
+                  <button
+                    type="button"
+                    className={s.phonePrimaryBtn}
+                    data-tone={isUploaded ? "ok" : isPaused ? "warn" : step === 1 ? "warn" : "dark"}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      if (step === 0) {
+                        onPick?.(1);
+                      } else if (step === 1) {
+                        onPick?.(2);
+                      } else {
+                        handleTogglePauseResume();
+                      }
+                    }}
+                  >
+                    {step === 0
+                      ? "Open Cloud Uploader →"
+                      : step === 1
+                        ? "Upload in Pieces →"
+                        : isUploaded
+                          ? "Upload Another ↺"
+                          : isPaused
+                            ? "Resume 3/4 →"
+                            : "Pause ⏸"}
+                  </button>
+
+                  <button
+                    type="button"
+                    className={s.wifiBtn}
+                    aria-pressed={wifiDrop}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      handleToggleWifi();
+                    }}
+                  >
+                    {wifiDrop ? "Wi-Fi Drop: ON" : "Wi-Fi Drop"}
+                  </button>
+                </div>
               </div>
             </div>
           </div>
 
-          {/* RIGHT: Recipient's Phone Preview */}
-          <div
-            className={s.phoneFrame}
-            data-focus={focusPhone}
-            data-point-now={focusPhone ? "" : undefined}
-            data-point-under={focusPhone ? "" : undefined}
-            onClick={() => onPick?.(isUploaded ? 3 : step === 0 ? 0 : 2)}
-          >
-            <div className={s.phoneNotch} aria-hidden="true" />
-            <div className={s.phoneScreen}>
-              <div className={s.phoneHeader}>
-                <span>Recipient&apos;s Phone</span>
-                <span>{isUploaded ? "Ready · Link" : "Waiting"}</span>
-              </div>
+          {/* MIDDLE: ANIMATED CHUNK UPLOAD BRIDGE */}
+          <div className={s.chunkBridge} aria-hidden="true">
+            <span
+              className={s.bridgeBadge}
+              data-tone={
+                step === 0
+                  ? "bad"
+                  : isPaused
+                    ? "bad"
+                    : isUploaded
+                      ? "ok"
+                      : step === 2
+                        ? "info"
+                        : "warn"
+              }
+            >
+              {step === 0
+                ? "Blocked"
+                : step === 1
+                  ? "4 Pieces"
+                  : isPaused
+                    ? "Paused"
+                    : isUploaded
+                      ? "4/4 ✓"
+                      : "Streaming"}
+            </span>
 
-              <div className={s.chatArea}>
-                <div className={s.incomingMsgCard} data-ready={isUploaded}>
-                  <div className={s.incomingSender}>From: You</div>
-                  {isUploaded ? (
-                    <>
-                      <div className={s.incomingText}>{activeFile.chatNote}</div>
-                      <div className={s.filePreviewCard}>
-                        <div className={s.filePreviewTop}>
-                          <b>{activeFile.fileName}</b>
-                          <span>{activeFile.size}</span>
-                        </div>
-                        <span className={s.filePreviewStatus}>✓ Ready to view or download!</span>
-                        <div className={s.filePreviewActions}>
-                          <button
-                            type="button"
-                            className={s.phoneActionBtn}
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              handlePreview();
-                            }}
-                          >
-                            {previewed ? "Opened ✓" : "Preview"}
-                          </button>
-                          <button
-                            type="button"
-                            className={s.phoneActionBtn}
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              handleCopyShare();
-                            }}
-                          >
-                            {copied ? "Copied ✓" : "Copy Link"}
-                          </button>
-                        </div>
-                      </div>
-                    </>
-                  ) : (
-                    <div className={s.waitingBox}>
-                      <span className={s.waitingTitle}>Waiting for file…</span>
-                      <span className={s.waitingSub}>
-                        {step === 0
-                          ? "No attachment arrived — the email bounced!"
-                          : isPaused
-                            ? "Upload paused at 60% — click Resume → to finish."
-                            : "Once the upload finishes, a clean download card pops up here."}
-                      </span>
-                    </div>
-                  )}
+            <svg className={s.bridgeSvg} viewBox="0 0 82 146">
+              {/* Guide rails */}
+              <path
+                d="M 6 73 L 76 73"
+                stroke={
+                  step === 0 || isPaused
+                    ? "#c96f62"
+                    : isUploaded
+                      ? "#244019"
+                      : "#1e3568"
+                }
+                strokeWidth="2.2"
+                strokeDasharray={isUploaded ? undefined : "4 3"}
+                fill="none"
+              />
+
+              {/* Step 0: Giant 2 GB block bouncing off red 25 MB gate */}
+              {step === 0 && (
+                <g>
+                  <line x1="48" y1="36" x2="48" y2="110" stroke="#a8402f" strokeWidth="2.6" strokeLinecap="round" />
+                  <rect x="28" y="20" width="40" height="15" rx="7.5" fill="#fce0dc" stroke="#a8402f" strokeWidth="1.2" />
+                  <text x="48" y="30" textAnchor="middle" fontSize="7.4" fontWeight="800" fill="#7c271b">25 MB</text>
+                  <g>
+                    <rect x="6" y="59" width="32" height="28" rx="6" fill="#fce0dc" stroke="#a8402f" strokeWidth="1.5" />
+                    <text x="22" y="76" textAnchor="middle" fontSize="8.5" fontWeight="800" fill="#7c271b">2 GB</text>
+                    <animateTransform
+                      attributeName="transform"
+                      type="translate"
+                      values="0 0; 6 0; 0 0"
+                      dur="1.4s"
+                      repeatCount="indefinite"
+                    />
+                  </g>
+                </g>
+              )}
+
+              {/* Step 1: Preview of 4 tidy pieces lined up */}
+              {step === 1 && (
+                <g>
+                  {CHUNK_IDS.map((cid, idx) => (
+                    <g key={cid} transform={`translate(${12 + (idx % 2) * 32}, ${42 + Math.floor(idx / 2) * 34})`}>
+                      <rect x="0" y="0" width="26" height="22" rx="6" fill="#fff3d6" stroke="#2a2622" strokeWidth="1.3" />
+                      <text x="13" y="14" textAnchor="middle" fontSize="8" fontWeight="800" fill="#6b4910">{cid}</text>
+                    </g>
+                  ))}
+                </g>
+              )}
+
+              {/* Step 2 Active: Tiny numbered pieces 1/4, 2/4, 3/4, 4/4 traveling smoothly! */}
+              {step === 2 && !isPaused && !isUploaded && (
+                <g>
+                  {CHUNK_IDS.map((cid, idx) => (
+                    <g key={cid}>
+                      <rect x="-13" y="-10" width="26" height="20" rx="5.5" fill={idx < 2 ? "#e2f2d7" : "#dfebf9"} stroke="#2a2622" strokeWidth="1.3" />
+                      <text x="0" y="3" textAnchor="middle" fontSize="7.8" fontWeight="800" fill={idx < 2 ? "#244019" : "#1e3568"}>
+                        {cid}
+                      </text>
+                      <animateMotion
+                        dur="2.8s"
+                        begin={`${-idx * 0.7}s`}
+                        repeatCount="indefinite"
+                        path={`M 8 ${44 + idx * 19} L 74 ${44 + idx * 19}`}
+                      />
+                    </g>
+                  ))}
+                </g>
+              )}
+
+              {/* Step 2 Paused: 1/4 & 2/4 safely crossed, 3/4 held mid-flight (no 0% reset!) */}
+              {step === 2 && isPaused && (
+                <g>
+                  <g transform="translate(50, 32)">
+                    <rect x="0" y="0" width="26" height="18" rx="5" fill="#e2f2d7" stroke="#244019" strokeWidth="1.2" />
+                    <text x="13" y="12" textAnchor="middle" fontSize="7.5" fontWeight="800" fill="#244019">1/4✓</text>
+                  </g>
+                  <g transform="translate(50, 54)">
+                    <rect x="0" y="0" width="26" height="18" rx="5" fill="#e2f2d7" stroke="#244019" strokeWidth="1.2" />
+                    <text x="13" y="12" textAnchor="middle" fontSize="7.5" fontWeight="800" fill="#244019">2/4✓</text>
+                  </g>
+                  <g transform="translate(26, 80)">
+                    <rect x="0" y="0" width="30" height="20" rx="6" fill="#fce0dc" stroke="#a8402f" strokeWidth="1.4" />
+                    <text x="15" y="13" textAnchor="middle" fontSize="7.8" fontWeight="800" fill="#7c271b">3/4 ⏸</text>
+                  </g>
+                  <g transform="translate(6, 106)">
+                    <rect x="0" y="0" width="26" height="18" rx="5" fill="#fff" stroke="#cfc4b4" strokeWidth="1.2" />
+                    <text x="13" y="12" textAnchor="middle" fontSize="7.5" fontWeight="800" fill="#6f665c">4/4</text>
+                  </g>
+                </g>
+              )}
+
+              {/* Step 3: All 4 pieces arrived + clean link pulse */}
+              {isUploaded && (
+                <g>
+                  <circle cx="41" cy="73" r="18" fill="#e2f2d7" stroke="#244019" strokeWidth="1.6" />
+                  <text x="41" y="76" textAnchor="middle" fontSize="11" fontWeight="800" fill="#244019">✓</text>
+                  <circle r="3.5" fill="#244019">
+                    <animateMotion dur="1.5s" repeatCount="indefinite" path="M 8 73 L 74 73" />
+                  </circle>
+                </g>
+              )}
+            </svg>
+
+            <span className={s.bridgeFoot}>
+              {step === 0
+                ? "Too big"
+                : step === 1
+                  ? "No freeze"
+                  : isPaused
+                    ? "No 0% reset"
+                    : isUploaded
+                      ? "Link live"
+                      : "Auto-retry"}
+            </span>
+          </div>
+
+          {/* RIGHT: CLOUD VAULT & SHAREABLE LINK CARD */}
+          <div
+            className={s.vaultDevice}
+            data-focus={focusVault}
+            data-point-now={focusVault ? "" : undefined}
+            data-point-under={focusVault ? "" : undefined}
+            onClick={() => onPick?.(step < 2 ? 2 : 3)}
+          >
+            <div className={s.vaultTopBar}>
+              <div className={s.vaultTitle}>
+                <img src="/icons/uploads/cloud-chunk.jpg" alt="Cloud Vault icon" />
+                <span>Cloud Vault</span>
+              </div>
+              <span
+                className={s.rolePill}
+                data-tone={isUploaded ? "online" : isPaused ? "bad" : step === 2 ? "ping" : undefined}
+              >
+                {isUploaded
+                  ? "Ready to share ✓"
+                  : isPaused
+                    ? "2/4 Safe"
+                    : step === 2
+                      ? `${savedCount}/4 Stored`
+                      : "Waiting"}
+              </span>
+            </div>
+
+            <div className={s.vaultBody}>
+              {/* Vault Chunk Locker Grid (1/4, 2/4, 3/4, 4/4) */}
+              <div className={s.vaultLocker} data-state={isUploaded ? "done" : isPaused ? "paused" : step === 0 ? "bad" : "idle"}>
+                <div className={s.vaultLockerHead}>
+                  <b>{activeFile.fileName}</b>
+                  <span>{isUploaded ? `${activeFile.size} · Merged ✓` : `${savedCount}/4 pieces in vault`}</span>
                 </div>
 
-                {!isUploaded && (
-                  <span className={step === 0 ? s.painBadge : s.waitBadge}>
-                    {step === 0 ? "⚠ Attachment rejected (25 MB cap)" : isPaused ? "⏸ Paused — saved 60% so far" : "⏳ Uploading in background…"}
-                  </span>
-                )}
+                <div className={s.vaultSlots}>
+                  {CHUNK_IDS.map((cid, ci) => {
+                    const arrived = isUploaded || (step === 2 && ci < savedCount);
+                    const waitingHere = step === 2 && isPaused && ci === savedCount;
+                    return (
+                      <div
+                        key={cid}
+                        className={s.vaultSlot}
+                        data-state={arrived ? "saved" : waitingHere ? "paused" : "empty"}
+                      >
+                        <b>{cid}</b>
+                        <span>{arrived ? "Safe ✓" : waitingHere ? "Waiting" : "Empty"}</span>
+                      </div>
+                    );
+                  })}
+                </div>
 
-                {isUploaded && (
-                  <span className={s.solvedBadge}>
-                    {previewed ? "✓ Playing crisp preview on phone!" : "✓ Virus-checked & ready — tap Preview!"}
+                <div className={s.vaultNote}>
+                  {step === 0
+                    ? "Nothing arrived — email rejected the giant attachment."
+                    : step === 1
+                      ? "4 numbered slots ready to catch pieces in any order."
+                      : isPaused
+                        ? "Pieces 1/4 & 2/4 are locked safe! Resume fills 3/4 & 4/4."
+                        : isUploaded
+                          ? "All 4 pieces stitched back together & scanned for safety ✓"
+                          : "Catching numbered pieces & verifying each one automatically…"}
+                </div>
+              </div>
+
+              {/* Shareable Link Card (Ready to share ✓) */}
+              <div className={s.shareCard} data-ready={isUploaded}>
+                <div className={s.shareCardHead}>
+                  <span>Shareable Link Card</span>
+                  <span className={s.shareStatusPill} data-ready={isUploaded}>
+                    {isUploaded ? "Ready to share ✓" : "Unlocks at 4/4"}
                   </span>
+                </div>
+
+                {isUploaded ? (
+                  <>
+                    <div className={s.shareLinkRow}>
+                      <span className={s.shareUrlText}>{activeFile.shareUrl}</span>
+                      <button
+                        type="button"
+                        className={s.shareActionBtn}
+                        data-copied={copied}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleCopyShare();
+                        }}
+                      >
+                        {copied ? "Copied ✓" : "Copy Link"}
+                      </button>
+                    </div>
+
+                    <div className={s.friendPreviewRow}>
+                      <div className={s.friendPreviewMeta}>
+                        <b>Friend opens in 1 tap</b>
+                        <span>{previewed ? "▶ Playing crisp preview — zero inbox clutter!" : activeFile.friendNote}</span>
+                      </div>
+                      <button
+                        type="button"
+                        className={s.previewChipBtn}
+                        data-opened={previewed}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setPreviewed((p) => !p);
+                        }}
+                      >
+                        {previewed ? "Opened ✓" : "Preview"}
+                      </button>
+                    </div>
+                  </>
+                ) : (
+                  <div className={s.shareWaitingNote}>
+                    {step === 0
+                      ? "Upload through the Cloud Vault to get a tiny link anyone can open."
+                      : isPaused
+                        ? "Tap Resume 3/4 → on the phone to finish and unlock the share link."
+                        : "As soon as piece 4/4 lands, a clean share link appears right here!"}
+                  </div>
                 )}
               </div>
             </div>

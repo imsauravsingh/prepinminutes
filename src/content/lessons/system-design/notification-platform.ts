@@ -117,33 +117,33 @@ export const notificationPlatformLesson: Lesson = {
             html: true,
             text:
               rpPill("Problem first · End-user view", "bad") +
-              rpFlow("Noisy spam + late login code", "User misses urgent alerts", "bad") +
+              rpFlow("Noisy spam + buried urgent alert", "User misses what matters", "bad") +
               rpCard(
                 "tip",
                 "Think of it like…",
-                "A <b>stuffed mailbox</b> where junk flyers bury your urgent bank letter — you only notice the important envelope after it is already too late!",
+                "A <b>stuffed mailbox</b> where junk flyers bury your urgent letter — you only notice the important envelope after it is already too late!",
               ) +
               rpCard(
                 "what",
                 "Why apps need a smart Notification System",
-                "Look at the lock screen on the right: without smart routing, repeated sale promos flood the phone while an urgent login code arrives 14 minutes late and expires. Press <b>Next</b> to fix it!",
+                "Look at the smartphone lock screen on the right: without smart routing, repeated sale promos pile up unread badges while an urgent low-battery alert arrives 14 minutes late and gets buried. Press <b>Next</b> to fix it!",
               ),
           },
           {
             label: "2 · Pick Event",
             html: true,
             text:
-              rpPill("User action · Event & preferences", "info") +
-              rpFlow("Pick Login Code, Order, or Sale", "Check Promo Mute setting", "ok") +
+              rpPill("User action · Event & channel", "info") +
+              rpFlow("Pick an app event", "Choose Push, SMS, or Email", "ok") +
               rpCard(
                 "tip",
                 "Think of it like…",
-                "Sorting notes at a <b>front desk</b>: urgent security keys go by express text, package updates go by quick tap, and sales flyers respect a Do Not Disturb sign!",
+                "Sorting notes at a <b>front desk</b>: urgent warnings tap you right away, friend messages ping by text, and news briefings wait neatly in your inbox!",
               ) +
               rpCard(
                 "what",
-                "What the app checks before sending",
-                "Inside <b>alerts.app</b> on the left, pick any event (<b>Login Code</b>, <b>Order Shipped</b>, or <b>Flash Sale</b>) and try flipping <b>Promo Mute ON/OFF</b>. The app checks what kind of alert it is and whether the user opted out before ringing their phone.",
+                "What the app decides before sending",
+                "Inside the <b>Event Trigger App</b> on the left, tap any real event (<b>Order Shipped</b>, <b>Low Battery</b>, <b>Breaking News</b>, or <b>Friend Message</b>) and pick <b>Push</b>, <b>SMS (Short Message Service)</b>, or <b>Email</b>. You can also flip <b>Do Not Disturb</b> on the phone!",
               ),
           },
           {
@@ -151,7 +151,7 @@ export const notificationPlatformLesson: Lesson = {
             html: true,
             text:
               rpPill("Issue resolved · Right channel", "ok") +
-              rpFlow("Send Alert → Smart channel", "Clean banner (or muted promo)", "ok") +
+              rpFlow("Live delivery bridge", "Crisp banner slides onto lock screen", "ok") +
               rpCard(
                 "tip",
                 "Think of it like…",
@@ -160,7 +160,7 @@ export const notificationPlatformLesson: Lesson = {
               rpCard(
                 "what",
                 "How the problem is now solved",
-                "Look at the friend's phone now: a <b>Login Code</b> arrives immediately as an SMS (Short Message Service) text, an <b>Order Shipped</b> update pops up as a clean Push banner, and a <b>Flash Sale</b> stays quietly muted when <b>Promo Mute</b> is ON.",
+                "Watch the alert travel across the live bridge onto the smartphone lock screen with its app badge, timestamp, and unread counter. Turn <b>Do Not Disturb ON</b> at the top of the phone to see how quiet hours hold alerts without buzzing you.",
               ),
           },
           {
@@ -168,16 +168,16 @@ export const notificationPlatformLesson: Lesson = {
             html: true,
             text:
               rpPill("End payoff · Delivered in 2s", "warn") +
-              rpFlow("Friend taps phone banner", "Opens straight to code or order", "ok") +
+              rpFlow("Tap the lock-screen banner", "Opens straight to the right screen", "ok") +
               rpCard(
                 "tip",
                 "Think of it like…",
-                "A <b>shortcut door</b> straight to the exact room you need — one tap takes you right to your login code or live delivery map with zero hunting!",
+                "A <b>shortcut door</b> straight to the exact room you need — one tap takes you right to your delivery map, battery switch, story, or friend chat!",
               ) +
               rpCard(
                 "what",
                 "What happens when the user taps",
-                "The alert shows <b>Delivered in 2s</b> on the left, and tapping the lock-screen banner opens directly to the code or order tracker. Everyday apps like <b>WhatsApp</b>, <b>Uber</b>, <b>Amazon</b>, and <b>Banking Apps</b> rely on this exact experience.",
+                "The event card confirms <b>Delivered in 2s</b>, the unread badge clears to zero, and tapping the lock-screen banner jumps straight into the app. Everyday apps like <b>WhatsApp</b>, <b>Uber</b>, <b>Amazon</b>, and <b>Banking Apps</b> rely on this exact experience.",
               ),
           },
         ],

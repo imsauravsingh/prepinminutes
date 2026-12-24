@@ -98,7 +98,7 @@ export const gamingLeaderboardLesson: Lesson = {
             html: true,
             text:
               rpPill("Problem first · Player view", "bad") +
-              rpFlow("Your score: 1,420 pts", "No rank · No idea who is #1", "bad") +
+              rpFlow("Your score: 1,420 pts (#42)", "No live podium · No idea who is #1", "bad") +
               rpCard(
                 "tip",
                 "Think of it like…",
@@ -107,7 +107,7 @@ export const gamingLeaderboardLesson: Lesson = {
               rpCard(
                 "what",
                 "Why games need a live leaderboard",
-                "Look at the phone on the right: seeing only your own raw points (<b>1,420 pts</b>) feels flat and lonely. Players want to know where they stand, who is #1, and whether they just beat their friends. Press <b>Next</b> or click <b>+250 pts Win →</b>!",
+                "Look at the phone on the right: seeing only your own raw points (<b>1,420 pts</b>) feels flat and lonely. Players want to know where they stand, who holds the #1 crown, and whether they just beat their friends. Press <b>Next</b> or tap <b>+250 pts Combo ★</b>!",
               ),
           },
           {
@@ -115,16 +115,16 @@ export const gamingLeaderboardLesson: Lesson = {
             html: true,
             text:
               rpPill("Player action · Match finished", "info") +
-              rpFlow("Win a match (+250 pts)", "Score jumps 1,420 → 1,670 pts", "ok") +
+              rpFlow("Win a match (+250 pts Combo)", "Score jumps 1,420 → 1,670 pts", "ok") +
               rpCard(
                 "tip",
                 "Think of it like…",
-                "Scoring a goal at a bowling alley — the overhead screen lights up immediately and adds your new points before you even sit back down!",
+                "Scoring a strike at a bowling alley — the overhead screen lights up with stars and adds your new points before you even sit back down!",
               ) +
               rpCard(
                 "what",
                 "What happens the moment you win",
-                "You finish a match in <b>SkyQuest</b> and earn <b>+250 points</b>. Your total climbs from <b>1,420</b> to <b>1,670 pts</b> right away — try switching between <b>Racing</b>, <b>Trivia</b>, and <b>Battle</b>, or tap <b>+250 pts Win →</b> again!",
+                "You finish a match on the left phone and trigger a <b>+250 pts Combo</b> star burst. Your total climbs from <b>1,420</b> to <b>1,670 pts</b> right away — try switching between <b>Racing</b>, <b>Trivia</b>, and <b>Battle</b>, or tap <b>+100 pts Win</b> and <b>+250 pts Combo ★</b>!",
               ),
           },
           {
@@ -132,16 +132,16 @@ export const gamingLeaderboardLesson: Lesson = {
             html: true,
             text:
               rpPill("Instant payoff · Rank updated", "ok") +
-              rpFlow("1,670 pts recorded", "Rank jumped #7 → #2 live!", "ok") +
+              rpFlow("1,670 pts synced live", "Rank jumped #42 → #3 onto the podium!", "ok") +
               rpCard(
                 "tip",
                 "Think of it like…",
-                "A <b>magnetic scoreboard on a wall</b> where your nameplate slides straight past five friends into the #2 silver spot the second your match ends!",
+                "A <b>magnetic scoreboard on a wall</b> where your nameplate rockets straight up onto the bronze trophy podium the second your match ends!",
               ) +
               rpCard(
                 "what",
                 "Why instant ranking feels so addictive",
-                "Look at the phone now: you didn't have to wait until midnight for a daily refresh. You immediately see <b>#2 You 🥈</b> climb above Leo and Sam — that instant feedback keeps players coming back for one more round.",
+                "Look at the leaderboard phone on the right: you didn't have to wait until midnight for a daily refresh. Your <b>YOU</b> card immediately jumps <b>#42 → #3 🥉</b> onto the trophy podium — that instant feedback keeps players coming back for one more round.",
               ),
           },
           {
@@ -149,7 +149,7 @@ export const gamingLeaderboardLesson: Lesson = {
             html: true,
             text:
               rpPill("Friendly competition · Nearby rivals", "warn") +
-              rpFlow("#1 Maya (1,720) vs #2 You (1,670)", "Only 50 pts to take #1!", "ok") +
+              rpFlow("#2 Leo (1,720) vs #3 You (1,670)", "Only 50 pts to pass Leo for #2!", "ok") +
               rpCard(
                 "tip",
                 "Think of it like…",
@@ -158,7 +158,7 @@ export const gamingLeaderboardLesson: Lesson = {
               rpCard(
                 "what",
                 "Friends Only vs Global Top",
-                "Toggle <b>Friends Only</b> and <b>Global Top</b> on the left, or tap <b>+250 pts Win →</b> again to overtake Maya for <b>#1 🏆</b>! Games and apps like <code>Fortnite</code>, <code>Clash Royale</code>, <code>Duolingo</code>, and <code>Strava</code> use this exact loop.",
+                "Toggle <b>Friends Only</b> and <b>Global Top</b> on the left phone, or tap <b>+100 pts Win</b> and <b>+250 pts Combo ★</b> to pass Leo and overtake Maya for the <b>#1 👑 Crown</b>! Apps like <code>Fortnite</code>, <code>Clash Royale</code>, <code>Duolingo</code>, and <code>Strava</code> use this exact loop.",
               ),
           },
         ],

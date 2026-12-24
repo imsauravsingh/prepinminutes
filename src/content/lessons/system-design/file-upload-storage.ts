@@ -84,7 +84,7 @@ export const fileUploadStorageLesson: Lesson = {
             html: true,
             text:
               rpPill("Problem first · End-user view", "bad") +
-              rpFlow("Attach 2 GB video to email", "Bounced · Over 25 MB limit!", "bad") +
+              rpFlow("Attach trip-4k.mp4 (2 GB) to email", "Bounced · Over 25 MB limit!", "bad") +
               rpCard(
                 "tip",
                 "Think of it like…",
@@ -93,15 +93,15 @@ export const fileUploadStorageLesson: Lesson = {
               rpCard(
                 "what",
                 "Why a user needs a File Upload Service",
-                "Everyday email and chat apps reject large files (usually over 25 MB) and lose all progress if your Wi-Fi blinks halfway through. Look at the red bounce error in the uploader and the waiting phone on the right — press <b>Next</b> to fix it!",
+                "Everyday email and chat apps reject large files (usually over 25 MB) and lose all progress if your Wi-Fi blinks halfway through. Look at the red bounce error on the phone uploader and the empty Cloud Vault on the right — press <b>Next</b> to fix it!",
               ),
           },
           {
             label: "2 · Pick a File",
             html: true,
             text:
-              rpPill("User action · Drag & drop", "info") +
-              rpFlow("Drop photo, report, or 2 GB video", "Ready in drop.app dropzone", "ok") +
+              rpPill("User action · Camera Roll", "info") +
+              rpFlow("Pick trip-4k.mp4 (2 GB) from phone", "Ready to split into 4 pieces", "ok") +
               rpCard(
                 "tip",
                 "Think of it like…",
@@ -110,7 +110,7 @@ export const fileUploadStorageLesson: Lesson = {
               rpCard(
                 "what",
                 "What the user does first",
-                "Pick any file preset on the left (a 2 MB photo, a 40 MB report, or a 2 GB vacation video) and click <b>Upload File →</b>. The app prepares your file in the dropzone so it can travel safely to cloud storage.",
+                "Pick any file in the Camera Roll on the left (<code>trip-4k.mp4 · 2 GB</code>, a 40 MB report, or a 2 MB photo) and tap <b>Upload in Pieces →</b>. The app prepares your file to travel safely into the Cloud Vault.",
               ),
           },
           {
@@ -118,7 +118,7 @@ export const fileUploadStorageLesson: Lesson = {
             html: true,
             text:
               rpPill("Resilient upload · Small pieces", "warn") +
-              rpFlow("Split into Chunks 1..4", "Wi-Fi drops at 60% → Resume cleanly!", "ok") +
+              rpFlow("Send pieces 1/4 → 4/4", "Wi-Fi drops at 50% → Resume at 3/4!", "ok") +
               rpCard(
                 "tip",
                 "Think of it like…",
@@ -127,7 +127,7 @@ export const fileUploadStorageLesson: Lesson = {
               rpCard(
                 "what",
                 "How the upload survives bad Wi-Fi",
-                "Instead of sending one giant fragile stream, the uploader breaks the file into small pieces. Try turning on <b>Simulate Wi-Fi Drop</b> — it pauses at 60% and lets you click <b>Resume →</b> right where you left off!",
+                "Instead of sending one giant fragile stream, the phone splits the file into numbered pieces (<code>1/4</code> to <code>4/4</code>). Try toggling <b>Wi-Fi Drop</b> or tapping <b>Pause / Resume</b> — pieces <code>1/4</code> and <code>2/4</code> stay saved in the Cloud Vault, so you never restart from 0%!",
               ),
           },
           {
@@ -144,7 +144,7 @@ export const fileUploadStorageLesson: Lesson = {
               rpCard(
                 "what",
                 "What happens when the upload finishes",
-                "The file is scanned for viruses, saved safely, and turned into a clean share link. Look at the recipient&apos;s phone on the right: tap <b>Preview</b> or <b>Copy Link</b>! Apps like <code>Google Drive</code>, <code>Dropbox</code>, <code>iCloud</code>, and <code>WeTransfer</code> work the exact same way.",
+                "All 4 pieces snap together in the <b>Cloud Vault</b>, get checked for safety, and turn into a <b>Ready to share ✓</b> link. Tap <b>Copy Link</b> or <b>Preview</b> on the right! Apps like <code>Google Drive</code>, <code>Dropbox</code>, <code>iCloud</code>, and <code>WeTransfer</code> work the exact same way.",
               ),
           },
         ],

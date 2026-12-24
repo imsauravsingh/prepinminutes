@@ -742,204 +742,260 @@
   line-height: 1.35;
 }
 
-/* ---------- Step 1: Interactive Cinema Seat Picker + Phone E-Ticket ---------- */
-.appDemoGrid {
+/* ---------- Step 1: Dual-Phone Concert Seat-Map ↔ Hold Bridge ↔ Digital Ticket Pass ---------- */
+.dualPhoneGrid {
   display: grid;
-  grid-template-columns: minmax(0, 1.32fr) minmax(0, 0.92fr);
-  gap: 14px;
+  grid-template-columns: minmax(0, 1.06fr) 58px minmax(0, 0.96fr);
+  gap: 8px;
   align-items: stretch;
 }
 
-.browserFrame {
-  border: 2px solid #2a2622;
-  border-radius: 15px;
-  background: #fff;
-  box-shadow: 3px 4px 0 #2a2622;
-  overflow: hidden;
+.mobileDevice {
+  border: 2.2px solid #2a2622;
+  border-radius: 26px;
+  background: #2a2622;
+  padding: 7px;
   display: flex;
   flex-direction: column;
-  transition: box-shadow 0.16s ease, border-color 0.16s ease;
+  box-shadow: 3px 4px 0 #2a2622;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease;
+  cursor: pointer;
 }
 
-.browserFrame[data-focus="true"] {
+.mobileDevice[data-focus="true"] {
   border-color: #1e3568;
   box-shadow: 3px 4px 0 #1e3568;
 }
 
-.browserBar {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 7px 11px;
-  background: #f5efe6;
-  border-bottom: 1.5px solid #2a2622;
+.mobileDevice[data-wallet="true"][data-focus="true"] {
+  border-color: #244019;
+  box-shadow: 3px 4px 0 #244019;
 }
 
-.browserDots {
-  display: flex;
-  gap: 5px;
-}
-
-.browserDots i {
-  width: 8px;
-  height: 8px;
+.mobileNotch {
+  width: 58px;
+  height: 5px;
   border-radius: 999px;
-  border: 1px solid #2a2622;
-  background: #fff;
-  display: block;
+  background: #4e4943;
+  margin: 1px auto 6px;
 }
 
-.browserDots i:nth-child(1) {
-  background: #f7b3a9;
-}
-.browserDots i:nth-child(2) {
-  background: #f9db97;
-}
-.browserDots i:nth-child(3) {
-  background: #b7dda1;
-}
-
-.browserUrl {
+.mobileScreen {
   flex: 1;
   background: #fff;
-  border: 1.2px solid #d7cbba;
-  border-radius: 999px;
-  padding: 2px 10px;
-  font-size: 10.5px;
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-weight: 700;
-  color: #4f473f;
-}
-
-.browserBody {
-  padding: 12px 13px;
+  border-radius: 19px;
+  overflow: hidden;
   display: flex;
   flex-direction: column;
-  gap: 9px;
-  flex: 1;
 }
 
-.appBrandRow {
+.mobileStatus {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
-}
-
-.appBrand {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  font-size: 13px;
-  font-weight: 800;
-  color: #2a2622;
-}
-
-.appBrand img {
-  width: 28px;
-  height: 28px;
-  object-fit: contain;
-  mix-blend-mode: multiply;
-}
-
-.appStepHint {
+  padding: 5px 11px;
   font-size: 9.8px;
   font-weight: 800;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  padding: 2px 8px;
+  color: #2a2622;
+  background: #faf6ef;
+  border-bottom: 1.2px solid #e7ddd0;
+}
+
+.rolePill {
+  font-size: 9px;
+  font-weight: 800;
+  padding: 1.5px 7px;
   border-radius: 999px;
-  border: 1.2px solid #9bbbe8;
+  border: 1.1px solid #2a2622;
+  background: #dfebf9;
+  color: #1e3568;
+  white-space: nowrap;
+}
+
+.rolePill[data-tone="online"] {
+  background: #e2f2d7;
+  color: #244019;
+}
+
+.rolePill[data-tone="ping"] {
+  background: #fff3d6;
+  color: #6b4910;
+}
+
+.rolePill[data-tone="bad"] {
+  background: #fce0dc;
+  border-color: #a8402f;
+  color: #7c271b;
+}
+
+.rolePill[data-tone="info"] {
   background: #dfebf9;
   color: #1e3568;
 }
 
-.screenArc {
-  text-align: center;
-  font-size: 9.5px;
-  font-weight: 800;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: #6f665c;
-  padding: 4px 8px;
-  border-radius: 999px 999px 6px 6px;
-  border: 1.3px solid #d6cfc4;
-  border-bottom: 2.5px solid #2a2622;
-  background: #fbfaf7;
+.eventHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 7px 10px 6px;
+  background: #fff;
+  border-bottom: 1.2px dashed #e5dac9;
 }
 
-.seatGrid {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+.eventTitleBlock {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.2;
+}
+
+.eventTitleBlock b {
+  font-size: 11.4px;
+  font-weight: 900;
+  color: #2a2622;
+}
+
+.eventTitleBlock small {
+  font-size: 8.8px;
+  font-weight: 700;
+  color: #6f665c;
+}
+
+.eventPriceChip {
+  font-size: 9.6px;
+  font-weight: 900;
+  padding: 2.5px 8px;
+  border-radius: 999px;
+  border: 1.2px solid #2a2622;
+  background: #fff3d6;
+  color: #6b4910;
+  white-space: nowrap;
+}
+
+.stageCanvasWrap {
+  padding: 6px 10px 8px;
+  background: #fbfaf7;
+  border-bottom: 1.3px solid #e7ddd0;
+  display: flex;
+  flex-direction: column;
   gap: 7px;
 }
 
-.seatBtn {
-  border: 1.6px solid #2a2622;
-  border-radius: 10px;
-  padding: 7px 4px;
-  background: #fff;
-  color: #2a2622;
+.stageArcSvg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.seatMapGrid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 5.5px;
+}
+
+.seatTile {
+  position: relative;
+  border: 1.5px solid #7ea862;
+  border-bottom-width: 3px;
+  border-radius: 9px 9px 6px 6px;
+  padding: 5px 2px 4px;
+  background: #f4fbf0;
+  color: #244019;
   cursor: pointer;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 2px;
-  font-size: 11px;
-  font-weight: 800;
-  transition: transform 120ms ease, background-color 140ms ease, box-shadow 140ms ease;
+  gap: 1px;
+  transition: transform 120ms ease, background-color 140ms ease, box-shadow 140ms ease, border-color 140ms ease;
 }
 
-.seatBtn small {
-  font-size: 8.6px;
-  font-weight: 700;
-  color: #5b534a;
-}
-
-.seatBtn:hover:not(:disabled) {
+.seatTile:hover:not(:disabled) {
   background: #dfebf9;
+  border-color: #1e3568;
+  color: #1e3568;
   transform: translateY(-1px);
   box-shadow: 1.5px 2px 0 #2a2622;
 }
 
-.seatBtn[data-state="taken"] {
+.seatCode {
+  font-size: 10.6px;
+  font-weight: 900;
+  line-height: 1.1;
+}
+
+.seatSub {
+  font-size: 7.9px;
+  font-weight: 800;
+  line-height: 1.1;
+  opacity: 0.88;
+}
+
+.seatTile[data-state="sold"] {
   background: #f1ece3;
   border-color: #c8bfb2;
   color: #8b8175;
   cursor: not-allowed;
 }
 
-.seatBtn[data-state="clash"] {
+.seatTile[data-state="picked"] {
+  background: #dfebf9;
+  border-color: #1e3568;
+  color: #1e3568;
+  box-shadow: 0 0 0 2px rgba(30, 53, 104, 0.18), 1.5px 2px 0 #1e3568;
+}
+
+.seatTile[data-state="clash"] {
   background: #fce0dc;
   border-color: #a8402f;
   color: #7c271b;
-  box-shadow: 0 0 0 2.5px rgba(168, 64, 47, 0.22), 2px 2px 0 #a8402f;
+  box-shadow: 0 0 0 2.5px rgba(168, 64, 47, 0.22), 1.5px 2px 0 #a8402f;
 }
 
-.seatBtn[data-state="clash"] small {
-  color: #7c271b;
-}
-
-.seatBtn[data-state="held"] {
+.seatTile[data-state="held"] {
   background: #fff3d6;
   border-color: #b7852b;
   color: #6b4910;
-  box-shadow: 0 0 0 2.5px rgba(183, 133, 43, 0.24), 2px 2px 0 #2a2622;
+  box-shadow: 0 0 0 2.5px rgba(183, 133, 43, 0.24), 1.5px 2px 0 #2a2622;
 }
 
-.seatBtn[data-state="held"] small {
-  color: #6b4910;
-}
-
-.seatBtn[data-state="booked"] {
+.seatTile[data-state="yours"] {
   background: #e2f2d7;
   border-color: #244019;
   color: #244019;
-  box-shadow: 2px 2px 0 #244019;
+  box-shadow: 1.5px 2px 0 #244019;
 }
 
-.seatBtn[data-state="booked"] small {
-  color: #244019;
+.clashAvatars {
+  position: absolute;
+  top: -9px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  z-index: 2;
+  white-space: nowrap;
+}
+
+.fanTagYou,
+.fanTagSam {
+  font-style: normal;
+  font-size: 7.5px;
+  font-weight: 900;
+  padding: 1px 4.5px;
+  border-radius: 999px;
+  border: 1.1px solid #2a2622;
+  line-height: 1.15;
+}
+
+.fanTagYou {
+  background: #dfebf9;
+  color: #1e3568;
+}
+
+.fanTagSam {
+  background: #fce0dc;
+  color: #7c271b;
 }
 
 .seatLegendRow {
@@ -948,7 +1004,7 @@
   justify-content: space-between;
   gap: 6px;
   flex-wrap: wrap;
-  font-size: 9.6px;
+  font-size: 8.9px;
   font-weight: 700;
   color: #5b534a;
 }
@@ -960,238 +1016,505 @@
 }
 
 .seatSwatch {
-  width: 10px;
-  height: 10px;
+  width: 9px;
+  height: 9px;
   border-radius: 3px;
   border: 1.2px solid #2a2622;
 }
 
-.statusBox {
-  border: 1.5px dashed #244019;
-  border-radius: 11px;
-  background: #f3f9ee;
-  padding: 8px 10px;
+.phoneSheet {
+  padding: 8px 10px 10px;
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  margin-top: auto;
+  gap: 7px;
+  flex: 1;
+  background: #fff;
+  justify-content: space-between;
 }
 
-.statusBox[data-tone="bad"] {
+.sheetCard {
+  border: 1.5px solid #2a2622;
+  border-radius: 11px;
+  padding: 7px 9px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  background: #fbfaf7;
+}
+
+.sheetCard b {
+  font-size: 10.4px;
+  font-weight: 900;
+  color: #2a2622;
+}
+
+.sheetCard span {
+  font-size: 9.4px;
+  line-height: 1.35;
+  color: #4f473f;
+}
+
+.sheetCard[data-tone="bad"] {
   border-color: #a8402f;
   background: #fdf3f1;
+}
+
+.sheetCard[data-tone="bad"] b {
   color: #7c271b;
 }
 
-.statusBox[data-tone="warn"] {
+.sheetCard[data-tone="info"] {
+  border-color: #9bbbe8;
+  background: #f2f7fd;
+}
+
+.sheetCard[data-tone="info"] b {
+  color: #1e3568;
+}
+
+.sheetCard[data-tone="warn"] {
   border-color: #b7852b;
   background: #fff9eb;
+}
+
+.sheetCard[data-tone="warn"] b {
   color: #6b4910;
 }
 
-.statusHead {
+.sheetCard[data-tone="ok"] {
+  border-color: #244019;
+  background: #f3f9ee;
+}
+
+.sheetCard[data-tone="ok"] b {
+  color: #244019;
+}
+
+.phoneBtn {
+  width: 100%;
+  padding: 7px 10px;
+  border-radius: 10px;
+  border: 1.5px solid #2a2622;
+  background: #2a2622;
+  color: #fff;
+  font-size: 10.8px;
+  font-weight: 800;
+  cursor: pointer;
+  text-align: center;
+  box-shadow: 1.5px 2px 0 rgba(42, 38, 34, 0.25);
+}
+
+.phoneBtn[data-tone="ok"] {
+  background: #e2f2d7;
+  color: #244019;
+}
+
+.phoneBtn[data-tone="warn"] {
+  background: #fff3d6;
+  color: #6b4910;
+}
+
+.phoneBtn:active {
+  transform: translate(1px, 1px);
+}
+
+/* Middle Live Hold Timer Bridge */
+.holdBridge {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  color: #4f473f;
+}
+
+.bridgePill,
+.bridgeSubPill {
+  font-size: 8.6px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  text-align: center;
+  padding: 2px 5.5px;
+  border-radius: 999px;
+  border: 1.2px solid #d5cab9;
+  background: #fff;
+  color: #4f473f;
+  white-space: nowrap;
+}
+
+.bridgePill[data-tone="pain"] {
+  border-color: #a8402f;
+  background: #fce0dc;
+  color: #7c271b;
+}
+
+.bridgePill[data-tone="info"] {
+  border-color: #9bbbe8;
+  background: #dfebf9;
+  color: #1e3568;
+}
+
+.bridgePill[data-tone="warn"] {
+  border-color: #b7852b;
+  background: #fff3d6;
+  color: #6b4910;
+}
+
+.bridgePill[data-tone="ok"] {
+  border-color: #244019;
+  background: #e2f2d7;
+  color: #244019;
+}
+
+/* Right Phone: Checkout Hold & Perforated Digital Ticket Pass */
+.walletBody {
+  flex: 1;
+  background: #f5f0e7;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.walletStack {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.clashPairGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px;
+}
+
+.clashMiniTicket {
+  border: 1.6px solid #a8402f;
+  border-radius: 11px;
+  background: #fff;
+  padding: 8px 7px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  box-shadow: 2px 2px 0 rgba(168, 64, 47, 0.22);
+}
+
+.clashMiniHead {
+  width: 100%;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
-  font-size: 11.2px;
+  font-size: 8.5px;
+  color: #7c271b;
+}
+
+.clashMiniSeat {
+  font-size: 12.2px;
+  font-weight: 900;
+  color: #2a2622;
+}
+
+.clashMiniTicket small {
+  font-size: 8.6px;
+  font-weight: 700;
+  color: #a8402f;
+}
+
+.clashBanner {
+  border: 1.5px dashed #a8402f;
+  border-radius: 11px;
+  background: #fdf3f1;
+  padding: 8px 9px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  text-align: center;
+}
+
+.clashBanner b {
+  font-size: 10.6px;
+  color: #7c271b;
+}
+
+.clashBanner span {
+  font-size: 9.4px;
+  line-height: 1.35;
+  color: #5b534a;
+}
+
+.previewPassCard {
+  border: 1.6px solid #1e3568;
+  border-radius: 13px;
+  background: #fff;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  box-shadow: 2px 3px 0 rgba(30, 53, 104, 0.18);
+}
+
+.previewPassHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 11.4px;
+  color: #1e3568;
+}
+
+.previewPassHead span {
+  font-size: 10.2px;
+  font-weight: 900;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: #dfebf9;
+  border: 1.1px solid #1e3568;
+}
+
+.previewPassMeta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 9.6px;
+  font-weight: 700;
+  color: #4f473f;
+}
+
+.fanRaceStrip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 5px;
+  padding-top: 6px;
+  border-top: 1.2px dashed #d7cbba;
+  font-size: 8.8px;
   font-weight: 800;
 }
 
-.statusSub {
-  font-size: 10.4px;
-  font-weight: 600;
+.fanRaceWin {
+  padding: 2px 6px;
+  border-radius: 999px;
+  background: #e2f2d7;
+  color: #244019;
+  border: 1px solid #9ec57f;
+}
+
+.fanRaceWait {
+  padding: 2px 6px;
+  border-radius: 999px;
+  background: #f5f0e7;
+  color: #6f665c;
+  border: 1px solid #d7cbba;
+}
+
+.walletHintBox {
+  border: 1.4px dashed #b9ae9e;
+  border-radius: 11px;
+  background: #fff;
+  padding: 8px 10px;
+  text-align: center;
+  font-size: 9.6px;
   line-height: 1.38;
   color: #4f473f;
 }
 
-.holdBarTrack {
-  width: 100%;
-  height: 9px;
-  border-radius: 999px;
-  background: #f1e6cf;
-  border: 1.2px solid #b7852b;
-  overflow: hidden;
-}
-
-.holdBarFill {
-  height: 100%;
-  width: 82%;
-  border-radius: 999px;
-  background: #e5ae3c;
-  transition: width 0.25s ease;
-}
-
-.actionBtn {
-  align-self: flex-start;
-  padding: 5px 12px;
-  border-radius: 9px;
-  border: 1.5px solid #2a2622;
-  background: #e2f2d7;
-  color: #244019;
-  font-size: 11px;
-  font-weight: 800;
-  cursor: pointer;
-  box-shadow: 2px 2px 0 #2a2622;
-}
-
-.actionBtn[data-hot="true"] {
-  background: #fff3d6;
-  color: #6b4910;
-  box-shadow: 0 0 0 3px rgba(183, 133, 43, 0.25), 2px 2px 0 #2a2622;
-}
-
-.actionBtn:active {
-  transform: translate(1px, 1px);
-  box-shadow: 1px 1px 0 #2a2622;
-}
-
-/* Right: Buyer's Phone E-Ticket Mockup */
-.phoneFrame {
-  border: 2px solid #2a2622;
-  border-radius: 22px;
-  background: #2a2622;
-  padding: 8px;
-  display: flex;
-  flex-direction: column;
-  box-shadow: 3px 4px 0 #2a2622;
-  transition: border-color 0.16s ease, box-shadow 0.16s ease;
-}
-
-.phoneFrame[data-focus="true"] {
-  border-color: #244019;
-  box-shadow: 3px 4px 0 #244019;
-}
-
-.phoneNotch {
-  width: 56px;
-  height: 5px;
-  border-radius: 999px;
-  background: #4f4a44;
-  margin: 0 auto 7px;
-}
-
-.phoneScreen {
-  flex: 1;
-  background: #f4efe6;
-  border-radius: 15px;
-  overflow: hidden;
-  display: flex;
-  flex-direction: column;
-}
-
-.phoneHeader {
-  background: #dfebf9;
-  border-bottom: 1.4px solid #2a2622;
-  padding: 6px 10px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  font-size: 10.6px;
-  font-weight: 800;
-  color: #1e3568;
-}
-
-.ticketArea {
-  flex: 1;
+/* Step 2: Hold Timer Checkout Card */
+.holdTimerCard {
+  border: 1.7px solid #b7852b;
+  border-radius: 14px;
+  background: #fff;
   padding: 10px;
   display: flex;
   flex-direction: column;
   gap: 8px;
+  box-shadow: 2px 3px 0 rgba(183, 133, 43, 0.25);
+}
+
+.holdRingWrap {
+  display: flex;
   justify-content: center;
 }
 
-.ticketWaiting {
-  border: 1.5px dashed #b9ae9e;
-  border-radius: 13px;
-  background: #fff;
-  padding: 14px 11px;
-  text-align: center;
+.holdRingSvg {
+  width: 84px;
+  height: 84px;
+  display: block;
+}
+
+.holdDetailRow {
   display: flex;
-  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: 5px 8px;
+  border-radius: 8px;
+  background: #fff9eb;
+  border: 1.1px solid #e7c986;
+  font-size: 10px;
+  font-weight: 800;
+  color: #6b4910;
+}
+
+.samBlockedStrip {
+  display: flex;
   align-items: center;
   gap: 6px;
+  padding: 6px 8px;
+  border-radius: 9px;
+  background: #faf6ef;
+  border: 1.1px solid #dfd4c3;
+  font-size: 9px;
+  line-height: 1.3;
+  color: #4f473f;
 }
 
-.ticketWaiting b {
-  font-size: 11.6px;
-  color: #2a2622;
-}
-
-.ticketWaiting span {
-  font-size: 10.2px;
-  line-height: 1.38;
-  color: #5b534a;
-}
-
-.ticketPass {
+/* Step 3: Perforated Digital Ticket Stub */
+.ticketStub {
   border: 1.8px solid #244019;
   border-radius: 14px;
   background: #fff;
-  overflow: hidden;
   box-shadow: 2px 3px 0 #244019;
+  overflow: hidden;
   display: flex;
   flex-direction: column;
 }
 
-.ticketPassTop {
+.ticketStubTop {
   background: #e2f2d7;
-  border-bottom: 1.5px dashed #244019;
   padding: 8px 10px;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 6px;
+  border-bottom: 1.4px solid #244019;
 }
 
-.ticketPassTop b {
-  font-size: 11.4px;
+.ticketStubTop b {
+  display: block;
+  font-size: 10.6px;
+  font-weight: 900;
+  letter-spacing: 0.03em;
   color: #244019;
 }
 
-.ticketPassTop span {
-  font-size: 9.4px;
-  font-weight: 800;
+.ticketStubTop small {
+  font-size: 8.4px;
+  font-weight: 700;
+  color: #3a5a2c;
+}
+
+.stubPaidPill {
+  font-size: 8.8px;
+  font-weight: 900;
   padding: 2px 7px;
   border-radius: 999px;
   background: #fff;
   border: 1.2px solid #244019;
   color: #244019;
+  white-space: nowrap;
 }
 
-.ticketPassBody {
-  padding: 10px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 7px;
+.ticketStubInfo {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  padding: 7px 8px 6px;
   text-align: center;
-}
-
-.ticketQr {
-  width: 78px;
-  height: 78px;
-  padding: 6px;
-  border: 1.5px solid #2a2622;
-  border-radius: 10px;
   background: #fff;
 }
 
-.ticketSeatTag {
-  font-size: 12.2px;
+.ticketStubInfo small {
+  display: block;
+  font-size: 7.6px;
+  font-weight: 800;
+  color: #6f665c;
+}
+
+.ticketStubInfo b {
+  font-size: 11.4px;
+  font-weight: 900;
+  color: #2a2622;
+}
+
+.stubPerforation {
+  position: relative;
+  height: 14px;
+  display: flex;
+  align-items: center;
+  background: #fff;
+}
+
+.stubDashLine {
+  width: 100%;
+  border-top: 1.6px dashed #b8ae9e;
+  margin: 0 9px;
+}
+
+.stubNotchLeft,
+.stubNotchRight {
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  border-radius: 999px;
+  background: #f5f0e7;
+  border: 1.6px solid #244019;
+  top: 1px;
+}
+
+.stubNotchLeft {
+  left: -7px;
+}
+
+.stubNotchRight {
+  right: -7px;
+}
+
+.ticketStubBottom {
+  padding: 6px 10px 10px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  background: #fff;
+}
+
+.ticketQr {
+  width: 64px;
+  height: 64px;
+  flex-shrink: 0;
+  padding: 4px;
+  border: 1.4px solid #2a2622;
+  border-radius: 9px;
+  background: #fff;
+}
+
+.stubCodeMeta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  text-align: left;
+}
+
+.stubCodeMeta b {
+  font-size: 11px;
   font-weight: 900;
   color: #244019;
 }
 
-.ticketMeta {
-  font-size: 9.6px;
+.stubCodeMeta span {
+  font-size: 8.8px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-weight: 800;
+  color: #2a2622;
+}
+
+.stubCodeMeta small {
+  font-size: 8.6px;
   font-weight: 700;
   color: #5b534a;
 }
 
 .painBadge {
   align-self: center;
-  font-size: 9.5px;
+  font-size: 9.2px;
   font-weight: 800;
   padding: 2px 8px;
   border-radius: 999px;
@@ -1200,20 +1523,9 @@
   color: #7c271b;
 }
 
-.warnBadge {
-  align-self: center;
-  font-size: 9.5px;
-  font-weight: 800;
-  padding: 2px 8px;
-  border-radius: 999px;
-  border: 1.2px solid #b7852b;
-  background: #fff3d6;
-  color: #6b4910;
-}
-
 .solvedBadge {
   align-self: center;
-  font-size: 9.5px;
+  font-size: 9.2px;
   font-weight: 800;
   padding: 2px 8px;
   border-radius: 999px;
@@ -1306,9 +1618,13 @@
   .storyboardGrid,
   .qaGrid,
   .storyStrip,
-  .appDemoGrid,
+  .dualPhoneGrid,
   .introFooterRow {
     grid-template-columns: 1fr;
+  }
+  .holdBridge {
+    flex-direction: row;
+    padding: 4px 0;
   }
 }
 
@@ -1317,7 +1633,7 @@
   .shapeCard,
   .pillCompact,
   .qaCard,
-  .seatBtn {
+  .seatTile {
     transition: none;
   }
   .svg circle {

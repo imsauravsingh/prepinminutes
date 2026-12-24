@@ -22,75 +22,95 @@ const INTRO_STEPS = ["1 · The Pain", "2 · Type Query", "3 · Ranked Results", 
 
 const SEARCH_PRESETS = [
   {
-    query: "best running shoes",
+    query: "best pasta recipe",
+    wordKey: "pasta",
+    shelfGroup: 2, // 0: A–G, 1: H–O, 2: P–S, 3: T–Z
+    pageIds: ["P12", "P45", "P88"],
     results: [
       {
         rank: "#1",
-        title: "2026 Best Running Shoes — Lab Tested",
-        url: "runlab.example/best-running-shoes",
-        snippet: "Top cushioned daily trainers picked from 80 tested pairs.",
+        pageId: "P12",
+        title: "15-Minute Creamy Garlic Pasta",
+        url: "kitchenjoy.example/garlic-pasta",
+        snippet: "4.9 ★ · Simple 5-ingredient dinner with step-by-step photos.",
       },
       {
         rank: "#2",
-        title: "How to Pick Your First Running Shoe",
-        url: "marathon.example/shoe-fit-guide",
-        snippet: "Simple heel-drop and arch checklist for beginners.",
+        pageId: "P45",
+        title: "Authentic Italian Pasta Dough Guide",
+        url: "nonna.example/fresh-pasta",
+        snippet: "Easy flour, egg, and sauce tips loved by home cooks.",
       },
       {
         rank: "#3",
-        title: "Budget Running Shoes Under $100",
-        url: "gearclub.example/budget-runners",
-        snippet: "Lightweight road shoes that still last 400+ miles.",
+        pageId: "P88",
+        title: "One-Pot Tomato Basil Pasta",
+        url: "quickmeals.example/tomato-pasta",
+        snippet: "Zero-drain weeknight recipe ready in 12 minutes.",
       },
     ],
   },
   {
-    query: "react hooks guide",
+    query: "weather tokyo",
+    wordKey: "weather",
+    shelfGroup: 3,
+    pageIds: ["P07", "P29", "P64"],
     results: [
       {
         rank: "#1",
-        title: "React Hooks Complete Interactive Guide",
-        url: "reactdocs.example/hooks-guide",
-        snippet: "Clear examples for state, effects, and reusable hooks.",
+        pageId: "P07",
+        title: "Tokyo Live Forecast — 21°C Partly Cloudy",
+        url: "skywatch.example/tokyo-today",
+        snippet: "10% rain chance · Gentle breeze through tonight.",
       },
       {
         rank: "#2",
-        title: "10 Common Hook Mistakes & Fixes",
-        url: "frontend.example/hook-fixes",
-        snippet: "Avoid infinite loops and stale values in 5 minutes.",
+        pageId: "P29",
+        title: "Tokyo 7-Day Weather & Packing Tips",
+        url: "travelcast.example/tokyo-week",
+        snippet: "Mild mornings; pack a light jacket after sunset.",
       },
       {
         rank: "#3",
-        title: "Hooks Cheat Sheet (Printable)",
-        url: "devnotes.example/hooks-sheet",
-        snippet: "One-page quick reference with everyday patterns.",
+        pageId: "P64",
+        title: "Central Tokyo Live Sky & Rain Map",
+        url: "rainmap.example/tokyo-live",
+        snippet: "Clear skies across Shibuya and Shinjuku for 6 hours.",
       },
     ],
   },
   {
-    query: "coffee near me",
+    query: "learn python",
+    wordKey: "python",
+    shelfGroup: 2,
+    pageIds: ["P03", "P19", "P52"],
     results: [
       {
         rank: "#1",
-        title: "Roast & Bean — Open Now (4.9 ★)",
-        url: "maps.example/roast-and-bean",
-        snippet: "0.3 miles away · Espresso bar, Wi-Fi, closes at 8 PM.",
+        pageId: "P03",
+        title: "Python for Complete Beginners (Free)",
+        url: "codepath.example/python-start",
+        snippet: "Friendly 10-minute lessons — build your first app today.",
       },
       {
         rank: "#2",
-        title: "Morning Pour Cafe — Fresh Pastries",
-        url: "maps.example/morning-pour",
-        snippet: "0.5 miles away · Quiet patio seating & oat lattes.",
+        pageId: "P19",
+        title: "50 Bite-Sized Python Practice Projects",
+        url: "buildlab.example/python-mini",
+        snippet: "Learn by building small games, lists, and everyday tools.",
       },
       {
         rank: "#3",
-        title: "Best Local Coffee Shops This Week",
-        url: "cityguide.example/top-coffee",
-        snippet: "Neighborhood favorites ranked by recent visitor reviews.",
+        pageId: "P52",
+        title: "Visual Python Cheat Sheet (1 Page)",
+        url: "studycards.example/python-sheet",
+        snippet: "Clear everyday examples you can copy and try right away.",
       },
     ],
   },
 ] as const;
+
+const SHELF_TABS = ["A–G", "H–O", "P–S", "T–Z"] as const;
 
 export function SearchEngineIntroScene({ at, onPick }: { at: number; onPick?: (idx: number) => void }) {
   const step = Math.min(Math.max(0, at), INTRO_STEPS.length - 1);
@@ -106,14 +126,14 @@ export function SearchEngineIntroScene({ at, onPick }: { at: number; onPick?: (i
 
   const activePreset = SEARCH_PRESETS[presetIdx];
   const topMatch = activePreset.results[pickedResult] ?? activePreset.results[0];
-  const focusPhone = step === 2 || step === 3;
+  const focusRight = step === 1;
 
   const pickPreset = (i: number) => {
     setPresetIdx(i);
     setQueryText(SEARCH_PRESETS[i].query);
     setPickedResult(0);
-    setOverride({ at: step, searched: false, opened: false });
-    onPick?.(1);
+    setOverride({ at: step, searched: step >= 2, opened: step >= 3 });
+    if (step === 0) onPick?.(1);
   };
 
   const handleSearch = () => {
@@ -131,9 +151,9 @@ export function SearchEngineIntroScene({ at, onPick }: { at: number; onPick?: (i
   return (
     <div className={s.wrap}>
       <div className={s.goalBanner}>
-        <span className={s.goalTag}>User story</span>
+        <span className={s.goalTag}>Search magic</span>
         <span>
-          Walk step by step through why searching the live web by hand is impossible, and how a <b>Search Engine</b> turns a few typed words into ranked answers in under a blink — try clicking inside the app too!
+          See why searching millions of web pages by hand fails, and how a <b>Search Box</b> paired with a pre-built <b>Library Spider &amp; Word Book</b> returns ranked answers in <b>0.18 seconds</b> — try clicking any query!
         </span>
       </div>
 
@@ -155,37 +175,25 @@ export function SearchEngineIntroScene({ at, onPick }: { at: number; onPick?: (i
           <span className={s.stageBadge} data-tone="client">No jargon yet</span>
         </div>
 
-        <div className={s.appDemoGrid}>
-          {/* LEFT: Web Search Bar (findly.web) */}
+        <div className={s.magicGrid}>
+          {/* LEFT PANEL: Search Bar & Ranked Results */}
           <div
-            className={s.browserFrame}
-            data-focus={!focusPhone}
-            data-point-now={!focusPhone ? "" : undefined}
-            data-point-under={!focusPhone ? "" : undefined}
-            onClick={() => onPick?.(step === 0 ? 0 : 1)}
+            className={s.magicPanel}
+            data-focus={!focusRight}
+            data-point-now={!focusRight ? "" : undefined}
+            data-point-under={!focusRight ? "" : undefined}
+            onClick={() => onPick?.(step === 0 ? 1 : step === 1 ? 2 : step)}
           >
-            <div className={s.browserBar}>
-              <div className={s.browserDots} aria-hidden="true">
-                <i />
-                <i />
-                <i />
-              </div>
-              <div className={s.browserUrl}>https://findly.web</div>
+            <div className={s.magicPanelHead} data-tone={step === 0 ? "bad" : showResults ? "ok" : "client"}>
+              <span className={s.magicPanelTitle}>⌕ Search Bar &amp; Ranked Results</span>
+              <span className={s.magicStatusPill} data-tone={step === 0 ? "bad" : isOpened ? "ok" : showResults ? "ok" : "warn"}>
+                {step === 0 ? "No Catalog" : step === 1 ? "Query Ready" : isOpened ? "Opened #1 ✓" : "0.18s · Top 3"}
+              </span>
             </div>
 
-            <div className={s.browserBody}>
-              <div className={s.appBrandRow}>
-                <div className={s.appBrand}>
-                  <img src="/icons/searchengine/index-books.jpg" alt="findly.web icon" />
-                  <span>findly.web Search</span>
-                </div>
-                <span className={s.appStepHint}>
-                  {step === 0 ? "1 · Slow Live Scan" : step === 1 ? "2 · Ready to Search" : step === 2 ? "3 · 0.18s Results" : "4 · Best Match Opened"}
-                </span>
-              </div>
-
+            <div className={s.magicPanelBody}>
               <div className={s.presetRow}>
-                <span className={s.presetLabel}>Try query:</span>
+                <span className={s.presetLabel}>Try:</span>
                 {SEARCH_PRESETS.map((it, i) => (
                   <button
                     key={it.query}
@@ -202,156 +210,399 @@ export function SearchEngineIntroScene({ at, onPick }: { at: number; onPick?: (i
                 ))}
               </div>
 
-              <label className={s.urlInputLabel} htmlFor="se-demo-input">
-                Type what you want to find:
-              </label>
-              <div className={s.searchBarRow}>
+              <div className={s.searchPillWrap} data-active={hasQuery}>
+                <span className={s.searchIcon} aria-hidden="true">⌕</span>
                 <input
                   id="se-demo-input"
                   type="text"
-                  className={s.urlInput}
+                  className={s.searchPillInput}
+                  aria-label="Search query"
                   value={hasQuery ? queryText : ""}
                   onChange={(e) => {
                     setQueryText(e.target.value);
                     setOverride({ at: step, searched: false, opened: false });
                   }}
                   onClick={(e) => e.stopPropagation()}
-                  placeholder="Type a search question..."
+                  placeholder="Type what you want to find..."
                 />
                 <button
                   type="button"
-                  className={s.shortenBtn}
+                  className={s.searchGoBtn}
                   data-hot={step === 0 || step === 1}
                   onClick={(e) => {
                     e.stopPropagation();
                     handleSearch();
                   }}
                 >
-                  Search Web →
+                  Search →
                 </button>
               </div>
 
-              <div className={s.resultBox} data-empty={!hasQuery} data-ready={hasQuery && !showResults}>
-                {!hasQuery ? (
-                  <>
-                    <div className={s.resultStats}>
-                      <span className={s.statChip} data-tone="bad">⚠ Scanning billions of pages live would take hours!</span>
-                    </div>
-                    <span className={s.resultStats}>
-                      Without a pre-built book of the web, every single search would have to visit millions of websites one by one. Click <b>Next</b> or pick a query!
-                    </span>
-                  </>
-                ) : !showResults ? (
-                  <>
-                    <div className={s.resultStats}>
-                      <span className={s.statChip}>Query ready: &ldquo;{queryText}&rdquo;</span>
-                    </div>
-                    <span className={s.resultStats}>
-                      Query entered! Click <b>Search Web →</b> or <b>Next</b> to see top ranked matches appear in a blink.
-                    </span>
-                  </>
-                ) : (
-                  <>
-                    <div className={s.resultTop}>
-                      <span className={s.statChip} data-tone="ok">3 top matches in 0.18 seconds!</span>
-                      <span className={s.statChip} data-hot={isOpened}>
-                        {isOpened ? "✓ Opened best match right away!" : "Click any result"}
-                      </span>
-                    </div>
-                    <div className={s.webResultList}>
-                      {activePreset.results.map((r, ri) => (
-                        <button
-                          key={r.url}
-                          type="button"
-                          className={s.webResultBtn}
-                          data-picked={isOpened && pickedResult === ri}
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            handleOpenResult(ri);
-                          }}
-                        >
-                          <span className={s.rankPill} data-top={ri === 0}>{r.rank}</span>
-                          <span className={s.resultMeta}>
-                            <span className={s.resultTitle}>{r.title}</span>
-                            <span className={s.resultUrl}>{r.url}</span>
-                          </span>
-                        </button>
-                      ))}
-                    </div>
-                  </>
-                )}
-              </div>
-            </div>
-          </div>
-
-          {/* RIGHT: Phone Search Results Mockup */}
-          <div
-            className={s.phoneFrame}
-            data-focus={focusPhone}
-            data-point-now={focusPhone ? "" : undefined}
-            data-point-under={focusPhone ? "" : undefined}
-            onClick={() => onPick?.(showResults ? 3 : 2)}
-          >
-            <div className={s.phoneNotch} aria-hidden="true" />
-            <div className={s.phoneScreen}>
-              <div className={s.phoneHeader}>
-                <span>Phone Search</span>
-                <span>{showResults ? "0.18s · Ranked" : "Waiting..."}</span>
-              </div>
-
-              <div className={s.chatArea}>
-                <div className={s.phoneQueryPill}>
-                  <span>{hasQuery ? queryText : "Search the web..."}</span>
-                  <span>⌕</span>
+              {step === 0 && !showResults ? (
+                <div className={s.painPanelBox}>
+                  <div className={s.painHeadRow}>
+                    <span className={s.statChip} data-tone="bad">⚠ Millions of pages · No table of contents</span>
+                  </div>
+                  <svg
+                    className={s.painMiniSvg}
+                    viewBox="0 0 260 88"
+                    role="img"
+                    aria-label="Scattered pile of unlabelled web pages with no table of contents"
+                  >
+                    <rect x="0" y="0" width="260" height="88" rx="9" fill="#fdf6f4" stroke="#ecc0b7" strokeWidth="1.2" />
+                    {/* Scattered tilted page cards */}
+                    <g transform="translate(18, 22) rotate(-9)">
+                      <rect width="46" height="32" rx="5" fill="#dfebf9" stroke="#2a2622" strokeWidth="1.2" />
+                      <line x1="7" y1="11" x2="36" y2="11" stroke="#6f89b2" strokeWidth="2.2" strokeLinecap="round" />
+                      <line x1="7" y1="18" x2="29" y2="18" stroke="#9bbbe8" strokeWidth="2" strokeLinecap="round" />
+                      <text x="23" y="28" textAnchor="middle" fontSize="6.8" fontWeight="800" fill="#1e3568">Page ?</text>
+                    </g>
+                    <g transform="translate(64, 14) rotate(7)">
+                      <rect width="46" height="32" rx="5" fill="#fff3d6" stroke="#2a2622" strokeWidth="1.2" />
+                      <line x1="7" y1="11" x2="34" y2="11" stroke="#b7852b" strokeWidth="2.2" strokeLinecap="round" />
+                      <line x1="7" y1="18" x2="26" y2="18" stroke="#e2c179" strokeWidth="2" strokeLinecap="round" />
+                      <text x="23" y="28" textAnchor="middle" fontSize="6.8" fontWeight="800" fill="#6b4910">Page ?</text>
+                    </g>
+                    <g transform="translate(36, 44) rotate(4)">
+                      <rect width="46" height="32" rx="5" fill="#f2eaf9" stroke="#2a2622" strokeWidth="1.2" />
+                      <line x1="7" y1="11" x2="37" y2="11" stroke="#7d5db5" strokeWidth="2.2" strokeLinecap="round" />
+                      <line x1="7" y1="18" x2="28" y2="18" stroke="#c5afe8" strokeWidth="2" strokeLinecap="round" />
+                      <text x="23" y="28" textAnchor="middle" fontSize="6.8" fontWeight="800" fill="#4f3285">Page ?</text>
+                    </g>
+                    <g transform="translate(92, 42) rotate(-6)">
+                      <rect width="46" height="32" rx="5" fill="#e2f2d7" stroke="#2a2622" strokeWidth="1.2" />
+                      <line x1="7" y1="11" x2="35" y2="11" stroke="#5b8844" strokeWidth="2.2" strokeLinecap="round" />
+                      <line x1="7" y1="18" x2="31" y2="18" stroke="#9ec57f" strokeWidth="2" strokeLinecap="round" />
+                      <text x="23" y="28" textAnchor="middle" fontSize="6.8" fontWeight="800" fill="#244019">Page ?</text>
+                    </g>
+                    {/* Right side slow warning badge */}
+                    <rect x="150" y="16" width="100" height="56" rx="8" fill="#fff" stroke="#a8402f" strokeWidth="1.3" strokeDasharray="3 2" />
+                    <text x="200" y="34" textAnchor="middle" fontSize="8.5" fontWeight="800" fill="#a8402f">Reading 1 by 1...</text>
+                    <text x="200" y="49" textAnchor="middle" fontSize="11" fontWeight="800" fill="#7c271b">Hours! ⏳</text>
+                    <text x="200" y="63" textAnchor="middle" fontSize="7.4" fontWeight="700" fill="#6f665c">1B+ scattered sites</text>
+                  </svg>
+                  <p className={s.magicHintText}>
+                    Without a pre-built Word Book, searching live would have to open millions of pages one by one. Click <b>Search →</b> or <b>Next</b>!
+                  </p>
                 </div>
-
-                {!showResults ? (
-                  <>
-                    <span className={s.painBadge}>
-                      {!hasQuery ? "⚠ Too many websites to check live" : "Tap Search Web → to rank top pages"}
+              ) : !showResults ? (
+                <div className={s.readyPanelBox}>
+                  <div className={s.painHeadRow}>
+                    <span className={s.statChip}>Query: &ldquo;{queryText}&rdquo;</span>
+                    <span className={s.statChip} data-tone="ok">Checking Word Book →</span>
+                  </div>
+                  <p className={s.magicHintText}>
+                    Notice the magic: we do <b>not</b> visit millions of websites while you wait. Your words jump straight to the pre-filed <b>A–Z Word Book</b> on the right!
+                  </p>
+                  <div className={s.readyPreviewStrip}>
+                    <span>Looking up <b>&ldquo;{activePreset.wordKey}&rdquo;</b></span>
+                    <span>→ {activePreset.pageIds.join(", ")}</span>
+                  </div>
+                </div>
+              ) : (
+                <div className={s.resultsPanelBox}>
+                  <div className={s.resultTop}>
+                    <span className={s.statChip} data-tone="ok">⚡ 3 top matches in 0.18s</span>
+                    <span className={s.statChip} data-hot={isOpened}>
+                      {isOpened ? "✓ Opened best page!" : "Click any result"}
                     </span>
-                    <div className={s.phoneCard}>
-                      <span className={s.resultSnippet}>
-                        {!hasQuery
-                          ? "There are billions of pages online. Reading them live while you wait would freeze your phone for hours."
-                          : "Ready! Behind the scenes, pages were already collected and organized so answers return right away."}
-                      </span>
-                    </div>
-                  </>
-                ) : (
-                  <>
+                  </div>
+                  <div className={s.webResultList}>
                     {activePreset.results.map((r, ri) => (
                       <button
                         key={r.url}
                         type="button"
-                        className={s.phoneCard}
+                        className={s.webResultBtn}
                         data-picked={isOpened && pickedResult === ri}
                         onClick={(e) => {
                           e.stopPropagation();
                           handleOpenResult(ri);
                         }}
                       >
-                        <div className={s.phoneCardHead}>
-                          <span className={s.resultTitle}>{r.title}</span>
-                          <span className={s.rankPill} data-top={ri === 0}>{r.rank}</span>
-                        </div>
-                        <span className={s.resultUrl}>{r.url}</span>
-                        <span className={s.resultSnippet}>{r.snippet}</span>
+                        <span className={s.rankPill} data-top={ri === 0}>{r.rank}</span>
+                        <span className={s.resultMeta}>
+                          <span className={s.resultHeadLine}>
+                            <span className={s.resultTitle}>{r.title}</span>
+                            <span className={s.pageRefTag}>{r.pageId}</span>
+                          </span>
+                          <span className={s.resultUrl}>{r.url}</span>
+                          <span className={s.resultSnippet}>{r.snippet}</span>
+                        </span>
                       </button>
                     ))}
+                  </div>
 
-                    {!isOpened && (
-                      <span className={s.solvedBadge}>✓ Tap #1 to open best page!</span>
-                    )}
+                  {isOpened && (
+                    <div className={s.openedCard} role="status">
+                      <span className={s.openedHead}>✓ Opened best match right away!</span>
+                      <span className={s.openedUrl}>https://{topMatch.url}</span>
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
+          </div>
 
-                    {isOpened && (
-                      <div className={s.openedCard} role="status">
-                        <span className={s.openedHead}>✓ Opened best match right away!</span>
-                        <span className={s.openedUrl}>https://{topMatch.url}</span>
-                      </div>
-                    )}
+          {/* CENTER: Live Index Bridge */}
+          <div className={s.indexBridge} aria-hidden="true">
+            <span
+              className={s.bridgePill}
+              data-tone={step === 0 ? "pain" : step === 1 ? "ping" : "ok"}
+            >
+              {step === 0 ? "No Map" : step === 1 ? "Ask Book" : step === 2 ? "0.18s" : "Direct"}
+            </span>
+            <svg viewBox="0 0 54 44" width="54" height="44" className={s.bridgeSvg}>
+              {step === 0 ? (
+                <>
+                  <line x1="4" y1="22" x2="50" y2="22" stroke="#e09a8e" strokeWidth="2.2" strokeDasharray="4 4" />
+                  <circle cx="27" cy="22" r="9" fill="#fce0dc" stroke="#a8402f" strokeWidth="1.5" />
+                  <text x="27" y="25.5" textAnchor="middle" fontSize="10" fontWeight="800" fill="#a8402f">✕</text>
+                </>
+              ) : (
+                <>
+                  <path d="M 5 16 L 47 16" stroke={step === 1 ? "#b7852b" : "#9bbbe8"} strokeWidth="2" strokeDasharray="3 3" />
+                  <polygon points="46,12 53,16 46,20" fill={step === 1 ? "#b7852b" : "#9bbbe8"} />
+                  <path d="M 49 28 L 7 28" stroke={step >= 2 ? "#244019" : "#cfc4b4"} strokeWidth="2.2" />
+                  <polygon points="8,24 1,28 8,32" fill={step >= 2 ? "#244019" : "#cfc4b4"} />
+                  {step === 1 && (
+                    <circle r="3.6" fill="#b7852b" stroke="#fff" strokeWidth="1">
+                      <animateMotion dur="1.3s" repeatCount="indefinite" path="M 6 16 L 46 16" />
+                    </circle>
+                  )}
+                  {step >= 2 && (
+                    <circle r="3.8" fill="#244019" stroke="#fff" strokeWidth="1">
+                      <animateMotion dur="1.1s" repeatCount="indefinite" path="M 48 28 L 8 28" />
+                    </circle>
+                  )}
+                </>
+              )}
+            </svg>
+            <span className={s.bridgeSub}>
+              {step === 0 ? "Blocked" : step === 1 ? "Word →" : step === 2 ? "← Ranked" : "✓ Live"}
+            </span>
+          </div>
+
+          {/* RIGHT PANEL: Library Spider & Word Book */}
+          <div
+            className={s.magicPanel}
+            data-book="true"
+            data-focus={focusRight}
+            data-point-now={focusRight ? "" : undefined}
+            data-point-under={focusRight ? "" : undefined}
+            onClick={() => onPick?.(step === 0 ? 1 : step === 1 ? 2 : 3)}
+          >
+            <div className={s.magicPanelHead} data-tone={step === 0 ? "bad" : "book"}>
+              <span className={s.magicPanelTitle}>🕷 Library Spider &amp; Word Book</span>
+              <span className={s.magicStatusPill} data-tone={step === 0 ? "bad" : step === 1 ? "warn" : "ok"}>
+                {step === 0 ? "Not Built" : step === 1 ? "Filing A–Z" : step === 2 ? "Instant Match" : "Bookmarked"}
+              </span>
+            </div>
+
+            <div className={s.magicPanelBody}>
+              {/* Animated SVG: Pastel Web-Page Cards + Crawling Spider Dot + A-Z Word Book Shelf */}
+              <svg
+                className={s.spiderCanvas}
+                viewBox="0 0 268 176"
+                role="img"
+                aria-label="Library spider scanning pastel web page cards and filing words into an A to Z word book shelf"
+              >
+                {/* Soft cream library backdrop */}
+                <rect x="0" y="0" width="268" height="176" rx="11" fill="#faf7f1" stroke="#e2d6c6" strokeWidth="1.2" />
+
+                {/* Top zone label */}
+                <text x="12" y="15" fontSize="7.8" fontWeight="800" fill="#6f665c" letterSpacing="0.04em">
+                  WEB PAGES ON THE INTERNET
+                </text>
+
+                {/* 4 Pastel Web-Page Cards */}
+                {step === 0 ? (
+                  <>
+                    <g transform="translate(18, 25) rotate(-7)">
+                      <rect width="50" height="36" rx="6" fill="#dfebf9" stroke="#2a2622" strokeWidth="1.3" />
+                      <line x1="8" y1="12" x2="40" y2="12" stroke="#6f89b2" strokeWidth="2.2" strokeLinecap="round" />
+                      <line x1="8" y1="20" x2="32" y2="20" stroke="#9bbbe8" strokeWidth="2" strokeLinecap="round" />
+                      <text x="25" y="31" textAnchor="middle" fontSize="7" fontWeight="800" fill="#1e3568">Unlisted</text>
+                    </g>
+                    <g transform="translate(82, 21) rotate(6)">
+                      <rect width="50" height="36" rx="6" fill="#fff3d6" stroke="#2a2622" strokeWidth="1.3" />
+                      <line x1="8" y1="12" x2="38" y2="12" stroke="#b7852b" strokeWidth="2.2" strokeLinecap="round" />
+                      <line x1="8" y1="20" x2="29" y2="20" stroke="#e2c179" strokeWidth="2" strokeLinecap="round" />
+                      <text x="25" y="31" textAnchor="middle" fontSize="7" fontWeight="800" fill="#6b4910">Unlisted</text>
+                    </g>
+                    <g transform="translate(144, 26) rotate(-5)">
+                      <rect width="50" height="36" rx="6" fill="#e2f2d7" stroke="#2a2622" strokeWidth="1.3" />
+                      <line x1="8" y1="12" x2="40" y2="12" stroke="#5b8844" strokeWidth="2.2" strokeLinecap="round" />
+                      <line x1="8" y1="20" x2="34" y2="20" stroke="#9ec57f" strokeWidth="2" strokeLinecap="round" />
+                      <text x="25" y="31" textAnchor="middle" fontSize="7" fontWeight="800" fill="#244019">Unlisted</text>
+                    </g>
+                    <g transform="translate(204, 22) rotate(8)">
+                      <rect width="48" height="36" rx="6" fill="#f2eaf9" stroke="#2a2622" strokeWidth="1.3" />
+                      <line x1="8" y1="12" x2="36" y2="12" stroke="#7d5db5" strokeWidth="2.2" strokeLinecap="round" />
+                      <line x1="8" y1="20" x2="28" y2="20" stroke="#c5afe8" strokeWidth="2" strokeLinecap="round" />
+                      <text x="24" y="31" textAnchor="middle" fontSize="7" fontWeight="800" fill="#4f3285">Unlisted</text>
+                    </g>
+                  </>
+                ) : (
+                  <>
+                    {/* Tidy scanned pastel web-page cards */}
+                    {[
+                      { x: 14, fill: "#e2f2d7", stroke: "#244019", id: activePreset.pageIds[0], top: true },
+                      { x: 78, fill: "#dfebf9", stroke: "#1e3568", id: activePreset.pageIds[1], top: false },
+                      { x: 142, fill: "#fff3d6", stroke: "#6b4910", id: activePreset.pageIds[2], top: false },
+                      { x: 206, fill: "#f2eaf9", stroke: "#4f3285", id: "P91", top: false },
+                    ].map((card) => (
+                      <g key={card.id} transform={`translate(${card.x}, 24)`}>
+                        <rect
+                          width="50"
+                          height="36"
+                          rx="6"
+                          fill={card.fill}
+                          stroke={isOpened && card.top ? "#244019" : "#2a2622"}
+                          strokeWidth={isOpened && card.top ? "2" : "1.3"}
+                        />
+                        <line x1="8" y1="11" x2="40" y2="11" stroke={card.stroke} strokeWidth="2.1" strokeLinecap="round" opacity="0.7" />
+                        <line x1="8" y1="18" x2="31" y2="18" stroke={card.stroke} strokeWidth="1.8" strokeLinecap="round" opacity="0.45" />
+                        <text x="25" y="30" textAnchor="middle" fontSize="7.6" fontWeight="800" fill={card.stroke}>
+                          {card.id}
+                        </text>
+                      </g>
+                    ))}
+
+                    {/* Dashed scan track & drop chute into Word Book */}
+                    <path
+                      d="M 39 62 L 39 74 L 231 74 L 231 62 M 134 74 L 134 94"
+                      fill="none"
+                      stroke="#7d5db5"
+                      strokeWidth="1.5"
+                      strokeDasharray="3 3"
+                    />
+                    <polygon points="130,92 134,98 138,92" fill="#7d5db5" />
+
+                    {/* Animated Library Spider Dot scanning web pages */}
+                    <g>
+                      <circle r="7.5" fill="rgba(125, 93, 181, 0.2)" />
+                      <circle r="4.5" fill="#4f3285" stroke="#fff" strokeWidth="1.3" />
+                      {/* Tiny spider legs */}
+                      <path d="M-7,-3 L-4,-1 M-7,2 L-4,1 M7,-3 L4,-1 M7,2 L4,1" stroke="#4f3285" strokeWidth="1.2" strokeLinecap="round" />
+                      <animateMotion
+                        dur="3.6s"
+                        repeatCount="indefinite"
+                        path="M 39 60 L 103 60 L 167 60 L 231 60 L 134 74 L 134 92 L 39 74 Z"
+                      />
+                    </g>
+
+                    {/* Animated word token dropping into shelf */}
+                    <g>
+                      <circle r="3" fill="#b7852b" stroke="#fff" strokeWidth="1" />
+                      <animateMotion dur="1.7s" repeatCount="indefinite" path="M 134 74 L 134 96" />
+                    </g>
                   </>
                 )}
+
+                {/* Bottom zone: A–Z Word Book Shelf */}
+                <text x="12" y="92" fontSize="7.8" fontWeight="800" fill="#6f665c" letterSpacing="0.04em">
+                  A–Z WORD BOOK SHELF
+                </text>
+
+                {/* 4 Shelf Tabs */}
+                {SHELF_TABS.map((tab, ti) => {
+                  const tx = 12 + ti * 62;
+                  const activeTab = step >= 1 && activePreset.shelfGroup === ti;
+                  return (
+                    <g key={tab} transform={`translate(${tx}, 98)`}>
+                      <rect
+                        width="56"
+                        height="20"
+                        rx="6"
+                        fill={activeTab ? "#fff3d6" : "#fff"}
+                        stroke={activeTab ? "#2a2622" : "#cfc4b4"}
+                        strokeWidth={activeTab ? "1.6" : "1.2"}
+                      />
+                      <text
+                        x="28"
+                        y="13.2"
+                        textAnchor="middle"
+                        fontSize="8.5"
+                        fontWeight="800"
+                        fill={activeTab ? "#6b4910" : "#6f665c"}
+                      >
+                        {tab}
+                      </text>
+                    </g>
+                  );
+                })}
+
+                {/* Open Word Book Entry Box */}
+                {step === 0 ? (
+                  <g transform="translate(12, 124)">
+                    <rect width="244" height="42" rx="8" fill="#fdf3f1" stroke="#e09a8e" strokeWidth="1.4" strokeDasharray="4 3" />
+                    <text x="122" y="18" textAnchor="middle" fontSize="8.8" fontWeight="800" fill="#a8402f">
+                      Shelf is empty — no table of contents!
+                    </text>
+                    <text x="122" y="32" textAnchor="middle" fontSize="7.7" fontWeight="700" fill="#7c271b">
+                      Every search has to hunt through billions of pages live.
+                    </text>
+                  </g>
+                ) : (
+                  <g transform="translate(12, 124)">
+                    <rect
+                      width="244"
+                      height="42"
+                      rx="8"
+                      fill={step >= 2 ? "#f3f9ee" : "#fff"}
+                      stroke={step >= 2 ? "#244019" : "#4f3285"}
+                      strokeWidth="1.6"
+                    />
+                    <rect x="8" y="8" width="54" height="26" rx="6" fill="#fff3d6" stroke="#2a2622" strokeWidth="1.2" />
+                    <text x="35" y="24" textAnchor="middle" fontSize="8.8" fontWeight="800" fill="#6b4910">
+                      {activePreset.wordKey}
+                    </text>
+                    <text x="72" y="24" textAnchor="middle" fontSize="10" fontWeight="800" fill="#2a2622">→</text>
+                    {activePreset.pageIds.map((pid, pi) => (
+                      <g key={pid} transform={`translate(${84 + pi * 52}, 10)`}>
+                        <rect
+                          width="44"
+                          height="22"
+                          rx="6"
+                          fill={pi === 0 ? "#e2f2d7" : "#dfebf9"}
+                          stroke={pi === 0 ? "#244019" : "#1e3568"}
+                          strokeWidth={isOpened && pi === pickedResult ? "1.8" : "1.2"}
+                        />
+                        <text
+                          x="22"
+                          y="14"
+                          textAnchor="middle"
+                          fontSize="8.2"
+                          fontWeight="800"
+                          fill={pi === 0 ? "#244019" : "#1e3568"}
+                        >
+                          {pid}
+                        </text>
+                      </g>
+                    ))}
+                  </g>
+                )}
+              </svg>
+
+              <div className={s.bookNoteBox} data-tone={step === 0 ? "bad" : step === 1 ? "book" : "ok"}>
+                <b>
+                  {step === 0
+                    ? "Why it’s slow without a catalog"
+                    : step === 1
+                    ? "Night-shift helper at work"
+                    : step === 2
+                    ? "Instant A–Z lookup!"
+                    : "Exact page bookmarked ✓"}
+                </b>
+                <span>
+                  {step === 0
+                    ? "Billions of pages sit in a giant unlabelled pile — nobody filed which page holds which words."
+                    : step === 1
+                    ? `A tiny Library Spider visits pages ahead of time and files “${activePreset.wordKey}” on shelf ${SHELF_TABS[activePreset.shelfGroup]}.`
+                    : step === 2
+                    ? `Jumps straight to “${activePreset.wordKey}” → ${activePreset.pageIds.join(", ")} and sorts the cleanest answers first in 0.18s.`
+                    : `Hands you #1 (${topMatch.pageId}) so one tap opens the exact website you needed.`}
+                </span>
               </div>
             </div>
           </div>
@@ -362,9 +613,9 @@ export function SearchEngineIntroScene({ at, onPick }: { at: number; onPick?: (i
           <div className={s.introMiniStrip}>
             <small>Why people love it</small>
             <div className={s.introPillGroup}>
-              <span className={s.introBenefitPill}>Instant answers</span>
-              <span className={s.introBenefitPill}>Finds best pages</span>
-              <span className={s.introBenefitPill}>Scans the whole web</span>
+              <span className={s.introBenefitPill}>Instant 0.2s answers</span>
+              <span className={s.introBenefitPill}>Best pages first</span>
+              <span className={s.introBenefitPill}>Pre-read catalog</span>
               <span className={s.introBenefitPill}>Stays fresh</span>
             </div>
           </div>
@@ -374,7 +625,7 @@ export function SearchEngineIntroScene({ at, onPick }: { at: number; onPick?: (i
               <span className={s.introAppPill}>Google</span>
               <span className={s.introAppPill}>Bing</span>
               <span className={s.introAppPill}>DuckDuckGo</span>
-              <span className={s.introAppPill}>Elastic</span>
+              <span className={s.introAppPill}>Wikipedia</span>
             </div>
           </div>
         </div>

@@ -15,39 +15,130 @@ import { useState } from "react";
 import s from "./ShopScene.module.css";
 
 /* ============================================================================
- * 1. STEP 1 — WHAT IS AN E-COMMERCE PLATFORM? (4-Step Next-Synced User Story)
+ * 1. STEP 1 — WHAT IS AN E-COMMERCE PLATFORM? (Phone App ↔ Stock Lock ↔ Receipt)
  * ========================================================================== */
 
 const INTRO_STEPS = ["1 · The Pain", "2 · Add to Cart", "3 · Checkout & Pay", "4 · Order Confirmed"] as const;
 
 const SHOP_ITEMS = [
-  { id: "sneakers", label: "Sneakers $79", name: "CloudRun Sneakers", price: "$79", stock: 3, eta: "Arrives Thu" },
-  { id: "headphones", label: "Headphones $129", name: "QuietWave Headphones", price: "$129", stock: 3, eta: "Arrives Fri" },
-  { id: "backpack", label: "Backpack $49", name: "DayTrip Backpack", price: "$49", stock: 3, eta: "Arrives Thu" },
+  {
+    id: "sneakers" as const,
+    chip: "Sneakers · $89",
+    name: "CloudRun Sneakers",
+    sub: "Size 9 · White",
+    price: "$89",
+    eta: "Arrives Thu",
+    bg: "#dfebf9",
+    accent: "#1e3568",
+  },
+  {
+    id: "headphones" as const,
+    chip: "Headphones · $129",
+    name: "QuietWave Headphones",
+    sub: "Matte Sand · Wireless",
+    price: "$129",
+    eta: "Arrives Fri",
+    bg: "#f2eaf9",
+    accent: "#4f3285",
+  },
+  {
+    id: "backpack" as const,
+    chip: "Backpack · $59",
+    name: "DayTrip Backpack",
+    sub: "20L · Water-Safe",
+    price: "$59",
+    eta: "Arrives Thu",
+    bg: "#e2f2d7",
+    accent: "#244019",
+  },
 ] as const;
+
+type ShopItemId = (typeof SHOP_ITEMS)[number]["id"];
+
+function ProductGlyph({ id }: { id: ShopItemId }) {
+  if (id === "sneakers") {
+    return (
+      <g>
+        {/* Crisp matte-pastel sneaker */}
+        <ellipse cx="0" cy="24" rx="42" ry="6" fill="rgba(42,38,34,0.1)" />
+        <path
+          d="M -38 14 C -36 -4 -22 -16 -8 -16 L 6 -16 C 12 -6 22 -2 36 2 C 42 4 44 10 42 16 L -38 16 Z"
+          fill="#fff"
+          stroke="#2a2622"
+          strokeWidth="2"
+          strokeLinejoin="round"
+        />
+        <path
+          d="M -38 14 L 42 14 C 42 20 38 22 30 22 L -32 22 C -37 22 -39 19 -38 14 Z"
+          fill="#fff3d6"
+          stroke="#2a2622"
+          strokeWidth="1.8"
+          strokeLinejoin="round"
+        />
+        <path d="M -18 4 C -6 8 8 4 20 -2" stroke="#1e3568" strokeWidth="3.2" strokeLinecap="round" fill="none" />
+        <path d="M -8 -10 L 0 -10 M -5 -5 L 3 -5" stroke="#2a2622" strokeWidth="1.8" strokeLinecap="round" />
+      </g>
+    );
+  }
+  if (id === "headphones") {
+    return (
+      <g>
+        <ellipse cx="0" cy="25" rx="34" ry="5.5" fill="rgba(42,38,34,0.1)" />
+        <path
+          d="M -24 6 C -24 -16 -12 -24 0 -24 C 12 -24 24 -16 24 6"
+          fill="none"
+          stroke="#2a2622"
+          strokeWidth="5"
+          strokeLinecap="round"
+        />
+        <path
+          d="M -24 6 C -24 -16 -12 -24 0 -24 C 12 -24 24 -16 24 6"
+          fill="none"
+          stroke="#d8c7f2"
+          strokeWidth="2.4"
+          strokeLinecap="round"
+        />
+        <rect x="-32" y="2" width="14" height="20" rx="6" fill="#fff" stroke="#2a2622" strokeWidth="1.8" />
+        <rect x="18" y="2" width="14" height="20" rx="6" fill="#fff" stroke="#2a2622" strokeWidth="1.8" />
+        <rect x="-27" y="6" width="5" height="12" rx="2.5" fill="#4f3285" />
+        <rect x="22" y="6" width="5" height="12" rx="2.5" fill="#4f3285" />
+      </g>
+    );
+  }
+  return (
+    <g>
+      <ellipse cx="0" cy="26" rx="30" ry="5.5" fill="rgba(42,38,34,0.1)" />
+      <path d="M -9 -18 C -9 -26 9 -26 9 -18" fill="none" stroke="#2a2622" strokeWidth="2.4" strokeLinecap="round" />
+      <rect x="-22" y="-17" width="44" height="40" rx="12" fill="#e2f2d7" stroke="#2a2622" strokeWidth="2" />
+      <rect x="-15" y="1" width="30" height="15" rx="6" fill="#fff" stroke="#2a2622" strokeWidth="1.6" />
+      <path d="M -11 6 L 11 6" stroke="#244019" strokeWidth="1.8" strokeLinecap="round" />
+      <circle cx="0" cy="-7" r="3" fill="#fff3d6" stroke="#2a2622" strokeWidth="1.4" />
+    </g>
+  );
+}
 
 export function ShopIntroScene({ at, onPick }: { at: number; onPick?: (idx: number) => void }) {
   const step = Math.min(Math.max(0, at), INTRO_STEPS.length - 1);
   const [itemIdx, setItemIdx] = useState(0);
+  const [retryCount, setRetryCount] = useState(0);
 
   const item = SHOP_ITEMS[itemIdx];
-  const inCart = step >= 1;
-  const isPaying = step === 2;
+  const isPain = step === 0;
+  const isHolding = step === 2;
   const isConfirmed = step === 3;
-  const liveStock = isConfirmed ? item.stock - 1 : item.stock;
-  const focusPhone = step === 0 || step === 3;
+  const focusStore = step >= 2;
 
   const pickItem = (i: number) => {
     setItemIdx(i);
-    onPick?.(0);
+    setRetryCount(0);
   };
 
   return (
     <div className={s.wrap}>
       <div className={s.goalBanner}>
-        <span className={s.goalTag}>User story</span>
+        <span className={s.goalTag}>Real app view</span>
         <span>
-          Walk step by step through how an online shopper browses a store, adds an item to their cart, pays safely without getting charged twice, and receives an instant order receipt — try clicking inside the store too!
+          See how an online store like <b>Amazon</b> protects the <b>last pair of sneakers</b> from your phone to the store shelf — switch items, test a shaky double-tap, or step 1→4 to stop <b>&ldquo;Sold out after paying!&rdquo;</b>
         </span>
       </div>
 
@@ -60,7 +151,10 @@ export function ShopIntroScene({ at, onPick }: { at: number; onPick?: (idx: numb
                 type="button"
                 className={s.pillCompact}
                 aria-pressed={step === i}
-                onClick={() => onPick?.(i)}
+                onClick={() => {
+                  setRetryCount(0);
+                  onPick?.(i);
+                }}
               >
                 {label}
               </button>
@@ -69,184 +163,463 @@ export function ShopIntroScene({ at, onPick }: { at: number; onPick?: (idx: numb
           <span className={s.stageBadge} data-tone="client">No jargon yet</span>
         </div>
 
-        <div className={s.appDemoGrid}>
-          {/* LEFT: Online Store Browser Mockup (cartly.shop) */}
+        <div className={s.dualShopGrid}>
+          {/* LEFT SMARTPHONE: SHOPPING PHONE APP */}
           <div
-            className={s.browserFrame}
-            data-focus={!focusPhone}
-            data-point-now={!focusPhone ? "" : undefined}
-            data-point-under={!focusPhone ? "" : undefined}
-            onClick={() => onPick?.(step < 2 ? 1 : 2)}
+            className={s.mobileDevice}
+            data-focus={!focusStore}
+            data-point-now={!focusStore ? "" : undefined}
+            data-point-under={!focusStore ? "" : undefined}
+            onClick={() => onPick?.(step < 2 ? 1 : step)}
           >
-            <div className={s.browserBar}>
-              <div className={s.browserDots} aria-hidden="true">
-                <i />
-                <i />
-                <i />
-              </div>
-              <div className={s.browserUrl}>https://cartly.shop</div>
-            </div>
-
-            <div className={s.browserBody}>
-              <div className={s.appBrandRow}>
-                <div className={s.appBrand}>
-                  <img src="/icons/shop/shopping-cart.jpg" alt="cartly.shop cart icon" />
-                  <span>cartly.shop</span>
-                </div>
-                <span className={s.appStepHint}>
-                  {isConfirmed ? "4 · Stock Updated" : isPaying ? "3 · Locking Stock" : inCart ? "2 · In Cart" : "1 · Pick Item"}
+            <div className={s.mobileNotch} aria-hidden="true" />
+            <div className={s.mobileScreen}>
+              <div className={s.mobileStatus}>
+                <span>9:41 · Shop App</span>
+                <span
+                  className={s.rolePill}
+                  data-tone={isPain ? "bad" : isConfirmed ? "online" : isHolding ? "ping" : undefined}
+                >
+                  {isPain ? "2 tapping!" : isConfirmed ? "Paid ✓" : isHolding ? "Held 09:59" : "Bag (1)"}
                 </span>
               </div>
 
-              <div className={s.presetRow}>
-                <span className={s.presetLabel}>Pick item:</span>
-                {SHOP_ITEMS.map((it, i) => (
-                  <button
-                    key={it.id}
-                    type="button"
-                    className={s.presetBtn}
-                    aria-pressed={itemIdx === i}
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      pickItem(i);
-                    }}
-                  >
-                    {it.label}
-                  </button>
-                ))}
-              </div>
-
-              <div className={s.productCard}>
-                <div className={s.productInfo}>
-                  <span className={s.productTitle}>{item.name}</span>
-                  <span className={s.productPrice}>{item.price} · Free 2-day delivery</span>
-                </div>
-                <span className={s.stockPill} data-low={isConfirmed}>
-                  In Stock: {liveStock}
-                </span>
-              </div>
-
-              <div className={s.actionRow}>
-                <button
-                  type="button"
-                  className={s.shortenBtn}
-                  data-hot={step === 0}
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    onPick?.(1);
-                  }}
-                >
-                  {inCart ? "In Cart ✓" : "Add to Cart →"}
-                </button>
-                <button
-                  type="button"
-                  className={s.payBtn}
-                  data-hot={step === 1 || step === 2}
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    onPick?.(step < 2 ? 2 : 3);
-                  }}
-                >
-                  {isConfirmed ? "Paid ✓" : "Pay Now →"}
-                </button>
-              </div>
-
-              <div
-                className={s.resultBox}
-                data-tone={step === 0 ? "warn" : isPaying ? "hold" : "ok"}
+              {/* PRODUCT SHOWCASE CANVAS */}
+              <svg
+                className={s.productCanvas}
+                viewBox="0 0 264 114"
+                role="img"
+                aria-label={`${item.name} product preview showing live stock status`}
               >
-                {step === 0 && (
+                <rect x="0" y="0" width="264" height="114" fill="#fbf8f2" />
+                <rect
+                  x="12"
+                  y="10"
+                  width="240"
+                  height="94"
+                  rx="14"
+                  fill={isPain ? "#fdebe8" : item.bg}
+                  stroke={isPain ? "#c96f62" : "#d5cab9"}
+                  strokeWidth="1.2"
+                />
+
+                {/* Top-left rating badge */}
+                <rect x="20" y="18" width="54" height="17" rx="8.5" fill="#fff" stroke="#2a2622" strokeWidth="1.1" />
+                <text x="47" y="29.5" textAnchor="middle" fontSize="8.2" fontWeight="800" fill="#2a2622">
+                  ★ 4.9 · Top
+                </text>
+
+                {/* Top-right live stock pill */}
+                <rect
+                  x="154"
+                  y="18"
+                  width="90"
+                  height="17"
+                  rx="8.5"
+                  fill={isPain ? "#fce0dc" : isConfirmed ? "#e2f2d7" : "#fff3d6"}
+                  stroke={isPain ? "#a8402f" : isConfirmed ? "#244019" : "#b7852b"}
+                  strokeWidth="1.2"
+                />
+                <text
+                  x="199"
+                  y="29.5"
+                  textAnchor="middle"
+                  fontSize="8.1"
+                  fontWeight="800"
+                  fill={isPain ? "#7c271b" : isConfirmed ? "#244019" : "#6b4910"}
+                >
+                  {isPain
+                    ? "Stock: 1 left!"
+                    : isConfirmed
+                      ? "0 left · Yours ✓"
+                      : isHolding
+                        ? "Held · 10 min"
+                        : "Stock: 1 left"}
+                </text>
+
+                {/* Center product illustration */}
+                <g transform="translate(132, 62)">
+                  <ProductGlyph id={item.id} />
+                </g>
+
+                {/* Step 0: Two simultaneous shoppers grabbing the last pair */}
+                {isPain && (
                   <>
-                    <div className={s.resultTop}>
-                      <span className={s.resultShort}>⚠ What goes wrong on a naive store?</span>
-                    </div>
-                    <span className={s.resultStats}>
-                      Two shoppers tap Buy on the last item at the same second — or a shaky phone retries Pay and double-charges your card!
-                    </span>
+                    <g transform="translate(46, 72)">
+                      <circle r="13" fill="rgba(168, 64, 47, 0.16)">
+                        <animate attributeName="r" values="9;18;9" dur="1.3s" repeatCount="indefinite" />
+                        <animate attributeName="opacity" values="0.85;0.1;0.85" dur="1.3s" repeatCount="indefinite" />
+                      </circle>
+                      <rect x="-24" y="-9" width="48" height="18" rx="9" fill="#fff" stroke="#a8402f" strokeWidth="1.3" />
+                      <text x="0" y="3" textAnchor="middle" fontSize="7.6" fontWeight="800" fill="#7c271b">
+                        You tap!
+                      </text>
+                    </g>
+                    <g transform="translate(218, 72)">
+                      <circle r="13" fill="rgba(168, 64, 47, 0.16)">
+                        <animate attributeName="r" values="9;18;9" dur="1.3s" begin="0.15s" repeatCount="indefinite" />
+                        <animate attributeName="opacity" values="0.85;0.1;0.85" dur="1.3s" begin="0.15s" repeatCount="indefinite" />
+                      </circle>
+                      <rect x="-25" y="-9" width="50" height="18" rx="9" fill="#fff" stroke="#a8402f" strokeWidth="1.3" />
+                      <text x="0" y="3" textAnchor="middle" fontSize="7.6" fontWeight="800" fill="#7c271b">
+                        Alex taps!
+                      </text>
+                    </g>
                   </>
                 )}
+
+                {/* Step 1: Floating Bag badge */}
+                {step === 1 && (
+                  <g transform="translate(216, 78)">
+                    <rect x="-26" y="-10" width="52" height="20" rx="10" fill="#dfebf9" stroke="#1e3568" strokeWidth="1.3" />
+                    <text x="0" y="3" textAnchor="middle" fontSize="8" fontWeight="800" fill="#1e3568">
+                      +1 In Bag
+                    </text>
+                  </g>
+                )}
+
+                {/* Step 2: Lock badge */}
+                {isHolding && (
+                  <g transform="translate(212, 78)">
+                    <rect x="-30" y="-10" width="60" height="20" rx="10" fill="#fff3d6" stroke="#b7852b" strokeWidth="1.3" />
+                    <text x="0" y="3" textAnchor="middle" fontSize="7.8" fontWeight="800" fill="#6b4910">
+                      🔒 1× Hold
+                    </text>
+                  </g>
+                )}
+
+                {/* Step 3: Confirmed ribbon */}
+                {isConfirmed && (
+                  <g transform="translate(212, 78)">
+                    <rect x="-31" y="-10" width="62" height="20" rx="10" fill="#e2f2d7" stroke="#244019" strokeWidth="1.3" />
+                    <text x="0" y="3" textAnchor="middle" fontSize="7.8" fontWeight="800" fill="#244019">
+                      ✓ Packed
+                    </text>
+                  </g>
+                )}
+              </svg>
+
+              {/* AUTHENTIC SHOPPING BOTTOM SHEET */}
+              <div className={s.bottomSheet}>
+                {/* Item switcher chips */}
+                <div className={s.itemChips}>
+                  {SHOP_ITEMS.map((it, i) => (
+                    <button
+                      key={it.id}
+                      type="button"
+                      className={s.itemChip}
+                      aria-pressed={itemIdx === i}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        pickItem(i);
+                      }}
+                    >
+                      {it.chip}
+                    </button>
+                  ))}
+                </div>
+
+                {/* Product title + price strip */}
+                <div className={s.productSummaryBar}>
+                  <div>
+                    <b>{item.name}</b>
+                    <small>{item.sub} · Free 2-day</small>
+                  </div>
+                  <span className={s.priceTag}>{item.price}</span>
+                </div>
+
+                {isPain && (
+                  <>
+                    <div className={s.shopAlertCard} data-tone="bad">
+                      <div className={s.alertTitle}>
+                        <span>⚠ &ldquo;Sold out after paying!&rdquo;</span>
+                        <span>2× taps</span>
+                      </div>
+                      <span className={s.alertMeta}>
+                        You &amp; Alex grabbed the last unit at the exact same second — shaky Wi-Fi even charged the card twice!
+                      </span>
+                    </div>
+                    <button
+                      type="button"
+                      className={s.shopCtaBtn}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        onPick?.(1);
+                      }}
+                    >
+                      Fix It: Add to Bag Safely →
+                    </button>
+                  </>
+                )}
+
                 {step === 1 && (
                   <>
-                    <div className={s.resultTop}>
-                      <span className={s.resultShort}>🛒 {item.name} added to your cart</span>
-                      <span className={s.statChip} data-tone="ok">{item.price}</span>
+                    <div className={s.dualBtnRow}>
+                      <button
+                        type="button"
+                        className={s.bagBtn}
+                        aria-pressed="true"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          onPick?.(1);
+                        }}
+                      >
+                        Add to Bag ✓
+                      </button>
+                      <button
+                        type="button"
+                        className={s.buyNowBtn}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          onPick?.(2);
+                        }}
+                      >
+                        Buy Now · {item.price} →
+                      </button>
                     </div>
-                    <span className={s.resultStats}>
-                      Your cart remembers your item across tabs and phone — stock stays at {liveStock} until you check out.
-                    </span>
+                    <div className={s.shopAlertCard} data-tone="info">
+                      <span className={s.alertMeta}>
+                        Saved in your bag across phone &amp; laptop. Shelf stays at <b>1 left</b> until you tap <b>Buy Now</b>.
+                      </span>
+                    </div>
                   </>
                 )}
-                {step === 2 && (
+
+                {isHolding && (
                   <>
-                    <div className={s.resultTop}>
-                      <span className={s.resultShort}>⏳ Checking stock + locking 1 unit…</span>
-                      <span className={s.statChip}>1× charge only</span>
+                    <div className={s.shopAlertCard} data-tone="warn">
+                      <div className={s.alertTitle}>
+                        <span>🔒 Held for you · 10:00</span>
+                        <span>1× charge only</span>
+                      </div>
+                      <span className={s.alertMeta}>
+                        {retryCount > 0
+                          ? `Retry #${retryCount} blocked! Unique receipt tag kept your charge at 1× ${item.price} ✓`
+                          : `Last unit is reserved behind the counter while your ${item.price} card check completes.`}
+                      </span>
                     </div>
-                    <span className={s.resultStats}>
-                      Reserving 1 unit safely and charging {item.price} once even if you tap Pay Now twice.
-                    </span>
+                    <div className={s.dualBtnRow}>
+                      <button
+                        type="button"
+                        className={s.retryBtn}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setRetryCount((c) => c + 1);
+                        }}
+                      >
+                        Test Retry ({retryCount})
+                      </button>
+                      <button
+                        type="button"
+                        className={s.buyNowBtn}
+                        data-tone="ok"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          onPick?.(3);
+                        }}
+                      >
+                        Pay {item.price} →
+                      </button>
+                    </div>
                   </>
                 )}
-                {step === 3 && (
+
+                {isConfirmed && (
                   <>
-                    <div className={s.resultTop}>
-                      <span className={s.resultShort}>✓ Order #4821 Confirmed! Stock now {liveStock}</span>
+                    <div className={s.confirmedStrip}>
+                      <div>
+                        <b>✓ Order #AMZ-9042 Confirmed</b>
+                        <div style={{ fontSize: "8.9px" }}>Paid {item.price} once · {item.eta}</div>
+                      </div>
+                      <b>PAID</b>
                     </div>
-                    <div className={s.resultStats}>
-                      <span className={s.statChip} data-tone="ok">1 unit reserved</span>
-                      <span className={s.statChip} data-hot={true}>Charged {item.price} once ✓</span>
-                    </div>
+                    <button
+                      type="button"
+                      className={s.shopCtaBtn}
+                      data-tone="ok"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setRetryCount(0);
+                        onPick?.(0);
+                      }}
+                    >
+                      Shop Another Item ↺
+                    </button>
                   </>
                 )}
               </div>
             </div>
           </div>
 
-          {/* RIGHT: Buyer's Phone Order Card Mockup */}
+          {/* MIDDLE LIVE STOCK LOCK BRIDGE */}
+          <div className={s.lockBridge} aria-hidden="true">
+            <span
+              className={s.signalLabel}
+              data-tone={isPain ? "pain" : isConfirmed ? "ok" : isHolding ? "ping" : "info"}
+            >
+              {isPain ? "No lock" : isConfirmed ? "Locked ✓" : isHolding ? "Hold 10m" : "In bag"}
+            </span>
+            <svg width="48" height="26" viewBox="0 0 48 26">
+              <path
+                d="M 4 13 L 44 13"
+                stroke={isPain ? "#c96f62" : isConfirmed ? "#244019" : isHolding ? "#b7852b" : "#1e3568"}
+                strokeWidth="2.2"
+                strokeDasharray="4 3"
+                fill="none"
+              />
+              {isPain ? (
+                <>
+                  <circle cx="17" cy="13" r="3.6" fill="#a8402f" stroke="#2a2622" strokeWidth="1" />
+                  <circle cx="31" cy="13" r="3.6" fill="#a8402f" stroke="#2a2622" strokeWidth="1" />
+                  <text x="24" y="10" textAnchor="middle" fontSize="9" fontWeight="900" fill="#7c271b">
+                    ✕
+                  </text>
+                </>
+              ) : (
+                <circle
+                  r="3.8"
+                  fill={isConfirmed ? "#244019" : isHolding ? "#b7852b" : "#1e3568"}
+                  stroke="#2a2622"
+                  strokeWidth="1"
+                >
+                  <animateMotion
+                    dur="1.4s"
+                    repeatCount="indefinite"
+                    path={isConfirmed ? "M 44 13 L 4 13" : "M 4 13 L 44 13"}
+                  />
+                </circle>
+              )}
+            </svg>
+            <span className={s.signalLabel}>
+              {isPain ? "2× clash" : isConfirmed ? "0 left" : isHolding ? "1× pay" : "1 left"}
+            </span>
+          </div>
+
+          {/* RIGHT PANEL: LIVE STORE INVENTORY & ORDER CONFIRMATION RECEIPT */}
           <div
-            className={s.phoneFrame}
-            data-focus={focusPhone}
-            data-point-now={focusPhone ? "" : undefined}
-            data-point-under={focusPhone ? "" : undefined}
-            onClick={() => onPick?.(step < 3 ? 3 : 0)}
+            className={s.mobileDevice}
+            data-store="true"
+            data-focus={focusStore}
+            data-point-now={focusStore ? "" : undefined}
+            data-point-under={focusStore ? "" : undefined}
+            onClick={() => onPick?.(step < 2 ? 2 : 3)}
           >
-            <div className={s.phoneNotch} aria-hidden="true" />
-            <div className={s.phoneScreen}>
-              <div className={s.phoneHeader}>
-                <span>Buyer&apos;s Phone</span>
-                <span>{isConfirmed ? "Order #4821" : isPaying ? "Paying…" : inCart ? "Cart (1)" : "No Safeguards"}</span>
+            <div className={s.mobileNotch} aria-hidden="true" />
+            <div className={s.mobileScreen}>
+              <div className={s.mobileStatus}>
+                <span>Live Store Inventory</span>
+                <span
+                  className={s.rolePill}
+                  data-tone={isPain ? "bad" : isConfirmed ? "online" : isHolding ? "ping" : undefined}
+                >
+                  {isPain ? "Oversold -1!" : isConfirmed ? "0 · Sold Out" : isHolding ? "Reserved 10m" : "1 on shelf"}
+                </span>
               </div>
 
-              <div className={s.chatArea}>
-                <div className={s.orderCard} data-messy={step === 0}>
-                  <div className={s.orderCardRow}>
-                    <span>{item.name}</span>
-                    <span>{item.price}</span>
-                  </div>
-                  <div className={s.orderCardSub}>
-                    {step === 0 && "2 buyers both see In Stock: 1 · Retry taps charge card 2×!"}
-                    {step === 1 && `Saved in Cart · Qty 1 · ${item.eta}`}
-                    {step === 2 && "Holding 1 item · Verifying card safely…"}
-                    {step === 3 && `Order #4821 · Qty 1 · Paid ${item.price}`}
+              {/* LIVE SHELF / STOCK LOCK VISUAL */}
+              <div className={s.inventoryPanel}>
+                <div className={s.shelfHeader}>
+                  <span>Shelf · {item.name}</span>
+                  <span
+                    className={s.shelfCountPill}
+                    data-tone={isPain ? "bad" : isConfirmed ? "ok" : isHolding ? "warn" : "info"}
+                  >
+                    {isPain ? "Stock: -1" : isConfirmed ? "Stock: 0" : isHolding ? "Held: 1" : "Stock: 1"}
+                  </span>
+                </div>
+
+                {/* Live Stock Meter Row */}
+                <div className={s.shelfSlotRow}>
+                  <div
+                    className={s.shelfBox}
+                    data-tone={isPain ? "bad" : isConfirmed ? "ok" : isHolding ? "warn" : "info"}
+                  >
+                    <span className={s.shelfBoxIcon} aria-hidden="true">
+                      {isPain ? "⚠" : isConfirmed ? "📦" : isHolding ? "🔒" : "👟"}
+                    </span>
+                    <div className={s.shelfBoxMeta}>
+                      <b>
+                        {isPain
+                          ? "1 box sold to 2 buyers!"
+                          : isConfirmed
+                            ? "Box packed for You"
+                            : isHolding
+                              ? "Reserved for 10 min ✓"
+                              : "1 box open on shelf"}
+                      </b>
+                      <small>
+                        {isPain
+                          ? `You + Alex both got charged ${item.price}`
+                          : isConfirmed
+                            ? "Alex now sees Out of Stock"
+                            : isHolding
+                              ? "Alex blocked · Zero overselling!"
+                              : "Not locked yet while browsing"}
+                      </small>
+                    </div>
                   </div>
                 </div>
 
-                {step === 0 && (
-                  <span className={s.painBadge}>⚠ Oversold item or double charge!</span>
-                )}
-                {step === 1 && (
-                  <span className={s.solvedBadge}>✓ Cart synced — click Pay Now →</span>
-                )}
-                {step === 2 && (
-                  <span className={s.solvedBadge}>⏳ Stock locked · Safe single charge</span>
-                )}
-
-                {isConfirmed && (
-                  <div className={s.openedCard} role="status">
-                    <span className={s.openedHead}>✓ Receipt sent · Tracking ready!</span>
-                    <span className={s.openedUrl}>Order #4821 · Warehouse packing now</span>
+                {/* Two Shoppers Status Pills */}
+                <div className={s.shopperRaceRow}>
+                  <div className={s.raceChip} data-tone={isPain ? "bad" : isConfirmed || isHolding ? "ok" : "info"}>
+                    <span>You</span>
+                    <b>{isPain ? "Paid · Cancelled!" : isConfirmed ? "Order #AMZ-9042" : isHolding ? "Holding #1 ✓" : "In Bag"}</b>
                   </div>
-                )}
+                  <div className={s.raceChip} data-tone={isPain ? "bad" : "neutral"}>
+                    <span>Alex</span>
+                    <b>{isPain ? "Paid · No box!" : isConfirmed || isHolding ? "Sees Sold Out ✓" : "Browsing"}</b>
+                  </div>
+                </div>
+              </div>
+
+              {/* ORDER CONFIRMATION RECEIPT TICKET */}
+              <div className={s.receiptWrap}>
+                <div
+                  className={s.receiptCard}
+                  data-tone={isPain ? "bad" : isConfirmed ? "ok" : isHolding ? "warn" : "idle"}
+                >
+                  <div className={s.receiptHead}>
+                    <span>
+                      {isPain
+                        ? "✕ Failed Receipt"
+                        : isConfirmed
+                          ? "✓ Order Receipt · #AMZ-9042"
+                          : isHolding
+                            ? "🔒 Hold Ticket · 10:00"
+                            : "🧾 Checkout Preview"}
+                    </span>
+                    <span className={s.receiptTag}>
+                      {isPain ? "2× charged" : isConfirmed ? "Zero oversell" : isHolding ? "1× safe pay" : "Unpaid"}
+                    </span>
+                  </div>
+
+                  <div className={s.receiptDivider} />
+
+                  <div className={s.receiptLine}>
+                    <span>1× {item.name}</span>
+                    <b>{item.price}</b>
+                  </div>
+                  <div className={s.receiptLine}>
+                    <span>{isPain ? "Store promise" : isConfirmed ? "Delivery" : isHolding ? "Stock lock" : "Status"}</span>
+                    <span>
+                      {isPain
+                        ? "Broken · Refund needed"
+                        : isConfirmed
+                          ? `Packing · ${item.eta}`
+                          : isHolding
+                            ? "Reserved for 10 min ✓"
+                            : "Waiting for Buy Now"}
+                    </span>
+                  </div>
+
+                  <div className={s.receiptFoot}>
+                    {isPain && "Without a stock lock, two shoppers buy the same last item!"}
+                    {step === 1 && "Cart stays fast; lock happens only when you tap Buy Now."}
+                    {isHolding && "Even if Wi-Fi retries Pay, the receipt tag prevents double charges."}
+                    {isConfirmed && "Inventory drops 1 → 0 permanently. Warehouse starts packing!"}
+                  </div>
+                </div>
               </div>
             </div>
           </div>
@@ -258,9 +631,9 @@ export function ShopIntroScene({ at, onPick }: { at: number; onPick?: (idx: numb
             <small>Why people love it</small>
             <div className={s.introPillGroup}>
               <span className={s.introBenefitPill}>Easy browsing</span>
-              <span className={s.introBenefitPill}>Safe checkout</span>
+              <span className={s.introBenefitPill}>10-min stock hold</span>
               <span className={s.introBenefitPill}>No double charge</span>
-              <span className={s.introBenefitPill}>Live stock</span>
+              <span className={s.introBenefitPill}>Zero overselling</span>
             </div>
           </div>
           <div className={s.introMiniStrip}>

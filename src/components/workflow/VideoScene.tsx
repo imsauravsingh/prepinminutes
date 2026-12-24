@@ -15,81 +15,188 @@ import { useState } from "react";
 import s from "./VideoScene.module.css";
 
 /* ============================================================================
- * 0. STEP 1 — WHAT IS VIDEO STREAMING? (4-Step Next-Synced User Story)
+ * 0. STEP 1 — WHAT IS VIDEO STREAMING? (Live Video Player ↔ Chunk Delivery Shelf)
  * ========================================================================== */
 
 const INTRO_STEPS = ["1 · The Pain", "2 · Pick Video", "3 · Auto Quality", "4 · Smooth Play"] as const;
 
-const NETWORK_PRESETS = [
+type QualityLevel = "360p" | "720p" | "1080p";
+
+const QUALITY_OPTIONS: readonly {
+  id: QualityLevel;
+  label: string;
+  desc: string;
+  size: string;
+  tone: "info" | "warn" | "ok";
+  stroke: string;
+}[] = [
+  { id: "360p", label: "360p", desc: "Light · Weak signal", size: "0.4 MB", tone: "info", stroke: "#1e3568" },
+  { id: "720p", label: "720p", desc: "Medium · Busy 4G", size: "1.0 MB", tone: "warn", stroke: "#b7852b" },
+  { id: "1080p", label: "1080p", desc: "Crisp · Fast Wi-Fi", size: "2.0 MB", tone: "ok", stroke: "#244019" },
+] as const;
+
+const WIFI_PROFILES = [
   {
-    label: "Strong Wi-Fi · 1080p",
-    quality: "1080p",
+    id: "strong",
+    label: "Strong Wi-Fi",
+    bars: 3,
+    autoQuality: "1080p" as QualityLevel,
     tone: "ok" as const,
-    speedNote: "Fast home Wi-Fi — sharp full-screen picture",
-    chunkQualities: ["1080p", "1080p", "1080p", "1080p"],
+    note: "Fast home Wi-Fi — crisp full-screen picture",
   },
   {
-    label: "Busy 4G · 720p",
-    quality: "720p",
+    id: "busy",
+    label: "Busy 4G",
+    bars: 2,
+    autoQuality: "720p" as QualityLevel,
     tone: "warn" as const,
-    speedNote: "Crowded café signal — steps down cleanly to 720p",
-    chunkQualities: ["1080p", "720p", "720p", "720p"],
+    note: "Crowded café signal — steps smoothly to 720p",
   },
   {
-    label: "Train Signal · 360p",
-    quality: "360p",
+    id: "subway",
+    label: "Subway 1-Bar",
+    bars: 1,
+    autoQuality: "360p" as QualityLevel,
     tone: "bad" as const,
-    speedNote: "Weak train bars — drops to light 360p so audio never pauses",
-    chunkQualities: ["720p", "360p", "360p", "360p"],
+    note: "Weak tunnel bars — drops to light 360p so audio never pauses",
   },
 ] as const;
 
-const CHUNK_TIMES = ["0:01", "0:02", "0:03", "0:04"] as const;
+const CHUNK_LIST = [
+  { id: 1, label: "Chunk 1", span: "0:00–0:04" },
+  { id: 2, label: "Chunk 2", span: "0:04–0:08" },
+  { id: 3, label: "Chunk 3", span: "0:08–0:12" },
+] as const;
+
+function WifiBarsIcon({ bars, color }: { bars: number; color: string }) {
+  return (
+    <svg width="14" height="11" viewBox="0 0 14 11" aria-hidden="true" style={{ flexShrink: 0 }}>
+      <rect x="1" y="7" width="3" height="4" rx="1" fill={bars >= 1 ? color : "#d6cfc4"} />
+      <rect x="5.5" y="4" width="3" height="7" rx="1" fill={bars >= 2 ? color : "#d6cfc4"} />
+      <rect x="10" y="1" width="3" height="10" rx="1" fill={bars >= 3 ? color : "#d6cfc4"} />
+    </svg>
+  );
+}
 
 export function VideoIntroScene({ at, onPick }: { at: number; onPick?: (idx: number) => void }) {
   const step = Math.min(Math.max(0, at), INTRO_STEPS.length - 1);
-  const [presetIdx, setPresetIdx] = useState(0);
-  const [override, setOverride] = useState<{ at: number; playing?: boolean } | null>(null);
+  const [override, setOverride] = useState<{
+    at: number;
+    wifiIdx?: number;
+    quality?: QualityLevel | null;
+    playing?: boolean;
+    scrubPct?: number;
+  } | null>(null);
 
   const cur = override && override.at === step ? override : null;
-  const isPlaying = cur?.playing ?? step >= 1;
-  const isAutoSwitched = step >= 2;
-  const isSmooth = step >= 3;
 
-  // On step 2 (Auto Quality), visually showcase a signal dip if the user hasn't picked a preset manually
-  const activePreset = NETWORK_PRESETS[presetIdx];
-  const displayQuality =
-    step === 0
-      ? "1080p (Frozen)"
-      : step === 2 && presetIdx === 0
-        ? "1080p ↔ 720p"
-        : activePreset.quality;
+  // Step-synced defaults (fresher sees the full story automatically on Next)
+  const defaultWifiIdx = step === 0 || step === 2 ? 2 : 0;
+  const wifiIdx = cur?.wifiIdx ?? defaultWifiIdx;
+  const wifi = WIFI_PROFILES[wifiIdx];
 
-  const focusPhone = step === 0 || step >= 2;
+  const isPain = step === 0;
+  const isPlaying = cur?.playing ?? !isPain;
+  const manualQuality = cur?.quality ?? null;
+  const activeQuality: QualityLevel = isPain ? "1080p" : (manualQuality ?? wifi.autoQuality);
+  const qualityMeta = QUALITY_OPTIONS.find((q) => q.id === activeQuality) ?? QUALITY_OPTIONS[2];
+  const isAutoMode = manualQuality === null;
 
-  const pickPreset = (i: number) => {
-    setPresetIdx(i);
-    setOverride({ at: step, playing: step >= 1 });
-    if (step === 0) onPick?.(2);
-  };
+  const defaultScrub = step === 0 ? 8 : step === 1 ? 26 : step === 2 ? 58 : 84;
+  const scrubPct = cur?.scrubPct ?? defaultScrub;
+  const bufferPct = isPain ? 8 : Math.min(100, scrubPct + 20);
 
-  const handlePlay = () => {
-    setOverride({ at: step, playing: true });
-    if (step === 0) {
+  const timeLabel =
+    isPain
+      ? "0:00 / 10:00"
+      : scrubPct < 35
+        ? "0:08 / 10:00"
+        : scrubPct < 70
+          ? "4:12 / 10:00"
+          : "7:45 / 10:00";
+
+  // Highlight Player on Pain, Auto Quality, Smooth Play; highlight Tiny Video Pieces Shelf on Step 2 (Pick Video)
+  const focusShelf = step === 1;
+
+  const handleTogglePlay = () => {
+    if (isPain) {
       onPick?.(1);
-    } else if (step < 3) {
-      onPick?.(step + 1);
+      return;
     }
+    setOverride({
+      at: step,
+      wifiIdx,
+      quality: manualQuality,
+      playing: !isPlaying,
+      scrubPct,
+    });
   };
 
-  const progressPct = step === 0 ? 8 : step === 1 ? 35 : step === 2 ? 70 : 100;
+  const handlePickWifi = (idx: number) => {
+    if (isPain) {
+      onPick?.(2);
+      setOverride({ at: 2, wifiIdx: idx, quality: null, playing: true });
+      return;
+    }
+    setOverride({
+      at: step,
+      wifiIdx: idx,
+      quality: null, // return to Auto so user sees automatic quality adaptation
+      playing: true,
+      scrubPct,
+    });
+  };
+
+  const handlePickQuality = (q: QualityLevel) => {
+    if (isPain) {
+      onPick?.(2);
+      setOverride({ at: 2, wifiIdx, quality: q, playing: true });
+      return;
+    }
+    setOverride({
+      at: step,
+      wifiIdx,
+      quality: q,
+      playing: isPlaying,
+      scrubPct,
+    });
+  };
+
+  const handleScrub = (pct: number) => {
+    if (isPain) {
+      onPick?.(1);
+      return;
+    }
+    setOverride({
+      at: step,
+      wifiIdx,
+      quality: manualQuality,
+      playing: true,
+      scrubPct: Math.min(94, Math.max(8, pct)),
+    });
+  };
+
+  const chunkQualityFor = (chunkIdx: number): QualityLevel => {
+    if (isPain) return "1080p";
+    // On Step 2 (Auto Quality) with weak signal, show Chunk 1 at 1080p before the dip, then Chunk 2 & 3 auto-dipping!
+    if (step === 2 && isAutoMode && wifiIdx > 0 && chunkIdx === 0) return "1080p";
+    return activeQuality;
+  };
+
+  const chunkStateFor = (chunkIdx: number): "buffered" | "flowing" | "queued" => {
+    if (step === 1) return chunkIdx === 0 ? "buffered" : chunkIdx === 1 ? "flowing" : "queued";
+    if (step === 2) return chunkIdx === 0 ? "buffered" : chunkIdx === 1 ? "buffered" : "flowing";
+    return chunkIdx < 2 ? "buffered" : "flowing";
+  };
+
+  const wifiColor = wifi.tone === "ok" ? "#244019" : wifi.tone === "warn" ? "#9a6b16" : "#a8402f";
 
   return (
     <div className={s.wrap}>
       <div className={s.goalBanner}>
-        <span className={s.goalTag}>User story</span>
+        <span className={s.goalTag}>Real app view</span>
         <span>
-          See how everyday video streaming turns a <b>frozen loading spinner</b> into <b>instant, zero-buffering playback</b> that quietly adjusts picture sharpness as your phone signal changes — try switching networks below!
+          Watch how everyday video streaming turns a <b>frozen spinning wheel</b> into <b>instant playback</b> fed by tiny video pieces — try tapping <b>Play/Pause</b>, switching <b>Wi-Fi strength</b>, or clicking <b>360p / 720p / 1080p</b>!
         </span>
       </div>
 
@@ -111,180 +218,415 @@ export function VideoIntroScene({ at, onPick }: { at: number; onPick?: (idx: num
           <span className={s.stageBadge} data-tone="client">No jargon yet</span>
         </div>
 
-        <div className={s.appDemoGrid}>
-          {/* LEFT: Video Player (streamly.tv) */}
+        <div className={s.videoDemoGrid}>
+          {/* LEFT: LIVE VIDEO PLAYER TABLET / PHONE */}
           <div
-            className={s.browserFrame}
-            data-focus={!focusPhone}
-            data-point-now={!focusPhone ? "" : undefined}
-            data-point-under={!focusPhone ? "" : undefined}
-            onClick={() => onPick?.(1)}
+            className={s.playerDevice}
+            data-focus={!focusShelf}
+            data-smooth={step === 3 && !focusShelf}
+            data-point-now={!focusShelf ? "" : undefined}
+            data-point-under={!focusShelf ? "" : undefined}
+            onClick={() => onPick?.(step === 1 ? 2 : step)}
           >
-            <div className={s.browserBar}>
-              <div className={s.browserDots} aria-hidden="true">
-                <i />
-                <i />
-                <i />
-              </div>
-              <div className={s.browserUrl}>https://streamly.tv/watch/pasta-5min</div>
-            </div>
-
-            <div className={s.browserBody}>
-              <div className={s.appBrandRow}>
-                <div className={s.appBrand}>
-                  <img src="/icons/video/play-reel.jpg" alt="streamly.tv icon" />
-                  <span>streamly.tv</span>
+            <div className={s.playerCamera} aria-hidden="true" />
+            <div className={s.playerScreen}>
+              {/* App status bar */}
+              <div className={s.playerTopBar}>
+                <div className={s.playerBrand}>
+                  <span className={s.playerDot} aria-hidden="true">▶</span>
+                  <span>Streamly · 10-Min Garlic Pasta</span>
                 </div>
-                <span className={s.appStepHint}>
-                  {step === 0 ? "1 · Single Giant File" : step === 1 ? "2 · Ready to Play" : "Auto Quality On"}
+                <span className={s.wifiStatusPill} data-tone={wifi.tone}>
+                  <WifiBarsIcon bars={wifi.bars} color={wifiColor} />
+                  <span>{wifi.label}</span>
                 </span>
               </div>
 
-              <div className={s.presetRow}>
-                <span className={s.presetLabel}>Network:</span>
-                {NETWORK_PRESETS.map((p, i) => (
+              {/* LIVE ANIMATED VIDEO VIEWPORT */}
+              <div className={s.videoViewportWrap}>
+                <svg
+                  className={s.videoViewport}
+                  viewBox="0 0 280 124"
+                  role="img"
+                  aria-label={
+                    isPain
+                      ? "Stalled video player with endless spinning loading wheel at 8 percent"
+                      : `Smoothly playing cooking video at ${activeQuality} quality`
+                  }
+                >
+                  {/* Warm sunlit kitchen wall & table */}
+                  <rect x="0" y="0" width="280" height="124" fill={isPain ? "#e9e2d8" : "#fdf8ee"} />
+                  <rect x="0" y="84" width="280" height="40" fill={isPain ? "#d7cec1" : "#efe3ce"} />
+                  {/* Kitchen window */}
+                  <rect x="18" y="16" width="66" height="52" rx="7" fill="#dfebf9" stroke="#9bbbe8" strokeWidth="1.5" />
+                  <line x1="51" y1="16" x2="51" y2="68" stroke="#fff" strokeWidth="2.5" />
+                  <line x1="18" y1="42" x2="84" y2="42" stroke="#fff" strokeWidth="2.5" />
+                  {/* Hanging herb shelf */}
+                  <rect x="192" y="24" width="66" height="7" rx="3.5" fill="#d7c2a3" stroke="#2a2622" strokeWidth="1.1" />
+                  <circle cx="208" cy="18" r="7" fill="#e2f2d7" stroke="#244019" strokeWidth="1.1" />
+                  <circle cx="238" cy="18" r="6" fill="#fff3d6" stroke="#b7852b" strokeWidth="1.1" />
+
+                  {/* Steaming pasta bowl in center */}
+                  <g transform="translate(140, 82)">
+                    <ellipse cx="0" cy="12" rx="44" ry="8" fill="rgba(42,38,34,0.1)" />
+                    {/* Pasta mound */}
+                    <path d="M -32 -4 Q -16 -24 0 -18 Q 16 -26 32 -4 Z" fill="#f7d27a" stroke="#2a2622" strokeWidth="1.4" />
+                    <circle cx="-10" cy="-10" r="3.2" fill="#e07a5f" />
+                    <circle cx="11" cy="-9" r="3" fill="#6b9e4b" />
+                    <circle cx="2" cy="-15" r="2.6" fill="#e07a5f" />
+                    {/* Ceramic bowl */}
+                    <path d="M -38 -4 L 38 -4 Q 32 16 0 16 Q -32 16 -38 -4 Z" fill="#fff" stroke="#2a2622" strokeWidth="1.6" />
+                    <path d="M -34 2 L 34 2" stroke="#dfebf9" strokeWidth="2.5" />
+
+                    {/* Animated rising steam when smoothly playing */}
+                    {isPlaying && !isPain && (
+                      <g stroke="#b7852b" strokeWidth="1.8" strokeLinecap="round" fill="none" opacity="0.72">
+                        <path d="M -14 -24 Q -18 -34 -12 -42">
+                          <animate attributeName="opacity" values="0.15;0.85;0.15" dur="1.8s" repeatCount="indefinite" />
+                          <animateTransform attributeName="transform" type="translate" values="0 4;0 -5;0 4" dur="1.8s" repeatCount="indefinite" />
+                        </path>
+                        <path d="M 0 -26 Q 5 -37 -1 -46">
+                          <animate attributeName="opacity" values="0.85;0.2;0.85" dur="2.1s" repeatCount="indefinite" />
+                          <animateTransform attributeName="transform" type="translate" values="0 3;0 -6;0 3" dur="2.1s" repeatCount="indefinite" />
+                        </path>
+                        <path d="M 14 -24 Q 10 -34 16 -42">
+                          <animate attributeName="opacity" values="0.25;0.85;0.25" dur="1.6s" repeatCount="indefinite" />
+                          <animateTransform attributeName="transform" type="translate" values="0 5;0 -4;0 5" dur="1.6s" repeatCount="indefinite" />
+                        </path>
+                      </g>
+                    )}
+                  </g>
+
+                  {/* Soft quality clarity overlay when 360p (lightweight softer look) */}
+                  {!isPain && activeQuality === "360p" && (
+                    <rect x="0" y="0" width="280" height="124" fill="rgba(255,255,255,0.16)" />
+                  )}
+
+                  {/* Top-right live quality badge inside video frame */}
+                  <g transform="translate(208, 10)">
+                    <rect
+                      x="0"
+                      y="0"
+                      width="62"
+                      height="18"
+                      rx="9"
+                      fill={isPain ? "#fce0dc" : activeQuality === "1080p" ? "#e2f2d7" : activeQuality === "720p" ? "#fff3d6" : "#dfebf9"}
+                      stroke="#2a2622"
+                      strokeWidth="1.2"
+                    />
+                    <text x="31" y="12" textAnchor="middle" fontSize="8.3" fontWeight="800" fill="#2a2622">
+                      {isPain ? "STUCK" : `${activeQuality}${isAutoMode ? " Auto" : ""}`}
+                    </text>
+                  </g>
+
+                  {/* Top-left live status pill when playing */}
+                  {!isPain && (
+                    <g transform="translate(10, 10)">
+                      <rect
+                        x="0"
+                        y="0"
+                        width={wifiIdx === 2 && isAutoMode ? 148 : 112}
+                        height="18"
+                        rx="9"
+                        fill="#fff"
+                        stroke="#2a2622"
+                        strokeWidth="1.2"
+                      />
+                      <circle cx="10" cy="9" r="3.2" fill={isPlaying ? "#3d6b26" : "#b7852b"} />
+                      <text x="18" y="12" fontSize="8.1" fontWeight="800" fill="#2a2622">
+                        {!isPlaying
+                          ? "Paused · Buffered"
+                          : wifiIdx === 2 && isAutoMode
+                            ? "Auto-dipped · No freeze!"
+                            : step === 3
+                              ? "Crisp 1080p · Smooth"
+                              : "Playing · < 1s start"}
+                      </text>
+                    </g>
+                  )}
+
+                  {/* STEP 0 PAIN OVERLAY: Endless Spinning Buffer Wheel */}
+                  {isPain && (
+                    <g>
+                      <rect x="0" y="0" width="280" height="124" fill="rgba(42, 38, 34, 0.44)" />
+                      <g transform="translate(140, 52)">
+                        <circle r="21" fill="#fff" stroke="#a8402f" strokeWidth="2" />
+                        <circle r="13" fill="none" stroke="#f4d0ca" strokeWidth="3.2" />
+                        <circle
+                          r="13"
+                          fill="none"
+                          stroke="#a8402f"
+                          strokeWidth="3.2"
+                          strokeLinecap="round"
+                          strokeDasharray="24 58"
+                        >
+                          <animateTransform
+                            attributeName="transform"
+                            type="rotate"
+                            from="0 0 0"
+                            to="360 0 0"
+                            dur="0.95s"
+                            repeatCount="indefinite"
+                          />
+                        </circle>
+                      </g>
+                      <rect x="44" y="84" width="192" height="22" rx="11" fill="#fce0dc" stroke="#a8402f" strokeWidth="1.4" />
+                      <text x="140" y="98.5" textAnchor="middle" fontSize="8.8" fontWeight="800" fill="#7c271b">
+                        Loading 8% · Downloading full 2 GB file…
+                      </text>
+                    </g>
+                  )}
+
+                  {/* PAUSED OVERLAY (only when user taps Pause on steps 1–3) */}
+                  {!isPain && !isPlaying && (
+                    <g>
+                      <rect x="0" y="0" width="280" height="124" fill="rgba(42, 38, 34, 0.22)" />
+                      <circle cx="140" cy="62" r="18" fill="#fff" stroke="#2a2622" strokeWidth="1.8" />
+                      <polygon points="135,54 149,62 135,70" fill="#2a2622" />
+                    </g>
+                  )}
+                </svg>
+              </div>
+
+              {/* INTERACTIVE TIMELINE SCRUB + BUFFER BAR + PLAY/PAUSE + QUALITY CHIPS */}
+              <div className={s.playerControls}>
+                {/* Timeline scrub track with ahead-buffer bar */}
+                <div className={s.timelineRow}>
                   <button
-                    key={p.label}
                     type="button"
-                    className={s.presetBtn}
-                    aria-pressed={presetIdx === i}
+                    className={s.timelineTrack}
+                    aria-label="Scrub video timeline"
                     onClick={(e) => {
                       e.stopPropagation();
-                      pickPreset(i);
+                      const rect = e.currentTarget.getBoundingClientRect();
+                      const pct = Math.round(((e.clientX - rect.left) / rect.width) * 100);
+                      handleScrub(pct);
                     }}
                   >
-                    {p.label}
+                    <span
+                      className={s.bufferFill}
+                      data-stalled={isPain}
+                      style={{ width: `${bufferPct}%` }}
+                    />
+                    <span
+                      className={s.playedFill}
+                      data-stalled={isPain}
+                      data-playing={isPlaying && !isPain}
+                      style={{ width: `${scrubPct}%` }}
+                    />
+                    <span
+                      className={s.scrubThumb}
+                      data-stalled={isPain}
+                      style={{ left: `${scrubPct}%` }}
+                    />
                   </button>
-                ))}
-              </div>
-
-              <div className={s.videoPreviewBox}>
-                <div className={s.videoPreviewMeta}>
-                  <b>5-Minute Garlic Pasta · 04:12</b>
-                  <span>{step === 0 ? "Downloading full 600 MB file before playing..." : activePreset.speedNote}</span>
+                  <div className={s.timelineLegend}>
+                    <span>{timeLabel}</span>
+                    <span className={s.bufferLegendTag} data-stalled={isPain}>
+                      {isPain ? "0 chunks buffered" : `Buffered ahead (${bufferPct}%)`}
+                    </span>
+                  </div>
                 </div>
-                <span className={s.qualityBadge} data-tone={step === 0 ? "bad" : activePreset.tone}>
-                  {displayQuality}
-                </span>
-              </div>
 
-              <button
-                type="button"
-                className={s.playActionBtn}
-                data-hot={step === 0 || step === 1}
-                onClick={(e) => {
-                  e.stopPropagation();
-                  handlePlay();
-                }}
-              >
-                {isSmooth ? "Playing Smoothly ✓" : "Play Video →"}
-              </button>
+                {/* Play/Pause + Clickable Quality Chips (360p / 720p / 1080p) */}
+                <div className={s.controlBarRow}>
+                  <button
+                    type="button"
+                    className={s.playToggleBtn}
+                    data-pain={isPain}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      handleTogglePlay();
+                    }}
+                  >
+                    {isPain ? "▶ Stream Smart" : isPlaying ? "⏸ Pause" : "▶ Play"}
+                  </button>
 
-              <div className={s.resultBox} data-empty={!isPlaying}>
-                {isPlaying ? (
-                  <div className={s.resultStats}>
-                    <span className={s.statChip} data-tone="ok">
-                      Starts in &lt; 1 sec (tiny 4-sec pieces)
-                    </span>
-                    <span className={s.statChip} data-hot={isAutoSwitched}>
-                      Quality: 1080p ↔ 720p ↔ 360p
-                    </span>
+                  <div className={s.qualityChipGroup} role="group" aria-label="Video picture quality">
+                    {QUALITY_OPTIONS.map((q) => (
+                      <button
+                        key={q.id}
+                        type="button"
+                        className={s.qualityChip}
+                        aria-pressed={!isPain && activeQuality === q.id}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handlePickQuality(q.id);
+                        }}
+                      >
+                        {q.label}
+                      </button>
+                    ))}
                   </div>
-                ) : (
-                  <div className={s.resultStats}>
-                    <span className={s.painBadge}>⚠ Stuck spinning at 8% on slow data!</span>
-                    <span>Click <b>Play Video →</b> or <b>Next</b> to see smart streaming fix it.</span>
+                </div>
+
+                {/* Wi-Fi Strength Toggle */}
+                <div className={s.wifiToggleRow} role="group" aria-label="Wi-Fi signal strength">
+                  <span className={s.wifiToggleLabel}>Signal:</span>
+                  <div className={s.wifiToggleBtns}>
+                    {WIFI_PROFILES.map((p, i) => (
+                      <button
+                        key={p.id}
+                        type="button"
+                        className={s.wifiBtn}
+                        data-tone={p.tone}
+                        aria-pressed={wifiIdx === i}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handlePickWifi(i);
+                        }}
+                      >
+                        <WifiBarsIcon
+                          bars={p.bars}
+                          color={p.tone === "ok" ? "#244019" : p.tone === "warn" ? "#9a6b16" : "#a8402f"}
+                        />
+                        <span>{p.label}</span>
+                      </button>
+                    ))}
                   </div>
-                )}
+                </div>
               </div>
             </div>
           </div>
 
-          {/* RIGHT: Viewer's Phone Player */}
+          {/* CENTER: LIVE CHUNK DELIVERY BRIDGE */}
+          <div className={s.chunkBridge} aria-hidden="true">
+            <span className={s.bridgeLabel} data-tone={isPain ? "pain" : wifiIdx === 2 && isAutoMode ? "warn" : "ok"}>
+              {isPain ? "Blocked" : !isPlaying ? "Paused" : step === 2 ? "Auto dip" : "Live flow"}
+            </span>
+
+            <svg className={s.bridgeSvg} viewBox="0 0 64 56">
+              {isPain ? (
+                <>
+                  <path d="M 60 28 L 8 28" stroke="#a8402f" strokeWidth="2.4" strokeDasharray="4 4" fill="none" />
+                  <rect x="20" y="16" width="24" height="24" rx="6" fill="#fce0dc" stroke="#a8402f" strokeWidth="1.6" />
+                  <text x="32" y="31" textAnchor="middle" fontSize="8" fontWeight="800" fill="#7c271b">2GB</text>
+                </>
+              ) : (
+                <>
+                  <path d="M 60 28 L 8 28" stroke={qualityMeta.stroke} strokeWidth="2.4" strokeDasharray="4 3" fill="none" />
+                  <polygon points="6,28 14,23 14,33" fill={qualityMeta.stroke} />
+                  {isPlaying && (
+                    <>
+                      <g>
+                        <rect x="-8" y="-6" width="16" height="12" rx="3.5" fill={activeQuality === "1080p" ? "#e2f2d7" : activeQuality === "720p" ? "#fff3d6" : "#dfebf9"} stroke={qualityMeta.stroke} strokeWidth="1.4" />
+                        <text x="0" y="2.5" textAnchor="middle" fontSize="6.5" fontWeight="800" fill="#2a2622">4s</text>
+                        <animateMotion dur="1.7s" repeatCount="indefinite" path="M 56 28 L 12 28" />
+                      </g>
+                      <g>
+                        <rect x="-8" y="-6" width="16" height="12" rx="3.5" fill={activeQuality === "1080p" ? "#e2f2d7" : activeQuality === "720p" ? "#fff3d6" : "#dfebf9"} stroke={qualityMeta.stroke} strokeWidth="1.4" />
+                        <text x="0" y="2.5" textAnchor="middle" fontSize="6.5" fontWeight="800" fill="#2a2622">4s</text>
+                        <animateMotion dur="1.7s" begin="-0.85s" repeatCount="indefinite" path="M 56 28 L 12 28" />
+                      </g>
+                    </>
+                  )}
+                </>
+              )}
+            </svg>
+
+            <span className={s.bridgeSub}>
+              {isPain ? "1 giant file" : `${qualityMeta.size} / clip`}
+            </span>
+          </div>
+
+          {/* RIGHT: TINY VIDEO PIECES SHELF */}
           <div
-            className={s.phoneFrame}
-            data-focus={focusPhone}
-            data-point-now={focusPhone ? "" : undefined}
-            data-point-under={focusPhone ? "" : undefined}
-            onClick={() => onPick?.(step < 2 ? 2 : 3)}
+            className={s.shelfFrame}
+            data-focus={focusShelf}
+            data-point-now={focusShelf ? "" : undefined}
+            data-point-under={focusShelf ? "" : undefined}
+            onClick={() => onPick?.(step === 0 ? 1 : step < 3 ? step + 1 : 3)}
           >
-            <div className={s.phoneNotch} aria-hidden="true" />
-            <div className={s.phoneScreen}>
-              <div className={s.phoneHeader}>
-                <span>Viewer&apos;s Phone</span>
-                <span>{step === 0 ? "Buffering…" : activePreset.quality}</span>
-              </div>
+            <div className={s.shelfHeader} data-pain={isPain}>
+              <span>{isPain ? "Old Way · 1 Giant File" : "Tiny Video Pieces Shelf"}</span>
+              <span className={s.shelfPill} data-tone={isPain ? "bad" : "ok"}>
+                {isPain ? "2 GB Blob" : "4-sec clips"}
+              </span>
+            </div>
 
-              <div className={s.phonePlayerArea}>
-                <div className={s.phoneVideoCanvas} data-stalled={step === 0}>
-                  <div className={s.phoneVideoTop}>
-                    <span>{step === 0 ? "◌ Loading 8%..." : "▶ Playing 5-Min Pasta"}</span>
-                    <span className={s.qualityBadge} data-tone={step === 0 ? "bad" : activePreset.tone}>
-                      {step === 0 ? "1080p" : activePreset.quality}
-                    </span>
+            <div className={s.shelfBody}>
+              {isPain ? (
+                <div className={s.giantFileCard}>
+                  <div className={s.giantFileTop}>
+                    <b>garlic-pasta-full.mp4</b>
+                    <span className={s.qualityBadge} data-tone="bad">2,000 MB</span>
+                  </div>
+                  <div className={s.giantProgressTrack}>
+                    <div className={s.giantProgressFill} />
+                  </div>
+                  <p className={s.giantFileNote}>
+                    Your phone tries to download the entire 10-minute file in one gulp. On weak data, it gets stuck spinning at 8%!
+                  </p>
+                  <button
+                    type="button"
+                    className={s.playActionBtn}
+                    data-hot="true"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      onPick?.(1);
+                    }}
+                  >
+                    Split into Tiny Pieces →
+                  </button>
+                </div>
+              ) : (
+                <>
+                  {/* 3 ready clarity rows */}
+                  <div className={s.clarityStrip}>
+                    {QUALITY_OPTIONS.map((q) => (
+                      <button
+                        key={q.id}
+                        type="button"
+                        className={s.clarityPill}
+                        aria-pressed={activeQuality === q.id}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handlePickQuality(q.id);
+                        }}
+                      >
+                        <b>{q.label}</b>
+                        <small>{q.size}</small>
+                      </button>
+                    ))}
                   </div>
 
-                  {/* Animated timeline bar */}
-                  <div className={s.progressTrack} aria-label="Playback progress">
-                    <div
-                      className={s.progressFill}
-                      data-stalled={step === 0}
-                      style={{ width: `${progressPct}%` }}
-                    />
-                  </div>
-
-                  {/* Segmented video chunks 0:01..0:04 */}
-                  <div className={s.chunkBar}>
-                    {CHUNK_TIMES.map((time, ci) => {
-                      const chunkState =
-                        step === 0
-                          ? ci === 0
-                            ? "stuck"
-                            : "idle"
-                          : step === 1
-                            ? ci === 0
-                              ? "played"
-                              : ci === 1
-                                ? "playing"
-                                : "idle"
-                            : step === 2
-                              ? ci < 2
-                                ? "played"
-                                : ci === 2
-                                  ? "playing"
-                                  : "idle"
-                              : "played";
+                  {/* Chunk 1 · Chunk 2 · Chunk 3 flowing smoothly into player buffer */}
+                  <div className={s.chunkShelfList}>
+                    {CHUNK_LIST.map((chunk, ci) => {
+                      const q = chunkQualityFor(ci);
+                      const state = chunkStateFor(ci);
+                      const size = QUALITY_OPTIONS.find((o) => o.id === q)?.size ?? "2.0 MB";
                       return (
-                        <div key={time} className={s.chunkPill} data-state={chunkState}>
-                          <div>{time}</div>
-                          <div>{step === 0 ? "—" : activePreset.chunkQualities[ci]}</div>
+                        <div key={chunk.id} className={s.shelfChunkCard} data-state={state}>
+                          <div className={s.shelfChunkLeft}>
+                            <span className={s.chunkOrderDot} data-state={state}>{chunk.id}</span>
+                            <div className={s.shelfChunkMeta}>
+                              <b>{chunk.label} · {chunk.span}</b>
+                              <small>{size} · {q === "1080p" ? "Crisp" : q === "720p" ? "Medium" : "Light"}</small>
+                            </div>
+                          </div>
+                          <div className={s.shelfChunkRight}>
+                            <span className={s.chunkQualTag} data-q={q}>{q}</span>
+                            <span className={s.chunkFlowTag} data-state={state}>
+                              {state === "buffered" ? "In buffer ✓" : state === "flowing" ? "← Flowing" : "Next up"}
+                            </span>
+                          </div>
                         </div>
                       );
                     })}
                   </div>
-                </div>
 
-                <div className={s.qualitySwitchRow}>
-                  <span>Auto Switch:</span>
-                  <span>1080p ↔ 720p ↔ 360p</span>
-                </div>
-
-                {step === 0 && (
-                  <span className={s.painBadge}>⚠ Stuck spinning at 8% on slow data!</span>
-                )}
-
-                {step === 1 && (
-                  <span className={s.solvedBadge}>✓ Tiny piece 0:01 loaded right away!</span>
-                )}
-
-                {step === 2 && (
-                  <span className={s.solvedBadge}>✓ Signal dipped — auto-switched to {activePreset.quality}!</span>
-                )}
-
-                {isSmooth && (
-                  <span className={s.solvedBadge}>✓ Zero buffering — switched smoothly!</span>
-                )}
-              </div>
+                  {/* Bottom plain-English payoff pill */}
+                  <div className={s.shelfStatusNote} data-tone={step === 2 && wifiIdx > 0 ? "warn" : "ok"}>
+                    {step === 1 && "✓ Chunk 1 arrived in < 1 sec — playback starts right away!"}
+                    {step === 2 &&
+                      (wifiIdx > 0
+                        ? `✓ Signal dipped — next piece switched to ${activeQuality} with zero freeze!`
+                        : "✓ Fast Wi-Fi — keeping crisp 1080p pieces flowing smoothly!")}
+                    {step === 3 && "✓ Signal recovered — crisp 1080p pieces fill the buffer bar!"}
+                  </div>
+                </>
+              )}
             </div>
           </div>
         </div>
@@ -294,10 +636,10 @@ export function VideoIntroScene({ at, onPick }: { at: number; onPick?: (idx: num
           <div className={s.introMiniStrip}>
             <small>Why people love it</small>
             <div className={s.introPillGroup}>
-              <span className={s.introBenefitPill}>Starts instantly</span>
+              <span className={s.introBenefitPill}>Starts in &lt; 1 sec</span>
               <span className={s.introBenefitPill}>Auto quality</span>
               <span className={s.introBenefitPill}>Saves mobile data</span>
-              <span className={s.introBenefitPill}>Works globally</span>
+              <span className={s.introBenefitPill}>Zero freezing</span>
             </div>
           </div>
           <div className={s.introMiniStrip}>
@@ -306,7 +648,7 @@ export function VideoIntroScene({ at, onPick }: { at: number; onPick?: (idx: num
               <span className={s.introAppPill}>YouTube</span>
               <span className={s.introAppPill}>Netflix</span>
               <span className={s.introAppPill}>Twitch</span>
-              <span className={s.introAppPill}>Disney+</span>
+              <span className={s.introAppPill}>Vimeo</span>
             </div>
           </div>
         </div>

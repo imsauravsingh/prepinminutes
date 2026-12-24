@@ -1259,6 +1259,615 @@
   color: #6b4910;
 }
 
+/* ---------- Step 1 Dual-Frame Shopping Phone ↔ Stock Lock ↔ Store Inventory & Receipt ---------- */
+.dualShopGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 56px minmax(0, 1fr);
+  gap: 8px;
+  align-items: stretch;
+}
+
+.mobileDevice {
+  border: 2.2px solid #2a2622;
+  border-radius: 26px;
+  background: #2a2622;
+  padding: 7px;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 3px 4px 0 #2a2622;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease;
+  cursor: pointer;
+}
+
+.mobileDevice[data-focus="true"] {
+  border-color: #1e3568;
+  box-shadow: 3px 4px 0 #1e3568;
+}
+
+.mobileDevice[data-store="true"][data-focus="true"] {
+  border-color: #244019;
+  box-shadow: 3px 4px 0 #244019;
+}
+
+.mobileNotch {
+  width: 58px;
+  height: 5px;
+  border-radius: 999px;
+  background: #4e4943;
+  margin: 1px auto 6px;
+}
+
+.mobileScreen {
+  flex: 1;
+  background: #fff;
+  border-radius: 19px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.mobileStatus {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 5px 11px;
+  font-size: 9.8px;
+  font-weight: 800;
+  color: #2a2622;
+  background: #faf6ef;
+  border-bottom: 1.2px solid #e7ddd0;
+}
+
+.rolePill {
+  font-size: 9px;
+  font-weight: 800;
+  padding: 1.5px 7px;
+  border-radius: 999px;
+  border: 1.1px solid #2a2622;
+  background: #dfebf9;
+  color: #1e3568;
+  white-space: nowrap;
+}
+
+.rolePill[data-tone="online"] {
+  background: #e2f2d7;
+  color: #244019;
+}
+
+.rolePill[data-tone="ping"] {
+  background: #fff3d6;
+  color: #6b4910;
+}
+
+.rolePill[data-tone="bad"] {
+  background: #fce0dc;
+  border-color: #a8402f;
+  color: #7c271b;
+}
+
+.productCanvas {
+  width: 100%;
+  display: block;
+  background: #fbf8f2;
+  border-bottom: 1.4px solid #2a2622;
+}
+
+.bottomSheet {
+  padding: 9px 10px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  flex: 1;
+  background: #fff;
+}
+
+.itemChips {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 4px;
+}
+
+.itemChip {
+  flex: 1;
+  font-size: 8.8px;
+  font-weight: 800;
+  padding: 3.5px 4px;
+  border-radius: 8px;
+  border: 1.2px solid #cfc4b4;
+  background: #fff;
+  color: #4f473f;
+  cursor: pointer;
+  white-space: nowrap;
+  text-align: center;
+}
+
+.itemChip[aria-pressed="true"] {
+  border-color: #2a2622;
+  background: #fff3d6;
+  color: #6b4910;
+}
+
+.productSummaryBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 6px 8px;
+  border-radius: 10px;
+  border: 1.3px solid #2a2622;
+  background: #f9f6f0;
+  color: #2a2622;
+}
+
+.productSummaryBar > div {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.productSummaryBar b {
+  font-size: 10.6px;
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.productSummaryBar small {
+  font-size: 8.9px;
+  font-weight: 700;
+  color: #5c534a;
+}
+
+.priceTag {
+  font-size: 12px;
+  font-weight: 900;
+  color: #1e3568;
+  white-space: nowrap;
+}
+
+.shopAlertCard {
+  border: 1.5px solid #d5cab9;
+  border-radius: 11px;
+  background: #faf7f2;
+  padding: 7px 9px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.shopAlertCard[data-tone="bad"] {
+  border-color: #a8402f;
+  background: #fce0dc;
+}
+
+.shopAlertCard[data-tone="warn"] {
+  border-color: #b7852b;
+  background: #fff8e6;
+}
+
+.shopAlertCard[data-tone="info"] {
+  border-color: #9bbbe8;
+  background: #f1f6fd;
+}
+
+.alertTitle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 10.2px;
+  font-weight: 800;
+  color: #2a2622;
+}
+
+.shopAlertCard[data-tone="bad"] .alertTitle {
+  color: #7c271b;
+}
+
+.shopAlertCard[data-tone="warn"] .alertTitle {
+  color: #6b4910;
+}
+
+.alertMeta {
+  font-size: 9.3px;
+  line-height: 1.35;
+  color: #4f473f;
+}
+
+.dualBtnRow {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 5px;
+}
+
+.bagBtn,
+.retryBtn {
+  padding: 6.5px 7px;
+  border-radius: 9px;
+  border: 1.4px solid #2a2622;
+  background: #dfebf9;
+  color: #1e3568;
+  font-size: 10px;
+  font-weight: 800;
+  cursor: pointer;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.retryBtn {
+  background: #fff;
+  color: #4f473f;
+  border-color: #cfc4b4;
+}
+
+.buyNowBtn {
+  padding: 6.5px 7px;
+  border-radius: 9px;
+  border: 1.5px solid #2a2622;
+  background: #fff3d6;
+  color: #6b4910;
+  font-size: 10px;
+  font-weight: 800;
+  cursor: pointer;
+  text-align: center;
+  white-space: nowrap;
+  box-shadow: 1.5px 2px 0 #2a2622;
+}
+
+.buyNowBtn[data-tone="ok"] {
+  background: #e2f2d7;
+  color: #244019;
+}
+
+.shopCtaBtn {
+  width: 100%;
+  margin-top: auto;
+  padding: 7px 10px;
+  border-radius: 10px;
+  border: 1.5px solid #2a2622;
+  background: #2a2622;
+  color: #fff;
+  font-size: 10.6px;
+  font-weight: 800;
+  cursor: pointer;
+  text-align: center;
+  box-shadow: 1.5px 2px 0 rgba(42, 38, 34, 0.25);
+}
+
+.shopCtaBtn[data-tone="ok"] {
+  background: #e2f2d7;
+  color: #244019;
+}
+
+.confirmedStrip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 7px 9px;
+  border-radius: 10px;
+  border: 1.4px solid #244019;
+  background: #e2f2d7;
+  font-size: 9.8px;
+  line-height: 1.25;
+  color: #244019;
+}
+
+/* Middle Live Stock Lock Bridge */
+.lockBridge {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  color: #4f473f;
+}
+
+.signalLabel {
+  font-size: 8.6px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  text-align: center;
+  padding: 2px 5px;
+  border-radius: 999px;
+  border: 1.2px solid #d5cab9;
+  background: #fff;
+  color: #4f473f;
+  white-space: nowrap;
+}
+
+.signalLabel[data-tone="info"] {
+  border-color: #9bbbe8;
+  background: #dfebf9;
+  color: #1e3568;
+}
+
+.signalLabel[data-tone="ping"] {
+  border-color: #b7852b;
+  background: #fff3d6;
+  color: #6b4910;
+}
+
+.signalLabel[data-tone="ok"] {
+  border-color: #244019;
+  background: #e2f2d7;
+  color: #244019;
+}
+
+.signalLabel[data-tone="pain"] {
+  border-color: #a8402f;
+  background: #fce0dc;
+  color: #7c271b;
+}
+
+/* Right Panel: Live Store Inventory & Perforated Order Receipt */
+.inventoryPanel {
+  padding: 9px 10px 8px;
+  background: #f6f2ea;
+  border-bottom: 1.4px solid #2a2622;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.shelfHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 9.8px;
+  font-weight: 800;
+  color: #2a2622;
+}
+
+.shelfCountPill {
+  font-size: 9px;
+  font-weight: 800;
+  padding: 1.5px 7px;
+  border-radius: 999px;
+  border: 1.2px solid #2a2622;
+  background: #dfebf9;
+  color: #1e3568;
+  white-space: nowrap;
+}
+
+.shelfCountPill[data-tone="bad"] {
+  border-color: #a8402f;
+  background: #fce0dc;
+  color: #7c271b;
+}
+
+.shelfCountPill[data-tone="warn"] {
+  border-color: #b7852b;
+  background: #fff3d6;
+  color: #6b4910;
+}
+
+.shelfCountPill[data-tone="ok"] {
+  border-color: #244019;
+  background: #e2f2d7;
+  color: #244019;
+}
+
+.shelfSlotRow {
+  display: flex;
+}
+
+.shelfBox {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 9px;
+  border-radius: 11px;
+  border: 1.5px solid #2a2622;
+  background: #fff;
+}
+
+.shelfBox[data-tone="bad"] {
+  border-color: #a8402f;
+  background: #fce0dc;
+}
+
+.shelfBox[data-tone="warn"] {
+  border-color: #b7852b;
+  background: #fff8e6;
+}
+
+.shelfBox[data-tone="ok"] {
+  border-color: #244019;
+  background: #e2f2d7;
+}
+
+.shelfBoxIcon {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  border: 1.2px solid rgba(42, 38, 34, 0.22);
+  background: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  flex-shrink: 0;
+}
+
+.shelfBoxMeta {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.shelfBoxMeta b {
+  font-size: 10.2px;
+  font-weight: 800;
+  color: #2a2622;
+  line-height: 1.2;
+}
+
+.shelfBoxMeta small {
+  font-size: 8.9px;
+  font-weight: 700;
+  color: #544c44;
+  line-height: 1.25;
+}
+
+.shopperRaceRow {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 5px;
+}
+
+.raceChip {
+  padding: 5px 7px;
+  border-radius: 9px;
+  border: 1.2px solid #d5cab9;
+  background: #fff;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.raceChip span {
+  font-size: 8.4px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #6f665c;
+}
+
+.raceChip b {
+  font-size: 9.3px;
+  font-weight: 800;
+  color: #2a2622;
+}
+
+.raceChip[data-tone="bad"] {
+  border-color: #e09a8e;
+  background: #fdf3f1;
+}
+
+.raceChip[data-tone="bad"] b {
+  color: #7c271b;
+}
+
+.raceChip[data-tone="ok"] {
+  border-color: #9ec57f;
+  background: #f3f9ee;
+}
+
+.raceChip[data-tone="ok"] b {
+  color: #244019;
+}
+
+.raceChip[data-tone="info"] {
+  border-color: #9bbbe8;
+  background: #f1f6fd;
+}
+
+.raceChip[data-tone="info"] b {
+  color: #1e3568;
+}
+
+.receiptWrap {
+  flex: 1;
+  padding: 9px 10px 10px;
+  background: #fff;
+  display: flex;
+  flex-direction: column;
+}
+
+.receiptCard {
+  flex: 1;
+  border: 1.6px dashed #cfc4b4;
+  border-radius: 12px;
+  background: #fbfaf7;
+  padding: 8px 9px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.receiptCard[data-tone="bad"] {
+  border-color: #a8402f;
+  background: #fdf3f1;
+}
+
+.receiptCard[data-tone="warn"] {
+  border-color: #b7852b;
+  background: #fffbf0;
+}
+
+.receiptCard[data-tone="ok"] {
+  border-color: #244019;
+  background: #f3f9ee;
+}
+
+.receiptHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 10px;
+  font-weight: 800;
+  color: #2a2622;
+}
+
+.receiptTag {
+  font-size: 8.5px;
+  font-weight: 800;
+  padding: 1.5px 6px;
+  border-radius: 999px;
+  border: 1.1px solid #d5cab9;
+  background: #fff;
+  color: #4f473f;
+  white-space: nowrap;
+}
+
+.receiptCard[data-tone="ok"] .receiptTag {
+  border-color: #244019;
+  background: #e2f2d7;
+  color: #244019;
+}
+
+.receiptCard[data-tone="warn"] .receiptTag {
+  border-color: #b7852b;
+  background: #fff3d6;
+  color: #6b4910;
+}
+
+.receiptCard[data-tone="bad"] .receiptTag {
+  border-color: #a8402f;
+  background: #fce0dc;
+  color: #7c271b;
+}
+
+.receiptDivider {
+  border-top: 1.2px dashed #d5cab9;
+}
+
+.receiptLine {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 9.6px;
+  font-weight: 700;
+  color: #2a2622;
+}
+
+.receiptFoot {
+  margin-top: auto;
+  padding-top: 4px;
+  border-top: 1px dashed #e2d6c6;
+  font-size: 9.1px;
+  line-height: 1.35;
+  font-weight: 600;
+  color: #544c44;
+}
+
 @media (max-width: 720px) {
   .stageTopBar {
     flex-wrap: wrap;
@@ -1271,8 +1880,13 @@
   .qaGrid,
   .storyStrip,
   .appDemoGrid,
+  .dualShopGrid,
   .introFooterRow {
     grid-template-columns: 1fr;
+  }
+  .lockBridge {
+    flex-direction: row;
+    padding: 4px 0;
   }
 }
 

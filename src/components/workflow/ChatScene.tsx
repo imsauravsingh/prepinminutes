@@ -15,86 +15,152 @@ import { useState } from "react";
 import s from "./ChatScene.module.css";
 
 /* ============================================================================
- * 0. STEP 1 — WHAT IS A REAL-TIME CHAT APP? (4-Step Next-Synced User Story)
+ * 0. STEP 1 — WHAT IS A REAL-TIME CHAT APP? (Dual-Phone Live Chat App Demo)
  * ========================================================================== */
 
 const INTRO_STEPS = ["1 · The Pain", "2 · Type & Send", "3 · Live Delivery", "4 · Read Receipts"] as const;
 
-const INTRO_CHATS = [
-  {
-    name: "Alex",
-    status: "Online now",
-    draft: "Hey Alex! Still on for coffee at 5?",
-    reply: "On my way!",
-  },
-  {
-    name: "Team Room",
-    status: "8 people online",
-    draft: "Quick heads up — demo starts in 10 mins!",
-    reply: "On my way!",
-  },
-  {
-    name: "Mom",
-    status: "Active 1m ago",
-    draft: "Just landed safely, heading home now!",
-    reply: "On my way!",
-  },
-] as const;
+const QUICK_REPLIES = ["On my way!", "Got tickets", "👍"] as const;
+
+type ChatBubble = {
+  id: number;
+  from: "maya" | "leo";
+  text: string;
+  time: string;
+  queued?: boolean;
+};
 
 export function ChatIntroScene({ at, onPick }: { at: number; onPick?: (idx: number) => void }) {
   const step = Math.min(Math.max(0, at), INTRO_STEPS.length - 1);
-  const [chatIdx, setChatIdx] = useState(0);
-  const [draft, setDraft] = useState<string>(INTRO_CHATS[0].draft);
-  const [sentText, setSentText] = useState<string>(INTRO_CHATS[0].draft);
-  const [replied, setReplied] = useState(false);
-  const [override, setOverride] = useState<{ at: number; sent?: boolean; delivered?: boolean; read?: boolean } | null>(null);
+  const [draft, setDraft] = useState("Hey Leo! Still on for coffee at 5?");
+  const [firstText, setFirstText] = useState("Hey Leo! Still on for coffee at 5?");
+  const [extraMsgs, setExtraMsgs] = useState<ChatBubble[]>([]);
+  const [airplane, setAirplane] = useState(false);
+  const [burstBanner, setBurstBanner] = useState(false);
+  const [refreshNudge, setRefreshNudge] = useState(false);
+  const [nextId, setNextId] = useState(2);
 
-  const cur = override && override.at === step ? override : null;
-  const isSent = cur?.sent ?? step >= 1;
-  const isDelivered = cur?.delivered ?? step >= 2;
-  const isRead = cur?.read ?? step >= 3;
+  const focusLeo = step === 2 || step === 3;
+  const isSent = step >= 1;
+  const isDelivered = step >= 2 && !airplane;
+  const isRead = step >= 3 && !airplane;
 
-  const activeChat = INTRO_CHATS[chatIdx] ?? INTRO_CHATS[0];
-  const focusPhone = step === 2 || step === 3;
+  const queuedCount =
+    (airplane && step >= 1 ? 1 : 0) + extraMsgs.filter((m) => m.from === "maya" && m.queued).length;
+  const hasLeoReplied = extraMsgs.some((m) => m.from === "leo" && !m.queued);
+  const showTypingOnMaya = step === 3 && !airplane && !hasLeoReplied;
 
-  const pickChat = (i: number) => {
-    const nextChat = INTRO_CHATS[i] ?? INTRO_CHATS[0];
-    setChatIdx(i);
-    setDraft(nextChat.draft);
-    setSentText(nextChat.draft);
-    setReplied(false);
-    setOverride({ at: step, sent: false, delivered: false, read: false });
-    onPick?.(0);
-  };
+  // Build visible bubbles for Maya's phone (always shows her own sent bubbles + delivered Leo replies)
+  const mayaBubbles: (ChatBubble & { status?: "sent" | "delivered" | "read" | "queued" })[] = [];
+  if (isSent) {
+    mayaBubbles.push({
+      id: 1,
+      from: "maya",
+      text: firstText,
+      time: "9:41",
+      status: airplane ? "queued" : isRead ? "read" : isDelivered ? "delivered" : "sent",
+    });
+  }
+  for (const m of extraMsgs) {
+    if (m.from === "maya") {
+      mayaBubbles.push({
+        ...m,
+        status: m.queued ? "queued" : isRead ? "read" : "delivered",
+      });
+    } else if (!m.queued) {
+      mayaBubbles.push(m);
+    }
+  }
+  const visibleMaya = mayaBubbles.slice(-3);
 
-  const handleSend = () => {
+  // Build visible bubbles for Leo's phone (only sees delivered Maya bubbles + his own replies)
+  const leoBubbles: ChatBubble[] = [];
+  if (isDelivered) {
+    leoBubbles.push({
+      id: 1,
+      from: "maya",
+      text: firstText,
+      time: "9:41",
+    });
+  }
+  for (const m of extraMsgs) {
+    if (m.from === "maya" && !m.queued) {
+      leoBubbles.push(m);
+    } else if (m.from === "leo") {
+      leoBubbles.push(m);
+    }
+  }
+  const visibleLeo = leoBubbles.slice(-3);
+
+  const handleMayaSend = () => {
     const clean = draft.trim();
     if (!clean) return;
-    setSentText(clean);
-    setReplied(false);
+    setBurstBanner(false);
+    setRefreshNudge(false);
     if (step === 0) {
-      setOverride({ at: step, sent: true, delivered: false, read: false });
+      setFirstText(clean);
+      setDraft("");
       onPick?.(1);
-    } else if (step === 1) {
-      setOverride({ at: step, sent: true, delivered: true, read: false });
+      return;
+    }
+    const id = nextId;
+    setNextId((n) => n + 1);
+    setExtraMsgs((prev) => [
+      ...prev,
+      { id, from: "maya", text: clean, time: "9:42", queued: airplane },
+    ]);
+    setDraft("");
+    if (step === 1 && !airplane) {
       onPick?.(2);
-    } else {
-      setOverride({ at: step, sent: true, delivered: true, read: step >= 3 });
     }
   };
 
-  const handlePhoneReply = () => {
-    setReplied(true);
-    setOverride({ at: step, sent: true, delivered: true, read: true });
-    onPick?.(3);
+  const handleLeoQuickReply = (replyText: string) => {
+    setBurstBanner(false);
+    const id = nextId;
+    setNextId((n) => n + 1);
+    setExtraMsgs((prev) => [
+      ...prev,
+      { id, from: "leo", text: replyText, time: "9:42", queued: airplane },
+    ]);
+    if (!airplane && step < 3) {
+      onPick?.(3);
+    }
   };
+
+  const handleToggleAirplane = () => {
+    if (airplane) {
+      // Reconnecting: burst all queued messages through!
+      const hadQueued = queuedCount > 0 || extraMsgs.some((m) => m.queued);
+      setAirplane(false);
+      setExtraMsgs((prev) => prev.map((m) => ({ ...m, queued: false })));
+      if (hadQueued) {
+        setBurstBanner(true);
+        if (step < 2) onPick?.(2);
+      }
+    } else {
+      setAirplane(true);
+      setBurstBanner(false);
+    }
+  };
+
+  const bridgeTone =
+    step === 0
+      ? "pain"
+      : airplane
+        ? "queued"
+        : step === 1
+          ? "sent"
+          : step === 2
+            ? "live"
+            : "read";
 
   return (
     <div className={s.wrap}>
       <div className={s.goalBanner}>
-        <span className={s.goalTag}>User story</span>
+        <span className={s.goalTag}>Real app view</span>
         <span>
-          Walk step by step through why old refresh-based messaging feels broken, how a modern chat app delivers bubbles live with ticks, and how replies appear instantly — try sending a message and tapping reply inside the phone!
+          See how <b>WhatsApp / iMessage</b> works across <b>two real phones</b> — type a message on <b>Maya&apos;s Phone</b>, tap a quick reply on <b>Leo&apos;s Phone</b>, or flip <b>Airplane Mode</b> to watch messages wait safely and burst through on reconnect!
         </span>
       </div>
 
@@ -107,7 +173,10 @@ export function ChatIntroScene({ at, onPick }: { at: number; onPick?: (idx: numb
                 type="button"
                 className={s.pillCompact}
                 aria-pressed={step === i}
-                onClick={() => onPick?.(i)}
+                onClick={() => {
+                  setBurstBanner(false);
+                  onPick?.(i);
+                }}
               >
                 {label}
               </button>
@@ -116,197 +185,322 @@ export function ChatIntroScene({ at, onPick }: { at: number; onPick?: (idx: numb
           <span className={s.stageBadge} data-tone="client">No jargon yet</span>
         </div>
 
-        <div className={s.appDemoGrid}>
-          {/* LEFT: Interactive Web Chat Mockup (ping.app) */}
+        <div className={s.dualPhoneGrid}>
+          {/* LEFT SMARTPHONE: MAYA'S PHONE */}
           <div
-            className={s.browserFrame}
-            data-focus={!focusPhone}
-            data-point-now={!focusPhone ? "" : undefined}
-            data-point-under={!focusPhone ? "" : undefined}
+            className={s.mobileDevice}
+            data-focus={!focusLeo}
+            data-point-now={!focusLeo ? "" : undefined}
+            data-point-under={!focusLeo ? "" : undefined}
             onClick={() => onPick?.(step === 0 ? 0 : 1)}
           >
-            <div className={s.browserBar}>
-              <div className={s.browserDots} aria-hidden="true">
-                <i />
-                <i />
-                <i />
-              </div>
-              <div className={s.browserUrl}>https://ping.app/chat</div>
-            </div>
-
-            <div className={s.browserBody}>
-              <div className={s.appBrandRow}>
-                <div className={s.appBrand}>
-                  <img src="/icons/chat/speech-bubble.jpg" alt="ping.app icon" />
-                  <span>ping.app Web Chat</span>
-                </div>
-                <span className={s.appStepHint}>
-                  {step === 0 ? "1 · Slow Refresh" : step === 1 ? "2 · Sending" : step === 2 ? "3 · Delivered ✓✓" : "4 · Read ✓✓"}
+            <div className={s.mobileNotch} aria-hidden="true" />
+            <div className={s.mobileScreen}>
+              <div className={s.mobileStatus}>
+                <span>9:41 · Maya&apos;s Phone</span>
+                <span className={s.rolePill} data-tone={step === 0 ? "pain" : isRead ? "blue" : "online"}>
+                  {step === 0 ? "Manual" : isRead ? "✓✓ Read" : isDelivered ? "✓✓ Live" : "✓ Sent"}
                 </span>
               </div>
 
-              <div className={s.presetRow}>
-                <span className={s.presetLabel}>Chat with:</span>
-                {INTRO_CHATS.map((c, i) => (
-                  <button
-                    key={c.name}
-                    type="button"
-                    className={s.presetBtn}
-                    aria-pressed={chatIdx === i}
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      pickChat(i);
-                    }}
-                  >
-                    {c.name}
-                  </button>
-                ))}
+              <div className={s.chatAppHeader}>
+                <div className={s.avatarCircle} data-tone="leo">L</div>
+                <div className={s.chatHeaderMeta}>
+                  <b>Leo</b>
+                  <span className={s.presenceText} data-tone={airplane ? "offline" : showTypingOnMaya ? "typing" : "online"}>
+                    {airplane
+                      ? "Last seen 9:41"
+                      : step === 0
+                        ? "Status unknown"
+                        : showTypingOnMaya
+                          ? "typing…"
+                          : "● Online"}
+                  </span>
+                </div>
+                <span className={s.appMiniTag}>Chat</span>
               </div>
 
-              {/* Mini chat thread */}
-              <div className={s.webThread}>
-                {isSent ? (
-                  <div className={s.webBubbleOut}>
-                    <div>{sentText}</div>
-                    <div className={s.tickRow}>
-                      <span>
-                        {isRead ? "Read just now!" : isDelivered ? "Delivered" : "Sending…"}
-                      </span>
-                      <span className={isRead ? s.ticksBlue : undefined}>
-                        {isRead ? "✓✓" : isDelivered ? "✓✓" : "✓"}
-                      </span>
+              <div className={s.chatWallpaper}>
+                {step === 0 && (
+                  <div className={s.painCallout}>
+                    <b>⚠ Old refresh-only chat</b>
+                    <span>You send a note and keep pulling down to refresh — no clue if Leo even got it.</span>
+                  </div>
+                )}
+
+                {visibleMaya.map((m) => (
+                  <div
+                    key={m.id}
+                    className={m.from === "maya" ? s.bubbleMayaOut : s.bubbleMayaIn}
+                  >
+                    <span>{m.text}</span>
+                    <div className={s.bubbleMeta}>
+                      <span>{m.time}</span>
+                      {m.from === "maya" && (
+                        <span
+                          className={
+                            m.status === "read"
+                              ? s.ticksBlue
+                              : m.status === "queued"
+                                ? s.ticksQueued
+                                : s.ticksGrey
+                          }
+                          aria-label={
+                            m.status === "read"
+                              ? "Read"
+                              : m.status === "delivered"
+                                ? "Delivered"
+                                : m.status === "queued"
+                                  ? "Saved and waiting"
+                                  : "Sent"
+                          }
+                        >
+                          {m.status === "read" || m.status === "delivered" ? "✓✓" : "✓"}
+                        </span>
+                      )}
                     </div>
                   </div>
-                ) : (
-                  <span style={{ fontSize: "10.6px", color: "#6f665c", fontWeight: 600 }}>
-                    No live connection yet. Type below and click <b>Send →</b> or <b>Next</b>!
-                  </span>
+                ))}
+
+                {showTypingOnMaya && (
+                  <div className={s.typingBubble} aria-label="Leo is typing">
+                    <span className={s.typingDot} />
+                    <span className={s.typingDot} />
+                    <span className={s.typingDot} />
+                    <small>typing…</small>
+                  </div>
                 )}
 
-                {replied && (
-                  <div className={s.webBubbleIn} role="status">
-                    <b>{activeChat.name}:</b> {activeChat.reply}
-                  </div>
+                {airplane && step >= 1 && (
+                  <span className={s.queuedHintPill}>
+                    ✓ Saved safely · Waiting for Leo&apos;s signal
+                  </span>
                 )}
               </div>
 
-              {/* Editable message input + Send button */}
-              <div className={s.composerRow}>
+              <div className={s.phoneComposer} onClick={(e) => e.stopPropagation()}>
                 <input
                   type="text"
-                  aria-label="Message to send"
-                  className={s.msgInput}
+                  aria-label="Message from Maya to Leo"
+                  className={s.phoneInput}
                   value={draft}
                   onChange={(e) => setDraft(e.target.value)}
-                  onClick={(e) => e.stopPropagation()}
-                  placeholder="Type a message..."
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter") handleMayaSend();
+                  }}
+                  placeholder="Message Leo…"
                 />
                 <button
                   type="button"
-                  className={s.sendBtn}
+                  className={s.phoneSendBtn}
                   data-hot={step === 0 || step === 1}
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    handleSend();
-                  }}
+                  aria-label="Send message"
+                  onClick={handleMayaSend}
                 >
-                  Send →
+                  ↑
                 </button>
               </div>
-
-              {/* Dynamic status strip */}
-              {step === 0 && !isSent && (
-                <div className={s.statusStrip} data-tone="warn">
-                  <span>⚠ Refresh page to see replies? That feels painfully slow!</span>
-                </div>
-              )}
-              {isSent && !isDelivered && (
-                <div className={s.statusStrip}>
-                  <span>Sending… message leaves your browser (✓ single tick)</span>
-                </div>
-              )}
-              {isDelivered && !isRead && (
-                <div className={s.statusStrip} data-tone="ok">
-                  <span>✓✓ Instant live delivery! Landed on {activeChat.name}&apos;s phone without refreshing.</span>
-                </div>
-              )}
-              {isRead && (
-                <div className={s.statusStrip} data-tone="blue">
-                  <span>✓✓ Read just now!</span>
-                  <span className={s.typingPill}>
-                    {replied ? `${activeChat.name} replied live!` : `${activeChat.name} is typing…`}
-                  </span>
-                </div>
-              )}
             </div>
           </div>
 
-          {/* RIGHT: Friend's Phone Chat Mockup */}
+          {/* CENTER: LIVE DELIVERY BRIDGE */}
+          <div className={s.deliveryBridge} aria-label="Live delivery status bridge">
+            <span className={s.bridgePill} data-tone={bridgeTone}>
+              {step === 0
+                ? "No link"
+                : airplane
+                  ? `✈ Queued${queuedCount > 0 ? ` (${queuedCount})` : ""}`
+                  : step === 1
+                    ? "✓ Sent"
+                    : step === 2
+                      ? "✓✓ Live"
+                      : "✓✓ Read"}
+            </span>
+
+            <svg width="56" height="28" viewBox="0 0 56 28" aria-hidden="true">
+              <path
+                d="M 4 14 L 52 14"
+                stroke={
+                  step === 0
+                    ? "#c96f62"
+                    : airplane
+                      ? "#b7852b"
+                      : step === 1
+                        ? "#b7852b"
+                        : step === 2
+                          ? "#244019"
+                          : "#1d6ce0"
+                }
+                strokeWidth="2.2"
+                strokeDasharray={step === 0 || airplane ? "3 4" : "5 3"}
+                fill="none"
+              />
+              {step >= 1 && !airplane && (
+                <circle
+                  r="4"
+                  fill={step === 1 ? "#fff3d6" : step === 2 ? "#e2f2d7" : "#dfebf9"}
+                  stroke={step === 1 ? "#6b4910" : step === 2 ? "#244019" : "#1d6ce0"}
+                  strokeWidth="1.6"
+                >
+                  <animateMotion
+                    dur="1.3s"
+                    repeatCount="indefinite"
+                    path={step === 3 ? "M 50 14 L 6 14" : "M 6 14 L 50 14"}
+                  />
+                </circle>
+              )}
+              {airplane && step >= 1 && (
+                <g transform="translate(28, 14)">
+                  <rect x="-8" y="-6" width="16" height="12" rx="3" fill="#fff3d6" stroke="#6b4910" strokeWidth="1.4" />
+                  <path d="M -5 -2 L 0 2 L 5 -2" fill="none" stroke="#6b4910" strokeWidth="1.3" />
+                </g>
+              )}
+            </svg>
+
+            <div className={s.tickLadder} aria-hidden="true">
+              <span data-on={step >= 1}>✓</span>
+              <span data-on={step >= 2 && !airplane}>✓✓</span>
+              <span data-blue={step >= 3 && !airplane}>✓✓</span>
+            </div>
+
+            <span className={s.bridgeSub}>
+              {step === 0
+                ? "Refresh?"
+                : airplane
+                  ? "Waiting"
+                  : step === 1
+                    ? "Saved"
+                    : step === 2
+                      ? "Instant"
+                      : "Blue tick"}
+            </span>
+          </div>
+
+          {/* RIGHT SMARTPHONE: LEO'S PHONE */}
           <div
-            className={s.phoneFrame}
-            data-focus={focusPhone}
-            data-point-now={focusPhone ? "" : undefined}
-            data-point-under={focusPhone ? "" : undefined}
-            onClick={() => onPick?.(isDelivered ? 3 : 2)}
+            className={s.mobileDevice}
+            data-leo="true"
+            data-focus={focusLeo}
+            data-point-now={focusLeo ? "" : undefined}
+            data-point-under={focusLeo ? "" : undefined}
+            onClick={() => onPick?.(step < 2 ? 2 : 3)}
           >
-            <div className={s.phoneNotch} aria-hidden="true" />
-            <div className={s.phoneScreen}>
-              <div className={s.phoneHeader}>
-                <span>{activeChat.name}&apos;s Phone</span>
-                <span>{activeChat.status}</span>
+            <div className={s.mobileNotch} aria-hidden="true" />
+            <div className={s.mobileScreen}>
+              <div className={s.mobileStatus}>
+                <span>9:41 · Leo&apos;s Phone</span>
+                <button
+                  type="button"
+                  className={s.airplaneToggle}
+                  aria-pressed={airplane}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    handleToggleAirplane();
+                  }}
+                >
+                  {airplane ? "✈ Airplane ON" : "● Online · ✈"}
+                </button>
               </div>
 
-              <div className={s.chatArea}>
-                {!isDelivered ? (
-                  <>
-                    <span className={s.painBadge}>
-                      {isSent ? "Message in flight (✓)…" : "Waiting… must pull to refresh?"}
+              <div className={s.chatAppHeader}>
+                <div className={s.avatarCircle} data-tone="maya">M</div>
+                <div className={s.chatHeaderMeta}>
+                  <b>Maya</b>
+                  <span className={s.presenceText} data-tone={airplane ? "offline" : "online"}>
+                    {airplane ? "No signal" : step === 0 ? "Pull to check" : "● Online"}
+                  </span>
+                </div>
+                <span className={s.appMiniTag}>{airplane ? "Offline" : "Live"}</span>
+              </div>
+
+              <div className={s.chatWallpaper}>
+                {airplane && (
+                  <div className={s.offlineBanner} onClick={(e) => e.stopPropagation()}>
+                    <span>
+                      ✈ <b>Airplane mode</b> — {queuedCount > 0 ? `${queuedCount} message${queuedCount > 1 ? "s" : ""} waiting safely` : "no live signal"}
                     </span>
-                    <span style={{ fontSize: "10.3px", color: "#5b534a", lineHeight: 1.4 }}>
-                      {isSent
-                        ? "Your bubble is travelling to their phone right now."
-                        : "Without live delivery, friends miss messages until they manually refresh."}
+                    <button type="button" className={s.reconnectBtn} onClick={handleToggleAirplane}>
+                      Reconnect
+                    </button>
+                  </div>
+                )}
+
+                {burstBanner && !airplane && (
+                  <span className={s.burstBadge}>
+                    ✓✓ Reconnected — queued chat burst through!
+                  </span>
+                )}
+
+                {step === 0 && !airplane && (
+                  <div className={s.emptyRefreshBox}>
+                    <span className={s.painBadge}>Waiting… pull to refresh?</span>
+                    <span className={s.emptyHint}>
+                      {refreshNudge
+                        ? "Still empty! Without live chat, Leo has to keep refreshing manually."
+                        : "Friends miss new notes until they manually refresh the screen."}
                     </span>
-                  </>
-                ) : (
-                  <>
-                    <div className={s.chatBubbleIn}>
-                      <div>{sentText}</div>
-                      <div className={s.tickRow}>
-                        <span>{isRead ? "Seen" : "Delivered"}</span>
-                        <span className={isRead ? s.ticksBlue : undefined}>✓✓</span>
-                      </div>
-                    </div>
-
-                    {!isRead && (
-                      <span className={s.solvedBadge}>✓✓ Popped up instantly — no refresh!</span>
-                    )}
-
-                    {isRead && !replied && (
-                      <span className={s.solvedBadge}>Blue ticks sent back · Tap below to reply!</span>
-                    )}
-
-                    {replied && (
-                      <div className={s.chatBubbleOut}>
-                        <div>{activeChat.reply}</div>
-                        <div className={s.tickRow}>
-                          <span className={s.ticksBlue}>✓✓</span>
-                        </div>
-                      </div>
-                    )}
-
                     <button
                       type="button"
-                      className={s.phoneReplyBtn}
+                      className={s.refreshBtn}
                       onClick={(e) => {
                         e.stopPropagation();
-                        handlePhoneReply();
+                        setRefreshNudge(true);
                       }}
                     >
-                      {replied ? "Reply sent ✓ (tap again)" : "Reply: On my way!"}
+                      ↻ Pull to refresh
                     </button>
-                  </>
+                  </div>
                 )}
+
+                {step === 1 && !airplane && (
+                  <div className={s.emptyRefreshBox}>
+                    <span className={s.inFlightBadge}>Message saved (✓) · On its way…</span>
+                    <span className={s.emptyHint}>
+                      Maya&apos;s bubble just left her phone. Press <b>Next</b> to watch it pop in live!
+                    </span>
+                  </div>
+                )}
+
+                {visibleLeo.map((m) => (
+                  <div
+                    key={m.id}
+                    className={m.from === "leo" ? s.bubbleLeoOut : s.bubbleLeoIn}
+                  >
+                    <span>{m.text}</span>
+                    <div className={s.bubbleMeta}>
+                      <span>{m.time}</span>
+                      {m.from === "leo" && (
+                        <span className={m.queued ? s.ticksQueued : s.ticksBlue}>
+                          {m.queued ? "✓" : "✓✓"}
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                ))}
+
+                {step === 2 && !airplane && !burstBanner && (
+                  <span className={s.solvedBadge}>✓✓ Popped in live — zero refresh!</span>
+                )}
+
+                {step === 3 && !airplane && !hasLeoReplied && (
+                  <span className={s.readBadge}>Blue ✓✓ sent back · Tap a quick reply!</span>
+                )}
+              </div>
+
+              {/* Clickable quick-reply chips */}
+              <div className={s.quickReplyBar} onClick={(e) => e.stopPropagation()}>
+                <div className={s.quickReplyRow} role="group" aria-label="Quick reply chips on Leo's phone">
+                  {QUICK_REPLIES.map((chip) => (
+                    <button
+                      key={chip}
+                      type="button"
+                      className={s.quickChip}
+                      onClick={() => handleLeoQuickReply(chip)}
+                    >
+                      {chip}
+                    </button>
+                  ))}
+                </div>
               </div>
             </div>
           </div>
@@ -319,7 +513,7 @@ export function ChatIntroScene({ at, onPick }: { at: number; onPick?: (idx: numb
             <div className={s.introPillGroup}>
               <span className={s.introBenefitPill}>Instant replies</span>
               <span className={s.introBenefitPill}>Works offline</span>
-              <span className={s.introBenefitPill}>Group rooms</span>
+              <span className={s.introBenefitPill}>Typing live</span>
               <span className={s.introBenefitPill}>Read receipts</span>
             </div>
           </div>
@@ -327,9 +521,9 @@ export function ChatIntroScene({ at, onPick }: { at: number; onPick?: (idx: numb
             <small>Real examples you already use</small>
             <div className={s.introPillGroup}>
               <span className={s.introAppPill}>WhatsApp</span>
+              <span className={s.introAppPill}>iMessage</span>
               <span className={s.introAppPill}>Slack</span>
               <span className={s.introAppPill}>Discord</span>
-              <span className={s.introAppPill}>Messenger</span>
             </div>
           </div>
         </div>

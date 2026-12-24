@@ -15,7 +15,7 @@ import { useState } from "react";
 import s from "./DriveSyncScene.module.css";
 
 /* ============================================================================
- * 0. STEP 1 — WHAT IS CLOUD FILE SYNC? (4-Step Next-Synced User Story)
+ * 0. STEP 1 — WHAT IS CLOUD FILE SYNC? (Dual-Device Laptop ↔ Phone Live View)
  * ========================================================================== */
 
 const INTRO_STEPS = [
@@ -27,34 +27,40 @@ const INTRO_STEPS = [
 
 const INTRO_DOCS = [
   {
-    name: "Slides.pptx",
+    name: "slides.pdf",
+    badge: "PDF",
+    tone: "pdf" as const,
     sizeLabel: "40 MB",
-    totalMb: 40,
-    blockMb: 10,
-    actionLabel: "Edit 1 Slide →",
-    beforeLine: "Slide 12: Q4 Revenue = $1.2M (typo!)",
-    afterLine: "Slide 12: Q4 Revenue = $2.1M ✓",
-    syncedToast: "✓ Slide updated 2s ago!",
+    sliceMb: 10,
+    painName: "final_v2_REAL.pdf",
+    actionLabel: "Fix 1 Slide & Save →",
+    beforeLine: "Page 12: Q4 Revenue = $1.2M (typo!)",
+    afterLine: "Page 12: Q4 Revenue = $2.1M ✓",
+    syncedToast: "Updated 2s ago ✓",
   },
   {
-    name: "Budget.xlsx",
+    name: "budget.xlsx",
+    badge: "XLS",
+    tone: "xls" as const,
     sizeLabel: "8 MB",
-    totalMb: 8,
-    blockMb: 2,
-    actionLabel: "Edit 1 Cell →",
+    sliceMb: 2,
+    painName: "budget_v2_REAL.xlsx",
+    actionLabel: "Edit 1 Cell & Save →",
     beforeLine: "Row 48: Travel Budget = $400 (old)",
     afterLine: "Row 48: Travel Budget = $650 ✓",
-    syncedToast: "✓ Sheet updated 2s ago!",
+    syncedToast: "Updated 2s ago ✓",
   },
   {
-    name: "Notes.md",
-    sizeLabel: "2 MB",
-    totalMb: 2,
-    blockMb: 0.5,
-    actionLabel: "Edit 1 Line →",
-    beforeLine: "Line 9: Launch date = Friday (old)",
-    afterLine: "Line 9: Launch date = Monday ✓",
-    syncedToast: "✓ Note updated 2s ago!",
+    name: "trip.jpg",
+    badge: "JPG",
+    tone: "jpg" as const,
+    sizeLabel: "16 MB",
+    sliceMb: 4,
+    painName: "trip_final_REAL.jpg",
+    actionLabel: "Brighten Photo & Save →",
+    beforeLine: "Sunset photo: dim & crooked",
+    afterLine: "Sunset photo: bright & cropped ✓",
+    syncedToast: "Updated 2s ago ✓",
   },
 ] as const;
 
@@ -65,17 +71,17 @@ export function DriveSyncIntroScene({ at, onPick }: { at: number; onPick?: (idx:
 
   const doc = INTRO_DOCS[docIdx];
   const isEdited = step >= 1;
-  const isSyncing = step >= 2;
+  const isSyncing = step === 2;
   const isReadyOnPhone = step >= 3;
   const focusPhone = step === 3;
 
   const pickDoc = (i: number) => {
     setDocIdx(i);
     setPreviewOpen(false);
-    onPick?.(0);
+    if (step === 3) onPick?.(1);
   };
 
-  const handleEditAction = () => {
+  const handlePrimaryAction = () => {
     if (step === 0) {
       onPick?.(1);
     } else if (step === 1) {
@@ -83,30 +89,29 @@ export function DriveSyncIntroScene({ at, onPick }: { at: number; onPick?: (idx:
     } else if (step === 2) {
       onPick?.(3);
     } else {
+      setPreviewOpen(false);
       onPick?.(1);
     }
   };
 
-  const blockState = (blockNum: number) => {
-    if (step === 0) return "pain";
-    if (step === 1) return blockNum === 3 ? "edited" : "skipped";
-    if (step === 2) return blockNum === 3 ? "uploading" : "skipped";
-    return blockNum === 3 ? "uploading" : "idle";
+  const sliceState = (sliceNum: number) => {
+    if (step === 1) return sliceNum === 3 ? "edited" : "skipped";
+    if (step === 2) return sliceNum === 3 ? "uploading" : "skipped";
+    return sliceNum === 3 ? "synced" : "idle";
   };
 
-  const blockLabel = (blockNum: number) => {
-    if (step === 0) return "Re-upload!";
-    if (step === 1) return blockNum === 3 ? "Edited" : "Unchanged";
-    if (step === 2) return blockNum === 3 ? `↑ ${doc.blockMb} MB` : "Skipped ✓";
-    return blockNum === 3 ? "Synced ✓" : "Matched ✓";
+  const sliceLabel = (sliceNum: number) => {
+    if (step === 1) return sliceNum === 3 ? "Changed" : "Same";
+    if (step === 2) return sliceNum === 3 ? `↑ ${doc.sliceMb} MB` : "Skipped";
+    return sliceNum === 3 ? "Synced ✓" : "Matched";
   };
 
   return (
     <div className={s.wrap}>
       <div className={s.goalBanner}>
-        <span className={s.goalTag}>User story</span>
+        <span className={s.goalTag}>Real app view</span>
         <span>
-          See how everyday cloud folders keep your <b>laptop and phone</b> in sync: fix one tiny typo without re-uploading a huge file, and watch your phone update automatically — try clicking inside the app!
+          See how <b>Dropbox / Google Drive</b> keeps <b>your laptop and phone</b> in sync automatically — stop emailing yourself <code>final_v2_REAL.pdf</code> and watch only the tiny changed piece fly across!
         </span>
       </div>
 
@@ -128,135 +133,225 @@ export function DriveSyncIntroScene({ at, onPick }: { at: number; onPick?: (idx:
           <span className={s.stageBadge} data-tone="client">No jargon yet</span>
         </div>
 
-        <div className={s.appDemoGrid}>
-          {/* LEFT: Laptop Drive Folder (vault.app) */}
+        <div className={s.dualDeviceGrid}>
+          {/* LEFT DEVICE: YOUR LAPTOP (Local Sync Folder) */}
           <div
-            className={s.browserFrame}
+            className={s.laptopDevice}
             data-focus={!focusPhone}
             data-point-now={!focusPhone ? "" : undefined}
             data-point-under={!focusPhone ? "" : undefined}
             onClick={() => onPick?.(step === 3 ? 2 : step)}
           >
-            <div className={s.browserBar}>
-              <div className={s.browserDots} aria-hidden="true">
-                <i />
-                <i />
-                <i />
-              </div>
-              <div className={s.browserUrl}>vault.app/my-drive</div>
-            </div>
-
-            <div className={s.browserBody}>
-              <div className={s.appBrandRow}>
-                <div className={s.appBrand}>
-                  <img src="/icons/drive/delta-blocks.jpg" alt="vault.app folder icon" />
-                  <span>Laptop Drive Folder</span>
+            <div className={s.laptopLid}>
+              <div className={s.laptopCam} aria-hidden="true" />
+              <div className={s.laptopScreen}>
+                <div className={s.deviceTopBar}>
+                  <div className={s.deviceTitleGroup}>
+                    <span className={s.folderChip}>📁 My Drive</span>
+                    <span className={s.deviceTitle}>Your Laptop</span>
+                  </div>
+                  <span
+                    className={s.liveStatusPill}
+                    data-tone={step === 0 ? "bad" : step === 1 ? "warn" : step === 2 ? "sync" : "ok"}
+                  >
+                    <i className={s.statusDot} data-pulse={isSyncing ? "true" : undefined} aria-hidden="true" />
+                    {step === 0
+                      ? "No auto-sync"
+                      : step === 1
+                        ? "Saved locally"
+                        : step === 2
+                          ? "Syncing 1 slice"
+                          : "All synced ✓"}
+                  </span>
                 </div>
-                <span className={s.appStepHint}>
-                  {step === 0
-                    ? "1 · Full Re-Upload Pain"
-                    : step === 1
-                      ? "2 · Saved Locally"
-                      : step === 2
-                        ? "3 · Only Block 3 Sent"
-                        : "4 · All Devices Synced"}
-                </span>
-              </div>
 
-              <div className={s.presetRow}>
-                <span className={s.presetLabel}>File:</span>
-                {INTRO_DOCS.map((item, i) => (
+                <div className={s.laptopBody}>
+                  {/* Interactive Pastel File List */}
+                  <div className={s.fileList} role="group" aria-label="Laptop Drive files">
+                    {INTRO_DOCS.map((item, i) => {
+                      const selected = docIdx === i;
+                      return (
+                        <button
+                          key={item.name}
+                          type="button"
+                          className={s.fileRow}
+                          data-tone={item.tone}
+                          aria-pressed={selected}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            pickDoc(i);
+                          }}
+                        >
+                          <span className={s.fileBadge} data-tone={item.tone}>
+                            {item.badge}
+                          </span>
+                          <span className={s.fileInfo}>
+                            <b>{step === 0 && selected ? item.painName : item.name}</b>
+                            <small>{item.sizeLabel}</small>
+                          </span>
+                          <span
+                            className={s.fileStateTag}
+                            data-tone={
+                              !selected
+                                ? "idle"
+                                : step === 0
+                                  ? "bad"
+                                  : step === 1
+                                    ? "warn"
+                                    : step === 2
+                                      ? "sync"
+                                      : "ok"
+                            }
+                          >
+                            {!selected
+                              ? "Synced"
+                              : step === 0
+                                ? "Attach?"
+                                : step === 1
+                                  ? "Edited"
+                                  : step === 2
+                                    ? `↑ ${item.sliceMb} MB`
+                                    : "Synced ✓"}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  {/* Step 0: Emailing yourself pain vs Steps 1-3: Tiny-piece auto sync */}
+                  {step === 0 ? (
+                    <div className={s.painCallout}>
+                      <div className={s.painCalloutHead}>
+                        <span>📧 Emailing yourself &ldquo;{doc.painName}&rdquo;</span>
+                        <span className={s.painSizePill}>{doc.sizeLabel} full</span>
+                      </div>
+                      <p className={s.painCalloutText}>
+                        Fixing 1 tiny typo means re-uploading all <b>{doc.sizeLabel}</b> as an attachment — slow, messy, and easy to lose track of the latest version.
+                      </p>
+                    </div>
+                  ) : (
+                    <>
+                      <div className={s.editBanner}>
+                        <span className={s.editBannerTag}>
+                          {step === 1 ? "Just saved:" : step === 2 ? "Sending tiny change:" : "Latest copy:"}
+                        </span>
+                        <span className={s.editBannerLine}>{doc.afterLine}</span>
+                      </div>
+
+                      <div className={s.sliceStrip} aria-label="4 file pieces">
+                        {[1, 2, 3, 4].map((num) => (
+                          <div key={num} className={s.sliceCell} data-state={sliceState(num)}>
+                            <b>Piece {num}</b>
+                            <span>{sliceLabel(num)}</span>
+                          </div>
+                        ))}
+                      </div>
+                    </>
+                  )}
+
                   <button
-                    key={item.name}
                     type="button"
-                    className={s.presetBtn}
-                    aria-pressed={docIdx === i}
+                    className={s.deviceCtaBtn}
+                    data-tone={step === 0 ? "dark" : step === 1 ? "warn" : "ok"}
                     onClick={(e) => {
                       e.stopPropagation();
-                      pickDoc(i);
+                      handlePrimaryAction();
                     }}
                   >
-                    {item.name} · {item.sizeLabel}
+                    {step === 0
+                      ? `Use Sync Folder · ${doc.actionLabel}`
+                      : step === 1
+                        ? `Sync Only Changed Slice (${doc.sliceMb} MB) →`
+                        : step === 2
+                          ? "Check Your Phone →"
+                          : "Edit Another File ↺"}
                   </button>
-                ))}
+                </div>
               </div>
-
-              <div className={s.docLineBox}>
-                <span className={s.docLineLabel}>
-                  {isEdited ? "Edited locally on Laptop:" : `Inside ${doc.name} (${doc.sizeLabel}):`}
-                </span>
-                <span className={s.docLineText} data-fixed={isEdited}>
-                  {isEdited ? doc.afterLine : doc.beforeLine}
-                </span>
-              </div>
-
-              {/* 4-piece file breakdown */}
-              <div className={s.blockStrip} aria-label="4 file blocks">
-                {[1, 2, 3, 4].map((num) => (
-                  <div key={num} className={s.blockCell} data-state={blockState(num)}>
-                    <b>Block {num} of 4</b>
-                    <span>{blockLabel(num)}</span>
-                  </div>
-                ))}
-              </div>
-
-              <div className={s.actionRow}>
-                <button
-                  type="button"
-                  className={s.shortenBtn}
-                  data-hot={step === 0 || step === 1}
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    handleEditAction();
-                  }}
-                >
-                  {step === 0
-                    ? doc.actionLabel
-                    : step === 1
-                      ? "Sync Only Block 3 →"
-                      : step === 2
-                        ? "Check Phone →"
-                        : doc.actionLabel}
-                </button>
-              </div>
-
-              <div className={s.resultBox} data-empty={step === 0}>
-                {step === 0 ? (
-                  <span className={s.resultStats}>
-                    ⚠ Pain: fixing 1 typo normally re-uploads the <b>entire {doc.sizeLabel} file</b>! Click <b>Next</b> or <b>{doc.actionLabel}</b>.
-                  </span>
-                ) : step === 1 ? (
-                  <>
-                    <div className={s.resultTop}>
-                      <span className={s.resultShort}>✓ Edit saved locally on Laptop</span>
-                    </div>
-                    <div className={s.resultStats}>
-                      <span className={s.statChip}>Only Block 3 of 4 changed</span>
-                      <span className={s.statChip}>Blocks 1, 2, 4 untouched</span>
-                    </div>
-                  </>
-                ) : (
-                  <>
-                    <div className={s.resultTop}>
-                      <span className={s.resultShort}>
-                        Uploaded {doc.blockMb} MB instead of {doc.sizeLabel}!
-                      </span>
-                    </div>
-                    <div className={s.resultStats}>
-                      <span className={s.statChip} data-tone="ok">75% bandwidth saved</span>
-                      <span className={s.statChip} data-hot={isReadyOnPhone}>
-                        {isReadyOnPhone ? "Phone mirrored ✓" : "Sending Block 3 of 4…"}
-                      </span>
-                    </div>
-                  </>
-                )}
-              </div>
+            </div>
+            <div className={s.laptopBase} aria-hidden="true">
+              <div className={s.laptopThumbNotch} />
             </div>
           </div>
 
-          {/* RIGHT: Your Phone Drive App */}
+          {/* MIDDLE: ANIMATED TINY-PIECE SYNC BRIDGE */}
+          <div className={s.syncBridge} aria-hidden="true">
+            <span
+              className={s.bridgePill}
+              data-tone={step === 0 ? "bad" : step === 1 ? "warn" : "ok"}
+            >
+              {step === 0
+                ? "Email self"
+                : step === 1
+                  ? "Auto-watch"
+                  : step === 2
+                    ? "Only changed slice!"
+                    : "Synced ✓"}
+            </span>
+
+            <svg className={s.bridgeSvg} width="68" height="44" viewBox="0 0 68 44">
+              {/* Background sync track */}
+              <path
+                d="M 4 22 L 64 22"
+                stroke={step === 0 ? "#c96f62" : step === 1 ? "#b7852b" : "#244019"}
+                strokeWidth="2.2"
+                strokeDasharray={step === 3 ? "none" : "4 3"}
+                fill="none"
+              />
+              {/* Soft cloud badge in center */}
+              <path
+                d="M 25 22 C 25 18.5 27.6 16 31 16 C 32.1 13.4 35.4 12.6 37.8 14.3 C 40.8 14.3 43 16.7 43 19.8 C 43 22.8 40.7 25 37.8 25 L 28.5 25 C 26.5 25 25 23.7 25 22 Z"
+                fill={step === 0 ? "#fce0dc" : step === 1 ? "#fff3d6" : "#e2f2d7"}
+                stroke={step === 0 ? "#a8402f" : step === 1 ? "#b7852b" : "#244019"}
+                strokeWidth="1.4"
+              />
+              {step === 0 && (
+                <>
+                  {/* Slow heavy full-file email block stuck */}
+                  <rect x="10" y="30" width="24" height="10" rx="3" fill="#fce0dc" stroke="#a8402f" strokeWidth="1.2" />
+                  <text x="22" y="37.5" textAnchor="middle" fontSize="6.5" fontWeight="800" fill="#7c271b">
+                    {doc.sizeLabel}
+                  </text>
+                  <text x="48" y="37.5" textAnchor="middle" fontSize="8" fontWeight="800" fill="#a8402f">
+                    ✕
+                  </text>
+                </>
+              )}
+              {step === 1 && (
+                <circle cx="12" cy="22" r="4" fill="#fff3d6" stroke="#b7852b" strokeWidth="1.5">
+                  <animate attributeName="r" values="3.5;5;3.5" dur="1.4s" repeatCount="indefinite" />
+                </circle>
+              )}
+              {step === 2 && (
+                <g>
+                  {/* Tiny changed slice flying from Laptop -> Phone */}
+                  <rect x="-7" y="-5" width="14" height="10" rx="3" fill="#e2f2d7" stroke="#244019" strokeWidth="1.5" />
+                  <line x1="-3.5" y1="0" x2="3.5" y2="0" stroke="#244019" strokeWidth="1.3" strokeLinecap="round" />
+                  <animateMotion dur="1.35s" repeatCount="indefinite" path="M 8 22 L 60 22" />
+                </g>
+              )}
+              {step === 3 && (
+                <g>
+                  <circle cx="34" cy="20" r="6" fill="#244019" />
+                  <path d="M 31.2 20 L 33.2 22 L 37 18" stroke="#fff" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" fill="none" />
+                </g>
+              )}
+            </svg>
+
+            <span className={s.bridgeSub}>
+              {step === 0
+                ? "Slow re-upload"
+                : step === 1
+                  ? "1 of 4 pieces"
+                  : step === 2
+                    ? `${doc.sliceMb} MB · ~2s`
+                    : "75% less data"}
+            </span>
+          </div>
+
+          {/* RIGHT DEVICE: YOUR PHONE (Matching Drive Folder + Offline Badge) */}
           <div
-            className={s.phoneFrame}
+            className={s.phoneDevice}
             data-focus={focusPhone}
             data-point-now={focusPhone ? "" : undefined}
             data-point-under={focusPhone ? "" : undefined}
@@ -264,62 +359,110 @@ export function DriveSyncIntroScene({ at, onPick }: { at: number; onPick?: (idx:
           >
             <div className={s.phoneNotch} aria-hidden="true" />
             <div className={s.phoneScreen}>
-              <div className={s.phoneHeader}>
-                <span>Your Phone Drive</span>
-                <span>{isReadyOnPhone ? "Offline → Synced ✓" : isSyncing ? "Syncing…" : "Offline"}</span>
+              <div className={s.phoneStatusBar}>
+                <span>9:41 · Your Phone</span>
+                <span
+                  className={s.offlineBadge}
+                  data-tone={step === 0 ? "bad" : step === 1 ? "warn" : step === 2 ? "sync" : "ok"}
+                >
+                  {step === 0
+                    ? "Offline · Old"
+                    : step === 1
+                      ? "Offline ready"
+                      : step === 2
+                        ? "↓ Getting slice"
+                        : "✓ Offline ready"}
+                </span>
               </div>
 
               <div className={s.phoneBody}>
-                <button
-                  type="button"
-                  className={s.phoneDocCard}
-                  data-synced={isReadyOnPhone}
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    setPreviewOpen((v) => !v);
-                    if (!isReadyOnPhone) onPick?.(3);
-                  }}
-                >
-                  <div className={s.phoneDocHead}>
-                    <b>{doc.name}</b>
-                    <span
-                      className={s.phoneSyncPill}
-                      data-tone={isReadyOnPhone ? "ok" : isSyncing ? "warn" : "bad"}
-                    >
-                      {isReadyOnPhone ? "Synced ✓" : isSyncing ? "Getting Block 3" : "Old Copy"}
-                    </span>
-                  </div>
-                  <span className={s.phoneDocSub}>
-                    {isReadyOnPhone
-                      ? `${doc.sizeLabel} · Tap to preview latest version`
-                      : isSyncing
-                        ? `Downloading only ${doc.blockMb} MB change…`
-                        : `${doc.sizeLabel} · Waiting for laptop upload`}
-                  </span>
-                </button>
+                <div className={s.phoneFolderHead}>
+                  <b>My Drive</b>
+                  <span>3 files</span>
+                </div>
+
+                <div className={s.phoneFileList}>
+                  {INTRO_DOCS.map((item, i) => {
+                    const selected = docIdx === i;
+                    return (
+                      <button
+                        key={item.name}
+                        type="button"
+                        className={s.phoneFileRow}
+                        data-active={selected}
+                        data-synced={selected && isReadyOnPhone}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          if (selected && isReadyOnPhone) {
+                            setPreviewOpen((v) => !v);
+                          } else {
+                            setDocIdx(i);
+                            if (!isReadyOnPhone) onPick?.(3);
+                          }
+                        }}
+                      >
+                        <span className={s.fileBadgeSmall} data-tone={item.tone}>
+                          {item.badge}
+                        </span>
+                        <span className={s.phoneFileName}>{item.name}</span>
+                        <span
+                          className={s.phoneSyncPill}
+                          data-tone={
+                            !selected
+                              ? "idle"
+                              : step === 0
+                                ? "bad"
+                                : step === 1
+                                  ? "warn"
+                                  : step === 2
+                                    ? "sync"
+                                    : "ok"
+                          }
+                        >
+                          {!selected
+                            ? "Synced"
+                            : step === 0
+                              ? "Old copy"
+                              : step === 1
+                                ? "Waiting"
+                                : step === 2
+                                  ? `+${item.sliceMb} MB`
+                                  : "New ✓"}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
 
                 {step === 0 && (
-                  <span className={s.painBadge}>⚠ Slow full {doc.sizeLabel} re-upload wastes Wi-Fi</span>
+                  <div className={s.phoneStatusBox} data-tone="bad">
+                    <b>⚠ Missing latest edit</b>
+                    <span>Check email for &ldquo;{doc.painName}&rdquo; or wait minutes for a full download.</span>
+                  </div>
                 )}
 
                 {step === 1 && (
-                  <span className={s.painBadge}>Offline on phone · Laptop edit saved locally</span>
+                  <div className={s.phoneStatusBox} data-tone="warn">
+                    <b>Offline copy safe</b>
+                    <span>Your laptop edit is saved locally — ready to send just 1 tiny piece.</span>
+                  </div>
                 )}
 
                 {step === 2 && (
-                  <span className={s.solvedBadge}>↓ Pulling only Block 3 ({doc.blockMb} MB)</span>
+                  <div className={s.phoneStatusBox} data-tone="sync">
+                    <b>↓ Pulling only Piece 3 ({doc.sliceMb} MB)</b>
+                    <span>Skipping the 3 unchanged pieces so it finishes in ~2 seconds!</span>
+                  </div>
                 )}
 
                 {isReadyOnPhone && (
-                  <>
-                    <span className={s.solvedBadge}>{doc.syncedToast}</span>
-                    <div className={s.openedCard} role="status">
-                      <span className={s.openedHead}>
-                        {previewOpen ? "Previewing updated file:" : "✓ Ready offline & online:"}
-                      </span>
-                      <span className={s.openedUrl}>{doc.afterLine}</span>
+                  <div className={s.phoneStatusBox} data-tone="ok" role="status">
+                    <div className={s.phoneReadyRow}>
+                      <b>{previewOpen ? "Previewing latest:" : `✓ ${doc.syncedToast}`}</b>
+                      <span className={s.tapHint}>{previewOpen ? "Hide" : "Tap file"}</span>
                     </div>
-                  </>
+                    <span className={s.phonePreviewLine}>{doc.afterLine}</span>
+                  </div>
                 )}
               </div>
             </div>
@@ -331,10 +474,10 @@ export function DriveSyncIntroScene({ at, onPick }: { at: number; onPick?: (idx:
           <div className={s.introMiniStrip}>
             <small>Why people love it</small>
             <div className={s.introPillGroup}>
-              <span className={s.introBenefitPill}>Works everywhere</span>
-              <span className={s.introBenefitPill}>Saves bandwidth</span>
-              <span className={s.introBenefitPill}>Offline edits</span>
-              <span className={s.introBenefitPill}>Version history</span>
+              <span className={s.introBenefitPill}>No more final_v2.pdf</span>
+              <span className={s.introBenefitPill}>Saves 75% data</span>
+              <span className={s.introBenefitPill}>Offline access</span>
+              <span className={s.introBenefitPill}>Auto-syncs all devices</span>
             </div>
           </div>
           <div className={s.introMiniStrip}>

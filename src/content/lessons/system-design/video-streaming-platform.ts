@@ -119,7 +119,7 @@ export const videoStreamingPlatformLesson: Lesson = {
             html: true,
             text:
               rpPill("Smart adjustment · Zero pauses", "warn") +
-              rpFlow("Wi-Fi → Subway tunnel (weak signal)", "Player steps 1080p → 480p automatically", "ok") +
+              rpFlow("Wi-Fi → Subway tunnel (weak signal)", "Player steps 1080p → 360p automatically", "ok") +
               rpCard(
                 "tip",
                 "Think of it like…",

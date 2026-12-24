@@ -15,62 +15,82 @@ import { useState } from "react";
 import s from "./TicketScene.module.css";
 
 /* ============================================================================
- * 0. STEP 1 — WHAT IS A TICKET BOOKING SYSTEM? (4-Step Next-Synced User Story)
+ * 0. STEP 1 — WHAT IS A TICKET BOOKING SYSTEM? (Interactive Seat-Map Phone ↔ Hold Bridge ↔ Digital Ticket Pass)
  * ========================================================================== */
 
 const INTRO_STEPS = ["1 · The Pain", "2 · Pick a Seat", "3 · 10-Min Hold", "4 · Confirmed Ticket"] as const;
-const SEATS = ["A1", "A2", "A3", "A4", "B1", "B2", "B3", "B4"] as const;
-const TAKEN_SEATS = new Set<string>(["A1", "B2"]);
+
+type SeatMeta = {
+  id: string;
+  row: "A" | "B" | "C";
+  num: number;
+  tier: string;
+  price: string;
+};
+
+const CONCERT_SEATS: readonly SeatMeta[] = [
+  { id: "A1", row: "A", num: 1, tier: "VIP Front", price: "$65" },
+  { id: "A2", row: "A", num: 2, tier: "VIP Front", price: "$65" },
+  { id: "A3", row: "A", num: 3, tier: "VIP Front", price: "$65" },
+  { id: "A4", row: "A", num: 4, tier: "VIP Front", price: "$65" },
+  { id: "B1", row: "B", num: 1, tier: "Center Row", price: "$48" },
+  { id: "B2", row: "B", num: 2, tier: "Center Row", price: "$48" },
+  { id: "B3", row: "B", num: 3, tier: "Center Row", price: "$48" },
+  { id: "B4", row: "B", num: 4, tier: "Center Row", price: "$48" },
+  { id: "C1", row: "C", num: 1, tier: "Balcony", price: "$35" },
+  { id: "C2", row: "C", num: 2, tier: "Balcony", price: "$35" },
+  { id: "C3", row: "C", num: 3, tier: "Balcony", price: "$35" },
+  { id: "C4", row: "C", num: 4, tier: "Balcony", price: "$35" },
+];
+
+const SOLD_SEATS = new Set<string>(["A1", "A4", "B1", "C2"]);
 
 export function TicketIntroScene({ at, onPick }: { at: number; onPick?: (idx: number) => void }) {
   const step = Math.min(Math.max(0, at), INTRO_STEPS.length - 1);
-  const [selectedSeat, setSelectedSeat] = useState<string>("A3");
+  const [selectedSeatId, setSelectedSeatId] = useState<string>("B3");
   const [override, setOverride] = useState<{ at: number; stage?: number } | null>(null);
 
   const effectiveStep = override && override.at === step && override.stage !== undefined ? override.stage : step;
-  const focusPhone = effectiveStep === 3;
+  const activeSeat = CONCERT_SEATS.find((seat) => seat.id === selectedSeatId) ?? CONCERT_SEATS[6];
+  const focusWallet = effectiveStep >= 2;
 
-  const handleSeatClick = (seat: string) => {
-    if (TAKEN_SEATS.has(seat)) return;
-    setSelectedSeat(seat);
-    if (effectiveStep === 0) {
-      setOverride({ at: step, stage: 1 });
-      onPick?.(1);
+  const goStage = (nextStage: number) => {
+    setOverride({ at: step, stage: nextStage });
+    onPick?.(nextStage);
+  };
+
+  const handleSeatClick = (seatId: string) => {
+    if (SOLD_SEATS.has(seatId)) return;
+    setSelectedSeatId(seatId);
+    if (effectiveStep === 0 || effectiveStep === 3) {
+      goStage(1);
     }
   };
 
-  const handleHoldTimer = () => {
-    setOverride({ at: step, stage: 2 });
-    onPick?.(2);
-  };
-
-  const handlePayNow = () => {
-    setOverride({ at: step, stage: 3 });
-    onPick?.(3);
-  };
-
-  const seatState = (seat: string): "taken" | "clash" | "held" | "booked" | "open" => {
-    if (TAKEN_SEATS.has(seat)) return "taken";
-    if (seat !== selectedSeat) return "open";
+  const seatState = (seatId: string): "sold" | "clash" | "picked" | "held" | "yours" | "available" => {
+    if (SOLD_SEATS.has(seatId)) return "sold";
+    if (seatId !== activeSeat.id) return "available";
     if (effectiveStep === 0) return "clash";
-    if (effectiveStep === 1 || effectiveStep === 2) return "held";
-    return "booked";
+    if (effectiveStep === 1) return "picked";
+    if (effectiveStep === 2) return "held";
+    return "yours";
   };
 
-  const seatCaption = (state: ReturnType<typeof seatState>) => {
-    if (state === "taken") return "Taken";
-    if (state === "clash") return "2 fans!";
-    if (state === "held") return "Held";
-    if (state === "booked") return "Booked ✓";
-    return "Open";
+  const seatCaption = (state: ReturnType<typeof seatState>, price: string) => {
+    if (state === "sold") return "Sold";
+    if (state === "clash") return "You+Sam!";
+    if (state === "picked") return "Picked";
+    if (state === "held") return "10:00";
+    if (state === "yours") return "Yours ✓";
+    return price;
   };
 
   return (
     <div className={s.wrap}>
       <div className={s.goalBanner}>
-        <span className={s.goalTag}>User story</span>
+        <span className={s.goalTag}>Real app view</span>
         <span>
-          Walk step by step through what happens when two fans tap the exact same seat at once — and how a <b>10-minute seat hold</b> keeps your spot safe until payment confirms your e-ticket. Try clicking any open seat!
+          See what happens when two fans (<b>You</b> &amp; <b>Sam</b>) tap Seat <b>{activeSeat.id}</b> at the exact same second — and how a <b>10-minute seat hold</b> turns double-booking panic into a confirmed digital ticket stub. Try tapping any available seat!
         </span>
       </div>
 
@@ -95,208 +115,456 @@ export function TicketIntroScene({ at, onPick }: { at: number; onPick?: (idx: nu
           <span className={s.stageBadge} data-tone="client">No jargon yet</span>
         </div>
 
-        <div className={s.appDemoGrid}>
-          {/* LEFT: Interactive Cinema Seat Picker (seatly.app) */}
+        <div className={s.dualPhoneGrid}>
+          {/* LEFT SMARTPHONE: INTERACTIVE THEATER / CONCERT SEAT-MAP PHONE */}
           <div
-            className={s.browserFrame}
-            data-focus={!focusPhone}
-            data-point-now={!focusPhone ? "" : undefined}
-            data-point-under={!focusPhone ? "" : undefined}
-            onClick={() => onPick?.(effectiveStep === 3 ? 2 : effectiveStep)}
+            className={s.mobileDevice}
+            data-focus={!focusWallet}
+            data-point-now={!focusWallet ? "" : undefined}
+            data-point-under={!focusWallet ? "" : undefined}
+            onClick={() => onPick?.(effectiveStep >= 2 ? 1 : effectiveStep)}
           >
-            <div className={s.browserBar}>
-              <div className={s.browserDots} aria-hidden="true">
-                <i />
-                <i />
-                <i />
-              </div>
-              <div className={s.browserUrl}>https://seatly.app/cinema/tonight</div>
-            </div>
-
-            <div className={s.browserBody}>
-              <div className={s.appBrandRow}>
-                <div className={s.appBrand}>
-                  <img src="/icons/ticket/seat-grid.jpg" alt="seatly.app seat icon" />
-                  <span>seatly.app Seat Picker</span>
-                </div>
-                <span className={s.appStepHint}>
+            <div className={s.mobileNotch} aria-hidden="true" />
+            <div className={s.mobileScreen}>
+              <div className={s.mobileStatus}>
+                <span>9:41 · Seat Map</span>
+                <span
+                  className={s.rolePill}
+                  data-tone={
+                    effectiveStep === 0
+                      ? "bad"
+                      : effectiveStep === 1
+                        ? "info"
+                        : effectiveStep === 2
+                          ? "ping"
+                          : "online"
+                  }
+                >
                   {effectiveStep === 0
-                    ? "1 · Double-Book Risk"
+                    ? `2 fans on ${activeSeat.id}!`
                     : effectiveStep === 1
-                      ? `2 · ${selectedSeat} Held`
+                      ? `${activeSeat.id} Available`
                       : effectiveStep === 2
-                        ? "3 · 09:59 Timer"
-                        : `4 · ${selectedSeat} Booked`}
+                        ? "Held 09:59"
+                        : `${activeSeat.id} Sold ✓`}
                 </span>
               </div>
 
-              <div className={s.screenArc}>CINEMA SCREEN</div>
-
-              <div className={s.seatGrid} role="group" aria-label="Interactive 2 by 4 cinema seat map">
-                {SEATS.map((seat) => {
-                  const st = seatState(seat);
-                  return (
-                    <button
-                      key={seat}
-                      type="button"
-                      className={s.seatBtn}
-                      data-state={st}
-                      disabled={st === "taken"}
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        handleSeatClick(seat);
-                      }}
-                    >
-                      <span>{seat}</span>
-                      <small>{seatCaption(st)}</small>
-                    </button>
-                  );
-                })}
-              </div>
-
-              <div className={s.seatLegendRow}>
-                <span className={s.seatLegendItem}>
-                  <i className={s.seatSwatch} style={{ background: "#fff" }} />
-                  Open
-                </span>
-                <span className={s.seatLegendItem}>
-                  <i className={s.seatSwatch} style={{ background: "#fff3d6", borderColor: "#b7852b" }} />
-                  Held
-                </span>
-                <span className={s.seatLegendItem}>
-                  <i className={s.seatSwatch} style={{ background: "#e2f2d7", borderColor: "#244019" }} />
-                  Booked
-                </span>
-                <span className={s.seatLegendItem}>
-                  <i className={s.seatSwatch} style={{ background: "#f1ece3", borderColor: "#c8bfb2" }} />
-                  Taken
+              {/* Event header strip */}
+              <div className={s.eventHeader}>
+                <div className={s.eventTitleBlock}>
+                  <b>Neon Nights Live</b>
+                  <small>Arena Hall A · Tonight 7:30 PM</small>
+                </div>
+                <span className={s.eventPriceChip}>
+                  {activeSeat.id} · {activeSeat.price}
                 </span>
               </div>
 
-              {effectiveStep === 0 && (
-                <div className={s.statusBox} data-tone="bad">
-                  <div className={s.statusHead}>
-                    <span>⚠ Two fans clicked Seat {selectedSeat} at the exact same second!</span>
-                  </div>
-                  <span className={s.statusSub}>
-                    Without a seat lock, both fans pay and show up holding Seat {selectedSeat}. Click any open seat or <b>Next</b> to lock it cleanly!
+              {/* Curved Concert Stage SVG */}
+              <div className={s.stageCanvasWrap}>
+                <svg className={s.stageArcSvg} viewBox="0 0 260 30" role="img" aria-label="Concert main stage">
+                  <defs>
+                    <linearGradient id="tktStageGlow" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stopColor="#dfebf9" stopOpacity="0.95" />
+                      <stop offset="100%" stopColor="#ffffff" stopOpacity="0" />
+                    </linearGradient>
+                  </defs>
+                  <path d="M 18 22 Q 130 2 242 22 L 242 30 L 18 30 Z" fill="url(#tktStageGlow)" />
+                  <path d="M 18 22 Q 130 2 242 22" fill="none" stroke="#2a2622" strokeWidth="2.4" strokeLinecap="round" />
+                  <text x="130" y="23" textAnchor="middle" fontSize="8.2" fontWeight="800" letterSpacing="1.6" fill="#4f473f">
+                    MAIN STAGE
+                  </text>
+                </svg>
+
+                {/* Interactive A1..C4 Seat Map */}
+                <div className={s.seatMapGrid} role="group" aria-label="Interactive 3 by 4 concert seat map A1 to C4">
+                  {CONCERT_SEATS.map((seat) => {
+                    const st = seatState(seat.id);
+                    return (
+                      <button
+                        key={seat.id}
+                        type="button"
+                        className={s.seatTile}
+                        data-state={st}
+                        disabled={st === "sold"}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleSeatClick(seat.id);
+                        }}
+                      >
+                        {st === "clash" && (
+                          <span className={s.clashAvatars} aria-hidden="true">
+                            <i className={s.fanTagYou}>You</i>
+                            <i className={s.fanTagSam}>Sam</i>
+                          </span>
+                        )}
+                        <span className={s.seatCode}>{seat.id}</span>
+                        <small className={s.seatSub}>{seatCaption(st, seat.price)}</small>
+                      </button>
+                    );
+                  })}
+                </div>
+
+                {/* Compact Legend */}
+                <div className={s.seatLegendRow}>
+                  <span className={s.seatLegendItem}>
+                    <i className={s.seatSwatch} style={{ background: "#f4fbf0", borderColor: "#7ea862" }} />
+                    Available
+                  </span>
+                  <span className={s.seatLegendItem}>
+                    <i className={s.seatSwatch} style={{ background: "#fff3d6", borderColor: "#b7852b" }} />
+                    Held 10:00
+                  </span>
+                  <span className={s.seatLegendItem}>
+                    <i className={s.seatSwatch} style={{ background: "#f1ece3", borderColor: "#c8bfb2" }} />
+                    Sold
                   </span>
                 </div>
-              )}
+              </div>
 
-              {effectiveStep === 1 && (
-                <div className={s.statusBox} data-tone="warn">
-                  <div className={s.statusHead}>
-                    <span>Seat {selectedSeat} is now Held for you!</span>
+              {/* Bottom Action Sheet inside Left Phone */}
+              <div className={s.phoneSheet}>
+                {effectiveStep === 0 && (
+                  <>
+                    <div className={s.sheetCard} data-tone="bad">
+                      <b>⚠ Double-Booked Panic on Seat {activeSeat.id}!</b>
+                      <span>
+                        <b>You</b> and <b>Sam</b> both tapped Seat {activeSeat.id} at the exact same second. Without a lock, both cards get charged for one chair!
+                      </span>
+                    </div>
                     <button
                       type="button"
-                      className={s.actionBtn}
-                      data-hot="true"
+                      className={s.phoneBtn}
                       onClick={(e) => {
                         e.stopPropagation();
-                        handleHoldTimer();
+                        goStage(1);
                       }}
                     >
-                      Start 10-Min Hold →
+                      Pick Seat Cleanly →
                     </button>
-                  </div>
-                  <span className={s.statusSub}>
-                    Everyone else sees Seat {selectedSeat} as busy immediately — no one can steal it while you reach for your card.
-                  </span>
-                </div>
-              )}
+                  </>
+                )}
 
-              {effectiveStep === 2 && (
-                <div className={s.statusBox} data-tone="warn">
-                  <div className={s.statusHead}>
-                    <span>Held for 09:59 — safe while you pay!</span>
+                {effectiveStep === 1 && (
+                  <>
+                    <div className={s.sheetCard} data-tone="info">
+                      <b>Seat {activeSeat.id} · {activeSeat.tier} ({activeSeat.price})</b>
+                      <span>
+                        Available right now! Tap below to lock Seat {activeSeat.id} to your cart for 10 minutes before anyone else grabs it.
+                      </span>
+                    </div>
                     <button
                       type="button"
-                      className={s.actionBtn}
-                      data-hot="true"
+                      className={s.phoneBtn}
+                      data-tone="warn"
                       onClick={(e) => {
                         e.stopPropagation();
-                        handlePayNow();
+                        goStage(2);
                       }}
                     >
-                      Pay Now →
+                      Reserve Seat {activeSeat.id} (10:00 Hold) →
                     </button>
-                  </div>
-                  <div className={s.holdBarTrack} aria-hidden="true">
-                    <div className={s.holdBarFill} />
-                  </div>
-                  <span className={s.statusSub}>
-                    If you close the tab or time runs out, Seat {selectedSeat} automatically opens back up for the next fan.
-                  </span>
-                </div>
-              )}
+                  </>
+                )}
 
-              {effectiveStep === 3 && (
-                <div className={s.statusBox}>
-                  <div className={s.statusHead}>
-                    <span>✓ Payment succeeded — Seat {selectedSeat} is Booked ✓</span>
-                  </div>
-                  <span className={s.statusSub}>
-                    Seat {selectedSeat} flips permanently green and your phone receives a scannable e-ticket instantly.
-                  </span>
-                </div>
-              )}
+                {effectiveStep === 2 && (
+                  <>
+                    <div className={s.sheetCard} data-tone="warn">
+                      <b>🔒 Seat {activeSeat.id} Held for You · 09:59</b>
+                      <span>
+                        Sam immediately sees Seat {activeSeat.id} as Held and cannot steal it while you finish checkout.
+                      </span>
+                    </div>
+                    <button
+                      type="button"
+                      className={s.phoneBtn}
+                      data-tone="ok"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        goStage(3);
+                      }}
+                    >
+                      Pay {activeSeat.price} &amp; Confirm →
+                    </button>
+                  </>
+                )}
+
+                {effectiveStep === 3 && (
+                  <>
+                    <div className={s.sheetCard} data-tone="ok">
+                      <b>✓ Seat {activeSeat.id} Permanently Booked</b>
+                      <span>
+                        Seat {activeSeat.id} flipped to Sold for everyone else and your digital concert stub is ready to scan!
+                      </span>
+                    </div>
+                    <button
+                      type="button"
+                      className={s.phoneBtn}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        goStage(0);
+                      }}
+                    >
+                      Replay From Clash ↺
+                    </button>
+                  </>
+                )}
+              </div>
             </div>
           </div>
 
-          {/* RIGHT: Buyer's Phone E-Ticket Mockup */}
+          {/* MIDDLE LIVE HOLD TIMER BRIDGE */}
+          <div className={s.holdBridge} aria-hidden="true">
+            <span
+              className={s.bridgePill}
+              data-tone={
+                effectiveStep === 0
+                  ? "pain"
+                  : effectiveStep === 1
+                    ? "info"
+                    : effectiveStep === 2
+                      ? "warn"
+                      : "ok"
+              }
+            >
+              {effectiveStep === 0
+                ? "CLASH!"
+                : effectiveStep === 1
+                  ? "CHECK →"
+                  : effectiveStep === 2
+                    ? "🔒 09:59"
+                    : "PASS ✓"}
+            </span>
+            <svg width="52" height="28" viewBox="0 0 52 28">
+              <path
+                d="M 4 14 L 48 14"
+                stroke={
+                  effectiveStep === 0
+                    ? "#c96f62"
+                    : effectiveStep === 1
+                      ? "#1e3568"
+                      : effectiveStep === 2
+                        ? "#b7852b"
+                        : "#244019"
+                }
+                strokeWidth="2.2"
+                strokeDasharray="4 3"
+                fill="none"
+              />
+              {effectiveStep === 0 ? (
+                <g transform="translate(26, 14)">
+                  <circle r="8" fill="#fce0dc" stroke="#a8402f" strokeWidth="1.6" />
+                  <path d="M -3 -3 L 3 3 M 3 -3 L -3 3" stroke="#a8402f" strokeWidth="1.8" strokeLinecap="round" />
+                </g>
+              ) : (
+                <circle
+                  r="4"
+                  fill={effectiveStep === 1 ? "#dfebf9" : effectiveStep === 2 ? "#fff3d6" : "#e2f2d7"}
+                  stroke="#2a2622"
+                  strokeWidth="1.3"
+                >
+                  <animateMotion dur="1.35s" repeatCount="indefinite" path="M 4 14 L 48 14" />
+                </circle>
+              )}
+            </svg>
+            <span className={s.bridgeSubPill}>
+              {effectiveStep === 0
+                ? "2 buyers"
+                : effectiveStep === 1
+                  ? `Seat ${activeSeat.id}`
+                  : effectiveStep === 2
+                    ? "Hold lock"
+                    : "QR stub"}
+            </span>
+          </div>
+
+          {/* RIGHT SMARTPHONE: CHECKOUT HOLD & PERFORATED DIGITAL TICKET PASS */}
           <div
-            className={s.phoneFrame}
-            data-focus={focusPhone}
-            data-point-now={focusPhone ? "" : undefined}
-            data-point-under={focusPhone ? "" : undefined}
-            onClick={() => onPick?.(3)}
+            className={s.mobileDevice}
+            data-wallet="true"
+            data-focus={focusWallet}
+            data-point-now={focusWallet ? "" : undefined}
+            data-point-under={focusWallet ? "" : undefined}
+            onClick={() => onPick?.(effectiveStep < 2 ? 2 : effectiveStep)}
           >
-            <div className={s.phoneNotch} aria-hidden="true" />
-            <div className={s.phoneScreen}>
-              <div className={s.phoneHeader}>
-                <span>Buyer&apos;s Phone</span>
-                <span>{effectiveStep === 3 ? "E-Ticket Ready" : "Checkout"}</span>
+            <div className={s.mobileNotch} aria-hidden="true" />
+            <div className={s.mobileScreen}>
+              <div className={s.mobileStatus}>
+                <span>9:41 · Ticket Pass</span>
+                <span
+                  className={s.rolePill}
+                  data-tone={
+                    effectiveStep === 0
+                      ? "bad"
+                      : effectiveStep === 1
+                        ? "info"
+                        : effectiveStep === 2
+                          ? "ping"
+                          : "online"
+                  }
+                >
+                  {effectiveStep === 0
+                    ? "Double Book!"
+                    : effectiveStep === 1
+                      ? "Cart Ready"
+                      : effectiveStep === 2
+                        ? "⏱ 09:59 Left"
+                        : "Confirmed ✓"}
+                </span>
               </div>
 
-              <div className={s.ticketArea}>
-                {effectiveStep < 3 ? (
-                  <>
-                    <div className={s.ticketWaiting}>
-                      <img
-                        src="/icons/ticket/hold-timer.jpg"
-                        alt="Ticket hold timer"
-                        style={{ width: 52, height: 52, objectFit: "contain", mixBlendMode: "multiply" }}
-                      />
-                      <b>Waiting for payment…</b>
+              <div className={s.walletBody}>
+                {/* STEP 0: DOUBLE-BOOKED PANIC — YOU & SAM COLLIDE */}
+                {effectiveStep === 0 && (
+                  <div className={s.walletStack}>
+                    <div className={s.clashPairGrid}>
+                      <div className={s.clashMiniTicket}>
+                        <div className={s.clashMiniHead}>
+                          <span className={s.fanTagYou}>You</span>
+                          <b>PAID</b>
+                        </div>
+                        <div className={s.clashMiniSeat}>Seat {activeSeat.id}</div>
+                        <small>{activeSeat.price} charged</small>
+                      </div>
+                      <div className={s.clashMiniTicket}>
+                        <div className={s.clashMiniHead}>
+                          <span className={s.fanTagSam}>Sam</span>
+                          <b>PAID</b>
+                        </div>
+                        <div className={s.clashMiniSeat}>Seat {activeSeat.id}</div>
+                        <small>{activeSeat.price} charged</small>
+                      </div>
+                    </div>
+
+                    <div className={s.clashBanner}>
+                      <b>⚠ Two valid receipts for ONE chair!</b>
                       <span>
-                        {effectiveStep === 0
-                          ? `Both fans tapped Seat ${selectedSeat} — without a hold, checkout would clash!`
-                          : effectiveStep === 1
-                            ? `Seat ${selectedSeat} is reserved for you. Continue to checkout to start the timer.`
-                            : `Seat ${selectedSeat} held for 09:59 — complete payment to unlock your pass!`}
+                        Both fans arrive at Row {activeSeat.row}, Seat {activeSeat.num} — instant box-office chaos.
                       </span>
                     </div>
 
-                    {effectiveStep === 0 && (
-                      <span className={s.painBadge}>⚠ Risk: 2 tickets for 1 seat</span>
-                    )}
-                    {effectiveStep === 1 && (
-                      <span className={s.warnBadge}>Seat {selectedSeat} locked to your cart</span>
-                    )}
-                    {effectiveStep === 2 && (
-                      <span className={s.warnBadge}>⏱ 09:59 left · Safe to pay</span>
-                    )}
-                  </>
-                ) : (
-                  <>
-                    <div className={s.ticketPass} role="status">
-                      <div className={s.ticketPassTop}>
-                        <b>seatly.app Pass</b>
-                        <span>PAID</span>
+                    <span className={s.painBadge}>Problem: No temporary seat lock</span>
+                  </div>
+                )}
+
+                {/* STEP 1: SEAT PICKED & READY TO LOCK */}
+                {effectiveStep === 1 && (
+                  <div className={s.walletStack}>
+                    <div className={s.previewPassCard}>
+                      <div className={s.previewPassHead}>
+                        <b>Seat {activeSeat.id} Selected</b>
+                        <span>{activeSeat.price}</span>
                       </div>
-                      <div className={s.ticketPassBody}>
-                        <svg className={s.ticketQr} viewBox="0 0 64 64" role="img" aria-label={`QR pass for Seat ${selectedSeat}`}>
+                      <div className={s.previewPassMeta}>
+                        <span>Neon Nights Live · Arena Hall A</span>
+                        <span>Row {activeSeat.row} · Seat {activeSeat.num} · {activeSeat.tier}</span>
+                      </div>
+                      <div className={s.fanRaceStrip}>
+                        <span className={s.fanRaceWin}>You: First to tap ✓</span>
+                        <span className={s.fanRaceWait}>Sam: Looking…</span>
+                      </div>
+                    </div>
+
+                    <div className={s.walletHintBox}>
+                      Tap <b>Reserve Seat</b> to start your private <b>10:00 hold timer</b> before paying.
+                    </div>
+                  </div>
+                )}
+
+                {/* STEP 2: LIVE 10-MINUTE HOLD TIMER & CHECKOUT */}
+                {effectiveStep === 2 && (
+                  <div className={s.walletStack}>
+                    <div className={s.holdTimerCard}>
+                      <div className={s.holdRingWrap}>
+                        <svg className={s.holdRingSvg} viewBox="0 0 84 84" role="img" aria-label="10 minute seat hold countdown ring">
+                          <circle cx="42" cy="42" r="34" fill="#fff9eb" stroke="#ead9b5" strokeWidth="6" />
+                          <circle
+                            cx="42"
+                            cy="42"
+                            r="34"
+                            fill="none"
+                            stroke="#d99a26"
+                            strokeWidth="6"
+                            strokeLinecap="round"
+                            strokeDasharray="213.6"
+                            strokeDashoffset="36"
+                            transform="rotate(-90 42 42)"
+                          />
+                          <text x="42" y="40" textAnchor="middle" fontSize="14" fontWeight="900" fill="#6b4910">
+                            09:59
+                          </text>
+                          <text x="42" y="53" textAnchor="middle" fontSize="7.4" fontWeight="800" fill="#8b651f">
+                            HELD FOR YOU
+                          </text>
+                        </svg>
+                      </div>
+
+                      <div className={s.holdDetailRow}>
+                        <span>Seat {activeSeat.id} · {activeSeat.tier}</span>
+                        <b>{activeSeat.price}</b>
+                      </div>
+
+                      <div className={s.samBlockedStrip}>
+                        <span className={s.fanTagSam}>Sam</span>
+                        <span>Sees Seat {activeSeat.id} as <b>Held</b> — picks another seat cleanly.</span>
+                      </div>
+
+                      <button
+                        type="button"
+                        className={s.phoneBtn}
+                        data-tone="ok"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          goStage(3);
+                        }}
+                      >
+                        Pay {activeSeat.price} Now →
+                      </button>
+                    </div>
+                  </div>
+                )}
+
+                {/* STEP 3: CRISP PERFORATED DIGITAL TICKET STUB */}
+                {effectiveStep === 3 && (
+                  <div className={s.walletStack}>
+                    <div className={s.ticketStub} role="status">
+                      <div className={s.ticketStubTop}>
+                        <div>
+                          <b>NEON NIGHTS LIVE</b>
+                          <small>Arena Hall A · Tonight 7:30 PM</small>
+                        </div>
+                        <span className={s.stubPaidPill}>PAID {activeSeat.price}</span>
+                      </div>
+
+                      <div className={s.ticketStubInfo}>
+                        <div>
+                          <small>ROW</small>
+                          <b>{activeSeat.row}</b>
+                        </div>
+                        <div>
+                          <small>SEAT</small>
+                          <b>{activeSeat.num}</b>
+                        </div>
+                        <div>
+                          <small>GATE</small>
+                          <b>B2</b>
+                        </div>
+                        <div>
+                          <small>FAN</small>
+                          <b>You</b>
+                        </div>
+                      </div>
+
+                      {/* Perforated tear divider with side ticket notches */}
+                      <div className={s.stubPerforation} aria-hidden="true">
+                        <i className={s.stubNotchLeft} />
+                        <span className={s.stubDashLine} />
+                        <i className={s.stubNotchRight} />
+                      </div>
+
+                      <div className={s.ticketStubBottom}>
+                        <svg className={s.ticketQr} viewBox="0 0 64 64" role="img" aria-label={`Digital QR pass for Seat ${activeSeat.id}`}>
                           <rect x="4" y="4" width="16" height="16" rx="2" fill="none" stroke="#2a2622" strokeWidth="3" />
                           <rect x="9" y="9" width="6" height="6" fill="#2a2622" />
                           <rect x="44" y="4" width="16" height="16" rx="2" fill="none" stroke="#2a2622" strokeWidth="3" />
@@ -317,12 +585,16 @@ export function TicketIntroScene({ at, onPick }: { at: number; onPick?: (idx: nu
                           <rect x="36" y="48" width="6" height="6" fill="#2a2622" />
                           <rect x="48" y="48" width="10" height="10" rx="2" fill="#244019" />
                         </svg>
-                        <div className={s.ticketSeatTag}>Seat {selectedSeat} · Confirmed ✓</div>
-                        <div className={s.ticketMeta}>Tonight · 7:30 PM · Screen 4</div>
+                        <div className={s.stubCodeMeta}>
+                          <b>Seat {activeSeat.id} · Confirmed ✓</b>
+                          <span>PASS #TKT-{activeSeat.id}-942</span>
+                          <small>Scan at Gate B2 — 100% yours</small>
+                        </div>
                       </div>
                     </div>
-                    <span className={s.solvedBadge}>✓ Scan at door — 100% yours</span>
-                  </>
+
+                    <span className={s.solvedBadge}>✓ Zero double-booking guaranteed</span>
+                  </div>
                 )}
               </div>
             </div>
@@ -336,8 +608,8 @@ export function TicketIntroScene({ at, onPick }: { at: number; onPick?: (idx: nu
             <div className={s.introPillGroup}>
               <span className={s.introBenefitPill}>Zero double seats</span>
               <span className={s.introBenefitPill}>Fair virtual queue</span>
-              <span className={s.introBenefitPill}>Safe pay timer</span>
-              <span className={s.introBenefitPill}>Instant e-ticket</span>
+              <span className={s.introBenefitPill}>10-min pay timer</span>
+              <span className={s.introBenefitPill}>Instant QR stub</span>
             </div>
           </div>
           <div className={s.introMiniStrip}>

@@ -20,88 +20,142 @@ import s from "./MetricsScene.module.css";
 
 const INTRO_STEPS = ["1 · The Pain", "2 · Spike Happens", "3 · Live Graph Jumps", "4 · Alert Fires"] as const;
 
-const TRAFFIC_EVENTS = [
+const TRAFFIC_MODES = [
   {
     id: "normal",
-    label: "Normal · 15% CPU",
-    peakPct: 15,
-    statusLine: "Everyday shopping traffic — all checkout servers humming smoothly.",
-    alertText: "All systems healthy (15% CPU)",
+    label: "Normal Traffic",
+    loadPct: 18,
+    climbPct: 18,
+    speed: "0.1s",
+    climbSpeed: "0.1s",
+    failRate: "0%",
+    climbFail: "0%",
+    status: "Healthy",
+    tone: "ok" as const,
+    summary: "Everyday shopping — Checkout Server #4 is calm and snappy.",
+    pagerHead: "All green · No alarm",
+    pagerSub: "Load stayed at 18% (under 85% limit) — engineer sleeps peacefully.",
     overLimit: false,
   },
   {
-    id: "surge",
-    label: "Traffic Surge · 72%",
-    peakPct: 72,
-    statusLine: "Flash sale started — load is rising fast, still below the 85% danger line.",
-    alertText: "Elevated load (72% CPU) — watching closely",
+    id: "spike",
+    label: "Slow Checkout Spike",
+    loadPct: 76,
+    climbPct: 58,
+    speed: "0.9s",
+    climbSpeed: "0.6s",
+    failRate: "3%",
+    climbFail: "1%",
+    status: "Slowing",
+    tone: "warn" as const,
+    summary: "Flash sale surge — checkout slows from 0.1s to nearly 1s, nearing the limit.",
+    pagerHead: "Elevated · Watching closely",
+    pagerSub: "Load reached 76% (still under 85% limit) — no 3 AM false alarm.",
     overLimit: false,
   },
   {
     id: "crash",
-    label: "Checkout Crash · 98%",
-    peakPct: 98,
-    statusLine: "Payment checkout stuck in a loop — orders failing right now!",
-    alertText: "⚠ Checkout CPU 98% · Open Graph!",
+    label: "Server Crash",
+    loadPct: 98,
+    climbPct: 68,
+    speed: "4.8s",
+    climbSpeed: "0.9s",
+    failRate: "42%",
+    climbFail: "8%",
+    status: "Down!",
+    tone: "bad" as const,
+    summary: "Checkout Server #4 stuck in a loop — shopper orders are failing right now!",
+    pagerHead: "Pager Ping! Checkout #4 at 98%",
+    pagerSub: "Crossed 85% safety limit · Tap to inspect & roll back →",
     overLimit: true,
   },
 ] as const;
 
+function buildSparkPath(values: readonly number[], pctToY: (p: number) => number) {
+  const pts = values.map((p, i) => ({ x: 16 + i * 28, y: pctToY(p) }));
+  const line = pts
+    .map((pt, i) => {
+      if (i === 0) return `M ${pt.x} ${pt.y}`;
+      const prev = pts[i - 1];
+      const cx = (prev.x + pt.x) / 2;
+      return `C ${cx} ${prev.y}, ${cx} ${pt.y}, ${pt.x} ${pt.y}`;
+    })
+    .join(" ");
+  const last = pts[pts.length - 1];
+  const first = pts[0];
+  const area = `${line} L ${last.x} 96 L ${first.x} 96 Z`;
+  return { line, area, last };
+}
+
 export function MetricsIntroScene({ at, onPick }: { at: number; onPick?: (idx: number) => void }) {
   const step = Math.min(Math.max(0, at), INTRO_STEPS.length - 1);
-  const [eventIdx, setEventIdx] = useState(2);
-  const [openedGraph, setOpenedGraph] = useState(false);
+  const [modeIdx, setModeIdx] = useState(2);
+  const [ackedAlert, setAckedAlert] = useState(false);
 
-  const selected = TRAFFIC_EVENTS[eventIdx];
-  const displayPct =
-    step === 0
-      ? 15
-      : step === 1
-        ? Math.min(selected.peakPct, Math.max(15, Math.round(selected.peakPct * 0.58)))
-        : selected.peakPct;
+  const selected = TRAFFIC_MODES[modeIdx];
+  const displayPct = step === 0 ? selected.loadPct : step === 1 ? selected.climbPct : selected.loadPct;
+  const displaySpeed = step === 1 ? selected.climbSpeed : selected.speed;
+  const displayFail = step === 1 ? selected.climbFail : selected.failRate;
 
   const crossedThreshold = step >= 2 && displayPct > 85;
   const alertFired = step >= 3 && selected.overLimit;
-  const focusPhone = step === 3;
+  const focusRight = step >= 2;
 
-  // Map percentage (0..100) to chart Y coordinate (72 bottom .. 10 top)
-  const pctToY = (p: number) => Math.round(72 - (p / 100) * 60);
-  const thresholdY = pctToY(85); // y = 21
-
-  const chartPoints =
+  const liveTone: "ok" | "warn" | "bad" =
     step === 0
-      ? [14, 16, 15, 17, 15, 16, 15]
-      : step === 1
-        ? [15, 16, 18, 24, 34, Math.max(20, Math.round(displayPct * 0.85)), displayPct]
-        : [15, 17, 22, 38, Math.round(displayPct * 0.78), Math.round(displayPct * 0.94), displayPct];
+      ? "bad"
+      : displayPct > 85
+        ? "bad"
+        : displayPct >= 50
+          ? "warn"
+          : "ok";
 
-  const polylineStr = chartPoints
-    .map((p, i) => `${18 + i * 38},${pctToY(p)}`)
-    .join(" ");
+  // Map load (0..100) to sparkline Y (96 bottom .. 14 top)
+  const pctToY = (p: number) => Math.round(96 - (p / 100) * 82);
+  const thresholdY = pctToY(85); // y = 26
 
-  const lastX = 18 + (chartPoints.length - 1) * 38;
-  const lastY = pctToY(chartPoints[chartPoints.length - 1]);
+  const sparkValues: number[] =
+    step === 1
+      ? modeIdx === 0
+        ? [16, 18, 17, 19, 18, 17, 19, 18, 18]
+        : [16, 18, 19, 24, 31, 40, 49, Math.round(displayPct * 0.9), displayPct]
+      : modeIdx === 0
+        ? [16, 17, 19, 18, 17, 20, 18, 17, 18]
+        : modeIdx === 1
+          ? [16, 18, 20, 26, 38, 52, 63, 71, 76]
+          : [16, 18, 17, 21, 39, 66, 89, 95, 98];
 
-  const handleSelectEvent = (i: number) => {
-    setEventIdx(i);
-    setOpenedGraph(false);
-    if (i === 0) onPick?.(0);
-    else if (step === 0) onPick?.(2);
+  const { line: sparkLine, area: sparkArea, last: sparkLast } = buildSparkPath(sparkValues, pctToY);
+
+  // Heartbeat EKG wave path on the left Live App Heartbeat Card
+  const ekgPath =
+    modeIdx === 0
+      ? "M 8 30 L 58 30 L 66 20 L 74 38 L 82 26 L 90 30 L 154 30 L 162 20 L 170 38 L 178 26 L 186 30 L 256 30"
+      : modeIdx === 1
+        ? "M 8 30 L 36 30 L 44 14 L 52 44 L 60 22 L 68 30 L 106 30 L 114 14 L 122 44 L 130 22 L 138 30 L 178 30 L 186 14 L 194 44 L 202 22 L 210 30 L 256 30"
+        : "M 8 30 L 24 30 L 30 9 L 38 48 L 46 12 L 54 44 L 62 30 L 88 30 L 94 8 L 102 49 L 110 11 L 118 45 L 126 30 L 154 30 L 160 8 L 168 49 L 176 11 L 184 45 L 192 30 L 218 30 L 224 9 L 232 48 L 240 12 L 248 30 L 256 30";
+
+  const ekgColor =
+    modeIdx === 0 ? "#244019" : modeIdx === 1 ? "#b7852b" : "#a8402f";
+
+  const handleSelectMode = (i: number) => {
+    setModeIdx(i);
+    setAckedAlert(false);
+    if (step === 0 && i > 0) onPick?.(2);
   };
 
-  const handleSimulateSpike = () => {
-    setEventIdx(2);
-    setOpenedGraph(false);
+  const handlePrimaryAction = () => {
+    setAckedAlert(false);
     if (step < 3) onPick?.(step + 1);
-    else onPick?.(1);
+    else onPick?.(0);
   };
 
   return (
     <div className={s.wrap}>
       <div className={s.goalBanner}>
-        <span className={s.goalTag}>User story</span>
+        <span className={s.goalTag}>Real app view</span>
         <span>
-          Follow what happens when a busy store&apos;s checkout starts failing: without monitoring, <b>customers complain before engineers even notice</b>. With live health graphs and instant alerts, the on-call engineer spots and fixes it in seconds!
+          See what happens when a busy store&apos;s checkout starts failing: without live monitoring, <b>customers complain on Twitter before engineers even notice</b>. Switch traffic modes below to watch the live heartbeat stream into a real-time sparkline and buzz the on-call phone!
         </span>
       </div>
 
@@ -115,7 +169,7 @@ export function MetricsIntroScene({ at, onPick }: { at: number; onPick?: (idx: n
                 className={s.pillCompact}
                 aria-pressed={step === i}
                 onClick={() => {
-                  setOpenedGraph(false);
+                  setAckedAlert(false);
                   onPick?.(i);
                 }}
               >
@@ -126,223 +180,424 @@ export function MetricsIntroScene({ at, onPick }: { at: number; onPick?: (idx: n
           <span className={s.stageBadge} data-tone="client">No jargon yet</span>
         </div>
 
-        <div className={s.appDemoGrid}>
-          {/* LEFT: Live Server Health (watch.ops) */}
+        <div className={s.liveMonitorGrid}>
+          {/* LEFT: LIVE APP HEARTBEAT CARD */}
           <div
-            className={s.browserFrame}
-            data-focus={!focusPhone}
-            data-point-now={!focusPhone ? "" : undefined}
-            data-point-under={!focusPhone ? "" : undefined}
-            onClick={() => onPick?.(step < 2 ? 2 : step)}
+            className={s.heartbeatCard}
+            data-focus={!focusRight}
+            data-point-now={!focusRight ? "" : undefined}
+            data-point-under={!focusRight ? "" : undefined}
+            onClick={() => onPick?.(step === 0 ? 0 : 1)}
           >
-            <div className={s.browserBar}>
-              <div className={s.browserDots} aria-hidden="true">
-                <i />
-                <i />
-                <i />
+            <div className={s.heartbeatTop}>
+              <div className={s.serviceIdentity}>
+                <span className={s.liveDot} data-tone={step === 0 ? "bad" : selected.tone} aria-hidden="true" />
+                <span>ShopFast · Checkout #4</span>
               </div>
-              <div className={s.browserUrl}>https://watch.ops/live-health</div>
+              <span className={s.statusTag} data-tone={step === 0 ? "bad" : selected.tone}>
+                {step === 0 ? "Flying blind" : selected.status}
+              </span>
             </div>
 
-            <div className={s.browserBody}>
-              <div className={s.appBrandRow}>
-                <div className={s.appBrand}>
-                  <img src="/icons/metrics/gauge-chart.jpg" alt="watch.ops health gauge" />
-                  <span>watch.ops Live Health</span>
-                </div>
-                <span className={s.appStepHint}>
-                  {step === 0 ? "1 · Quiet Before" : step === 1 ? "2 · Load Climbing" : step === 2 ? "3 · Danger Line!" : "4 · Alert Sent ✓"}
-                </span>
-              </div>
-
-              <div className={s.presetRow}>
-                <span className={s.presetLabel}>Traffic event:</span>
-                {TRAFFIC_EVENTS.map((ev, i) => (
+            <div className={s.heartbeatBody}>
+              {/* Clickable Traffic Scenario Pills */}
+              <div className={s.modePicker} role="group" aria-label="Simulate live traffic mode">
+                {TRAFFIC_MODES.map((m, i) => (
                   <button
-                    key={ev.id}
+                    key={m.id}
                     type="button"
-                    className={s.presetBtn}
-                    aria-pressed={eventIdx === i}
+                    className={s.modeChip}
+                    data-tone={m.tone}
+                    aria-pressed={modeIdx === i}
                     onClick={(e) => {
                       e.stopPropagation();
-                      handleSelectEvent(i);
+                      handleSelectMode(i);
                     }}
                   >
-                    {ev.label}
+                    {m.label}
                   </button>
                 ))}
               </div>
 
-              {/* Live SVG Health Chart */}
-              <div className={s.chartBox}>
-                <div className={s.chartHeader}>
-                  <span>Checkout Server Busy % (Last 60 sec)</span>
-                  <span
-                    className={s.chartReading}
-                    data-alert={displayPct > 85}
-                    data-warn={displayPct >= 50 && displayPct <= 85}
-                  >
-                    {displayPct}% CPU
-                  </span>
+              {/* Live Heartbeat Pulse Strip */}
+              <div className={s.ekgBox} data-tone={selected.tone}>
+                <div className={s.ekgMeta}>
+                  <span>App Heartbeat</span>
+                  <span>{step === 0 ? "Not recorded" : "Streaming every 10s"}</span>
                 </div>
-                <svg className={s.svg} viewBox="0 0 264 84" role="img" aria-label={`Live server busy graph currently at ${displayPct} percent with red danger threshold at 85 percent`}>
-                  {/* Soft grid lines */}
-                  <line x1="14" y1="72" x2="254" y2="72" stroke="#e2d6c6" strokeWidth="1" />
-                  <line x1="14" y1="42" x2="254" y2="42" stroke="#ede5d8" strokeWidth="1" />
-
-                  {/* Dashed red 85% danger threshold */}
-                  <line x1="14" y1={thresholdY} x2="254" y2={thresholdY} stroke="#a8402f" strokeWidth="1.5" strokeDasharray="4 3" />
-                  <text x="16" y={thresholdY - 4} textAnchor="start" fontSize="8.2" fontWeight="800" fill="#a8402f">
-                    Alert line &gt; 85%
-                  </text>
-
-                  {/* Live chart line */}
-                  <polyline
-                    points={polylineStr}
+                <svg
+                  className={s.ekgSvg}
+                  viewBox="0 0 264 56"
+                  role="img"
+                  aria-label={`Live checkout heartbeat pulse showing ${selected.label}`}
+                >
+                  <line x1="8" y1="30" x2="256" y2="30" stroke="#e5dccf" strokeWidth="1" strokeDasharray="3 3" />
+                  <path
+                    d={ekgPath}
                     fill="none"
-                    stroke={crossedThreshold ? "#a8402f" : displayPct >= 50 ? "#b7852b" : "#244019"}
-                    strokeWidth="2.6"
+                    stroke={ekgColor}
+                    strokeWidth="2.3"
                     strokeLinecap="round"
                     strokeLinejoin="round"
                   />
-
-                  {/* Current live point */}
-                  <circle
-                    cx={lastX}
-                    cy={lastY}
-                    r="4.5"
-                    fill={crossedThreshold ? "#fce0dc" : "#e2f2d7"}
-                    stroke={crossedThreshold ? "#a8402f" : "#244019"}
-                    strokeWidth="2"
-                  />
+                  <circle r="3.8" fill={ekgColor} stroke="#fff" strokeWidth="1.2">
+                    <animateMotion
+                      dur={modeIdx === 2 ? "1.35s" : modeIdx === 1 ? "2.1s" : "3s"}
+                      repeatCount="indefinite"
+                      path={ekgPath}
+                    />
+                  </circle>
                 </svg>
               </div>
 
-              <div className={s.actionRow}>
-                <button
-                  type="button"
-                  className={s.simulateBtn}
-                  data-hot={step === 0 || step === 1}
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    handleSimulateSpike();
-                  }}
-                >
-                  {step >= 3 ? "Replay Spike →" : "Simulate Spike →"}
-                </button>
-                <span className={s.statChip} data-tone={crossedThreshold ? "bad" : "ok"}>
-                  {crossedThreshold ? "Threshold breached (> 85%)" : "Healthy (< 85%)"}
-                </span>
+              {/* 3 Crisp Live Telemetry Numbers (zero jargon) */}
+              <div className={s.vitalRow}>
+                <div className={s.vitalTile} data-tone={modeIdx === 2 && step !== 1 ? "bad" : modeIdx >= 1 ? "warn" : "ok"}>
+                  <small>Speed</small>
+                  <b>{displaySpeed}</b>
+                </div>
+                <div className={s.vitalTile} data-tone={displayPct > 85 ? "bad" : displayPct >= 50 ? "warn" : "ok"}>
+                  <small>Server Load</small>
+                  <b>{displayPct}%</b>
+                </div>
+                <div className={s.vitalTile} data-tone={modeIdx === 2 ? "bad" : modeIdx === 1 ? "warn" : "ok"}>
+                  <small>Failed Orders</small>
+                  <b>{displayFail}</b>
+                </div>
               </div>
 
-              <div
-                className={s.resultBox}
-                data-state={step === 0 ? "warn" : step === 1 ? "rising" : step === 2 && crossedThreshold ? "warn" : "ok"}
+              {/* Step 0: Twitter Complaint Pain vs Steps 1-3: Live Heartbeat Callout */}
+              {step === 0 ? (
+                <div className={s.tweetPainCard}>
+                  <div className={s.tweetHead}>
+                    <span>@maya_shops · Twitter</span>
+                    <span className={s.tweetTime}>2:18 PM</span>
+                  </div>
+                  <p className={s.tweetQuote}>
+                    &ldquo;Checkout froze twice and failed! Is ShopFast down?!&rdquo;
+                  </p>
+                  <span className={s.tweetFoot}>
+                    ⚠ Customers complained on Twitter before we even noticed!
+                  </span>
+                </div>
+              ) : (
+                <div className={s.heartbeatNote} data-tone={liveTone}>
+                  <b>
+                    {step === 1
+                      ? `↗ Spike starts (${displayPct}% load · ${displaySpeed})`
+                      : step === 2
+                        ? crossedThreshold
+                          ? `🚨 Red spike hit ${displayPct}% on Checkout #4!`
+                          : `✓ Load at ${displayPct}% — under 85% limit`
+                        : alertFired
+                          ? "✓ Caught in 15s — fixed before shoppers left!"
+                          : "✓ Calm traffic — zero false alarms sent."}
+                  </b>
+                  <span>{selected.summary}</span>
+                </div>
+              )}
+
+              <button
+                type="button"
+                className={s.primaryStepBtn}
+                data-tone={step === 0 ? "warn" : step === 3 ? "ok" : "dark"}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  handlePrimaryAction();
+                }}
               >
-                {step === 0 && (
-                  <span className={s.resultStats}>
-                    ⚠ The Pain: without live graphs &amp; alerts, <b>customers complain on social media before engineers even notice</b> the checkout is broken!
-                  </span>
-                )}
-                {step === 1 && (
-                  <span className={s.resultStats}>
-                    ↗ Spike starts! Checkout load jumps to <b>{displayPct}%</b> — {selected.statusLine}
-                  </span>
-                )}
-                {step === 2 && (
-                  <span className={s.resultStats}>
-                    {crossedThreshold ? (
-                      <>
-                        🚨 Live graph jumped to <b>{displayPct}%</b> — crossed the dashed red <b>&gt; 85%</b> danger line!
-                      </>
-                    ) : (
-                      <>
-                        ✓ Live graph shows <b>{displayPct}%</b> — still safely under the 85% alert line. Try <b>Checkout Crash · 98%</b>!
-                      </>
-                    )}
-                  </span>
-                )}
-                {step === 3 && (
-                  <span className={s.resultStats}>
-                    {alertFired ? (
-                      <>
-                        <span className={s.statChip} data-tone="ok">✓ On-call phone buzzed in 15 seconds!</span>
-                        <span>Engineer taps the alert and fixes checkout before shoppers even leave.</span>
-                      </>
-                    ) : (
-                      <span>✓ No false alarm! Because load stayed at {displayPct}% (&lt; 85%), the on-call engineer keeps sleeping peacefully.</span>
-                    )}
-                  </span>
-                )}
-              </div>
+                {step === 0
+                  ? "Turn On Live Monitoring →"
+                  : step === 1
+                    ? "Watch Live Graph Jump →"
+                    : step === 2
+                      ? "Fire On-Call Alert →"
+                      : "Replay Story ↺"}
+              </button>
             </div>
           </div>
 
-          {/* RIGHT: On-Call Phone Alert */}
+          {/* MIDDLE: STREAMING PULSE BRIDGE */}
+          <div className={s.pulseBridge} aria-hidden="true">
+            <span
+              className={s.bridgePill}
+              data-tone={step === 0 ? "pain" : step === 1 ? "warn" : crossedThreshold ? "bad" : "ok"}
+            >
+              {step === 0 ? "No link" : step === 1 ? "Pulse →" : step === 2 ? "Spike →" : alertFired ? "Ping! →" : "Calm →"}
+            </span>
+            <svg width="48" height="26" viewBox="0 0 48 26">
+              <path
+                d="M 4 13 L 44 13"
+                stroke={
+                  step === 0
+                    ? "#c96f62"
+                    : step === 1
+                      ? "#b7852b"
+                      : crossedThreshold
+                        ? "#a8402f"
+                        : "#244019"
+                }
+                strokeWidth="2.2"
+                strokeDasharray="4 3"
+                fill="none"
+              />
+              {step === 0 ? (
+                <g stroke="#a8402f" strokeWidth="2" strokeLinecap="round">
+                  <line x1="20" y1="9" x2="28" y2="17" />
+                  <line x1="28" y1="9" x2="20" y2="17" />
+                </g>
+              ) : (
+                <circle
+                  r="3.8"
+                  fill={step === 1 ? "#b7852b" : crossedThreshold ? "#a8402f" : "#244019"}
+                  stroke="#2a2622"
+                  strokeWidth="1"
+                >
+                  <animateMotion
+                    dur={crossedThreshold ? "0.95s" : "1.45s"}
+                    repeatCount="indefinite"
+                    path="M 4 13 L 44 13"
+                  />
+                </circle>
+              )}
+            </svg>
+            <span className={s.bridgePill}>
+              {step === 0 ? "Blind" : step === 1 ? "10s beat" : step === 2 ? "Live" : "15s alert"}
+            </span>
+          </div>
+
+          {/* RIGHT: REAL-TIME DASHBOARD + ON-CALL PHONE ALERT */}
           <div
-            className={s.phoneFrame}
-            data-focus={focusPhone}
-            data-point-now={focusPhone ? "" : undefined}
-            data-point-under={focusPhone ? "" : undefined}
-            onClick={() => onPick?.(3)}
+            className={s.monitorDevice}
+            data-alert={alertFired || crossedThreshold}
+            data-focus={focusRight}
+            data-point-now={focusRight ? "" : undefined}
+            data-point-under={focusRight ? "" : undefined}
+            onClick={() => onPick?.(step < 2 ? 2 : 3)}
           >
-            <div className={s.phoneNotch} aria-hidden="true" />
-            <div className={s.phoneScreen}>
-              <div className={s.phoneHeader} data-alert={alertFired}>
-                <span>On-Call Phone</span>
-                <span>{alertFired ? "Alert Active!" : "All green"}</span>
+            <div className={s.deviceNotch} aria-hidden="true" />
+            <div className={s.deviceScreen}>
+              <div className={s.deviceStatusBar}>
+                <span>2:14 PM · On-Call Monitor</span>
+                <span
+                  className={s.deviceRolePill}
+                  data-tone={
+                    step === 0
+                      ? "pain"
+                      : alertFired
+                        ? "bad"
+                        : crossedThreshold
+                          ? "bad"
+                          : step === 1
+                            ? "warn"
+                            : "ok"
+                  }
+                >
+                  {step === 0
+                    ? "Monitor off"
+                    : alertFired
+                      ? "Pager Ping!"
+                      : crossedThreshold
+                        ? "Spike > 85%"
+                        : step === 1
+                          ? "Climbing"
+                          : "All green"}
+                </span>
               </div>
 
-              <div className={s.phoneBody}>
-                {!alertFired ? (
-                  <>
-                    <div className={s.statusCard}>
-                      <b>✓ All green</b>
-                      <span>
-                        {step === 0
-                          ? "Everything looks quiet — unless a hidden bug hits with no monitor watching."
-                          : step === 1
-                            ? "Traffic is climbing, waiting to see if it crosses the 85% danger line..."
-                            : crossedThreshold
-                              ? "Graph just crossed 85%! Preparing wake-up alert now..."
-                              : `Server load is ${displayPct}% — under 85%, so no wake-up needed.`}
+              {/* REAL-TIME SPARKLINE DASHBOARD */}
+              <div className={s.sparkPanel}>
+                <div className={s.sparkHeader}>
+                  <span>Checkout #4 Load · Live</span>
+                  <span
+                    className={s.sparkValuePill}
+                    data-tone={step === 0 ? "muted" : displayPct > 85 ? "bad" : displayPct >= 50 ? "warn" : "ok"}
+                  >
+                    {step === 0 ? "— %" : `${displayPct}%`}
+                  </span>
+                </div>
+
+                <svg
+                  className={s.sparkSvg}
+                  viewBox="0 0 264 106"
+                  role="img"
+                  aria-label={
+                    step === 0
+                      ? "Live dashboard turned off showing a blind spot"
+                      : `Real-time sparkline graph at ${displayPct} percent with red dashed safety limit at 85 percent`
+                  }
+                >
+                  <defs>
+                    <linearGradient id="metricsSparkStroke" x1="0%" y1="0%" x2="100%" y2="0%">
+                      <stop offset="0%" stopColor="#244019" />
+                      <stop offset="48%" stopColor={displayPct >= 50 ? "#b7852b" : "#244019"} />
+                      <stop offset="82%" stopColor={crossedThreshold ? "#a8402f" : displayPct >= 50 ? "#b7852b" : "#244019"} />
+                      <stop offset="100%" stopColor={crossedThreshold ? "#a8402f" : displayPct >= 50 ? "#b7852b" : "#244019"} />
+                    </linearGradient>
+                    <linearGradient id="metricsSparkFill" x1="0%" y1="0%" x2="100%" y2="0%">
+                      <stop offset="0%" stopColor="#e2f2d7" stopOpacity="0.85" />
+                      <stop offset="52%" stopColor={displayPct >= 50 ? "#fff3d6" : "#e2f2d7"} stopOpacity="0.8" />
+                      <stop offset="100%" stopColor={crossedThreshold ? "#fce0dc" : displayPct >= 50 ? "#fff3d6" : "#e2f2d7"} stopOpacity="0.92" />
+                    </linearGradient>
+                  </defs>
+
+                  {/* Soft pastel grid */}
+                  <rect x="6" y="6" width="252" height="94" rx="8" fill="#fbfaf7" stroke="#e7ddd0" strokeWidth="1" />
+                  <line x1="12" y1="96" x2="252" y2="96" stroke="#e2d6c6" strokeWidth="1" />
+                  <line x1="12" y1="62" x2="252" y2="62" stroke="#efe7dc" strokeWidth="1" />
+
+                  {/* Crisp red dashed threshold line at 85% */}
+                  <line
+                    x1="12"
+                    y1={thresholdY}
+                    x2="252"
+                    y2={thresholdY}
+                    stroke="#a8402f"
+                    strokeWidth="1.5"
+                    strokeDasharray="4.5 3.5"
+                    opacity={step === 0 ? 0.35 : 0.95}
+                  />
+                  <rect x="14" y="10" width="90" height="13" rx="6.5" fill="#fce0dc" stroke="#e09a8e" strokeWidth="0.9" />
+                  <text x="59" y="19" textAnchor="middle" fontSize="7.6" fontWeight="800" fill="#7c271b">
+                    Safety limit · 85%
+                  </text>
+
+                  {step === 0 ? (
+                    <>
+                      <line x1="16" y1="78" x2="246" y2="78" stroke="#c9bfb1" strokeWidth="2" strokeDasharray="5 5" />
+                      <rect x="46" y="45" width="172" height="22" rx="11" fill="#fce0dc" stroke="#a8402f" strokeWidth="1.2" />
+                      <text x="132" y="59" textAnchor="middle" fontSize="8.4" fontWeight="800" fill="#7c271b">
+                        No live chart yet — flying blind!
+                      </text>
+                    </>
+                  ) : (
+                    <>
+                      {/* Filled green → coral area under curve */}
+                      <path d={sparkArea} fill="url(#metricsSparkFill)" />
+
+                      {/* Smooth green → coral sparkline */}
+                      <path
+                        d={sparkLine}
+                        fill="none"
+                        stroke="url(#metricsSparkStroke)"
+                        strokeWidth="2.8"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      />
+
+                      {/* Live pulsing beacon at rightmost point */}
+                      <circle
+                        cx={sparkLast.x}
+                        cy={sparkLast.y}
+                        r="8"
+                        fill={crossedThreshold ? "rgba(168, 64, 47, 0.2)" : "rgba(36, 64, 25, 0.16)"}
+                      >
+                        <animate attributeName="r" values="5;10;5" dur="1.5s" repeatCount="indefinite" />
+                        <animate attributeName="opacity" values="0.8;0.15;0.8" dur="1.5s" repeatCount="indefinite" />
+                      </circle>
+                      <circle
+                        cx={sparkLast.x}
+                        cy={sparkLast.y}
+                        r="4.2"
+                        fill={crossedThreshold ? "#fce0dc" : displayPct >= 50 ? "#fff3d6" : "#e2f2d7"}
+                        stroke={crossedThreshold ? "#a8402f" : displayPct >= 50 ? "#b7852b" : "#244019"}
+                        strokeWidth="2"
+                      />
+
+                      {/* Pinpoint callout badge when crossing threshold */}
+                      {crossedThreshold && (
+                        <g>
+                          <rect x="148" y="34" width="96" height="16" rx="8" fill="#a8402f" />
+                          <text x="196" y="44.8" textAnchor="middle" fontSize="7.6" fontWeight="800" fill="#fff">
+                            Checkout #4 · {displayPct}%
+                          </text>
+                        </g>
+                      )}
+                    </>
+                  )}
+                </svg>
+              </div>
+
+              {/* ON-CALL PHONE ALERT TRAY */}
+              <div className={s.pagerTray}>
+                {step === 0 && (
+                  <div className={s.pagerCard} data-tone="pain">
+                    <div className={s.pagerTop}>
+                      <span>🔕 On-Call Phone Silent</span>
+                      <span className={s.pagerBadge} data-tone="pain">Blind spot</span>
+                    </div>
+                    <span className={s.pagerCopy}>
+                      No live monitor watching — team only hears about the outage from angry Twitter posts 28 minutes later.
+                    </span>
+                  </div>
+                )}
+
+                {step === 1 && (
+                  <div className={s.pagerCard} data-tone={modeIdx === 0 ? "ok" : "warn"}>
+                    <div className={s.pagerTop}>
+                      <span>{modeIdx === 0 ? "✓ Quiet Watch" : "👀 Watching Spike"}</span>
+                      <span className={s.pagerBadge} data-tone={modeIdx === 0 ? "ok" : "warn"}>Every 10s</span>
+                    </div>
+                    <span className={s.pagerCopy}>
+                      {modeIdx === 0
+                        ? "Steady green baseline at 18% — phone stays completely silent."
+                        : `Load climbed to ${displayPct}% (${displaySpeed}) — watching if it crosses the 85% red dashed line.`}
+                    </span>
+                  </div>
+                )}
+
+                {step === 2 && (
+                  <div className={s.pagerCard} data-tone={crossedThreshold ? "bad" : "ok"}>
+                    <div className={s.pagerTop}>
+                      <span>{crossedThreshold ? "🚨 Threshold Breached!" : "✓ Under Safety Limit"}</span>
+                      <span className={s.pagerBadge} data-tone={crossedThreshold ? "bad" : "ok"}>
+                        {crossedThreshold ? "> 85%" : "< 85%"}
                       </span>
                     </div>
+                    <span className={s.pagerCopy}>
+                      {crossedThreshold
+                        ? "Red spike pinpoints Checkout Server #4 in one glance — triggering instant Pager Ping!"
+                        : `Load is ${displayPct}% — safely below 85%. Tap "Server Crash" on the left to trigger a Pager Ping!`}
+                    </span>
+                  </div>
+                )}
 
-                    {step === 0 && (
-                      <span className={s.painBadge}>⚠ Blind spot without alerts</span>
-                    )}
-                    {step === 2 && crossedThreshold && (
-                      <span className={s.painBadge}>↗ Sending alert in 15s...</span>
-                    )}
-                  </>
-                ) : (
-                  <>
-                    <button
-                      type="button"
-                      className={s.alertBannerBtn}
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        setOpenedGraph(true);
-                      }}
-                    >
-                      <span className={s.alertBannerHead}>{selected.alertText}</span>
-                      <span className={s.alertBannerSub}>
-                        Buzzed 15s after spike · Tap to inspect live chart →
-                      </span>
-                    </button>
+                {step === 3 && (
+                  alertFired ? (
+                    <>
+                      <button
+                        type="button"
+                        className={s.pagerPingBtn}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setAckedAlert(true);
+                        }}
+                      >
+                        <div className={s.pagerPingHead}>
+                          <span>🔔 {selected.pagerHead}</span>
+                          <span className={s.pagerNowPill}>NOW</span>
+                        </div>
+                        <span className={s.pagerPingSub}>{selected.pagerSub}</span>
+                      </button>
 
-                    {!openedGraph ? (
-                      <span className={s.solvedBadge}>Tap red alert banner above!</span>
-                    ) : (
-                      <div className={s.openedCard} role="status">
-                        <span className={s.openedHead}>✓ Opened Checkout Health Graph!</span>
-                        <span className={s.openedSub}>
-                          Spotted bad deploy at 2:14 PM → rolled back in 2 minutes. Zero angry customers!
-                        </span>
+                      {ackedAlert ? (
+                        <div className={s.fixedStrip} role="status">
+                          <b>✓ Fixed in 2 min!</b>
+                          <span>Engineer rolled back the bad update — zero angry Twitter posts.</span>
+                        </div>
+                      ) : (
+                        <span className={s.tapHintPill}>Tap Pager Ping! above to inspect &amp; fix</span>
+                      )}
+                    </>
+                  ) : (
+                    <div className={s.pagerCard} data-tone="ok">
+                      <div className={s.pagerTop}>
+                        <span>✓ {selected.pagerHead}</span>
+                        <span className={s.pagerBadge} data-tone="ok">No spam</span>
                       </div>
-                    )}
-                  </>
+                      <span className={s.pagerCopy}>{selected.pagerSub}</span>
+                    </div>
+                  )
                 )}
               </div>
             </div>

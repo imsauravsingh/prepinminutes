@@ -125,12 +125,12 @@ export const realtimeChatMessagingLesson: Lesson = {
               rpCard(
                 "tip",
                 "Think of it like…",
-                "Passing <b>paper letters through a slow postbox</b> when you are standing in the same building — you have to keep opening the mailbox just to check if your friend wrote back!",
+                "Passing <b>paper letters through a slow postbox</b> when Maya and Leo are standing in the same building — they have to keep opening the mailbox just to check if the other wrote back!",
               ) +
               rpCard(
                 "what",
                 "Why email and manual refresh feel broken for chatting",
-                "Before real-time chat, checking for replies meant pulling down to refresh over and over. You never knew if your friend was online, typing, or had even received your message. Press <b>Next</b> to send a live message!",
+                "Before real-time chat, checking for replies meant pulling down to refresh over and over. Maya never knew if Leo was online, typing, or had even received her message. Press <b>Next</b> (or tap <b>↑</b> on Maya's phone) to send a live message!",
               ),
           },
           {
@@ -138,16 +138,16 @@ export const realtimeChatMessagingLesson: Lesson = {
             html: true,
             text:
               rpPill("User action · Instant send", "info") +
-              rpFlow("Tap Send on phone", "Bubble appears + single check ✓", "ok") +
+              rpFlow("Maya taps Send ↑", "Bubble appears + single check ✓", "ok") +
               rpCard(
                 "tip",
                 "Think of it like…",
-                "Handing a note directly to a <b>lightning-fast runner</b> who stamps it “Received” the moment it leaves your hand!",
+                "Handing a note directly to a <b>lightning-fast runner</b> who stamps it “Received” the moment it leaves Maya's hand!",
               ) +
               rpCard(
                 "what",
-                "What happens the instant you tap Send",
-                "Your message bubble appears immediately on your screen so the app never feels sluggish. A single grey check (<b>✓</b>) confirms the chat service safely saved your message — even if your friend's phone is currently in airplane mode.",
+                "What happens the instant Maya taps Send",
+                "Her message bubble appears immediately on Maya's screen so the app never feels sluggish. A single check (<b>✓</b>) confirms the chat app safely saved her message — even if Leo flips his phone into <b>Airplane Mode</b>.",
               ),
           },
           {
@@ -155,16 +155,16 @@ export const realtimeChatMessagingLesson: Lesson = {
             html: true,
             text:
               rpPill("Issue resolved · Instant pop-in", "ok") +
-              rpFlow("Open live channel", "Friend sees bubble in a split second + ✓✓", "ok") +
+              rpFlow("Open live channel", "Leo sees bubble in a split second + ✓✓", "ok") +
               rpCard(
                 "tip",
                 "Think of it like…",
-                "Talking over a <b>walkie-talkie that stays tuned to your friend's channel</b> — the moment you speak, their speaker plays it right away with zero dialing!",
+                "Talking over a <b>walkie-talkie that stays tuned to Leo's channel</b> — the moment Maya speaks, Leo's speaker plays it right away with zero dialing!",
               ) +
               rpCard(
                 "what",
                 "How the problem is now solved",
-                "Because your friend's phone keeps a live open connection, the bubble pops onto their screen in a fraction of a second with zero refreshing. Your phone flips to a double grey check (<b>✓✓</b>) meaning “delivered to their device.”",
+                "Because Leo's phone keeps a live open connection, the bubble pops onto his screen in a split second with zero refreshing, and Maya's phone flips to double checks (<b>✓✓</b>). Try toggling <b>Airplane Mode</b> on Leo's phone to see messages wait safely and burst through when he reconnects!",
               ),
           },
           {
@@ -172,16 +172,16 @@ export const realtimeChatMessagingLesson: Lesson = {
             html: true,
             text:
               rpPill("End payoff · Presence & receipts", "warn") +
-              rpFlow("Friend opens chat", "Blue checks ✓✓ + Online dot + Typing…", "ok") +
+              rpFlow("Leo opens chat", "Blue checks ✓✓ + Online dot + Typing…", "ok") +
               rpCard(
                 "tip",
                 "Think of it like…",
-                "Seeing your friend <b>nod across the table and pick up a pen</b> — you know they read your note and are writing back right now!",
+                "Seeing Leo <b>nod across the table and pick up a pen</b> — Maya knows he read her note and is writing back right now!",
               ) +
               rpCard(
                 "what",
                 "Why chat feels like a real conversation",
-                "The moment your friend opens the thread, your checks turn <b>blue ✓✓</b>, the green <b>Online</b> dot shows they are active, and <b>Typing…</b> animates live. Real apps like WhatsApp, Slack, Discord, and iMessage all deliver this exact four-step loop.",
+                "The moment Leo opens the thread, Maya's checks turn <b>blue ✓✓</b>, the green <b>Online</b> dot shows he is active, and <b>typing…</b> bounces live until Leo taps a quick reply. WhatsApp, iMessage, Slack, and Discord all deliver this exact four-step loop.",
               ),
           },
         ],

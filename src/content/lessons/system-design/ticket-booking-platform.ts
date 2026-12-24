@@ -83,16 +83,16 @@ export const ticketBookingPlatformLesson: Lesson = {
             html: true,
             text:
               rpPill("Problem first · End-user view", "bad") +
-              rpFlow("Two fans tap Seat A12 at once", "Both pay · Only 1 chair exists!", "bad") +
+              rpFlow("You & Sam tap Seat B3 at once", "Both pay $48 · Only 1 chair exists!", "bad") +
               rpCard(
                 "tip",
                 "Think of it like…",
-                "Two moviegoers reaching for the <b>exact same last center seat</b> at the box office — if two cashiers sell it at the same second, two angry people show up holding tickets for the same chair!",
+                "Two concert fans reaching for the <b>exact same last center seat</b> at the box office — if two cashiers sell it at the same second, two angry people show up holding tickets for the same chair!",
               ) +
               rpCard(
                 "what",
                 "Why ticket booking is trickier than normal shopping",
-                "On a normal shopping site, selling 100 pairs of identical sneakers is easy. At a concert or cinema, <b>Seat A12 is one-of-a-kind</b> — and thousands of fans click it at the exact same second when sales open. Press <b>Next</b> to see how the app protects your seat!",
+                "On a normal shopping site, selling 100 pairs of identical sneakers is easy. At a concert or theater, <b>Seat B3 is one-of-a-kind</b> — and both You and Sam tap it at the exact same second when sales open. Press <b>Next</b> to see how the app protects your seat!",
               ),
           },
           {
@@ -100,16 +100,16 @@ export const ticketBookingPlatformLesson: Lesson = {
             html: true,
             text:
               rpPill("User action · Live seat map", "info") +
-              rpFlow("Tap green Seat A12 on map", "App checks if it is still free", "ok") +
+              rpFlow("Tap available Seat B3 ($48) on map", "App checks if it is still free", "ok") +
               rpCard(
                 "tip",
                 "Think of it like…",
-                "Walking into a theater with a <b>brightly lit seating chart</b> where green lights show open chairs, yellow lights show someone is deciding, and red lights show chairs already taken!",
+                "Walking into a concert hall with a <b>brightly lit seating chart</b> where green seats are open, amber seats are held by someone deciding, and grey seats are already sold!",
               ) +
               rpCard(
                 "what",
                 "What the fan sees first",
-                "The fan opens the event page, browses the live seat map, and taps an available green seat like <b>Seat A12</b>. The moment they tap <b>Reserve Seat</b>, the app races to claim that single seat before anyone else can grab it.",
+                "You open the event page, browse the live seat map (rows A through C), and tap an available seat like <b>Seat B3</b>. The moment you tap <b>Reserve Seat</b>, the app claims that single seat for you before Sam or anyone else can grab it.",
               ),
           },
           {
@@ -117,16 +117,16 @@ export const ticketBookingPlatformLesson: Lesson = {
             html: true,
             text:
               rpPill("Seat protected · Countdown starts", "warn") +
-              rpFlow("Seat A12 turns yellow (Held)", "10:00 timer · Only you can pay", "ok") +
+              rpFlow("Seat B3 turns amber (Held 10:00)", "Only you can pay · Sam sees Held", "ok") +
               rpCard(
                 "tip",
                 "Think of it like…",
-                "Draping your jacket over a theater chair with a <b>10-minute kitchen timer</b>: nobody else can sit there while you pull out your card, and if you walk away, the usher removes the jacket when the timer hits zero!",
+                "Draping your jacket over a concert chair with a <b>10-minute kitchen timer</b>: nobody else can sit there while you pull out your card, and if you walk away, the usher removes the jacket when the timer hits zero!",
               ) +
               rpCard(
                 "what",
                 "How the double-booking problem is solved",
-                "Seat A12 switches to <b>Held</b> for 10 minutes. Every other fan sees it locked out while you calmly type your card details. If you close the browser or change your mind, the 10-minute timer expires and Seat A12 automatically flips back to green for the next fan.",
+                "Seat B3 switches to <b>Held</b> for 10 minutes. Sam immediately sees it locked out and picks a different seat while you calmly finish checkout. If you close the app or time runs out, Seat B3 automatically flips back to available for the next fan.",
               ),
           },
           {
@@ -134,7 +134,7 @@ export const ticketBookingPlatformLesson: Lesson = {
             html: true,
             text:
               rpPill("End payoff · Instant pass", "ok") +
-              rpFlow("Payment succeeds before 00:00", "Seat A12 booked · Digital pass issued", "ok") +
+              rpFlow("Payment succeeds before 00:00", "Seat B3 booked · Digital pass issued", "ok") +
               rpCard(
                 "tip",
                 "Think of it like…",
@@ -143,7 +143,7 @@ export const ticketBookingPlatformLesson: Lesson = {
               rpCard(
                 "what",
                 "What happens when checkout finishes",
-                "As soon as payment goes through, Seat A12 turns permanently <b>Booked</b> and your phone receives a scannable entry pass right away. Real apps like <b>Ticketmaster</b>, <b>BookMyShow</b>, <b>Fandango</b>, and <b>Eventbrite</b> follow this exact four-step journey.",
+                "As soon as payment goes through, Seat B3 turns permanently <b>Sold</b> and your phone receives a perforated digital ticket pass right away. Real apps like <b>Ticketmaster</b>, <b>BookMyShow</b>, <b>Fandango</b>, and <b>Eventbrite</b> follow this exact four-step journey.",
               ),
           },
         ],

@@ -84,7 +84,7 @@ export const cloudFileSyncLesson: Lesson = {
             html: true,
             text:
               rpPill("Problem first · End-user view", "bad") +
-              rpFlow("Edit a slide on laptop", "Email yourself Report_FINAL_v7.pdf again!", "bad") +
+              rpFlow("Edit slides.pdf on laptop", "Email yourself final_v2_REAL.pdf again!", "bad") +
               rpCard(
                 "tip",
                 "Think of it like…",

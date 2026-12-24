@@ -94,7 +94,7 @@ export const socialNewsFeedLesson: Lesson = {
               rpCard(
                 "what",
                 "Why people need a News Feed",
-                "Look at the left screen: you follow friends, news outlets, and favorite creators. Clicking into each profile one by one to see who posted today would take an hour — and you would still miss breaking updates. Press <b>Next</b> to bring every update to one place!",
+                "Look at your phone on the right: without a feed, pulling to refresh gets stuck checking 200 friends one by one — your screen stays stale and you miss updates from Maya, Sam, and Priya. Press <b>Next</b> to see Maya share a photo!",
               ),
           },
           {
@@ -102,16 +102,16 @@ export const socialNewsFeedLesson: Lesson = {
             html: true,
             text:
               rpPill("Creator action · One tap", "info") +
-              rpFlow("Friend writes update → Tap Post", "Saved & ready for followers in seconds", "ok") +
+              rpFlow("Maya picks a photo → Tap Post Now", "Saved & ready for 1,800 followers", "ok") +
               rpCard(
                 "tip",
                 "Think of it like…",
-                "Dropping a <b>single postcard at the local post office</b> — you write it once, and the mail service takes care of copying and delivering it to everyone on your list!",
+                "Dropping a <b>single postcard at the local post office</b> — Maya writes it once, and the mail service takes care of copying and delivering it to everyone on her list!",
               ) +
               rpCard(
                 "what",
-                "What happens when someone shares a post",
-                "A friend types a short thought or attaches a photo and taps <b>Post</b>. They do not need to message every follower individually — the app accepts the post once and immediately starts delivering it behind the scenes.",
+                "What happens when Maya shares a photo",
+                "Look at Maya&apos;s phone on the left: she picks a photo, adds a caption, and taps <b>Post Now</b>. She does not need to message 1,800 followers individually — the app accepts the post once and immediately starts delivering it behind the scenes.",
               ),
           },
           {
@@ -119,16 +119,16 @@ export const socialNewsFeedLesson: Lesson = {
             html: true,
             text:
               rpPill("Issue resolved · One unified stream", "ok") +
-              rpFlow("200 followed accounts", "Merged into one fresh Home Timeline", "ok") +
+              rpFlow("200 followed accounts", "Merged into Your Scrolling Feed", "ok") +
               rpCard(
                 "tip",
                 "Think of it like…",
-                "Opening your <b>personalized morning newspaper</b> that already gathered stories from all 200 people you care about and placed the freshest ones right on page one!",
+                "Opening your <b>personalized morning newspaper</b> that already gathered stories from all 200 people you care about and placed Maya&apos;s freshest photo right on page one!",
               ) +
               rpCard(
                 "what",
                 "How the Home Timeline solves the pain",
-                "Look at the phone now: the moment you open the app, your friend's new post sits cleanly at the top alongside updates from everyone else you follow — sorted fresh, fast, and effortless to read.",
+                "Look at your scrolling feed on the right: the moment you open the app, Maya&apos;s new photo sits cleanly at the top alongside updates from Sam and Priya — switch between <b>Latest</b> and <b>For You</b> to re-sort instantly.",
               ),
           },
           {
@@ -136,16 +136,16 @@ export const socialNewsFeedLesson: Lesson = {
             html: true,
             text:
               rpPill("End payoff · Instant scroll + reactions", "warn") +
-              rpFlow("Pull to refresh · Scroll smoothly", "Tap Like / Reply · Always fresh", "ok") +
+              rpFlow("Scroll pastel cards · Tap Like ❤", "Live counter syncs back to Maya", "ok") +
               rpCard(
                 "tip",
                 "Think of it like…",
-                "Flipping through a <b>never-ending magazine</b> where tapping a heart instantly lets your friend know you smiled, and new pages glide in before you even reach the bottom!",
+                "Flipping through a <b>never-ending magazine</b> where tapping a heart instantly lets Maya know you smiled, and new pages glide in before you even reach the bottom!",
               ) +
               rpCard(
                 "what",
                 "Why this feels magical at global scale",
-                "Whether you follow 50 friends or 1,000 creators, your feed opens in the blink of an eye, scrolls endlessly without repeating posts, and lets you like or reply live. Real apps like <b>X (Twitter)</b>, <b>Instagram</b>, <b>LinkedIn</b>, and <b>Threads</b> all solve this exact problem.",
+                "Whether you follow 50 friends or 1,000 creators, your feed opens in the blink of an eye, scrolls smoothly without repeating posts, and syncs live likes back to creators. Real apps like <b>X (Twitter)</b>, <b>Instagram</b>, <b>LinkedIn</b>, and <b>Threads</b> all solve this exact problem.",
               ),
           },
         ],

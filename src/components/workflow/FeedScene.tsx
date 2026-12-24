@@ -15,116 +15,249 @@ import { useState } from "react";
 import s from "./FeedScene.module.css";
 
 /* ============================================================================
- * 0. STEP 1 — WHAT IS A NEWS FEED? (4-Step Next-Synced User Story, ZERO Jargon)
+ * 0. STEP 1 — WHAT IS A NEWS FEED? (Dual Smartphones Social Feed Experience, ZERO Jargon)
  * ========================================================================== */
 
 const INTRO_STEPS = ["1 · The Pain", "2 · Post Update", "3 · Timeline Updates", "4 · Scroll & Like"] as const;
 
-const INTRO_AUTHORS = [
+type PhotoId = "sunset" | "coffee" | "concert";
+
+const INTRO_PHOTOS: ReadonlyArray<{
+  id: PhotoId;
+  chip: string;
+  title: string;
+  caption: string;
+  tag: string;
+  baseLikes: number;
+  tone: "butter" | "rose" | "lavender";
+}> = [
   {
-    id: "you",
-    label: "You",
-    handle: "@you",
-    followers: "240 followers",
-    isCeleb: false,
-    defaultPost: "Just shipped our weekend coffee tracker app! Fresh updates coming tonight.",
-    baseLikes: 12,
-  },
-  {
-    id: "maya",
-    label: "Maya",
-    handle: "@maya",
-    followers: "1,800 followers",
-    isCeleb: false,
-    defaultPost: "Sunset run by the river hit 5 km today — best weather all week!",
+    id: "sunset",
+    chip: "Sunset",
+    title: "River Sunset Run",
+    caption: "Sunset run by the river hit 5 km today — best sky all week!",
+    tag: "Outdoors",
     baseLikes: 48,
+    tone: "butter",
   },
   {
-    id: "star",
-    label: "Celebrity @Star",
-    handle: "@Star",
-    followers: "50M followers!",
-    isCeleb: true,
-    defaultPost: "Surprise world tour tickets drop in 10 minutes — see you on stage!",
-    baseLikes: 14200,
+    id: "coffee",
+    chip: "Latte",
+    title: "Morning Oat Latte",
+    caption: "Saturday oat latte art — finally nailed the cozy heart pour!",
+    tag: "Cafe",
+    baseLikes: 74,
+    tone: "rose",
   },
-] as const;
+  {
+    id: "concert",
+    chip: "Rooftop",
+    title: "Rooftop Acoustic Jam",
+    caption: "Warm string lights & acoustic tunes on the terrace tonight!",
+    tag: "Music",
+    baseLikes: 129,
+    tone: "lavender",
+  },
+];
 
 const OLDER_POSTS = [
   {
-    author: "Sam @sam_cooks",
+    id: "sam",
+    name: "Sam",
+    handle: "@sam_cooks",
+    avatarBg: "#fff3d6",
+    avatarInk: "#6b4910",
+    initials: "SC",
     time: "4m ago",
-    text: "Homemade sourdough finally got the crispy crust right.",
-    likes: 31,
+    minutesAgo: 4,
+    text: "Homemade sourdough finally got the crispy golden crust right.",
+    baseLikes: 31,
+    tone: "cream" as const,
   },
   {
-    author: "Priya @priya_dev",
+    id: "priya",
+    name: "Priya",
+    handle: "@priya_dev",
+    avatarBg: "#dfebf9",
+    avatarInk: "#1e3568",
+    initials: "PD",
     time: "18m ago",
-    text: "Tip: take a 5-minute walk before debugging a tricky issue.",
-    likes: 89,
+    minutesAgo: 18,
+    text: "Best weekend reset: a 10-minute park walk before opening the laptop.",
+    baseLikes: 89,
+    tone: "sky" as const,
   },
 ] as const;
 
+function PhotoArtSvg({ id, compact = false }: { id: PhotoId; compact?: boolean }) {
+  return (
+    <svg
+      className={compact ? s.miniPhotoSvg : s.photoSvg}
+      viewBox="0 0 240 102"
+      role="img"
+      aria-label={
+        id === "sunset"
+          ? "Pastel illustration of a golden sunset over a calm river"
+          : id === "coffee"
+            ? "Pastel illustration of a warm latte cup with heart foam"
+            : "Pastel illustration of twilight rooftop string lights"
+      }
+    >
+      {id === "sunset" && (
+        <>
+          <rect width="240" height="102" fill="#fff3d6" />
+          <rect x="0" y="54" width="240" height="48" fill="#dfebf9" />
+          <circle cx="176" cy="36" r="18" fill="#f9d28b" stroke="#2a2622" strokeWidth="1.4" />
+          <path d="M 18 32 Q 36 20 56 32 Q 72 24 88 34 L 18 34 Z" fill="#fff" stroke="#2a2622" strokeWidth="1.1" />
+          <path d="M 0 64 Q 60 44 122 58 Q 182 42 240 60 L 240 68 L 0 68 Z" fill="#e2f2d7" stroke="#2a2622" strokeWidth="1.2" />
+          <path d="M 32 78 Q 84 72 134 78" stroke="#9bbbe8" strokeWidth="3" strokeLinecap="round" fill="none" />
+          <path d="M 118 89 Q 168 83 210 89" stroke="#f9d28b" strokeWidth="3" strokeLinecap="round" fill="none" />
+        </>
+      )}
+      {id === "coffee" && (
+        <>
+          <rect width="240" height="102" fill="#fde9ef" />
+          <rect x="0" y="68" width="240" height="34" fill="#f5ece0" stroke="#2a2622" strokeWidth="1.1" />
+          <ellipse cx="120" cy="74" rx="46" ry="10" fill="#fff" stroke="#2a2622" strokeWidth="1.3" />
+          <path d="M 90 38 L 150 38 L 144 72 Q 120 79 96 72 Z" fill="#fff3d6" stroke="#2a2622" strokeWidth="1.5" />
+          <path d="M 149 45 Q 166 45 166 56 Q 166 66 146 66" fill="none" stroke="#2a2622" strokeWidth="3" strokeLinecap="round" />
+          <path d="M 120 59 C 110 51 112 45 120 49 C 128 45 130 51 120 59 Z" fill="#e07a8d" stroke="#2a2622" strokeWidth="1.1" />
+          <path d="M 106 28 Q 103 21 108 15" stroke="#7b2541" strokeWidth="1.6" strokeLinecap="round" fill="none" />
+          <path d="M 120 26 Q 117 19 122 13" stroke="#7b2541" strokeWidth="1.6" strokeLinecap="round" fill="none" />
+          <path d="M 134 28 Q 131 21 136 15" stroke="#7b2541" strokeWidth="1.6" strokeLinecap="round" fill="none" />
+        </>
+      )}
+      {id === "concert" && (
+        <>
+          <rect width="240" height="102" fill="#f2eaf9" />
+          <path d="M 0 22 Q 60 44 120 24 Q 180 44 240 22" stroke="#2a2622" strokeWidth="1.3" fill="none" />
+          {[32, 68, 104, 140, 176, 208].map((x, idx) => (
+            <circle
+              key={x}
+              cx={x}
+              cy={idx % 2 === 0 ? 33 : 29}
+              r="5"
+              fill={idx % 2 === 0 ? "#fff3d6" : "#fde9ef"}
+              stroke="#2a2622"
+              strokeWidth="1.2"
+            />
+          ))}
+          <rect x="0" y="68" width="240" height="34" fill="#dfebf9" stroke="#2a2622" strokeWidth="1.1" />
+          <rect x="34" y="48" width="24" height="24" rx="4" fill="#e2f2d7" stroke="#2a2622" strokeWidth="1.2" />
+          <rect x="182" y="44" width="28" height="28" rx="4" fill="#fff3d6" stroke="#2a2622" strokeWidth="1.2" />
+          <circle cx="120" cy="64" r="14" fill="#fde9ef" stroke="#2a2622" strokeWidth="1.4" />
+          <text x="120" y="68" textAnchor="middle" fontSize="13" fontWeight="800" fill="#7b2541">
+            ♪
+          </text>
+        </>
+      )}
+    </svg>
+  );
+}
+
 export function FeedIntroScene({ at, onPick }: { at: number; onPick?: (idx: number) => void }) {
   const step = Math.min(Math.max(0, at), INTRO_STEPS.length - 1);
-  const [authorIdx, setAuthorIdx] = useState(0);
-  const [postText, setPostText] = useState<string>(INTRO_AUTHORS[0].defaultPost);
+  const [photoIdx, setPhotoIdx] = useState(0);
+  const [ranking, setRanking] = useState<"latest" | "foryou">("latest");
+  const [extraLikes, setExtraLikes] = useState<Record<string, number>>({});
+  const [likedIds, setLikedIds] = useState<Record<string, boolean>>({});
   const [override, setOverride] = useState<{
     at: number;
     published?: boolean;
     delivered?: boolean;
-    liked?: boolean;
-    extraLikes?: number;
   } | null>(null);
 
   const cur = override && override.at === step ? override : null;
   const isPublished = cur?.published ?? step >= 1;
   const isDelivered = cur?.delivered ?? step >= 2;
-  const isLiked = cur?.liked ?? step >= 3;
-  const extraLikes = cur?.extraLikes ?? (step >= 3 ? 1 : 0);
+  const activePhoto = INTRO_PHOTOS[photoIdx];
 
-  const activeAuthor = INTRO_AUTHORS[authorIdx];
-  const likeTotal = activeAuthor.baseLikes + extraLikes;
-  const focusPhone = step === 0 || step === 2 || step === 3;
+  const mayaLiked = likedIds["maya"] ?? step >= 3;
+  const mayaLikeCount = activePhoto.baseLikes + (extraLikes["maya"] ?? (step >= 3 ? 1 : 0));
 
-  const pickAuthor = (i: number) => {
-    setAuthorIdx(i);
-    setPostText(INTRO_AUTHORS[i].defaultPost);
-    setOverride({ at: step, published: step >= 1, delivered: step >= 2, liked: step >= 3, extraLikes: step >= 3 ? 1 : 0 });
+  // Steps 0 (The Pain), 2 (Timeline Updates), 3 (Scroll & Like) focus the reader's phone; Step 1 focuses Maya's phone
+  const focusReader = step !== 1;
+
+  const pickPhoto = (i: number) => {
+    setPhotoIdx(i);
+    setOverride(null);
   };
 
-  const handlePublish = () => {
-    const clean = postText.trim();
-    if (!clean) return;
+  const handlePostNow = () => {
     if (step === 0) {
-      setOverride({ at: step, published: true, delivered: false, liked: false, extraLikes: 0 });
+      setOverride({ at: step, published: true, delivered: false });
       onPick?.(1);
     } else if (step === 1) {
-      setOverride({ at: step, published: true, delivered: true, liked: false, extraLikes: 0 });
+      setOverride({ at: step, published: true, delivered: true });
       onPick?.(2);
     } else {
-      setOverride({ at: step, published: true, delivered: true, liked: isLiked, extraLikes });
+      setOverride({ at: step, published: true, delivered: true });
+      onPick?.(2);
     }
   };
 
-  const handleLike = () => {
-    if (!isDelivered) return;
-    setOverride({
-      at: step,
-      published: true,
-      delivered: true,
-      liked: true,
-      extraLikes: extraLikes + 1,
+  const handleToggleLike = (postId: string) => {
+    if (postId === "maya" && !isDelivered) return;
+    const wasLiked = postId === "maya" ? mayaLiked : Boolean(likedIds[postId]);
+    setLikedIds((prev) => ({ ...prev, [postId]: !wasLiked }));
+    setExtraLikes((prev) => {
+      const current = prev[postId] ?? (postId === "maya" && step >= 3 ? 1 : 0);
+      return { ...prev, [postId]: wasLiked ? Math.max(0, current - 1) : current + 1 };
     });
-    if (step < 3) onPick?.(3);
+    if (postId === "maya" && !wasLiked && step < 3) {
+      onPick?.(3);
+    }
   };
+
+  const feedItems = [
+    ...(isDelivered
+      ? [
+          {
+            id: "maya",
+            name: "Maya",
+            handle: "@maya",
+            avatarBg: "#e2f2d7",
+            avatarInk: "#244019",
+            initials: "MY",
+            time: "Just now",
+            minutesAgo: 0,
+            text: activePhoto.caption,
+            likes: mayaLikeCount,
+            liked: mayaLiked,
+            isNew: true,
+            photoId: activePhoto.id as PhotoId | undefined,
+            tone: "mint" as const,
+          },
+        ]
+      : []),
+    ...OLDER_POSTS.map((p) => {
+      const liked = Boolean(likedIds[p.id]);
+      const likes = p.baseLikes + (extraLikes[p.id] ?? 0);
+      return {
+        id: p.id,
+        name: p.name,
+        handle: p.handle,
+        avatarBg: p.avatarBg,
+        avatarInk: p.avatarInk,
+        initials: p.initials,
+        time: p.time,
+        minutesAgo: p.minutesAgo,
+        text: p.text,
+        likes,
+        liked,
+        isNew: false,
+        photoId: undefined as PhotoId | undefined,
+        tone: p.tone,
+      };
+    }),
+  ].sort((a, b) => (ranking === "foryou" ? b.likes - a.likes : a.minutesAgo - b.minutesAgo));
 
   return (
     <div className={s.wrap}>
       <div className={s.goalBanner}>
-        <span className={s.goalTag}>User story</span>
+        <span className={s.goalTag}>Real app view</span>
         <span>
-          Walk step by step through why checking every friend&apos;s profile one by one is slow, how a <b>News Feed</b> puts new posts at the top of your followers&apos; phones instantly, and how likes tick up live — try posting and tapping the heart!
+          Watch how a <b>News Feed</b> works on <b>two real phones</b> — Maya posts a photo once on the left, and it lands at the top of your scrolling feed on the right. Tap <b>Post Now →</b>, switch <b>Latest / For You</b>, or tap <b>❤ Like</b>!
         </span>
       </div>
 
@@ -146,177 +279,309 @@ export function FeedIntroScene({ at, onPick }: { at: number; onPick?: (idx: numb
           <span className={s.stageBadge} data-tone="client">No jargon yet</span>
         </div>
 
-        <div className={s.appDemoGrid}>
-          {/* LEFT: Post Composer (pulse.app) */}
+        <div className={s.dualPhoneGrid}>
+          {/* LEFT SMARTPHONE: MAYA POSTS A PHOTO */}
           <div
-            className={s.browserFrame}
-            data-focus={!focusPhone}
-            data-point-now={!focusPhone ? "" : undefined}
-            data-point-under={!focusPhone ? "" : undefined}
+            className={s.mobileDevice}
+            data-focus={!focusReader}
+            data-point-now={!focusReader ? "" : undefined}
+            data-point-under={!focusReader ? "" : undefined}
             onClick={() => onPick?.(step === 0 ? 1 : step)}
           >
-            <div className={s.browserBar}>
-              <div className={s.browserDots} aria-hidden="true">
-                <i />
-                <i />
-                <i />
-              </div>
-              <div className={s.browserUrl}>https://pulse.app/compose</div>
-            </div>
-
-            <div className={s.browserBody}>
-              <div className={s.appBrandRow}>
-                <div className={s.appBrand}>
-                  <img src="/icons/feed/fanout-hub.jpg" alt="pulse.app icon" />
-                  <span>pulse.app Post Composer</span>
-                </div>
-                <span className={s.appStepHint}>
-                  {step === 0 ? "1 · Slow Check" : step === 1 ? "2 · Published" : step === 2 ? "3 · Delivered" : "4 · Live Likes"}
+            <div className={s.mobileNotch} aria-hidden="true" />
+            <div className={s.mobileScreen}>
+              <div className={s.mobileStatus}>
+                <span>9:41 · Maya Posts a Photo</span>
+                <span
+                  className={s.rolePill}
+                  data-tone={step >= 3 ? "like" : isDelivered ? "online" : isPublished ? "ping" : undefined}
+                >
+                  {step >= 3 ? "♥ Liked!" : isDelivered ? "Live ✓" : isPublished ? "Posted" : "Draft"}
                 </span>
               </div>
 
-              <div className={s.presetRow}>
-                <span className={s.presetLabel}>Author:</span>
-                {INTRO_AUTHORS.map((author, i) => (
-                  <button
-                    key={author.id}
-                    type="button"
-                    className={s.presetBtn}
-                    data-celeb={author.isCeleb}
-                    aria-pressed={authorIdx === i}
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      pickAuthor(i);
-                    }}
-                  >
-                    {author.label}
-                  </button>
-                ))}
-              </div>
+              <div className={s.creatorBody}>
+                {/* Creator header */}
+                <div className={s.creatorProfileRow}>
+                  <span className={s.avatarDot} style={{ background: "#e2f2d7", color: "#244019" }}>
+                    MY
+                  </span>
+                  <div className={s.creatorMeta}>
+                    <b>Maya</b>
+                    <small>@maya · 1,800 followers</small>
+                  </div>
+                  <span className={s.tagPill}>{activePhoto.tag}</span>
+                </div>
 
-              <label className={s.postInputLabel} htmlFor="feed-demo-post">
-                Write a short update as <b>{activeAuthor.label}</b> ({activeAuthor.followers}):
-              </label>
-              <textarea
-                id="feed-demo-post"
-                rows={2}
-                className={s.postTextarea}
-                value={postText}
-                onChange={(e) => setPostText(e.target.value)}
-                onClick={(e) => e.stopPropagation()}
-                placeholder="Share a quick update with your followers..."
-              />
+                {/* Photo selector chips */}
+                <div className={s.photoChipRow}>
+                  {INTRO_PHOTOS.map((photo, i) => (
+                    <button
+                      key={photo.id}
+                      type="button"
+                      className={s.photoChip}
+                      aria-pressed={photoIdx === i}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        pickPhoto(i);
+                      }}
+                    >
+                      {photo.chip}
+                    </button>
+                  ))}
+                </div>
 
-              <div className={s.publishRow}>
+                {/* Photo card with bespoke pastel illustration */}
+                <div className={s.photoCard} data-tone={activePhoto.tone}>
+                  <PhotoArtSvg id={activePhoto.id} />
+                  <div className={s.photoCaption}>{activePhoto.caption}</div>
+                </div>
+
+                {/* Primary Post Now action */}
                 <button
                   type="button"
-                  className={s.publishBtn}
-                  data-hot={step === 0 || step === 1}
+                  className={s.postNowBtn}
+                  data-tone={isDelivered ? "ok" : isPublished ? "warn" : "primary"}
                   onClick={(e) => {
                     e.stopPropagation();
-                    handlePublish();
+                    handlePostNow();
                   }}
                 >
-                  {isPublished ? "Publish Again →" : "Publish Post →"}
+                  {isDelivered ? "Post Another Photo →" : isPublished ? "Deliver to Followers →" : "Post Now →"}
                 </button>
-                <span className={s.audienceTag} data-celeb={activeAuthor.isCeleb}>
-                  {activeAuthor.isCeleb ? "★ 50M followers!" : `Audience: ${activeAuthor.followers}`}
-                </span>
-              </div>
 
-              <div className={s.resultBox} data-empty={!isPublished}>
-                {!isPublished ? (
-                  <span className={s.resultStats}>
-                    ⚠ Slow pain: without a ready-made feed, opening the app checks 500 friends one by one — every refresh feels sluggish! Click <b>Next</b> or <b>Publish Post →</b>.
-                  </span>
-                ) : (
-                  <>
-                    <div className={s.resultTop}>
-                      <span className={s.resultShort}>
-                        {isDelivered ? "✓ Post live on followers' timelines!" : "✓ Post published by " + activeAuthor.handle + "!"}
-                      </span>
-                    </div>
-                    <div className={s.resultStats}>
-                      <span className={s.statChip} data-tone="ok">
-                        {activeAuthor.isCeleb ? "Huge crowd ready (50M)" : `Sent to ${activeAuthor.followers}`}
-                      </span>
-                      <span className={s.statChip} data-hot={isLiked}>
-                        ♥ Likes: {likeTotal.toLocaleString()}
-                      </span>
-                    </div>
-                  </>
-                )}
+                {/* Live creator feedback strip */}
+                <div
+                  className={s.creatorStatusCard}
+                  data-tone={step === 0 ? "idle" : step === 1 ? "warn" : step === 2 ? "ok" : "like"}
+                >
+                  {step === 0 && (
+                    <>
+                      <b>Ready to share</b>
+                      <span>Without a home feed, friends have to visit Maya&apos;s page manually to see this photo.</span>
+                    </>
+                  )}
+                  {step === 1 && (
+                    <>
+                      <b>✓ Saved once for 1,800 followers</b>
+                      <span>Maya taps Post once — the app starts delivering it to every follower&apos;s feed!</span>
+                    </>
+                  )}
+                  {step === 2 && (
+                    <>
+                      <b>✓ Delivered to followers&apos; feeds</b>
+                      <span>Your phone and 1,799 others now show Maya&apos;s photo right at the top.</span>
+                    </>
+                  )}
+                  {step === 3 && (
+                    <>
+                      <b>♥ Live reaction · {mayaLikeCount} likes</b>
+                      <span>You tapped Like — Maya sees the heart counter tick up immediately!</span>
+                    </>
+                  )}
+                </div>
               </div>
             </div>
           </div>
 
-          {/* RIGHT: Follower's Phone Feed */}
+          {/* MIDDLE LIVE DELIVERY BRIDGE */}
+          <div className={s.signalBridge} aria-hidden="true">
+            <span
+              className={s.signalLabel}
+              data-tone={step === 0 ? "pain" : step === 1 ? "ping" : step === 2 ? "ok" : "like"}
+            >
+              {step === 0 ? "No feed" : step === 1 ? "Send →" : step === 2 ? "Live →" : "← ♥ Like"}
+            </span>
+            <svg width="48" height="26" viewBox="0 0 48 26">
+              <path
+                d="M 4 13 L 44 13"
+                stroke={step === 0 ? "#c96f62" : step === 1 ? "#b7852b" : step === 2 ? "#244019" : "#7b2541"}
+                strokeWidth="2.2"
+                strokeDasharray="4 3"
+                fill="none"
+              />
+              {step >= 1 && (
+                <circle
+                  r="3.8"
+                  fill={step === 1 ? "#fff3d6" : step === 2 ? "#e2f2d7" : "#fde9ef"}
+                  stroke={step === 1 ? "#b7852b" : step === 2 ? "#244019" : "#7b2541"}
+                  strokeWidth="1.5"
+                >
+                  <animateMotion
+                    dur="1.35s"
+                    repeatCount="indefinite"
+                    path={step === 3 ? "M 44 13 L 4 13" : "M 4 13 L 44 13"}
+                  />
+                </circle>
+              )}
+            </svg>
+            <span className={s.signalLabel}>
+              {step === 0 ? "Stale" : step === 1 ? "1.8K fans" : step === 2 ? "Instant" : "Synced"}
+            </span>
+          </div>
+
+          {/* RIGHT SMARTPHONE: YOUR SCROLLING FEED */}
           <div
-            className={s.phoneFrame}
-            data-focus={focusPhone}
-            data-point-now={focusPhone ? "" : undefined}
-            data-point-under={focusPhone ? "" : undefined}
-            onClick={() => onPick?.(isDelivered ? 3 : 2)}
+            className={s.mobileDevice}
+            data-reader="true"
+            data-focus={focusReader}
+            data-point-now={focusReader ? "" : undefined}
+            data-point-under={focusReader ? "" : undefined}
+            onClick={() => onPick?.(step === 0 ? 1 : step === 1 ? 2 : 3)}
           >
-            <div className={s.phoneNotch} aria-hidden="true" />
-            <div className={s.phoneScreen}>
-              <div className={s.phoneHeader}>
-                <span>Follower&apos;s Feed</span>
-                <span>{isDelivered ? "Instant · Ready" : isPublished ? "Delivering..." : "Slow · Waiting"}</span>
+            <div className={s.mobileNotch} aria-hidden="true" />
+            <div className={s.mobileScreen}>
+              <div className={s.mobileStatus}>
+                <span>9:41 · Your Scrolling Feed</span>
+                <span
+                  className={s.rolePill}
+                  data-tone={step === 0 ? "pain" : step === 1 ? "ping" : "online"}
+                >
+                  {step === 0 ? "Stale" : step === 1 ? "Updating…" : "Fresh ✓"}
+                </span>
               </div>
 
-              <div className={s.feedArea}>
-                {step === 0 && !isPublished && (
-                  <div className={s.feedPostCard} data-slow="true">
-                    <div className={s.feedPostHead}>
-                      <span>⏳ Checking 500 friends one by one...</span>
-                    </div>
-                    <div className={s.feedPostBody}>
-                      Looking up Maya, Sam, Priya, @Star and 496 others every single time you open the app.
-                    </div>
-                    <span className={s.painBadge}>⚠ Takes seconds — feels broken!</span>
-                  </div>
-                )}
+              {/* Ranking chips bar: Latest vs For You */}
+              <div className={s.feedTabsBar}>
+                <div className={s.rankToggle} role="group" aria-label="Feed ranking mode">
+                  <button
+                    type="button"
+                    className={s.rankChip}
+                    aria-pressed={ranking === "latest"}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setRanking("latest");
+                    }}
+                  >
+                    Latest
+                  </button>
+                  <button
+                    type="button"
+                    className={s.rankChip}
+                    aria-pressed={ranking === "foryou"}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setRanking("foryou");
+                    }}
+                  >
+                    For You
+                  </button>
+                </div>
+                <span className={s.followingCount}>200 followed</span>
+              </div>
 
-                {isDelivered && (
-                  <div className={s.feedPostCard} data-new="true">
-                    <div className={s.feedPostHead}>
-                      <span>
-                        {activeAuthor.label} <small style={{ fontWeight: 700, color: "#6f665c" }}>{activeAuthor.handle}</small>
-                      </span>
-                      <span className={s.feedRankPill}>#1 NEW</span>
-                    </div>
-                    <div className={s.feedPostBody}>{postText}</div>
-                    <div className={s.feedPostFoot}>
+              {/* Vertical scrollable feed cards */}
+              <div className={s.feedScrollArea}>
+                {step === 0 ? (
+                  <>
+                    <div className={s.stalePainCard}>
+                      <div className={s.stalePainHead}>
+                        <span>⏳ Pull to refresh… stuck!</span>
+                        <span className={s.painMiniPill}>3h stale</span>
+                      </div>
+                      <p className={s.stalePainBody}>
+                        Checking 200 friends&apos; profiles one by one (Maya, Sam, Priya &amp; 197 more). Screen stays blank &amp; slow!
+                      </p>
                       <button
                         type="button"
-                        className={s.likeBtn}
-                        data-liked={isLiked}
+                        className={s.postNowBtn}
+                        data-tone="warn"
                         onClick={(e) => {
                           e.stopPropagation();
-                          handleLike();
+                          onPick?.(1);
                         }}
                       >
-                        {isLiked ? "♥" : "♡"} {likeTotal.toLocaleString()}
+                        See Maya Post Instead →
                       </button>
-                      <span className={s.feedTime}>Just now</span>
                     </div>
-                    <span className={s.solvedBadge}>✓ Delivered to follower timeline!</span>
-                  </div>
-                )}
+                    <div className={s.skeletonCard} aria-hidden="true">
+                      <span className={s.skelLine} style={{ width: "44%" }} />
+                      <span className={s.skelLine} style={{ width: "88%" }} />
+                      <span className={s.skelLine} style={{ width: "62%" }} />
+                    </div>
+                    <div className={s.skeletonCard} aria-hidden="true">
+                      <span className={s.skelLine} style={{ width: "38%" }} />
+                      <span className={s.skelLine} style={{ width: "76%" }} />
+                    </div>
+                  </>
+                ) : (
+                  <>
+                    {step === 1 && !isDelivered && (
+                      <div className={s.incomingBanner}>
+                        <span>✨ New photo from Maya arriving…</span>
+                        <button
+                          type="button"
+                          className={s.incomingBtn}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            onPick?.(2);
+                          }}
+                        >
+                          Show now
+                        </button>
+                      </div>
+                    )}
 
-                {OLDER_POSTS.map((p) => (
-                  <div key={p.author} className={s.feedPostCard}>
-                    <div className={s.feedPostHead}>
-                      <span>{p.author}</span>
-                      <span className={s.feedTime}>{p.time}</span>
-                    </div>
-                    <div className={s.feedPostBody}>{p.text}</div>
-                    <div className={s.feedPostFoot}>
-                      <span className={s.feedTime}>♡ {p.likes}</span>
-                    </div>
-                  </div>
-                ))}
+                    {feedItems.map((item, idx) => (
+                      <article
+                        key={item.id}
+                        className={s.feedCard}
+                        data-tone={item.tone}
+                        data-new={item.isNew ? "true" : undefined}
+                      >
+                        <div className={s.feedCardHead}>
+                          <div className={s.feedAuthor}>
+                            <span
+                              className={s.miniAvatar}
+                              style={{ background: item.avatarBg, color: item.avatarInk }}
+                            >
+                              {item.initials}
+                            </span>
+                            <span>
+                              <b>{item.name}</b> <small>{item.handle}</small>
+                            </span>
+                          </div>
+                          {item.isNew ? (
+                            <span className={s.newBadge}>
+                              {ranking === "foryou" && idx === 0 ? "★ Top New" : "#1 NEW"}
+                            </span>
+                          ) : ranking === "foryou" && idx === 0 ? (
+                            <span className={s.forYouBadge}>★ For You</span>
+                          ) : (
+                            <span className={s.feedTime}>{item.time}</span>
+                          )}
+                        </div>
+
+                        {item.photoId && (
+                          <div className={s.miniPhotoWrap}>
+                            <PhotoArtSvg id={item.photoId} compact />
+                          </div>
+                        )}
+
+                        <p className={s.feedCardText}>{item.text}</p>
+
+                        <div className={s.feedCardFoot}>
+                          <button
+                            type="button"
+                            className={s.likeBtn}
+                            data-liked={item.liked}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              handleToggleLike(item.id);
+                            }}
+                          >
+                            <span>{item.liked ? "❤" : "♡"}</span>
+                            <span>Like</span>
+                            <b>{item.likes}</b>
+                          </button>
+                          <span className={s.feedTime}>
+                            {item.isNew ? (item.liked ? "Liked live!" : "Just now") : item.time}
+                          </span>
+                        </div>
+                      </article>
+                    ))}
+                  </>
+                )}
               </div>
             </div>
           </div>
@@ -329,8 +594,8 @@ export function FeedIntroScene({ at, onPick }: { at: number; onPick?: (idx: numb
             <div className={s.introPillGroup}>
               <span className={s.introBenefitPill}>Instant updates</span>
               <span className={s.introBenefitPill}>Personal timeline</span>
-              <span className={s.introBenefitPill}>Works for creators</span>
-              <span className={s.introBenefitPill}>Fast scrolling</span>
+              <span className={s.introBenefitPill}>Latest or For You</span>
+              <span className={s.introBenefitPill}>Live likes</span>
             </div>
           </div>
           <div className={s.introMiniStrip}>
@@ -345,7 +610,7 @@ export function FeedIntroScene({ at, onPick }: { at: number; onPick?: (idx: numb
         </div>
 
         <div className={s.introBridge}>
-          <span>That&apos;s the full end-user story! Ready to see how engineers keep feeds instant for 100M people?</span>
+          <span>That&apos;s the full end-user story! Ready to see how engineers keep feeds instant for 500M people?</span>
           <span>Step 2: Core Design →</span>
         </div>
       </div>

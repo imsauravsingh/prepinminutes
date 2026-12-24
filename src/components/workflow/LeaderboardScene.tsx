@@ -22,89 +22,126 @@ export type LeaderboardSceneProps = {
 };
 
 /* ============================================================================
- * 0. STEP 1 — WHAT IS A GAMING LEADERBOARD? (4-Step Next-Synced Player Story)
+ * 0. STEP 1 — WHAT IS A GAMING LEADERBOARD? (Dual Gaming Phone Live Demo)
  * ========================================================================== */
 
 const INTRO_STEPS = ["1 · The Pain", "2 · Win a Match", "3 · Live Jump", "4 · Rival Alert"] as const;
 
 const GAME_PRESETS = [
-  { label: "Racing", mode: "Turbo Cup · Lap 3", domain: "https://skyquest.gg/racing" },
-  { label: "Trivia", mode: "Daily Quiz · Round 5", domain: "https://skyquest.gg/trivia" },
-  { label: "Battle", mode: "Arena Squad · Match 8", domain: "https://skyquest.gg/battle" },
+  { label: "Racing", mode: "Turbo Cup · Lap 3", arenaBg: "#faf4e8", accent: "#b7852b" },
+  { label: "Trivia", mode: "Daily Quiz · Round 5", arenaBg: "#f2effb", accent: "#4f3285" },
+  { label: "Battle", mode: "Arena Squad · Match 8", arenaBg: "#edf6ec", accent: "#244019" },
 ] as const;
 
 const FRIENDS_RIVALS = [
-  { name: "Maya", score: 1720 },
-  { name: "Leo", score: 1590 },
-  { name: "Sam", score: 1540 },
-  { name: "Zoe", score: 1500 },
-  { name: "Kai", score: 1470 },
-  { name: "Nia", score: 1445 },
+  { name: "Maya", score: 1920, avatar: "M" },
+  { name: "Leo", score: 1720, avatar: "L" },
+  { name: "Sam", score: 1580, avatar: "S" },
+  { name: "Zoe", score: 1510, avatar: "Z" },
 ] as const;
 
 const GLOBAL_RIVALS = [
-  { name: "Nova", score: 4920 },
-  { name: "Pixel", score: 4680 },
-  { name: "Maya", score: 1720 },
-  { name: "Leo", score: 1590 },
-  { name: "Sam", score: 1540 },
-  { name: "Zoe", score: 1500 },
+  { name: "Nova", score: 4920, avatar: "N" },
+  { name: "Pixel", score: 4680, avatar: "P" },
+  { name: "Apex", score: 4510, avatar: "A" },
+  { name: "Maya", score: 1920, avatar: "M" },
 ] as const;
+
+function CrownGlyph({ x, y, fill = "#f6c95b" }: { x: number; y: number; fill?: string }) {
+  return (
+    <g transform={`translate(${x}, ${y})`}>
+      <path
+        d="M-9,4 L-11,-5 L-4,0 L0,-7 L4,0 L11,-5 L9,4 Z"
+        fill={fill}
+        stroke="#2a2622"
+        strokeWidth="1.2"
+        strokeLinejoin="round"
+      />
+      <circle cx="-11" cy="-6" r="1.4" fill="#fff3d6" stroke="#2a2622" strokeWidth="0.8" />
+      <circle cx="0" cy="-8.2" r="1.6" fill="#fff3d6" stroke="#2a2622" strokeWidth="0.8" />
+      <circle cx="11" cy="-6" r="1.4" fill="#fff3d6" stroke="#2a2622" strokeWidth="0.8" />
+    </g>
+  );
+}
 
 export function LeaderboardIntroScene({ at, frame, onPick }: LeaderboardSceneProps) {
   const stepAt = at ?? frame ?? 0;
   const step = Math.min(Math.max(0, stepAt), INTRO_STEPS.length - 1);
   const [presetIdx, setPresetIdx] = useState(0);
   const [boardScope, setBoardScope] = useState<"friends" | "global">("friends");
-  const [extraWins, setExtraWins] = useState<{ at: number; wins: number } | null>(null);
+  const [bonusState, setBonusState] = useState<{
+    at: number;
+    pts: number;
+    lastDelta: number;
+    burstId: number;
+  } | null>(null);
 
-  const curExtra = extraWins && extraWins.at === step ? extraWins.wins : 0;
-  const baseWins = step >= 1 ? 1 : 0;
-  const totalWins = baseWins + curExtra;
-  const score = 1420 + totalWins * 250;
-  const hasWon = totalWins > 0;
+  const curBonus = bonusState && bonusState.at === step ? bonusState.pts : 0;
+  const baseBonus = step >= 1 ? 250 : 0;
+  const totalAdded = baseBonus + curBonus;
+  const score = 1420 + totalAdded;
+  const hasWon = totalAdded > 0;
+  const lastDelta = bonusState && bonusState.at === step ? bonusState.lastDelta : step >= 1 ? 250 : 0;
+  const burstKey = bonusState && bonusState.at === step ? bonusState.burstId : step;
 
   const activePreset = GAME_PRESETS[presetIdx];
-  const focusPhone = step === 0 || step === 2;
+  const focusBoard = step === 0 || step === 2;
 
   const rawPool = boardScope === "friends" ? FRIENDS_RIVALS : GLOBAL_RIVALS;
   const rankedList = [
-    ...rawPool.map((p) => ({ name: p.name, score: p.score, isYou: false })),
-    { name: "You", score, isYou: true },
+    ...rawPool.map((p) => ({ name: p.name, score: p.score, avatar: p.avatar, isYou: false })),
+    { name: "You", score, avatar: "Y", isYou: true },
   ].sort((a, b) => b.score - a.score || (a.isYou ? -1 : 1));
 
-  const yourRank = rankedList.findIndex((p) => p.isYou) + 1;
-  const mayaGap = Math.max(0, 1720 - score);
+  const friendsRank =
+    [
+      ...FRIENDS_RIVALS.map((p) => ({ score: p.score, isYou: false })),
+      { score, isYou: true },
+    ]
+      .sort((a, b) => b.score - a.score || (a.isYou ? -1 : 1))
+      .findIndex((p) => p.isYou) + 1;
+
+  const displayRank = !hasWon
+    ? 42
+    : boardScope === "friends"
+      ? friendsRank
+      : Math.max(4, 1840 - Math.floor((score - 1420) * 1.4));
+
+  const yourIndex = rankedList.findIndex((p) => p.isYou);
+  const nextRival = yourIndex > 0 ? rankedList[yourIndex - 1] : null;
+  const rivalGap = nextRival ? Math.max(0, nextRival.score - score) : 0;
+
+  const podiumTop3 = rankedList.slice(0, 3);
   const visibleRows =
     boardScope === "friends"
       ? rankedList.slice(0, 4)
-      : [
-          rankedList[0],
-          rankedList[1],
-          ...rankedList.filter((_, idx) => idx >= 2 && idx <= Math.max(3, yourRank - 1)).slice(0, 2),
-        ];
+      : [rankedList[0], rankedList[1], rankedList[2], rankedList.find((r) => r.isYou)!];
 
   const handlePreset = (i: number) => {
     setPresetIdx(i);
-    setExtraWins({ at: step, wins: 0 });
-    onPick?.(0);
+    setBonusState({ at: step, pts: 0, lastDelta: 0, burstId: burstKey + 1 });
   };
 
-  const handleWin = () => {
+  const handleAddPoints = (delta: 100 | 250) => {
     if (step === 0) {
-      setExtraWins({ at: 1, wins: 0 });
+      setBonusState({ at: 1, pts: delta - 250, lastDelta: delta, burstId: burstKey + 1 });
       onPick?.(1);
       return;
     }
-    setExtraWins({ at: step, wins: curExtra + 1 });
+    setBonusState({
+      at: step,
+      pts: curBonus + delta,
+      lastDelta: delta,
+      burstId: burstKey + 1,
+    });
   };
 
   return (
     <div className={s.wrap}>
       <div className={s.goalBanner}>
-        <span className={s.goalTag}>Player story</span>
+        <span className={s.goalTag}>Real app view</span>
         <span>
-          Walk step by step through how a player finishes a match, earns <b>+250 points</b>, watches their <b>live rank jump</b>, and spots the next rival to beat — try clicking inside the app too!
+          See how a live gaming leaderboard works across <b>two real phones</b> — your <b>Match Result &amp; Score Controller</b> on the left and the <b>Live Trophy Podium &amp; Ranking Board</b> on the right. Tap <b>+100 pts Win</b> or <b>+250 pts Combo</b> to watch your rank climb!
         </span>
       </div>
 
@@ -126,82 +163,179 @@ export function LeaderboardIntroScene({ at, frame, onPick }: LeaderboardScenePro
           <span className={s.stageBadge} data-tone="client">No jargon yet</span>
         </div>
 
-        <div className={s.appDemoGrid}>
-          {/* LEFT: Interactive Game Match Card (skyquest.gg) */}
+        <div className={s.dualPhoneGrid}>
+          {/* LEFT SMARTPHONE: MATCH RESULT & SCORE CONTROLLER */}
           <div
-            className={s.browserFrame}
-            data-focus={!focusPhone}
-            data-point-now={!focusPhone ? "" : undefined}
-            data-point-under={!focusPhone ? "" : undefined}
+            className={s.mobileDevice}
+            data-focus={!focusBoard}
+            data-point-now={!focusBoard ? "" : undefined}
+            data-point-under={!focusBoard ? "" : undefined}
             onClick={() => onPick?.(step === 3 ? 3 : 1)}
           >
-            <div className={s.browserBar}>
-              <div className={s.browserDots} aria-hidden="true">
-                <i />
-                <i />
-                <i />
-              </div>
-              <div className={s.browserUrl}>{activePreset.domain}</div>
-            </div>
-
-            <div className={s.browserBody}>
-              <div className={s.appBrandRow}>
-                <div className={s.appBrand}>
-                  <img src="/icons/leaderboard/trophy-podium.jpg" alt="SkyQuest trophy icon" />
-                  <span>SkyQuest Match</span>
-                </div>
-                <span className={s.appStepHint}>
-                  {step === 3 ? "4 · Rival Alert" : step === 2 ? "3 · Live Jump" : step === 1 ? "2 · Win +250" : "1 · Unranked"}
+            <div className={s.mobileNotch} aria-hidden="true" />
+            <div className={s.mobileScreen}>
+              <div className={s.mobileStatus}>
+                <span>9:41 · Match Arena</span>
+                <span className={s.rolePill} data-tone={hasWon ? (step >= 2 ? "online" : "ping") : "pain"}>
+                  {!hasWon ? "Unranked" : step === 3 ? "Rival mode" : `+${lastDelta} pts!`}
                 </span>
               </div>
 
-              <div className={s.presetRow}>
-                <span className={s.presetLabel}>Game:</span>
-                {GAME_PRESETS.map((it, i) => (
+              {/* LIVE ANIMATED MATCH ARENA + STAR BURST SVG */}
+              <svg
+                key={`arena-${burstKey}-${presetIdx}`}
+                className={s.arenaCanvas}
+                viewBox="0 0 264 134"
+                role="img"
+                aria-label="SkyQuest match result screen showing player score and live star burst celebration"
+              >
+                <rect x="0" y="0" width="264" height="134" fill={activePreset.arenaBg} />
+                {/* subtle pastel arena lanes */}
+                <path d="M0 104 Q132 82 264 104 L264 134 L0 134 Z" fill="#efe6d6" />
+                <path d="M22 108 L242 108" stroke="#fff" strokeWidth="3" strokeDasharray="7 6" opacity="0.8" />
+                <circle cx="34" cy="28" r="14" fill="#dfebf9" opacity="0.6" />
+                <circle cx="232" cy="30" r="16" fill="#e2f2d7" opacity="0.65" />
+
+                {/* Top-left game mode tag */}
+                <rect x="10" y="9" width="112" height="19" rx="9.5" fill="#fff" stroke="#2a2622" strokeWidth="1.2" />
+                <text x="66" y="21.5" textAnchor="middle" fontSize="8.4" fontWeight="800" fill="#2a2622">
+                  {activePreset.mode}
+                </text>
+
+                {/* Top-right live points pill */}
+                <rect x="176" y="9" width="78" height="19" rx="9.5" fill={hasWon ? "#e2f2d7" : "#fce0dc"} stroke="#2a2622" strokeWidth="1.2" />
+                <text x="215" y="21.5" textAnchor="middle" fontSize="8.6" fontWeight="900" fill={hasWon ? "#244019" : "#7c271b"}>
+                  {score.toLocaleString()} pts
+                </text>
+
+                {/* Animated Star Burst when won */}
+                {hasWon ? (
+                  <g transform="translate(132, 68)">
+                    {/* Pulsing golden aura ring */}
+                    <circle r="24" fill="rgba(246, 201, 91, 0.25)">
+                      <animate attributeName="r" values="18;38;24" dur="1.6s" repeatCount="indefinite" />
+                      <animate attributeName="opacity" values="0.85;0.1;0.6" dur="1.6s" repeatCount="indefinite" />
+                    </circle>
+                    {/* Radiating burst rays */}
+                    <g stroke="#b7852b" strokeWidth="1.8" strokeLinecap="round">
+                      <line x1="0" y1="-31" x2="0" y2="-40">
+                        <animate attributeName="opacity" values="0.2;1;0.2" dur="1.2s" repeatCount="indefinite" />
+                      </line>
+                      <line x1="28" y1="-19" x2="36" y2="-24">
+                        <animate attributeName="opacity" values="1;0.2;1" dur="1.2s" repeatCount="indefinite" />
+                      </line>
+                      <line x1="-28" y1="-19" x2="-36" y2="-24">
+                        <animate attributeName="opacity" values="0.2;1;0.2" dur="1.2s" repeatCount="indefinite" />
+                      </line>
+                      <line x1="33" y1="7" x2="42" y2="9">
+                        <animate attributeName="opacity" values="1;0.2;1" dur="1.2s" repeatCount="indefinite" />
+                      </line>
+                      <line x1="-33" y1="7" x2="-42" y2="9">
+                        <animate attributeName="opacity" values="0.2;1;0.2" dur="1.2s" repeatCount="indefinite" />
+                      </line>
+                    </g>
+                    {/* Floating 4-point star sparkles */}
+                    <g fill="#f6c95b" stroke="#2a2622" strokeWidth="0.9">
+                      <polygon points="-44,-26 -42,-20 -36,-18 -42,-16 -44,-10 -46,-16 -52,-18 -46,-20">
+                        <animateTransform attributeName="transform" type="scale" values="0.85;1.12;0.85" dur="1.5s" repeatCount="indefinite" />
+                      </polygon>
+                      <polygon points="44,-26 46,-20 52,-18 46,-16 44,-10 42,-16 36,-18 42,-20">
+                        <animateTransform attributeName="transform" type="scale" values="1.1;0.85;1.1" dur="1.5s" repeatCount="indefinite" />
+                      </polygon>
+                    </g>
+                    {/* Center Victory Medal */}
+                    <circle r="21" fill="#fff3d6" stroke="#2a2622" strokeWidth="2" />
+                    <circle r="15.5" fill="#f6c95b" stroke="#2a2622" strokeWidth="1.2" />
+                    <text x="0" y="4.5" textAnchor="middle" fontSize="13" fontWeight="900" fill="#2a2622">
+                      ★
+                    </text>
+                    {/* Floating +PTS badge */}
+                    <g>
+                      <rect x="-34" y="24" width="68" height="18" rx="9" fill="#e2f2d7" stroke="#244019" strokeWidth="1.3" />
+                      <text x="0" y="36" textAnchor="middle" fontSize="9.2" fontWeight="900" fill="#244019">
+                        +{totalAdded} PTS!
+                      </text>
+                    </g>
+                  </g>
+                ) : (
+                  <g transform="translate(132, 68)">
+                    <circle r="22" fill="#fff" stroke="#a8402f" strokeWidth="1.8" strokeDasharray="4 3" />
+                    <text x="0" y="5" textAnchor="middle" fontSize="16" fontWeight="900" fill="#a8402f">
+                      ?
+                    </text>
+                    <rect x="-64" y="26" width="128" height="18" rx="9" fill="#fce0dc" stroke="#a8402f" strokeWidth="1.2" />
+                    <text x="0" y="38" textAnchor="middle" fontSize="8.6" fontWeight="800" fill="#7c271b">
+                      Match done · Rank unknown
+                    </text>
+                  </g>
+                )}
+              </svg>
+
+              {/* SCORE CONTROLLER BOTTOM SHEET */}
+              <div className={s.bottomSheet}>
+                <div className={s.destChips} role="group" aria-label="Game mode">
+                  {GAME_PRESETS.map((g, i) => (
+                    <button
+                      key={g.label}
+                      type="button"
+                      className={s.destChip}
+                      aria-pressed={presetIdx === i}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handlePreset(i);
+                      }}
+                    >
+                      {g.label}
+                    </button>
+                  ))}
+                </div>
+
+                <div className={s.controllerPlayerStrip}>
+                  <div className={s.playerIdentity}>
+                    <span className={s.playerAvatar} aria-hidden="true">Y</span>
+                    <div className={s.playerMeta}>
+                      <span className={s.playerName}>You · {score.toLocaleString()} pts</span>
+                      <span className={s.playerSub}>
+                        {!hasWon ? "Start score · #42" : `Earned +${totalAdded} pts this session`}
+                      </span>
+                    </div>
+                  </div>
+                  <span className={s.liveRankChip} data-won={hasWon}>
+                    {hasWon ? `#${displayRank}` : "#?"}
+                  </span>
+                </div>
+
+                <div className={s.scoreActionRow}>
                   <button
-                    key={it.label}
                     type="button"
-                    className={s.presetBtn}
-                    aria-pressed={presetIdx === i}
+                    className={s.scoreBtn}
+                    data-kind="win"
                     onClick={(e) => {
                       e.stopPropagation();
-                      handlePreset(i);
+                      handleAddPoints(100);
                     }}
                   >
-                    {it.label}
+                    +100 pts Win
                   </button>
-                ))}
-              </div>
-
-              <div className={s.playerCard}>
-                <div className={s.playerIdentity}>
-                  <span className={s.playerAvatar} aria-hidden="true">Y</span>
-                  <div className={s.playerMeta}>
-                    <span className={s.playerName}>You · {score.toLocaleString()} pts</span>
-                    <span className={s.playerSub}>{activePreset.mode}</span>
-                  </div>
+                  <button
+                    type="button"
+                    className={s.scoreBtn}
+                    data-kind="combo"
+                    data-hot={step === 0 || step === 1}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      handleAddPoints(250);
+                    }}
+                  >
+                    +250 pts Combo ★
+                  </button>
                 </div>
-                <span className={s.playerPoints}>{hasWon ? `#${yourRank}` : "Unranked"}</span>
-              </div>
 
-              <div className={s.actionRow}>
-                <button
-                  type="button"
-                  className={s.winBtn}
-                  data-hot={step === 0 || step === 1}
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    handleWin();
-                  }}
-                >
-                  +250 pts Win →
-                </button>
-
-                {step === 3 && (
-                  <div className={s.scopeToggle} role="group" aria-label="Leaderboard scope">
+                {step === 3 ? (
+                  <div className={s.scopeBar} role="group" aria-label="Leaderboard scope">
                     <button
                       type="button"
-                      className={s.scopeBtn}
+                      className={s.scopeChip}
                       aria-pressed={boardScope === "friends"}
                       onClick={(e) => {
                         e.stopPropagation();
@@ -212,7 +346,7 @@ export function LeaderboardIntroScene({ at, frame, onPick }: LeaderboardScenePro
                     </button>
                     <button
                       type="button"
-                      className={s.scopeBtn}
+                      className={s.scopeChip}
                       aria-pressed={boardScope === "global"}
                       onClick={(e) => {
                         e.stopPropagation();
@@ -222,77 +356,222 @@ export function LeaderboardIntroScene({ at, frame, onPick }: LeaderboardScenePro
                       Global Top
                     </button>
                   </div>
-                )}
-              </div>
-
-              <div className={s.resultBox} data-empty={!hasWon}>
-                {!hasWon ? (
-                  <span className={s.resultPainText}>
-                    ⚠ Who is #1? No idea if I beat friends!
-                  </span>
                 ) : (
-                  <>
-                    <div className={s.resultTop}>
-                      <span className={s.resultHighlight}>
-                        {step >= 2
-                          ? `Rank jumped #7 → #${yourRank}!`
-                          : `Match won! Score jumped 1,420 → ${score.toLocaleString()} pts`}
-                      </span>
-                    </div>
-                    <div className={s.resultStats}>
-                      <span className={s.statChip} data-tone="ok">
-                        +{totalWins * 250} pts added
-                      </span>
-                      <span className={s.statChip} data-hot={step >= 2}>
-                        {step === 3
-                          ? boardScope === "friends"
-                            ? "Showing nearby friends"
-                            : "Showing global leaders"
-                          : `Live rank: #${yourRank}`}
-                      </span>
-                    </div>
-                  </>
+                  <div className={s.controllerHint} data-empty={!hasWon}>
+                    {!hasWon
+                      ? "⚠ Tap +100 Win or +250 Combo to post your score!"
+                      : `✓ Score synced live — watch your rank jump!`}
+                  </div>
                 )}
               </div>
             </div>
           </div>
 
-          {/* RIGHT: Phone Live Leaderboard */}
+          {/* MIDDLE: LIVE RANK SYNC BRIDGE */}
+          <div className={s.signalBridge} aria-hidden="true">
+            <span
+              className={s.signalLabel}
+              data-tone={!hasWon ? "pain" : step === 1 ? "ping" : "ok"}
+            >
+              {!hasWon ? "No sync" : step === 1 ? `+${lastDelta} →` : `← #${displayRank}`}
+            </span>
+            <svg width="48" height="24" viewBox="0 0 48 24">
+              <path
+                d="M 4 12 L 44 12"
+                stroke={!hasWon ? "#c96f62" : step === 1 ? "#b7852b" : "#244019"}
+                strokeWidth="2.2"
+                strokeDasharray="4 3"
+                fill="none"
+              />
+              {hasWon && (
+                <circle
+                  r="3.8"
+                  fill={step === 1 ? "#f6c95b" : "#7ea863"}
+                  stroke="#2a2622"
+                  strokeWidth="1.1"
+                >
+                  <animateMotion
+                    dur="1.3s"
+                    repeatCount="indefinite"
+                    path={step === 1 ? "M 4 12 L 44 12" : "M 44 12 L 4 12"}
+                  />
+                </circle>
+              )}
+            </svg>
+            <span className={s.signalLabel}>
+              {!hasWon ? "Blind" : step === 1 ? "Instant" : step === 2 ? "#42 → #" + displayRank : rivalGap > 0 ? `-${rivalGap} pts` : "#1 Crown"}
+            </span>
+          </div>
+
+          {/* RIGHT SMARTPHONE: LIVE TROPHY PODIUM & RANKING BOARD */}
           <div
-            className={s.phoneFrame}
-            data-focus={focusPhone}
-            data-point-now={focusPhone ? "" : undefined}
-            data-point-under={focusPhone ? "" : undefined}
+            className={s.mobileDevice}
+            data-board="true"
+            data-focus={focusBoard}
+            data-point-now={focusBoard ? "" : undefined}
+            data-point-under={focusBoard ? "" : undefined}
             onClick={() => onPick?.(step === 0 ? 0 : 2)}
           >
-            <div className={s.phoneNotch} aria-hidden="true" />
-            <div className={s.phoneScreen}>
-              <div className={s.phoneHeader}>
-                <span>Live Leaderboard</span>
-                <span>{!hasWon ? "Before · No Ranks" : boardScope === "friends" ? "Friends" : "Global"}</span>
+            <div className={s.mobileNotch} aria-hidden="true" />
+            <div className={s.mobileScreen}>
+              <div className={s.mobileStatus}>
+                <span>9:41 · Live Board</span>
+                <span className={s.rolePill} data-tone={!hasWon ? "pain" : "online"}>
+                  {!hasWon ? "No Ranks" : boardScope === "friends" ? "Friends" : "Global"}
+                </span>
               </div>
 
-              <div className={s.boardArea}>
+              {/* LIVE TROPHY PODIUM SVG (GOLD / SILVER / BRONZE CROWN) */}
+              <svg
+                className={s.podiumCanvas}
+                viewBox="0 0 264 134"
+                role="img"
+                aria-label="Live trophy podium showing gold, silver, and bronze top 3 players"
+              >
+                <rect x="0" y="0" width="264" height="134" fill="#f3f7fc" />
+                <circle cx="132" cy="18" r="56" fill="#fff3d6" opacity="0.35" />
+
+                {/* Top jump banner inside podium */}
+                {hasWon ? (
+                  <g>
+                    <rect x="52" y="7" width="160" height="18" rx="9" fill="#e2f2d7" stroke="#244019" strokeWidth="1.2" />
+                    <text x="132" y="19" textAnchor="middle" fontSize="8.5" fontWeight="900" fill="#244019">
+                      {boardScope === "friends"
+                        ? `▲ Rank jumped #42 → #${displayRank}!`
+                        : `▲ Climbing Global · #${displayRank.toLocaleString()}`}
+                    </text>
+                  </g>
+                ) : (
+                  <g>
+                    <rect x="46" y="7" width="172" height="18" rx="9" fill="#fce0dc" stroke="#a8402f" strokeWidth="1.2" />
+                    <text x="132" y="19" textAnchor="middle" fontSize="8.5" fontWeight="800" fill="#7c271b">
+                      ⚠ Podium locked · No live ranks
+                    </text>
+                  </g>
+                )}
+
+                {/* #2 SILVER PEDESTAL (Left) */}
+                {(() => {
+                  const p2 = podiumTop3[1];
+                  const isYou2 = hasWon && p2?.isYou;
+                  return (
+                    <g transform="translate(22, 58)">
+                      <circle cx="34" cy="6" r="13" fill={isYou2 ? "#e2f2d7" : "#dfebf9"} stroke="#2a2622" strokeWidth="1.5" />
+                      <text x="34" y="10" textAnchor="middle" fontSize="10" fontWeight="900" fill="#1e3568">
+                        {hasWon ? p2?.avatar : "?"}
+                      </text>
+                      <rect
+                        x="2"
+                        y="22"
+                        width="64"
+                        height="54"
+                        rx="8"
+                        fill={isYou2 ? "#e2f2d7" : "#dfebf9"}
+                        stroke={isYou2 ? "#244019" : "#2a2622"}
+                        strokeWidth={isYou2 ? "2" : "1.5"}
+                      />
+                      <text x="34" y="37" textAnchor="middle" fontSize="10.5" fontWeight="900" fill="#1e3568">
+                        #2
+                      </text>
+                      <text x="34" y="50" textAnchor="middle" fontSize="8.8" fontWeight="800" fill="#2a2622">
+                        {hasWon ? p2?.name : "???"}
+                      </text>
+                      <text x="34" y="63" textAnchor="middle" fontSize="7.8" fontWeight="700" fill="#4f473f">
+                        {hasWon ? `${p2?.score.toLocaleString()}` : "---"}
+                      </text>
+                    </g>
+                  );
+                })()}
+
+                {/* #1 GOLD CROWN PEDESTAL (Center) */}
+                {(() => {
+                  const p1 = podiumTop3[0];
+                  const isYou1 = hasWon && p1?.isYou;
+                  return (
+                    <g transform="translate(96, 44)">
+                      <CrownGlyph x={36} y={-5} fill={hasWon ? "#f6c95b" : "#e2d6c6"} />
+                      <circle cx="36" cy="12" r="14" fill={isYou1 ? "#e2f2d7" : "#fff3d6"} stroke="#2a2622" strokeWidth="1.6" />
+                      <text x="36" y="16" textAnchor="middle" fontSize="10.5" fontWeight="900" fill="#6b4910">
+                        {hasWon ? p1?.avatar : "?"}
+                      </text>
+                      <rect
+                        x="0"
+                        y="29"
+                        width="72"
+                        height="61"
+                        rx="9"
+                        fill={isYou1 ? "#e2f2d7" : "#fff3d6"}
+                        stroke={isYou1 ? "#244019" : "#2a2622"}
+                        strokeWidth={isYou1 ? "2.1" : "1.6"}
+                      />
+                      <text x="36" y="45" textAnchor="middle" fontSize="11.5" fontWeight="900" fill="#6b4910">
+                        #1
+                      </text>
+                      <text x="36" y="59" textAnchor="middle" fontSize="9.2" fontWeight="900" fill="#2a2622">
+                        {hasWon ? p1?.name : "???"}
+                      </text>
+                      <text x="36" y="73" textAnchor="middle" fontSize="8" fontWeight="800" fill="#6b4910">
+                        {hasWon ? `${p1?.score.toLocaleString()} pts` : "---"}
+                      </text>
+                    </g>
+                  );
+                })()}
+
+                {/* #3 BRONZE PEDESTAL (Right) */}
+                {(() => {
+                  const p3 = podiumTop3[2];
+                  const isYou3 = hasWon && p3?.isYou;
+                  return (
+                    <g transform="translate(176, 66)">
+                      {isYou3 && (
+                        <circle cx="34" cy="4" r="17" fill="rgba(126, 168, 99, 0.28)">
+                          <animate attributeName="r" values="14;21;14" dur="1.5s" repeatCount="indefinite" />
+                          <animate attributeName="opacity" values="0.8;0.1;0.8" dur="1.5s" repeatCount="indefinite" />
+                        </circle>
+                      )}
+                      <circle cx="34" cy="4" r="12.5" fill={isYou3 ? "#e2f2d7" : "#fde9ef"} stroke={isYou3 ? "#244019" : "#2a2622"} strokeWidth="1.6" />
+                      <text x="34" y="8" textAnchor="middle" fontSize="9.8" fontWeight="900" fill={isYou3 ? "#244019" : "#7b2541"}>
+                        {hasWon ? p3?.avatar : "?"}
+                      </text>
+                      <rect
+                        x="2"
+                        y="20"
+                        width="64"
+                        height="48"
+                        rx="8"
+                        fill={isYou3 ? "#e2f2d7" : "#fde9ef"}
+                        stroke={isYou3 ? "#244019" : "#2a2622"}
+                        strokeWidth={isYou3 ? "2" : "1.5"}
+                      />
+                      <text x="34" y="34" textAnchor="middle" fontSize="10.2" fontWeight="900" fill={isYou3 ? "#244019" : "#7b2541"}>
+                        #3
+                      </text>
+                      <text x="34" y="46" textAnchor="middle" fontSize="8.8" fontWeight="900" fill="#2a2622">
+                        {hasWon ? p3?.name : "???"}
+                      </text>
+                      <text x="34" y="58" textAnchor="middle" fontSize="7.6" fontWeight="700" fill="#4f473f">
+                        {hasWon ? `${p3?.score.toLocaleString()}` : "---"}
+                      </text>
+                    </g>
+                  );
+                })()}
+              </svg>
+
+              {/* RANKING BOARD BOTTOM SHEET */}
+              <div className={s.bottomSheet}>
                 {!hasWon ? (
                   <>
                     <div className={s.boardRow} data-unranked="true">
                       <span className={s.boardLeft}>
-                        <span className={s.rankPill}>?</span>
-                        <span>You</span>
+                        <span className={s.rankPill}>#42</span>
+                        <span>You (Unranked)</span>
                       </span>
                       <span className={s.boardScore}>1,420 pts</span>
                     </div>
                     <div className={s.boardRow}>
                       <span className={s.boardLeft}>
                         <span className={s.rankPill}>?</span>
-                        <span>Maya</span>
-                      </span>
-                      <span className={s.boardScore}>??? pts</span>
-                    </div>
-                    <div className={s.boardRow}>
-                      <span className={s.boardLeft}>
-                        <span className={s.rankPill}>?</span>
-                        <span>Leo</span>
+                        <span>Maya · Leo · Sam</span>
                       </span>
                       <span className={s.boardScore}>??? pts</span>
                     </div>
@@ -302,39 +581,46 @@ export function LeaderboardIntroScene({ at, frame, onPick }: LeaderboardScenePro
                   </>
                 ) : (
                   <>
-                    {visibleRows.map((row) => {
-                      const rank = rankedList.findIndex((p) => p.name === row.name && p.isYou === row.isYou) + 1;
-                      const isRival = step === 3 && !row.isYou && Math.abs(rank - yourRank) === 1;
-                      const medal = rank === 1 ? "🏆" : rank === 2 ? "🥈" : rank === 3 ? "🥉" : "";
-                      return (
-                        <div
-                          key={`${row.name}-${row.isYou ? "you" : "other"}`}
-                          className={s.boardRow}
-                          data-you={row.isYou}
-                          data-rival={isRival}
-                        >
-                          <span className={s.boardLeft}>
-                            <span className={s.rankPill}>#{rank}</span>
-                            <span>
-                              {row.name} {medal}
+                    <div className={s.boardList}>
+                      {visibleRows.map((row) => {
+                        const listRank =
+                          rankedList.findIndex((p) => p.name === row.name && p.isYou === row.isYou) + 1;
+                        const shownRank = row.isYou && boardScope === "global" ? displayRank : listRank;
+                        const isRival = step === 3 && !row.isYou && nextRival?.name === row.name;
+                        const medal = shownRank === 1 ? "👑" : shownRank === 2 ? "🥈" : shownRank === 3 ? "🥉" : "";
+                        return (
+                          <div
+                            key={`${row.name}-${row.isYou ? "you" : "other"}`}
+                            className={s.boardRow}
+                            data-you={row.isYou}
+                            data-rival={isRival}
+                          >
+                            <span className={s.boardLeft}>
+                              <span className={s.rankPill}>#{shownRank}</span>
+                              <span>
+                                {row.name} {medal}
+                              </span>
+                              {row.isYou && <span className={s.youTag}>YOU</span>}
                             </span>
-                          </span>
-                          <span className={s.boardScore}>{row.score.toLocaleString()} pts</span>
-                        </div>
-                      );
-                    })}
+                            <span className={s.boardScore}>{row.score.toLocaleString()} pts</span>
+                          </div>
+                        );
+                      })}
+                    </div>
 
                     {step === 1 && (
-                      <span className={s.solvedBadge}>✓ +250 pts saved — climbing live!</span>
+                      <span className={s.solvedBadge}>✓ +{totalAdded} pts saved — climbing live!</span>
                     )}
                     {step === 2 && (
-                      <span className={s.solvedBadge}>✓ Rank jumped #7 → #{yourRank}!</span>
+                      <span className={s.solvedBadge}>
+                        ✓ Jumped #42 → #{displayRank} onto the podium!
+                      </span>
                     )}
                     {step === 3 && (
                       <div className={s.rivalAlertCard} role="status">
-                        {mayaGap > 0
-                          ? `✓ Beat Maya by ${mayaGap} pts to take #1!`
-                          : "✓ You took #1! Tap +250 to extend your lead!"}
+                        {nextRival && rivalGap > 0
+                          ? `⚡ Beat ${nextRival.name} by ${rivalGap} pts to climb!`
+                          : "👑 You claimed #1! Tap +250 to extend your lead!"}
                       </div>
                     )}
                   </>
