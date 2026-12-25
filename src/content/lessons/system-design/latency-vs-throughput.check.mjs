@@ -110,8 +110,26 @@ ok("flip: cards cover definitions and the trade; next-topic cards", () => {
   const txt = c.map((x) => x.back).join(" ");
   for (const re of [/milliseconds/, /Batching/, /user-facing/, /target/, /Add workers/]) assert.match(txt, re);
 });
-ok("nothing refers to the removed steps", () => {
-  assert.doesNotMatch(JSON.stringify(L), /Little|in flight|p50|p95|p99|percentile|utili[sz]ation|headroom/i);
+ok("upgraded right-panel copy covers Little's Law, tail latency, full forms, and zero raw backticks", () => {
+  const all = JSON.stringify(L);
+  assert.doesNotMatch(all, /`/);
+  for (const re of [
+    /rp-pill/,
+    /rp-flow/,
+    /rp-card/,
+    /Little's Law/,
+    /p50/,
+    /p95/,
+    /p99/,
+    /RPS \(Requests Per Second\)/,
+    /QPS \(Queries Per Second\)/,
+    /RTT \(Round-Trip Time\)/,
+    /SLA \(Service Level Agreement\)/,
+    /SLO \(Service Level Objective\)/,
+    /IOPS \(Input\/Output Operations Per Second\)/,
+    /CPU \(Central Processing Unit\)/,
+  ])
+    assert.match(all, re);
 });
 ok("every objective is on screen", () => {
   const all = JSON.stringify(L);

@@ -32,6 +32,7 @@ import { ExchangeView } from "./ExchangeView";
 import { Board } from "./Board";
 import { subStepsOf } from "./subSteps";
 import { PanelLink } from "@/components/workflow/PanelLink";
+import { sanitizeLessonHtml } from "./sanitizeHtml";
 import { LessonBar } from "./LessonBar";
 import { firstIds } from "./reveal";
 import { PrepSim } from "@/components/sim/PrepSim";
@@ -662,7 +663,7 @@ export function LessonPlayer({
                   <h2 className={styles.promotedTitle}>{point.label}</h2>
                   {point.detail &&
                     (point.html ? (
-                      <div className={styles.promotedBody} dangerouslySetInnerHTML={{ __html: point.detail }} />
+                      <div className={styles.promotedBody} dangerouslySetInnerHTML={{ __html: sanitizeLessonHtml(point.detail) }} />
                     ) : (
                       <p>{point.detail}</p>
                     ))}
@@ -674,12 +675,12 @@ export function LessonPlayer({
                 {s.text.some((p) => p.includes("rp-")) ? (
                   <div className={styles.promotedBody}>
                     {s.text.map((p, k) => (
-                      <div key={k} dangerouslySetInnerHTML={{ __html: p }} />
+                      <div key={k} dangerouslySetInnerHTML={{ __html: sanitizeLessonHtml(p) }} />
                     ))}
                   </div>
                 ) : (
                   s.text.map((p, k) => (
-                    <p key={k} dangerouslySetInnerHTML={{ __html: p }} />
+                    <p key={k} dangerouslySetInnerHTML={{ __html: sanitizeLessonHtml(p) }} />
                   ))
                 )}
                 {subSteps && (
@@ -702,7 +703,7 @@ export function LessonPlayer({
                           </p>
                         ))}
                         {point.detail &&
-                          (point.html ? <div className={styles.subHtml} dangerouslySetInnerHTML={{ __html: point.detail }} /> : <p>{point.detail}</p>)}
+                          (point.html ? <div className={styles.subHtml} dangerouslySetInnerHTML={{ __html: sanitizeLessonHtml(point.detail) }} /> : <p>{point.detail}</p>)}
                         {point.code && (
                           <div className={styles.subCode}>
                             <small>{point.codeLabel}</small>

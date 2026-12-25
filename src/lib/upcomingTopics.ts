@@ -1,20 +1,23 @@
-import { getLesson } from "@/content/lessons";
-import { MENU_HIDDEN, MENU_SOON, ORDERED_TOPIC_SLUGS } from "@/lib/menuLabels";
+import { READY_LESSON_SLUGS } from "@/content/lessons/ready";
+import { MENU_HIDDEN, MENU_LABELS, MENU_SOON, ORDERED_TOPIC_SLUGS } from "@/lib/menuLabels";
 import type { NextTopicOption } from "@/components/lessons/LessonCompleteCard";
 
 export interface OrderedTopicCandidate {
   slug: string;
   title?: string;
+  level?: string;
   ready?: boolean;
 }
 
 /**
  * Picks up to `limit` upcoming topics AFTER `currentSlug` in curriculum order.
+ * Uses `READY_LESSON_SLUGS` (not the static `index.ts` map) so dynamic-only lessons
+ * served from Redis/Postgres still appear in "Jump straight to another topic".
  * Priority:
  *  1) Upcoming (after currentSlug) topics that are NOT yet completed
  *  2) Earlier topics that are NOT yet completed (if user jumped ahead)
  *  3) Upcoming topics after currentSlug (if user finished almost everything)
- * Always excludes `currentSlug`, `MENU_HIDDEN`, `MENU_SOON`, and slugs without a real lesson.
+ * Always excludes `currentSlug`, `MENU_HIDDEN`, `MENU_SOON`, and slugs without a lesson.
  */
 export function getUpcomingTopics({
   currentSlug,
@@ -32,7 +35,7 @@ export function getUpcomingTopics({
   const source: readonly OrderedTopicCandidate[] =
     orderedTopics && orderedTopics.length > 0
       ? orderedTopics
-      : ORDERED_TOPIC_SLUGS.map((slug) => ({ slug, ready: true }));
+      : ORDERED_TOPIC_SLUGS.map((slug) => ({ slug, ready: READY_LESSON_SLUGS.has(slug) }));
 
   const valid = source.filter(
     (t) =>
@@ -40,7 +43,7 @@ export function getUpcomingTopics({
       !MENU_HIDDEN.has(t.slug) &&
       !MENU_SOON.has(t.slug) &&
       t.ready !== false &&
-      Boolean(getLesson(t.slug)),
+      READY_LESSON_SLUGS.has(t.slug),
   );
 
   // Deduplicate while preserving exact curriculum order.
@@ -76,14 +79,12 @@ export function getUpcomingTopics({
   const used = new Set<string>();
   for (const cand of ranked) {
     if (used.has(cand.slug)) continue;
-    const lesson = getLesson(cand.slug);
-    if (!lesson) continue;
     used.add(cand.slug);
     picked.push({
-      slug: lesson.slug,
-      title: cand.title || lesson.title,
-      level: lesson.level,
-      href: hrefFor(lesson.slug),
+      slug: cand.slug,
+      title: cand.title || MENU_LABELS[cand.slug] || cand.slug,
+      level: cand.level || "System Design",
+      href: hrefFor(cand.slug),
     });
     if (picked.length >= limit) break;
   }

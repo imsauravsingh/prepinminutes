@@ -17,6 +17,15 @@ const base = (s: Omit<LessonStep, "show" | "metrics"> & Partial<Pick<LessonStep,
   ...s,
 });
 
+const rpCard = (kind: "what" | "why" | "good" | "bad" | "tip", label: string, body: string) =>
+  `<div class="rp-card" data-kind="${kind}"><small>${label}</small>${body}</div>`;
+const rpFlow = (left: string, right: string, tone: "ok" | "bad" | "warn" | "info" = "info") =>
+  `<div class="rp-flow"><code>${left}</code><span aria-hidden="true">→</span><code${
+    tone === "ok" || tone === "bad" || tone === "warn" ? ` class="rp-out-${tone}"` : ""
+  }>${right}</code></div>`;
+const rpPill = (text: string, tone: "ok" | "bad" | "warn" | "info" = "info") =>
+  `<span class="rp-pill" data-tone="${tone}">${text}</span>`;
+
 /** A small drawing for one side of the infographic: a row of labelled boxes joined by arrows. */
 const pic = (label: string, fill: string, words: string[]) =>
   `<svg viewBox="0 0 440 70" aria-label="${label}">${words
@@ -109,7 +118,7 @@ export const AVAILABILITY_INFOGRAPHIC: InfographicSpec = {
       {
         words: ["rarely", "wrong"],
         chips: [
-          ["Failure rate", "How often it fails or gives a wrong result. MTBF is the time between failures."],
+          ["Failure rate", "How often it fails or gives a wrong result. MTBF (Mean Time Between Failures) is the average uptime between failures."],
           ["Wrong can hide", "The page loads, but the number is wrong. Nobody sees it at once."],
           ["Costs care", "Testing, safe releases, retries and an idempotency key."],
         ],
@@ -180,8 +189,8 @@ export const MTBF_SIM: TraceSim = {
   pace: 3.4,
   tapeWide: true,
   vars: [
-    { id: "mtbf", label: "MTBF: time between failures" },
-    { id: "mttr", label: "MTTR: time to repair" },
+    { id: "mtbf", label: "MTBF (Mean Time Between Failures)" },
+    { id: "mttr", label: "MTTR (Mean Time To Recovery)" },
     { id: "avail", label: "MTBF ÷ (MTBF + MTTR)" },
     { id: "down", label: "Downtime in the year" },
   ],
@@ -190,14 +199,14 @@ export const MTBF_SIM: TraceSim = {
       vars: { mtbf: "720 h", mttr: "—", avail: "—", down: "—" },
       tape: row(""),
       hot: "mtbf",
-      note: "A service runs about <b>720 hours</b> (30 days) between failures. That average is the <b>MTBF</b>, the mean time between failures. About one failure a month.",
+      note: "A service runs about <b>720 hours</b> (30 days) between failures. That average uptime is <b>MTBF (Mean Time Between Failures)</b>—about one failure a month.",
     },
     {
       vars: { mtbf: "720 h", mttr: "1 h", avail: "—", down: "—" },
       tape: ["✕1h", "✕1h", ...row("", 10)],
       tapeHot: 1,
       hot: "mttr",
-      note: "Each failure takes about <b>1 hour</b> to notice, fix and recover. That average is the <b>MTTR</b>, the mean time to repair. Down for one hour, up for 719.",
+      note: "Each failure takes about <b>1 hour</b> to detect, fix, and recover. That average is <b>MTTR (Mean Time To Recovery)</b>. Down for 1 hour, up for 719.",
     },
     {
       vars: { mtbf: "720 h", mttr: "1 h", avail: "720 ÷ 721 = 99.86%", down: "about 12 h" },
@@ -375,7 +384,20 @@ export const availabilityLesson: Lesson = {
       short: "Watch all",
       tag: "PROBLEM",
       title: "Watch the three promises",
-      text: ["A food order can fail in three ways. The app does not open. The work is wrong. The data is gone. Watch each one."],
+      text: [
+        `${rpPill("3 Separate Promises", "info")} When a food-delivery app breaks, it fails in one of three totally different ways: the app will not open (<b>Availability</b>), it charges the wrong amount (<b>Reliability</b>), or your order history vanishes (<b>Durability</b>).`,
+        rpFlow("Up now? → Availability", "Right work? → Reliability · Data safe? → Durability", "info"),
+        rpCard(
+          "tip",
+          "Think of it like…",
+          "A neighborhood cash machine. <b>Availability</b> means the screen is turned on when you walk up. <b>Reliability</b> means it hands you the exact cash you asked for. <b>Durability</b> means your bank balance does not vanish overnight.",
+        ),
+        rpCard(
+          "what",
+          "What to explore on the left",
+          "Switch across <b>Compare</b>, <b>Availability</b>, <b>Reliability</b>, and <b>Durability</b>, then tap the infographic chips below to see what each promise protects and what it costs.",
+        ),
+      ],
       overview: {
         tone: "light",
         title: "When something breaks, which promise broke?",
@@ -411,7 +433,16 @@ export const availabilityLesson: Lesson = {
             flows: [{ from: "user", to: "app", kind: "fail", count: 2, speed: 0.3, label: "no response", labelIcon: "warn" }],
             badges: { app: { text: "down", tone: "bad", icon: "warn" }, db: { text: "data intact", tone: "good", icon: "db" } },
           },
-          text: "The app is down. Nobody can use it, but every record is safe. This is an availability failure: the question is “is it up now?”",
+          html: true,
+          text: [
+            `${rpPill("Availability Failure", "bad")} The app server is offline, so nobody can use it right now—even though every record in the database is completely intact.`,
+            rpFlow("User → App (down)", "No response · Data still safe", "bad"),
+            rpCard(
+              "what",
+              "What broke",
+              "<b>Availability</b> asks one simple question: <i>is it up and answering right now?</i> Here the doors are locked, so availability failed while durability held.",
+            ),
+          ].join(""),
         },
         {
           id: "wrong",
@@ -424,7 +455,16 @@ export const availabilityLesson: Lesson = {
             ],
             badges: { app: { text: "up, but wrong", tone: "warn", icon: "warn" } },
           },
-          text: "The app answers every request, quickly, and the answers are wrong. It is up but not reliable: the question is “does it work correctly over time?”",
+          html: true,
+          text: [
+            `${rpPill("Reliability Failure", "warn")} The app answers every request quickly, so uptime looks like 100%—yet the order total is wrong.`,
+            rpFlow("User → App (up)", "Fast reply, wrong total", "warn"),
+            rpCard(
+              "bad",
+              "Why this failure hides",
+              "<b>Reliability</b> asks: <i>does it do the right work accurately over time?</i> Being up and fast is useless if the bill is wrong or a payment charges twice.",
+            ),
+          ].join(""),
         },
         {
           id: "lost",
@@ -440,12 +480,30 @@ export const availabilityLesson: Lesson = {
               db: { text: "data lost", tone: "bad", icon: "warn" },
             },
           },
-          text: "The service runs perfectly and the stored data is gone. This is a durability failure: the question is “is my data still there?”",
+          html: true,
+          text: [
+            `${rpPill("Durability Failure", "bad")} The app server runs smoothly, but the stored database records are gone.`,
+            rpFlow("App (up) → Data store (lost)", "Saved records vanished", "bad"),
+            rpCard(
+              "bad",
+              "What broke",
+              "<b>Durability</b> asks: <i>is my saved data still there?</i> Once written data vanishes, even a fast, healthy app cannot bring it back.",
+            ),
+          ].join(""),
         },
       ],
       text: [
-        "People say “reliable” for all of it. There are three questions, and each one fails in its own way: <b class='k'>availability</b> (is it up and usable now?), <b class='k'>reliability</b> (does it give correct results over time?) and <b class='k'>durability</b> (is the stored data still there?).",
-        "Tap each state on the same tiny system. Down with data safe. Up but wrong. Up and fast, data gone.",
+        `${rpPill("Up vs Right vs Safe", "info")} Beginners often say “reliable” for everything. Engineers split that into three separate promises: <b>availability</b> (is it up now?), <b>reliability</b> (does it give correct results over time?), and <b>durability</b> (is saved data still there?).`,
+        rpCard(
+          "tip",
+          "Think of it like…",
+          "A restaurant kitchen. <b>Availability</b> is the doors being open. <b>Reliability</b> is getting the exact dish you ordered without mistakes. <b>Durability</b> is the recipe book staying safe even if a stove breaks.",
+        ),
+        rpCard(
+          "what",
+          "Tap all 3 states on the diagram",
+          "Switch between <b>Not available</b>, <b>Not reliable</b>, and <b>Not durable</b> to see how the exact same system can fail one promise while passing the other two.",
+        ),
       ],
       note: {
         type: "tip",
@@ -458,7 +516,20 @@ export const availabilityLesson: Lesson = {
       short: "Compare",
       tag: "TECHNIQUE",
       title: "Same system, three different questions",
-      text: ["Go through it one row at a time.", "Press <b>Next</b> to go row by row."],
+      text: [
+        `${rpPill("Side-by-Side Map", "info")} Interviewers often ask about one of these three words to check whether you mix them up. Walk through the five rows to lock in the question, metric, failure symptom, fix, and real-world example for each.`,
+        rpFlow("Question → Metric", "Failure look → Engineering fix", "ok"),
+        rpCard(
+          "tip",
+          "Think of it like…",
+          "Three different report cards for the same student: <b>showing up to class</b> (Availability), <b>getting exam answers right</b> (Reliability), and <b>never losing your notebook</b> (Durability).",
+        ),
+        rpCard(
+          "what",
+          "Press Next row by row",
+          "Notice how <b>HA (High Availability)</b> keeps the doors open, testing and safe releases keep results accurate, and multi-zone copies plus backups keep data alive.",
+        ),
+      ],
       board: {
         mode: "columns",
         prompt: "Availability vs reliability vs durability",
@@ -468,7 +539,7 @@ export const availabilityLesson: Lesson = {
           guided: true,
           notes: [
             "Three different questions about the same system. An interviewer who asks for one is not asking for the others.",
-            "Availability is a percentage of time (or of requests) that work: the nines. Reliability is how rarely it fails or gives wrong results. Durability is the chance a stored object is not lost.",
+            "Availability is a percentage of time (or of requests) that work: the nines. Reliability is how rarely it fails or gives wrong results, tracked with MTBF (Mean Time Between Failures). Durability is the chance a stored object is not lost.",
             "Unavailable is visible at once. Unreliable can hide: the page loads but the number is wrong. Lost data is only noticed when someone asks for it.",
             "Availability: redundancy and fast recovery. Reliability: testing, safe releases, retries. Durability: copies in other zones, plus backups.",
             "One system can be strong in one and weak in another: an object store may be unreachable for minutes yet lose nothing.",
@@ -523,13 +594,28 @@ export const availabilityLesson: Lesson = {
       badges: { app: { text: "8.76 h down / year", tone: "good", icon: "clock" } },
       metrics: { avail: ["99.9%", "good"], year: ["8.76 h"], month: ["43.8 min"] },
       text: [
-        "<b class='k'>Availability</b> = uptime ÷ (uptime + downtime), often quoted in nines. 99.9% sounds almost perfect, yet it allows <b class='k'>8.76 hours</b> of downtime in a 365-day year.",
-        "Move the target. 99% is 3.65 days a year, 99.99% is 52.6 minutes, 99.999% is 5.26 minutes. <b class='k'>Each extra nine is 10x less downtime</b> and usually much more than 10x the cost, so pick the target from what an hour of downtime costs the business.",
+        `${rpPill("Counting in Nines", "info")} <b>Availability</b> = uptime ÷ (uptime + downtime), quoted in “nines.” <b>99.9%</b> sounds almost perfect, yet in a 365-day year it still allows <b>8.76 hours</b> of downtime.`,
+        rpFlow("99.9% → 8.76 hours/yr", "99.99% → 52.6 minutes/yr", "ok"),
+        rpCard(
+          "tip",
+          "Think of it like…",
+          "A store's allowed closed time per year. Slide the target on the left: <b>99%</b> is <b>3.65 days</b>, <b>99.9%</b> is <b>8.76 hours</b>, <b>99.99%</b> is <b>52.6 minutes</b>, and <b>99.999%</b> is <b>5.26 minutes</b>.",
+        ),
+        rpCard(
+          "why",
+          "Why not chase five nines everywhere?",
+          "<b>Each extra nine is 10x less downtime</b>, yet usually costs far more than 10x in extra servers, multi-region setups, and engineering effort. Pick your target from what an hour of downtime actually costs the business.",
+        ),
+        rpCard(
+          "what",
+          "SLI, SLO, and SLA in plain English",
+          "Teams measure an <b>SLI (Service Level Indicator)</b> like percent of successful requests, set an internal goal called an <b>SLO (Service Level Objective)</b> such as 99.99%, and sign a customer contract called an <b>SLA (Service Level Agreement)</b> with credits if they miss it.",
+        ),
       ],
       note: {
         type: "warn",
         title: "WHAT COUNTS AS DOWN",
-        text: "Planned maintenance counts unless the SLA excludes it. Some teams count failed requests instead of minutes, which suits global services. A target like this later becomes an SLO.",
+        text: "Planned maintenance counts unless the SLA (Service Level Agreement) excludes it. Global teams often count failed requests as their SLI (Service Level Indicator) and turn this target into an SLO (Service Level Objective).",
       },
       changed: ["365-day year", "Per month = a year ÷ 12", "Illustrative targets, not a promise from any provider"],
       config: {
@@ -554,14 +640,24 @@ export const availabilityLesson: Lesson = {
       badges: { s3: { text: "chain 99.7%", tone: "warn", icon: "gauge" } },
       metrics: { avail: ["99.7%", "warn"], year: ["26.3 h"], month: ["2.19 h"] },
       text: [
-        "<b class='k'>In series</b>, every part must work, so availabilities multiply: 0.999 × 0.999 × 0.999 = <b class='k'>99.7%</b>, about 26 hours a year. A chain is weaker than its weakest part.",
-        "<b class='k'>In parallel</b>, any one part is enough, so the failure chances multiply: two 99% parts are both down 1% × 1% = 0.01% of the time, so <b class='k'>99.99%</b>. Switch to parallel and set 2 parts at 99%.",
-        "This assumes the parts fail <b class='k'>independently</b>. Count the one balancer in front: its 99.9% caps the pool at about 99.9%, however many copies sit behind it.",
+        `${rpPill("Series vs Parallel Math", "info")} Real apps chain services together and run spare copies side by side. How you wire parts changes total availability dramatically.`,
+        rpFlow("Series: 0.999 × 0.999 × 0.999", "99.7% (~26.3 h/yr down)", "warn"),
+        rpFlow("Parallel: 1 − (0.01 × 0.01)", "99.99% (~52.6 min/yr down)", "ok"),
+        rpCard(
+          "tip",
+          "Think of it like…",
+          "Airport checkpoints vs. grocery checkout lanes. <b>In series</b> (ID check, bag scan, boarding gate), every part must work—so availabilities multiply and a chain is weaker than its weakest link. <b>In parallel</b> (two lanes side by side), any one part is enough, so failure chances multiply: two 99% parts are both down only 1% × 1% = 0.01% of the time (<b>99.99%</b>).",
+        ),
+        rpCard(
+          "bad",
+          "Watch out for the shared SPOF (Single Point of Failure)",
+          "Parallel math assumes parts fail <b>independently</b>. Switch to parallel, set 2 parts at 99%, then toggle on the single load balancer: one shared 99.9% balancer is a <b>SPOF (Single Point of Failure)</b> that <b>caps the pool</b> near 99.9%, no matter how many servers sit behind it. Real <b>HA (High Availability)</b> removes every single point of failure.",
+        ),
       ],
       note: {
         type: "tip",
         title: "INTERVIEW: A CALLS B AND C",
-        text: "All three at 99.9% in series is about 99.7%. A second copy of B lifts B to 99.9999%, so the chain reaches about 99.8%. Where to place redundancy is the next lesson.",
+        text: "All three at 99.9% in series is about 99.7%. Adding a second copy of B in parallel lifts B to 99.9999%, so the chain reaches about 99.8%. Where to place redundancy is the next lesson.",
       },
       changed: ["Parts assumed to fail independently", "Illustrative availabilities"],
       config: {
@@ -579,14 +675,24 @@ export const availabilityLesson: Lesson = {
       tag: "TECHNIQUE",
       title: "Fail less, or recover faster?",
       text: [
-        "<b class='k'>MTBF</b> is the mean time between failures: the average uptime between one failure and the next. <b class='k'>MTTR</b> is the mean time to repair. Availability = MTBF ÷ (MTBF + MTTR).",
-        "Step through a year. Failing monthly with 1 hour repairs gives 99.86%. Cut the repair to 6 minutes and it is 99.99%, the same as making failures ten times rarer, for far less effort.",
+        `${rpPill("Two Levers for Uptime", "info")} Two clocks govern availability: <b>MTBF (Mean Time Between Failures)</b>—how long a service runs before breaking—and <b>MTTR (Mean Time To Recovery)</b>—how long it takes to notice, fix, and restore it.`,
+        rpFlow("Availability = MTBF ÷ (MTBF + MTTR)", "720 ÷ 720.1 = 99.99%", "ok"),
+        rpCard(
+          "tip",
+          "Think of it like…",
+          "A flat tire on a highway trip. Engineering an indestructible tire (10x higher MTBF) costs a fortune. Keeping a spare tire and fast jack in the trunk so you swap it in <b>6 minutes</b> instead of <b>1 hour</b> (10x lower MTTR) gets you moving again for far less effort.",
+        ),
+        rpCard(
+          "good",
+          "Why shrinking MTTR wins first",
+          "Step through the year on the left. Failing monthly with 1-hour repairs gives <b>99.86%</b> (~12 hours down). Cutting recovery to 6 minutes jumps to <b>99.99%</b> (~1.2 hours down)—the same gain as making failures 10x rarer. Fast health checks, alerts, and automatic failover also keep your <b>RTO (Recovery Time Objective)</b> low.",
+        ),
       ],
       sim: MTBF_SIM,
       note: {
         type: "insight",
         title: "THE CHEAP LEVER",
-        text: "Cut MTTR tenfold and you gain about one nine. Detection (health checks, alerts) and automatic recovery (restart, failover, rollback) are the levers.",
+        text: "Cut MTTR (Mean Time To Recovery) tenfold and you gain about one nine. Fast detection (health checks, alerts) and automatic recovery (restart, failover, rollback) are the levers.",
       },
       learned: 4,
     }),
@@ -608,7 +714,16 @@ export const availabilityLesson: Lesson = {
             ],
             badges: { svc: { text: "saved in 3 zones", tone: "good", icon: "layers" } },
           },
-          text: "Each write is stored in three zones before it counts as saved. Zones have separate power and networks, so one failure hits one copy.",
+          html: true,
+          text: [
+            `${rpPill("1 · Multi-Zone Write", "ok")} Each write is saved in three separate zones before it counts as done.`,
+            rpFlow("Write → Zone A + Zone B + Zone C", "Ack after 3 copies save", "ok"),
+            rpCard(
+              "why",
+              "Why separate zones?",
+              "Zones have independent power, cooling, and networks—so a broken disk or building outage only ever hits one copy.",
+            ),
+          ].join(""),
         },
         {
           id: "lose",
@@ -620,7 +735,16 @@ export const availabilityLesson: Lesson = {
             ],
             badges: { rb: { text: "copy lost", tone: "bad", icon: "warn" } },
           },
-          text: "A disk, a machine or a whole zone fails and one copy is gone. The other two still answer reads. Nothing is lost.",
+          html: true,
+          text: [
+            `${rpPill("2 · Copy Lost", "warn")} A disk, server, or entire zone fails and one copy disappears.`,
+            rpFlow("Zone B fails", "Zone A & C keep serving reads", "ok"),
+            rpCard(
+              "good",
+              "Zero data lost",
+              "The two surviving copies still answer every read. Hardware breaks all the time at scale, and users never feel it.",
+            ),
+          ].join(""),
         },
         {
           id: "rebuild",
@@ -630,7 +754,16 @@ export const availabilityLesson: Lesson = {
             flows: [{ from: "ra", to: "rb", kind: "heavy", count: 1, speed: 0.4, label: "copy again", labelIcon: "rotate" }],
             badges: { rb: { text: "new copy", tone: "warn", icon: "clock" } },
           },
-          text: "The service copies the data from a survivor onto a new disk. Back to three copies before a second failure is likely. Nobody noticed.",
+          html: true,
+          text: [
+            `${rpPill("3 · Auto-Rebuild", "info")} The storage service quietly copies data from a healthy survivor onto a fresh disk.`,
+            rpFlow("Survivor copy → New hardware", "Back to 3 copies automatically", "ok"),
+            rpCard(
+              "why",
+              "Beat the next failure",
+              "Rebuilding fast gets you back to three copies long before a second simultaneous failure is likely—nobody even noticed.",
+            ),
+          ].join(""),
         },
         {
           id: "unreach",
@@ -642,7 +775,16 @@ export const availabilityLesson: Lesson = {
               rb: { text: "data safe: 11 nines", tone: "good", icon: "heart" },
             },
           },
-          text: "The front door is down for ten minutes and the data did not go anywhere. A storage service can be 99.99% available and 11 nines durable: two numbers about two things.",
+          html: true,
+          text: [
+            `${rpPill("4 · Durable ≠ Available", "warn")} The front door is down for ten minutes, yet every saved byte is completely safe on disk.`,
+            rpFlow("Front door down 10 min", "Data still safe (11 nines)", "warn"),
+            rpCard(
+              "tip",
+              "Two numbers for two things",
+              "A cloud object store can be <b>99.99% available</b> and <b>11 nines durable</b> at the same time—temporarily unreachable does not mean lost.",
+            ),
+          ].join(""),
         },
         {
           id: "delete",
@@ -660,19 +802,37 @@ export const availabilityLesson: Lesson = {
               bk: { text: "restore from here", tone: "good", icon: "rotate" },
             },
           },
-          text: "Replication copies a mistake as faithfully as good data. A wrong delete or a corrupting bug reaches every copy. Only backups and versioning bring it back.",
+          html: true,
+          text: [
+            `${rpPill("5 · Bad Delete", "bad")} Replication copies a mistake just as faithfully as good data.`,
+            rpFlow("Wrong delete → All 3 zones", "Restore from isolated backup", "bad"),
+            rpCard(
+              "bad",
+              "Only backups save you from humans",
+              "A wrong delete or corrupting bug wipes every live copy at once. Only separate backups, versioning, and a tested <b>DR (Disaster Recovery)</b> plan bring it back.",
+            ),
+          ].join(""),
         },
       ],
       metrics: { avail: ["99.99%", "good"], year: ["52.6 min"], month: ["4.38 min"], durab: ["11 nines", "good"] },
       text: [
-        "<b class='k'>Durability</b> comes from copies: 3 places in different zones. Tap through the five cases: a write, losing a copy, rebuilding it, the service being unreachable, and a bad delete.",
-        "<b class='k'>Eleven nines</b> (99.999999999%) means about one object lost per 10 million objects every 10,000 years. It is a design target, not a promise.",
-        "Erasure coding gets similar durability with less than 3 full copies. The details are for another lesson.",
+        `${rpPill("11 Nines Durability", "ok")} <b>Durability</b> comes from keeping copies in 3 separate zones and rebuilding fast when hardware dies. Tap all five buttons above the diagram to walk through every failure mode.`,
+        rpFlow("11 nines = 99.999999999%", "~1 in 10 million objects every 10,000 years", "ok"),
+        rpCard(
+          "tip",
+          "Think of it like…",
+          "Keeping copies of your passport in three different cities instead of three folders on one laptop. If one city has a blackout, the other two copies survive—and you immediately send a fresh copy to a third city.",
+        ),
+        rpCard(
+          "what",
+          "Design target, RPO, and erasure coding",
+          "<b>Eleven nines</b> (<b>99.999999999%</b>) means about one object lost per <b>10 million objects every 10,000 years</b>—a <b>design target, not a promise</b>. Erasure coding reaches similar durability with less storage space. In <b>DR (Disaster Recovery)</b> planning, pair durability with <b>RPO (Recovery Point Objective)</b>—the maximum recent data you can afford to lose.",
+        ),
       ],
       note: {
         type: "warn",
         title: "REPLICATION IS NOT A BACKUP",
-        text: "Copies protect against hardware loss. A wrong delete or corruption is copied too. Add backups and versioning against human error.",
+        text: "Copies protect against hardware loss. A wrong delete or corruption is copied too. Add isolated backups and versioning against human error.",
       },
       changed: ["Illustrative example: 99.99% available, 11 nines durable", "3 copies in 3 zones, backups kept separately"],
       learned: 5,
@@ -681,7 +841,15 @@ export const availabilityLesson: Lesson = {
       short: "Sort them",
       tag: "TECHNIQUE",
       title: "Which word matters here?",
-      text: ["Each card is a system or a failure. Put it under the word that matters most.", "Tap a card, then a column."],
+      text: [
+        `${rpPill("Quick Practice", "info")} Each card is a real system or failure from an interview. Sort it into the promise that matters most.`,
+        rpFlow("Up now? → Availability", "Right? → Reliability · Still there? → Durability", "ok"),
+        rpCard(
+          "tip",
+          "Think of it like…",
+          "Diagnosing a customer complaint in one question: <b>cannot reach it</b> (Availability), <b>wrong answer or crash</b> (Reliability), or <b>saved data vanished</b> (Durability). Tap a card, then tap its column.",
+        ),
+      ],
       board: {
         mode: "sort",
         prompt: "Tap a card, then the word it belongs to.",
@@ -753,8 +921,18 @@ export const availabilityLesson: Lesson = {
       tag: "RECAP",
       title: "Say it in an interview",
       text: [
-        "Four sentences answer “what availability would you target and how?” Tap each card to check yourself, then the cards for the numbers.",
-        "Name a target, convert it to minutes, and give one move for each of the three words.",
+        `${rpPill("Interview Blueprint", "ok")} Four crisp sentences answer “what availability would you target and how?” Name a target, convert it to minutes, and give one concrete move for each of the three promises.`,
+        rpFlow("Target & minutes → HA + low MTTR", "Testing & idempotency → Multi-zone durability", "ok"),
+        rpCard(
+          "tip",
+          "Think of it like…",
+          "A 30-second elevator pitch for your architecture: state your <b>SLO (Service Level Objective)</b> in minutes, explain how <b>HA (High Availability)</b> and fast <b>MTTR (Mean Time To Recovery)</b> keep it up, how tests keep it right, and how 3-zone copies plus backups keep data safe.",
+        ),
+        rpCard(
+          "what",
+          "Tap every card to check yourself",
+          "Flip cards <b>1–4</b> for the spoken answer, then flip the <b>Recall</b> cards to lock in the nines table, series/parallel math, <b>MTBF (Mean Time Between Failures)</b> vs <b>MTTR (Mean Time To Recovery)</b>, and 11-nines durability.",
+        ),
       ],
       board: {
         mode: "flip",
@@ -800,7 +978,7 @@ export const availabilityLesson: Lesson = {
             id: "n3",
             text: "Recall: MTBF, MTTR",
             sub: "the formula",
-            back: "Availability = MTBF ÷ (MTBF + MTTR). 10x faster recovery gains about one nine.",
+            back: "Availability = MTBF (Mean Time Between Failures) ÷ (MTBF + MTTR (Mean Time To Recovery)). 10x faster recovery gains about one nine.",
           },
           {
             id: "n4",
@@ -813,7 +991,7 @@ export const availabilityLesson: Lesson = {
       note: {
         type: "next",
         title: "INTERVIEW CHECKLIST",
-        text: "Three different words · nines to minutes · series multiplies, parallel redundancy · MTTR before MTBF · replication is not backup.",
+        text: "Three different words · nines to minutes · series multiplies, parallel redundancy · MTTR (Mean Time To Recovery) before MTBF (Mean Time Between Failures) · replication is not backup.",
       },
       learned: 6,
     }),

@@ -4,6 +4,15 @@ import type { DatabaseFrame, DatabaseLesson, DatabaseTable } from "@/components/
 import type { BoardCard, Lesson, LessonStep } from "@/components/lessons/types";
 import { estimationView } from "@/components/lessons/rules/estimation";
 
+type RpKind = "what" | "why" | "good" | "bad" | "tip";
+type RpTone = "ok" | "bad" | "warn" | "info";
+const rpCard = (kind: RpKind, label: string, body: string) =>
+  `<div class="rp-card" data-kind="${kind}"><small>${label}</small>${body}</div>`;
+const rpFlow = (left: string, right: string, tone: RpTone = "info") =>
+  `<div class="rp-flow"><code>${left}</code><span aria-hidden="true">→</span><code${tone !== "info" ? ` class="rp-out-${tone}"` : ""}>${right}</code></div>`;
+const rpPill = (text: string, tone: RpTone = "info") =>
+  `<span class="rp-pill" data-tone="${tone}">${text}</span>`;
+
 /*
  * Back-of-the-Envelope Estimation (FND). Same URL shortener as the Requirements lesson:
  * 100M new links a month, 100 reads per write, links kept 5 years, ~500 B per link.
@@ -24,29 +33,34 @@ const URL_SHORTENER = { links: 1e8, ratio: 100, size: 500, years: 5, hot: 0.2 };
 
 /** Step 8: estimates to sort. Exported for the checks. */
 export const SANITY_CARDS: BoardCard[] = [
-  { id: "w", text: "40 new links per second", col: "ok", why: "100M ÷ 2.5M seconds in a month = 40. Sensible." },
-  { id: "r", text: "4,000 redirects per second on average", col: "ok", why: "40 writes × 100 reads each. Sensible." },
-  { id: "s", text: "3 TB of links after 5 years", col: "ok", why: "6B links × 500 B = 3 TB. Sensible, before copies." },
+  { id: "w", text: "40 new links per second", col: "ok", why: "100M ÷ 2.5M seconds in a month = 40 writes per second. Sensible." },
+  { id: "r", text: "4,000 redirects per second on average", col: "ok", why: "40 writes × 100 reads each = 4,000 QPS (Queries Per Second). Sensible." },
+  { id: "s", text: "3 TB of links after 5 years", col: "ok", why: "6B links × 500 B (Bytes) = 3 TB (Terabytes). Sensible, before replication copies." },
   {
     id: "pb",
     text: "50 PB of storage",
     col: "off",
-    why: "That's 8 MB per link. A link is a short code and a URL: ~500 B. Off by about 10,000×.",
+    why: "50 PB (Petabytes) would mean ~8 MB (Megabytes) per link. A link is just a short code and a URL: ~500 B (Bytes). Off by about 10,000×.",
   },
   {
     id: "one",
     text: "One app server is enough at peak",
     col: "off",
-    why: "Peak is ~10K req/s and one server takes ~5K. You need at least 2, plus a spare.",
+    why: "Peak is ~10K RPS (Requests Per Second) and one server takes ~5K RPS. You need at least 2, plus 1 spare.",
   },
-  { id: "c", text: "The cache needs about 40 GB", col: "ok", why: "400M reads a day × 20% hot × 500 B. Fits on one machine." },
+  {
+    id: "c",
+    text: "The cache needs about 40 GB",
+    col: "ok",
+    why: "400M reads a day × 20% hot × 500 B (Bytes) = 40 GB (Gigabytes) of RAM (Random Access Memory). Fits on one machine.",
+  },
   {
     id: "bw",
     text: "5 GB/s of traffic out at peak",
     col: "off",
-    why: "10K redirects × 500 B = 5 MB/s, not GB. Someone used 500 KB per response.",
+    why: "10K redirects × 500 B (Bytes) = 5 MB/s (Megabytes Per Second), not 5 GB/s (Gigabytes Per Second). Someone used 500 KB (Kilobytes) per response.",
   },
-  { id: "d", text: "400 million redirects a day", col: "ok", why: "4,000 a second × 100K seconds in a day. Sensible." },
+  { id: "d", text: "400 million redirects a day", col: "ok", why: "4,000 reads a second × 100K seconds in a day. Sensible." },
   {
     id: "y",
     text: "Writes: 10 per day",
@@ -539,8 +553,23 @@ export const estimationLesson: Lesson = {
       tag: "PROBLEM",
       title: "“How many servers do you need?”",
       text: [
-        "You've agreed the requirements: <b>100M new links a month, about 100 reads per link</b>, kept for 5 years.",
-        "Now the interviewer asks how big each part must be. Walk through the estimate one number at a time.",
+        rpPill("PROBLEM · Quick sizing in 2–3 minutes", "info"),
+        rpFlow("100M new links/month + 100 reads each", "Servers, Storage, Cache & Bandwidth", "ok"),
+        rpCard(
+          "what",
+          "What is back-of-the-envelope estimation?",
+          "A quick, rough calculation of how big a system must be — <b>QPS (Queries Per Second)</b>, <b>RPS (Requests Per Second)</b>, storage in <b>GB (Gigabytes)</b> or <b>TB (Terabytes)</b>, <b>RAM (Random Access Memory)</b> for cache, and server count. Nobody expects calculator precision; interviewers want to see you pick sensible numbers and connect them to design choices.",
+        ),
+        rpCard(
+          "tip",
+          "Think of it like…",
+          "Planning food for a wedding. You do not weigh every grain of rice — you estimate <code>200 guests × 2 plates</code>, add a safety buffer for the busy dinner rush, and immediately know whether you need a home kitchen or a catering team.",
+        ),
+        rpCard(
+          "why",
+          "Why do this before drawing boxes?",
+          "Numbers pick the architecture. Knowing whether you have <b>10M DAU (Daily Active Users)</b> or <b>100M MAU (Monthly Active Users)</b> tells you right away if one database machine is enough or if you need sharding, a <b>CDN (Content Delivery Network)</b>, or a cache.",
+        ),
       ],
       overview: {
         tone: "light",
@@ -625,8 +654,23 @@ export const estimationLesson: Lesson = {
       tag: "TECHNIQUE",
       title: "Seven numbers to know by heart",
       text: [
-        "Every estimate is built from a few facts. Learn these and the rest is multiplication.",
-        "Tap each card to check yourself.",
+        rpPill("CORE NUMBERS · Memorize 7, calculate anything", "info"),
+        rpFlow("86,400 s/day ≈ 100K s/day", "Drop 5 zeros to get per-second traffic", "ok"),
+        rpCard(
+          "what",
+          "The 7 building blocks",
+          "Every estimate uses the same handful of facts: seconds in a day (<code>86,400 ≈ 100K</code>), seconds in a month (<code>2.6M ≈ 2.5M</code>), storage jumps of 1,000 from <b>KB (Kilobytes)</b> → <b>MB (Megabytes)</b> → <b>GB (Gigabytes)</b> → <b>TB (Terabytes)</b> → <b>PB (Petabytes)</b>, and hardware speeds for <b>RAM (Random Access Memory)</b>, <b>SSD (Solid-State Drive)</b>, and network hops.",
+        ),
+        rpCard(
+          "tip",
+          "Think of it like…",
+          "Cooking measurements. Once you know <code>1 cup ≈ 250 mL</code> and <code>1 kg = 1,000 g</code>, you can scale any recipe in your head without opening a textbook. Tap each card on the left to test yourself.",
+        ),
+        rpCard(
+          "why",
+          "Why hardware speeds matter",
+          "Reading from <b>RAM (Random Access Memory)</b> takes ~100 nanoseconds, while an <b>SSD (Solid-State Drive)</b> takes ~100 microseconds (1,000× slower, with finite <b>IOPS (Input/Output Operations Per Second)</b>) and a cross-region round trip takes ~100 milliseconds. That speed gap is why caches and <b>CDN (Content Delivery Network)</b> edges exist.",
+        ),
       ],
       board: {
         mode: "flip",
@@ -634,23 +678,43 @@ export const estimationLesson: Lesson = {
         cards: [
           { id: "day", text: "Seconds in a day", sub: "86,400", back: "≈ 100K. Per day ÷ 100K = per second." },
           { id: "month", text: "Seconds in a month", sub: "2.6M", back: "≈ 2.5M. Per month ÷ 2.5M = per second." },
-          { id: "units", text: "1 million × 1 KB", sub: "how much?", back: "1 GB. Then ×1,000 for TB, ×1,000 again for PB." },
+          {
+            id: "units",
+            text: "1 million × 1 KB (Kilobyte)",
+            sub: "how much?",
+            back: "1 GB (Gigabyte). Then ×1,000 for TB (Terabyte), ×1,000 again for PB (Petabyte).",
+          },
           {
             id: "mem",
-            text: "Read from memory",
+            text: "Read from RAM (Random Access Memory)",
             sub: "how long?",
-            back: "≈ 100 ns. A cache hit is about 1 ms over the network.",
+            back: "≈ 100 ns (nanoseconds). A cache hit is about 1 ms (millisecond) over the network.",
           },
-          { id: "ssd", text: "Read from SSD", sub: "how long?", back: "≈ 100 µs. 1,000× slower than memory." },
-          { id: "region", text: "Round trip to another region", sub: "how long?", back: "≈ 100 ms. Why far users feel slow." },
-          { id: "box", text: "One app server", sub: "how many req/s?", back: "≈ 1K–10K simple req/s. Use 5K for a redirect." },
+          {
+            id: "ssd",
+            text: "Read from SSD (Solid-State Drive)",
+            sub: "how long?",
+            back: "≈ 100 µs (microseconds). 1,000× slower than RAM (Random Access Memory).",
+          },
+          {
+            id: "region",
+            text: "Round trip to another region",
+            sub: "how long?",
+            back: "≈ 100 ms (milliseconds). Why far users feel slow without a CDN (Content Delivery Network).",
+          },
+          {
+            id: "box",
+            text: "One app server",
+            sub: "how many RPS (Requests Per Second)?",
+            back: "≈ 1K–10K simple RPS (Requests Per Second). Use 5K for a fast redirect.",
+          },
         ],
       },
       metrics: { rps: ["?", "warn"], storage: ["?", "warn"], cache: ["?", "warn"], servers: ["?", "warn"] },
       note: {
         type: "insight",
         title: "Powers of ten",
-        text: "Thousand, million, billion, trillion = K, M, B, T = KB, MB, GB, TB. Keep everything in these steps of 1,000.",
+        text: "Thousand, million, billion, trillion = K, M, B, T = KB (Kilobytes), MB (Megabytes), GB (Gigabytes), TB (Terabytes), then PB (Petabytes). Keep everything in steps of 1,000.",
       },
       learned: 1,
     }),
@@ -659,8 +723,28 @@ export const estimationLesson: Lesson = {
       tag: "TECHNIQUE",
       title: "Round on purpose, and say it",
       text: [
-        "Exact numbers slow you down and invite arithmetic mistakes. Round to something easy and say you did.",
-        "Go row by row: how much each rounding costs you.",
+        rpPill("ROUNDING · Speed beats fake precision", "ok"),
+        rpFlow("86,400 s/day → 100K s/day", "Drop 5 zeros (~16% error, totally fine)", "ok"),
+        rpCard(
+          "what",
+          "Why 86,400 becomes 100,000",
+          "A day has <code>24 × 60 × 60 = 86,400</code> seconds. Dividing by <code>86,400</code> in your head invites arithmetic errors, while dividing by <code>100,000</code> simply drops 5 zeros. Being off by ~16% never changes whether you need 3 servers or 300.",
+        ),
+        rpCard(
+          "tip",
+          "Think of it like…",
+          "Checking a grocery bill while walking down the aisle. Calling $4.85 “five dollars” lets you total your cart in 3 seconds — close enough to know if $50 covers it. Go row by row on the left to see how tiny each rounding error is.",
+        ),
+        rpCard(
+          "good",
+          "What interviewers love to hear",
+          "Say your rounding out loud: “I will call a day <code>100K</code> seconds and a month <code>2.5M</code> seconds so the math stays clean.” Now it sounds like deliberate engineering, not a slip.",
+        ),
+        rpCard(
+          "bad",
+          "What hurts you",
+          "Spending 4 minutes doing exact long division on inputs like <b>DAU (Daily Active Users)</b> or <b>MAU (Monthly Active Users)</b> that were rough guesses to begin with.",
+        ),
       ],
       board: {
         mode: "columns",
@@ -722,8 +806,28 @@ export const estimationLesson: Lesson = {
         tag: "TECHNIQUE",
         title: "From links a month to servers",
         text: [
-          "<b>Writes:</b> 100M a month ÷ 2.5M seconds = <b>40 per second</b>. <b>Reads:</b> 40 × 100 = <b>4,000 per second</b>.",
-          "Traffic isn't flat, so plan for the peak: about 2.5× the average, ~10K req/s. At 5K per server that's 2 servers, plus 1 spare.",
+          rpPill("TRAFFIC · Average vs Peak RPS", "warn"),
+          rpFlow("4,040 avg RPS × 2.5 peak", "~10K peak RPS → 3 app servers", "ok"),
+          rpCard(
+            "what",
+            "Step-by-step traffic math",
+            "<b>Writes:</b> <code>100M links/month ÷ 2.5M s/month = 40 writes/s</code>. <b>Reads:</b> <code>40 × 100 = 4,000 reads/s</code>. Together that is <code>4,040 RPS (Requests Per Second)</code> on average — also called <b>QPS (Queries Per Second)</b>.",
+          ),
+          rpCard(
+            "why",
+            "Why peak is 2–5× the average",
+            "Users do not click links evenly at 3 AM and 6 PM. Real traffic bunches into busy hours and viral spikes, pushing load to <b>2–5×</b> the daily average (we use <code>2.5×</code> here → <code>~10K peak RPS</code>). Sizing only for average breaks your <b>SLA (Service Level Agreement)</b> right when traffic peaks.",
+          ),
+          rpCard(
+            "tip",
+            "Think of it like…",
+            "A highway bridge. If 24,000 cars cross per day, the average is 1,000 cars/hour — but rush hour sends 3,000 at once. Build for rush hour, plus one extra lane (a spare server) so maintenance or a crash never causes gridlock.",
+          ),
+          rpCard(
+            "good",
+            "Server count + spare",
+            "At <code>5K RPS</code> per app server, <code>10K ÷ 5K = 2 servers</code>. Add <code>+1</code> spare (<b>3 app servers</b>) so a crash or rolling deploy never drops traffic.",
+          ),
         ],
         config: {
           set: {},
@@ -746,8 +850,28 @@ export const estimationLesson: Lesson = {
         tag: "TECHNIQUE",
         title: "How much data, and on how many machines",
         text: [
-          "100M links a month × 12 months × 5 years = <b>6B links</b>. At 500 B each that's <b>3 TB</b>.",
-          "Keep 3 copies so no link is ever lost: <b>9 TB</b>. At 4 TB a machine, 3 machines, one per copy.",
+          rpPill("STORAGE · Raw data × 3 copies", "info"),
+          rpFlow("6B links × 500 B × 3 copies", "9 TB total → 3 DB machines", "ok"),
+          rpCard(
+            "what",
+            "How storage grows over 5 years",
+            "<code>100M links/month × 60 months = 6B links</code>. Each link record (short code + long URL + timestamps) is ~<code>500 B (Bytes)</code>, giving <code>3 TB (Terabytes)</code> for one copy — tiny compared to <b>PB (Petabytes)</b>.",
+          ),
+          rpCard(
+            "why",
+            "Why multiply by 3 copies",
+            "Hard drives and <b>SSD (Solid-State Drive)</b> disks fail. Keeping 3 replicated copies turns <code>3 TB</code> into <code>9 TB (Terabytes)</code> so one dead machine never loses a link. At <code>4 TB</code> per machine, <code>9 ÷ 4 = 2.25</code> → round up to <b>3 DB machines</b>.",
+          ),
+          rpCard(
+            "tip",
+            "Think of it like…",
+            "Backing up family photos. One laptop drive holds <code>3 TB</code>, but keeping a second copy on an external drive and a third in the cloud means you actually provision <code>9 TB</code> so a dead disk never wipes out 5 years of data.",
+          ),
+          rpCard(
+            "bad",
+            "Common storage trap",
+            "Sizing only one raw copy and forgetting replication, indexes, or <b>IOPS (Input/Output Operations Per Second)</b> headroom when disks fill past 80%.",
+          ),
         ],
         config: {
           set: {},
@@ -770,8 +894,23 @@ export const estimationLesson: Lesson = {
         tag: "TECHNIQUE",
         title: "Bandwidth and the 80/20 cache",
         text: [
-          "4,000 reads a second × 100K seconds = <b>400M reads a day</b>. Most clicks go to a few popular links: cache the hot 20%.",
-          "400M × 20% × 500 B = <b>40 GB</b>, which fits on one cache machine. Bandwidth out at peak: 10K × 500 B = only <b>5 MB/s</b>.",
+          rpPill("CACHE & BANDWIDTH · The 80/20 rule", "ok"),
+          rpFlow("400M reads/day × 20% × 500 B", "40 GB RAM cache + 5 MB/s out", "ok"),
+          rpCard(
+            "what",
+            "Why the 80/20 cache rule works",
+            "Clicks are lopsided: roughly <b>20%</b> of links (viral posts, news, brand pages) attract <b>80%</b> of all reads. Caching that hot 20% of a day’s <code>400M</code> reads needs <code>80M × 500 B = 40 GB (Gigabytes)</code> of <b>RAM (Random Access Memory)</b> — fitting on one <code>64 GB</code> cache box with a <b>TTL (Time To Live)</b> to expire cold links.",
+          ),
+          rpCard(
+            "why",
+            "Check network bandwidth too",
+            "At peak, <code>10K replies/s × 500 B = 5 MB/s (Megabytes Per Second)</code>, or <code>40 Mbps (Megabits Per Second)</code> — tiny next to standard <code>1–10 Gbps (Gigabits Per Second)</code> links. (For photos or video, bandwidth dominates and requires a <b>CDN (Content Delivery Network)</b>.)",
+          ),
+          rpCard(
+            "tip",
+            "Think of it like…",
+            "A café barista keeping milk, espresso beans, and oat milk right on the counter instead of walking to the back storeroom for every order. Those 20% of ingredients fulfill 80% of drinks in seconds.",
+          ),
         ],
         config: {
           set: {},
@@ -793,8 +932,23 @@ export const estimationLesson: Lesson = {
       tag: "SOLUTION",
       title: "The whole estimate, line by line",
       text: [
-        "This is what goes on the whiteboard. Six lines, each one a multiplication you can check.",
-        "Reveal one line at a time and try to say the answer before it appears.",
+        rpPill("WHITEBOARD SUMMARY · 6 lines, 2 minutes", "ok"),
+        rpFlow("100M links/mo, 100:1 reads", "10K peak RPS · 9 TB · 40 GB RAM · 3 apps", "ok"),
+        rpCard(
+          "what",
+          "What goes on the whiteboard",
+          "Six quick multiplications an interviewer can verify in seconds: writes (<code>40/s</code>), reads (<code>4,000/s</code>), peak <b>RPS (Requests Per Second)</b> (<code>~10K/s</code>), replicated storage (<code>9 TB (Terabytes)</code>), hot <b>RAM (Random Access Memory)</b> cache (<code>40 GB (Gigabytes)</code>), and app servers (<code>3</code>). Reveal one line at a time on the left and say the answer before it appears.",
+        ),
+        rpCard(
+          "why",
+          "Turn numbers into a design decision",
+          "Never stop at the last number. Conclude out loud: “Storage is small (<code>9 TB</code>), network bandwidth is tiny (<code>5 MB/s</code> or <code>40 Mbps</code>), and reads outnumber writes <code>100:1</code> — so this is a <b>read-caching problem</b>, not a big-data sharding problem.”",
+        ),
+        rpCard(
+          "tip",
+          "Think of it like…",
+          "A doctor reading lab results. The numbers themselves are just inputs — the real value is the diagnosis: “Here is the one bottleneck, and here is the exact architecture to handle it.”",
+        ),
       ],
       board: {
         mode: "columns",
@@ -852,8 +1006,23 @@ export const estimationLesson: Lesson = {
       tag: "TECHNIQUE",
       title: "Catch the estimate that's off by 1000×",
       text: [
-        "The most useful habit: after each number, ask “does that sound real?” Most mistakes are a wrong unit, not wrong maths.",
-        "Sort each estimate: does it make sense for a URL shortener, or is it way off?",
+        rpPill("SANITY CHECK · Catch 1,000× unit slips", "warn"),
+        rpFlow("500 B vs 500 KB", "5 MB/s vs 5 GB/s (off by 1,000×!)", "bad"),
+        rpCard(
+          "what",
+          "Why most mistakes are units, not math",
+          "Almost nobody multiplies <code>4 × 5</code> wrong in an interview. Instead, people mix up <b>B (Bytes)</b> vs <b>KB (Kilobytes)</b>, <b>MB (Megabytes)</b> vs <b>GB (Gigabytes)</b>, <b>TB (Terabytes)</b> vs <b>PB (Petabytes)</b>, or per-second <b>QPS (Queries Per Second)</b> vs per-day totals — creating a 1,000× or 100,000× slip.",
+        ),
+        rpCard(
+          "tip",
+          "Think of it like…",
+          "Buying a flight and seeing $50,000 instead of $500. You do not need a calculator to know a decimal slipped — your gut flags it right away. Sort each estimate on the left into Makes sense or Way off.",
+        ),
+        rpCard(
+          "good",
+          "The 2-second unit habit",
+          "Write the unit next to every single number (<code>B</code>, <code>KB</code>, <code>MB/s</code>, <code>RPS</code>, <code>links/day</code>). If a URL shortener suddenly needs <code>50 PB (Petabytes)</code>, pause and re-check the item size.",
+        ),
       ],
       board: {
         mode: "sort",
@@ -877,8 +1046,23 @@ export const estimationLesson: Lesson = {
       tag: "TECHNIQUE",
       title: "Talk while you calculate",
       text: [
-        "The interviewer grades how you reason, not just the answer. Say every assumption before you use it.",
-        "Every estimate follows the same three moves.",
+        rpPill("INTERVIEW DELIVERY · 3 moves out loud", "info"),
+        rpFlow("1. Assume → 2. Calculate → 3. Check", "Clear, collaborative, done in 2–3 min", "ok"),
+        rpCard(
+          "what",
+          "How to narrate your math",
+          "Interviewers grade how you reason, not silent arithmetic. Follow three moves on every estimate: (1) state assumptions like <b>DAU (Daily Active Users)</b> and item size, (2) round and multiply aloud for <b>QPS (Queries Per Second)</b> and <b>TB (Terabytes)</b>, and (3) sanity-check whether the answer sounds real.",
+        ),
+        rpCard(
+          "tip",
+          "Think of it like…",
+          "A pilot talking through a pre-flight checklist with the co-pilot. Saying each step aloud lets the interviewer nod along or tweak an assumption (“let us assume 10× more traffic”) before you build on it.",
+        ),
+        rpCard(
+          "bad",
+          "What to avoid",
+          "Going silent at the whiteboard for 5 minutes or spending 10 minutes on estimation — cap it at <b>2–3 minutes</b> so you keep plenty of time for the actual architecture.",
+        ),
       ],
       board: {
         mode: "columns",
@@ -910,8 +1094,23 @@ export const estimationLesson: Lesson = {
       tag: "RECAP",
       title: "A template for any system",
       text: [
-        "<b>1.</b> Users or items a day → per second (÷ 100K). <b>2.</b> Reads vs writes. <b>3.</b> Peak (× 2–3). <b>4.</b> Storage = items × size × time × copies. <b>5.</b> Cache = hot 20% of daily reads.",
-        "Then let the numbers pick the design: heavy reads → cache; huge storage → sharding; high peak → more servers behind a load balancer.",
+        rpPill("RECAP · Reusable 5-step sizing template", "ok"),
+        rpFlow("Users → Peak RPS → Storage → Cache → Design", "Numbers pick the architecture", "ok"),
+        rpCard(
+          "what",
+          "The 5-step formula for any system",
+          "<b>1.</b> Daily traffic ÷ <code>100K</code> = average <b>RPS (Requests Per Second)</b> / <b>QPS (Queries Per Second)</b>. <b>2.</b> Split reads vs writes. <b>3.</b> Multiply by <code>2–5×</code> for peak (protecting your <b>SLA (Service Level Agreement)</b>). <b>4.</b> Storage = <code>items × size × time × 3 copies</code> (in <b>GB (Gigabytes)</b> / <b>TB (Terabytes)</b>). <b>5.</b> Cache = hot <code>20%</code> of daily reads in <b>RAM (Random Access Memory)</b> with a <b>TTL (Time To Live)</b>.",
+        ),
+        rpCard(
+          "why",
+          "Let the numbers choose the boxes",
+          "Heavy reads (<code>100:1</code>) → add a cache. Heavy media bandwidth (<b>Mbps (Megabits Per Second)</b> / <b>Gbps (Gigabits Per Second)</b>) → add a <b>CDN (Content Delivery Network)</b>. Huge storage (<b>TB</b>–<b>PB (Petabytes)</b>) or high <b>IOPS (Input/Output Operations Per Second)</b> → shard the database. High peak <b>RPS</b> → scale app servers behind a load balancer.",
+        ),
+        rpCard(
+          "tip",
+          "Think of it like…",
+          "A pocket Swiss Army knife. Whether the interview asks for a URL shortener, Instagram, or Uber, these same 5 lines size the entire system in under 3 minutes.",
+        ),
       ],
       board: {
         mode: "columns",
