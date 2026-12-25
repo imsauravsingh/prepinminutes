@@ -699,8 +699,9 @@ export function StartPreparingWorkspace({
     weightPct: a.weightPct,
     remaining:
       a.total > 0 && a.done >= a.total
-        ? `${a.done} of ${a.total} done ✓`
-        : `${a.done} of ${a.total} done`,
+        ? `${a.done} of ${a.total} planned ✓ · ${a.domainTotal} total`
+        : `${a.done} of ${a.total} planned · ${a.domainTotal} total`,
+    remainingTitle: `${a.total} topics planned for your timeline out of ${a.domainTotal} total topics added in ${a.name}`,
     companyNote:
       a.companyTopics > 0
         ? `${a.companyNames.length === 1 ? a.companyNames[0] : "Company"} focus: ${a.companyTopics} topic${a.companyTopics === 1 ? "" : "s"}`

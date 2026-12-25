@@ -171,10 +171,13 @@ export function planTiming(profile: Row, plan: Row) {
   const totalWeeks = Number(plan?.timelineWeeks ?? profile?.timelineWeeks ?? 0) || 0;
   const elapsedDays = daysSince(plan?.createdAt);
   const daysRemaining = totalWeeks ? Math.max(0, totalWeeks * 7 - elapsedDays) : null;
-  const reserveDays = daysRemaining !== null ? reserveDaysFor(daysRemaining) : 0;
-  const studyDays = daysRemaining !== null ? Math.max(0, daysRemaining - reserveDays) : 0;
+  const budgetDays =
+    daysRemaining === null ? null : daysRemaining > 0 ? daysRemaining : totalWeeks * 7;
+  const reserveDays = budgetDays !== null ? reserveDaysFor(budgetDays) : 0;
+  const studyDays = budgetDays !== null ? Math.max(0, budgetDays - reserveDays) : 0;
+  // Must do is now deadline + role + seniority driven (no longer truncated by weeklyGoalHours).
   const weeklyHours = Number(profile?.weeklyGoalHours ?? 0) || 0;
-  const totalMinutes = daysRemaining !== null && weeklyHours > 0 ? Math.round((weeklyHours * 60 * studyDays) / 7) : null;
+  const totalMinutes: number | null = null;
   return { totalWeeks, elapsedDays, daysRemaining, reserveDays, studyDays, weeklyHours, totalMinutes };
 }
 

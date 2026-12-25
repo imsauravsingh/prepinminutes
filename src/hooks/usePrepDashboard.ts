@@ -94,7 +94,10 @@ export type DashboardArea = {
   weightPct: number;
   topics: PlanTopic[];
   done: number;
+  /** Topics planned (Must do) for the candidate's current timeline. */
   total: number;
+  /** All topics already added in the database for this domain. */
+  domainTotal: number;
   progress: number;
   nextHref: string;
   /** Topics here a target company asks often (0 when no target company is set). */
@@ -331,6 +334,7 @@ export function usePrepDashboard({ profile, activePlan, roleDomainKeys, ready }:
         }));
         const done = areaPlan.mustDone;
         const total = areaPlan.counts.must;
+        const domainTotal = areaPlan.ranked.length;
         const next = areaPlan.next ?? topics[0];
         return {
           slug,
@@ -341,6 +345,7 @@ export function usePrepDashboard({ profile, activePlan, roleDomainKeys, ready }:
           topics,
           done,
           total,
+          domainTotal,
           progress: total ? Math.round((done / total) * 100) : 0,
           nextHref: next?.href ?? `/prepare/${slug}`,
           companyTopics: areaPlan.companyTopicCount,
@@ -370,9 +375,8 @@ export function usePrepDashboard({ profile, activePlan, roleDomainKeys, ready }:
       }
     : null;
 
-  // 6. Today's tasks: sized to the candidate's daily time, this week's focus first.
-  const weeklyHours = Number(profile?.weeklyGoalHours ?? 5) || 5;
-  const minutesPerDay = Math.max(15, Math.round((weeklyHours * 60) / 5));
+  // 6. Today's tasks: steady daily pacing (60 min/day) independent of weeklyGoalHours.
+  const minutesPerDay = 60;
   const focus = String(m?.focusDomain ?? "").toLowerCase();
 
   const freshTasks = useMemo(() => {

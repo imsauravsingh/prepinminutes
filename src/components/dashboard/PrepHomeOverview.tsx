@@ -40,6 +40,8 @@ export type PrepArea = {
   companyNote?: string;
   /** Share of the candidate's overall preparation plan, 0–100. */
   weightPct?: number;
+  /** Optional tooltip explaining planned vs total domain topic counts. */
+  remainingTitle?: string;
 };
 
 export type TodayActivity = {
@@ -428,7 +430,10 @@ export function PrepHomeOverview({
                       </div>
                       <span className="text-xs font-bold text-ink">{a.progress}%</span>
                     </div>
-                    <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] font-medium text-ink-muted">
+                    <p
+                      className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] font-medium text-ink-muted"
+                      title={a.remainingTitle ?? a.remaining}
+                    >
                       {a.remaining}
                       {a.companyNote && (
                         <span className="inline-flex items-center gap-1 rounded-full bg-[#eef0ff] px-2 py-0.5 font-semibold text-[#4338ca]">

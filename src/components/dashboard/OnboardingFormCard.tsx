@@ -161,21 +161,8 @@ function normaliseCodingLanguage(raw: string) {
   return raw;
 }
 
-/** Weekly study time; the stored value is the range midpoint. */
-const HOURS_OPTIONS = [
-  { value: 2.5, label: "2–3 hrs" },
-  { value: 5, label: "4–6 hrs" },
-  { value: 8.5, label: "7–10 hrs" },
-  { value: 12, label: "10+ hrs" },
-];
-const DEFAULT_WEEKLY_HOURS = 5;
-
-/** Closest hours option for a saved value (older profiles default to 6). */
-function nearestHours(value: number) {
-  return HOURS_OPTIONS.reduce((best, o) =>
-    Math.abs(o.value - value) < Math.abs(best.value - value) ? o : best,
-  ).value;
-}
+/** Safe default stored on the profile column while the weekly-hours picker is hidden. */
+const DEFAULT_WEEKLY_HOURS = 8;
 
 function Chip({
   selected,
@@ -295,7 +282,6 @@ export function OnboardingFormCard() {
   const [otherLangOpen, setOtherLangOpen] = useState(false);
   const [otherLangDraft, setOtherLangDraft] = useState("");
   const [timeline, setTimeline] = useState("1 month");
-  const [weeklyHours, setWeeklyHours] = useState(DEFAULT_WEEKLY_HOURS);
   // Optional fields stay tucked away unless the candidate already filled them.
   const [showOptional, setShowOptional] = useState(false);
   const [company, setCompany] = useState("");
@@ -325,13 +311,10 @@ export function OnboardingFormCard() {
 
   const isFresher = experience.startsWith("0 years");
 
-  // "Your time" summary: total prep effort = weeks x hours per week.
+  // "Your time" summary: deadline-first (weekly study hours input hidden; Must do no longer gated by hours).
   const isFlexibleTimeline = timeline === "Not sure yet";
   const timelineWeeks = TIMELINE_OPTIONS.find((t) => t.value === timeline)?.weeks ?? 4;
-  const totalHours = Math.round(timelineWeeks * weeklyHours);
-  const minutesPerDay = Math.round((weeklyHours * 60) / 5 / 5) * 5; // 5 study days a week
-  const isSeniorRole = Number(experience.match(/\d+/)?.[0] ?? 0) >= 5;
-  const isTightPlan = !isFlexibleTimeline && (totalHours < 15 || (isSeniorRole && totalHours < 25));
+  const isTightPlan = !isFlexibleTimeline && timelineWeeks <= 2;
   const roleName = selectedRoleOption === "custom" ? customRole : selectedRoleOption;
   const techGroups = techGroupsForRole(roleName);
   const offeredTechs = new Set(techGroups.flatMap((g) => g.techs.map((t) => t.name)));
@@ -380,9 +363,6 @@ export function OnboardingFormCard() {
           }
           if (res.profile.timelineLabel) {
             setTimeline(normaliseTimeline(String(res.profile.timelineLabel)));
-          }
-          if (typeof res.profile.weeklyGoalHours === "number") {
-            setWeeklyHours(nearestHours(res.profile.weeklyGoalHours));
           }
           if (
             Array.isArray(res.profile.targetCompanies) &&
@@ -503,7 +483,6 @@ export function OnboardingFormCard() {
       setLanguages([]);
       setCodingLanguage(null);
       setTimeline("1 month");
-      setWeeklyHours(DEFAULT_WEEKLY_HOURS);
       setCompany("");
       setResumeFile(null);
       setExistingResumeName(null);
@@ -552,7 +531,7 @@ export function OnboardingFormCard() {
         languages,
         codingLanguage: effectiveCodingLanguage,
         timelineLabel: timeline,
-        weeklyGoalHours: weeklyHours,
+        weeklyGoalHours: DEFAULT_WEEKLY_HOURS,
         targetCompanies,
         jobDescriptionText: jobDescription.trim() || null,
       });
@@ -567,7 +546,7 @@ export function OnboardingFormCard() {
               languages,
               codingLanguage: effectiveCodingLanguage,
               timelineLabel: timeline,
-              weeklyGoalHours: weeklyHours,
+              weeklyGoalHours: DEFAULT_WEEKLY_HOURS,
               targetCompanies,
             }),
           );
@@ -976,43 +955,30 @@ export function OnboardingFormCard() {
               })}
             </div>
           </div>
-          <div className="flex flex-col gap-2.5">
-            <span className={sectionLabel}>
-              How much time can you study per week? <span className="text-brand">*</span>
-            </span>
-            <div role="radiogroup" aria-label="Study time per week" className="flex flex-wrap gap-2">
-              {HOURS_OPTIONS.map((o) => (
-                <Chip key={o.value} selected={weeklyHours === o.value} onClick={() => setWeeklyHours(o.value)} disabled={isSubmitting}>
-                  <Clock className="size-4" aria-hidden="true" />
-                  {o.label}
-                </Chip>
-              ))}
-            </div>
-          </div>
         </div>
 
-        {/* Live estimate */}
+        {/* Live deadline summary (weekly study hours selector hidden) */}
         <div className="grid grid-cols-1 gap-4 rounded-2xl border border-[#fde3d6] bg-[#fff6f1] p-4 sm:p-5 md:grid-cols-2 md:gap-0 md:divide-x md:divide-[#f6dccf]">
           <div className="flex items-start gap-3 md:pr-5">
             <Calendar className="mt-0.5 size-6 shrink-0 text-brand" aria-hidden="true" />
             <div>
               <p className="text-[15px] font-bold text-ink">
-                {isFlexibleTimeline ? "Your flexible study pace" : "Your estimated preparation time"}
+                {isFlexibleTimeline ? "Flexible preparation timeline" : "Your target deadline"}
               </p>
               <p className="mt-0.5 text-[13.5px] text-ink">
                 {isFlexibleTimeline
-                  ? `No deadline set · ~${weeklyHours} hrs/week (${minutesPerDay} min/day, 5 days a week)`
-                  : `≈ ${timelineWeeks} weeks × ${weeklyHours} hrs/week = ~${totalHours} hours total`}
+                  ? "No deadline set — a steady 12-week roadmap you can update anytime"
+                  : `${timelineWeeks} weeks (${timelineWeeks * 7} days) until your target interview`}
               </p>
               <p className="text-[12.5px] text-ink-muted">
                 {isFlexibleTimeline
-                  ? "We’ll pace a balanced 12-week roadmap you can adjust whenever you book an interview."
-                  : `About ${minutesPerDay} min a day, 5 days a week.`}
+                  ? "We’ll include every core topic for your role and level, paced day by day."
+                  : "We’ll organize your core topics across this timeline with revision days at the end."}
               </p>
               {isTightPlan && (
                 <p className="mt-1 flex items-start gap-1.5 text-[12.5px] text-[#b4570f]">
                   <Zap className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />
-                  Tight schedule — we&rsquo;ll focus on core must-do topics first and skip niche deep dives.
+                  Short deadline — start with high-priority fundamentals first.
                 </p>
               )}
             </div>

@@ -280,7 +280,7 @@ export function usePlanOverview() {
     const mustMinutesLeft = areas.reduce((s, a) => s + a.mustMinutesLeft, 0);
     const allTopics = areas.reduce((s, a) => s + a.counts.must + a.counts.maybe + a.counts.skip, 0);
     const skipped = areas.reduce((s, a) => s + a.counts.maybe + a.counts.skip, 0);
-    const perDay = timing.weeklyHours > 0 ? (timing.weeklyHours * 60) / 7 : 0;
+    const perDay = timing.studyDays > 0 ? Math.max(30, Math.round(mustMinutesLeft / timing.studyDays)) : 60;
 
     // 3. Weeks, counted from the plan start.
     // When USE_BACKEND_MILESTONES is ON and backend saved real `weeklyMilestones`, render those
