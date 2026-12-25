@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>PrepInMinutes — Plan %, Ranking Rules &amp; Domain Topic Policy</title>
+  <title>PrepInMinutes — Plan %, Topic Selection Engine &amp; Priority Tagging Policy</title>
   <style>
     :root {
       --bg: #fdfaf6;
@@ -37,12 +37,11 @@
     }
 
     .container {
-      max-width: 1180px;
+      max-width: 1200px;
       margin: 0 auto;
       padding: 28px 20px 64px;
     }
 
-    /* Header */
     .hero {
       background: var(--paper);
       border: 2.5px solid var(--ink);
@@ -74,7 +73,7 @@
       margin: 0;
       color: var(--muted);
       font-size: 14.5px;
-      max-width: 820px;
+      max-width: 860px;
     }
     .kpiRow {
       display: grid;
@@ -100,7 +99,6 @@
       color: var(--muted);
     }
 
-    /* Section cards */
     section.card {
       background: var(--paper);
       border: 2.2px solid var(--ink);
@@ -123,7 +121,6 @@
       color: var(--muted);
     }
 
-    /* Pipeline strip */
     .pipeline {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
@@ -152,7 +149,6 @@
     .pipeStep strong { font-size: 13px; }
     .pipeStep p { margin: 0; color: var(--muted); line-height: 1.35; }
 
-    /* Formulas / rule grid */
     .grid2 {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -191,13 +187,12 @@
       border: 1.6px solid var(--ink);
       background: #fffbe8;
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 12px;
+      font-size: 11.8px;
       overflow-x: auto;
       line-height: 1.45;
       color: var(--ink);
     }
 
-    /* Pastel utilities */
     .butter { background: var(--butter); }
     .sky { background: var(--sky); }
     .mint { background: var(--mint); }
@@ -205,10 +200,9 @@
     .lavender { background: var(--lavender); }
     .coral { background: var(--coral); }
 
-    /* Simulator */
     .simControls {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
       gap: 12px;
       padding: 14px;
       border-radius: 12px;
@@ -225,7 +219,7 @@
       color: var(--muted);
       margin-bottom: 4px;
     }
-    .ctrl select, .ctrl input {
+    .ctrl select {
       width: 100%;
       padding: 7px 10px;
       border-radius: 8px;
@@ -256,7 +250,7 @@
 
     .barRow {
       display: grid;
-      grid-template-columns: 205px 1fr 74px 92px 112px;
+      grid-template-columns: 215px 1fr 82px 92px 132px;
       gap: 10px;
       align-items: center;
       padding: 8px 10px;
@@ -266,7 +260,7 @@
       margin-bottom: 7px;
       font-size: 12.6px;
     }
-    @media (max-width: 720px) {
+    @media (max-width: 780px) {
       .barRow { grid-template-columns: 1fr auto; }
       .barTrackWrap, .barMin, .barTopics { display: none; }
     }
@@ -287,12 +281,11 @@
     .barMin { font-weight: 700; color: var(--muted); text-align: right; font-variant-numeric: tabular-nums; }
     .barTopics { font-weight: 800; color: var(--ok); text-align: right; font-variant-numeric: tabular-nums; }
 
-    /* Tables */
     .tableWrap { overflow-x: auto; }
     table {
       width: 100%;
       border-collapse: collapse;
-      font-size: 12.4px;
+      font-size: 12.3px;
     }
     th, td {
       padding: 8px 9px;
@@ -302,7 +295,7 @@
     }
     th {
       background: #f7f1e8;
-      font-size: 11px;
+      font-size: 10.8px;
       font-weight: 900;
       text-transform: uppercase;
       letter-spacing: 0.04em;
@@ -310,16 +303,6 @@
     }
     td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
     tr:hover td { background: #fffbf4; }
-    .badgeZero {
-      display: inline-block;
-      padding: 1.5px 7px;
-      border-radius: 999px;
-      border: 1.4px solid var(--ink);
-      background: var(--butter);
-      color: var(--warn);
-      font-size: 10.5px;
-      font-weight: 800;
-    }
     .badgeOk {
       display: inline-block;
       padding: 1.5px 7px;
@@ -330,7 +313,27 @@
       font-size: 10.5px;
       font-weight: 800;
     }
-    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11.6px; }
+    .badgeSeed {
+      display: inline-block;
+      padding: 1.5px 7px;
+      border-radius: 999px;
+      border: 1.4px solid var(--ink);
+      background: var(--sky);
+      color: var(--blue);
+      font-size: 10.5px;
+      font-weight: 800;
+    }
+    .badgeMuted {
+      display: inline-block;
+      padding: 1.5px 7px;
+      border-radius: 999px;
+      border: 1.4px solid #bfb3a3;
+      background: #f7f3ed;
+      color: var(--muted);
+      font-size: 10.5px;
+      font-weight: 700;
+    }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11.4px; }
     .footer {
       margin-top: 28px;
       font-size: 12px;
@@ -342,62 +345,111 @@
 <body>
   <div class="container">
     <header class="hero">
-      <span class="tag">PrepInMinutes · Planning Policy &amp; Calculation Spec</span>
-      <h1>% of Overall Plan, Time Budgets &amp; Domain Topic Rules</h1>
+      <span class="tag">PrepInMinutes · Updated Planning Engine &amp; Topic Tagging Spec</span>
+      <h1>% of Plan, 4-Axis Priority Model &amp; Topic Selection Policy</h1>
       <p class="lead">
-        Complete reference explaining how PrepInMinutes computes each domain&apos;s <strong>% of plan</strong>, allocates study minutes, ranks topics into <strong>Must do / If time allows / Skip for now</strong>, and keeps <strong>My Focus</strong>, <strong>Area Header</strong>, and <strong>My Plan</strong> perfectly in sync.
+        Complete reference for how PrepInMinutes decides <strong>which topics appear in <code>Must do</code></strong>, calculates each domain&apos;s <strong>% of overall plan</strong>, derives the <strong>recommended daily pace</strong> from your deadline (no weekly-hours truncation!), and keeps all <strong>23 domains / 4,711 topics</strong> balanced across every seniority tier.
       </p>
       <div class="kpiRow">
-        <div class="kpi butter"><strong>23</strong><span>Published domains in Postgres</span></div>
-        <div class="kpi sky"><strong>4,711</strong><span>Total curriculum topics (excl. hidden)</span></div>
-        <div class="kpi mint"><strong>100%</strong><span>Normalized share sum across active domains</span></div>
-        <div class="kpi peach"><strong>50 / 50</strong><span>Plan weight vs target-company blend</span></div>
-        <div class="kpi lavender"><strong>13 / 23</strong><span>Domains using zero-P0 Beginner fallback</span></div>
+        <div class="kpi butter"><strong>23 / 23</strong><span>Domains pass all guardrails (0 flags)</span></div>
+        <div class="kpi sky"><strong>4,711</strong><span>Total topics (excl. hidden-topics)</span></div>
+        <div class="kpi mint"><strong>0</strong><span>Zero-P0 domains (was 13!)</span></div>
+        <div class="kpi peach"><strong>4 Axes</strong><span>Priority · Difficulty · Trend · YOE</span></div>
+        <div class="kpi lavender"><strong>0</strong><span>EXPERT topics leaked to Freshers</span></div>
       </div>
     </header>
 
     <!-- 1. Pipeline -->
     <section class="card">
-      <h2>1. End-to-End Calculation Pipeline</h2>
-      <p class="secSub">One shared client module (<code>src/lib/prepPlan.ts</code>) drives My Focus, Area Detail, and My Plan so every number matches across screens.</p>
+      <h2>1. Deadline-First Topic Selection Pipeline</h2>
+      <p class="secSub"><code>weeklyGoalHours</code> no longer truncates <code>Must do</code>. Role + seniority determine <strong>what</strong> you must learn; your deadline derives the recommended <strong>min/day pace</strong>.</p>
       <div class="pipeline">
         <div class="pipeStep butter">
           <span class="num">STEP 1</span>
-          <strong>Candidate Setup</strong>
-          <p>Role, experience tier, timeline, weekly hours, tech stack, coding language, target companies, resume &amp; JD.</p>
+          <strong>Setup Profile</strong>
+          <p>Role, 6-tier experience (YOE), target deadline, stack, coding language, optional company, resume &amp; JD.</p>
         </div>
         <div class="pipeStep sky">
           <span class="num">STEP 2</span>
-          <strong>Base Weights</strong>
-          <p>Gemini AI returns <code>domainWeights</code> summing to 1.0 (or deterministic role fallback runs).</p>
-        </div>
-        <div class="pipeStep peach">
-          <span class="num">STEP 3</span>
-          <strong>Filler &amp; Normalize</strong>
-          <p>Unweighted active domains receive <code>min(positiveWeights) / 2</code>, then weights normalize to 1.0.</p>
+          <strong>Domain Share (%)</strong>
+          <p>Role/AI <code>domainWeights</code> + filler + 50/50 matched company blend, normalized to <strong>100%</strong>.</p>
         </div>
         <div class="pipeStep lavender">
+          <span class="num">STEP 3</span>
+          <strong>4-Axis Gate</strong>
+          <p><code>priorityAllowed(yoe)</code> selects <code>P0</code> (Fresher/Entry), <code>P0+P1</code> (Mid), or <code>P0+P1+P2</code> (Senior+).</p>
+        </div>
+        <div class="pipeStep peach">
           <span class="num">STEP 4</span>
-          <strong>Company Blend</strong>
-          <p>If target company data matches, blend <code>50% base + 50% companyShare</code> and re-normalize to 100%.</p>
+          <strong>Rank Topics</strong>
+          <p>Eligible → difficulty fit → company boost → <code>P0/P1/P2</code> → own stack → curriculum order.</p>
         </div>
         <div class="pipeStep mint">
           <span class="num">STEP 5</span>
-          <strong>Time Budget</strong>
-          <p>Subtract revision reserve days, then compute <code>areaMinutes = totalMinutes × share[slug]</code>.</p>
+          <strong>Must do Output</strong>
+          <p>Every eligible topic enters <strong>Must do</strong> (zero silent cuts from tiny hours or expired dates).</p>
         </div>
         <div class="pipeStep coral">
           <span class="num">STEP 6</span>
-          <strong>Rank &amp; Bucket</strong>
-          <p>Sort eligible → level fit → boost → P0/P1/P2 → own stack → order. Fill <strong>Must do</strong>, <strong>Maybe</strong>, <strong>Skip</strong>.</p>
+          <strong>Auto Pace Output</strong>
+          <p><code>min/day = mustMinutesLeft / studyDays</code> (reserves last 1–3 days for mocks &amp; revision).</p>
         </div>
       </div>
     </section>
 
-    <!-- 2. Interactive Simulator -->
+    <!-- 2. Four Orthogonal Axes -->
     <section class="card">
-      <h2>2. Interactive % of Plan &amp; Topic Count Simulator</h2>
-      <p class="secSub">Test any combination using the exact formulas from <code>plan-generate.ts</code> and <code>prepPlan.ts</code> alongside real Postgres domain topic totals.</p>
+      <h2>2. Four Orthogonal Axes (Why Nothing Is Overloaded)</h2>
+      <p class="secSub">Each attribute in Postgres has one clear job so quarterly market shifts never break evergreen seniority rules.</p>
+      <div class="tableWrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Axis</th>
+              <th>Postgres Column(s)</th>
+              <th>Allowed Values</th>
+              <th>Purpose</th>
+              <th>Update Cadence</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>1. Importance</strong></td>
+              <td class="mono">priority</td>
+              <td><code>P0 | P1 | P2</code></td>
+              <td>Evergreen interview value &amp; tier gate</td>
+              <td>Rarely (rubric pass)</td>
+            </tr>
+            <tr>
+              <td><strong>2. Complexity</strong></td>
+              <td class="mono">difficulty</td>
+              <td><code>BEGINNER | INTERMEDIATE | ADVANCED | EXPERT</code></td>
+              <td>Technical depth &amp; Fresher protection</td>
+              <td>Rarely</td>
+            </tr>
+            <tr>
+              <td><strong>3. Market Heat</strong></td>
+              <td class="mono">frequency, weight, trend, trend_expires_at</td>
+              <td>Nullable floats <code>0..1</code> + <code>SURGING | RISING | STABLE | FALLING</code></td>
+              <td>Quarterly 2026–2027 interview demand overlay</td>
+              <td>Quarterly / ad-hoc</td>
+            </tr>
+            <tr>
+              <td><strong>4. Candidate Context</strong></td>
+              <td class="mono">candidate_profiles / preparation_plans</td>
+              <td>6 YOE tiers + role + timeline + companies + stack</td>
+              <td>Read-time filter, % share &amp; daily pace</td>
+              <td>Per candidate plan</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 3. Interactive Simulator -->
+    <section class="card">
+      <h2>3. Interactive Deadline-First Plan Simulator</h2>
+      <p class="secSub">Uses the real post-retag local Postgres counts across all 23 domains. Switch role, experience tier, deadline, or company blend to inspect exact <strong>% of plan</strong>, <strong>Must do topics</strong>, and <strong>recommended daily pace</strong>.</p>
 
       <div class="simControls">
         <div class="ctrl">
@@ -416,29 +468,25 @@
           </select>
         </div>
         <div class="ctrl">
-          <label for="simExp">Experience Tier</label>
+          <label for="simExp">Experience Tier (6 Tiers)</label>
           <select id="simExp">
-            <option value="0">Fresher (0 yrs)</option>
-            <option value="1">Entry / Junior (0–2 yrs)</option>
-            <option value="3" selected>Mid-level (2–5 yrs)</option>
-            <option value="6">Senior (5–8 yrs)</option>
-            <option value="9">Staff / Lead (8–12 yrs)</option>
-            <option value="13">Principal / Architect (12+ yrs)</option>
+            <option value="0">Fresher (0 yrs · P0)</option>
+            <option value="1">Entry / Junior (&lt;2 yrs · P0)</option>
+            <option value="3" selected>Mid-level (2–5 yrs · P0+P1)</option>
+            <option value="6">Senior (5–8 yrs · P0+P1+P2)</option>
+            <option value="9">Staff / Lead (8–12 yrs · P0+P1+P2)</option>
+            <option value="13">Principal / Architect (12+ yrs · P0+P1+P2)</option>
           </select>
         </div>
         <div class="ctrl">
-          <label for="simWeeks">Timeline</label>
+          <label for="simWeeks">Target Deadline</label>
           <select id="simWeeks">
             <option value="2">1–2 weeks (14 days)</option>
             <option value="4" selected>1 month (28 days)</option>
             <option value="8">2 months (56 days)</option>
-            <option value="12">3+ months (84 days)</option>
+            <option value="12">3+ months / Flexible (84 days)</option>
             <option value="24">6 months (168 days)</option>
           </select>
-        </div>
-        <div class="ctrl">
-          <label for="simHours">Weekly Study Hours</label>
-          <input id="simHours" type="number" min="2" max="50" step="1" value="10" />
         </div>
         <div class="ctrl">
           <label for="simCompany">Target Company Blend</label>
@@ -453,120 +501,101 @@
       <div id="simBars"></div>
     </section>
 
-    <!-- 3. Formulas & Policies -->
+    <!-- 4. Retagging Rubric & Guardrails -->
     <section class="card">
-      <h2>3. Core Formulas, Rules &amp; Policies</h2>
-      <p class="secSub">Why every percentage, minute allocation, and planned topic count behaves the way it does.</p>
+      <h2>4. Exact Topic Retagging Rubric &amp; Guardrails (<code>retag-topic-priorities.ts</code>)</h2>
+      <p class="secSub">How every domain (existing 23 or any future domain via <code>--domain &lt;slug&gt;</code>) is scored, tagged, and verified before touching Postgres.</p>
 
       <div class="grid2">
         <div class="ruleBox butter">
-          <h3>A. Domain Share (% of Overall Plan)</h3>
-          <p>Computed in <span class="mono">src/lib/prepPlan.ts → areaShares()</span>:</p>
-          <pre class="code">filler = positiveWeights.length
-  ? Math.min(...positiveWeights) / 2
-  : 1;
-
-base[slug] = planWeights[slug] > 0
-  ? planWeights[slug]
-  : filler;
-normalise(base); // sums to 1.0
-
-// When matched target company data exists:
-share[slug] = 0.5 * base[slug] + 0.5 * companyShare[slug];
-normalise(share); // sums to 1.0
-
-weightPct = Math.round(share[slug] * 100);</pre>
-          <p><strong>Reason:</strong> No role-relevant domain is ever starved to 0%, and target companies meaningfully adjust focus without completely overriding the candidate&apos;s role.</p>
+          <h3>Composite Evergreen Score</h3>
+          <pre class="code">score =
+  sectionBoost      // Fundamentals +0.40 | Int +0.16 | Easy +0.14 | Adv -0.22
++ difficultyBoost   // BEG +0.30 | INT +0.08 | ADV -0.18 | EXP -0.45
++ seedBoost         // optional (freq - 0.55) * 0.45 (10/23 domains)
++ companyBoost      // maxFreq * 0.25 + min(count, 4) * 0.04
++ prereqFanOut      // min(dependentCount, 5) * 0.07
++ keywordBoost      // intro, dns, http, join, closure, big-o... +0.14
++ orderBoost        // (1 - idx / total) * 0.14</pre>
+          <p>Works identically whether a domain has rich seed <code>frequency / weight / trend</code> (10 core domains) or not (13 language/database domains).</p>
         </div>
 
         <div class="ruleBox sky">
-          <h3>B. Reserve Days &amp; Time Budget</h3>
-          <p>Computed in <span class="mono">src/lib/prepPlan.ts → planTiming()</span>:</p>
-          <pre class="code">reserveDays =
-  daysRemaining >= 10 ? 3 :
-  daysRemaining >= 5  ? 1 : 0;
-
-studyDays = Math.max(0, daysRemaining - reserveDays);
-totalMinutes = Math.round((weeklyHours * 60 * studyDays) / 7);
-areaMinutes  = Math.round(totalMinutes * share[slug]);</pre>
-          <p><strong>Reason:</strong> Keeps the final 1–3 days free for revision and mock practice so plans feel realistic instead of cramming new material right before the interview.</p>
+          <h3>Hard Guardrails (0 Flags Required for <code>--apply</code>)</h3>
+          <ul>
+            <li><strong><code>P0</code> quota:</strong> <strong>10–22%</strong> of visible topics (target <strong>17%</strong>).</li>
+            <li><strong><code>P2</code> floor:</strong> Every domain has <strong><code>P2 &gt; 0</code></strong> (target <strong>25%</strong>) for Senior+ depth.</li>
+            <li><strong><code>BEGINNER</code> floor:</strong> At least <strong>4–6 <code>BEGINNER</code></strong> topics per domain (fixed <code>mobile-engineering</code>: <code>0 → 5</code>).</li>
+            <li><strong>No <code>EXPERT</code> in <code>P0</code>:</strong> Demoted to <code>P1</code> / <code>P2</code> so Freshers never hit Staff case studies first.</li>
+            <li><strong><code>MENU_HIDDEN</code> excluded:</strong> 7 hidden slugs set to <code>P2</code> and excluded from <code>P0</code> quota.</li>
+            <li><strong>Legacy <code>P3 → P2</code>:</strong> Explicit mapping prevents silent fallback to DB default <code>P0</code>.</li>
+            <li><strong>Prereq safety:</strong> Never demotes <code>ADVANCED</code> / <code>EXPERT</code> down to <code>BEGINNER</code> (logs warning instead, e.g. <code>mobile-offline-first-crdts</code>).</li>
+          </ul>
         </div>
 
         <div class="ruleBox mint">
-          <h3>C. Topic Ranking Order (6-Step Tie Breaker)</h3>
-          <p>Inside each domain, <span class="mono">buildAreaPlan()</span> sorts topics in this exact order:</p>
-          <ul>
-            <li><strong>1. Eligible first:</strong> matches experience tier OR company-asked OR Beginner fallback.</li>
-            <li><strong>2. Difficulty fit BEFORE priority:</strong> penalizes <code>ADVANCED</code>/<code>EXPERT</code> for &lt;2 yrs and <code>EXPERT</code> for &lt;5 yrs.</li>
-            <li><strong>3. Company boost:</strong> topics frequently asked by matched target companies (only when difficulty fits).</li>
-            <li><strong>4. Priority:</strong> <code>P0</code> (0) → <code>P1</code> (1) → <code>P2</code> (2).</li>
-            <li><strong>5. Own stack match:</strong> candidate&apos;s chosen tech stack beats unrelated frameworks.</li>
-            <li><strong>6. Curriculum order:</strong> section order → category order → topic order.</li>
-          </ul>
+          <h3>Domain Share (% of Plan) &amp; Pace Formula</h3>
+          <pre class="code">filler = min(positiveWeights) / 2
+base[s] = planWeights[s] > 0 ? planWeights[s] : filler
+normalise(base) // sums to 1.0
+
+// When matched target company exists:
+share[s] = 0.5 * base[s] + 0.5 * companyShare[s]
+normalise(share) // sums to 1.0
+
+// Deadline-first pacing (totalMinutes = null for Must do):
+reserveDays = days >= 10 ? 3 : days >= 5 ? 1 : 0
+studyDays   = max(0, days - reserveDays)
+dailyPace   = max(30, round(mustMinutesLeft / studyDays))</pre>
         </div>
 
         <div class="ruleBox peach">
-          <h3>D. Bucketing &amp; Progress Policy</h3>
+          <h3>Future Domain Workflow (Skill &amp; Agent)</h3>
           <ul>
-            <li><strong>Must do (Planned):</strong> Finished topics always stay counted; remaining eligible topics fill <code>areaMinutes</code> in rank order.</li>
-            <li><strong>Minimum 1-topic guarantee:</strong> <code>mustCount === 0</code> always accepts the #1 eligible topic so no domain disappears on tight timelines.</li>
-            <li><strong>If time allows (Maybe):</strong> Next topics fitting up to <strong>75% extra budget</strong> (<code>MAYBE_EXTRA = 0.75</code>).</li>
-            <li><strong>Skip for now:</strong> Remaining lower-priority topics (still accessible under the <strong>All</strong> menu toggle).</li>
-            <li><strong>Progress %:</strong> Measures <strong>done / planned</strong> so finishing your planned list hits <strong>100%</strong>, while the card also displays <strong>total added topics</strong> for full transparency.</li>
-          </ul>
-        </div>
-      </div>
-
-      <div class="grid3" style="margin-top: 14px;">
-        <div class="ruleBox lavender">
-          <h3>Experience Priority Gate</h3>
-          <ul>
-            <li><strong>Fresher / &lt;2 yrs:</strong> <code>P0</code> only (+ Beginner fallback)</li>
-            <li><strong>Mid (2–5 yrs):</strong> <code>P0</code> + <code>P1</code></li>
-            <li><strong>Senior+ (5+ yrs):</strong> <code>P0</code> + <code>P1</code> + <code>P2</code></li>
-          </ul>
-        </div>
-        <div class="ruleBox coral">
-          <h3>Edge-Case Guardrails</h3>
-          <ul>
-            <li><strong>13 zero-P0 domains:</strong> Languages &amp; Databases have <code>P0 = 0</code> → auto-allow <code>BEGINNER</code>.</li>
-            <li><strong>Expired-plan guard:</strong> If <code>daysRemaining === 0</code>, budget uses full plan duration so <code>Must do</code> never collapses to 1 topic.</li>
-            <li><strong>System Design safety:</strong> Always allows <code>BEGINNER</code> Fundamentals ahead of <code>EXPERT P0</code> practice apps.</li>
-            <li><strong>JD/Resume boosts:</strong> Fallback adds <code>+0.08</code> for K8s/cloud, RAG/LLM, or Kafka/Spark keywords.</li>
-          </ul>
-        </div>
-        <div class="ruleBox butter">
-          <h3>Where Counts Are Shown</h3>
-          <ul>
-            <li><strong>My Focus cards:</strong> Top-right <code>X% of plan</code> badge + <code>done of planned · total</code>.</li>
-            <li><strong>Area Detail Header:</strong> <code>{Name} is X% of your overall plan</code>.</li>
-            <li><strong>My Plan → By Domain:</strong> Matching <code>X% of plan</code> pill + planned count &amp; hours.</li>
+            <li><strong>Skill:</strong> <code>.agents/skills/topic-priority-tagging/SKILL.md</code></li>
+            <li><strong>Agent:</strong> <code>.agents/agents/topic-priority-tagger.md</code></li>
+            <li><strong>1. Dry run:</strong> <code>npx tsx scripts/retag-topic-priorities.ts --domain &lt;slug&gt; --dry-run</code></li>
+            <li><strong>2. Review:</strong> Inspect <code>tmp/retag-report.json</code> &amp; tune <code>DOMAIN_OVERRIDES</code></li>
+            <li><strong>3. Apply local:</strong> <code>--apply</code> (auto rollback backup in <code>tmp/retag-backup-*.json</code>)</li>
+            <li><strong>4. Invalidate cache:</strong> Clear Redis <code>cache:curriculum:*</code> &amp; bump <code>HIERARCHY_CACHE_PREFIX</code> (now <code>v44</code>)</li>
+            <li><strong>5. Neon Cloud:</strong> Only after explicit approval (<code>--allow-remote</code>).</li>
           </ul>
         </div>
       </div>
     </section>
 
-    <!-- 4. Fallback Role Weights -->
+    <!-- 5. Verified 8-Persona Simulation -->
     <section class="card">
-      <h2>4. Deterministic Role Weight Matrix (Fallback When AI Is Off)</h2>
-      <p class="secSub">Defined in <span class="mono">prepinminutes-backend/src/routes/plan-generate.ts → buildRoleAwareDomainWeights()</span>. Gemini AI can adjust these dynamically using resume, JD, and target companies.</p>
+      <h2>5. Verified 8-Persona Simulation (Post-Retag Local Postgres)</h2>
+      <p class="secSub">Asserted across all 6 onboarding YOE tiers: <strong><code>zeroDomains = 0</code></strong>, <strong><code>expertInFresher = 0</code></strong>.</p>
       <div class="tableWrap">
-        <table id="roleTable">
+        <table>
           <thead>
             <tr>
-              <th>Role</th>
-              <th>Primary Weights (before JD/resume +0.08 boost &amp; normalization)</th>
+              <th>Persona</th>
+              <th>YOE Tier</th>
+              <th>Allowed</th>
+              <th>Eligible <code>Must do</code> Counts (Beginner / Expert in parens)</th>
             </tr>
           </thead>
-          <tbody></tbody>
+          <tbody>
+            <tr><td><strong>1. Fresher SDE</strong></td><td>0 yrs</td><td><code>P0</code></td><td class="mono">dsa:9(9B/0E) · sd:17(17B/0E) · lld:20(12B/0E) · db:34(30B/0E) · beh:27(19B/0E)</td></tr>
+            <tr><td><strong>2. Entry Backend</strong></td><td>1 yr</td><td><code>P0</code></td><td class="mono">sd:17(17B/0E) · be:28(23B/0E) · db:34(30B/0E) · dsa:9(9B/0E) · lld:20(12B/0E) · beh:27(19B/0E)</td></tr>
+            <tr><td><strong>3. Mid Backend</strong></td><td>3 yrs</td><td><code>P0+P1</code></td><td class="mono">sd:63(21B/3E) · be:121(23B/0E) · db:150(42B/0E) · dsa:38(11B/0E) · lld:90(12B/0E) · beh:118(28B/0E)</td></tr>
+            <tr><td><strong>4. Senior Fullstack</strong></td><td>6 yrs</td><td><code>P0+P1+P2</code></td><td class="mono">sd:88(21B/12E) · fe:248(27B/0E) · be:162(23B/0E) · db:200(42B/0E) · dsa:51(11B/2E) · beh:156(28B/4E)</td></tr>
+            <tr><td><strong>5. Fresher Mobile</strong></td><td>0 yrs</td><td><code>P0</code></td><td class="mono">mobile:6(5B/0E) · sd:17(17B/0E) · dsa:9(9B/0E) · beh:27(19B/0E)</td></tr>
+            <tr><td><strong>6. Staff DevOps / Cloud</strong></td><td>9 yrs</td><td><code>P0+P1+P2</code></td><td class="mono">cloud:249(29B/4E) · sd:88(21B/12E) · db:200(42B/0E) · beh:156(28B/4E)</td></tr>
+            <tr><td><strong>7. Mid AI / GenAI</strong></td><td>3 yrs</td><td><code>P0+P1</code></td><td class="mono">ai-sd:75(11B/2E) · sd:63(21B/3E) · be:121(23B/0E) · db:150(42B/0E)</td></tr>
+            <tr><td><strong>8. Architect</strong></td><td>13 yrs</td><td><code>P0+P1+P2</code></td><td class="mono">sd:88(21B/12E) · cloud:249(29B/4E) · db:200(42B/0E) · lld:120(12B/0E) · ai-sd:100(11B/3E)</td></tr>
+          </tbody>
         </table>
       </div>
     </section>
 
-    <!-- 5. Real DB Inventory -->
+    <!-- 6. Post-Retag 23-Domain Inventory -->
     <section class="card">
-      <h2>5. Real Database Topic Inventory (All 23 Domains)</h2>
-      <p class="secSub">Snapshot queried directly from local Postgres (<code>localhost:5432/prepinminutes</code>) excluding <code>hidden-topics</code>. Total: <strong>4,711 topics</strong>.</p>
+      <h2>6. Live Post-Retag 23-Domain Inventory (Local Postgres · 4,711 Topics)</h2>
+      <p class="secSub">All 23 domains pass every guardrail (<strong>0 flags</strong>). Trend seeds populated on the 9 domains whose slugs matched seed <code>trend</code> metadata (233 trend-tagged topics).</p>
       <div class="tableWrap">
         <table id="domainTable">
           <thead>
@@ -576,12 +605,14 @@ areaMinutes  = Math.round(totalMinutes * share[slug]);</pre>
               <th class="num">Total</th>
               <th class="num">P0</th>
               <th class="num">P1</th>
+              <th class="num">P2</th>
               <th class="num">Beg</th>
               <th class="num">Int</th>
               <th class="num">Adv</th>
               <th class="num">Exp</th>
               <th class="num">Hours</th>
-              <th>Eligibility Rule</th>
+              <th>Trend Seed</th>
+              <th>Guardrail</th>
             </tr>
           </thead>
           <tbody></tbody>
@@ -589,55 +620,55 @@ areaMinutes  = Math.round(totalMinutes * share[slug]);</pre>
       </div>
     </section>
 
-    <!-- 6. Source File Map -->
+    <!-- 7. File Map -->
     <section class="card">
-      <h2>6. Source-of-Truth File Map</h2>
+      <h2>7. Source-of-Truth File Map</h2>
       <div class="tableWrap">
         <table>
-          <thead>
-            <tr><th>Responsibility</th><th>File</th></tr>
-          </thead>
+          <thead><tr><th>Responsibility</th><th>Path</th></tr></thead>
           <tbody>
-            <tr><td>Shared share %, timing, ranking &amp; bucketing engine</td><td class="mono">src/lib/prepPlan.ts</td></tr>
-            <tr><td>My Focus dashboard hook (<code>weightPct</code>, <code>total</code>, <code>domainTotal</code>)</td><td class="mono">src/hooks/usePrepDashboard.ts</td></tr>
-            <tr><td>My Focus domain card UI (<code>X% of plan</code> + <code>planned · total</code>)</td><td class="mono">src/components/dashboard/PrepHomeOverview.tsx</td></tr>
-            <tr><td>My Focus data mapper</td><td class="mono">src/components/dashboard/StartPreparingWorkspace.tsx</td></tr>
-            <tr><td>Area header &amp; detail share calculation</td><td class="mono">src/components/prepare/AreaHeader.tsx · src/hooks/useAreaDetail.ts</td></tr>
-            <tr><td>My Plan → By Domain share badge</td><td class="mono">src/components/preparation-plan/PlanOverviewWorkspace.tsx · src/hooks/usePlanOverview.ts</td></tr>
-            <tr><td>AI plan generation &amp; role fallback weights</td><td class="mono">prepinminutes-backend/src/routes/plan-generate.ts</td></tr>
+            <tr><td>Shared share %, deadline timing, ranking &amp; bucketing</td><td class="mono">src/lib/prepPlan.ts</td></tr>
+            <tr><td>My Focus hook (<code>weightPct</code>, <code>total</code>, <code>domainTotal</code>)</td><td class="mono">src/hooks/usePrepDashboard.ts</td></tr>
+            <tr><td>My Focus card UI (<code>X% of plan</code> + <code>planned · total</code>)</td><td class="mono">src/components/dashboard/PrepHomeOverview.tsx</td></tr>
+            <tr><td>Deadline-first onboarding form (weekly hours hidden)</td><td class="mono">src/components/dashboard/OnboardingFormCard.tsx</td></tr>
+            <tr><td>Hierarchy cache key (bumped to <code>v44</code>)</td><td class="mono">src/hooks/useCurriculum.ts</td></tr>
+            <tr><td>My Plan auto-pace calculation (<code>mustMinutesLeft / studyDays</code>)</td><td class="mono">src/hooks/usePlanOverview.ts</td></tr>
+            <tr><td>Additive nullable columns migration (<code>--allow-remote</code> gated)</td><td class="mono">prepinminutes-backend/scripts/apply-topic-signals-columns.ts</td></tr>
+            <tr><td>Reusable 23-domain &amp; <code>--domain</code> retagger</td><td class="mono">prepinminutes-backend/scripts/retag-topic-priorities.ts</td></tr>
+            <tr><td>Reusable Skill &amp; Subagent</td><td class="mono">.agents/skills/topic-priority-tagging/SKILL.md · .agents/agents/topic-priority-tagger.md</td></tr>
           </tbody>
         </table>
       </div>
     </section>
 
-    <p class="footer">PrepInMinutes · Internal Plan Policy &amp; Weighting Reference · Snapshot generated from real repo code &amp; Postgres catalog</p>
+    <p class="footer">PrepInMinutes · Updated post-Phase 3 local Postgres retag (4,711 topics · 0 guardrail flags · Neon Cloud pending approval)</p>
   </div>
 
   <script>
     const DOMAINS = [
-      { slug: "javascript", name: "JavaScript", total: 302, p0: 0, p1: 302, beg: 40, intm: 182, adv: 62, exp: 18, total_min: 7770 },
-      { slug: "java", name: "Java", total: 300, p0: 0, p1: 300, beg: 39, intm: 162, adv: 78, exp: 21, total_min: 8060 },
-      { slug: "python", name: "Python", total: 294, p0: 0, p1: 294, beg: 40, intm: 161, adv: 73, exp: 20, total_min: 7870 },
-      { slug: "csharp", name: "C# & .NET", total: 287, p0: 0, p1: 287, beg: 40, intm: 155, adv: 72, exp: 20, total_min: 7680 },
-      { slug: "nodejs", name: "Node.js", total: 273, p0: 0, p1: 273, beg: 32, intm: 155, adv: 66, exp: 20, total_min: 7350 },
-      { slug: "go", name: "Go", total: 269, p0: 0, p1: 269, beg: 36, intm: 139, adv: 76, exp: 18, total_min: 7260 },
-      { slug: "typescript", name: "TypeScript", total: 269, p0: 0, p1: 269, beg: 42, intm: 159, adv: 50, exp: 18, total_min: 7030 },
-      { slug: "react", name: "React", total: 261, p0: 0, p1: 261, beg: 40, intm: 147, adv: 54, exp: 20, total_min: 6830 },
-      { slug: "php", name: "PHP", total: 260, p0: 0, p1: 260, beg: 38, intm: 145, adv: 59, exp: 18, total_min: 6810 },
-      { slug: "angular", name: "Angular", total: 253, p0: 0, p1: 253, beg: 38, intm: 147, adv: 48, exp: 20, total_min: 6520 },
-      { slug: "nextjs", name: "Next.js", total: 253, p0: 0, p1: 253, beg: 30, intm: 139, adv: 68, exp: 16, total_min: 6840 },
-      { slug: "vue", name: "Vue", total: 251, p0: 0, p1: 251, beg: 28, intm: 155, adv: 50, exp: 18, total_min: 6580 },
-      { slug: "cloud-devops", name: "Cloud, DevOps & SRE", total: 249, p0: 30, p1: 219, beg: 26, intm: 161, adv: 58, exp: 4, total_min: 7230 },
-      { slug: "frontend-engineering", name: "Frontend & Web Architecture", total: 248, p0: 25, p1: 223, beg: 27, intm: 105, adv: 116, exp: 0, total_min: 7610 },
-      { slug: "databases", name: "Databases", total: 200, p0: 0, p1: 200, beg: 42, intm: 121, adv: 37, exp: 0, total_min: 5670 },
-      { slug: "backend-engineering", name: "Backend & Runtime Engineering", total: 162, p0: 21, p1: 141, beg: 23, intm: 97, adv: 42, exp: 0, total_min: 5195 },
-      { slug: "behavioral-leadership", name: "Behavioral & Leadership", total: 156, p0: 21, p1: 135, beg: 28, intm: 94, adv: 29, exp: 5, total_min: 3755 },
-      { slug: "low-level-design", name: "Low-Level Design", total: 120, p0: 19, p1: 97, beg: 12, intm: 56, adv: 52, exp: 0, total_min: 3890 },
-      { slug: "ai-system-design", name: "AI / GenAI System Design", total: 100, p0: 17, p1: 81, beg: 11, intm: 20, adv: 66, exp: 3, total_min: 2405 },
-      { slug: "system-design", name: "System Design", total: 88, p0: 24, p1: 50, beg: 19, intm: 25, adv: 32, exp: 12, total_min: 2500 },
-      { slug: "dsa", name: "Coding & Algorithms (DSA)", total: 51, p0: 30, p1: 21, beg: 11, intm: 21, adv: 17, exp: 2, total_min: 1970 },
-      { slug: "mobile-engineering", name: "Mobile Engineering", total: 35, p0: 21, p1: 14, beg: 0, intm: 17, adv: 18, exp: 0, total_min: 1590 },
-      { slug: "data-engineering", name: "Data Engineering", total: 30, p0: 22, p1: 8, beg: 2, intm: 10, adv: 16, exp: 2, total_min: 725 }
+      { slug: "javascript", name: "JavaScript", total: 302, p0: 51, p1: 175, p2: 76, beg: 40, intm: 182, adv: 62, exp: 18, has_trend: 0, total_min: 7770 },
+      { slug: "java", name: "Java", total: 300, p0: 51, p1: 174, p2: 75, beg: 39, intm: 162, adv: 78, exp: 21, has_trend: 0, total_min: 8060 },
+      { slug: "python", name: "Python", total: 294, p0: 50, p1: 170, p2: 74, beg: 40, intm: 161, adv: 73, exp: 20, has_trend: 0, total_min: 7870 },
+      { slug: "csharp", name: "C# & .NET", total: 287, p0: 49, p1: 166, p2: 72, beg: 40, intm: 155, adv: 72, exp: 20, has_trend: 0, total_min: 7680 },
+      { slug: "nodejs", name: "Node.js", total: 273, p0: 46, p1: 159, p2: 68, beg: 32, intm: 155, adv: 66, exp: 20, has_trend: 0, total_min: 7350 },
+      { slug: "go", name: "Go", total: 269, p0: 46, p1: 156, p2: 67, beg: 36, intm: 139, adv: 76, exp: 18, has_trend: 0, total_min: 7260 },
+      { slug: "typescript", name: "TypeScript", total: 269, p0: 46, p1: 156, p2: 67, beg: 42, intm: 159, adv: 50, exp: 18, has_trend: 0, total_min: 7030 },
+      { slug: "react", name: "React", total: 261, p0: 44, p1: 152, p2: 65, beg: 40, intm: 147, adv: 54, exp: 20, has_trend: 0, total_min: 6830 },
+      { slug: "php", name: "PHP", total: 260, p0: 44, p1: 151, p2: 65, beg: 38, intm: 145, adv: 59, exp: 18, has_trend: 0, total_min: 6810 },
+      { slug: "angular", name: "Angular", total: 253, p0: 43, p1: 147, p2: 63, beg: 38, intm: 147, adv: 48, exp: 20, has_trend: 0, total_min: 6520 },
+      { slug: "nextjs", name: "Next.js", total: 253, p0: 43, p1: 147, p2: 63, beg: 30, intm: 139, adv: 68, exp: 16, has_trend: 0, total_min: 6840 },
+      { slug: "vue", name: "Vue", total: 251, p0: 43, p1: 145, p2: 63, beg: 28, intm: 155, adv: 50, exp: 18, has_trend: 0, total_min: 6580 },
+      { slug: "cloud-devops", name: "Cloud, DevOps & SRE", total: 249, p0: 43, p1: 144, p2: 62, beg: 29, intm: 160, adv: 56, exp: 4, has_trend: 31, total_min: 7230 },
+      { slug: "frontend-engineering", name: "Frontend & Web Architecture", total: 248, p0: 43, p1: 143, p2: 62, beg: 27, intm: 106, adv: 115, exp: 0, has_trend: 0, total_min: 7610 },
+      { slug: "databases", name: "Databases", total: 200, p0: 34, p1: 116, p2: 50, beg: 42, intm: 121, adv: 37, exp: 0, has_trend: 0, total_min: 5670 },
+      { slug: "backend-engineering", name: "Backend & Runtime Engineering", total: 162, p0: 28, p1: 93, p2: 41, beg: 23, intm: 99, adv: 40, exp: 0, has_trend: 1, total_min: 5195 },
+      { slug: "behavioral-leadership", name: "Behavioral & Leadership", total: 156, p0: 27, p1: 91, p2: 38, beg: 28, intm: 94, adv: 30, exp: 4, has_trend: 22, total_min: 3755 },
+      { slug: "low-level-design", name: "Low-Level Design", total: 120, p0: 20, p1: 70, p2: 30, beg: 12, intm: 57, adv: 51, exp: 0, has_trend: 35, total_min: 3890 },
+      { slug: "ai-system-design", name: "AI / GenAI System Design", total: 100, p0: 17, p1: 58, p2: 25, beg: 11, intm: 20, adv: 66, exp: 3, has_trend: 28, total_min: 2405 },
+      { slug: "system-design", name: "System Design", total: 88, p0: 17, p1: 46, p2: 25, beg: 21, intm: 24, adv: 31, exp: 12, has_trend: 62, total_min: 2500 },
+      { slug: "dsa", name: "Coding & Algorithms (DSA)", total: 51, p0: 9, p1: 29, p2: 13, beg: 11, intm: 21, adv: 17, exp: 2, has_trend: 17, total_min: 1970 },
+      { slug: "mobile-engineering", name: "Mobile Engineering", total: 35, p0: 6, p1: 21, p2: 8, beg: 5, intm: 15, adv: 15, exp: 0, has_trend: 18, total_min: 1590 },
+      { slug: "data-engineering", name: "Data Engineering", total: 30, p0: 5, p1: 17, p2: 8, beg: 4, intm: 9, adv: 15, exp: 2, has_trend: 19, total_min: 725 }
     ];
 
     const BY_SLUG = Object.fromEntries(DOMAINS.map((d) => [d.slug, d]));
@@ -667,36 +698,27 @@ areaMinutes  = Math.round(totalMinutes * share[slug]);</pre>
       for (const k of Object.keys(obj)) obj[k] = obj[k] / sum;
     }
 
-    function renderRoleTable() {
-      const tbody = document.querySelector("#roleTable tbody");
-      tbody.innerHTML = Object.values(ROLE_WEIGHTS).map((r) => {
-        const list = Object.entries(r.w)
-          .sort((a, b) => b[1] - a[1])
-          .map(([s, v]) => `<strong>${BY_SLUG[s]?.name ?? s}</strong>: ${Math.round(v * 100)}%`)
-          .join(" &nbsp;·&nbsp; ");
-        return `<tr><td><strong>${r.label}</strong></td><td style="white-space:normal">${list}</td></tr>`;
-      }).join("");
-    }
-
     function renderDomainTable() {
       const tbody = document.querySelector("#domainTable tbody");
       tbody.innerHTML = DOMAINS.map((d) => {
         const hrs = (d.total_min / 60).toFixed(1);
-        const rule = d.p0 === 0
-          ? `<span class="badgeZero">Zero-P0 → BEGINNER fallback</span>`
-          : `<span class="badgeOk">P0 / P1 / P2 gate</span>`;
+        const trendBadge = d.has_trend > 0
+          ? `<span class="badgeSeed">${d.has_trend} seeded</span>`
+          : `<span class="badgeMuted">optional</span>`;
         return `<tr>
           <td><strong>${d.name}</strong></td>
           <td class="mono">${d.slug}</td>
           <td class="num"><strong>${d.total}</strong></td>
-          <td class="num">${d.p0}</td>
+          <td class="num"><strong>${d.p0}</strong></td>
           <td class="num">${d.p1}</td>
+          <td class="num">${d.p2}</td>
           <td class="num">${d.beg}</td>
           <td class="num">${d.intm}</td>
           <td class="num">${d.adv}</td>
           <td class="num">${d.exp}</td>
           <td class="num">${hrs}h</td>
-          <td>${rule}</td>
+          <td>${trendBadge}</td>
+          <td><span class="badgeOk">OK</span></td>
         </tr>`;
       }).join("");
     }
@@ -705,13 +727,11 @@ areaMinutes  = Math.round(totalMinutes * share[slug]);</pre>
       const roleKey = document.getElementById("simRole").value;
       const years = Number(document.getElementById("simExp").value);
       const weeks = Number(document.getElementById("simWeeks").value);
-      const hours = Math.max(1, Number(document.getElementById("simHours").value) || 10);
       const company = document.getElementById("simCompany").value;
 
       const days = weeks * 7;
       const reserveDays = days >= 10 ? 3 : days >= 5 ? 1 : 0;
-      const studyDays = Math.max(0, days - reserveDays);
-      const totalMinutes = Math.round((hours * 60 * studyDays) / 7);
+      const studyDays = Math.max(1, days - reserveDays);
 
       const base = { ...ROLE_WEIGHTS[roleKey].w };
       normalise(base);
@@ -719,40 +739,38 @@ areaMinutes  = Math.round(totalMinutes * share[slug]);</pre>
       const share = {};
       const slugs = Object.keys(base);
       for (const s of slugs) {
-        if (company === "bigtech" && BIG_TECH_SHARE[s] !== undefined) {
-          share[s] = 0.5 * base[s] + 0.5 * BIG_TECH_SHARE[s];
-        } else {
-          share[s] = base[s];
-        }
+        share[s] = company === "bigtech" && BIG_TECH_SHARE[s] !== undefined
+          ? 0.5 * base[s] + 0.5 * BIG_TECH_SHARE[s]
+          : base[s];
       }
       normalise(share);
 
       let totalPlanned = 0;
       let totalPool = 0;
+      let totalMustMin = 0;
+
       const rows = slugs
         .map((slug) => {
           const d = BY_SLUG[slug];
           const pct = Math.round(share[slug] * 100);
-          const mins = Math.round(totalMinutes * share[slug]);
+          const planned = years < 2 ? d.p0 : years < 5 ? d.p0 + d.p1 : d.total;
           const avgMin = d.total ? d.total_min / d.total : 20;
-          const eligibleCap = years < 2
-            ? (d.p0 > 0 ? d.p0 + (slug === "system-design" ? Math.round(d.beg * 0.6) : 0) : d.beg)
-            : years < 5
-              ? Math.min(d.total, d.p0 + d.p1)
-              : d.total;
-          const planned = Math.min(eligibleCap, Math.max(1, Math.floor(mins / avgMin)));
+          const mins = Math.round(planned * avgMin);
           totalPlanned += planned;
           totalPool += d.total;
+          totalMustMin += mins;
           return { slug, name: d.name, pct, mins, planned, total: d.total };
         })
         .sort((a, b) => b.pct - a.pct);
 
+      const dailyPaceMin = Math.max(30, Math.round(totalMustMin / studyDays));
       const tier = years === 0 ? "Fresher (P0)" : years < 2 ? "Entry (P0)" : years < 5 ? "Mid (P0+P1)" : "Senior+ (P0+P1+P2)";
+
       document.getElementById("simSummary").innerHTML = `
         <span class="pill butter">Tier: ${tier}</span>
-        <span class="pill sky">Study days: ${studyDays}d (${reserveDays}d reserved)</span>
-        <span class="pill mint">Total budget: ${(totalMinutes / 60).toFixed(1)}h</span>
-        <span class="pill lavender">Est. planned: ${totalPlanned} of ${totalPool} total topics</span>
+        <span class="pill sky">Must do: ${totalPlanned} of ${totalPool} total topics</span>
+        <span class="pill mint">Total effort: ${(totalMustMin / 60).toFixed(1)} hrs</span>
+        <span class="pill lavender">Recommended pace: ~${dailyPaceMin} min/day (${studyDays}d, ${reserveDays}d reserved)</span>
       `;
 
       document.getElementById("simBars").innerHTML = rows.map((r) => `
@@ -760,16 +778,14 @@ areaMinutes  = Math.round(totalMinutes * share[slug]);</pre>
           <div><strong>${r.name}</strong></div>
           <div class="barTrackWrap"><div class="barTrack"><div class="barFill" style="width:${Math.min(100, r.pct * 1.8)}%"></div></div></div>
           <div class="barPct">${r.pct}% of plan</div>
-          <div class="barMin">${(r.mins / 60).toFixed(1)}h</div>
+          <div class="barMin">~${(r.mins / 60).toFixed(1)}h</div>
           <div class="barTopics">${r.planned} / ${r.total} topics</div>
         </div>
       `).join("");
     }
 
-    renderRoleTable();
     renderDomainTable();
-    ["simRole", "simExp", "simWeeks", "simHours", "simCompany"].forEach((id) => {
-      document.getElementById(id).addEventListener("input", updateSimulator);
+    ["simRole", "simExp", "simWeeks", "simCompany"].forEach((id) => {
       document.getElementById(id).addEventListener("change", updateSimulator);
     });
     updateSimulator();
