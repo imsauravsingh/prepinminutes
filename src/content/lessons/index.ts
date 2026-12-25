@@ -38,6 +38,51 @@ import { rateLimitingLesson } from "./system-design/rate-limiting-admission-cont
 import { blockFileObjectLesson } from "./system-design/block-file-object-storage";
 import { authnAuthzIdentityLesson } from "./system-design/authn-authz-identity";
 import { tradeoffsTechnologySelectionLesson } from "./system-design/tradeoffs-technology-selection";
+import { capPacelcLesson } from "./system-design/cap-pacelc-theorems";
+import { replShardLesson } from "./system-design/db-replication-sharding";
+import { consistencyModelsLesson } from "./system-design/consistency-models";
+import { distributedSqlLesson } from "./system-design/distributed-newsql-databases";
+import { lsmTreesLesson } from "./system-design/storage-engines-lsm-trees";
+import { quorumReadsWritesLesson } from "./system-design/quorum-reads-writes";
+import { distributedIdLesson } from "./system-design/distributed-id-generation";
+import { probabilisticLesson } from "./system-design/probabilistic-data-structures";
+import { kafkaStreamingLesson } from "./system-design/kafka-event-streaming";
+import { deliveryGuaranteesLesson } from "./system-design/transactional-outbox-cdc";
+import { sagaCqrsLesson } from "./system-design/saga-pattern-cqrs";
+import { clocksOrderingLesson } from "./system-design/distributed-clocks-ordering";
+import { distributedLocksLesson } from "./system-design/distributed-locks-fencing";
+import { leaderElectionRaftLesson } from "./system-design/leader-election-raft";
+import { gossipMembershipLesson } from "./system-design/gossip-protocols-membership";
+import { bftLesson } from "./system-design/byzantine-fault-tolerance";
+import { concurrencyLesson } from "./system-design/os-concurrency-primitives";
+import { encryptionLesson } from "./system-design/encryption-data-security";
+import { threatModelingLesson } from "./system-design/threat-modeling-defense";
+import { multiRegionLesson } from "./system-design/multi-region-architecture";
+import { disasterRecoveryLesson } from "./system-design/disaster-recovery-rpo-rto";
+import { interviewApproachLesson } from "./system-design/design-interview-approach";
+import { searchAutocompleteLesson } from "./system-design/search-autocomplete-typeahead";
+import { gamingLeaderboardLesson } from "./system-design/gaming-leaderboard";
+import { notificationPlatformLesson } from "./system-design/notification-platform";
+import { fileUploadStorageLesson } from "./system-design/file-upload-storage";
+import { realtimeChatMessagingLesson } from "./system-design/realtime-chat-messaging";
+import { socialNewsFeedLesson } from "./system-design/social-news-feed";
+import { ecommercePlatformLesson } from "./system-design/ecommerce-platform";
+import { ticketBookingPlatformLesson } from "./system-design/ticket-booking-platform";
+import { videoStreamingPlatformLesson } from "./system-design/video-streaming-platform";
+import { searchEngineCrawlerLesson } from "./system-design/search-engine-crawler";
+import { cloudFileSyncLesson } from "./system-design/cloud-file-sync";
+import { metricsObservabilityPlatformLesson } from "./system-design/metrics-observability-platform";
+import { rideSharingDispatchLesson } from "./system-design/ride-sharing-dispatch";
+import { paymentGatewayLedgerLesson } from "./system-design/payment-gateway-ledger";
+import { distributedKeyValueStoreLesson } from "./system-design/distributed-key-value-store";
+import { fraudRiskDetectionLesson } from "./system-design/fraud-risk-detection";
+import { videoConferencingStreamingLesson } from "./system-design/video-conferencing-streaming";
+import { collaborativeDocumentEditorLesson } from "./system-design/collaborative-document-editor";
+import { distributedWorkflowSchedulerLesson } from "./system-design/distributed-workflow-scheduler";
+import { distributedRateLimiterLesson } from "./system-design/design-distributed-rate-limiter";
+import { distributedCacheLesson } from "./system-design/design-distributed-cache";
+import { distributedMessageQueueLesson } from "./system-design/design-distributed-message-queue";
+import { webhookDeliveryLesson } from "./system-design/design-webhook-delivery";
 
 /** Lessons keyed by curriculum topic slug. */
 const LESSONS: Record<string, Lesson> = {
@@ -80,6 +125,51 @@ const LESSONS: Record<string, Lesson> = {
   [dataSerializationLesson.slug]: dataSerializationLesson,
   [blockFileObjectLesson.slug]: blockFileObjectLesson,
   [authnAuthzIdentityLesson.slug]: authnAuthzIdentityLesson,
+  [capPacelcLesson.slug]: capPacelcLesson,
+  [replShardLesson.slug]: replShardLesson,
+  [consistencyModelsLesson.slug]: consistencyModelsLesson,
+  [distributedSqlLesson.slug]: distributedSqlLesson,
+  [lsmTreesLesson.slug]: lsmTreesLesson,
+  [quorumReadsWritesLesson.slug]: quorumReadsWritesLesson,
+  [distributedIdLesson.slug]: distributedIdLesson,
+  [probabilisticLesson.slug]: probabilisticLesson,
+  [kafkaStreamingLesson.slug]: kafkaStreamingLesson,
+  [deliveryGuaranteesLesson.slug]: deliveryGuaranteesLesson,
+  [sagaCqrsLesson.slug]: sagaCqrsLesson,
+  [clocksOrderingLesson.slug]: clocksOrderingLesson,
+  [distributedLocksLesson.slug]: distributedLocksLesson,
+  [leaderElectionRaftLesson.slug]: leaderElectionRaftLesson,
+  [gossipMembershipLesson.slug]: gossipMembershipLesson,
+  [bftLesson.slug]: bftLesson,
+  [concurrencyLesson.slug]: concurrencyLesson,
+  [encryptionLesson.slug]: encryptionLesson,
+  [threatModelingLesson.slug]: threatModelingLesson,
+  [multiRegionLesson.slug]: multiRegionLesson,
+  [disasterRecoveryLesson.slug]: disasterRecoveryLesson,
+  [interviewApproachLesson.slug]: interviewApproachLesson,
+  [searchAutocompleteLesson.slug]: searchAutocompleteLesson,
+  [gamingLeaderboardLesson.slug]: gamingLeaderboardLesson,
+  [notificationPlatformLesson.slug]: notificationPlatformLesson,
+  [fileUploadStorageLesson.slug]: fileUploadStorageLesson,
+  [realtimeChatMessagingLesson.slug]: realtimeChatMessagingLesson,
+  [socialNewsFeedLesson.slug]: socialNewsFeedLesson,
+  [ecommercePlatformLesson.slug]: ecommercePlatformLesson,
+  [ticketBookingPlatformLesson.slug]: ticketBookingPlatformLesson,
+  [videoStreamingPlatformLesson.slug]: videoStreamingPlatformLesson,
+  [searchEngineCrawlerLesson.slug]: searchEngineCrawlerLesson,
+  [cloudFileSyncLesson.slug]: cloudFileSyncLesson,
+  [metricsObservabilityPlatformLesson.slug]: metricsObservabilityPlatformLesson,
+  [rideSharingDispatchLesson.slug]: rideSharingDispatchLesson,
+  [paymentGatewayLedgerLesson.slug]: paymentGatewayLedgerLesson,
+  [distributedKeyValueStoreLesson.slug]: distributedKeyValueStoreLesson,
+  [fraudRiskDetectionLesson.slug]: fraudRiskDetectionLesson,
+  [videoConferencingStreamingLesson.slug]: videoConferencingStreamingLesson,
+  [collaborativeDocumentEditorLesson.slug]: collaborativeDocumentEditorLesson,
+  [distributedWorkflowSchedulerLesson.slug]: distributedWorkflowSchedulerLesson,
+  [distributedRateLimiterLesson.slug]: distributedRateLimiterLesson,
+  [distributedCacheLesson.slug]: distributedCacheLesson,
+  [distributedMessageQueueLesson.slug]: distributedMessageQueueLesson,
+  [webhookDeliveryLesson.slug]: webhookDeliveryLesson,
 };
 
 export function getLesson(topicSlug: string | null | undefined): Lesson | null {

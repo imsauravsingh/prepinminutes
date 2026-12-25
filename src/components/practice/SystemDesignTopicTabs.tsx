@@ -108,21 +108,25 @@ export function SystemDesignTopicTabs() {
 
       {tab === "learn" ? (
         <div className="p-4 sm:p-6 lg:p-7">
-          {lesson && completedSlug === lesson.slug ? (
-            <LessonCompleteCard
-              lesson={lesson}
-              nextTopics={nextTopics}
-              saveState={saveState === "failed" ? "failed" : saveState === "saving" ? "saving" : "saved"}
-              onRetrySave={() => persistDone(lesson.slug)}
-              onStartInterview={INTERVIEWS_ENABLED ? () => setTab("interview") : undefined}
-            />
-          ) : lesson ? (
+          {lesson ? (
             <LessonPlayer
               key={lesson.slug}
               lesson={lesson}
               crumb="System Design / Lesson"
               onFinish={() => finish(lesson.slug)}
               finishLabel={finishLabel}
+              completed={completedSlug === lesson.slug}
+              onDismissComplete={() => setCompletedSlug(null)}
+              completeContent={
+                <LessonCompleteCard
+                  embedded
+                  lesson={lesson}
+                  nextTopics={nextTopics}
+                  saveState={saveState === "failed" ? "failed" : saveState === "saving" ? "saving" : "saved"}
+                  onRetrySave={() => persistDone(lesson.slug)}
+                  onStartInterview={INTERVIEWS_ENABLED ? () => setTab("interview") : undefined}
+                />
+              }
             />
           ) : !INTERVIEWS_ENABLED ? (
             <LessonComingSoon />

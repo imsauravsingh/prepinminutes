@@ -537,14 +537,16 @@ export function PrepDB({
                 ← Back
               </button>
             )}
-            <button
-              type="button"
-              aria-label="Replay this movement"
-              title="Replay this movement"
-              onClick={() => setReplay(replay + 1)}
-            >
-              <RotateCcw size={14} />
-            </button>
+            {!spec.plain && (
+              <button
+                type="button"
+                aria-label="Replay this movement"
+                title="Replay this movement"
+                onClick={() => setReplay(replay + 1)}
+              >
+                <RotateCcw size={14} />
+              </button>
+            )}
             {!control && (
               <button
                 type="button"

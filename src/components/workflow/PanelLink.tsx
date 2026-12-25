@@ -47,12 +47,13 @@ export function PanelLink({
         const c = getComputedStyle(n);
         return c.visibility === "visible" && Number(c.opacity) > 0.3;
       });
-      const spot = last ? seen.at(-1) : all[0];
+      const spot = last ? seen.at(-1) : (seen[0] ?? all[0]);
       const panel = host.querySelector<HTMLElement>("[data-comic-panel]");
       if (!spot || !panel || Number(spot.getAttribute("opacity") ?? 1) < 0.3) return setLine(null);
       const area = host.getBoundingClientRect();
       const a = spot.getBoundingClientRect();
       const b = panel.getBoundingClientRect();
+      if ((a.width === 0 && a.height === 0) || (b.width === 0 && b.height === 0)) return setLine(null);
       const side = b.left >= a.right - 4; // the panel is beside the picture; on a narrow box it is below it
       const inSvg = !!(spot as SVGElement).ownerSVGElement;
       const under = !inSvg && spot.hasAttribute("data-point-under");

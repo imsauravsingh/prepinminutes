@@ -113,101 +113,270 @@ export type AreaDetail = {
   } | null;
 };
 
-export function useAreaDetail(slug: string) {
-  const [profile, setProfile] = useState<Record<string, unknown> | null>(null);
-  const [plan, setPlan] = useState<Record<string, unknown> | null>(null);
-  const [hierarchy, setHierarchy] = useState<CurriculumHierarchyResponse | null>(() => {
-    if (typeof window === "undefined") return null;
-    const cached = readJSON<CachedItem<CurriculumHierarchyResponse>>(`${HIERARCHY_CACHE_PREFIX}${slug}`)?.data ?? null;
-    return cached ? withMenuLabels(cached) : null;
+const PROGRESS_CACHE_KEY = "pim_dashboard_progress_cache_v1";
+/** How long shared area + progress data stays fresh without re-fetching on route/topic clicks. */
+const AREA_FRESH_MS = 5 * 60 * 1000;
+
+type ProgressRow = { status: string; score: number | null };
+type CachedProgress = { practiced: string[]; progressMap: Record<string, ProgressRow>; timestamp: number };
+
+type AreaSnapshot = {
+  profile: Record<string, unknown> | null;
+  plan: Record<string, unknown> | null;
+  hierarchy: CurriculumHierarchyResponse | null;
+  practiced: Set<string>;
+  progressMap: Record<string, ProgressRow>;
+  loaded: boolean;
+  failed: boolean;
+  fetchedAt: number;
+};
+
+const areaStore = new Map<string, AreaSnapshot>();
+const areaInflight = new Map<string, Promise<void>>();
+const areaListeners = new Map<string, Set<() => void>>();
+
+let sharedAuthData: {
+  profile: Record<string, unknown> | null;
+  plan: Record<string, unknown> | null;
+  practiced: Set<string>;
+  progressMap: Record<string, ProgressRow>;
+  fetchedAt: number;
+} | null = null;
+let sharedProgressListenerAttached = false;
+
+function readProgressCache(): CachedProgress | null {
+  if (typeof window === "undefined") return null;
+  return readJSON<CachedProgress>(PROGRESS_CACHE_KEY);
+}
+
+function writeProgressCache(practiced: Set<string>, progressMap: Record<string, ProgressRow>): void {
+  if (typeof window === "undefined") return;
+  try {
+    localStorage.setItem(
+      PROGRESS_CACHE_KEY,
+      JSON.stringify({ practiced: Array.from(practiced), progressMap, timestamp: Date.now() })
+    );
+  } catch {}
+}
+
+function notifyArea(slug: string): void {
+  const subs = areaListeners.get(slug);
+  if (!subs) return;
+  subs.forEach((fn) => fn());
+}
+
+function ensureSnapshot(slug: string): AreaSnapshot {
+  const existing = areaStore.get(slug);
+  if (existing) return existing;
+
+  const cachedHierarchy =
+    typeof window !== "undefined"
+      ? readJSON<CachedItem<CurriculumHierarchyResponse>>(`${HIERARCHY_CACHE_PREFIX}${slug}`)?.data ?? null
+      : null;
+  const cachedProg = sharedAuthData ? null : readProgressCache();
+
+  const snap: AreaSnapshot = {
+    profile: sharedAuthData?.profile ?? null,
+    plan: sharedAuthData?.plan ?? null,
+    hierarchy: cachedHierarchy ? withMenuLabels(cachedHierarchy) : null,
+    practiced: sharedAuthData
+      ? new Set(sharedAuthData.practiced)
+      : new Set(cachedProg?.practiced ?? []),
+    progressMap: sharedAuthData
+      ? { ...sharedAuthData.progressMap }
+      : { ...(cachedProg?.progressMap ?? {}) },
+    loaded: Boolean(cachedHierarchy && (sharedAuthData || cachedProg)),
+    failed: false,
+    fetchedAt: 0,
+  };
+  areaStore.set(slug, snap);
+  return snap;
+}
+
+/** Patch only the single finished/started topic inside the shared store — zero full sidebar reload. */
+function patchTopicProgressInStore(topicSlug: string, status?: string): void {
+  if (!topicSlug || !status) return;
+  const updateState = (practiced: Set<string>, progressMap: Record<string, ProgressRow>) => {
+    let changed = false;
+    let nextPracticed = practiced;
+    let nextProgress = progressMap;
+    if (status === "Practiced") {
+      if (!practiced.has(topicSlug)) {
+        nextPracticed = new Set(practiced);
+        nextPracticed.add(topicSlug);
+        changed = true;
+      }
+      if (progressMap[topicSlug]?.status !== "done") {
+        nextProgress = {
+          ...progressMap,
+          [topicSlug]: { status: "done", score: progressMap[topicSlug]?.score ?? 100 },
+        };
+        changed = true;
+      }
+    } else if (status === "In Progress" && progressMap[topicSlug]?.status !== "done" && progressMap[topicSlug]?.status !== "in-progress") {
+      nextProgress = {
+        ...progressMap,
+        [topicSlug]: { status: "in-progress", score: progressMap[topicSlug]?.score ?? null },
+      };
+      changed = true;
+    }
+    return { changed, nextPracticed, nextProgress };
+  };
+
+  if (sharedAuthData) {
+    const res = updateState(sharedAuthData.practiced, sharedAuthData.progressMap);
+    if (res.changed) {
+      sharedAuthData = { ...sharedAuthData, practiced: res.nextPracticed, progressMap: res.nextProgress };
+      writeProgressCache(res.nextPracticed, res.nextProgress);
+    }
+  } else {
+    const cached = readProgressCache();
+    const res = updateState(new Set(cached?.practiced ?? []), { ...(cached?.progressMap ?? {}) });
+    if (res.changed) writeProgressCache(res.nextPracticed, res.nextProgress);
+  }
+
+  for (const [slug, snap] of areaStore.entries()) {
+    const res = updateState(snap.practiced, snap.progressMap);
+    if (res.changed) {
+      areaStore.set(slug, { ...snap, practiced: res.nextPracticed, progressMap: res.nextProgress });
+      notifyArea(slug);
+    }
+  }
+}
+
+function attachGlobalProgressListener(): void {
+  if (sharedProgressListenerAttached || typeof window === "undefined") return;
+  sharedProgressListenerAttached = true;
+  window.addEventListener(TOPIC_PROGRESS_EVENT, (event: Event) => {
+    const detail = (event as CustomEvent<TopicProgressEventDetail>).detail;
+    if (!detail?.topicSlug) return;
+    patchTopicProgressInStore(detail.topicSlug, detail.overlay.status);
   });
-  const [practiced, setPracticed] = useState<Set<string>>(new Set());
-  const [progressMap, setProgressMap] = useState<Record<string, { status: string; score: number | null }>>({});
-  const [loading, setLoading] = useState(true);
-  const [failed, setFailed] = useState(false);
-  const companyNames = useMemo(() => targetCompanyNames(profile), [profile]);
-  const { focus: companyFocus } = useCompanyFocus(companyNames);
+}
+
+function fetchAreaIntoStore(slug: string, force = false): Promise<void> {
+  const existing = areaInflight.get(slug);
+  if (existing) return existing;
+
+  const snap = ensureSnapshot(slug);
+  const now = Date.now();
+  if (!force && snap.fetchedAt > 0 && now - snap.fetchedAt < AREA_FRESH_MS) {
+    return Promise.resolve();
+  }
+
+  const cacheKey = `${HIERARCHY_CACHE_PREFIX}${slug}`;
+  const cached = readJSON<CachedItem<CurriculumHierarchyResponse>>(cacheKey);
+
+  const loadHierarchy = backendApi
+    .getCurriculumHierarchy(slug, cached?.etag ?? undefined)
+    .then((res) => {
+      if (res.notModified && cached?.data) return cached.data;
+      if (!res.categories) return cached?.data ?? null;
+      const data: CurriculumHierarchyResponse = {
+        domainSlug: res.domainSlug,
+        domainName: res.domainName,
+        description: res.description,
+        version: res.version,
+        totalCategories: res.totalCategories,
+        totalTopics: res.totalTopics,
+        totalQuestions: res.totalQuestions,
+        categories: res.categories,
+        sections: res.sections ?? [],
+      };
+      try {
+        localStorage.setItem(cacheKey, JSON.stringify({ data, etag: res.etag ?? null, timestamp: Date.now() }));
+      } catch {}
+      return data;
+    })
+    .catch(() => cached?.data ?? null)
+    .then((h) => (h ? withMenuLabels(h) : h));
+
+  // Reuse profile/plan/progress if freshly fetched within this session (clicking between topics triggers 0 extra calls).
+  const authFresh = Boolean(!force && sharedAuthData && now - sharedAuthData.fetchedAt < AREA_FRESH_MS);
+
+  const task = Promise.all([
+    loadHierarchy,
+    authFresh
+      ? Promise.resolve({ profile: sharedAuthData!.profile, activePlan: sharedAuthData!.plan })
+      : backendApi.getProfile().catch(() => null),
+    authFresh
+      ? Promise.resolve(null)
+      : backendApi.getDashboardProgress(todayKey(), weekStartKey()).catch(() => null),
+  ])
+    .then(([h, prof, progress]) => {
+      const latest = ensureSnapshot(slug);
+      let nextPracticed = latest.practiced;
+      let nextProgressMap = latest.progressMap;
+      let nextProfile = latest.profile;
+      let nextPlan = latest.plan;
+
+      if (!authFresh) {
+        nextProfile = prof?.profile ?? latest.profile;
+        nextPlan = prof?.activePlan ?? latest.plan;
+        if (progress) {
+          nextPracticed = new Set(progress.practicedTopicSlugs ?? []);
+          nextProgressMap = Object.fromEntries((progress.topicProgress ?? []).map((r) => [r.slug, r]));
+          writeProgressCache(nextPracticed, nextProgressMap);
+        }
+        sharedAuthData = {
+          profile: nextProfile,
+          plan: nextPlan,
+          practiced: nextPracticed,
+          progressMap: nextProgressMap,
+          fetchedAt: Date.now(),
+        };
+      }
+
+      areaStore.set(slug, {
+        hierarchy: h ?? latest.hierarchy,
+        profile: nextProfile,
+        plan: nextPlan,
+        practiced: nextPracticed,
+        progressMap: nextProgressMap,
+        loaded: true,
+        failed: !(h ?? latest.hierarchy),
+        fetchedAt: Date.now(),
+      });
+      notifyArea(slug);
+    })
+    .finally(() => {
+      areaInflight.delete(slug);
+    });
+
+  areaInflight.set(slug, task);
+  return task;
+}
+
+export function useAreaDetail(slug: string) {
+  attachGlobalProgressListener();
+
+  const [snapshot, setSnapshot] = useState<AreaSnapshot>(() => ensureSnapshot(slug));
 
   useEffect(() => {
-    let alive = true;
-    const cacheKey = `${HIERARCHY_CACHE_PREFIX}${slug}`;
-    const cached = readJSON<CachedItem<CurriculumHierarchyResponse>>(cacheKey);
+    attachGlobalProgressListener();
+    // Sync immediately from the shared in-memory store (zero flash/reset when switching topics).
+    setSnapshot(ensureSnapshot(slug));
 
-    const loadHierarchy = backendApi
-      .getCurriculumHierarchy(slug, cached?.etag ?? undefined)
-      .then((res) => {
-        if (res.notModified && cached?.data) return cached.data;
-        if (!res.categories) return cached?.data ?? null;
-        const data: CurriculumHierarchyResponse = {
-          domainSlug: res.domainSlug,
-          domainName: res.domainName,
-          description: res.description,
-          version: res.version,
-          totalCategories: res.totalCategories,
-          totalTopics: res.totalTopics,
-          totalQuestions: res.totalQuestions,
-          categories: res.categories,
-          sections: res.sections ?? [],
-        };
-        try {
-          localStorage.setItem(cacheKey, JSON.stringify({ data, etag: res.etag ?? null, timestamp: Date.now() }));
-        } catch {}
-        return data;
-      })
-      .catch(() => cached?.data ?? null)
-      .then((h) => (h ? withMenuLabels(h) : h));
+    let subs = areaListeners.get(slug);
+    if (!subs) {
+      subs = new Set();
+      areaListeners.set(slug, subs);
+    }
+    const listener = () => setSnapshot(ensureSnapshot(slug));
+    subs.add(listener);
 
-    // show the menu as soon as it arrives; plan and progress fill in when their requests finish
-    loadHierarchy.then((h) => {
-      if (alive && h) setHierarchy(h);
-    });
+    // Only hits the network if missing or older than AREA_FRESH_MS (deduplicated across Sidebar + TopicTabs!).
+    void fetchAreaIntoStore(slug);
 
-    Promise.all([
-      loadHierarchy,
-      backendApi.getProfile().catch(() => null),
-      backendApi.getDashboardProgress(todayKey(), weekStartKey()).catch(() => null),
-    ]).then(([h, prof, progress]) => {
-      if (!alive) return;
-      setHierarchy(h);
-      setFailed(!h);
-      setProfile(prof?.profile ?? null);
-      setPlan(prof?.activePlan ?? null);
-      setPracticed(new Set(progress?.practicedTopicSlugs ?? []));
-      setProgressMap(Object.fromEntries((progress?.topicProgress ?? []).map((r) => [r.slug, r])));
-      setLoading(false);
-    });
     return () => {
-      alive = false;
+      subs?.delete(listener);
     };
   }, [slug]);
 
-  // Immediately reflect finished lessons (green checkmark + progress counts) in the sidebar without waiting for a reload.
-  useEffect(() => {
-    const onProgress = (event: Event) => {
-      const detail = (event as CustomEvent<TopicProgressEventDetail>).detail;
-      if (!detail?.topicSlug) return;
-      if (detail.overlay.status === "Practiced") {
-        setPracticed((prev) => {
-          if (prev.has(detail.topicSlug)) return prev;
-          const next = new Set(prev);
-          next.add(detail.topicSlug);
-          return next;
-        });
-        setProgressMap((prev) => ({
-          ...prev,
-          [detail.topicSlug]: { status: "done", score: prev[detail.topicSlug]?.score ?? 100 },
-        }));
-      } else if (detail.overlay.status === "In Progress") {
-        setProgressMap((prev) =>
-          prev[detail.topicSlug]?.status === "done"
-            ? prev
-            : { ...prev, [detail.topicSlug]: { status: "in-progress", score: prev[detail.topicSlug]?.score ?? null } }
-        );
-      }
-    };
-    window.addEventListener(TOPIC_PROGRESS_EVENT, onProgress);
-    return () => window.removeEventListener(TOPIC_PROGRESS_EVENT, onProgress);
-  }, []);
+  const { profile, plan, hierarchy, practiced, progressMap, loaded, failed } = snapshot;
+  const loading = !loaded;
+  const companyNames = useMemo(() => targetCompanyNames(profile), [profile]);
+  const { focus: companyFocus } = useCompanyFocus(companyNames);
 
   const detail: AreaDetail | null = useMemo(() => {
     if (!hierarchy) return null;

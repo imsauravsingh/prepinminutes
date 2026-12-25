@@ -113,6 +113,10 @@ export const MENU_HIDDEN: ReadonlySet<string> = new Set([
   "tradeoffs-technology-selection",
   "api-communication-fundamentals",
   "data-serialization-schema",
+  "pastebin-service",
+  "email-campaign-system",
+  "massive-live-event-chat",
+  "ota-firmware-update-platform",
 ]);
 
 /**

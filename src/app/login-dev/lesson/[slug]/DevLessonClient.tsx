@@ -14,16 +14,6 @@ export function DevLessonClient({
 }) {
   const [done, setDone] = useState(false);
 
-  if (done) {
-    return (
-      <LessonCompleteCard
-        lesson={lesson}
-        nextTopics={nextTopics}
-        saveState="saved"
-      />
-    );
-  }
-
   return (
     <LessonPlayer
       key={lesson.slug}
@@ -31,6 +21,16 @@ export function DevLessonClient({
       crumb="Dev preview"
       onFinish={() => setDone(true)}
       finishLabel="Finish lesson"
+      completed={done}
+      onDismissComplete={() => setDone(false)}
+      completeContent={
+        <LessonCompleteCard
+          embedded
+          lesson={lesson}
+          nextTopics={nextTopics}
+          saveState="saved"
+        />
+      }
     />
   );
 }

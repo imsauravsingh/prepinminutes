@@ -73,11 +73,16 @@
 .overview {
   margin-top: 1rem;
   padding: clamp(.75rem, 1.5vw, 1.25rem);
-  border-radius: 12px;
-  background: var(--paper);
+  border-radius: 14px;
+  background: #fff;
+  border: 1.5px solid #e2d6c6;
 }
 .overview .overviewHeader, .overview .overviewList { max-width: none; }
-.overview.light { background: var(--card); }
+.overview.light {
+  background: #fff;
+  background-image: radial-gradient(rgba(42, 38, 34, 0.06) 1px, transparent 1px);
+  background-size: 20px 20px;
+}
 .overview .overviewList li { grid-template-columns: minmax(8rem, 1fr) 3fr; }
 @media (max-width: 600px) {
   .overview .overviewList li { grid-template-columns: 1fr; gap: .25rem; }
@@ -87,18 +92,21 @@
 .comparison h4 { font-size: 1.2rem; margin: .75rem 0; }
 .comparison .choices { margin-bottom: .65rem; }
 .choices button[aria-pressed="true"] {
-  background: var(--ink);
-  color: var(--card);
+  background: #e2f2d7;
+  color: #244019;
+  border: 1.5px solid #2a2622;
+  font-weight: 700;
+  box-shadow: 1.5px 2px 0 rgba(42, 38, 34, 0.18);
 }
 .pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .8rem; }
 .pair article {
   padding: 1.1rem;
-  border: 1px solid var(--line-2);
-  border-top: 4px solid var(--green-ink);
-  border-radius: .7rem;
-  background: var(--card);
+  border: 1.5px solid #e2d6c6;
+  border-top: 4px solid #3d6b26;
+  border-radius: 14px;
+  background: #fff;
 }
-.pair article:nth-child(2) { border-top-color: var(--blue-ink); }
+.pair article:nth-child(2) { border-top-color: #2f4f9a; }
 .pair p { margin: 0; }
 .pair h5 { margin: .9rem 0 .5rem; font-size: 1.08rem; }
 .path { display: flex; align-items: baseline; flex-wrap: wrap; gap: .3rem; list-style: none; padding: 0; }

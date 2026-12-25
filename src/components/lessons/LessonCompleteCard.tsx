@@ -34,16 +34,19 @@ export function LessonCompleteCard({
   saveState = "saved",
   onRetrySave,
   onStartInterview,
+  embedded = false,
 }: {
   lesson: Lesson;
   nextTopics: NextTopicOption[];
   saveState?: "saving" | "saved" | "failed";
   onRetrySave?: () => void;
   onStartInterview?: () => void;
+  /** Render seamlessly inside the lesson diagram stage instead of as a standalone page card. */
+  embedded?: boolean;
 }) {
   return (
-    <div className={s.wrap}>
-      <section className={s.card} aria-label={`Completed ${lesson.title}`}>
+    <div className={`${s.wrap} ${embedded ? s.wrapEmbedded : ""}`}>
+      <section className={`${s.card} ${embedded ? s.cardEmbedded : ""}`} aria-label={`Completed ${lesson.title}`}>
         <div className={s.confetti} aria-hidden>
           {CONFETTI.map((dot, idx) => (
             <span

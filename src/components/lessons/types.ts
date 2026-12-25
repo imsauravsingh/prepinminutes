@@ -5,11 +5,11 @@ import type { DatabaseLesson } from "@/components/database/types";
 import type { SimSpec } from "@/components/sim/types";
 
 /**
- * Blocks: box, hex, cyl, crowd, laptop, phone.
+ * Blocks: box, hex, cyl, crowd, people, cars, laptop, phone.
  * Flat scene pieces: zone (dashed floor region), panel (card with rows), queue (row of waiting
  * messages), topic (3D cylindrical pub/sub tube with flowing dots) and ring (consistent-hashing ring).
  */
-export type LessonShape = "box" | "hex" | "cyl" | "crowd" | "laptop" | "phone" | "zone" | "panel" | "queue" | "topic" | "ring";
+export type LessonShape = "box" | "hex" | "cyl" | "crowd" | "people" | "cars" | "laptop" | "phone" | "zone" | "panel" | "queue" | "topic" | "ring";
 /** request/response/lookup/slow are round dots; heavy = square; health = hollow ring; fail = red dot with ✕. */
 export type FlowKind = "request" | "response" | "lookup" | "slow" | "heavy" | "health" | "fail";
 /** busy = red and shaking; down = grey with ✕; ok = green glow underneath (healthy); ghost = faded copy; on screen only
@@ -222,7 +222,7 @@ export interface StepFocus {
   /** Optional promoted title for the right-side bubble panel. */
   title?: string;
   /** Changes applied to the step while this target is on. */
-  view: Partial<Pick<LessonStep, "show" | "badges" | "state" | "flows" | "captions" | "metrics">>;
+  view: Partial<Pick<LessonStep, "show" | "badges" | "state" | "flows" | "captions" | "metrics" | "explains">>;
   /** Line (or rich HTML cards when `html: true`) shown for this target. */
   text: string;
   html?: boolean;
