@@ -508,6 +508,46 @@ import {
   StorageObjectScene,
   StorageTypesScene,
 } from "./StorageScene";
+import {
+  IntroSdBlueprintScene,
+  IntroSdChooseScene,
+  IntroSdFlowScene,
+  IntroSdGrowthScene,
+  IntroSdInterviewScene,
+  IntroSdPillarsScene,
+} from "./IntroSdScene";
+import {
+  CsChooseScene,
+  CsInterviewScene,
+  CsLatencyScene,
+  CsLifecycleScene,
+  CsPillarsScene,
+  CsThinThickScene,
+} from "./ClientServerScene";
+import {
+  ScaleChooseScene,
+  ScaleInterviewScene,
+  ScaleOutScene,
+  ScalePillarsScene,
+  ScalePlanScene,
+  ScaleUpScene,
+} from "./ScalingScene";
+import {
+  LbAlgosScene,
+  LbChooseScene,
+  LbHealthScene,
+  LbInterviewScene,
+  LbPillarsScene,
+  LbStatelessScene,
+} from "./LoadBalancerScene";
+import {
+  DnsChooseScene,
+  DnsInterviewScene,
+  DnsLookupScene,
+  DnsPillarsScene,
+  DnsRecordsScene,
+  DnsTtlScene,
+} from "./DnsScene";
 import { InterviewAnswerScene, type InterviewAnswerSpec } from "./InterviewAnswerScene";
 import { PimDecide } from "../decide/PimDecide";
 import type { DecideCase } from "../decide/decideRules";
@@ -2790,6 +2830,81 @@ export type StepScene =
       promoteMoment?: boolean;
       sectionLabel?: string;
       moments: { label: string; text: string; html?: boolean }[];
+    }
+  /** Intro to System Design interactive scenes. */
+  | {
+      kind:
+        | "intro-sd-pillars"
+        | "intro-sd-growth"
+        | "intro-sd-blueprint"
+        | "intro-sd-flow"
+        | "intro-sd-choose"
+        | "intro-sd-interview";
+      fill?: boolean;
+      expand?: boolean;
+      promoteMoment?: boolean;
+      sectionLabel?: string;
+      moments: { label: string; text: string; html?: boolean }[];
+    }
+  /** Client–Server & Request Lifecycle interactive scenes. */
+  | {
+      kind:
+        | "cs-pillars"
+        | "cs-lifecycle"
+        | "cs-latency"
+        | "cs-thin-thick"
+        | "cs-choose"
+        | "cs-interview";
+      fill?: boolean;
+      expand?: boolean;
+      promoteMoment?: boolean;
+      sectionLabel?: string;
+      moments: { label: string; text: string; html?: boolean }[];
+    }
+  /** Horizontal vs Vertical Scaling interactive scenes (collision-free scaling-*). */
+  | {
+      kind:
+        | "scaling-pillars"
+        | "scaling-up"
+        | "scaling-out"
+        | "scaling-plan"
+        | "scaling-choose"
+        | "scaling-interview";
+      fill?: boolean;
+      expand?: boolean;
+      promoteMoment?: boolean;
+      sectionLabel?: string;
+      moments: { label: string; text: string; html?: boolean }[];
+    }
+  /** Load Balancers interactive scenes (collision-free lbal-*). */
+  | {
+      kind:
+        | "lbal-pillars"
+        | "lbal-algos"
+        | "lbal-stateless"
+        | "lbal-health"
+        | "lbal-choose"
+        | "lbal-interview";
+      fill?: boolean;
+      expand?: boolean;
+      promoteMoment?: boolean;
+      sectionLabel?: string;
+      moments: { label: string; text: string; html?: boolean }[];
+    }
+  /** DNS & Domain Resolution interactive scenes. */
+  | {
+      kind:
+        | "dns-pillars"
+        | "dns-lookup"
+        | "dns-ttl"
+        | "dns-records"
+        | "dns-choose"
+        | "dns-interview";
+      fill?: boolean;
+      expand?: boolean;
+      promoteMoment?: boolean;
+      sectionLabel?: string;
+      moments: { label: string; text: string; html?: boolean }[];
     };
 type Fact = { name: string; value: string; bad?: boolean };
 
@@ -3257,6 +3372,36 @@ export function StepPicture({ scene, at, onPick }: { scene: StepScene; at: numbe
   if (scene.kind === "whk-tradeoffs") return <WebhookTradeoffsScene at={i} onPick={onPick} />;
   if (scene.kind === "whk-choose") return <WebhookChooseScene at={i} onPick={onPick} />;
   if (scene.kind === "whk-interview") return <WebhookInterviewScene at={i} onPick={onPick} />;
+  if (scene.kind === "intro-sd-pillars") return <IntroSdPillarsScene at={i} onPick={onPick} />;
+  if (scene.kind === "intro-sd-growth") return <IntroSdGrowthScene at={i} onPick={onPick} />;
+  if (scene.kind === "intro-sd-blueprint") return <IntroSdBlueprintScene at={i} onPick={onPick} />;
+  if (scene.kind === "intro-sd-flow") return <IntroSdFlowScene at={i} onPick={onPick} />;
+  if (scene.kind === "intro-sd-choose") return <IntroSdChooseScene at={i} onPick={onPick} />;
+  if (scene.kind === "intro-sd-interview") return <IntroSdInterviewScene at={i} onPick={onPick} />;
+  if (scene.kind === "cs-pillars") return <CsPillarsScene at={i} onPick={onPick} />;
+  if (scene.kind === "cs-lifecycle") return <CsLifecycleScene at={i} onPick={onPick} />;
+  if (scene.kind === "cs-latency") return <CsLatencyScene at={i} onPick={onPick} />;
+  if (scene.kind === "cs-thin-thick") return <CsThinThickScene at={i} onPick={onPick} />;
+  if (scene.kind === "cs-choose") return <CsChooseScene at={i} onPick={onPick} />;
+  if (scene.kind === "cs-interview") return <CsInterviewScene at={i} onPick={onPick} />;
+  if (scene.kind === "scaling-pillars") return <ScalePillarsScene at={i} onPick={onPick} />;
+  if (scene.kind === "scaling-up") return <ScaleUpScene at={i} onPick={onPick} />;
+  if (scene.kind === "scaling-out") return <ScaleOutScene at={i} onPick={onPick} />;
+  if (scene.kind === "scaling-plan") return <ScalePlanScene at={i} onPick={onPick} />;
+  if (scene.kind === "scaling-choose") return <ScaleChooseScene at={i} onPick={onPick} />;
+  if (scene.kind === "scaling-interview") return <ScaleInterviewScene at={i} onPick={onPick} />;
+  if (scene.kind === "lbal-pillars") return <LbPillarsScene at={i} onPick={onPick} />;
+  if (scene.kind === "lbal-algos") return <LbAlgosScene at={i} onPick={onPick} />;
+  if (scene.kind === "lbal-stateless") return <LbStatelessScene at={i} onPick={onPick} />;
+  if (scene.kind === "lbal-health") return <LbHealthScene at={i} onPick={onPick} />;
+  if (scene.kind === "lbal-choose") return <LbChooseScene at={i} onPick={onPick} />;
+  if (scene.kind === "lbal-interview") return <LbInterviewScene at={i} onPick={onPick} />;
+  if (scene.kind === "dns-pillars") return <DnsPillarsScene at={i} onPick={onPick} />;
+  if (scene.kind === "dns-lookup") return <DnsLookupScene at={i} onPick={onPick} />;
+  if (scene.kind === "dns-ttl") return <DnsTtlScene at={i} onPick={onPick} />;
+  if (scene.kind === "dns-records") return <DnsRecordsScene at={i} onPick={onPick} />;
+  if (scene.kind === "dns-choose") return <DnsChooseScene at={i} onPick={onPick} />;
+  if (scene.kind === "dns-interview") return <DnsInterviewScene at={i} onPick={onPick} />;
   const f = DRAIN[Math.min(i, DRAIN.length - 1)];
   const facts: Fact[] = [
     { name: "Node A connections", value: fmt(f.a.n) },

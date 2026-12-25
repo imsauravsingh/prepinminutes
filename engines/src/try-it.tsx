@@ -1,5 +1,5 @@
 import { enginePage, pick, player } from "./shared/page";
-import { loadBalancersLesson } from "@/content/lessons/system-design/load-balancers-traffic";
+import { LOAD_BALANCERS_DEMO as loadBalancersLesson } from "@/content/lessons/system-design/load-balancers-traffic";
 import { availabilityLesson } from "@/content/lessons/system-design/availability-reliability-durability";
 import { estimationLesson } from "@/content/lessons/system-design/back-of-envelope-estimation";
 

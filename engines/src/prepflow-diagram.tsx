@@ -1,7 +1,7 @@
 import { enginePage, pick, player } from "./shared/page";
-import { loadBalancersLesson } from "@/content/lessons/system-design/load-balancers-traffic";
+import { LOAD_BALANCERS_DEMO as loadBalancersLesson } from "@/content/lessons/system-design/load-balancers-traffic";
 import { apiGatewayLesson } from "@/content/lessons/system-design/api-gateway-reverse-proxy";
-import { introSystemDesignLesson } from "@/content/lessons/system-design/intro-system-design";
+import { INTRO_SD_DEMO as introSystemDesignLesson } from "@/content/lessons/system-design/intro-system-design";
 import { consistentHashingLesson } from "@/content/lessons/system-design/consistent-hashing";
 
 const ring = consistentHashingLesson.nodes.filter((n) => n.shape === "ring").map((n) => n.id);

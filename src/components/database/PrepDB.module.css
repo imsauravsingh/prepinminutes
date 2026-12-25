@@ -776,14 +776,14 @@
 }
 
 /* ---- Opt-in white drafting-dot theme (matches Step 2 open stages, subtle thin icons & borders, hero flying-row tables) ---- */
-.lab[data-appearance="white"] {
+.lab[data-appearance="white"]:not([data-plain="true"]) {
   position: relative;
   inset: auto;
   width: 100%;
   background: transparent;
   container-type: inline-size;
 }
-.lab[data-appearance="white"] .layout {
+.lab[data-appearance="white"]:not([data-plain="true"]) .layout {
   height: auto;
   overflow: visible;
   display: grid;
@@ -792,13 +792,46 @@
     "sql" max-content / minmax(0, 1fr);
   gap: 8px;
 }
-.lab[data-appearance="white"] .canvas {
+.lab[data-appearance="white"][data-plain="true"],
+.lab[data-appearance="white"][data-plain="true"][data-panel="clean"] {
+  background-color: #fff;
+  background-image: radial-gradient(rgba(42, 38, 34, 0.08) 1px, transparent 1px);
+  background-size: 20px 20px;
+  border: 0;
+}
+.lab[data-appearance="white"][data-plain="true"] .layout::before {
+  display: none;
+}
+.lab[data-appearance="white"][data-plain="true"] :is(.bar, .canvas, .note) {
+  margin-inline: 0;
+}
+.lab[data-appearance="white"][data-plain="true"] .bar {
+  margin-top: 0;
+  padding-inline: 0.9rem;
+}
+.lab[data-appearance="white"][data-plain="true"] .layout,
+.lab[data-appearance="white"][data-plain="true"] .bar,
+.lab[data-appearance="white"][data-plain="true"] .note,
+.lab[data-appearance="white"][data-plain="true"] .steps,
+.lab[data-appearance="white"][data-plain="true"] .canvas,
+.lab[data-appearance="white"][data-plain="true"] .view,
+.lab[data-appearance="white"][data-plain="true"][data-panel="clean"] .view {
+  background: transparent;
+  background-image: none;
+  border: 0;
+  border-radius: 0;
+}
+.lab[data-appearance="white"][data-plain="true"] .steps {
+  border-top: 1px solid #ede6dc;
+  background: rgba(255, 255, 255, 0.88);
+}
+.lab[data-appearance="white"]:not([data-plain="true"]) .canvas {
   border: 1.3px solid #e6dfd3;
   border-radius: 12px;
   overflow: hidden;
   background: #fff;
 }
-.lab[data-appearance="white"] .view {
+.lab[data-appearance="white"]:not([data-plain="true"]) .view {
   background-color: #fff;
   background-image: radial-gradient(rgba(42, 38, 34, 0.08) 1px, transparent 1px);
   background-size: 20px 20px;
@@ -1004,7 +1037,7 @@
   color: #732016;
 }
 @container (max-width: 45.99rem) {
-  .lab[data-appearance="white"] .layout {
+  .lab[data-appearance="white"]:not([data-plain="true"]) .layout {
     grid-template:
       "canvas" 320px
       "sql" max-content / minmax(0, 1fr);

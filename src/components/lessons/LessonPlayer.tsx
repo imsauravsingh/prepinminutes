@@ -421,7 +421,7 @@ export function LessonPlayer({
                         />
                         <div className={styles.drillBox}>
                           {/* Always paused: only the reader moves it. */}
-                          <PrepDB spec={intro.drill} paused speed={1} control={reveal} />
+                          <PrepDB spec={intro.drill} paused speed={1} appearance="white" control={reveal} />
                         </div>
                       </div>
                       {intro.drill.plain?.stages && (
@@ -515,7 +515,7 @@ export function LessonPlayer({
                 {s.board && <Board key={cur} board={s.board} reveal={reveal} />}
               </>
             )}
-            {s.database && <PrepDB key={`${cur}-${simRun}`} spec={s.database} paused={paused} speed={walkthroughSpeed} standalone control={reveal} />}
+            {s.database && <PrepDB key={`${cur}-${simRun}`} spec={s.database} paused={paused} speed={walkthroughSpeed} appearance="white" standalone control={reveal} />}
             {s.simChapters && <SimulationWalkthrough key={cur} chapters={s.simChapters} paused={paused} replay={simRun} speed={walkthroughSpeed} control={reveal} />}
             {s.scene && <StepPicture scene={s.scene} at={Math.max(0, opened.length - 1)} onPick={(idx) => setOpened(firstIds(idx + 1))} />}
             {s.sim && <PrepSim key={`${cur}-${simRun}`} sim={s.sim} paused={paused} control={reveal} />}

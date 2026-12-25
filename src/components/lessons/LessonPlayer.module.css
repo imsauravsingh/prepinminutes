@@ -2803,10 +2803,10 @@ button.bCard:hover {
 .drillMain {
   flex: 1;
   min-width: 0;
-  border: 1.5px solid var(--line);
-  border-radius: 10px;
+  border: 1.5px solid #e2d6c6;
+  border-radius: 14px;
   overflow: clip;
-  background: var(--card);
+  background: #fff;
 }
 .drillBox {
   position: relative;
@@ -2817,10 +2817,10 @@ button.bCard:hover {
   .drillBody {
     flex-direction: column;
     gap: 0;
-    border: 1.5px solid var(--line);
-    border-radius: 10px;
+    border: 1.5px solid #e2d6c6;
+    border-radius: 14px;
     overflow: clip;
-    background: var(--card);
+    background: #fff;
   }
   .drillMain {
     display: contents;
@@ -2838,7 +2838,7 @@ button.bCard:hover {
     position: sticky;
     top: 0;
     z-index: 5;
-    background: var(--card);
+    background: #fff;
   }
 }
 
