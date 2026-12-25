@@ -15,8 +15,8 @@ import { withLanguageDomains } from "@/lib/techStack";
 import { SHORT_NAME } from "@/lib/areaNames";
 import { READY_LESSON_SLUGS } from "@/content/lessons/ready";
 import { ALL_AREAS_ENABLED } from "@/lib/features";
-import { isAreaOpen, launchHierarchy, openAreas } from "@/lib/launch";
-import { countTopics } from "@/lib/learningPath";
+import { isAreaOpen, openAreas } from "@/lib/launch";
+import { areaShares, buildAreaPlan, planTiming } from "@/lib/prepPlan";
 
 /**
  * Builds the "Start preparing" dashboard from real data:
@@ -260,6 +260,7 @@ export function usePrepDashboard({ profile, activePlan, roleDomainKeys, ready }:
   const [weekProgress, setWeekProgress] = useState<Record<string, { total: number; done: number }>>({});
   const [streakDays, setStreakDays] = useState(0);
   const [startedSlugs, setStartedSlugs] = useState<Set<string>>(new Set());
+  const [progressMap, setProgressMap] = useState<Record<string, { status: string; score: number | null }>>({});
   const [progressLoaded, setProgressLoaded] = useState(false);
 
   useEffect(() => {
@@ -274,6 +275,9 @@ export function usePrepDashboard({ profile, activePlan, roleDomainKeys, ready }:
         setWeekProgress(res.week ?? {});
         setStreakDays(res.streakDays ?? 0);
         setStartedSlugs(new Set((res.topicProgress ?? []).filter((t) => t.status === "IN_PROGRESS").map((t) => t.slug)));
+        setProgressMap(
+          Object.fromEntries((res.topicProgress ?? []).map((r) => [r.slug, { status: r.status, score: r.score }])),
+        );
         // Mirror into the shared overlay for the curriculum pages.
         const overlays = getStoredCandidateOverlays();
         for (const slug of res.practicedTopicSlugs) {
@@ -287,56 +291,45 @@ export function usePrepDashboard({ profile, activePlan, roleDomainKeys, ready }:
     };
   }, [ready]);
 
-  // 4. Areas with the topics this candidate needs.
-  //    With a target company set in setup, topics it asks often (and that suit the
-  //    candidate's level) are included and move to the front, so they reach today's tasks first.
+  // 4. Areas with the EXACT Must do topics & counts from buildAreaPlan() (single source of truth
+  //    shared with Area pages and My Plan — never shows raw 87/576 counts against Must do lists!).
   const experience = String(profile?.experienceLevel ?? "");
   const companyNames = useMemo(() => targetCompanyNames(profile), [profile]);
   const { focus: companyFocus } = useCompanyFocus(companyNames);
   const areas: DashboardArea[] = useMemo(() => {
-    const allowed = priorityAllowed(experience);
-    const years = /fresher|student/i.test(experience) ? 0 : Number(experience.match(/\d+/)?.[0] ?? 0);
-    const fitsLevel = (difficulty: string) =>
-      years < 3 ? difficulty !== "ADVANCED" && difficulty !== "EXPERT" : years < 6 ? difficulty !== "EXPERT" : true;
-    const asked = companyFocus?.matched.length ? companyFocus.topics : {};
-    const boostOf = (t: CurriculumTopicSummary) =>
-      asked[t.slug] && fitsLevel(String(t.difficulty ?? "")) ? asked[t.slug].frequency : 0;
-    return slugs
-      .filter((slug) => hierarchies[slug])
+    const matched = companyFocus?.matched.length ? companyFocus : null;
+    const loadedSlugs = slugs.filter((slug) => hierarchies[slug]);
+    const { share } = areaShares(loadedSlugs, weights, matched);
+    const timing = planTiming(profile, activePlan);
+    const technologies = Array.isArray(profile?.languages) ? (profile.languages as unknown[]).map(String) : [];
+
+    return loadedSlugs
       .map((slug) => {
-        const h = launchHierarchy(hierarchies[slug]);
-        const topics: PlanTopic[] = h.categories
-          .slice()
-          .sort((a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0))
-          .flatMap((c) =>
-            c.topics
-              .filter((t: CurriculumTopicSummary) => allowed(String(t.priority)) || boostOf(t) > 0)
-              .map((t) => ({
-                boost: boostOf(t),
-                slug: t.slug,
-                title: t.title,
-                category: c.name,
-                domainSlug: slug,
-                durationMin: Number(t.durationMin) || 15,
-                priority: String(t.priority),
-                href: t.practiceHref || getPracticeSessionUrl(slug, t.slug),
-              })),
-          )
-          // Stable: company topics first (most asked first), the rest keep curriculum order.
-          .sort((a, b) => b.boost - a.boost)
-          .map((t) => ({
-            slug: t.slug,
-            title: t.title,
-            category: t.category,
-            domainSlug: t.domainSlug,
-            durationMin: t.durationMin,
-            priority: t.priority,
-            href: t.href,
-          }));
-        const companyTopics = h.categories.reduce((n, c) => n + c.topics.filter((t) => boostOf(t) > 0).length, 0);
-        // Counts cover every topic in the area, also those without a lesson yet.
-        const { done, total } = countTopics(hierarchies[slug], practiced);
-        const next = topics.find((t) => !practiced.has(t.slug)) ?? topics[0];
+        const h = hierarchies[slug];
+        const minutes = timing.totalMinutes !== null ? Math.round(timing.totalMinutes * (share[slug] ?? 0)) : null;
+        const areaPlan = buildAreaPlan({
+          slug,
+          hierarchy: h,
+          experience,
+          practiced,
+          progress: progressMap,
+          minutesAvailable: minutes,
+          focus: matched,
+          technologies,
+        });
+        const mustTopics = areaPlan.ranked.filter((t) => t.bucket === "must");
+        const topics: PlanTopic[] = mustTopics.map((t) => ({
+          slug: t.slug,
+          title: t.title,
+          category: t.category,
+          domainSlug: slug,
+          durationMin: t.durationMin,
+          priority: t.priority,
+          href: t.href,
+        }));
+        const done = areaPlan.mustDone;
+        const total = areaPlan.counts.must;
+        const next = areaPlan.next ?? topics[0];
         return {
           slug,
           name: SHORT_NAME[slug] ?? h.domainName,
@@ -346,13 +339,13 @@ export function usePrepDashboard({ profile, activePlan, roleDomainKeys, ready }:
           done,
           total,
           progress: total ? Math.round((done / total) * 100) : 0,
-          nextHref: next?.href ?? "/practice",
-          companyTopics,
+          nextHref: next?.href ?? `/prepare/${slug}`,
+          companyTopics: areaPlan.companyTopicCount,
           companyNames: companyFocus?.matched.map((m) => m.name) ?? [],
         };
       })
-      .filter((a) => a.topics.length > 0);
-  }, [slugs, hierarchies, practiced, experience, weights, companyFocus]);
+      .filter((a) => a.total > 0);
+  }, [slugs, hierarchies, practiced, progressMap, experience, weights, companyFocus, profile, activePlan]);
 
   // 5. Plan timing: current week, milestone, days left.
   const totalWeeks = Number(activePlan?.timelineWeeks ?? profile?.timelineWeeks ?? 4) || 4;

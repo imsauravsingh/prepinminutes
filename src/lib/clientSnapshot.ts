@@ -50,6 +50,7 @@ export function safePlan(p: Row): Record<string, unknown> | null {
       targetHours: m.targetHours,
       goals: Array.isArray(m.goals) ? m.goals : [],
       recommendedTopics: Array.isArray(m.recommendedTopics) ? m.recommendedTopics : [],
+      dailySchedule: Array.isArray(m.dailySchedule) ? m.dailySchedule : [],
     })),
   };
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Check, ChevronDown, ChevronRight, Home, Star } from "lucide-react";
 import { categoryIcon } from "@/components/prepare/categoryIcon";
@@ -47,6 +47,27 @@ export function AreaNav({
     const cat = currentTopic ? detail.categories.find((c) => c.topics.some((t) => t.slug === currentTopic)) : null;
     return cat ? { [cat.slug]: true } : {};
   });
+  // Must do | All toggle for non-sectioned domains too — defaults to "must" to match profiling.
+  const catModeKey = `pim.nav.mode.v2.${detail.slug}`;
+  const [catMode, setCatMode] = useState<"must" | "all">("must");
+  useEffect(() => {
+    try {
+      const saved = sessionStorage.getItem(catModeKey);
+      if (saved === "all" || saved === "must") setCatMode(saved);
+    } catch {}
+  }, [catModeKey]);
+  const switchCatMode = (next: "must" | "all") => {
+    setCatMode(next);
+    try {
+      sessionStorage.setItem(catModeKey, next);
+    } catch {}
+  };
+  const visibleCategories =
+    catMode === "must"
+      ? detail.categories
+          .map((c) => ({ ...c, topics: c.topics.filter((t) => t.bucket === "must") }))
+          .filter((c) => c.topics.length > 0)
+      : detail.categories;
   const overviewCls = "mb-1 flex items-center gap-2.5 rounded-full px-4 py-2.5 text-[14px] font-semibold transition-colors";
 
   return (
@@ -87,8 +108,35 @@ export function AreaNav({
         {detail.sections.length > 0 ? (
           <SectionList detail={detail} currentTopic={currentTopic} onNavigate={onNavigate} />
         ) : (
-          <ul className="flex flex-col gap-0.5">
-            {detail.categories.map((c) => {
+          <>
+            <div
+              role="group"
+              aria-label="Topic menu view"
+              className="mb-1.5 mt-1 grid grid-cols-2 gap-1 rounded-full bg-[#f4ede6] p-1 text-[11.5px] font-semibold"
+            >
+              <button
+                type="button"
+                aria-pressed={catMode === "must"}
+                onClick={() => switchCatMode("must")}
+                className={`rounded-full px-2.5 py-1.5 transition-colors ${
+                  catMode === "must" ? "bg-white text-ink shadow-sm" : "text-ink-muted hover:text-ink"
+                }`}
+              >
+                Must do ({detail.counts.must})
+              </button>
+              <button
+                type="button"
+                aria-pressed={catMode === "all"}
+                onClick={() => switchCatMode("all")}
+                className={`rounded-full px-2.5 py-1.5 transition-colors ${
+                  catMode === "all" ? "bg-white text-ink shadow-sm" : "text-ink-muted hover:text-ink"
+                }`}
+              >
+                All
+              </button>
+            </div>
+            <ul className="flex flex-col gap-0.5">
+              {visibleCategories.map((c) => {
               const Icon = categoryIcon(c.name);
               const open = expanded[c.slug] === true;
               const done = c.topics.filter((t) => t.status === "done").length;
@@ -136,8 +184,9 @@ export function AreaNav({
                   )}
                 </li>
               );
-            })}
-          </ul>
+              })}
+            </ul>
+          </>
         )}
       </nav>
     </aside>
@@ -224,10 +273,16 @@ function SectionList({
         }))
         .filter((g) => g.categories.some((c) => c.rows.length > 0));
   const sectionStorageKey = `pim.nav.openSection.${detail.slug}`;
-  // My Priority toggle hidden for now; flip to true to bring back "My Priority | All Topics".
-  const SHOW_PRIORITY_FILTER = false;
-  const modeStorageKey = `pim.nav.mode.${detail.slug}`;
-  const [navMode, setNavMode] = useState<"priority" | "all">("all");
+  // Default sidebar view shows Must do topics from profiling; switch to All to browse every topic.
+  const SHOW_PRIORITY_FILTER = true;
+  const modeStorageKey = `pim.nav.mode.v2.${detail.slug}`;
+  const [navMode, setNavMode] = useState<"priority" | "all">("priority");
+  useEffect(() => {
+    try {
+      const saved = sessionStorage.getItem(modeStorageKey);
+      if (saved === "all" || saved === "priority") setNavMode(saved);
+    } catch {}
+  }, [modeStorageKey]);
   const switchMode = (next: "priority" | "all") => {
     setNavMode(next);
     try {
@@ -285,7 +340,7 @@ function SectionList({
               navMode === "priority" ? "bg-white text-ink shadow-sm" : "text-ink-muted hover:text-ink"
             }`}
           >
-            My Priority
+            Must do ({priorityTopics.length})
           </button>
           <button
             type="button"
@@ -295,7 +350,7 @@ function SectionList({
               navMode === "all" ? "bg-white text-ink shadow-sm" : "text-ink-muted hover:text-ink"
             }`}
           >
-            All Topics
+            All
           </button>
         </div>
       )}

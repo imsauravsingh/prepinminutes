@@ -371,6 +371,7 @@ function WeekPanel({
   onDetails: () => void;
 }) {
   const done = w.status === "done";
+  const [listMode, setListMode] = useState<"all" | "daily">("daily");
   const areas = Array.from(new Set(w.topics.map((t) => t.areaName)));
   const companies = Array.from(new Set(w.topics.flatMap((t) => t.companies ?? [])));
   const families = w.groups.slice(0, 3).map((g) => g.name);
@@ -436,9 +437,68 @@ function WeekPanel({
           <h3 className="font-display text-[17px] font-extrabold text-ink">
             {isCurrent ? "This Week's Plan" : `Week ${w.number} Plan`}
           </h3>
-          <span className="rounded-full bg-[#fff1d6] px-2.5 py-0.5 text-[12px] font-semibold text-[#b7791f]">Must Do</span>
+          <div className="flex items-center gap-1 rounded-full bg-[#f4ede6] p-0.5 text-[11.5px] font-semibold">
+            <button
+              type="button"
+              onClick={() => setListMode("daily")}
+              className={`rounded-full px-2.5 py-1 transition-colors ${listMode === "daily" ? "bg-white text-ink shadow-xs" : "text-ink-muted hover:text-ink"}`}
+            >
+              Day by Day
+            </button>
+            <button
+              type="button"
+              onClick={() => setListMode("all")}
+              className={`rounded-full px-2.5 py-1 transition-colors ${listMode === "all" ? "bg-white text-ink shadow-xs" : "text-ink-muted hover:text-ink"}`}
+            >
+              List
+            </button>
+          </div>
         </div>
         {w.topics.length ? (
+          listMode === "daily" && w.days.length > 0 ? (
+            <div className="max-h-[320px] divide-y divide-[#f3ede5] overflow-y-auto">
+              {w.days.map((day) => (
+                <div key={day.label} className="px-4 py-2.5">
+                  <p className="mb-1.5 text-[11.5px] font-bold uppercase tracking-wide text-brand">{day.label}</p>
+                  {day.topics.length > 0 ? (
+                    <ul className="flex flex-col gap-1.5">
+                      {day.topics.map((t) => {
+                        const tDone = t.status === "done";
+                        return (
+                          <li key={`${day.label}-${t.slug}`} className="flex items-center gap-2.5">
+                            {tDone ? (
+                              <span className="flex size-4 shrink-0 items-center justify-center rounded bg-emerald-500" aria-label="Done">
+                                <Check className="size-3 text-white" strokeWidth={3} />
+                              </span>
+                            ) : (
+                              <span className="size-4 shrink-0 rounded border-2 border-[#d9d3cb]" aria-label="Not done" />
+                            )}
+                            <span className={`min-w-0 flex-1 truncate text-[13px] font-semibold ${tDone ? "text-ink-muted" : "text-ink"}`}>
+                              {t.title}
+                            </span>
+                            {t.isLive === false && !tDone && (
+                              <span className="shrink-0 rounded-full bg-[#fff6e0] px-2 py-0.5 text-[10px] font-bold text-[#b7791f]">
+                                In Progress
+                              </span>
+                            )}
+                            <Link
+                              href={t.href}
+                              aria-label={`${tDone ? "Review" : "Open"} ${t.title}`}
+                              className="flex size-6 shrink-0 items-center justify-center rounded-full bg-brand text-white hover:bg-[#f2582f]"
+                            >
+                              <Play className="size-3 fill-white" aria-hidden="true" />
+                            </Link>
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  ) : (
+                    <p className="text-[12px] text-ink-muted">{day.reserve ? "Revision & recap weak areas" : "Catch-up / review day"}</p>
+                  )}
+                </div>
+              ))}
+            </div>
+          ) : (
           <ul className="max-h-[320px] overflow-y-auto">
             {w.topics.map((t) => {
               const [bg, fg] = tag(t.areaSlug);
@@ -460,6 +520,11 @@ function WeekPanel({
                   >
                     {t.title}
                   </span>
+                  {t.isLive === false && !tDone && (
+                    <span className="hidden shrink-0 rounded-full bg-[#fff6e0] px-2 py-0.5 text-[10.5px] font-bold text-[#b7791f] sm:inline">
+                      In Progress
+                    </span>
+                  )}
                   <span
                     className="hidden shrink-0 rounded-full px-2.5 py-0.5 text-[11.5px] font-semibold sm:inline"
                     style={{ background: bg, color: fg }}
@@ -481,6 +546,7 @@ function WeekPanel({
               );
             })}
           </ul>
+          )
         ) : (
           <p className="px-4 py-4 text-[13px] text-ink-muted">
             {reserveOnly

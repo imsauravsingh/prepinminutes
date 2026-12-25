@@ -19,6 +19,7 @@ import {
   type AreaTopic,
 } from "@/lib/prepPlan";
 import { ALL_AREAS_ENABLED, INTERVIEWS_ENABLED, USE_BACKEND_MILESTONES } from "@/lib/features";
+import { READY_LESSON_SLUGS } from "@/content/lessons/ready";
 
 /**
  * My Plan: the whole time-budgeted plan as a week-by-week roadmap, from the same
@@ -35,7 +36,7 @@ import { ALL_AREAS_ENABLED, INTERVIEWS_ENABLED, USE_BACKEND_MILESTONES } from "@
 
 export type PlanArea = AreaPlan & { slug: string; name: string; description: string; sharePct: number; minutes: number | null };
 
-export type WeekTopic = AreaTopic & { areaSlug: string; areaName: string };
+export type WeekTopic = AreaTopic & { areaSlug: string; areaName: string; isLive?: boolean };
 
 export type WeekGroup = { name: string; areaName: string; topics: WeekTopic[]; done: number };
 
@@ -265,7 +266,12 @@ export function usePlanOverview() {
       })
       .sort((a, b) => b.sharePct - a.sharePct);
 
-    const tag = (a: PlanArea, t: AreaTopic): WeekTopic => ({ ...t, areaSlug: a.slug, areaName: a.name });
+    const tag = (a: PlanArea, t: AreaTopic): WeekTopic => ({
+      ...t,
+      areaSlug: a.slug,
+      areaName: a.name,
+      isLive: READY_LESSON_SLUGS.has(t.slug),
+    });
     const mustAll = areas.flatMap((a) => a.ranked.filter((t) => t.bucket === "must").map((t) => tag(a, t)));
     const doneTopics = mustAll.filter((t) => t.status === "done");
     const mustTotal = mustAll.length;
@@ -327,17 +333,24 @@ export function usePlanOverview() {
           ? topics.reduce((sum, t) => sum + t.durationMin, 0)
           : Math.round((Number(m.targetHours) || timing.weeklyHours) * 60);
 
-        const dayBucket: WeekTopic[][] = Array.from({ length: daysInWeek }, () => []);
-        topics.forEach((t, ti) => dayBucket[ti % daysInWeek].push(t));
-        const days = dayBucket.map((list, di) => {
-          const d = startDay + di;
-          const date = new Date(startDate.getTime() + d * DAY);
-          return {
-            label: d === elapsed ? `Today · ${fmtDay(date)}` : date.toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" }),
-            topics: list,
-            reserve: isRevisionWeek,
-          };
-        });
+        const rawDaily = Array.isArray((m as any).dailySchedule) ? ((m as any).dailySchedule as Array<{ label?: string; topicSlugs?: string[] }>) : [];
+        const days = rawDaily.length > 0
+          ? rawDaily.map((ds, di) => ({
+              label: String(ds.label || `Day ${startDay + di + 1}`),
+              topics: (Array.isArray(ds.topicSlugs) ? ds.topicSlugs : [])
+                .map((slug) => topicBySlug.get(String(slug)))
+                .filter((x): x is WeekTopic => Boolean(x)),
+              reserve: isRevisionWeek,
+            }))
+          : (() => {
+              const dayBucket: WeekTopic[][] = Array.from({ length: Math.min(5, daysInWeek) }, () => []);
+              topics.forEach((t, ti) => dayBucket[ti % dayBucket.length].push(t));
+              return dayBucket.map((list, di) => ({
+                label: `Day ${startDay + di + 1}`,
+                topics: list,
+                reserve: isRevisionWeek,
+              }));
+            })();
 
         weeks.push({
           index: i,
