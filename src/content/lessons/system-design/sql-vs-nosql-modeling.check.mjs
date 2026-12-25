@@ -48,4 +48,49 @@ for (const s of L.steps) {
     assert.ok(stages.at(-1).from < frames.length);
   });
 }
+
+ok("every step has rich right-panel HTML with allowed tags/attrs/classes and zero raw backticks", () => {
+  const allowedTags = new Set(["div", "span", "small", "b", "strong", "i", "em", "code", "br", "p", "ul", "ol", "li"]);
+  const allowedAttrs = new Set(["class", "data-kind", "data-tone", "aria-hidden"]);
+  const allowedClasses = new Set(["rp-pill", "rp-flow", "rp-card", "rp-out-ok", "rp-out-bad", "rp-out-warn"]);
+  for (const s of L.steps) {
+    const joined = s.text.join("\n");
+    assert.ok(!joined.includes("`"), `${s.short}: contains raw backtick`);
+    assert.ok(joined.includes('class="rp-pill"'), `${s.short}: missing rp-pill`);
+    assert.ok(joined.includes('class="rp-flow"'), `${s.short}: missing rp-flow`);
+    assert.ok(joined.includes('data-kind="tip"') && joined.includes("Think of it like"), `${s.short}: missing analogy tip card`);
+    for (const m of joined.matchAll(/<\/?([a-zA-Z0-9]+)([^>]*)>/g)) {
+      const [, tag, attrs] = m;
+      assert.ok(allowedTags.has(tag), `${s.short}: disallowed tag <${tag}>`);
+      for (const a of attrs.matchAll(/([a-zA-Z-]+)="([^"]*)"/g)) {
+        const [, name, val] = a;
+        assert.ok(allowedAttrs.has(name), `${s.short}: disallowed attr ${name}`);
+        if (name === "class") {
+          for (const cls of val.split(/\s+/).filter(Boolean)) {
+            assert.ok(allowedClasses.has(cls), `${s.short}: disallowed class ${cls}`);
+          }
+        }
+      }
+    }
+  }
+});
+
+ok("all required full forms are spelled out in the lesson", () => {
+  const allText = [L.subtitle, ...L.learn, ...L.steps.flatMap((s) => s.text)].join(" ");
+  for (const term of [
+    "SQL (Structured Query Language)",
+    "NoSQL (Not Only SQL)",
+    "ACID (Atomicity, Consistency, Isolation, Durability)",
+    "BASE (Basically Available, Soft state, Eventual consistency)",
+    "OLTP (Online Transaction Processing)",
+    "OLAP (Online Analytical Processing)",
+    "JOIN",
+    "KV (Key-Value)",
+    "JSON (JavaScript Object Notation)",
+    "TTL (Time To Live)",
+  ]) {
+    assert.ok(allText.includes(term), `missing full form: ${term}`);
+  }
+});
+
 console.log(`${n} checks passed`);

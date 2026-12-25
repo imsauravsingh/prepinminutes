@@ -162,6 +162,13 @@ export default function AdminRootLayout({
       badge: "Neo4j",
     },
     {
+      href: "/admin/lessons",
+      label: "Lesson Content",
+      icon: Flame,
+      active: pathname.startsWith("/admin/lessons"),
+      badge: "JSON",
+    },
+    {
       href: "/admin/questions",
       label: "Question Bank",
       icon: HelpCircle,

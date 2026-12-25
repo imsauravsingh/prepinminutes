@@ -7,15 +7,15 @@ import { DevLessonClient } from "./DevLessonClient";
 // auth middleware lets the headless browser in; returns 404 in production builds.
 export default async function DevLessonPreview({ params }: { params: Promise<{ slug: string }> }) {
   if (process.env.NODE_ENV === "production") notFound();
-  const lesson = getLesson((await params).slug);
-  if (!lesson) notFound();
+  const { slug } = await params;
+  const staticLesson = getLesson(slug);
   const nextTopics = getUpcomingTopics({
-    currentSlug: lesson.slug,
-    hrefFor: (slug) => `/login-dev/lesson/${slug}`,
+    currentSlug: slug,
+    hrefFor: (nextSlug) => `/login-dev/lesson/${nextSlug}`,
   });
   return (
     <main style={{ padding: 16 }}>
-      <DevLessonClient lesson={lesson} nextTopics={nextTopics} />
+      <DevLessonClient slug={slug} initialLesson={staticLesson} nextTopics={nextTopics} />
     </main>
   );
 }

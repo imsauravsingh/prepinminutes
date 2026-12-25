@@ -6,6 +6,7 @@ import { BookOpen, Mic } from "lucide-react";
 import { LessonPlayer } from "@/components/lessons/LessonPlayer";
 import { LessonCompleteCard, type NextTopicOption } from "@/components/lessons/LessonCompleteCard";
 import { getLesson } from "@/content/lessons";
+import { getCachedLesson, fetchLesson, prefetchLesson } from "@/lib/lessonLoader";
 import { SystemDesignWorkspace } from "./SystemDesignWorkspace";
 import { backendApi } from "@/lib/api-client";
 import { INTERVIEWS_ENABLED } from "@/lib/features";
@@ -23,7 +24,24 @@ export function SystemDesignTopicTabs() {
   const params = useSearchParams();
   // Links without a topic ("Continue to System Design") open the load balancing lesson while interviews are off.
   const topicSlug = params?.get("topic") || params?.get("topicSlug") || (INTERVIEWS_ENABLED ? null : "load-balancers-traffic");
-  const lesson = getLesson(topicSlug);
+  // Seed initial state from static map only so SSR HTML matches first client render (zero hydration mismatch).
+  const [lesson, setLesson] = useState(() => getLesson(topicSlug));
+  const [lessonLoading, setLessonLoading] = useState(() => Boolean(topicSlug && !getLesson(topicSlug)));
+  useEffect(() => {
+    let active = true;
+    const initial = getCachedLesson(topicSlug);
+    setLesson(initial);
+    setLessonLoading(Boolean(topicSlug && !initial));
+    if (!topicSlug) return;
+    fetchLesson(topicSlug).then((res) => {
+      if (!active) return;
+      if (res.lesson) setLesson(res.lesson);
+      setLessonLoading(false);
+    });
+    return () => {
+      active = false;
+    };
+  }, [topicSlug]);
   const { detail, practiced } = useAreaDetail("system-design");
   const orderedTopics = detail?.navSections?.flatMap((sec) =>
     sec.categories.flatMap((cat) =>
@@ -38,6 +56,10 @@ export function SystemDesignTopicTabs() {
         hrefFor: (slug) => `/prepare/system-design/topic?topic=${encodeURIComponent(slug)}`,
       })
     : [];
+  useEffect(() => {
+    nextTopics.slice(0, 2).forEach((t) => prefetchLesson(t.slug));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [lesson?.slug, nextTopics.map((t) => t.slug).join(",")]);
   const requested = params?.get("tab");
   const tab: Tab = !INTERVIEWS_ENABLED
     ? "learn"
@@ -128,6 +150,11 @@ export function SystemDesignTopicTabs() {
                 />
               }
             />
+          ) : lessonLoading ? (
+            <div className="mx-auto mt-10 max-w-4xl rounded-2xl border border-[#ede6db] bg-white p-8">
+              <div className="h-5 w-48 animate-pulse rounded bg-[#f1ebe2]" />
+              <div className="mt-4 h-64 w-full animate-pulse rounded-xl bg-[#f7f3ec]" />
+            </div>
           ) : !INTERVIEWS_ENABLED ? (
             <LessonComingSoon />
           ) : (

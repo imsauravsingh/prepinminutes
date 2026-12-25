@@ -16,6 +16,13 @@ const base = (s: Omit<LessonStep, "show" | "metrics"> & Partial<Pick<LessonStep,
   ...s,
 });
 
+const rpCard = (kind: "what" | "why" | "good" | "bad" | "tip", label: string, body: string) =>
+  `<div class="rp-card" data-kind="${kind}"><small>${label}</small>${body}</div>`;
+const rpFlow = (left: string, right: string, tone: "ok" | "bad" | "warn" | "info" = "info") =>
+  `<div class="rp-flow"><code>${left}</code><span aria-hidden="true">→</span><code${tone !== "info" ? ` class="rp-out-${tone}"` : ""}>${right}</code></div>`;
+const rpPill = (text: string, tone: "ok" | "bad" | "warn" | "info" = "info") =>
+  `<span class="rp-pill" data-tone="${tone}">${text}</span>`;
+
 /** A small drawing: a row of labelled boxes joined by arrows. */
 export const pic = (label: string, fill: string, words: string[]) =>
   `<svg viewBox="0 0 440 70" aria-label="${label}">${words
@@ -540,8 +547,19 @@ export const requirementsLesson: Lesson = {
       tag: "PROBLEM",
       title: "What are functional and non-functional requirements?",
       text: [
-        "A <b>functional</b> requirement says what the system does. A <b>non-functional</b> requirement says how well it does it.",
-        "Read the two everyday examples first. Then see where each is needed and how each is used.",
+        rpPill("Start here · Plain English", "info"),
+        rpFlow("What the app does", "FR (Functional Requirement)", "ok"),
+        rpFlow("How well it does it", "NFR (Non-Functional Requirement)", "warn"),
+        rpCard(
+          "tip",
+          "Think of it like…",
+          "Ordering a pizza. <b>What</b> you want (a large Margherita delivered to your door) is a <b>FR (Functional Requirement)</b>. <b>How well</b> it arrives (hot, in under 30 minutes, never dropped) is a <b>NFR (Non-Functional Requirement)</b>.",
+        ),
+        rpCard(
+          "what",
+          "What you will do on this screen",
+          "Read the two everyday examples first, then walk through a food-delivery client's 8 plain-English wishes to see how engineers turn them into a clear, testable requirements sheet.",
+        ),
       ],
       overview: {
         tone: "light",
@@ -666,8 +684,19 @@ export const requirementsLesson: Lesson = {
       tag: "TECHNIQUE",
       title: "What it does vs how well it does it",
       text: [
-        "<b>Functional</b> requirements are the features: what a user can do. <b>Non-functional</b> requirements are the qualities: how fast, how often up, how safe, how big.",
-        "Go through the differences one at a time. The last row is the quick test you'll use on every card next.",
+        rpPill("Core split · FR vs NFR", "info"),
+        rpFlow("Verb: “The user can…”", "FR (Functional Requirement)", "ok"),
+        rpFlow("Number or “-ility”", "NFR (Non-Functional Requirement)", "warn"),
+        rpCard(
+          "tip",
+          "Think of it like…",
+          "Buying a car. Steering, brakes, and headlights are <b>FR (Functional Requirements)</b> — actions the car must perform. Top speed, fuel mileage, and 5-star crash safety are <b>NFR (Non-Functional Requirements)</b> — measurable qualities.",
+        ),
+        rpCard(
+          "why",
+          "Why this split matters in interviews",
+          "<b>FR (Functional Requirements)</b> shape your screens and <b>API (Application Programming Interface)</b> endpoints. <b>NFR (Non-Functional Requirements)</b> shape your architecture: caches, database replicas, and servers. Step through each row on the left for the quick test.",
+        ),
       ],
       board: {
         mode: "columns",
@@ -677,18 +706,18 @@ export const requirementsLesson: Lesson = {
           reveal: true,
           guided: true,
           notes: [
-            "Functional answers <i>what can a user do</i>. Non-functional answers <i>how fast, how big, how reliable</i> it must be.",
-            "Same URL shortener, two kinds of need: opening a link is a feature; opening it in under 50 ms is a quality target.",
-            "Functional is written as a feature (“the user can…”). Non-functional is written as a target with a number.",
-            "A feature either works or it doesn't. A quality target is measured: p99 latency, uptime %, load tests.",
+            "FR (Functional Requirement) answers <i>what can a user do</i>. NFR (Non-Functional Requirement) answers <i>how fast, how big, how reliable</i> it must be.",
+            "Same URL (Uniform Resource Locator) shortener, two kinds of need: opening a link is a feature; opening it in under 50 ms is a quality target.",
+            "FR (Functional Requirement) is written as a feature (“the user can…”). NFR (Non-Functional Requirement) is written as a target with a number.",
+            "A feature either works or it doesn't. A quality target is measured: p99 (99th percentile latency), uptime %, and load tests.",
             "Miss a functional one and you build the wrong thing. Miss a non-functional one and the right thing falls over under load.",
             "Quick sort: a verb (create, open, delete) is functional. A number or an “-ility” (latency, availability) is non-functional.",
           ],
           summary: {
             title: "In short: what to say in an interview",
             points: [
-              "<b>Functional</b>: what the system does; it shapes the API.",
-              "<b>Non-functional</b>: how well it does it, with numbers; it shapes the architecture (cache, replicas, regions).",
+              "<b>FR (Functional Requirement)</b>: what the system does; it shapes the API (Application Programming Interface).",
+              "<b>NFR (Non-Functional Requirement)</b>: how well it does it, with numbers; it shapes the architecture (cache, replicas, regions).",
               "Ask for both in the first minutes, and write the numbers down before you design.",
             ],
           },
@@ -716,7 +745,7 @@ export const requirementsLesson: Lesson = {
       note: {
         type: "insight",
         title: "Why both",
-        text: "Functional requirements decide the API. Non-functional ones decide the architecture: the cache, the replicas, the regions.",
+        text: "FR (Functional Requirements) decide the API (Application Programming Interface). NFR (Non-Functional Requirements) decide the architecture: the cache, the replicas, the regions.",
       },
       learned: 1,
     }),
@@ -725,9 +754,20 @@ export const requirementsLesson: Lesson = {
       tag: "TECHNIQUE",
       title: "Your turn: sort the ten asks",
       text: [
-        "Use the quick test: a verb means functional, a number or an “-ility” means non-functional.",
-        "There's a third column. <b>Out of scope</b> = real wants you choose not to design today. Saying this out loud is a skill, not a gap.",
-        "Tap a card, then a column.",
+        rpPill("Hands-on sort · 10 cards", "info"),
+        rpFlow("Action a user takes", "FR (Functional Requirement)", "ok"),
+        rpFlow("Speed, safety, or scale", "NFR (Non-Functional Requirement)", "warn"),
+        rpFlow("Real idea, not today", "Out of scope", "bad"),
+        rpCard(
+          "tip",
+          "Think of it like…",
+          "Packing a carry-on bag for a 2-day trip. Must-have clothes go in, rain protection is a quality check, and the ski gear stays home (<b>Out of scope</b>) so the bag actually zips shut.",
+        ),
+        rpCard(
+          "good",
+          "Interview habit",
+          "Tap a card on the left, then tap its column. Naming what is <b>Out of scope</b> out loud is a senior skill, not a gap — it shows you respect the 45-minute interview clock.",
+        ),
       ],
       board: {
         mode: "sort",
@@ -743,7 +783,7 @@ export const requirementsLesson: Lesson = {
       note: {
         type: "tip",
         title: "Quick test",
-        text: "If you can write it as “the user can …”, it's functional. If it ends in a number or “-ility”, it's non-functional.",
+        text: "If you can write it as “the user can …”, it is a FR (Functional Requirement). If it has a number or “-ility”, it is a NFR (Non-Functional Requirement).",
       },
       learned: 1,
     }),
@@ -752,8 +792,18 @@ export const requirementsLesson: Lesson = {
       tag: "TECHNIQUE",
       title: "Name the users, then their features",
       text: [
-        "Features come from people. A URL shortener has three kinds of users, and they want different things.",
-        "Visitors are by far the biggest group, and they only ever do one thing: open a link. Remember that; it decides the design later.",
+        rpPill("Actors first · Hidden features", "info"),
+        rpFlow("1 Creator makes a link", "100+ Visitors click it", "ok"),
+        rpCard(
+          "tip",
+          "Think of it like…",
+          "A public library. Authors write a handful of books, thousands of readers borrow them, and librarians pull damaged or unsafe books off the shelf. If you forget the librarian, nobody can remove bad content.",
+        ),
+        rpCard(
+          "what",
+          "Why naming users works",
+          "Every <b>FR (Functional Requirement)</b> comes from a real user group. Listing <b>Creator</b>, <b>Visitor</b>, and <b>Admin</b> uncovers hidden needs (like blocking malware links) and shows that <b>Visitors</b> drive almost all traffic and <b>DAU (Daily Active Users)</b> — a huge clue for read-heavy scaling.",
+        ),
       ],
       board: {
         mode: "columns",
@@ -785,8 +835,23 @@ export const requirementsLesson: Lesson = {
       tag: "TECHNIQUE",
       title: "Cut it down to what you'll actually design",
       text: [
-        "You have about 35 minutes of design time. Pick 2–3 core features and design them well.",
-        "Say the cut out loud: “I'll focus on create and redirect. Expiry and delete are small; I'll mention them. Analytics and custom domains are out.”",
+        rpPill("Scope control · 35 min budget", "warn"),
+        rpFlow("10 wishlist ideas", "2–3 core features designed deep", "ok"),
+        rpCard(
+          "tip",
+          "Think of it like…",
+          "Cooking dinner for guests in 35 minutes. Nail the main dish and one side (<b>Must</b>), warm up store-bought bread (<b>Later</b>), and skip the three-layer cake (<b>Out of scope</b>) so dinner is served hot.",
+        ),
+        rpCard(
+          "good",
+          "Exact sentence to say out loud",
+          "“I will design <b>create</b> and <b>redirect</b> in full depth. <b>Expiry</b> and <b>delete</b> are small add-ons I will mention. <b>Analytics</b>, <b>custom domains</b>, and <b>QR (Quick Response) codes</b> are out of scope for today.”",
+        ),
+        rpCard(
+          "bad",
+          "Common fresher trap",
+          "Trying to design every feature on the board spreads your 35 minutes thin and leaves zero time for storage, caching, and failure handling.",
+        ),
       ],
       board: {
         mode: "columns",
@@ -820,8 +885,23 @@ export const requirementsLesson: Lesson = {
       tag: "TECHNIQUE",
       title: "Seven qualities, each with a number",
       text: [
-        "Go through the same checklist every time so you never forget one. Tap each card to see the target for a URL shortener.",
-        "A non-functional requirement without a number can't be checked. “Fast” is a wish; “p99 under 50 ms” is a requirement.",
+        rpPill("7-point NFR checklist", "info"),
+        rpFlow("“Make it fast” (vague)", "p99 under 50 ms (testable)", "ok"),
+        rpCard(
+          "tip",
+          "Think of it like…",
+          "Hiring a courier. Saying “be fast and reliable” means nothing. Saying “99 out of 100 parcels arrive under 50 minutes — an <b>SLO (Service Level Objective)</b> — and zero parcels get lost” is a real contract.",
+        ),
+        rpCard(
+          "what",
+          "Numbers that drive architecture",
+          "Tap each card on the left to flip it. Real <b>NFR (Non-Functional Requirement)</b> targets use concrete metrics: <b>RPS (Requests Per Second)</b> and <b>QPS (Queries Per Second)</b> for scale, <b>p95/p99 (95th/99th percentile latency)</b> for speed, <b>SLA (Service Level Agreement)</b> / <b>SLO (Service Level Objective)</b> / <b>SLI (Service Level Indicator)</b> for uptime, <b>RTO (Recovery Time Objective)</b> / <b>RPO (Recovery Point Objective)</b> for crash recovery, and <b>TLS (Transport Layer Security)</b> / <b>HTTPS (Hypertext Transfer Protocol Secure)</b>, <b>JWT (JSON Web Token)</b> auth, and <b>PII (Personally Identifiable Information)</b> protection for security.",
+        ),
+        rpCard(
+          "why",
+          "Why p99 beats average",
+          "An average of 20 ms can hide 1 in 100 users waiting 2 full seconds. Measuring <b>p95 (95th percentile latency)</b> or <b>p99 (99th percentile latency)</b> protects your slowest real users.",
+        ),
       ],
       board: {
         mode: "flip",
@@ -850,7 +930,7 @@ export const requirementsLesson: Lesson = {
       note: {
         type: "insight",
         title: "p99, not average",
-        text: "An average of 20 ms can hide 1 in 100 users waiting 2 s. Targets are written as p95 or p99.",
+        text: "An average of 20 ms can hide 1 in 100 users waiting 2 s. Targets are written as p95 (95th percentile latency) or p99 (99th percentile latency).",
       },
       learned: 4,
     }),
@@ -859,8 +939,23 @@ export const requirementsLesson: Lesson = {
       tag: "TECHNIQUE",
       title: "Qualities pull against each other",
       text: [
-        "You can't max out every quality. Strong interviews name the conflict and pick a side for <b>this</b> product.",
-        "Go through the conflicts one at a time. The last column is the choice a URL shortener makes.",
+        rpPill("Trade-offs · Pick a side", "warn"),
+        rpFlow("Availability vs Strict Consistency", "Pick Availability for redirects", "ok"),
+        rpCard(
+          "tip",
+          "Think of it like…",
+          "A phone battery versus maximum screen brightness. You cannot max out both at once — you pick what matters most for the moment you are in.",
+        ),
+        rpCard(
+          "why",
+          "What interviewers listen for",
+          "You can never max out every <b>NFR (Non-Functional Requirement)</b>. Strong candidates name the tension out loud and tie the choice to the product — for example, favouring availability over instant global consistency because a new link appearing 1 second late hurts nobody, while keeping writes durable so zero links are lost (near-zero <b>RPO — Recovery Point Objective</b>).",
+        ),
+        rpCard(
+          "good",
+          "Step through the 4 conflicts",
+          "Use Next point on the left to walk through network splits, cache budget, durable writes, and short-code length.",
+        ),
       ],
       board: {
         mode: "columns",
@@ -917,8 +1012,23 @@ export const requirementsLesson: Lesson = {
       tag: "RECAP",
       title: "Your requirements sheet, and the 5-minute script",
       text: [
-        "<b>Minute 1:</b> who uses it and the core features. <b>Minute 2:</b> say what's out. <b>Minutes 3–4:</b> the NFR checklist, each with a number. <b>Minute 5:</b> read/write ratio and the one trade-off that matters, then check with the interviewer.",
-        "Mistakes to avoid: drawing before scoping, NFRs without numbers, designing every feature, and promising 99.999% without asking.",
+        rpPill("5-minute interview script", "ok"),
+        rpFlow("Minutes 1–2: Users + Scope", "Minutes 3–5: NFR numbers + Trade-off", "ok"),
+        rpCard(
+          "tip",
+          "Think of it like…",
+          "A pilot's pre-flight checklist. Five calm minutes checking the runway, fuel, and weather before takeoff prevents every disaster mid-flight.",
+        ),
+        rpCard(
+          "good",
+          "Minute-by-minute game plan",
+          "<b>Minute 1:</b> Name users and 2–3 core <b>FR (Functional Requirements)</b>.<br /><b>Minute 2:</b> State what is <b>Out of scope</b>.<br /><b>Minutes 3–4:</b> Walk the <b>NFR (Non-Functional Requirement)</b> checklist with numbers — scale in <b>RPS (Requests Per Second)</b>, <b>p99 (99th percentile latency)</b>, uptime <b>SLO (Service Level Objective)</b>, durability, and security (<b>HTTPS — Hypertext Transfer Protocol Secure</b>, <b>TLS — Transport Layer Security</b>, rate limits, no leaked <b>PII — Personally Identifiable Information</b>).<br /><b>Minute 5:</b> State the read/write ratio and top trade-off, then check with the interviewer.",
+        ),
+        rpCard(
+          "bad",
+          "4 mistakes to avoid",
+          "Drawing boxes before scoping · Writing <b>NFR (Non-Functional Requirements)</b> without numbers · Designing every feature · Promising 99.999% <b>SLA (Service Level Agreement)</b> without asking.",
+        ),
       ],
       board: {
         mode: "columns",
@@ -946,7 +1056,7 @@ export const requirementsLesson: Lesson = {
       note: {
         type: "next",
         title: "Up next",
-        text: "Back-of-the-Envelope: turn 100M links a month into requests per second, storage and servers.",
+        text: "Back-of-the-Envelope: turn 100M links a month into RPS (Requests Per Second), storage, and servers.",
       },
       learned: 6,
     }),

@@ -2302,4 +2302,129 @@ export const backendApi = {
     });
     return handleResponse(res);
   },
+
+  /**
+   * GET /api/curriculum/topic/:slug/lesson
+   * Fetches published dynamic lesson JSON (`lesson:live:{slug}` Redis -> Postgres).
+   */
+  async getTopicLesson(topicSlug: string): Promise<{
+    slug: string;
+    version: number;
+    formatVersion: number;
+    publishedAt: string | null;
+    lesson: Record<string, unknown>;
+  }> {
+    const res = await fetch(`${API_BASE_URL}/api/curriculum/topic/${encodeURIComponent(topicSlug)}/lesson`, {
+      method: "GET",
+    });
+    return handleResponse(res);
+  },
+
+  /**
+   * Admin Multi-Domain Lesson Editor endpoints.
+   */
+  async adminListLessons(domain?: string, search?: string): Promise<{
+    domains: Array<{ id: string; slug: string; name: string }>;
+    activeDomain: { id: string; slug: string; name: string } | null;
+    topics: Array<{
+      id: string;
+      slug: string;
+      title: string;
+      difficulty: string;
+      priority: string;
+      durationMin: number;
+      category: { slug: string; name: string };
+      hasLesson: boolean;
+      hasDraft: boolean;
+      hasPrevious: boolean;
+      version: number;
+      formatVersion: number;
+      status: string;
+      updatedBy: string | null;
+      publishedAt: string | null;
+      updatedAt: string | null;
+    }>;
+  }> {
+    const q = new URLSearchParams();
+    if (domain) q.set("domain", domain);
+    if (search) q.set("search", search);
+    const qs = q.toString();
+    const res = await fetch(`${API_BASE_URL}/api/admin/lessons${qs ? `?${qs}` : ""}`, {
+      method: "GET",
+      headers: buildHeaders({}, false),
+    });
+    return handleResponse(res);
+  },
+
+  async adminGetLesson(slug: string): Promise<{
+    topic: {
+      id: string;
+      slug: string;
+      title: string;
+      difficulty: string;
+      priority: string;
+      domain: { slug: string; name: string };
+      category: { slug: string; name: string };
+    };
+    lesson: {
+      version: number;
+      formatVersion: number;
+      status: string;
+      updatedBy: string | null;
+      publishedAt: string | null;
+      updatedAt: string | null;
+      content: Record<string, unknown>;
+      draftContent: Record<string, unknown> | null;
+      hasPrevious: boolean;
+    } | null;
+  }> {
+    const res = await fetch(`${API_BASE_URL}/api/admin/lessons/${encodeURIComponent(slug)}`, {
+      method: "GET",
+      headers: buildHeaders({}, false),
+    });
+    return handleResponse(res);
+  },
+
+  async adminSaveLessonDraft(slug: string, content: Record<string, unknown>): Promise<{
+    ok: boolean;
+    slug: string;
+    updatedBy: string;
+    draftContent: Record<string, unknown>;
+  }> {
+    const res = await fetch(`${API_BASE_URL}/api/admin/lessons/${encodeURIComponent(slug)}/draft`, {
+      method: "PUT",
+      headers: buildHeaders(),
+      body: JSON.stringify({ content }),
+    });
+    return handleResponse(res);
+  },
+
+  async adminPublishLesson(slug: string, content?: Record<string, unknown>): Promise<{
+    ok: boolean;
+    slug: string;
+    version: number;
+    status: string;
+    publishedAt: string | null;
+    updatedBy: string;
+  }> {
+    const res = await fetch(`${API_BASE_URL}/api/admin/lessons/${encodeURIComponent(slug)}/publish`, {
+      method: "POST",
+      headers: buildHeaders(),
+      body: JSON.stringify(content ? { content } : {}),
+    });
+    return handleResponse(res);
+  },
+
+  async adminRollbackLesson(slug: string): Promise<{
+    ok: boolean;
+    slug: string;
+    version: number;
+    updatedBy: string;
+  }> {
+    const res = await fetch(`${API_BASE_URL}/api/admin/lessons/${encodeURIComponent(slug)}/rollback`, {
+      method: "POST",
+      headers: buildHeaders(),
+    });
+    return handleResponse(res);
+  },
 };

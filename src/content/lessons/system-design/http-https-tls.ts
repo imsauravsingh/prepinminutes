@@ -18,6 +18,15 @@ const base = (s: Omit<LessonStep, "show" | "metrics"> & Partial<Pick<LessonStep,
   ...s,
 });
 
+const rpCard = (kind: "what" | "why" | "good" | "bad" | "tip", label: string, body: string) =>
+  `<div class="rp-card" data-kind="${kind}"><small>${label}</small>${body}</div>`;
+
+const rpFlow = (left: string, right: string, tone: "ok" | "bad" | "warn" | "info" = "info") =>
+  `<div class="rp-flow"><code>${left}</code><span aria-hidden="true">→</span><code${tone !== "info" ? ` class="rp-out-${tone}"` : ""}>${right}</code></div>`;
+
+const rpPill = (text: string, tone: "ok" | "bad" | "warn" | "info" = "info") =>
+  `<span class="rp-pill" data-tone="${tone}">${text}</span>`;
+
 const UNKNOWN: LessonStep["metrics"] = { time: ["?", "warn"], rtts: ["?", "warn"], conns: ["?", "warn"], secure: ["?", "warn"] };
 const KNOWN: LessonStep["metrics"] = { time: ["150–400 ms"], rtts: ["3–8"], conns: ["1–6"], secure: ["TLS 1.3", "good"] };
 const PATH = ["browser", "wifi", "server"];
@@ -277,7 +286,20 @@ export const httpLesson: Lesson = {
       short: "Watch all",
       tag: "PROBLEM",
       title: "Watch HTTP, HTTPS and TLS work",
-      text: ["HTTP is the message. TLS is the lock. HTTPS is HTTP inside TLS. Watch each one."],
+      text: [
+        rpPill("3 layers · 1 big idea", "info"),
+        rpFlow("HTTP (message) + TLS (lock)", "HTTPS (locked message)", "ok"),
+        rpCard(
+          "tip",
+          "Think of it like…",
+          "Writing a letter (<b>HTTP — Hypertext Transfer Protocol</b>) and sealing it inside a tamper-proof lockbox (<b>TLS — Transport Layer Security</b>). Put them together and you get <b>HTTPS (HTTP Secure)</b>.",
+        ),
+        rpCard(
+          "what",
+          "What to watch",
+          "Tap the tabs above to see plain HTTP leak on public Wi-Fi, HTTPS lock it down, and TLS (the modern replacement for old <b>SSL — Secure Sockets Layer</b>) protect web, email, and databases.",
+        ),
+      ],
       overview: {
         tone: "light",
         title: "HTTP, HTTPS and TLS: who can read your data?",
@@ -299,8 +321,18 @@ export const httpLesson: Lesson = {
       tag: "PROBLEM",
       title: "A request, a response",
       text: [
-        "A request is a <b>method</b> and <b>path</b> (GET /cart), <b>headers</b> (who I am, what I accept) and maybe a <b>body</b>.",
-        "The response is a <b>status code</b> (200, 404…), headers and a body. HTTP is plain text with rules: easy to read, for anyone.",
+        rpPill("Plain-text request &amp; reply", "info"),
+        rpFlow("GET /cart + headers", "200 OK + JSON body", "ok"),
+        rpCard(
+          "tip",
+          "Think of it like…",
+          "Ordering food at a counter on a paper slip. You write the action and item (<b>method</b> + <b>path</b> from the <b>URL — Uniform Resource Locator</b>), add notes (<b>headers</b>), and the kitchen hands back a status (<code>200 OK</code>) plus your meal (<b>JSON — JavaScript Object Notation</b> body).",
+        ),
+        rpCard(
+          "what",
+          "What happens",
+          "<b>HTTP (Hypertext Transfer Protocol)</b> is stateless: every request starts fresh, so cookies or tokens remind the server who you are. Because it is plain text, anyone along the wire can read it.",
+        ),
       ],
       show: PATH,
       flows: [...GO("GET /cart"), ...BACK("200 OK + JSON")],
@@ -318,8 +350,18 @@ export const httpLesson: Lesson = {
       tag: "PROBLEM",
       title: "Plain HTTP on café Wi-Fi",
       text: [
-        "Anyone on the same network can <b>read</b> plain HTTP: passwords, cookies, card numbers. They can also <b>change</b> it: inject ads or malware.",
-        "HTTPS is HTTP inside TLS: <b>encrypted</b> (can't read), <b>integrity-checked</b> (can't change) and <b>authenticated</b> (it really is shop.com).",
+        rpPill("Danger: readable &amp; editable", "bad"),
+        rpFlow("Plain HTTP on café Wi-Fi", "MITM snooper reads &amp; edits", "bad"),
+        rpCard(
+          "tip",
+          "Think of it like…",
+          "Sending your bank password on an open postcard through a crowded café. Anyone holding the card in the middle — a <b>MITM (Man-in-the-Middle)</b> attacker — can copy it or scribble fake text on it.",
+        ),
+        rpCard(
+          "good",
+          "What HTTPS (HTTP Secure) fixes",
+          "Wrapping <b>HTTP (Hypertext Transfer Protocol)</b> inside <b>TLS (Transport Layer Security)</b> gives you 3 guarantees: <b>private</b> (scrambled), <b>tamper-proof</b> (edits get caught), and <b>verified</b> (it really is <code>shop.com</code>).",
+        ),
       ],
       show: [...PATH, "eve"],
       state: { eve: "busy" },
@@ -340,7 +382,20 @@ export const httpLesson: Lesson = {
       short: "TLS handshake",
       tag: "TECHNIQUE",
       title: "How TLS sets up a private line",
-      text: ["Before any HTTP, browser and server agree on keys and the server proves who it is.", "Tap each phase."],
+      text: [
+        rpPill("1 round trip · TLS 1.3", "ok"),
+        rpFlow("ClientHello + Certificate", "Shared secret key", "ok"),
+        rpCard(
+          "tip",
+          "Think of it like…",
+          "Mixing two secret paint colors in public so you and the server end up with the exact same secret shade — while a snooper watching the whole time cannot recreate it.",
+        ),
+        rpCard(
+          "what",
+          "Tap each phase below",
+          "Before any <b>HTTP (Hypertext Transfer Protocol)</b> data moves, <b>TLS (Transport Layer Security)</b> proves the server's identity and creates a shared encryption key in just 1 <b>RTT (Round-Trip Time)</b>.",
+        ),
+      ],
       show: [...PATH, "eve"],
       flows: [...GO("ClientHello", 1)],
       focus: [
@@ -348,7 +403,21 @@ export const httpLesson: Lesson = {
           id: "hello",
           label: "1 · Hello",
           view: { flows: GO("ClientHello", 1), badges: { browser: { text: "my ciphers + key share", icon: "key" } } },
-          text: "The browser lists the ciphers it supports and sends its half of a key exchange (TLS 1.3 does this right away).",
+          html: true,
+          text: [
+            rpPill("Phase 1 · ClientHello", "info"),
+            rpFlow("Browser ciphers + key share", "Server", "info"),
+            rpCard(
+              "tip",
+              "Think of it like…",
+              "Saying hello in the languages you speak and handing over your half of a secret puzzle right away.",
+            ),
+            rpCard(
+              "what",
+              "What happens",
+              "The browser lists the encryption methods it supports and sends its half of the key exchange immediately so <b>TLS (Transport Layer Security)</b> 1.3 saves a full <b>RTT (Round-Trip Time)</b>.",
+            ),
+          ].join(""),
         },
         {
           id: "cert",
@@ -357,7 +426,21 @@ export const httpLesson: Lesson = {
             flows: BACK("certificate", 1),
             badges: { server: { text: "signed by a trusted CA", tone: "good", icon: "heart" } },
           },
-          text: "The server answers with its half of the key and a certificate. The browser checks it was signed by a certificate authority it trusts, for this exact name.",
+          html: true,
+          text: [
+            rpPill("Phase 2 · Identity check", "ok"),
+            rpFlow("Server cert + key share", "Verified by trusted CA", "ok"),
+            rpCard(
+              "tip",
+              "Think of it like…",
+              "Checking a passport stamped by a government you already trust before sharing secrets.",
+            ),
+            rpCard(
+              "what",
+              "What happens",
+              "The server replies with its key half and a digital certificate signed by a trusted <b>CA (Certificate Authority)</b>. The browser checks that the domain name matches the <b>URL (Uniform Resource Locator)</b> you typed.",
+            ),
+          ].join(""),
         },
         {
           id: "keys",
@@ -369,7 +452,21 @@ export const httpLesson: Lesson = {
             ],
             badges: { eve: { text: "saw both halves, still no key", tone: "good", icon: "key" } },
           },
-          text: "Both sides combine the halves (Diffie-Hellman) into the same secret key. A snooper who saw everything still can't work it out.",
+          html: true,
+          text: [
+            rpPill("Phase 3 · Diffie-Hellman math", "ok"),
+            rpFlow("Your half + Server half", "Same secret key (never sent)", "ok"),
+            rpCard(
+              "tip",
+              "Think of it like…",
+              "Both sides snapping their puzzle halves together privately — the final key never travels over the café Wi-Fi.",
+            ),
+            rpCard(
+              "good",
+              "Why snoopers fail",
+              "Even a <b>MITM (Man-in-the-Middle)</b> attacker who copied every packet cannot compute the shared key, and past traffic stays safe even if a server key leaks later.",
+            ),
+          ].join(""),
         },
         {
           id: "data",
@@ -382,7 +479,21 @@ export const httpLesson: Lesson = {
             ],
             badges: { eve: { text: "sees only gibberish", tone: "good", icon: "warn" } },
           },
-          text: "Now ordinary HTTP flows inside the encrypted channel. TLS 1.3 needs 1 round trip for all this; TLS 1.2 needed 2.",
+          html: true,
+          text: [
+            rpPill("Phase 4 · Locked HTTP traffic", "ok"),
+            rpFlow("GET /cart inside TLS 1.3", "Snooper sees gibberish", "ok"),
+            rpCard(
+              "tip",
+              "Think of it like…",
+              "Talking through a soundproof pipe after the handshake finishes — fast, private, and tamper-checked.",
+            ),
+            rpCard(
+              "what",
+              "What happens",
+              "Ordinary <b>HTTP (Hypertext Transfer Protocol)</b> now flows inside <b>TLS (Transport Layer Security)</b> using fast symmetric encryption. TLS 1.3 finishes setup in 1 <b>RTT (Round-Trip Time)</b> instead of 2 in TLS 1.2.",
+            ),
+          ].join(""),
         },
       ],
       metrics: { time: ["?", "warn"], rtts: ["+1 (TLS 1.3)", "good"], conns: ["?", "warn"], secure: ["TLS 1.3", "good"] },
@@ -399,8 +510,18 @@ export const httpLesson: Lesson = {
         tag: "TECHNIQUE",
         title: "Why newer HTTP is faster",
         text: [
-          "A page with 20 files, 50 ms per round trip. <b>HTTP/1.1</b> fetches 6 at a time over 6 connections. <b>HTTP/2</b> sends all 20 at once over one.",
-          "<b>HTTP/3</b> runs on QUIC over UDP: connection and TLS in a single round trip, and no head-of-line blocking.",
+          rpPill("Interactive · Compare versions", "info"),
+          rpFlow("HTTP/1.1 (6 conns) → HTTP/2 (1 TCP)", "HTTP/3 (QUIC over UDP)", "ok"),
+          rpCard(
+            "tip",
+            "Think of it like…",
+            "<b>HTTP/1.1</b> is 6 narrow checkout lanes taking 1 item at a time. <b>HTTP/2</b> puts all 20 items on one fast conveyor belt over <b>TCP (Transmission Control Protocol)</b>. <b>HTTP/3</b> uses independent lanes on <b>QUIC (Quick UDP Internet Connections)</b> over <b>UDP (User Datagram Protocol)</b> so one dropped box never stalls the rest.",
+          ),
+          rpCard(
+            "what",
+            "Try it below",
+            "Switch between versions on a 20-file page (50 ms per <b>RTT — Round-Trip Time</b>) and watch total load time drop as round trips disappear.",
+          ),
         ],
         config: { set: {}, try: { control: "version", text: "Switch to HTTP/1.1. Then try HTTP/3." } },
         metrics: UNKNOWN,
@@ -417,7 +538,20 @@ export const httpLesson: Lesson = {
       short: "1.1 vs 2 vs 3",
       tag: "TECHNIQUE",
       title: "HTTP/1.1 vs HTTP/2 vs HTTP/3",
-      text: ["Press <b>Next</b> to go row by row."],
+      text: [
+        rpPill("Row-by-row comparison", "info"),
+        rpFlow("TCP + head-of-line stall", "QUIC over UDP · independent streams", "ok"),
+        rpCard(
+          "tip",
+          "Think of it like…",
+          "Upgrading from a single-lane road (<b>HTTP/1.1</b>) to a multi-lane tunnel where one stalled car blocks everyone (<b>HTTP/2</b> on <b>TCP — Transmission Control Protocol</b>) to separate bike lanes where one flat tire only slows that rider (<b>HTTP/3</b> on <b>QUIC — Quick UDP Internet Connections</b> over <b>UDP — User Datagram Protocol</b>).",
+        ),
+        rpCard(
+          "what",
+          "How to read this table",
+          "Press <b>Next</b> to reveal one row at a time. Methods, status codes, and headers stay the same — only how bytes travel over the wire gets faster.",
+        ),
+      ],
       board: {
         mode: "columns",
         prompt: "Three versions",
@@ -476,7 +610,20 @@ export const httpLesson: Lesson = {
       short: "Methods",
       tag: "TECHNIQUE",
       title: "Methods, and which are safe to retry",
-      text: ["Tap each card to check yourself."],
+      text: [
+        rpPill("Safe vs Idempotent", "warn"),
+        rpFlow("GET / PUT / DELETE → safe retry", "POST → needs idempotency key", "warn"),
+        rpCard(
+          "tip",
+          "Think of it like…",
+          "Pressing an elevator button twice (<b>idempotent</b>: still calls one elevator) versus clicking <b>Pay Now</b> twice (<b>POST</b>: could charge your card twice unless you attach a unique receipt key).",
+        ),
+        rpCard(
+          "what",
+          "Tap each card to flip",
+          "Networks drop packets and load balancers auto-retry. Knowing which <b>HTTP (Hypertext Transfer Protocol)</b> methods and status codes are safe to repeat prevents duplicate orders.",
+        ),
+      ],
       board: {
         mode: "flip",
         prompt: "Tap each card to turn it over",
@@ -533,8 +680,18 @@ export const httpLesson: Lesson = {
       tag: "TECHNIQUE",
       title: "Where should TLS end?",
       text: [
-        "In a real system there's a load balancer in front of your servers. Somewhere the traffic gets decrypted.",
-        "Pick an option.",
+        rpPill("Architecture choice", "info"),
+        rpFlow("Browser HTTPS → Load Balancer", "Plain internal or re-encrypted", "warn"),
+        rpCard(
+          "tip",
+          "Think of it like…",
+          "Airport security checking locked bags at the front gate (the load balancer) so staff inside can route them fast — or re-locking every bag for high-security bank vaults.",
+        ),
+        rpCard(
+          "why",
+          "Pick an option on the stage",
+          "Deciding where to end <b>TLS (Transport Layer Security)</b> trades simplicity against zero-trust security. Regulated apps often re-encrypt inside using <b>mTLS (Mutual TLS)</b>.",
+        ),
       ],
       board: {
         mode: "pick",
@@ -585,7 +742,20 @@ export const httpLesson: Lesson = {
       short: "Headers",
       tag: "TECHNIQUE",
       title: "What each header is for",
-      text: ["Headers do most of the work in caching, auth and security. Sort each one."],
+      text: [
+        rpPill("Sorting challenge · 8 headers", "info"),
+        rpFlow("HTTP headers", "Cache · Auth · Body · Security", "ok"),
+        rpCard(
+          "tip",
+          "Think of it like…",
+          "Stickers on a shipping parcel: one says how long to store it (caching), one proves who sent it (auth), one tells you what is inside (<b>JSON — JavaScript Object Notation</b> or compressed), and one sets safety rules.",
+        ),
+        rpCard(
+          "what",
+          "Sort each header",
+          "Tap a header, then its job. Watch for security headers like <b>HSTS (HTTP Strict Transport Security)</b> and <b>CORS (Cross-Origin Resource Sharing)</b> — interviewers love asking what they prevent.",
+        ),
+      ],
       board: {
         mode: "sort",
         prompt: "Tap a header, then its job",
@@ -609,7 +779,20 @@ export const httpLesson: Lesson = {
       short: "Say it",
       tag: "SOLUTION",
       title: "“What does HTTPS do?” in 30 seconds",
-      text: ["Press <b>Next</b> for one line at a time; try to say it before you look."],
+      text: [
+        rpPill("Interview script · 5 beats", "ok"),
+        rpFlow("Define → Handshake → Trust → Cost", "Modern HTTP/2 &amp; HTTP/3", "ok"),
+        rpCard(
+          "tip",
+          "Think of it like…",
+          "A crisp 5-sentence elevator pitch: what <b>HTTPS (HTTP Secure)</b> guarantees, how <b>TLS (Transport Layer Security)</b> agrees on keys, why a <b>CA (Certificate Authority)</b> proves identity, the 1-<b>RTT (Round-Trip Time)</b> cost, and how <b>HTTP/3</b> on <b>QUIC (Quick UDP Internet Connections)</b> speeds it up.",
+        ),
+        rpCard(
+          "what",
+          "Practice out loud",
+          "Press <b>Next</b> one row at a time and try to say each point before revealing the bonus detail.",
+        ),
+      ],
       board: {
         mode: "columns",
         prompt: "The answer",
@@ -664,8 +847,18 @@ export const httpLesson: Lesson = {
       tag: "RECAP",
       title: "Keep this page",
       text: [
-        "HTTP: method, path, headers, body → status, headers, body. HTTPS wraps it in TLS.",
-        "Fewer round trips is the theme: TLS 1.3, HTTP/2 multiplexing, HTTP/3 over QUIC.",
+        rpPill("Cheat sheet · Do &amp; Avoid", "ok"),
+        rpFlow("HTTPS + HSTS + TLS 1.3", "HTTP/2 or HTTP/3 in production", "ok"),
+        rpCard(
+          "tip",
+          "Think of it like…",
+          "Your pre-flight checklist before shipping any <b>API (Application Programming Interface)</b>: lock every request with <b>HTTPS (HTTP Secure)</b> and <b>HSTS (HTTP Strict Transport Security)</b>, never put secrets in a <b>URL (Uniform Resource Locator)</b>, and remember that <b>DNS (Domain Name System)</b> lookups still reveal which domain you visited.",
+        ),
+        rpCard(
+          "good",
+          "Big takeaway",
+          "<b>HTTP (Hypertext Transfer Protocol)</b> is the message; <b>TLS (Transport Layer Security)</b> is the lock. Every modern upgrade — TLS 1.3, HTTP/2 multiplexing, and HTTP/3 over <b>QUIC (Quick UDP Internet Connections)</b> — is about cutting <b>RTT (Round-Trip Time)</b>.",
+        ),
       ],
       board: {
         mode: "columns",
