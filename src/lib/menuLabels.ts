@@ -4,7 +4,7 @@ import type { CurriculumHierarchyResponse } from "@/types/curriculum";
  * One-line menu names for topics, by slug. Only the label changes: links and slugs stay as they are.
  * Used by the left menu and the learning path page.
  */
-const MENU_LABELS: Record<string, string> = {
+export const MENU_LABELS: Record<string, string> = {
   "requirements-engineering": "Functional vs Non-Functional",
   "back-of-envelope-estimation": "Capacity Estimation",
   "client-server-request-lifecycle": "Client–Server Basics",

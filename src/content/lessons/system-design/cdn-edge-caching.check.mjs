@@ -56,13 +56,42 @@ ok("Cache-Control scene: who keeps it and who answers a reload", () => {
   assert.equal(ttlState("private", "again").e, "blocked");
   assert.equal(ttlState("smaxage", "again").ms, 5);
 });
-ok("shown nodes exist, at most 3 labels per view, 2-4 short paragraphs under 900 chars", () => {
+ok("shown nodes exist, at most 3 labels per view, 1-4 rich right-panel blocks under 900 visible chars", () => {
   for (const s of L.steps) {
     for (const id of s.show) assert.ok(nodes.has(id), id);
     for (const v of [s, ...(s.focus ?? []).map((f) => f.view)]) assert.ok(labels(v) <= 3, s.short);
     assert.ok(s.text.length >= 1 && s.text.length <= 4, s.short);
-    assert.ok(s.text.join("").length <= 900, `${s.short}: ${s.text.join("").length}`);
+    const visible = s.text.join("").replace(/<[^>]+>/g, "");
+    assert.ok(visible.length <= 900, `${s.short}: ${visible.length}`);
     assert.ok(s.learned >= 1 && s.learned <= L.learn.length);
+  }
+});
+ok("right-panel HTML: valid rp-pill/rp-card/rp-flow markup, html:true on explainer moments, zero backticks", () => {
+  const allowedTags = new Set(["div", "span", "small", "b", "strong", "i", "em", "code", "br", "p", "ul", "ol", "li"]);
+  const allowedClasses = new Set(["rp-pill", "rp-flow", "rp-card", "rp-out-ok", "rp-out-bad", "rp-out-warn"]);
+  const chunks = [];
+  for (const s of L.steps) {
+    for (const t of s.text) {
+      assert.ok(t.includes("rp-pill") && t.includes("rp-flow") && t.includes("rp-card"), `${s.short} step text`);
+      chunks.push(t);
+    }
+    if (s.scene && (s.scene.kind === "cdn-key" || s.scene.kind === "cdn-ttl")) {
+      for (const m of s.scene.moments) {
+        assert.equal(m.html, true, `${s.short}:${m.label} html:true`);
+        assert.ok(m.text.includes("rp-pill") && m.text.includes("rp-flow") && m.text.includes("rp-card"), `${s.short}:${m.label}`);
+        chunks.push(m.text);
+      }
+    }
+  }
+  const all = chunks.join("\n");
+  assert.ok(!all.includes("`"), "found raw backtick in rendered copy");
+  assert.ok(!/class="rp-pill" data-tone="(?!ok|bad|warn|info)/.test(all), "invalid rpPill tone");
+  assert.ok(!/class="rp-card" data-kind="(?!what|why|good|bad|tip)/.test(all), "invalid rpCard kind");
+  for (const [, tag] of all.matchAll(/<\/?\s*([a-zA-Z0-9-]+)/g)) {
+    assert.ok(allowedTags.has(tag.toLowerCase()), `disallowed tag: ${tag}`);
+  }
+  for (const [, cls] of all.matchAll(/class="([^"]+)"/g)) {
+    for (const c of cls.split(/\s+/)) assert.ok(allowedClasses.has(c), `disallowed class: ${c}`);
   }
 });
 ok("CDN scenes: every choice combination has stages, words, a result, a picture and 3 facts", () => {

@@ -8,6 +8,15 @@ import { spofModesScene, spofPathScene } from "./workflows/spof";
  * 8 pick · 9 diagram (tap through 5 moves) · 10 flip. No rules module. All numbers are illustrative.
  */
 
+const rpCard = (kind: "what" | "why" | "good" | "bad" | "tip", label: string, body: string) =>
+  `<div class="rp-card" data-kind="${kind}"><small>${label}</small>${body}</div>`;
+
+const rpFlow = (left: string, right: string, tone: "ok" | "bad" | "warn" | "info" = "info") =>
+  `<div class="rp-flow"><code>${left}</code><span aria-hidden="true">→</span><code${tone !== "info" ? ` class="rp-out-${tone}"` : ""}>${right}</code></div>`;
+
+const rpPill = (text: string, tone: "ok" | "bad" | "warn" | "info" = "info") =>
+  `<span class="rp-pill" data-tone="${tone}">${text}</span>`;
+
 /** Step 5: three active-active copies at about 60% busy; lose one, lose two. */
 export const SPARE_SIM: LiveSim = {
   v: 1,
@@ -42,7 +51,7 @@ export const SPARE_SIM: LiveSim = {
       weights: { p1: 0, p2: 1, p3: 1 },
       ms: { p2: 70, p3: 70 },
       down: ["a1"],
-      note: "Two survivors share the work: 3 × 60 = 180 units of load over 2 copies = <b>90% busy each</b>. Still ok, a bit slower. The load needs 2 copies (N=2); the third is the spare, so this is N+1.",
+      note: "Two survivors share the work: 3 × 60 = 180 units of load split across 2 copies = <b>90% busy each</b>. Still healthy, just slightly slower. The traffic needs 2 copies (N = 2), and the 3rd is the spare — that is <b>N+1 redundancy</b>.",
     },
     {
       id: "lose2",
@@ -51,7 +60,7 @@ export const SPARE_SIM: LiveSim = {
       weights: { p1: 0, p2: 0, p3: 0.55, over: 0.45 },
       ms: { p3: 120 },
       down: ["a1", "a2"],
-      note: "One survivor would need <b>180% busy</b>. It can only do 100%, so about 45% of requests turn slow or fail. With 4 copies (N+2) the two survivors would sit at 90% and cope.",
+      note: "One lone survivor would need <b>180% capacity</b>. It caps out at 100%, so about 45% of requests turn slow or fail. With 4 copies (<b>N+2 redundancy</b>), two survivors would sit at 90% and keep serving.",
     },
   ],
 };
@@ -90,7 +99,7 @@ export const SHARED_SIM: LiveSim = {
       weights: { p1: 0, p2: 0, p3: 1 },
       ms: { p3: 90 },
       down: ["a1", "a2"],
-      note: "Power fails in zone 1: <b>two of three copies</b> go together. The copy in zone 2 keeps serving, slower: each copy was only about 30% busy, so <b>3 × 30% = 90% on one survivor</b> still fits (step 5 had 60%, which would not). Copies must sit in different failure domains.",
+      note: "Power fails in AZ (Availability Zone) 1: <b>two of three copies</b> die together because they share the same building. The copy in AZ 2 keeps serving (3 × 30% = <b>90% busy</b> on one survivor). Separate AZs contain the blast radius.",
     },
     {
       id: "config",
@@ -98,7 +107,7 @@ export const SHARED_SIM: LiveSim = {
       help: "Turn on a problem and watch the counters.",
       weights: { p1: 0, p2: 0, p3: 0, err: 1 },
       down: ["a1", "a2", "a3"],
-      note: "A bad change rolled out to every copy at once: <b>all three fail together</b>, so three copies did not help. Roll changes out to one copy first, then the rest.",
+      note: "A bad config change rolled out to every copy at once: <b>all three fail together (shared fate)</b>, so three copies across two AZs did not help. Roll changes out to one canary copy first, then the rest.",
     },
   ],
 };
@@ -194,7 +203,25 @@ export const spofRedundancyLesson: Lesson = {
       title: "One box fails, the whole path fails",
       show: [],
       metrics: {},
-      text: ["A request passes through several boxes. Watch what one box with a single copy does to all of them."],
+      text: [
+        rpPill("START HERE · BIG PICTURE", "bad") +
+          rpFlow("1 weak link breaks", "Entire service goes down", "bad") +
+          rpCard(
+            "tip",
+            "Think of it like…",
+            "A single bridge leading into an island city. Even if the city has ten hospitals and wide highways, one blocked bridge cuts off everyone trying to enter.",
+          ) +
+          rpCard(
+            "what",
+            "What you will see here",
+            "Every user request hops across a chain of boxes: <b>LB (Load Balancer)</b>, app server, and <b>DB (Database)</b>. Any box with only one copy and no automatic backup is a <b>SPOF (Single Point of Failure)</b>.",
+          ) +
+          rpCard(
+            "why",
+            "HA (High Availability) vs FT (Fault Tolerance)",
+            "<b>HA (High Availability)</b> keeps downtime tiny by switching to a spare quickly. <b>FT (Fault Tolerance)</b> aims for zero interruption at all — both start by hunting down every SPOF (Single Point of Failure).",
+          ),
+      ],
       overview: {
         tone: "light",
         title: "What is a single point of failure, and how does a spare remove it?",
@@ -222,17 +249,37 @@ export const spofRedundancyLesson: Lesson = {
         {
           id: "app",
           label: "Crash the app",
+          title: "App server crashes: 100% outage",
           view: {
             state: { app1: "down", db: "ok" },
             flows: [{ from: "users", to: "app1", kind: "fail", count: 2, speed: 0.4 }],
             badges: { app1: SPOF },
             captions: { users: "Every request fails" },
           },
-          text: "The app is down, so every request fails. One copy and nothing to replace it: a single point of failure.",
+          html: true,
+          text:
+            rpPill("APP TIER · SPOF", "bad") +
+            rpFlow("Users → App (down)", "Every request fails", "bad") +
+            rpCard(
+              "tip",
+              "Think of it like…",
+              "A coffee shop with only one barista. The espresso machine and beans are fine, but if that barista goes home sick, the shop shuts its doors.",
+            ) +
+            rpCard(
+              "what",
+              "Why the whole site stops",
+              "Even though the <b>DB (Database)</b> is healthy, there is only one app server and nothing automatic to replace it — textbook <b>SPOF (Single Point of Failure)</b>.",
+            ) +
+            rpCard(
+              "bad",
+              "Impact on MTTR (Mean Time To Recovery)",
+              "Users stay stuck until a human notices the alert and restarts or rebuilds the server, stretching <b>MTTR (Mean Time To Recovery)</b> from seconds to minutes or hours.",
+            ),
         },
         {
           id: "db",
           label: "Crash the database",
+          title: "Database crashes: app is alive, still an outage",
           view: {
             state: { app1: "ok", db: "down" },
             flows: [
@@ -242,18 +289,51 @@ export const spofRedundancyLesson: Lesson = {
             badges: { db: SPOF },
             captions: { users: "Every request fails" },
           },
-          text: "The app is fine but cannot read any data, so users still get errors. The database is a second single point of failure.",
+          html: true,
+          text:
+            rpPill("DATABASE TIER · SPOF", "bad") +
+            rpFlow("App → DB (down)", "No data = errors for users", "bad") +
+            rpCard(
+              "tip",
+              "Think of it like…",
+              "A restaurant where the waiters are ready and smiling, but the kitchen power is out. Orders get taken, then immediately fail.",
+            ) +
+            rpCard(
+              "what",
+              "A second SPOF (Single Point of Failure)",
+              "The app server is green, yet every user gets an error because it cannot read or save data. The <b>DB (Database)</b> is its own <b>SPOF (Single Point of Failure)</b>.",
+            ) +
+            rpCard(
+              "bad",
+              "Why stateful crashes hurt more",
+              "Restarting a crashed <b>DB (Database)</b> risks data loss — threatening both <b>RTO (Recovery Time Objective)</b> (how long you are down) and <b>RPO (Recovery Point Objective)</b> (how much recent data you lose).",
+            ),
         },
       ],
       metrics: { spofs: ["2", "bad"], survive: ["No", "bad"], boxes: ["2"] },
       text: [
-        "A <b class='k'>single point of failure (SPOF)</b> is a component with one copy whose loss stops the whole service.",
-        "Tap a crash under the diagram. Either box going down turns the service red. The test is simple: <b class='k'>one copy and no automatic replacement</b> means SPOF.",
+        rpPill("DEFINITION · SPOF", "bad") +
+          rpFlow("1 copy + no auto-backup", "SPOF (Single Point of Failure)", "bad") +
+          rpCard(
+            "tip",
+            "Think of it like…",
+            "A chain with two links. Pull either link out and the whole chain snaps — it does not matter how strong the other link is.",
+          ) +
+          rpCard(
+            "what",
+            "What makes a box a SPOF (Single Point of Failure)?",
+            "Any component with <b>one copy and no automatic replacement</b> whose crash stops the whole service. Tap both crash buttons under the diagram to watch either box turn the entire path red.",
+          ) +
+          rpCard(
+            "why",
+            "The simple interview test",
+            "Draw every box in the path, point at one, and ask: <i>If I pull this power plug right now, do users see errors?</i> If yes, mark it as a <b>SPOF (Single Point of Failure)</b>.",
+          ),
       ],
       note: {
         type: "tip",
         title: "INTERVIEW OPENER",
-        text: "Start by saying what you would draw: every box, then mark the ones that exist only once.",
+        text: "Start by drawing every box in the request path, then circle every one that exists only once — those are your SPOFs (Single Points of Failure).",
       },
       changed: ["Illustrative: two machines, both with one copy"],
       learned: 1,
@@ -276,6 +356,7 @@ export const spofRedundancyLesson: Lesson = {
         {
           id: "app",
           label: "Crash an app",
+          title: "App 1 crashes — App 2 keeps serving",
           view: {
             state: { lb: "ok", app1: "down", app2: "ok", db: "ok" },
             flows: [
@@ -286,29 +367,71 @@ export const spofRedundancyLesson: Lesson = {
             ],
             badges: { lb: { text: "Still serving", tone: "good", icon: "heart" } },
           },
-          text: "One app copy is gone, the other takes the traffic. The app tier is no longer a single point of failure.",
+          html: true,
+          text:
+            rpPill("APP TIER · REDUNDANT", "ok") +
+            rpFlow("App 1 down", "LB routes 100% to App 2", "ok") +
+            rpCard(
+              "tip",
+              "Think of it like…",
+              "Two cashiers at a grocery store. When cashier 1 steps away, the manager waves everyone to cashier 2 and the line keeps moving.",
+            ) +
+            rpCard(
+              "good",
+              "App tier SPOF (Single Point of Failure) is gone",
+              "The <b>LB (Load Balancer)</b> spots that App 1 stopped answering health checks and sends all traffic to App 2. Users barely notice.",
+            ),
         },
         {
           id: "lb",
           label: "Crash the balancer",
+          title: "Load balancer crashes — both healthy apps are unreachable",
           view: {
             state: { lb: "down", app1: "ok", app2: "ok", db: "ok" },
             flows: [{ from: "users", to: "lb", kind: "fail", count: 2, speed: 0.4 }],
             badges: { lb: SPOF },
             captions: { users: "Every request fails" },
           },
-          text: "Two apps need something to split the traffic, and that is one box. The SPOF just moved up to the load balancer.",
+          html: true,
+          text:
+            rpPill("LOAD BALANCER · NEW SPOF", "bad") +
+            rpFlow("LB (down)", "2 healthy apps sit idle", "bad") +
+            rpCard(
+              "tip",
+              "Think of it like…",
+              "Hiring two receptionists behind a single locked front door. If the door jams, nobody can reach either receptionist.",
+            ) +
+            rpCard(
+              "bad",
+              "The SPOF (Single Point of Failure) just moved up",
+              "Two app servers need a traffic splitter in front of them — and that single <b>LB (Load Balancer)</b> is now the new <b>SPOF (Single Point of Failure)</b>. Both apps are healthy, yet every user fails.",
+            ),
         },
       ],
       metrics: { spofs: ["2", "warn"], survive: ["Only apps", "warn"], boxes: ["4"] },
       text: [
-        "Add a second app copy. Users now need a <b class='k'>load balancer</b> to share the traffic, and the balancer exists once.",
-        "Fixing one layer rarely removes the SPOF. It <b class='k'>moves up the stack</b> to the next box.",
+        rpPill("CLASSIC TRAP · MOVING THE SPOF", "warn") +
+          rpFlow("Add App 2 + 1 LB", "LB becomes the new SPOF", "warn") +
+          rpCard(
+            "tip",
+            "Think of it like…",
+            "Adding a second lane inside a tunnel while keeping a single one-lane toll booth at the entrance. The bottleneck just moved forward.",
+          ) +
+          rpCard(
+            "what",
+            "Why adding one copy is rarely enough",
+            "We added a second app server, so users now need a <b>LB (Load Balancer)</b> to split traffic between them. Because there is only one <b>LB (Load Balancer)</b>, we did not eliminate the <b>SPOF (Single Point of Failure)</b> — we moved it up the stack.",
+          ) +
+          rpCard(
+            "why",
+            "Try both crash buttons",
+            "Crashing an app now stays green, but crashing the single <b>LB (Load Balancer)</b> cuts off both healthy apps at once.",
+          ),
       ],
       note: {
         type: "warn",
         title: "TWO SERVERS IS NOT ENOUGH",
-        text: "The common mistake: draw two app servers and say there is no SPOF. Look at what sits in front of and behind them.",
+        text: "A common interview mistake: drawing two app servers and claiming zero SPOFs (Single Points of Failure). Always check what sits in front of and behind them.",
       },
       changed: ["+ Second app copy", "+ Load balancer (one copy)"],
       learned: 2,
@@ -330,6 +453,7 @@ export const spofRedundancyLesson: Lesson = {
         {
           id: "lb",
           label: "Crash a balancer",
+          title: "Primary balancer dies — second balancer takes the VIP",
           view: {
             state: { lb: "down", lb2: "ok", app1: "ok", db: "ok" },
             captions: { app1: "2 copies", lb2: "took over" },
@@ -340,11 +464,30 @@ export const spofRedundancyLesson: Lesson = {
             ],
             badges: { lb2: { text: "Still serving", tone: "good", icon: "heart" } },
           },
-          text: "The first balancer is gone, the second one takes over, and users notice nothing. The balancer is no longer a SPOF.",
+          html: true,
+          text:
+            rpPill("LOAD BALANCER · PAIRED", "ok") +
+            rpFlow("LB 1 dies", "VIP moves to LB 2 in seconds", "ok") +
+            rpCard(
+              "tip",
+              "Think of it like…",
+              "Two customer-support phones sharing one hotline number. If phone 1 unplugs, the hotline rings straight on phone 2 without callers dialing a new number.",
+            ) +
+            rpCard(
+              "what",
+              "How paired balancers hand off traffic",
+              "In an <b>active-passive</b> pair, both <b>LB (Load Balancer)</b> nodes share a floating <b>VIP (Virtual IP)</b>. LB 2 watches heartbeats from LB 1 and grabs the <b>VIP (Virtual IP)</b> automatically if LB 1 goes silent.",
+            ) +
+            rpCard(
+              "good",
+              "Low MTTR (Mean Time To Recovery)",
+              "Failover happens automatically in seconds, so the <b>LB (Load Balancer)</b> tier is no longer a <b>SPOF (Single Point of Failure)</b>.",
+            ),
         },
         {
           id: "db",
           label: "Crash the database",
+          title: "Database dies — everything in front fails together",
           view: {
             state: { lb: "ok", lb2: "ok", app1: "ok", db: "down" },
             flows: [
@@ -355,18 +498,46 @@ export const spofRedundancyLesson: Lesson = {
             badges: { db: SPOF },
             captions: { users: "Every request fails" },
           },
-          text: "Everything in front is doubled, but all of it reads from one database. Still a SPOF.",
+          html: true,
+          text:
+            rpPill("DATABASE · LAST BOX STANDING", "bad") +
+            rpFlow("2 LBs + 2 Apps → 1 DB (down)", "All traffic fails at the DB", "bad") +
+            rpCard(
+              "tip",
+              "Think of it like…",
+              "Having two doors and ten bank tellers, but only one locked vault. If the vault jams, every teller has to turn customers away.",
+            ) +
+            rpCard(
+              "bad",
+              "Why the DB (Database) is the hardest SPOF",
+              "Doubling stateless front-end boxes cannot save a single <b>DB (Database)</b>. Because it holds live data, you cannot just boot an empty clone — you need a synced replica ready to take over.",
+            ),
         },
       ],
       metrics: { spofs: ["1", "warn"], survive: ["Not yet", "warn"], boxes: ["5"] },
       text: [
-        "Pair the load balancer, so a second one takes over when the first fails. The flagged box is now the database.",
-        "The rule for being done: <b class='k'>no single box failure stops the service</b>. A stateful store like a database needs more than a copy: it needs a replica that can be promoted. The next steps list every layer first.",
+        rpPill("PAIR THE ENTRY · THEN CHECK STATE", "info") +
+          rpFlow("Pair LB (VIP failover)", "DB becomes the next SPOF", "warn") +
+          rpCard(
+            "tip",
+            "Think of it like…",
+            "Peeling an onion: fix the outer layer (app servers), then the next layer (load balancer), until you hit the core that holds the data.",
+          ) +
+          rpCard(
+            "what",
+            "Stateless vs stateful redundancy",
+            "Stateless app servers and <b>LB (Load Balancer)</b> pairs are easy to duplicate because they hold no permanent user data. A <b>DB (Database)</b> is stateful: its standby copy must stay synced with every write and promote cleanly on failure.",
+          ) +
+          rpCard(
+            "good",
+            "The finish line for HA (High Availability)",
+            "You are only done when <b>no single box crash stops the service</b>. Next, we list every layer in order so you never miss a hidden <b>SPOF (Single Point of Failure)</b>.",
+          ),
       ],
       note: {
         type: "insight",
         title: "STATELESS VS STATEFUL",
-        text: "Stateless app copies are easy to add. A database holds data, so copies must be kept in sync and one must take over.",
+        text: "Stateless app copies are cheap and easy to add. A DB (Database) holds live data, so copies must stay in sync and one must promote automatically.",
       },
       changed: ["+ Second balancer (takes over)", "App tier shown as 2 copies to keep the diagram small"],
       learned: 2,
@@ -378,31 +549,54 @@ export const spofRedundancyLesson: Lesson = {
       show: [],
       metrics: {},
       text: [
-        "Interviewers want a method, not a guess. Go from the user inward and ask at each layer: <i>what if this one box dies?</i>",
-        "Press <b>Next</b> to reveal one layer at a time. The last row is the one people forget: it is not hardware.",
+        rpPill("SYSTEMATIC METHOD · 7 LAYERS", "info") +
+          rpFlow("User → DNS → LB → App → Cache → DB → AZ", "Zero blind spots", "ok") +
+          rpCard(
+            "tip",
+            "Think of it like…",
+            "A pilot's pre-flight checklist. You don't guess which part might fail — you walk from nose to tail checking every single system in order.",
+          ) +
+          rpCard(
+            "what",
+            "How to hunt SPOFs (Single Points of Failure)",
+            "Trace a request from the user's browser inward: <b>DNS (Domain Name System)</b>, <b>LB (Load Balancer)</b>, app tier, cache, <b>DB (Database)</b>, and <b>AZ (Availability Zone)</b>. Press <b>Next</b> to reveal one layer at a time.",
+          ) +
+          rpCard(
+            "bad",
+            "The hidden 7th layer people forget",
+            "Not every <b>SPOF (Single Point of Failure)</b> is a server. One bad config push, one expired security certificate, or one lone engineer who knows the password can take down everything.",
+          ),
       ],
       board: {
         mode: "columns",
         prompt: "Layer by layer: what one failure does, and the usual fix",
         compare: {
-          rows: ["DNS", "Load balancer", "App tier", "Cache", "Database", "Zone or region", "Config, certificate, people"],
+          rows: [
+            "DNS (Domain Name System)",
+            "LB (Load Balancer)",
+            "App tier",
+            "Cache",
+            "DB (Database)",
+            "AZ (Availability Zone) or region",
+            "Config, certificate, people",
+          ],
           reveal: true,
           guided: true,
           notes: [
-            "If the name does not resolve, nobody finds you, even if every server is healthy. Use a second DNS provider (anycast helps within one provider, not across). Cached answers hide only short outages.",
-            "Everything enters through the balancer, so it is the next SPOF after you add app copies. Pair it, or use a managed balancer spread over zones.",
-            "Stateless copies are the cheapest layer to fix. Keep spare room so the survivors can carry the load.",
-            "A cache that disappears sends every read to the database. Replicate it, and make sure the database can live through a cold cache for a while.",
-            "The hardest layer: it holds the data. A replica with automatic promotion is the standard answer, with a few last writes possibly lost.",
-            "Copies in one building share power and network. Spread across zones; go to a second region only where the downtime cost justifies it.",
-            "A bad config push, an expired certificate or the one person who knows the system can all stop everything. Stagger changes, alert on expiry, write runbooks.",
+            "If DNS (Domain Name System) does not resolve your domain name, nobody can reach you even if every server is healthy. Use a second DNS provider (anycast helps inside one provider, not if that provider fails). Cached answers only hide short outages.",
+            "Every request enters through the LB (Load Balancer), so it is the next SPOF (Single Point of Failure) after you add app copies. Pair it with a floating VIP (Virtual IP), or use a managed balancer spread across multiple AZs (Availability Zones).",
+            "Stateless app copies are the cheapest layer to make redundant. Keep spare headroom so the surviving copies can carry the extra load.",
+            "A cache that vanishes sends every read straight to the DB (Database) at once. Replicate the cache, and make sure the DB can survive a cold cache briefly.",
+            "The hardest layer because it holds live state. A primary + replica with automatic promotion is the standard fix, though async replication can lose the last few writes (RPO — Recovery Point Objective).",
+            "Copies inside one building share power, cooling, and fiber. Spread them across at least two AZs (Availability Zones); add a second region only when the cost of downtime justifies the complexity.",
+            "A bad config push, an expired TLS certificate, or a single engineer who knows how to restart the cluster can stop everything. Stagger rollouts, automate expiry alerts, and write runbooks.",
           ],
           summary: {
             title: "In short: what to say in an interview",
             points: [
-              "<b>Walk the path</b> user to data: DNS, balancer, app, cache, database, zone.",
-              "<b>Name a fix</b> for each one-copy layer, and say which is stateful and harder.",
-              "<b>Finish with the non-hardware ones</b>: config, certificates, deploys and people.",
+              "<b>Walk the path</b> from user to data: DNS (Domain Name System), LB (Load Balancer), app, cache, DB (Database), and AZ (Availability Zone).",
+              "<b>Name a fix</b> for each single-copy layer, and call out that stateful data is the hardest.",
+              "<b>Finish with non-hardware SPOFs</b>: bad config pushes, expired certificates, and single-person knowledge.",
             ],
           },
         },
@@ -423,14 +617,14 @@ export const spofRedundancyLesson: Lesson = {
           { id: "x3", text: "2+ copies, spare room", col: "fix", tone: "good" },
           { id: "x4", text: "Replicated cache", col: "fix", tone: "good" },
           { id: "x5", text: "Replica with promotion", col: "fix", tone: "good" },
-          { id: "x6", text: "Copies in 2+ zones", col: "fix", tone: "good" },
+          { id: "x6", text: "Copies in 2+ AZs", col: "fix", tone: "good" },
           { id: "x7", text: "Staged rollouts, alerts, runbooks", col: "fix", tone: "good" },
         ],
       },
       note: {
         type: "tip",
         title: "TWO NON-HARDWARE EXAMPLES",
-        text: "Name at least two: an expired certificate and a bad config push. Interviewers love them.",
+        text: "Always name at least two non-hardware SPOFs (Single Points of Failure): an expired certificate and a bad config push. Interviewers love them.",
       },
       learned: 3,
     },
@@ -441,14 +635,29 @@ export const spofRedundancyLesson: Lesson = {
       show: [],
       metrics: {},
       text: [
-        "Three app copies share the traffic, each about 60% busy. This is <b class='k'>active-active</b>: every copy serves requests all the time.",
-        "Turn on <b>Lose 1</b>, then <b>Lose 2</b>. Survivors must carry the lost copy's share, so spare capacity is a number, not a hope. Numbers are illustrative.",
+        rpPill("CAPACITY MATH · N+1 REDUNDANCY", "ok") +
+          rpFlow("3 copies × 60% load", "Lose 1 → 2 survivors at 90% each", "warn") +
+          rpCard(
+            "tip",
+            "Think of it like…",
+            "Three friends carrying a heavy couch that takes at least two people to lift. If one person trips, the other two can still hold it — they just sweat harder. If two trip, the couch hits the floor.",
+          ) +
+          rpCard(
+            "what",
+            "What N+1 redundancy means",
+            "<b>N</b> is the minimum number of servers needed to carry peak traffic. <b>N+1</b> adds one extra copy so any single server can crash while the survivors absorb its work without overloading. Here, all 3 run <b>active-active</b> (every copy serves traffic all the time).",
+          ) +
+          rpCard(
+            "bad",
+            "Try Lose 1, then Lose 2",
+            "With <b>Lose 1</b>, two survivors jump from 60% to 90% busy and stay healthy. With <b>Lose 2</b>, one survivor would need 180% capacity — nearly half of all requests fail unless you budgeted for <b>N+2</b>.",
+          ),
       ],
       sim: SPARE_SIM,
       note: {
         type: "insight",
         title: "N+1 IS THE DEFAULT",
-        text: "N copies carry the load, plus 1 spare. Use N+2 only when losing two at once is likely or very costly, for example a big maintenance window.",
+        text: "N copies carry peak load, plus 1 spare (N+1). Pay for N+2 only when losing two copies at once is likely or very costly, such as during a rolling upgrade.",
       },
       learned: 4,
     },
@@ -458,7 +667,25 @@ export const spofRedundancyLesson: Lesson = {
       title: "Active-active or active-passive?",
       show: [],
       metrics: {},
-      text: ["Two ways to run the spare. Compare them one row at a time.", "Press <b>Next</b> to go row by row."],
+      text: [
+        rpPill("TWO MODES · ACTIVE VS PASSIVE", "info") +
+          rpFlow("Active-active: all work", "Active-passive: spare waits", "info") +
+          rpCard(
+            "tip",
+            "Think of it like…",
+            "<b>Active-active</b> is two open checkout lanes both ringing up shoppers right now. <b>Active-passive</b> is one open lane plus a backup cashier sitting in the break room waiting to be paged.",
+          ) +
+          rpCard(
+            "what",
+            "How to pick between them",
+            "Use <b>active-active</b> when boxes are stateless or easy to sync (app servers, managed balancers) for near-zero failover time. Use <b>active-passive</b> when only one writer is safe (a classic relational <b>DB (Database)</b> or a floating <b>VIP (Virtual IP)</b> pair).",
+          ) +
+          rpCard(
+            "bad",
+            "The hidden trap with active-passive",
+            "A passive standby that never takes traffic can silently rot (stale config, cold cache, broken scripts). Press <b>Next</b> to compare both row by row.",
+          ),
+      ],
       board: {
         mode: "columns",
         prompt: "Active-active vs active-passive",
@@ -467,18 +694,18 @@ export const spofRedundancyLesson: Lesson = {
           reveal: true,
           guided: true,
           notes: [
-            "Active-active uses every copy all the time, so none sit idle. Active-passive keeps a standby doing nothing until needed.",
-            "With active-active, losing one copy is nearly instant: the others already serve. A passive standby must be noticed, promoted and warmed up, and that step is where failovers go wrong.",
-            "A standby you pay for but do not use costs the same as an active copy. Active-active gets more from each machine, but needs spare room on each node (N+1).",
-            "Active-active needs shared or replicated state, or stateless nodes. Active-passive can copy data one way to the standby, which is simpler to reason about.",
-            "Stateless app tiers are usually active-active. Balancer pairs can be either: a floating-IP pair is active-passive, managed or DNS-spread balancers are active-active. Databases and legacy systems with one writer are often active-passive.",
+            "Active-active uses every copy all the time, so no machine sits idle. Active-passive keeps a standby doing zero user work until a crash happens.",
+            "In active-active, losing one copy is nearly instant (near-zero RTO — Recovery Time Objective) because survivors already serve traffic. A passive standby must be detected, promoted, and warmed up — which is where failovers often break.",
+            "An idle standby costs the same hardware bill as an active server. Active-active gets more value per machine, but every node must keep spare headroom (N+1) so survivors do not overload.",
+            "Active-active requires stateless nodes or carefully replicated state. Active-passive copies data one way from primary to standby, which is much simpler to reason about.",
+            "Stateless app tiers usually run active-active. LB (Load Balancer) pairs can be either: a floating VIP (Virtual IP) pair is active-passive, while cloud managed or DNS-spread balancers are active-active. Single-writer DBs (Databases) are usually active-passive.",
           ],
           summary: {
             title: "In short: what to say in an interview",
             points: [
-              "<b>Active-active</b> for stateless tiers: all capacity used, fast loss of a node.",
-              "<b>Active-passive</b> for single-writer state: simpler, but failover is slower and must be tested.",
-              "<b>Either way</b> the survivors must have room to carry the load.",
+              "<b>Active-active</b> for stateless tiers: all hardware works, near-instant failover.",
+              "<b>Active-passive</b> for single-writer state: simpler data flow, slower failover that must be rehearsed.",
+              "<b>Either way</b>, survivors must have enough spare room to carry peak traffic.",
             ],
           },
         },
@@ -502,7 +729,7 @@ export const spofRedundancyLesson: Lesson = {
       note: {
         type: "warn",
         title: "UNTESTED STANDBY",
-        text: "A standby that was never switched to may not work. Test failover on purpose.",
+        text: "A passive standby you have never failed over to is a hope, not a plan. Run scheduled failover drills so you know your real RTO (Recovery Time Objective).",
       },
       learned: 4,
     },
@@ -513,14 +740,29 @@ export const spofRedundancyLesson: Lesson = {
       show: [],
       metrics: {},
       text: [
-        "Copies only help if they fail <b class='k'>independently</b>. Two of these sit in zone 1, one in zone 2, and all share one config.",
-        "Each copy is about 30% busy, so one can carry everything (3 × 30% = 90%). Turn on <b>Zone 1 outage</b>, then <b>Bad config push</b>. Numbers are illustrative.",
+        rpPill("SHARED FATE · BLAST RADIUS", "bad") +
+          rpFlow("3 copies, 1 shared cause", "All 3 can die at once", "bad") +
+          rpCard(
+            "tip",
+            "Think of it like…",
+            "Keeping three spare house keys — all clipped to the exact same keychain. Lose that one keychain and all three spares disappear together.",
+          ) +
+          rpCard(
+            "what",
+            "Multi-AZ (Availability Zone) vs shared fate",
+            "An <b>AZ (Availability Zone)</b> is a physically separate data center building with its own power, cooling, and network. Putting copies in different AZs limits the <b>blast radius</b> of a power cut — but a bad config pushed to all copies at once still gives them <b>shared fate</b>.",
+          ) +
+          rpCard(
+            "why",
+            "Test both switches in the sim",
+            "Each copy sits at 30% busy so one survivor can handle 90%. Flip <b>Zone 1 outage</b> (AZ 2 saves you), then flip <b>Bad config push</b> (all 3 die together).",
+          ),
       ],
       sim: SHARED_SIM,
       note: {
         type: "tip",
         title: "THE RULE",
-        text: "Spread copies across failure domains (rack, zone, provider) and stagger changes. Other shared things: one certificate, one DNS provider, one database behind many apps.",
+        text: "Spread copies across separate failure domains (rack, AZ — Availability Zone, provider) to shrink the blast radius, and roll out config or code changes one canary at a time.",
       },
       learned: 5,
     },
@@ -531,8 +773,23 @@ export const spofRedundancyLesson: Lesson = {
       show: [],
       metrics: {},
       text: [
-        "Every extra layer of redundancy costs money, adds failure modes of its own (failover bugs, split brain, lag) and needs testing.",
-        "Tap a case. Decide in your head first: what does downtime cost, and what does protection cost?",
+        rpPill("TRADE-OFF · COST VS DOWNTIME", "warn") +
+          rpFlow("Downtime cost > Extra servers?", "Yes → add redundancy", "ok") +
+          rpCard(
+            "tip",
+            "Think of it like…",
+            "Buying a backup generator. A hospital needs one immediately because a 5-minute blackout costs lives; a backyard shed does not.",
+          ) +
+          rpCard(
+            "what",
+            "Redundancy is never free",
+            "Every extra layer adds cloud bills, operational work, and brand-new bugs (split-brain, replication lag, broken failover scripts). Match your <b>RTO (Recovery Time Objective)</b> and <b>RPO (Recovery Point Objective)</b> to what downtime actually costs the business.",
+          ) +
+          rpCard(
+            "why",
+            "Tap each scenario",
+            "Decide in your head first whether you need backups, a retry, multi-<b>AZ (Availability Zone)</b>, or full multi-region before checking the verdict.",
+          ),
       ],
       board: {
         mode: "pick",
@@ -544,28 +801,28 @@ export const spofRedundancyLesson: Lesson = {
             label: "Internal admin tool",
             rows: [
               ["Pick", "One copy plus backups", "good"],
-              ["Why", "A few staff wait an hour: downtime is cheap. Redundancy would cost more than it saves."],
-              ["Catch", "Test the restore, and know who rebuilds it", "warn"],
+              ["Why", "A few staff waiting an hour is cheap. Paying for HA (High Availability) failover costs more than the outage."],
+              ["Catch", "Test backup restores so you know your real RTO (Recovery Time Objective)", "warn"],
             ],
-            verdict: "When downtime is cheap, spend nothing on failover.",
+            verdict: "When downtime is cheap, spend nothing on live failover.",
           },
           {
             id: "checkout",
             label: "Checkout database",
             rows: [
-              ["Pick", "Replica with automatic promotion", "good"],
-              ["Why", "Every minute down is lost orders, far more than a second machine costs"],
-              ["Catch", "A failover can lose the last few writes; rehearse it", "warn"],
+              ["Pick", "Multi-AZ replica with automatic promotion", "good"],
+              ["Why", "Every minute down loses real orders — far more than a second DB (Database) machine costs."],
+              ["Catch", "Async failover can lose the last few writes (RPO — Recovery Point Objective); rehearse it", "warn"],
             ],
             verdict: "Cost of downtime is high and the fix is standard, so pay for it.",
           },
           {
             id: "dns",
-            label: "Marketing site DNS",
+            label: "Marketing site DNS (Domain Name System)",
             rows: [
               ["Pick", "Add a second DNS provider", "good"],
-              ["Why", "One lookup failure takes the whole site off the internet, and a second provider is cheap"],
-              ["Catch", "Keep records in sync between providers", "warn"],
+              ["Why", "One lookup failure takes the whole site off the internet, and a second DNS (Domain Name System) provider is cheap."],
+              ["Catch", "Keep DNS records synced automatically between both providers", "warn"],
             ],
             verdict: "Cheap fix for a total outage: worth it.",
           },
@@ -574,20 +831,20 @@ export const spofRedundancyLesson: Lesson = {
             label: "Nightly batch job",
             rows: [
               ["Pick", "No redundancy: retry the job", "good"],
-              ["Why", "Nobody waits on it. If it fails, run it again in the morning."],
-              ["Catch", "Make the job safe to run twice (idempotent)", "warn"],
+              ["Why", "Nobody is waiting live. If the job crashes at 2 AM, automatically run it again."],
+              ["Catch", "Make the job safe to run twice without duplicate work (idempotent)", "warn"],
             ],
-            verdict: "Retries beat redundancy when nobody is waiting.",
+            verdict: "Retries beat live redundancy when nobody is waiting.",
           },
           {
             id: "region",
-            label: "Payments API, cross-region",
+            label: "Payments API (Application Programming Interface), cross-region",
             rows: [
               ["Pick", "Only if the downtime cost is stated", "warn"],
-              ["Why", "A second region is the most expensive layer: data copies, traffic routing, double the testing"],
-              ["Catch", "Without a figure for lost revenue, two zones are usually enough", "bad"],
+              ["Why", "A second region is the priciest layer: cross-region data sync, global traffic routing, and double the testing."],
+              ["Catch", "Without a business number for lost revenue, multi-AZ (Availability Zone) is usually enough", "bad"],
             ],
-            verdict: "Multi-region is a business decision: justify it with the cost of an outage.",
+            verdict: "Multi-region is a business decision: justify it with the real cost of an outage.",
           },
         ],
       },
@@ -604,68 +861,153 @@ export const spofRedundancyLesson: Lesson = {
         {
           id: "m1",
           label: "1 · App copy",
+          title: "Move 1: Add a second stateless app copy",
           view: {
             captions: { app1: "2 copies" },
             badges: { lb: SPOF },
             flows: [...FLOW9],
             metrics: { spofs: ["4", "warn"], survive: ["Only apps", "warn"], boxes: ["4"] },
           },
-          text: "Move 1, cheapest and quick: a second stateless app copy. Now the balancer, database, zone and DNS are still single.",
+          html: true,
+          text:
+            rpPill("MOVE 1 · CHEAPEST WIN", "ok") +
+            rpFlow("1 App → 2 active-active Apps", "LB is now the top SPOF", "warn") +
+            rpCard(
+              "tip",
+              "Think of it like…",
+              "Opening a second register first — it is the fastest, cheapest way to keep the line moving if one cashier leaves.",
+            ) +
+            rpCard(
+              "what",
+              "Why start with the app tier?",
+              "App servers are stateless, so adding a second copy takes minutes. That removes the app <b>SPOF (Single Point of Failure)</b>, leaving the <b>LB (Load Balancer)</b>, <b>DB (Database)</b>, <b>AZ (Availability Zone)</b>, and <b>DNS (Domain Name System)</b> still single.",
+            ),
         },
         {
           id: "m2",
           label: "2 · Pair the LB",
+          title: "Move 2: Pair the Load Balancer",
           view: {
             captions: { app1: "2 copies", lb: "2 balancers" },
             badges: { lb: { text: "Paired", tone: "good", icon: "heart" }, db: SPOF },
             flows: [...FLOW9],
             metrics: { spofs: ["3", "warn"], survive: ["Not yet", "warn"], boxes: ["5"] },
           },
-          text: "Move 2: two balancers with a floating address or a managed one. Everything enters here, so this comes before the database.",
+          html: true,
+          text:
+            rpPill("MOVE 2 · FRONT DOOR SECURED", "ok") +
+            rpFlow("Paired LB (VIP / managed)", "DB is now the main SPOF", "warn") +
+            rpCard(
+              "tip",
+              "Think of it like…",
+              "Adding a second main entrance before renovating the vault — every visitor passes through the front door first.",
+            ) +
+            rpCard(
+              "what",
+              "How to remove the LB (Load Balancer) SPOF",
+              "Run two <b>LB (Load Balancer)</b> instances sharing a floating <b>VIP (Virtual IP)</b> (active-passive) or use a cloud-managed active-active balancer. Now the front door survives any single crash.",
+            ),
         },
         {
           id: "m3",
           label: "3 · DB replica",
+          title: "Move 3: Add a DB replica with automatic promotion",
           view: {
             captions: { app1: "2 copies", lb: "2 balancers", db: "primary + replica" },
             badges: { db: { text: "Promotes on failure", tone: "good", icon: "heart" } },
             flows: [...FLOW9],
             metrics: { spofs: ["2", "warn"], survive: ["Mostly", "warn"], boxes: ["6"] },
           },
-          text: "Move 3: a replica that takes over automatically. It is the hardest and most important move, because it holds the data.",
+          html: true,
+          text:
+            rpPill("MOVE 3 · HARDEST LAYER", "ok") +
+            rpFlow("Primary DB → Standby replica", "Auto-promotes on crash", "ok") +
+            rpCard(
+              "tip",
+              "Think of it like…",
+              "Keeping a live shadow ledger written in real time so if the main bookkeeper collapses, the backup steps in without starting from scratch.",
+            ) +
+            rpCard(
+              "what",
+              "Protecting stateful data",
+              "Add an active-passive <b>DB (Database)</b> replica with automatic failover. Call out the trade-off: sync replication protects <b>RPO (Recovery Point Objective)</b> (zero lost writes) at higher latency; async is faster but risks losing the last few writes.",
+            ),
         },
         {
           id: "m4",
           label: "4 · Second zone",
+          title: "Move 4: Spread every pair across two AZs",
           view: {
             captions: { app1: "2 copies", lb: "2 balancers", db: "primary + replica" },
             badges: { app1: { text: "Zone A + Zone B", tone: "good", icon: "layers" } },
             flows: [...FLOW9],
             metrics: { spofs: ["1", "warn"], survive: ["Zone loss too", "good"], boxes: ["6"] },
           },
-          text: "Move 4: put each pair in different zones, so one power or network failure cannot take both copies.",
+          html: true,
+          text:
+            rpPill("MOVE 4 · MULTI-AZ DEPLOYMENT", "ok") +
+            rpFlow("AZ A + AZ B (independent power)", "Survives a building outage", "ok") +
+            rpCard(
+              "tip",
+              "Think of it like…",
+              "Putting your two backup generators in two different buildings on separate power grids so one blown transformer cannot knock out both.",
+            ) +
+            rpCard(
+              "what",
+              "Breaking hardware shared fate",
+              "Place one <b>LB (Load Balancer)</b>, one app copy, and the primary <b>DB (Database)</b> in <b>AZ (Availability Zone)</b> A, and their counterparts in AZ B. One data-center outage now has a contained <b>blast radius</b>.",
+            ),
         },
         {
           id: "m5",
           label: "5 · Second DNS",
+          title: "Move 5: Second DNS provider + name what is still at risk",
           view: {
             captions: { app1: "2 copies", lb: "2 balancers", db: "primary + replica", dns: "2 providers" },
             badges: { dns: { text: "Redundant", tone: "good", icon: "heart" } },
             flows: [...FLOW9],
             metrics: { spofs: ["0 listed", "good"], survive: ["Yes, mostly", "good"], boxes: ["6+"] },
           },
-          text: "Move 5: a second DNS provider. Of the 5 listed layers none is single-copy now. <b>Still at risk</b>: shared config, a whole-region outage and human error.",
+          html: true,
+          text:
+            rpPill("MOVE 5 · HONEST FINISH", "ok") +
+            rpFlow("5 layers redundant", "Name remaining shared risks", "warn") +
+            rpCard(
+              "good",
+              "All 5 listed layers are now redundant",
+              "Adding a second <b>DNS (Domain Name System)</b> provider removes the last single-copy box on our diagram.",
+            ) +
+            rpCard(
+              "bad",
+              "Still at risk (say this out loud!)",
+              "Never claim zero failure risk. <b>Still at risk</b>: a bad <b>config</b> push to all servers at once, a whole-<b>region</b> outage, expired certificates, and <b>human</b> error.",
+            ),
         },
       ],
       metrics: { spofs: ["5", "bad"], survive: ["No", "bad"], boxes: ["3"] },
       text: [
-        "The interviewer gives you one app and one database. Say the order out loud: <b class='k'>cheapest and biggest risk first</b>.",
-        "Tap the five moves. Each one removes one single-copy risk. Then say what is left: that is what separates a good answer from a great one.",
+        rpPill("INTERVIEW WALKTHROUGH · 5 MOVES", "ok") +
+          rpFlow("Cheapest & biggest risk first", "5 moves → HA architecture", "ok") +
+          rpCard(
+            "tip",
+            "Think of it like…",
+            "Upgrading home security step by step: lock the doors first, install alarms next, and finish by admitting what still needs insurance.",
+          ) +
+          rpCard(
+            "what",
+            "Walk through the 5 moves in order",
+            "The interviewer hands you one app and one <b>DB (Database)</b> and asks for <b>HA (High Availability)</b>. Tap moves 1 to 5 to remove each <b>SPOF (Single Point of Failure)</b> in priority order.",
+          ) +
+          rpCard(
+            "why",
+            "What separates a great answer",
+            "After move 5, explicitly name what is <b>still shared</b> (config pushes, whole region, human error) — that honesty shows real production judgment.",
+          ),
       ],
       note: {
         type: "tip",
         title: "END WITH WHAT IS LEFT",
-        text: "Never say 'no single point of failure'. Say what is still shared: config, region, people.",
+        text: "Never claim 'zero SPOFs (Single Points of Failure)'. Always finish by naming what is still shared: config rollouts, a whole region, and human operators.",
       },
       changed: ["Each tap adds one move; the counts below the diagram update"],
       learned: 6,
@@ -677,8 +1019,23 @@ export const spofRedundancyLesson: Lesson = {
       show: [],
       metrics: {},
       text: [
-        "Four sentences cover the answer. Tap each card to check yourself, then the cards for what to mention next.",
-        "Name the layers in order. It shows you have a method.",
+        rpPill("INTERVIEW SCRIPT · 4 SENTENCES", "ok") +
+          rpFlow("Find → Order → Spread → Size & test", "Complete HA answer", "ok") +
+          rpCard(
+            "tip",
+            "Think of it like…",
+            "A 30-second elevator pitch: four crisp sentences that prove you have a repeatable checklist instead of random guesses.",
+          ) +
+          rpCard(
+            "what",
+            "How to practice with these cards",
+            "Say your answer out loud before tapping each card to flip it. Then flip the two bonus cards to see what senior candidates mention next.",
+          ) +
+          rpCard(
+            "good",
+            "Key terms to drop naturally",
+            "<b>SPOF (Single Point of Failure)</b>, <b>N+1</b> headroom, <b>active-active</b> vs <b>active-passive</b>, multi-<b>AZ (Availability Zone)</b> <b>blast radius</b>, and rehearsed failover for low <b>MTTR (Mean Time To Recovery)</b>.",
+          ),
       ],
       board: {
         mode: "flip",
@@ -688,44 +1045,44 @@ export const spofRedundancyLesson: Lesson = {
             id: "s1",
             text: "1. Find them",
             sub: "layer by layer",
-            back: "I list every layer and mark the boxes with one copy: DNS, balancer, app, cache, database, zone, and config, certificates and people.",
+            back: "I walk every layer from user to data and mark single copies: DNS (Domain Name System), LB (Load Balancer), app, cache, DB (Database), AZ (Availability Zone), plus config, certificates, and people.",
           },
           {
             id: "s2",
             text: "2. Fix in order",
             sub: "risk and cost",
-            back: "I add copies cheapest and riskiest first: app copy, paired balancer, database replica with promotion, second zone, second DNS.",
+            back: "I remove SPOFs (Single Points of Failure) cheapest and riskiest first: second app copy, paired LB (Load Balancer), DB (Database) replica with auto-promotion, second AZ (Availability Zone), and second DNS provider.",
           },
           {
             id: "s3",
             text: "3. Spread them",
             sub: "failure domains",
-            back: "I put copies in different zones and providers and stagger changes, so one cause cannot take them all.",
+            back: "I place copies in separate AZs (Availability Zones) and providers to shrink the blast radius, and roll out config changes in stages so shared fate cannot kill every copy at once.",
           },
           {
             id: "s4",
             text: "4. Size and weigh",
             sub: "N+1 and cost",
-            back: "I keep N+1 spare room so survivors carry the load, and go further only where downtime costs more than the money, complexity and failover risk. I test failover, because an untested standby may not work.",
+            back: "I size for N+1 spare capacity so survivors handle peak load, justify higher tiers (like multi-region) using real downtime cost, and rehearse failover to verify RTO (Recovery Time Objective) and RPO (Recovery Point Objective).",
           },
           {
             id: "n1",
             text: "Mention next: backups",
             sub: "not the same thing",
-            back: "Redundancy keeps serving during a failure. Backups restore data after loss. You need both.",
+            back: "Redundancy (HA — High Availability) keeps serving during a hardware crash. Backups restore data after accidental deletion or corruption. You need both.",
           },
           {
             id: "n2",
             text: "Mention next: dependencies",
             sub: "not yours",
-            back: "A third-party API or payment provider is a SPOF of your service too. Plan a fallback.",
+            back: "A third-party API (Application Programming Interface) or payment gateway is a SPOF (Single Point of Failure) of your product too. Add timeouts, fallbacks, or a secondary provider.",
           },
         ],
       },
       note: {
         type: "next",
         title: "INTERVIEW CHECKLIST",
-        text: "One copy plus no replacement is a SPOF · layers · N+1 · active-active vs passive · failure domains · cost vs downtime · test failover.",
+        text: "One copy + no auto-backup = SPOF (Single Point of Failure) · walk layers · N+1 · active-active vs active-passive · multi-AZ blast radius · cost vs downtime · test failover.",
       },
       learned: 6,
     },

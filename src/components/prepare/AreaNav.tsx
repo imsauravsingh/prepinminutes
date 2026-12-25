@@ -224,6 +224,25 @@ function SectionList({
         }))
         .filter((g) => g.categories.some((c) => c.rows.length > 0));
   const sectionStorageKey = `pim.nav.openSection.${detail.slug}`;
+  // My Priority toggle hidden for now; flip to true to bring back "My Priority | All Topics".
+  const SHOW_PRIORITY_FILTER = false;
+  const modeStorageKey = `pim.nav.mode.${detail.slug}`;
+  const [navMode, setNavMode] = useState<"priority" | "all">("all");
+  const switchMode = (next: "priority" | "all") => {
+    setNavMode(next);
+    try {
+      sessionStorage.setItem(modeStorageKey, next);
+    } catch {}
+  };
+  const priorityTopics = detail.categories
+    .flatMap((c) => c.topics)
+    .filter((t) => t.bucket === "must")
+    .sort((a, b) => (a.status === "done" ? 1 : 0) - (b.status === "done" ? 1 : 0));
+  const maybeTopics = detail.categories
+    .flatMap((c) => c.topics)
+    .filter((t) => t.bucket === "maybe")
+    .sort((a, b) => (a.status === "done" ? 1 : 0) - (b.status === "done" ? 1 : 0));
+  const [showMaybe, setShowMaybe] = useState(false);
   const [openSlug, setOpenSlug] = useState<string | null>(() => {
     const currentGroup = currentTopic
       ? groups.find((x) => x.categories.some((c) => c.rows.some((t) => t.slug === currentTopic)))
@@ -252,7 +271,113 @@ function SectionList({
 
   return (
     <>
-      {SHOW_PROBLEM_FILTER && hasProblems && (
+      {SHOW_PRIORITY_FILTER && (
+        <div
+          role="group"
+          aria-label="Topic menu view"
+          className="mb-1.5 mt-1 grid grid-cols-2 gap-1 rounded-full bg-[#f4ede6] p-1 text-[11.5px] font-semibold"
+        >
+          <button
+            type="button"
+            aria-pressed={navMode === "priority"}
+            onClick={() => switchMode("priority")}
+            className={`rounded-full px-2.5 py-1.5 transition-colors ${
+              navMode === "priority" ? "bg-white text-ink shadow-sm" : "text-ink-muted hover:text-ink"
+            }`}
+          >
+            My Priority
+          </button>
+          <button
+            type="button"
+            aria-pressed={navMode === "all"}
+            onClick={() => switchMode("all")}
+            className={`rounded-full px-2.5 py-1.5 transition-colors ${
+              navMode === "all" ? "bg-white text-ink shadow-sm" : "text-ink-muted hover:text-ink"
+            }`}
+          >
+            All Topics
+          </button>
+        </div>
+      )}
+
+      {SHOW_PRIORITY_FILTER && navMode === "priority" && (priorityTopics.length > 0 || maybeTopics.length > 0) ? (
+        <div className="flex flex-col gap-1 px-0.5 pb-1">
+          <div className="flex items-center justify-between px-2 pt-1 text-[10.5px] font-bold uppercase tracking-wider text-ink-muted">
+            <span>Must do first</span>
+            <span className="text-emerald-700">
+              {priorityTopics.filter((t) => t.status === "done").length}/{priorityTopics.length}
+            </span>
+          </div>
+          <ul className="flex flex-col gap-0.5">
+            {priorityTopics.map((t) => {
+              const active = t.slug === currentTopic;
+              return (
+                <li key={t.slug}>
+                  <Link
+                    href={t.href}
+                    onClick={onNavigate}
+                    className={`flex items-center gap-2 rounded-xl px-2.5 py-1.5 text-[12.5px] leading-snug transition-colors ${
+                      active ? "bg-brand/10 font-semibold text-ink" : "text-ink hover:bg-white/80"
+                    }`}
+                  >
+                    <span
+                      className={`flex size-4 shrink-0 items-center justify-center rounded-full border ${
+                        t.status === "done"
+                          ? "border-emerald-500 bg-emerald-500 text-white"
+                          : "border-[#d8cec2] bg-white"
+                      }`}
+                    >
+                      {t.status === "done" && <Check className="size-2.5" strokeWidth={3} aria-hidden="true" />}
+                    </span>
+                    <span className="line-clamp-2 flex-1">{t.title}</span>
+                    <span className="shrink-0 text-[10.5px] text-ink-muted">{t.durationMin}m</span>
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+          {maybeTopics.length > 0 && (
+            <div className="mt-1 border-t border-white/60 pt-1">
+              <button
+                type="button"
+                onClick={() => setShowMaybe((v) => !v)}
+                className="flex w-full items-center justify-between rounded-xl px-2 py-1.5 text-[11.5px] font-semibold text-ink-muted hover:bg-white/70 hover:text-ink"
+              >
+                <span>If time allows ({maybeTopics.length})</span>
+                {showMaybe ? <ChevronDown className="size-3.5" /> : <ChevronRight className="size-3.5" />}
+              </button>
+              {showMaybe && (
+                <ul className="mt-0.5 flex flex-col gap-0.5">
+                  {maybeTopics.map((t) => (
+                    <li key={t.slug}>
+                      <Link
+                        href={t.href}
+                        onClick={onNavigate}
+                        className={`flex items-center gap-2 rounded-xl px-2.5 py-1.5 text-[12px] leading-snug transition-colors ${
+                          t.slug === currentTopic ? "bg-brand/10 font-semibold text-ink" : "text-ink-muted hover:bg-white/80 hover:text-ink"
+                        }`}
+                      >
+                        <span
+                          className={`flex size-3.5 shrink-0 items-center justify-center rounded-full border ${
+                            t.status === "done"
+                              ? "border-emerald-500 bg-emerald-500 text-white"
+                              : "border-[#d8cec2] bg-white"
+                          }`}
+                        >
+                          {t.status === "done" && <Check className="size-2" strokeWidth={3} aria-hidden="true" />}
+                        </span>
+                        <span className="line-clamp-1 flex-1">{t.title}</span>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          )}
+        </div>
+      ) : (
+        <>
+          {SHOW_PROBLEM_FILTER && hasProblems && (
         <div
           role="group"
           aria-label="Problem filter"
@@ -350,6 +475,8 @@ function SectionList({
           );
         })}
       </ul>
+        </>
+      )}
     </>
   );
 }
