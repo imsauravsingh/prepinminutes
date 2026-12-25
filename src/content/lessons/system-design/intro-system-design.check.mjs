@@ -1,4 +1,4 @@
-// Checks for the upgraded Intro to System Design lesson (6-step white-stage gold standard)
+// Checks for the 2-page "Intro to System Design" lesson (Page 1: What Is It · Page 2: 87-topic Categorized Roadmap)
 // + preserved INTRO_SD_DEMO export for engines/src/prepflow-diagram.tsx.
 // Run: node --no-warnings --import ./src/components/motion/test/ts-resolve.mjs src/content/lessons/system-design/intro-system-design.check.mjs
 import assert from "node:assert/strict";
@@ -15,27 +15,23 @@ const ok = (name, fn) => {
 };
 const all = (x) => JSON.stringify(x);
 
-ok("lesson metadata matches contract (Beginner, 15 min, noLegend, empty nodes/links/metricsSpec)", () => {
+ok("lesson metadata matches 2-page contract (What Is It + Roadmap)", () => {
   assert.equal(L.slug, "intro-system-design");
   assert.equal(L.title, "Intro to System Design");
   assert.equal(L.level, "Beginner");
-  assert.equal(L.minutes, 15);
+  assert.ok(L.minutes > 0 && L.minutes <= 5);
   assert.equal(L.noLegend, true);
   assert.deepEqual(L.nodes, []);
   assert.deepEqual(L.links, []);
   assert.deepEqual(L.metricsSpec, []);
-  assert.ok(L.learn.length >= 6);
+  assert.equal(L.learn.length, 3);
 });
 
-ok("6 core-concepts-first steps (25 moments total) with exact shorts, tags, scene kinds, and moment labels", () => {
-  assert.equal(L.steps.length, 6);
+ok("2 steps (9 moments total): What Is It (3) + Roadmap (6 categories = 87 topics)", () => {
+  assert.equal(L.steps.length, 2);
   const expected = [
-    { short: "Core Idea", tag: "PROBLEM", kind: "intro-sd-pillars", moments: 2 },
-    { short: "Grow It Step by Step", tag: "TECHNIQUE", kind: "intro-sd-growth", moments: 5 },
-    { short: "Five Pillars", tag: "TECHNIQUE", kind: "intro-sd-blueprint", moments: 5 },
-    { short: "One Request", tag: "TECHNIQUE", kind: "intro-sd-flow", moments: 4 },
-    { short: "Choose", tag: "SOLUTION", kind: "intro-sd-choose", moments: 4 },
-    { short: "Interview", tag: "RECAP", kind: "intro-sd-interview", moments: 5 },
+    { short: "What Is It", tag: "PROBLEM", kind: "intro-comic-what", moments: 3 },
+    { short: "Roadmap", tag: "SOLUTION", kind: "intro-roadmap", moments: 6 },
   ];
 
   let totalMoments = 0;
@@ -51,69 +47,52 @@ ok("6 core-concepts-first steps (25 moments total) with exact shorts, tags, scen
     assert.ok(s.learned <= L.learn.length, `step ${i + 1} learned <= learn.length`);
     totalMoments += s.scene.moments.length;
   });
-  assert.equal(totalMoments, 25);
+  assert.equal(totalMoments, 9);
 
   assert.deepEqual(
     L.steps[0].scene.moments.map((m) => m.label),
-    ["1 · Building Blocks", "2 · Growing Traffic"],
+    ["1 · 1 Friend", "2 · 500 Friends", "3 · The Big Idea"],
   );
   assert.deepEqual(
     L.steps[1].scene.moments.map((m) => m.label),
-    ["1 · One Machine", "2 · Separate DB", "3 · Add Cache", "4 · Add Queue", "5 · Add Backup"],
-  );
-  assert.deepEqual(
-    L.steps[2].scene.moments.map((m) => m.label),
-    ["1 · Scope", "2 · Estimate", "3 · Read vs Write", "4 · Speed & Cache", "5 · Failures"],
-  );
-  assert.deepEqual(
-    L.steps[3].scene.moments.map((m) => m.label),
-    ["1 · User Clicks", "2 · Edge & LB", "3 · Server & Cache", "4 · Saved & Reply"],
-  );
-  assert.deepEqual(
-    L.steps[4].scene.moments.map((m) => m.label),
-    ["1 · Day-1 Startup", "2 · Viral App", "3 · Bank App", "4 · Video App"],
-  );
-  assert.deepEqual(
-    L.steps[5].scene.moments.map((m) => m.label),
-    ["Full flow", "Q1 · Start", "Q2 · Scale", "Q3 · Bottleneck", "Q4 · Failures"],
+    ["01 · Foundations", "02 · Scaling & Cache", "03 · APIs & Data", "04 · Reliability", "05 · Distributed", "06 · Practice"],
   );
 });
 
-ok("Steps 2–4 include flowOverview with chain[] and >= 4 items", () => {
-  for (const idx of [1, 2, 3]) {
-    const fo = L.steps[idx].flowOverview;
-    assert.ok(fo, `step ${idx + 1} missing flowOverview`);
-    assert.ok(Array.isArray(fo.chain) && fo.chain.length >= 4, `step ${idx + 1} flowOverview.chain >= 4`);
-    assert.ok(Array.isArray(fo.items) && fo.items.length >= 4, `step ${idx + 1} flowOverview.items >= 4`);
+ok("Page 1 keeps zero premature technical terms; Page 2 has categorized roadmap with full forms", () => {
+  const page1Json = all(L.steps[0]);
+  for (const term of ["Load Balancer", "Database", "Cache", "Queue", "DNS", "HTTP", "TCP", "Kafka", "Sharding", "CAP"]) {
+    assert.ok(!new RegExp(`\\b${term}\\b`, "i").test(page1Json), `Page 1 has premature term: ${term}`);
+  }
+  const page2Json = all(L.steps[1]);
+  for (const fullForm of [
+    "DNS (Domain Name System)",
+    "TCP (Transmission Control Protocol)",
+    "HTTP (HyperText Transfer Protocol)",
+    "CDN (Content Delivery Network)",
+    "ACID (Atomicity, Consistency, Isolation, Durability)",
+    "CAP (Consistency, Availability, Partition Tolerance)",
+    "SLA (Service Level Agreement)",
+  ]) {
+    assert.ok(page2Json.includes(fullForm), `Page 2 missing full form: ${fullForm}`);
   }
 });
 
-ok("clean copy hygiene: no '3D' jargon, no literal backticks, valid rpPill tones, Think of it like… + full forms", () => {
-  const fullJson = all(L);
-  assert.ok(!/\b3D\b/.test(fullJson), "found '3D' meta-jargon");
-  assert.ok(!/class="rp-pill" data-tone="(?!ok|bad|warn|info)/.test(fullJson), "found invalid rpPill tone");
+ok("no meta-labels (comic, fresher, plain English, jargon, starter guide) or literal backticks", () => {
+  const cleaned = all(L).replace(/intro-comic-what/g, "");
+  for (const meta of ["comic-book", "comic", "fresher", "plain english", "jargon", "starter guide", "Watch It Grow"]) {
+    assert.ok(!new RegExp(`\\b${meta}\\b`, "i").test(cleaned), `found disallowed label: ${meta}`);
+  }
+  assert.ok(!/class="rp-pill" data-tone="(?!ok|bad|warn|info)/.test(cleaned), "found invalid rpPill tone");
   for (const s of L.steps) {
     assert.deepEqual(s.show, [], `${s.short} show should be []`);
     assert.deepEqual(s.metrics, {}, `${s.short} metrics should be {}`);
-    assert.ok(s.text.length >= 1 && s.text.length <= 4, s.short);
     for (const m of s.scene.moments) {
       assert.equal(m.html, true, `${s.short}/${m.label} html should be true`);
       assert.ok(!m.text.includes("`"), `literal backtick in ${s.short}/${m.label}`);
       assert.ok(m.text.includes("rp-pill"), `missing rpPill in ${s.short}/${m.label}`);
       assert.ok(m.text.includes("rp-flow"), `missing rpFlow in ${s.short}/${m.label}`);
-      assert.ok(m.text.includes("Think of it like…"), `missing analogy in ${s.short}/${m.label}`);
     }
-  }
-  for (const fullForm of [
-    "DB (Database)",
-    "LB (Load Balancer)",
-    "CDN (Content Delivery Network)",
-    "DNS (Domain Name System)",
-    "QPS (Queries Per Second)",
-    "SLA (Service Level Agreement)",
-    "SPOF (Single Point of Failure)",
-  ]) {
-    assert.ok(fullJson.includes(fullForm), `missing full form: ${fullForm}`);
   }
 });
 

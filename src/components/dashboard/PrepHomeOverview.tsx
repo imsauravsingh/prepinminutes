@@ -429,7 +429,7 @@ export function PrepHomeOverview({
                       href={a.href ?? "/practice"}
                       className="relative z-10 mt-1.5 inline-flex w-fit items-center gap-1 whitespace-nowrap rounded-full bg-[#fff1ec] px-4 py-2 text-[13px] font-semibold text-brand transition-colors hover:bg-brand hover:text-white"
                     >
-                      {a.progress > 0 ? "Continue Learning" : "Start Learning"} <ArrowRight className="size-3.5" aria-hidden="true" />
+                      {a.progress >= 100 ? "Review" : a.progress > 0 ? "Continue Learning" : "Start Learning"} <ArrowRight className="size-3.5" aria-hidden="true" />
                     </Link>
                   </div>
                 </article>

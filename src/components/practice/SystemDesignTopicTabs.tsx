@@ -34,7 +34,7 @@ export function SystemDesignTopicTabs() {
     setLesson(initial);
     setLessonLoading(Boolean(topicSlug && !initial));
     if (!topicSlug) return;
-    fetchLesson(topicSlug).then((res) => {
+    fetchLesson(topicSlug, process.env.NODE_ENV === "production" ? undefined : { bypassCache: true }).then((res) => {
       if (!active) return;
       if (res.lesson) setLesson(res.lesson);
       setLessonLoading(false);

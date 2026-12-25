@@ -343,8 +343,7 @@ export function usePrepDashboard({ profile, activePlan, roleDomainKeys, ready }:
           companyTopics: areaPlan.companyTopicCount,
           companyNames: companyFocus?.matched.map((m) => m.name) ?? [],
         };
-      })
-      .filter((a) => a.total > 0);
+      });
   }, [slugs, hierarchies, practiced, progressMap, experience, weights, companyFocus, profile, activePlan]);
 
   // 5. Plan timing: current week, milestone, days left.

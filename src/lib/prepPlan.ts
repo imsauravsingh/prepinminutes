@@ -206,6 +206,14 @@ export function buildAreaPlan({
   const allowed = priorityAllowed(experience);
   const years = yearsOf(experience);
   const matched = focus?.matched.length ? focus : null;
+  // 13 of 23 domains (all languages & databases) have zero P0-tagged topics in DB.
+  // When a domain has no P0 topics, allow BEGINNER topics as eligible foundations so
+  // Freshers/Entry-Level never get wiped down to 0 topics and vanish from My Focus.
+  const domainHasP0 = hierarchy.categories.some((c) => c.topics.some((t) => String(t.priority) === "P0"));
+  const isEligiblePriority = (priority: string, difficulty: string) =>
+    allowed(priority) ||
+    (!domainHasP0 && difficulty === "BEGINNER") ||
+    (slug === "system-design" && difficulty === "BEGINNER");
 
   type Raw = AreaTopic & { order: number; eligible: boolean; penalty: number; boost: number; stack: boolean };
   // Section first (categories restart their numbering in each section), then the category's own order.
@@ -236,7 +244,7 @@ export function buildAreaPlan({
         companies: asked ? asked.companies : null,
         problems: t.problems ?? [],
         order: order++,
-        eligible: !otherStack(c.name) && (allowed(priority) || boost > 0),
+        eligible: !otherStack(c.name) && (isEligiblePriority(priority, String(t.difficulty ?? "")) || boost > 0),
         stack: ownStack(c.name),
         penalty,
         boost,
@@ -244,27 +252,35 @@ export function buildAreaPlan({
     }),
   );
 
-  // MVP 1 (no AI): every lesson is Must do, in curriculum order, so the plan can split them evenly over the weeks.
+  // Rank: eligible first -> level-fit (penalty) BEFORE priority so Freshers never see EXPERT
+  // practice designs ahead of Fundamentals -> company boost -> P0/P1/P2 -> own stack -> exact curriculum order.
   const rankedRaw = (ALL_AREAS_ENABLED ? raw.slice() : raw.slice().sort((a, b) => a.order - b.order)).sort(
     ALL_AREAS_ENABLED ? (a, b) =>
       Number(!a.eligible) - Number(!b.eligible) ||
+      a.penalty - b.penalty ||
       b.boost - a.boost ||
       (PRIORITY_RANK[a.priority] ?? 3) - (PRIORITY_RANK[b.priority] ?? 3) ||
       // At equal priority, the candidate's own stack (e.g. Spring Boot → Java & JVM) comes first.
       Number(b.stack) - Number(a.stack) ||
-      a.penalty - b.penalty ||
       a.order - b.order : () => 0,
   );
 
   // Finished topics always count as Must do (time already spent); the rest fill the budget in rank order.
+  // Guarantee at least 1 foundational eligible topic per domain so tight budgets never hide an entire domain.
   let left = minutesAvailable ?? Infinity;
   let maybeLeft = minutesAvailable !== null ? minutesAvailable * MAYBE_EXTRA : 0;
+  let mustCount = 0;
   for (const t of rankedRaw) {
-    if (t.status === "done" || !ALL_AREAS_ENABLED) t.bucket = "must";
-    else if (minutesAvailable === null) t.bucket = t.eligible ? "must" : "skip";
-    else if (t.eligible && t.durationMin <= left) {
+    if (t.status === "done" || !ALL_AREAS_ENABLED) {
       t.bucket = "must";
-      left -= t.durationMin;
+      mustCount++;
+    } else if (minutesAvailable === null) {
+      t.bucket = t.eligible ? "must" : "skip";
+      if (t.bucket === "must") mustCount++;
+    } else if (t.eligible && (t.durationMin <= left || mustCount === 0)) {
+      t.bucket = "must";
+      mustCount++;
+      left = Math.max(0, left - t.durationMin);
     } else if (t.durationMin <= maybeLeft) {
       t.bucket = "maybe";
       maybeLeft -= t.durationMin;

@@ -696,7 +696,10 @@ export function StartPreparingWorkspace({
     description: a.description,
     href: a.nextHref,
     progress: a.progress,
-    remaining: `${a.total - a.done} of ${a.total} topics left`,
+    remaining:
+      a.total > 0 && a.done >= a.total
+        ? `${a.done} of ${a.total} done ✓`
+        : `${a.done} of ${a.total} done`,
     companyNote:
       a.companyTopics > 0
         ? `${a.companyNames.length === 1 ? a.companyNames[0] : "Company"} focus: ${a.companyTopics} topic${a.companyTopics === 1 ? "" : "s"}`
