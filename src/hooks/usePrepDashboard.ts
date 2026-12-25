@@ -90,6 +90,8 @@ export type DashboardArea = {
   name: string;
   description: string;
   weight: number;
+  /** This area's share of the candidate's overall plan, 0–100. */
+  weightPct: number;
   topics: PlanTopic[];
   done: number;
   total: number;
@@ -335,6 +337,7 @@ export function usePrepDashboard({ profile, activePlan, roleDomainKeys, ready }:
           name: SHORT_NAME[slug] ?? h.domainName,
           description: h.description ?? "",
           weight: weights[slug] ?? 0,
+          weightPct: Math.round((share[slug] ?? 0) * 100),
           topics,
           done,
           total,

@@ -696,6 +696,7 @@ export function StartPreparingWorkspace({
     description: a.description,
     href: a.nextHref,
     progress: a.progress,
+    weightPct: a.weightPct,
     remaining:
       a.total > 0 && a.done >= a.total
         ? `${a.done} of ${a.total} done ✓`

@@ -38,6 +38,8 @@ export type PrepArea = {
   href?: string;
   /** e.g. "Google focus: 3 topics", only when a target company is set and asks topics here. */
   companyNote?: string;
+  /** Share of the candidate's overall preparation plan, 0–100. */
+  weightPct?: number;
 };
 
 export type TodayActivity = {
@@ -399,16 +401,26 @@ export function PrepHomeOverview({
                     )}
                   </div>
                   <div className="flex min-w-0 flex-1 flex-col gap-1.5">
-                    <h3 className={cardTitle}>
-                      {a.slug ? (
-                        // The whole card opens the area's topic list; the button below still jumps straight to practice.
-                        <Link href={`/prepare/${a.slug}`} className="after:absolute after:inset-0 after:rounded-3xl after:content-['']">
-                          {a.name}
-                        </Link>
-                      ) : (
-                        a.name
+                    <div className="flex items-start justify-between gap-2">
+                      <h3 className={cardTitle}>
+                        {a.slug ? (
+                          // The whole card opens the area's topic list; the button below still jumps straight to practice.
+                          <Link href={`/prepare/${a.slug}`} className="after:absolute after:inset-0 after:rounded-3xl after:content-['']">
+                            {a.name}
+                          </Link>
+                        ) : (
+                          a.name
+                        )}
+                      </h3>
+                      {a.weightPct != null && a.weightPct > 0 && a.weightPct < 100 && (
+                        <span
+                          title={`${a.name} is ${a.weightPct}% of your overall plan`}
+                          className="shrink-0 whitespace-nowrap rounded-full border border-[#f0e1d4] bg-[#fff8f2] px-2.5 py-0.5 text-[11px] font-bold tabular-nums text-[#8a4f23]"
+                        >
+                          {a.weightPct}% of plan
+                        </span>
                       )}
-                    </h3>
+                    </div>
                     <p className={`line-clamp-2 ${cardSub}`}>{a.description || areaBlurb(a.name)}</p>
                     <div className="mt-1 flex items-center gap-2" title={a.remaining}>
                       <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-[#eceae6]">

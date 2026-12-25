@@ -649,7 +649,17 @@ function DomainList({
                 <Icon className="size-5" aria-hidden="true" />
               </span>
               <span className="min-w-0 flex-1">
-                <span className="block truncate font-display text-[16px] font-extrabold text-ink">{a.name}</span>
+                <span className="flex flex-wrap items-center gap-2">
+                  <span className="truncate font-display text-[16px] font-extrabold text-ink">{a.name}</span>
+                  {a.sharePct > 0 && a.sharePct < 100 && (
+                    <span
+                      title={`${a.name} is ${a.sharePct}% of your overall plan`}
+                      className="shrink-0 whitespace-nowrap rounded-full border border-[#f0e1d4] bg-[#fff8f2] px-2 py-0.5 text-[10.5px] font-bold tabular-nums text-[#8a4f23]"
+                    >
+                      {a.sharePct}% of plan
+                    </span>
+                  )}
+                </span>
                 <span className="block text-[13px] text-ink-muted">
                   {n.must.length} Topics <span className="mx-1 text-[#e2d9cf]">|</span> ~{fmtHours(n.minutes)}
                 </span>
