@@ -82,15 +82,17 @@ export function yearsOf(experience: string) {
 
 export function levelLabel(years: number) {
   if (years === 0) return "fresher";
-  if (years < 3) return "junior engineer";
-  if (years < 6) return "mid-level engineer";
-  return "senior engineer";
+  if (years < 2) return "entry / junior engineer";
+  if (years < 5) return "mid-level engineer";
+  if (years < 8) return "senior engineer";
+  if (years < 12) return "staff / lead engineer";
+  return "principal / architect";
 }
 
 /** Difficulty that's a poor fit for this level gets pushed down the ranking. */
 export function difficultyPenalty(years: number, difficulty: string) {
-  if (years < 3) return difficulty === "ADVANCED" || difficulty === "EXPERT" ? 1 : 0;
-  if (years < 6) return difficulty === "EXPERT" ? 1 : 0;
+  if (years < 2) return difficulty === "ADVANCED" || difficulty === "EXPERT" ? 1 : 0;
+  if (years < 5) return difficulty === "EXPERT" ? 1 : 0;
   return 0;
 }
 

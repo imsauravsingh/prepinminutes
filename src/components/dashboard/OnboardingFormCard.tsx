@@ -26,6 +26,7 @@ import {
   Server,
   Database,
   Cloud,
+  Smartphone,
   MoreHorizontal,
   Check,
   Zap,
@@ -38,42 +39,26 @@ import { safeProfile, writeSnapshot } from "@/lib/clientSnapshot";
 
 export const TARGET_ROLE_CATEGORIES = [
   {
-    category: "Software Engineering",
+    category: "Core Engineering",
     roles: [
       "Software Engineer / SDE",
-      "Frontend Engineer",
       "Backend Engineer",
+      "Frontend Engineer",
       "Fullstack Engineer",
-      "Mobile Engineer (iOS/Android)",
+      "Mobile Engineer (iOS / Android)",
     ],
   },
   {
-    category: "Data & Analytics",
+    category: "Cloud, AI & Data",
     roles: [
-      "Data Analyst",
+      "DevOps / Cloud / SRE Engineer",
+      "AI / GenAI Engineer",
       "Data Engineer",
-      "Business Intelligence Engineer",
     ],
   },
   {
-    category: "Cloud & DevOps",
+    category: "Architecture & Leadership",
     roles: [
-      "DevOps / SRE Engineer",
-      "Cloud Infrastructure Engineer",
-      "Platform Engineer",
-    ],
-  },
-  {
-    category: "AI & Machine Learning",
-    roles: [
-      "AI / Machine Learning Engineer",
-      "Data Scientist",
-    ],
-  },
-  {
-    category: "Quality Assurance & Systems",
-    roles: [
-      "QA / Automation Engineer",
       "System Architect",
       "Engineering Manager",
     ],
@@ -82,59 +67,99 @@ export const TARGET_ROLE_CATEGORIES = [
 
 export const ALL_STANDARD_ROLES = TARGET_ROLE_CATEGORIES.flatMap((c) => c.roles);
 
-/** Most common roles get one-tap cards; the rest live under "Other Role". */
+/** 7 most popular DB-backed roles get one-tap cards; the remaining 3 + custom live under "Other Role". */
 const POPULAR_ROLES = [
   "Software Engineer / SDE",
-  "Frontend Engineer",
   "Backend Engineer",
+  "Frontend Engineer",
   "Fullstack Engineer",
-  "Data Engineer",
-  "DevOps / SRE Engineer",
-  "AI / Machine Learning Engineer",
+  "Mobile Engineer (iOS / Android)",
+  "DevOps / Cloud / SRE Engineer",
+  "AI / GenAI Engineer",
 ];
 
 const ROLE_ICONS: Record<string, typeof Code2> = {
   "Software Engineer / SDE": Code2,
-  "Frontend Engineer": Monitor,
   "Backend Engineer": Server,
+  "Frontend Engineer": Monitor,
   "Fullstack Engineer": Layers,
-  "Data Engineer": Database,
-  "DevOps / SRE Engineer": Cloud,
-  "AI / Machine Learning Engineer": Sparkles,
+  "Mobile Engineer (iOS / Android)": Smartphone,
+  "DevOps / Cloud / SRE Engineer": Cloud,
+  "AI / GenAI Engineer": Sparkles,
 };
 
-/** Experience levels; the stored value starts with the years so plans can read the level. */
+const ROLE_SHORT_LABELS: Record<string, string> = {
+  "Software Engineer / SDE": "SDE",
+  "Backend Engineer": "Backend",
+  "Frontend Engineer": "Frontend",
+  "Fullstack Engineer": "Fullstack",
+  "Mobile Engineer (iOS / Android)": "Mobile",
+  "DevOps / Cloud / SRE Engineer": "DevOps / Cloud",
+  "AI / GenAI Engineer": "AI / GenAI",
+};
+
+/** Maps legacy saved role labels to the consolidated DB-backed role names. */
+function normaliseRole(raw: string): string {
+  const clean = raw.trim();
+  if (ALL_STANDARD_ROLES.includes(clean)) return clean;
+  const lower = clean.toLowerCase();
+  if (lower === "devops / sre engineer" || lower === "cloud infrastructure engineer" || lower === "platform engineer") {
+    return "DevOps / Cloud / SRE Engineer";
+  }
+  if (lower === "ai / machine learning engineer") return "AI / GenAI Engineer";
+  if (lower === "mobile engineer (ios/android)") return "Mobile Engineer (iOS / Android)";
+  return clean;
+}
+
+/** Shared 6-tier industry-standard experience scale (matches prepPlan, priorityAllowed & backend analyzer). */
 const EXPERIENCE_OPTIONS = [
-  { value: "0 years (Fresher / Student)", label: "Fresher", sub: "0 years" },
-  { value: "0-1 years", label: "Entry Level", sub: "< 1 year" },
-  { value: "1-3 years", label: "Beginner", sub: "1–3 years" },
-  { value: "3-5 years", label: "Junior", sub: "3–5 years" },
-  { value: "5-8 years", label: "Mid-Level", sub: "5–8 years" },
-  { value: "8-10 years", label: "Senior", sub: "8–10 years" },
-  { value: "10-15 years", label: "Advanced", sub: "10–15 years" },
-  { value: "15-20 years", label: "Expert", sub: "15–20 years" },
-  { value: "20+ years", label: "Veteran", sub: "20+ years" },
+  { value: "0 years (Fresher / Student)", label: "Fresher", sub: "0 yrs" },
+  { value: "0-2 years", label: "Entry / Junior", sub: "< 2 yrs" },
+  { value: "2-5 years", label: "Mid-Level", sub: "2–5 yrs" },
+  { value: "5-8 years", label: "Senior", sub: "5–8 yrs" },
+  { value: "8-12 years", label: "Staff / Lead", sub: "8–12 yrs" },
+  { value: "12+ years", label: "Architect", sub: "12+ yrs" },
 ];
 
-/** Saved experience from older setups ("4-5 years", "6-9", "8+ years") → closest level today. */
+/** Saved experience from older setups ("0-1 years", "1-3 years", "3-5 years", "10-15 years", "20+ years") → closest tier today. */
 function normaliseExperience(raw: string) {
   if (EXPERIENCE_OPTIONS.some((o) => o.value === raw)) return raw;
   if (/fresher|student|^0 years/i.test(raw)) return EXPERIENCE_OPTIONS[0].value;
   const years = Number(raw.match(/\d+/)?.[0] ?? NaN);
   if (Number.isNaN(years)) return raw;
-  const bounds = [0, 1, 3, 5, 8, 10, 15, 20];
-  let idx = 1;
-  for (let i = 0; i < bounds.length; i++) if (years >= bounds[i]) idx = i + 1;
-  return EXPERIENCE_OPTIONS[Math.min(idx, EXPERIENCE_OPTIONS.length - 1)].value;
+  if (years < 2) return "0-2 years";
+  if (years < 5) return "2-5 years";
+  if (years < 8) return "5-8 years";
+  if (years < 12) return "8-12 years";
+  return "12+ years";
 }
 
-/** Weeks per timeline option; matches the backend's plan length. */
+/** Timeline options: covers scheduled interviews and steady long-term prep with no deadline yet. */
 const TIMELINE_OPTIONS = [
-  { value: "1-2 weeks", label: "1–2 wks", weeks: 2 },
-  { value: "1 month", label: "1 month", weeks: 4 },
-  { value: "2-3 months", label: "2–3 months", weeks: 10 },
-  { value: "3+ months", label: "3+ months", weeks: 16 },
+  { value: "1-2 weeks", label: "Within 2 wks", sub: "Sprint", weeks: 2 },
+  { value: "1 month", label: "Within 1 mo", sub: "Focused", weeks: 4 },
+  { value: "2-3 months", label: "2–3 months", sub: "Balanced", weeks: 10 },
+  { value: "6 months", label: "6 months", sub: "Deep prep", weeks: 24 },
+  { value: "Not sure yet", label: "Not sure yet", sub: "Flexible pace", weeks: 12 },
 ];
+
+function normaliseTimeline(raw: string) {
+  if (TIMELINE_OPTIONS.some((o) => o.value === raw)) return raw;
+  const clean = raw.toLowerCase();
+  if (clean.includes("3+ month") || clean.includes("6 month")) return "6 months";
+  if (clean.includes("not sure") || clean.includes("flexible")) return "Not sure yet";
+  if (clean.includes("2-3")) return "2-3 months";
+  if (clean.includes("2 week")) return "1-2 weeks";
+  return "1 month";
+}
+
+function normaliseCodingLanguage(raw: string) {
+  const lower = raw.trim().toLowerCase();
+  if (lower === "nodejs" || lower === "node.js" || lower === "typescript" || lower === "javascript") {
+    return "JavaScript / TS";
+  }
+  return raw;
+}
 
 /** Weekly study time; the stored value is the range midpoint. */
 const HOURS_OPTIONS = [
@@ -261,7 +286,7 @@ export function OnboardingFormCard() {
   // State for form fields
   const [selectedRoleOption, setSelectedRoleOption] = useState("Software Engineer / SDE");
   const [customRole, setCustomRole] = useState("");
-  const [experience, setExperience] = useState("3-5 years");
+  const [experience, setExperience] = useState("2-5 years");
   // Technologies (saved as `languages`) and the one coding language for DSA rounds.
   const [languages, setLanguages] = useState<string[]>([]);
   const [languageDraft, setLanguageDraft] = useState("");
@@ -301,11 +326,12 @@ export function OnboardingFormCard() {
   const isFresher = experience.startsWith("0 years");
 
   // "Your time" summary: total prep effort = weeks x hours per week.
+  const isFlexibleTimeline = timeline === "Not sure yet";
   const timelineWeeks = TIMELINE_OPTIONS.find((t) => t.value === timeline)?.weeks ?? 4;
   const totalHours = Math.round(timelineWeeks * weeklyHours);
   const minutesPerDay = Math.round((weeklyHours * 60) / 5 / 5) * 5; // 5 study days a week
-  const isSeniorRole = Number(experience.match(/\d+/)?.[0] ?? 0) >= 8;
-  const isTightPlan = totalHours < 15 || (isSeniorRole && totalHours < 25);
+  const isSeniorRole = Number(experience.match(/\d+/)?.[0] ?? 0) >= 5;
+  const isTightPlan = !isFlexibleTimeline && (totalHours < 15 || (isSeniorRole && totalHours < 25));
   const roleName = selectedRoleOption === "custom" ? customRole : selectedRoleOption;
   const techGroups = techGroupsForRole(roleName);
   const offeredTechs = new Set(techGroups.flatMap((g) => g.techs.map((t) => t.name)));
@@ -335,7 +361,7 @@ export function OnboardingFormCard() {
 
         if (res.profile) {
           if (res.profile.targetRole) {
-            const roleStr = String(res.profile.targetRole);
+            const roleStr = normaliseRole(String(res.profile.targetRole));
             if (ALL_STANDARD_ROLES.includes(roleStr)) {
               setSelectedRoleOption(roleStr);
             } else {
@@ -350,10 +376,10 @@ export function OnboardingFormCard() {
             setLanguages(res.profile.languages.map(String));
           }
           if (typeof res.profile.codingLanguage === "string" && res.profile.codingLanguage) {
-            setCodingLanguage(res.profile.codingLanguage);
+            setCodingLanguage(normaliseCodingLanguage(res.profile.codingLanguage));
           }
           if (res.profile.timelineLabel) {
-            setTimeline(String(res.profile.timelineLabel));
+            setTimeline(normaliseTimeline(String(res.profile.timelineLabel)));
           }
           if (typeof res.profile.weeklyGoalHours === "number") {
             setWeeklyHours(nearestHours(res.profile.weeklyGoalHours));
@@ -375,7 +401,7 @@ export function OnboardingFormCard() {
           }
         } else if (res.activePlan) {
           if (res.activePlan.targetRole) {
-            const roleStr = String(res.activePlan.targetRole);
+            const roleStr = normaliseRole(String(res.activePlan.targetRole));
             if (ALL_STANDARD_ROLES.includes(roleStr)) {
               setSelectedRoleOption(roleStr);
             } else {
@@ -384,7 +410,7 @@ export function OnboardingFormCard() {
             }
           }
           if (res.activePlan.timelineLabel) {
-            setTimeline(String(res.activePlan.timelineLabel));
+            setTimeline(normaliseTimeline(String(res.activePlan.timelineLabel)));
           }
           if (
             Array.isArray(res.activePlan.targetCompanies) &&
@@ -414,11 +440,23 @@ export function OnboardingFormCard() {
   }, [router]);
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (e.target.files && e.target.files[0]) {
-      setResumeFile(e.target.files[0]);
-      setExistingResumeName(null);
-      setResumeActionMessage(null);
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const isPdf = file.type === "application/pdf" || file.name.toLowerCase().endsWith(".pdf");
+    if (!isPdf) {
+      setErrorMessage("Only PDF resumes are supported right now. Please upload a .pdf file.");
+      if (fileInputRef.current) fileInputRef.current.value = "";
+      return;
     }
+    if (file.size > 10 * 1024 * 1024) {
+      setErrorMessage("Resume file is too large. Please upload a PDF under 10 MB.");
+      if (fileInputRef.current) fileInputRef.current.value = "";
+      return;
+    }
+    setErrorMessage(null);
+    setResumeFile(file);
+    setExistingResumeName(null);
+    setResumeActionMessage(null);
   };
 
   const handleClearResume = async (e?: React.MouseEvent) => {
@@ -461,7 +499,7 @@ export function OnboardingFormCard() {
       await backendApi.resetProfile();
       setSelectedRoleOption("Software Engineer / SDE");
       setCustomRole("");
-      setExperience("3-5 years");
+      setExperience("2-5 years");
       setLanguages([]);
       setCodingLanguage(null);
       setTimeline("1 month");
@@ -536,13 +574,20 @@ export function OnboardingFormCard() {
         } catch {}
       }
 
-      // Step B: Upload Resume if a new file was attached
+      // Step B: Upload Resume if a new PDF was attached — surface failures clearly instead of swallowing them.
       if (resumeFile) {
-        setUploadProgressMsg("Saving your resume...");
+        setUploadProgressMsg("Uploading and reading your PDF resume...");
         try {
           await backendApi.uploadResume(resumeFile);
         } catch (resumeErr: unknown) {
-          console.warn("Resume upload failed, but profile saved:", resumeErr);
+          const msg =
+            resumeErr instanceof Error ? resumeErr.message : "Could not upload your PDF resume.";
+          setErrorMessage(
+            `Your setup details were saved, but resume upload failed: ${msg}. Please upload a valid text-based PDF (under 10 MB) or remove it to continue.`
+          );
+          setIsSubmitting(false);
+          setUploadProgressMsg(null);
+          return;
         }
       }
 
@@ -640,7 +685,7 @@ export function OnboardingFormCard() {
               <RoleCard
                 key={role}
                 icon={ROLE_ICONS[role] ?? Code2}
-                label={role}
+                label={ROLE_SHORT_LABELS[role] ?? role}
                 selected={selectedRoleOption === role}
                 onClick={() => setSelectedRoleOption(role)}
                 disabled={isSubmitting}
@@ -701,7 +746,7 @@ export function OnboardingFormCard() {
             <Briefcase className="size-4 text-ink-muted" aria-hidden="true" />
             Years of experience <span className="text-brand">*</span>
           </span>
-          <div role="radiogroup" aria-label="Years of experience" className="grid grid-cols-3 gap-2 sm:grid-cols-5 xl:grid-cols-9">
+          <div role="radiogroup" aria-label="Years of experience" className="grid grid-cols-2 gap-2 sm:grid-cols-3 xl:grid-cols-6">
             {EXPERIENCE_OPTIONS.map((o) => {
               const selected = experience === o.value;
               return (
@@ -805,9 +850,9 @@ export function OnboardingFormCard() {
         {techGroups.length > 0 && (
         <div className="flex flex-col gap-2.5">
           <div>
-            <span className={sectionLabel}>Technologies you work with</span>
+            <span className={sectionLabel}>Your primary stack <span className="text-[12.5px] font-medium text-ink-muted">(optional)</span></span>
             <p className="mt-0.5 text-[13px] text-ink-muted">
-              Pick up to {MAX_PER_GROUP} per group. Your plan focuses on these and skips the stacks you don&rsquo;t use.
+              Pick up to {MAX_PER_GROUP} per group. Leave blank and we&rsquo;ll cover the common defaults for your role.
             </p>
           </div>
           {techGroups.map((g) => {
@@ -896,22 +941,42 @@ export function OnboardingFormCard() {
         </div>
         )}
 
-        {/* Your time: when is the interview, and weekly hours. */}
-        <div className="grid grid-cols-1 gap-5 md:grid-cols-2 md:gap-0 md:divide-x md:divide-[#f0e8de]">
-          <div className="flex flex-col gap-2.5 md:pr-6">
-            <span className={sectionLabel}>
-              When is your interview? <span className="text-brand">*</span>
-            </span>
-            <div role="radiogroup" aria-label="When is your interview" className="flex flex-wrap gap-2">
-              {TIMELINE_OPTIONS.map((o) => (
-                <Chip key={o.value} selected={timeline === o.value} onClick={() => setTimeline(o.value)} disabled={isSubmitting}>
-                  <Calendar className="size-4" aria-hidden="true" />
-                  {o.label}
-                </Chip>
-              ))}
+        {/* Your time: target interview timeline and weekly hours. */}
+        <div className="flex flex-col gap-5">
+          <div className="flex flex-col gap-2.5">
+            <div>
+              <span className={sectionLabel}>
+                When are you planning to interview? <span className="text-brand">*</span>
+              </span>
+              <p className="mt-0.5 text-[13px] text-ink-muted">
+                No date scheduled yet? Choose &ldquo;Not sure yet&rdquo; for a steady, flexible pace you can update anytime.
+              </p>
+            </div>
+            <div role="radiogroup" aria-label="When are you planning to interview" className="grid grid-cols-2 gap-2 sm:grid-cols-3 xl:grid-cols-5">
+              {TIMELINE_OPTIONS.map((o) => {
+                const selected = timeline === o.value;
+                return (
+                  <button
+                    key={o.value}
+                    type="button"
+                    role="radio"
+                    aria-checked={selected}
+                    onClick={() => setTimeline(o.value)}
+                    disabled={isSubmitting}
+                    className={`flex flex-col items-center rounded-2xl border px-3 py-2.5 text-center transition-colors disabled:opacity-60 cursor-pointer ${
+                      selected
+                        ? "border-brand bg-brand text-white shadow-[0_6px_14px_rgba(255,108,71,0.28)]"
+                        : "border-[#ede6db] bg-white text-ink hover:border-brand/50 hover:bg-[#fff7f3]"
+                    }`}
+                  >
+                    <span className="text-[13px] font-semibold leading-tight">{o.label}</span>
+                    <span className={`mt-0.5 text-[11.5px] leading-tight ${selected ? "text-white/85" : "text-ink-muted"}`}>{o.sub}</span>
+                  </button>
+                );
+              })}
             </div>
           </div>
-          <div className="flex flex-col gap-2.5 md:pl-6">
+          <div className="flex flex-col gap-2.5">
             <span className={sectionLabel}>
               How much time can you study per week? <span className="text-brand">*</span>
             </span>
@@ -931,15 +996,23 @@ export function OnboardingFormCard() {
           <div className="flex items-start gap-3 md:pr-5">
             <Calendar className="mt-0.5 size-6 shrink-0 text-brand" aria-hidden="true" />
             <div>
-              <p className="text-[15px] font-bold text-ink">Your estimated preparation time</p>
-              <p className="mt-0.5 text-[13.5px] text-ink">
-                ≈ {timelineWeeks} weeks × {weeklyHours} hrs/week = ~{totalHours} hours of preparation
+              <p className="text-[15px] font-bold text-ink">
+                {isFlexibleTimeline ? "Your flexible study pace" : "Your estimated preparation time"}
               </p>
-              <p className="text-[12.5px] text-ink-muted">About {minutesPerDay} min a day, 5 days a week.</p>
+              <p className="mt-0.5 text-[13.5px] text-ink">
+                {isFlexibleTimeline
+                  ? `No deadline set · ~${weeklyHours} hrs/week (${minutesPerDay} min/day, 5 days a week)`
+                  : `≈ ${timelineWeeks} weeks × ${weeklyHours} hrs/week = ~${totalHours} hours total`}
+              </p>
+              <p className="text-[12.5px] text-ink-muted">
+                {isFlexibleTimeline
+                  ? "We’ll pace a balanced 12-week roadmap you can adjust whenever you book an interview."
+                  : `About ${minutesPerDay} min a day, 5 days a week.`}
+              </p>
               {isTightPlan && (
                 <p className="mt-1 flex items-start gap-1.5 text-[12.5px] text-[#b4570f]">
                   <Zap className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />
-                  That&rsquo;s a tight schedule. We&rsquo;ll focus on your highest-priority topics first.
+                  Tight schedule — we&rsquo;ll focus on core must-do topics first and skip niche deep dives.
                 </p>
               )}
             </div>
@@ -949,7 +1022,7 @@ export function OnboardingFormCard() {
             <div>
               <p className="text-[15px] font-bold text-ink">What you&rsquo;ll get</p>
               <p className="mt-0.5 text-[13.5px] text-ink-muted">
-                A personalized roadmap with prioritized topics, practice, and revision that fits your time.
+                A personalized roadmap with prioritized topics, practice, and revision matched to your role, stack, and pace.
               </p>
             </div>
           </div>
@@ -984,19 +1057,14 @@ export function OnboardingFormCard() {
         </button>
         {showOptional && (
           <div className="flex flex-col gap-5 border-t border-[#f6e2d6] px-4 pb-5 pt-4 sm:px-5 sm:pl-[60px]">
-      {/* 3. Target Company (Full Width) */}
+      {/* Target Company */}
       <div className="flex flex-col gap-1.5">
-        <div className="flex items-center gap-2">
-          <label className="font-sans text-[11px] font-bold uppercase tracking-[0.5px] text-[#1e1c1a] leading-normal">
-            Target Company
-          </label>
-          <span className="rounded-full bg-[#f0f9ff] px-2 py-0.5 text-[10px] font-semibold text-[#0284c7]">
-            Optional
-          </span>
-        </div>
-        <div className="relative flex h-10 w-full items-center justify-between rounded-[10px] border border-[#ede6db] bg-[#fbf9f4] px-3 text-sm text-ink focus-within:bg-white focus-within:border-brand focus-within:ring-1 focus-within:ring-brand/20 transition-all">
-          <div className="flex items-center gap-2 flex-1 min-w-0">
-            <Building2 className="size-4 shrink-0 text-[#b0a898]" />
+        <label className="text-[13.5px] font-bold text-ink">
+          Target companies
+        </label>
+        <div className="relative flex h-11 w-full items-center justify-between rounded-2xl border border-[#ede6db] bg-white px-3.5 text-sm text-ink focus-within:border-brand focus-within:ring-2 focus-within:ring-brand/15 transition-all">
+          <div className="flex items-center gap-2.5 flex-1 min-w-0">
+            <Building2 className="size-4 shrink-0 text-ink-muted" />
             <input
               type="text"
               value={company}
@@ -1007,30 +1075,25 @@ export function OnboardingFormCard() {
             />
           </div>
         </div>
-        <span className="font-sans text-[11px] font-normal text-[#b0a898] leading-normal">
-          Add target companies to get company-specific questions and insights. Or leave blank for general preparation.
+        <span className="text-[12.5px] text-ink-muted">
+          Weights your plan toward matched companies&rsquo; interview rounds. Leave blank for general prep.
         </span>
       </div>
 
-      {/* 4. Upload Fields Row (Resume & Job Description) */}
+      {/* Upload Fields Row (Resume & Job Description) */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {/* Resume Dropzone */}
         <div className="flex flex-col gap-1.5">
           <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <label className="font-sans text-[11px] font-bold uppercase tracking-[0.5px] text-[#1e1c1a] leading-normal">
-                Resume
-              </label>
-              <span className="rounded-full bg-[#f0f9ff] px-2 py-0.5 text-[10px] font-semibold text-[#0284c7]">
-                Optional
-              </span>
-            </div>
+            <label className="text-[13.5px] font-bold text-ink">
+              Resume
+            </label>
             {(resumeFile || existingResumeName) && (
               <button
                 type="button"
                 onClick={handleClearResume}
                 disabled={isClearingResume}
-                className="flex items-center gap-1 text-[11px] font-medium text-red-600 hover:text-red-700 hover:underline transition-colors disabled:opacity-50"
+                className="flex items-center gap-1 text-[12px] font-medium text-red-600 hover:text-red-700 hover:underline transition-colors disabled:opacity-50"
               >
                 {isClearingResume ? (
                   <Loader2 className="size-3 animate-spin" />
@@ -1046,13 +1109,13 @@ export function OnboardingFormCard() {
             type="file"
             ref={fileInputRef}
             onChange={handleFileChange}
-            accept=".pdf,.docx"
+            accept=".pdf,application/pdf"
             className="hidden"
           />
 
           <div
             onClick={() => fileInputRef.current?.click()}
-            className="group relative flex flex-col items-center justify-center gap-1.5 rounded-[10px] border border-[#ede6db] bg-[#fbf9f4] p-4 text-center cursor-pointer transition-all hover:border-brand/40 hover:bg-[#fff9f6]"
+            className="group relative flex flex-col items-center justify-center gap-1.5 rounded-2xl border border-[#ede6db] bg-white p-4 text-center cursor-pointer transition-all hover:border-brand/50 hover:bg-[#fff7f3]"
           >
             {resumeFile ? (
               <div className="flex w-full items-center justify-between px-2">
@@ -1108,46 +1171,41 @@ export function OnboardingFormCard() {
               </div>
             ) : (
               <>
-                <UploadCloud className="size-6 text-[#b0a898]" />
-                <span className="font-sans text-[13px] font-semibold text-[#1e1c1a] leading-normal">
+                <UploadCloud className="size-6 text-ink-muted" />
+                <span className="text-[13.5px] font-semibold text-ink">
                   Upload Resume
                 </span>
-                <span className="font-sans text-[11px] font-normal text-[#b0a898] leading-normal">
-                  PDF or DOCX up to 10MB
+                <span className="text-[12px] text-ink-muted">
+                  PDF only · up to 10 MB
                 </span>
               </>
             )}
           </div>
 
           {resumeActionMessage && (
-            <p className="text-[11px] font-medium text-emerald-600 flex items-center gap-1">
-              <CheckCircle2 className="size-3" />
+            <p className="text-[12px] font-medium text-emerald-600 flex items-center gap-1">
+              <CheckCircle2 className="size-3.5" />
               <span>{resumeActionMessage}</span>
             </p>
           )}
 
-          <span className="font-sans text-[11px] font-normal text-[#b0a898] leading-normal">
-            We extract your experience to recommend the best starting difficulty. If skipped, we use your selected role and experience level.
+          <span className="text-[12.5px] text-ink-muted">
+            Supports text-based PDF files only (max 10 MB). Used by AI plan generation and your assessment to focus on real gaps.
           </span>
         </div>
 
         {/* Job Description */}
         <div className="flex flex-col gap-1.5">
-          <div className="flex items-center gap-2">
-            <label className="font-sans text-[11px] font-bold uppercase tracking-[0.5px] text-[#1e1c1a] leading-normal">
-              Job Description (JD)
-            </label>
-            <span className="rounded-full bg-[#f0f9ff] px-2 py-0.5 text-[10px] font-semibold text-[#0284c7]">
-              Optional
-            </span>
-          </div>
+          <label className="text-[13.5px] font-bold text-ink">
+            Job description
+          </label>
 
           <div
             onClick={() => {
               setTempJd(jobDescription);
               setShowJdModal(true);
             }}
-            className="flex flex-col items-center justify-center gap-1.5 rounded-[10px] border border-[#ede6db] bg-[#fbf9f4] p-4 text-center cursor-pointer transition-all hover:border-brand/40 hover:bg-[#fff9f6]"
+            className="flex flex-col items-center justify-center gap-1.5 rounded-2xl border border-[#ede6db] bg-white p-4 text-center cursor-pointer transition-all hover:border-brand/50 hover:bg-[#fff7f3]"
           >
             {jobDescription ? (
               <div className="flex items-center gap-2 text-xs font-semibold text-[#10b981]">
@@ -1168,18 +1226,18 @@ export function OnboardingFormCard() {
               </div>
             ) : (
               <>
-                <Clipboard className="size-6 text-[#b0a898]" />
-                <span className="font-sans text-[13px] font-semibold text-[#1e1c1a] leading-normal">
+                <Clipboard className="size-6 text-ink-muted" />
+                <span className="text-[13.5px] font-semibold text-ink">
                   Paste JD
                 </span>
-                <span className="font-sans text-[11px] font-normal text-[#b0a898] leading-normal">
+                <span className="text-[12px] text-ink-muted">
                   Text format
                 </span>
               </>
             )}
           </div>
-          <span className="font-sans text-[11px] font-normal text-[#b0a898] leading-normal">
-            Add the JD to focus preparation on the exact skills and responsibilities required.
+          <span className="text-[12.5px] text-ink-muted">
+            Used directly when generating your plan to prioritize the exact skills and topics this role expects.
           </span>
         </div>
       </div>

@@ -43,7 +43,14 @@ export function safePlan(p: Row): Record<string, unknown> | null {
     timelineWeeks: p.timelineWeeks ?? null,
     createdAt: p.createdAt ?? null,
     domainWeights: p.domainWeights ?? {},
-    weeklyMilestones: milestones.map((m) => ({ weekNumber: m.weekNumber, title: m.title, focusDomain: m.focusDomain })),
+    weeklyMilestones: milestones.map((m) => ({
+      weekNumber: m.weekNumber,
+      title: m.title,
+      focusDomain: m.focusDomain,
+      targetHours: m.targetHours,
+      goals: Array.isArray(m.goals) ? m.goals : [],
+      recommendedTopics: Array.isArray(m.recommendedTopics) ? m.recommendedTopics : [],
+    })),
   };
 }
 

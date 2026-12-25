@@ -165,29 +165,63 @@ export function evaluateCandidateProfileDomains({
     roleLower.includes("big data") ||
     roleLower.includes("etl");
 
-  // 1. Fresher Evaluation (AI System Design & GenAI is now compulsory for all modern engineering loops)
+  const isManager = roleLower.includes("engineering manager") || roleLower.includes("manager");
+  const isArchitect = roleLower.includes("system architect") || roleLower.includes("solutions architect") || (roleLower.includes("architect") && !isFullStack && !isFrontend && !isDevOps && !isAI && !isData);
+  const isMobile = roleLower.includes("mobile") || roleLower.includes("ios") || roleLower.includes("android") || roleLower.includes("flutter") || roleLower.includes("react native");
+
+  // 1. Fresher Evaluation (grounded strictly in DB domains — no forced Node.js runtime or mandatory AI track for non-AI roles)
   if (isFresher) {
-    if (
-      roleLower.includes("ai") ||
-      roleLower.includes("ml") ||
-      roleLower.includes("data") ||
-      roleLower.includes("genai")
-    ) {
+    if (isAI) {
       return {
         identifiedKeys: [
-          "dsa",
-          "system-design",
           "ai-system-design",
-          "cs-fundamentals",
-          "nodejs-runtime",
+          "system-design",
+          "backend-engineering",
           "databases",
+          "dsa",
           "behavioral",
         ],
-        personaLabel: "Fresher AI & GenAI Systems Candidate",
+        personaLabel: "Fresher AI / GenAI Engineer",
         reasons: [
-          "DSA (Data Structure & Algorithm) high weight (50% loop weight)",
-          "AI System Design & GenAI Foundations (Vector Embeddings, RAG Pipelines & LLM APIs)",
-          "Computer Science Fundamentals (OS, DBMS & Vector Indexing basics)",
+          "AI System Design & GenAI Foundations (RAG pipelines, embeddings & LLM APIs)",
+          "DSA (Data Structures & Algorithms) & Core Problem Solving",
+          "Backend Engineering & Database basics",
+          "STAR Behavioral Project Defense",
+        ],
+      };
+    }
+    if (isData) {
+      return {
+        identifiedKeys: [
+          "data-engineering",
+          "databases",
+          "dsa",
+          "system-design",
+          "behavioral",
+        ],
+        personaLabel: "Fresher Data Engineer",
+        reasons: [
+          "Data Engineering Foundations (pipelines, batch/streaming, SQL)",
+          "Databases & Schema Modeling",
+          "DSA (Data Structures & Algorithms) core problem solving",
+          "STAR Behavioral Project Defense",
+        ],
+      };
+    }
+    if (isMobile) {
+      return {
+        identifiedKeys: [
+          "mobile-engineering",
+          "dsa",
+          "system-design",
+          "lld",
+          "behavioral",
+        ],
+        personaLabel: "Fresher Mobile Engineer",
+        reasons: [
+          "Mobile Engineering Foundations (lifecycle, UI, offline sync)",
+          "DSA (Data Structures & Algorithms) core problem solving",
+          "System Design & Low-Level Design basics",
           "STAR Behavioral Project Defense",
         ],
       };
@@ -196,20 +230,34 @@ export function evaluateCandidateProfileDomains({
       return {
         identifiedKeys: [
           "frontend-engineering",
-          "nodejs-runtime",
           "dsa",
           "system-design",
-          "ai-system-design",
-          "cs-fundamentals",
+          "lld",
           "behavioral",
         ],
-        personaLabel: "Fresher Frontend / Web Candidate",
+        personaLabel: "Fresher Frontend Engineer",
         reasons: [
-          "DSA (Data Structure & Algorithm) high weight (45% loop weight)",
-          "Frontend & Web Architecture (DOM, CSS, JS engine foundations)",
-          "AI System Design (Client-side AI streaming, LLM APIs & structured outputs)",
-          "Computer Science Fundamentals (OS & Networking basics)",
-          "Behavioral STAR project defense",
+          "Frontend & Web Architecture (DOM, CSS, rendering, browser performance)",
+          "DSA (Data Structures & Algorithms) core problem solving",
+          "System Design basics (caching, CDNs, APIs)",
+          "STAR Behavioral Project Defense",
+        ],
+      };
+    }
+    if (isDevOps) {
+      return {
+        identifiedKeys: [
+          "cloud-devops",
+          "system-design",
+          "databases",
+          "behavioral",
+        ],
+        personaLabel: "Fresher DevOps / Cloud Engineer",
+        reasons: [
+          "Cloud, DevOps & Linux Foundations (containers, CI/CD, networking)",
+          "System Design & Reliability fundamentals",
+          "Databases & Operational basics",
+          "STAR Behavioral Project Defense",
         ],
       };
     }
@@ -217,173 +265,195 @@ export function evaluateCandidateProfileDomains({
       identifiedKeys: [
         "dsa",
         "system-design",
-        "ai-system-design",
-        "cs-fundamentals",
-        "nodejs-runtime",
+        "lld",
         "databases",
         "behavioral",
       ],
       personaLabel: "Fresher SDE / Campus Graduate",
       reasons: [
-        "DSA (Data Structure & Algorithm) high weight (45% loop weight)",
-        "AI System Design & GenAI Foundations: Prompt engineering, Vector Embeddings & RAG APIs (Modern Hiring Standard)",
-        "Core CS Fundamentals: OS, DBMS, Concurrency & Networking",
-        "Primary Stack Runtime Foundations (Node.js)",
-        "STAR Behavioral project defense",
+        "DSA (Data Structures & Algorithms) core problem solving",
+        "System Design Fundamentals (Client–Server, Scaling, Load Balancers, Caching)",
+        "Low-Level Design (OOP & Clean Code Modeling)",
+        "Databases (SQL vs NoSQL, Indexing, ACID) + STAR project defense",
       ],
     };
   }
 
-  // 2. Full Stack Engineer
+  // 2. Engineering Manager
+  if (isManager) {
+    return {
+      identifiedKeys: [
+        "behavioral",
+        "system-design",
+        "ai-system-design",
+      ],
+      personaLabel: "Engineering Manager",
+      reasons: [
+        "Leadership, Hiring, Conflict, Org Impact & Technical Strategy",
+        "High-Level System Design trade-offs & architectural review",
+        "AI System Design strategy for modern engineering teams",
+      ],
+    };
+  }
+
+  // 3. System Architect
+  if (isArchitect) {
+    return {
+      identifiedKeys: [
+        "system-design",
+        "cloud-devops",
+        "databases",
+        "lld",
+        "ai-system-design",
+        "behavioral",
+      ],
+      personaLabel: "System Architect",
+      reasons: [
+        "Distributed Systems, Scalability, Multi-Region & Trade-offs",
+        "Cloud, DevOps, Resilience & Disaster Recovery Architecture",
+        "Data Modeling, Sharding & Storage Engine selection",
+        "AI System Design & Executive Architecture Defense",
+      ],
+    };
+  }
+
+  // 4. Full Stack Engineer
   if (isFullStack) {
     return {
       identifiedKeys: [
-        "nodejs-runtime",
-        "databases",
         "frontend-engineering",
-        "dsa",
-        "lld",
+        "backend-engineering",
+        "databases",
         "system-design",
-        "ai-system-design",
-        "cloud-devops",
+        "lld",
+        "dsa",
         "behavioral",
       ],
-      personaLabel: isSenior
-        ? "Senior Full Stack Architect"
-        : "Full Stack Engineer",
+      personaLabel: isSenior ? "Senior Fullstack Engineer" : "Fullstack Engineer",
       reasons: [
-        "Dual-engine focus: Frontend Architecture (React/SSR/Web Vitals) + Node.js Runtime Internals",
-        "Low-Level Design (LLD) & Machine Coding round mandatory for end-to-end component & API modeling",
-        "System Design (HLD) & Distributed Scalability for backend microservices",
-        "AI System Design & GenAI Infra (RAG pipelines, Vector Search & LLM Serving)",
-        "Cloud, DevOps & Kubernetes (SRE) containerization and CI/CD deployment loop",
+        "Dual-stack depth: Frontend Architecture + Backend Engineering",
+        "Databases (SQL, NoSQL, Indexing & Transactions)",
+        "System Design (HLD) & Low-Level Design (LLD)",
+        "DSA & STAR Behavioral rounds",
       ],
     };
   }
 
-  // 3. Frontend Engineer
+  // 5. Frontend Engineer
   if (isFrontend) {
     return {
       identifiedKeys: [
         "frontend-engineering",
-        "nodejs-runtime",
         "dsa",
-        "lld",
-        // Frontend loops (Google, Meta, etc.) include a system design round: HLD basics + frontend system design.
         "system-design",
-        "ai-system-design",
+        "lld",
         "behavioral",
       ],
-      personaLabel: isSenior
-        ? "Staff / Senior Frontend Architect"
-        : "Frontend Engineer",
+      personaLabel: isSenior ? "Senior Frontend Engineer" : "Frontend Engineer",
       reasons: [
-        "Frontend & Web Architecture (React Fiber, SSR, Core Web Vitals, Micro-frontends)",
-        "JavaScript & TypeScript Core Engine Runtime Internals",
-        "Low-Level Design (Design Systems, State Machines & Component Contracts)",
-        "System Design (HLD): caching, CDNs, APIs and scaling behind the UI",
-        "AI System Design (Client-side AI streaming, local models & tool calling)",
-        "DSA targeted at client-side tree traversals & memory optimization",
+        "Frontend & Web Architecture (Rendering, SSR, Core Web Vitals, Accessibility)",
+        "Low-Level Design (Design Systems, State & Component Contracts)",
+        "System Design (caching, CDNs, APIs & frontend scale)",
+        "DSA & STAR Behavioral rounds",
       ],
     };
   }
 
-  // 4. DevOps / Cloud / SRE Engineer
+  // 6. Mobile Engineer (iOS / Android / RN / Flutter)
+  if (isMobile) {
+    return {
+      identifiedKeys: [
+        "mobile-engineering",
+        "system-design",
+        "dsa",
+        "lld",
+        "behavioral",
+      ],
+      personaLabel: isSenior ? "Senior Mobile Engineer" : "Mobile Engineer",
+      reasons: [
+        "Mobile Architecture (State, Offline-First Sync, Networking, Performance)",
+        "Mobile System Design & Low-Level Component Design",
+        "DSA & STAR Behavioral rounds",
+      ],
+    };
+  }
+
+  // 7. DevOps / Cloud / SRE Engineer
   if (isDevOps) {
     return {
       identifiedKeys: [
         "cloud-devops",
         "system-design",
-        "ai-system-design",
-        "nodejs-runtime",
         "databases",
-        "dsa",
         "behavioral",
       ],
-      personaLabel: isSenior
-        ? "Principal SRE / Cloud Architect"
-        : "Cloud & DevOps Engineer",
+      personaLabel: isSenior ? "Senior DevOps / Cloud / SRE Engineer" : "DevOps / Cloud / SRE Engineer",
       reasons: [
-        "Cloud, DevOps & Kubernetes (SRE, Multi-Region VPCs, Helm, Terraform)",
-        "Distributed Systems & Reliability Architecture (SLIs/SLOs, Observability)",
-        "AI System Design & GPU Cluster Infrastructure (vLLM, Triton, GPU scheduling)",
-        "Scripting & Backend Runtime Internals",
-        "Incident Leadership & P1 Outage Post-Mortems",
+        "Cloud, Kubernetes, IaC, CI/CD, Observability & SRE reliability",
+        "System Design & Fault Tolerance (SLIs/SLOs, DR, Multi-Region)",
+        "Databases operations & Incident Leadership",
       ],
     };
   }
 
-  // 5. AI / GenAI Engineer
+  // 8. AI / GenAI Engineer
   if (isAI) {
     return {
       identifiedKeys: [
         "ai-system-design",
-        "nodejs-runtime",
-        "databases",
         "system-design",
-        "cloud-devops",
+        "backend-engineering",
+        "databases",
         "dsa",
         "behavioral",
       ],
-      personaLabel: isSenior
-        ? "Lead AI System Architect"
-        : "AI & GenAI Systems Engineer",
+      personaLabel: isSenior ? "Senior AI / GenAI Engineer" : "AI / GenAI Engineer",
       reasons: [
-        "AI System Design (Vector DBs, RAG pipelines, LLM inference serving, GPU scheduling)",
-        "Distributed Systems & Large-Scale Streaming",
-        "Cloud & Container Infrastructure for High-Throughput Model Serving",
+        "AI System Design (RAG, Vector Retrieval, Agents, LLM Serving & Evaluation)",
+        "System Design & Backend API Engineering at scale",
+        "Databases, DSA & STAR Behavioral rounds",
       ],
     };
   }
 
-  // 6. Data Engineer
+  // 9. Data Engineer
   if (isData) {
     return {
       identifiedKeys: [
         "data-engineering",
-        "system-design",
-        "ai-system-design",
-        "cloud-devops",
-        "nodejs-runtime",
         "databases",
+        "system-design",
         "dsa",
         "behavioral",
       ],
-      personaLabel: isSenior ? "Staff Data Architect" : "Data Engineer",
+      personaLabel: isSenior ? "Senior Data Engineer" : "Data Engineer",
       reasons: [
-        "Data Engineering (Spark, Kafka streaming, Distributed ETL & Data Lakes)",
-        "High-Level Distributed Scalability & Partitioning",
-        "AI System Design (Vector Embeddings at scale & Feature Stores)",
-        "Cloud Infrastructure & Pipeline Orchestration",
+        "Data Engineering (Spark, Kafka, Flink, Lakehouse, Warehouses, Airflow/dbt)",
+        "Databases & Dimensional Modeling",
+        "System Design, DSA & STAR Behavioral rounds",
       ],
     };
   }
 
-  // 7. Experienced / Senior Backend Engineer (Default standard)
-  const defaultKeys = [
-    "nodejs-runtime",
-    "databases",
-    "dsa",
-    "lld",
-    "system-design",
-    "ai-system-design",
-    "cloud-devops",
-    "behavioral",
-  ];
-
+  // 10. SDE / Backend Engineer (Default standard)
   return {
-    identifiedKeys: defaultKeys,
+    identifiedKeys: [
+      "backend-engineering",
+      "databases",
+      "system-design",
+      "lld",
+      "dsa",
+      "behavioral",
+    ],
     personaLabel: isSenior
-      ? `Senior Backend / SDE-3 (${experienceLevel})`
-      : `Backend Engineer (${experienceLevel})`,
+      ? `Senior ${roleLower.includes("sde") ? "SDE" : "Backend Engineer"} (${experienceLevel})`
+      : `${roleLower.includes("sde") ? "SDE" : "Backend Engineer"} (${experienceLevel})`,
     reasons: [
-      `Evaluated for ${targetCompany} Senior Backend Loop:`,
-      "Node.js Runtime Internals (Libuv, Streams, Worker Threads & V8 GC)",
-      "Low-Level Design (LLD) & Machine Coding round (SOLID principles & GoF Design Patterns)",
-      "High-Level System Design (HLD) & Distributed Scalability (Redis, Sharding, Kafka)",
-      "AI System Design & GenAI Infra (Vector Search, RAG Pipelines, LLM Serving & Caching)",
-      "Cloud, DevOps & Kubernetes (SRE, Multi-Region VPCs, Helm & CI/CD)",
-      "DSA & STAR Incident Leadership",
+      `Evaluated for ${targetCompany} ${roleLower.includes("sde") ? "SDE" : "Backend"} Loop:`,
+      "Backend Engineering & Runtime Architecture",
+      "Databases (SQL vs NoSQL, Indexing, ACID, Replication & Sharding)",
+      "System Design (HLD) & Low-Level Design (LLD)",
+      "DSA & STAR Behavioral rounds",
     ],
   };
 }

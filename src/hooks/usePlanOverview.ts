@@ -18,7 +18,7 @@ import {
   type AreaPlan,
   type AreaTopic,
 } from "@/lib/prepPlan";
-import { ALL_AREAS_ENABLED, INTERVIEWS_ENABLED } from "@/lib/features";
+import { ALL_AREAS_ENABLED, INTERVIEWS_ENABLED, USE_BACKEND_MILESTONES } from "@/lib/features";
 
 /**
  * My Plan: the whole time-budgeted plan as a week-by-week roadmap, from the same
@@ -277,9 +277,85 @@ export function usePlanOverview() {
     const perDay = timing.weeklyHours > 0 ? (timing.weeklyHours * 60) / 7 : 0;
 
     // 3. Weeks, counted from the plan start.
+    // When USE_BACKEND_MILESTONES is ON and backend saved real `weeklyMilestones`, render those
+    // directly so My Plan stays in sync with the backend/AI plan. Otherwise use static week splitting.
     const totalDays = timing.totalWeeks * 7;
     const weeks: PlanWeek[] = [];
-    if (totalDays > 0) {
+    const backendMilestones = USE_BACKEND_MILESTONES && Array.isArray(plan?.weeklyMilestones)
+      ? (plan.weeklyMilestones as Array<{
+          weekNumber?: number;
+          title?: string;
+          focusDomain?: string;
+          targetHours?: number;
+          goals?: string[];
+          recommendedTopics?: string[];
+        }>).filter((m) => m && typeof m === "object")
+      : [];
+
+    if (backendMilestones.length > 0 && totalDays > 0) {
+      const elapsed = Math.min(timing.elapsedDays, totalDays - 1);
+      const startDate = new Date(new Date().setHours(0, 0, 0, 0) - elapsed * DAY);
+      const topicBySlug = new Map<string, WeekTopic>();
+      for (const a of areas) {
+        for (const t of a.ranked) topicBySlug.set(t.slug, tag(a, t));
+      }
+      const seenSlugs = new Set<string>();
+      const sortedMilestones = backendMilestones
+        .slice()
+        .sort((a, b) => Number(a.weekNumber ?? 0) - Number(b.weekNumber ?? 0));
+
+      sortedMilestones.forEach((m, i) => {
+        const startDay = i * 7;
+        const endDay = Math.min(totalDays, startDay + 7);
+        const status: PlanWeek["status"] = endDay <= elapsed ? "done" : startDay <= elapsed ? "current" : "upcoming";
+        const daysInWeek = Math.max(1, endDay - startDay);
+        const from = new Date(startDate.getTime() + startDay * DAY);
+        const to = new Date(startDate.getTime() + Math.max(0, endDay - 1) * DAY);
+        const recSlugs = Array.isArray(m.recommendedTopics) ? m.recommendedTopics.map(String) : [];
+        const topics: WeekTopic[] = [];
+        for (const slug of recSlugs) {
+          if (seenSlugs.has(slug)) continue;
+          const found = topicBySlug.get(slug);
+          if (!found) continue;
+          seenSlugs.add(slug);
+          topics.push(found);
+        }
+        const done = topics.filter((t) => t.status === "done").length;
+        const isRevisionWeek = i === sortedMilestones.length - 1 && topics.length === 0;
+        const reserveDays = isRevisionWeek ? Math.min(daysInWeek, Math.max(1, timing.reserveDays)) : 0;
+        const plannedMin = topics.length
+          ? topics.reduce((sum, t) => sum + t.durationMin, 0)
+          : Math.round((Number(m.targetHours) || timing.weeklyHours) * 60);
+
+        const dayBucket: WeekTopic[][] = Array.from({ length: daysInWeek }, () => []);
+        topics.forEach((t, ti) => dayBucket[ti % daysInWeek].push(t));
+        const days = dayBucket.map((list, di) => {
+          const d = startDay + di;
+          const date = new Date(startDate.getTime() + d * DAY);
+          return {
+            label: d === elapsed ? `Today · ${fmtDay(date)}` : date.toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" }),
+            topics: list,
+            reserve: isRevisionWeek,
+          };
+        });
+
+        weeks.push({
+          index: i,
+          number: Number(m.weekNumber) || i + 1,
+          name: String(m.title || nameWeek(topics, i === 0)),
+          daysLabel: daysInWeek > 1 ? `Days ${startDay + 1} – ${endDay}` : `Day ${endDay}`,
+          range: daysInWeek > 1 ? `${fmtDay(from)} – ${fmtDay(to)}` : fmtDay(from),
+          status,
+          plannedMin,
+          topics,
+          groups: groupTopics(topics),
+          done,
+          pct: topics.length ? Math.round((done / topics.length) * 100) : status === "done" ? 100 : 0,
+          reserveDays,
+          days,
+        });
+      });
+    } else if (totalDays > 0) {
       const elapsed = Math.min(timing.elapsedDays, totalDays - 1);
       const startDate = new Date(new Date().setHours(0, 0, 0, 0) - elapsed * DAY);
       const reserveStart = totalDays - timing.reserveDays;
