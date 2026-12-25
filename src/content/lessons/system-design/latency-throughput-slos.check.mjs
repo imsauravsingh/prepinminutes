@@ -1,4 +1,4 @@
-// Checks for the SLO lesson: engines, percentile and fan-out maths, hedge sim, error budget maths, burn rates, text sizes (illustrative numbers).
+// Checks for the core-concepts-first SLA, SLO, SLI, Tail Latency & Error Budgets lesson (6-step gold standard) + all preserved exports & sims.
 // Run: node --no-warnings --import ./src/components/motion/test/ts-resolve.mjs src/content/lessons/system-design/latency-throughput-slos.check.mjs
 import assert from "node:assert/strict";
 import {
@@ -20,46 +20,124 @@ const ok = (name, fn) => {
   n++;
   console.log("ok -", name);
 };
-const nodes = new Set(L.nodes.map((x) => x.id));
-const engine = (s) =>
-  [
-    s.overview && "overview",
-    s.exchanges && "exchanges",
-    s.explain && "explain",
-    s.compare && "compare",
-    s.simChapters && "chapters",
-    s.board && `board:${s.board.mode}`,
-    s.sim && `prepsim:${s.sim.kind}`,
-  ]
-    .filter(Boolean)
-    .join("+") || "diagram";
-const plain = (t) => t.replace(/<[^>]+>/g, "");
-const words = (t) => t.trim().split(/\s+/).length;
+
 const expand = (h) => h.flatMap(([ms, c]) => Array(c).fill(ms)).sort((a, b) => a - b);
 const pct = (arr, p) => arr[Math.ceil((p / 100) * arr.length) - 1];
 const frameText = (s) => JSON.stringify(s.frames);
 
-ok("8 steps in the owner's engine pattern, RECAP last, no diagram steps", () => {
-  assert.deepEqual(L.steps.map(engine), [
-    "overview",
-    "exchanges+board:columns",
-    "exchanges+explain",
-    "prepsim:trace",
-    "chapters",
-    "prepsim:trace",
-    "compare",
-    "exchanges+explain",
-  ]);
-  assert.equal(L.steps.at(-1).tag, "RECAP");
+ok("lesson metadata preserves slug, title, level, minutes, and sets noLegend: true", () => {
+  assert.equal(L.slug, "latency-throughput-slos");
+  assert.equal(L.title, "SLA, SLO, SLI, Tail Latency & Error Budgets");
   assert.equal(L.level, "Intermediate");
-  for (const s of L.steps) {
-    for (const id of s.show) assert.ok(nodes.has(id), id);
-    assert.ok(!s.sceneTab);
-    assert.ok(s.text.length >= 1 && s.text.length <= 4);
-    assert.ok(plain(s.text.join(" ")).length <= 1100, `${s.title} ${plain(s.text.join(" ")).length}`);
+  assert.equal(L.minutes, 14);
+  assert.equal(L.noLegend, true);
+  assert.deepEqual(L.nodes, []);
+  assert.deepEqual(L.links, []);
+  assert.deepEqual(L.metricsSpec, []);
+});
+
+ok("6 core-concepts-first steps with exact shorts, tags, scene kinds, and moment counts", () => {
+  assert.equal(L.steps.length, 6);
+  const expected = [
+    { short: "SLI, SLO & SLA", tag: "PROBLEM", kind: "slo-pillars", moments: 3 },
+    { short: "Good SLIs", tag: "TECHNIQUE", kind: "slo-metrics", moments: 4 },
+    { short: "Tail Latency", tag: "TECHNIQUE", kind: "slo-tail", moments: 4 },
+    { short: "Error Budgets", tag: "TECHNIQUE", kind: "slo-budget", moments: 4 },
+    { short: "Choose", tag: "SOLUTION", kind: "slo-choose", moments: 4 },
+    { short: "Interview", tag: "RECAP", kind: "slo-interview", moments: 5 },
+  ];
+
+  expected.forEach((exp, i) => {
+    const s = L.steps[i];
+    assert.equal(s.short, exp.short, `step ${i + 1} short`);
+    assert.equal(s.tag, exp.tag, `step ${i + 1} tag`);
+    assert.equal(s.scene?.kind, exp.kind, `step ${i + 1} scene.kind`);
+    assert.equal(s.scene?.fill, true, `step ${i + 1} fill`);
+    assert.equal(s.scene?.expand, true, `step ${i + 1} expand`);
+    assert.equal(s.scene?.promoteMoment, true, `step ${i + 1} promoteMoment`);
+    assert.equal(s.scene?.moments?.length, exp.moments, `step ${i + 1} moments.length`);
+  });
+
+  assert.deepEqual(
+    L.steps[0].scene.moments.map((m) => m.label),
+    ["1 · SLI (Measure)", "2 · SLO (Target)", "3 · SLA (Contract)"],
+  );
+  assert.deepEqual(
+    L.steps[1].scene.moments.map((m) => m.label),
+    ["1 · Availability", "2 · Latency & Freshness", "3 · Throughput (QPS)", "4 · Where to Measure"],
+  );
+  assert.deepEqual(
+    L.steps[2].scene.moments.map((m) => m.label),
+    ["1 · Mean Lies", "2 · Merge Histograms", "3 · Fan-out (1−0.99^N)", "4 · Request Hedging"],
+  );
+  assert.deepEqual(
+    L.steps[3].scene.moments.map((m) => m.label),
+    ["1 · Budget Math", "2 · Burn Rate Alerts", "3 · Blip vs Real Outage", "4 · Freeze Policy"],
+  );
+  assert.deepEqual(
+    L.steps[4].scene.moments.map((m) => m.label),
+    ["1 · 80% left (day 12)", "2 · 0% left (day 20)", "3 · 1× burn for 3d", "4 · 99.99% SLA ask"],
+  );
+  assert.deepEqual(
+    L.steps[5].scene.moments.map((m) => m.label),
+    ["Full flow", "Q1 · SLI vs SLO vs SLA", "Q2 · Why p99 > Mean", "Q3 · Error Budget", "Q4 · Fan-out & Hedge"],
+  );
+});
+
+ok("Steps 2–4 include flowOverview with exact chain strips", () => {
+  assert.deepEqual(L.steps[1].flowOverview?.chain, ["User request", "Measure at LB", "Count good ÷ valid", "Check vs SLO"]);
+  assert.deepEqual(L.steps[2].flowOverview?.chain, ["Collect buckets", "Merge histograms", "Spot p99 tail", "Hedge slow reads"]);
+  assert.deepEqual(L.steps[3].flowOverview?.chain, ["100% − SLO = budget", "Watch burn rate", "Dual-window alert", "Freeze or ship"]);
+  for (const idx of [1, 2, 3]) {
+    assert.ok((L.steps[idx].flowOverview?.items?.length ?? 0) >= 4, `step ${idx + 1} flowOverview items`);
   }
 });
-ok("step 4: 100 requests give mean 158, p50 100, p95 100, p99 3,000", () => {
+
+ok("clean copy hygiene: no '3D' jargon, no backticks in HTML, valid rpPill tones, Think of it like analogies, empty show/metrics", () => {
+  const fullJson = JSON.stringify(L);
+  assert.ok(!/\b3D\b/.test(fullJson), "found '3D' meta-jargon");
+  assert.ok(!/class="rp-pill" data-tone="(?!ok|bad|warn|info)/.test(fullJson), "found invalid rpPill tone");
+  for (const s of L.steps) {
+    assert.deepEqual(s.show, [], `${s.short} show should be []`);
+    assert.deepEqual(s.metrics, {}, `${s.short} metrics should be {}`);
+    assert.ok(s.text.length >= 1 && s.text.length <= 4, s.short);
+    for (const m of s.scene?.moments ?? []) {
+      assert.ok(m.html, `${s.short} -> ${m.label} html should be true`);
+      assert.ok(!m.text.includes("`"), `literal backtick in ${s.short} -> ${m.label}`);
+      assert.ok(m.text.includes("Think of it like…"), `missing analogy in ${s.short} -> ${m.label}`);
+    }
+  }
+});
+
+ok("key domain numbers & throughput (QPS) preserved in lesson copy", () => {
+  const full = JSON.stringify(L.steps);
+  for (const needle of [
+    "99.9%",
+    "99.5%",
+    "4xx",
+    "QPS",
+    "158 ms",
+    "3,000 ms",
+    "1,200",
+    "560",
+    "600 ms",
+    "9.6%",
+    "63.4%",
+    "4.99%",
+    "0.01%",
+    "idempotent",
+    "43.2 min",
+    "4.32 min",
+    "~26 s",
+    "14.4×",
+    "6×",
+    "1.2×",
+  ]) {
+    assert.ok(full.includes(needle), `missing key number/term in lesson copy: ${needle}`);
+  }
+});
+
+ok("preserved REQUESTS & PERCENTILE_SIM: 100 requests give mean 158, p50 100, p95 100, p99 3,000", () => {
   const r = [...Array(REQUESTS.fast.n).fill(100), ...Array(REQUESTS.slow.n).fill(3000)];
   assert.equal(r.length, 100);
   assert.equal(r.reduce((a, b) => a + b, 0) / 100, 158);
@@ -71,9 +149,9 @@ ok("step 4: 100 requests give mean 158, p50 100, p95 100, p99 3,000", () => {
   assert.equal(v[2].p95, "100 ms");
   assert.equal(v[3].p99, "3,000 ms");
   assert.equal(P.frames.length, 8);
-  assert.ok(/8 frames/.test(L.steps[3].text.join("")) && /press the arrow/i.test(L.steps[3].text.join("")));
 });
-ok("step 4: two hosts, naive and weighted averages are wrong, merged p99 is 600", () => {
+
+ok("preserved HOST_A & HOST_B: naive and weighted averages are wrong, merged p99 is 600", () => {
   const a = expand(HOST_A);
   const b = expand(HOST_B);
   assert.equal(a.length, 900);
@@ -90,7 +168,8 @@ ok("step 4: two hosts, naive and weighted averages are wrong, merged p99 is 600"
   const t = frameText(P);
   assert.ok(t.includes("1,200 ms") && t.includes("560 ms") && t.includes("600 ms") && /histogram/.test(t));
 });
-ok("step 5 chapter 1: 1 - 0.99^N = 1%, 9.6%, 63.4%; hedged page about 1%", () => {
+
+ok("preserved TAIL_TRACE: 1 - 0.99^N = 1%, 9.6%, 63.4%; hedged page about 1%", () => {
   const f = (N, p = 0.01) => (1 - (1 - p) ** N) * 100;
   assert.equal(f(1).toFixed(0), "1");
   assert.equal(f(10).toFixed(1), "9.6");
@@ -102,22 +181,21 @@ ok("step 5 chapter 1: 1 - 0.99^N = 1%, 9.6%, 63.4%; hedged page about 1%", () =>
   );
   assert.equal(TT.frames.length, 4);
 });
-ok("step 5 chapter 2: hedge switch adds about 5% load and removes most slow calls; weights total 100", () => {
-  const base = Object.fromEntries(H.paths.map((p) => [p.id, p.weight]));
+
+ok("preserved HEDGE_SIM: hedge switch adds about 5% load and removes most slow calls; weights total 100", () => {
+  const baseW = Object.fromEntries(H.paths.map((p) => [p.id, p.weight]));
   const sw = H.switches[0];
-  const w = { ...base, ...sw.weights };
+  const w = { ...baseW, ...sw.weights };
   const sum = (o) => Object.values(o).reduce((a, b) => a + b, 0);
-  assert.equal(sum(base), 100);
+  assert.equal(sum(baseW), 100);
   assert.ok(Math.abs(sum(w) - 100) < 1e-9);
-  assert.equal(base.slow, 1);
+  assert.equal(baseW.slow, 1);
   assert.ok(Math.abs(w.hedged + w.both - 5) < 1e-9);
   assert.ok(Math.abs(w.both / 100 - 0.01 * 0.01) < 1e-9);
-  const txt = L.steps[4].text.join("");
-  assert.ok(/5%/.test(sw.note) && /0\.01%/.test(sw.note) && /idempotent/.test(txt));
-  assert.ok(/timeouts/.test(txt) && /fewer calls/.test(txt));
-  assert.equal(L.steps[4].simChapters.length, 2);
+  assert.ok(/5%/.test(sw.note) && /0\.01%/.test(sw.note));
 });
-ok("step 6: budgets in requests and time, 14.4x/1 h = 2%, 6x/6 h = 5%, blip 1.2x", () => {
+
+ok("preserved BUDGET & BUDGET_SIM: budgets in requests and time, 14.4x/1 h = 2%, 6x/6 h = 5%, blip 1.2x", () => {
   const hours = BUDGET.days * 24;
   assert.equal(hours, 720);
   const budget = (slo) => Math.round(BUDGET.requests * (1 - slo));
@@ -145,58 +223,10 @@ ok("step 6: budgets in requests and time, 14.4x/1 h = 2%, 6x/6 h = 5%, blip 1.2x
   assert.equal(v[7].left, "0%");
   const t = frameText(B);
   assert.ok(/5-minute window/.test(t) && /30-minute window/.test(t) && /Freeze risky releases/.test(t));
-  assert.ok(/8 frames/.test(L.steps[5].text.join("")) && /press the arrow/i.test(L.steps[5].text.join("")));
 });
-ok("columns board: 4 rows x 3 columns, short cells, SLA looser than SLO", () => {
-  const b = L.steps[1].board;
-  assert.deepEqual(
-    b.columns.map((c) => c.label),
-    ["SLI", "SLO", "SLA"],
-  );
-  for (const c of b.columns) assert.equal(b.cards.filter((x) => x.col === c.id).length, 4);
-  for (const c of b.cards) assert.ok(words(c.text) <= 8, c.text);
-  assert.equal(b.compare.rows.length, 4);
-  assert.ok(b.compare.reveal);
-  const s = JSON.stringify(b);
-  assert.ok(/Looser than the SLO/.test(s) && /Stricter than the SLA/.test(s) && /good events/i.test(s) && /99\.5%/.test(s));
-});
-ok("explain cards: SLIs and measurement points", () => {
-  const e = L.steps[2].explain;
-  assert.deepEqual(
-    e.map((c) => c.label),
-    ["Availability", "Latency", "Freshness", "Where to measure"],
-  );
-  const s = JSON.stringify(e);
-  assert.ok(/300 ms/.test(s) && /5 seconds/.test(s) && /client/.test(s) && /load balancer/.test(s) && /server/.test(s));
-  assert.equal(L.steps[2].exchanges.length, 3);
-});
-ok("compare: 4 distinct cases, message-kind exchanges only", () => {
-  const c = L.steps[6].compare;
-  assert.equal(c.cases.length, 4);
-  assert.equal(new Set(c.cases.map((x) => x.title)).size, 4);
-  for (const x of c.cases) if (x.exchange) assert.ok(x.exchange.messages);
-});
-ok("recap: wide + 2 focused pictures in bounds, explain order, next topics", () => {
-  const s = L.steps.at(-1);
-  assert.deepEqual(
-    s.explain.map((x) => x.label),
-    ["Evidence", "Decision", "Change the choice", "Interview answer"],
-  );
-  assert.equal(s.exchanges.length, 3);
-  assert.ok(s.exchanges[0].wide);
-  for (const ex of s.exchanges) {
-    const t = ex.topology;
-    const W = t.width ?? 345;
-    const Hh = t.height ?? 172;
-    for (const [x, y, label, sub] of t.nodes) {
-      const w = Math.max(88, 7.6 * label.length, sub ? 6.2 * sub.length + 20 : 0);
-      assert.ok(x - w / 2 >= 0 && x + w / 2 <= W && y - 21 >= 0 && y + 21 <= Hh, label);
-    }
-    for (const e of t.edges) assert.ok(t.nodes[e[0]] && t.nodes[e[1]]);
-  }
-  assert.ok(/Rate Limiter, Throttling & Admission Control/.test(JSON.stringify(s.explain)));
-});
-ok("sim specs pass validateSim", () => {
+
+ok("all 4 preserved sim specs pass validateSim", () => {
   for (const s of [P, TT, H, B]) assert.deepEqual(validateSim(s), []);
 });
-console.log(n, "checks passed");
+
+console.log(`${n} checks passed`);

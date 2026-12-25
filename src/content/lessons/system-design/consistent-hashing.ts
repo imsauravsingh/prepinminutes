@@ -3,11 +3,15 @@ import type { TraceSim } from "@/components/sim/types";
 
 /*
  * Consistent Hashing & Virtual Nodes (CMP024).
- * Engines per step: 1 PrepSim trace (hash mod N) · 2 ring (the idea) · 3 ring (lookup + wrap) · 4 ring (add a node)
- * · 5 ring (lose a node) · 6 ring (one point per node) · 7 ring (virtual nodes) · 8 PrepSim trace (how many points)
- * · 9 comparison board (where it is used) · 10 flip (say it).
- * One ring node; every step redraws it with `rings`. Ring positions are percent of the circle (0 at the top, clockwise).
+ * Engines per step:
+ *   1 consistent-hashing-pillars (white overview: What is Consistent Hashing + Virtual Nodes & where used)
+ *   2 ring (the idea) · 3 ring (lookup + wrap) · 4 ring (add a node) · 5 ring (lose a node)
+ *   6 ring (one point per node) · 7 ring (virtual nodes)
+ *   8 consistent-hashing-tuning (white stage: mod N 4→5 + 1/10/100 pts + node C dies + 2× weight)
+ *   9 comparison board ("Real Systems": Dynamo / Cassandra, memcached ketama, Envoy ring hash)
+ *  10 flip ("Say it": 60-second answer)
  * All numbers are illustrative and recomputed in consistent-hashing.check.mjs from seeded generators.
+ * MODN_SIM and POINTS_SIM remain exported so all seeded math tests stay intact.
  */
 
 const base = (s: Omit<LessonStep, "show" | "metrics"> & Partial<Pick<LessonStep, "show" | "metrics">>): LessonStep => ({
@@ -16,6 +20,17 @@ const base = (s: Omit<LessonStep, "show" | "metrics"> & Partial<Pick<LessonStep,
   ...s,
 });
 
+const rpCard = (kind: "what" | "why" | "good" | "bad" | "tip", label: string, body: string) =>
+  `<div class="rp-card" data-kind="${kind}"><small>${label}</small>${body}</div>`;
+
+const rpFlow = (left: string, right: string, tone: "ok" | "bad" | "warn" | "info" = "info") =>
+  `<div class="rp-flow"><code>${left}</code><span aria-hidden="true">→</span><code${
+    tone === "ok" || tone === "bad" || tone === "warn" ? ` class="rp-out-${tone}"` : ""
+  }>${right}</code></div>`;
+
+const rpPill = (text: string, tone: "ok" | "bad" | "warn" | "info" = "info") =>
+  `<span class="rp-pill" data-tone="${tone}">${text}</span>`;
+
 /** Block colours of the ring (same palette the scene uses). */
 const CA = "#a6c0f0";
 const CB = "#f2b27e";
@@ -23,7 +38,7 @@ const CC = "#b9dea0";
 const CD = "#d3c3f0";
 const CE = "#f1b5c6";
 
-/** Step 1: 8 keys from a seeded generator (mulberry32, seed 2024), then the 10,000-key total. Recomputed in the check. */
+/** Seeded 8 keys (mulberry32, seed 2024), then the 10,000-key total. Recomputed in consistent-hashing.check.mjs. */
 export const MODN_SIM: TraceSim = {
   v: 1,
   kind: "trace",
@@ -105,7 +120,7 @@ export const MODN_SIM: TraceSim = {
   ],
 };
 
-/** Step 8: share of the ring each server owns, as % of keys (uniform keys). Seeded runs, recomputed in the check. */
+/** Share of the ring each server owns, as % of keys (uniform keys). Seeded runs, recomputed in the check. */
 export const POINTS_SIM: TraceSim = {
   v: 1,
   kind: "trace",
@@ -162,9 +177,9 @@ export const POINTS_SIM: TraceSim = {
 export const consistentHashingLesson: Lesson = {
   slug: "consistent-hashing",
   title: "Consistent Hashing & Virtual Nodes",
-  subtitle: "Why hash mod N breaks when servers change, and how a ring moves only a small share of keys.",
+  subtitle: "What consistent hashing is, where big systems use it, and how a circular ring + virtual nodes keep data balanced when servers change.",
   level: "Advanced",
-  minutes: 12,
+  minutes: 14,
   nodes: [{ id: "ring", label: "Hash ring", shape: "ring", u: 6, v: 6, size: 2.6 }],
   links: [],
   noLegend: true,
@@ -183,20 +198,62 @@ export const consistentHashingLesson: Lesson = {
   ],
   steps: [
     base({
-      short: "mod N",
+      short: "What & Where",
       tag: "PROBLEM",
-      title: "Why not hash(key) mod N?",
-      text: [
-        "A cache is split over 4 servers. The simplest rule is <code>server = hash(key) mod 4</code>. It spreads keys evenly and needs no lookup table.",
-        "Now traffic grows and you add a fifth server. The rule becomes <code>mod 5</code>, and a key keeps its server only when both remainders match.",
-        "Step through the frames. The counter shows how many keys change server. Keys are illustrative; the totals are computed from a seeded run.",
-      ],
-      sim: MODN_SIM,
-      metrics: { nodes: ["4 → 5"], moved: ["~80%", "bad"], spread: ["?", "warn"] },
-      note: {
-        type: "warn",
-        title: "The interview question",
-        text: "We shard a cache with hash(key) % 4. What happens when we add a fifth? Answer: about 4 in 5 keys move, so reads miss roughly that often if keys are equally popular, and the database takes the load.",
+      title: "Consistent Hashing & Virtual Nodes",
+      text: ["Start with the big picture before any math: what consistent hashing is, where it is used, and how virtual nodes keep servers balanced."],
+      scene: {
+        kind: "consistent-hashing-pillars",
+        fill: true,
+        expand: true,
+        promoteMoment: true,
+        sectionLabel: "Overview",
+        moments: [
+          {
+            label: "1 · Consistent Hashing",
+            html: true,
+            text:
+              rpPill("Start Here · Core Idea", "info") +
+              rpFlow("Key + Server ID", "Placed on one circle → next clockwise owns it", "ok") +
+              rpCard(
+                "tip",
+                "Think of it like…",
+                "A circular coat-check carousel with numbered hooks from 0 to 99. Place four attendants around the circle. Whenever a guest hands in a ticket, you walk <b>clockwise</b> to the nearest attendant and store the coat there. If one new attendant joins, only the coats right behind them need to move — almost nobody else is disturbed!",
+              ) +
+              rpCard(
+                "what",
+                "What Consistent Hashing is",
+                "A smart way to spread data (like user profiles, cached pages, or database rows) across many servers arranged on an imaginary circle called a <b>hash ring</b>. When you add or remove a server, only a small slice of keys (about <code>1/N</code>) changes owner instead of reshuffling everything.",
+              ) +
+              rpCard(
+                "why",
+                "Where it is used in real life",
+                "• <b>Distributed Caches</b> (Redis Cluster / memcached): keeps cache warm when scaling.<br/>• <b>Distributed DBs (Databases)</b> (DynamoDB, Cassandra): shards data across storage machines.<br/>• <b>CDNs (Content Delivery Networks) &amp; LBs (Load Balancers)</b> (Envoy): sends repeat requests for the same key to the same server.",
+              ),
+          },
+          {
+            label: "2 · Virtual Nodes",
+            html: true,
+            text:
+              rpPill("Fix Uneven Rings &amp; Crashes", "ok") +
+              rpFlow("1 physical server", "Many small ring spots (virtual nodes / tokens)", "ok") +
+              rpCard(
+                "tip",
+                "Think of it like…",
+                "Giving one bartender <b>ten small shifts</b> scattered across the evening instead of one giant corner table. If one shift gets busy or they step away, the other bartenders each absorb a tiny fair slice instead of one person getting crushed!",
+              ) +
+              rpCard(
+                "what",
+                "What Virtual Nodes (vnodes) are",
+                "Instead of putting each physical server at only <b>1 spot</b> on the ring, we give it <b>many spots</b> (for example, 16 tokens in Cassandra 4.0 or ~100–200 points in memcached clients). Each extra spot is just a label pointing back to the same real server.",
+              ) +
+              rpCard(
+                "good",
+                "Why teams always pair them",
+                "1) <b>Even balance:</b> tiny arcs average out so no server gets stuck with 46% of keys while another gets 7%.<br/>2) <b>Safer crashes:</b> a dead server's work spreads across all survivors.<br/>3) <b>Easy weighting:</b> a 2× bigger machine simply gets 2× as many virtual nodes.",
+              ),
+          },
+        ],
       },
       learned: 1,
     }),
@@ -205,9 +262,23 @@ export const consistentHashingLesson: Lesson = {
       tag: "TECHNIQUE",
       title: "Put keys and servers on one circle",
       text: [
-        "Bend the hash space into a circle: position 0 at the top, going clockwise back round to 0. Hash each <b>server</b> onto the circle. Hash each <b>key</b> onto the same circle with the same function.",
-        "A key belongs to the first server found walking <b>clockwise</b> from it. So a server owns the stretch behind it, from the previous server up to itself. The colours show who owns what.",
-        "Key <b>k1</b> sits at position 24. Walking clockwise the next server is B (at 37), so B owns k1.",
+        rpPill("Step 2 · The Circle Rule", "info") +
+          rpFlow("hash(key) = 24", "Walk clockwise → Server B (at 37) owns k1", "ok") +
+          rpCard(
+            "tip",
+            "Think of it like…",
+            "A <b>clock face</b> bent from 0 at the top back around to 0. Both your server names (A, B, C, D) and your data keys (<code>k1</code>, <code>user:42</code>) get stamped with a number on this same clock using the same hash function.",
+          ) +
+          rpCard(
+            "what",
+            "What this diagram shows",
+            "Every key belongs to the <b>first server you meet walking clockwise</b>. Server A owns the blue stretch ending at 12, B owns the orange stretch (12 → 37), C owns green (37 → 62), and D owns purple (62 → 87). Look at highlighted dot <b>k1 at 24</b> — walking clockwise reaches <b>B</b> first, so B owns it.",
+          ) +
+          rpCard(
+            "why",
+            "Why this beats naive routing",
+            "The circle is <b>only a mental map of sorted numbers</b> — the servers are not wired in a ring! Because ownership depends only on neighbors, changing one server never scrambles the whole map.",
+          ),
       ],
       show: ["ring"],
       rings: {
@@ -248,7 +319,7 @@ export const consistentHashingLesson: Lesson = {
       note: {
         type: "tip",
         title: "It is a hash space, not a network",
-        text: "The ring is only a way to picture hash values in order. Servers on it are not connected in a circle. Tap Full screen for detail.",
+        text: "The ring only pictures hash values in order. Servers talk to clients directly. Tap Full screen to zoom in.",
       },
       learned: 2,
     }),
@@ -257,9 +328,23 @@ export const consistentHashingLesson: Lesson = {
       tag: "TECHNIQUE",
       title: "Finding a key, including the wrap-around",
       text: [
-        "Hash the key, then take the first server position at or after it. Real systems keep the positions in a sorted list and use binary search.",
-        "Key <b>k2</b> hashes to 94. No server sits between 94 and the end of the ring, so we <b>wrap around</b> to the start and meet A at position 12. A owns k2.",
-        "That is why A appears at both ends of the ring: it owns the stretch from 87 round to 12.",
+        rpPill("Step 3 · Lookup &amp; Wrap-Around", "info") +
+          rpFlow("hash(k2) = 94", "Past last server → wrap to 0 → Server A (12)", "ok") +
+          rpCard(
+            "tip",
+            "Think of it like…",
+            "Looking up a time on a 12-hour clock: after <b>11 PM</b> you don't fall off the edge — you smoothly wrap back to <b>12</b>. On a hash ring, any key past the last server wraps around past 0 to the very first server.",
+          ) +
+          rpCard(
+            "what",
+            "How real code finds the owner",
+            "Systems keep all server positions in a <b>sorted array</b> and run fast <b>binary search</b> to find the first server position at or after <code>hash(key)</code>. If none is larger, they simply pick index <code>0</code> (wrap around).",
+          ) +
+          rpCard(
+            "why",
+            "Look at k2 in the diagram",
+            "Key <b>k2 sits at 94</b>, past server D (at 87). Wrapping past 0 hits <b>server A (at 12)</b> first — which is why blue server A appears at both the end (87 → 100) and start (0 → 12) of the circle.",
+          ),
       ],
       show: ["ring"],
       rings: {
@@ -297,7 +382,7 @@ export const consistentHashingLesson: Lesson = {
         },
       },
       metrics: { nodes: ["4"], moved: ["?", "warn"], spread: ["?", "warn"] },
-      note: { type: "tip", title: "Detail", text: "Tap Full screen to read the ring labels at full size." },
+      note: { type: "tip", title: "Tip", text: "Tap Full screen anytime to inspect the ring labels at full size." },
       learned: 2,
     }),
     base({
@@ -305,9 +390,23 @@ export const consistentHashingLesson: Lesson = {
       tag: "SOLUTION",
       title: "Add a server: only a slice moves",
       text: [
-        "Add server <b>E</b> at position 56. It takes over the stretch behind it, from 37 to 56. Those keys used to belong to C, the next server clockwise.",
-        "Keys <b>41, 46, 50 and 54</b> (the dark red dots) move from C to E. Every other key stays exactly where it was, and nothing moves between old servers.",
-        "That is 4 of 20 sample keys, <b>20%</b>, which is about 1/N for the new count of 5. Compare hash mod N in step 1: about 80%.",
+        rpPill("Step 4 · Scaling Up (4 → 5)", "ok") +
+          rpFlow("Add Server E at 56", "Only 4 of 20 keys (20%) move: C → E", "ok") +
+          rpCard(
+            "tip",
+            "Think of it like…",
+            "Opening a <b>new checkout counter</b> between counters B and C. Only the shoppers standing right behind the new counter step over — everyone else keeps waiting in the exact same line!",
+          ) +
+          rpCard(
+            "what",
+            "What moves when E joins",
+            "Server <b>E (pink)</b> drops in at position 56 and takes only the stretch between B (37) and E (56). The <b>4 red dots (41, 46, 50, 54)</b> move from C to E — <b>20%</b> of our sample keys (about <code>1/N</code> for 5 servers), while A, B, and D move <b>zero</b> keys.",
+          ) +
+          rpCard(
+            "good",
+            "Why this is a huge win (20% vs 80%)",
+            "Naive <code>hash(key) mod (modulo) N</code> reshuffles roughly <b>80%</b> of keys when going from 4 to 5 servers, causing a massive cache-miss storm on your DB (Database). Consistent hashing moves only <b>20%</b> — you can verify the exact numbers side-by-side in <b>Step 8 (How many?)</b>.",
+          ),
       ],
       show: ["ring"],
       rings: {
@@ -349,7 +448,7 @@ export const consistentHashingLesson: Lesson = {
       note: {
         type: "insight",
         title: "20% vs 80%",
-        text: "Moving a key costs a cache miss or a data copy. Consistent hashing moves the share the new server should hold; hash mod N moves about four times as much. Tap Full screen for detail.",
+        text: "Moving a key costs a cache miss or data copy. Consistent hashing moves ~4× fewer keys than hash mod N.",
       },
       learned: 3,
     }),
@@ -358,9 +457,23 @@ export const consistentHashingLesson: Lesson = {
       tag: "SOLUTION",
       title: "Lose a server: the neighbour absorbs it",
       text: [
-        "Back to the four-server ring. Server <b>C</b> crashes. Its keys, <b>41 to 60</b>, belong to whoever is next clockwise: <b>D</b>. Six of 20 sample keys move, all to D, and nothing else changes.",
-        "Only the dead server's keys move, about 1/N of the total. That is the good news.",
-        "The catch: with one point per server, D now owns half the ring. Its load <b>doubles</b>, and it may fall over next. Virtual nodes (step 7) avoid that.",
+        rpPill("Step 5 · Handling a Crash", "warn") +
+          rpFlow("Server C dies", "6 of 20 keys (C's slice) move to D only", "warn") +
+          rpCard(
+            "tip",
+            "Think of it like…",
+            "When <b>one cashier's register breaks</b>, only their lane shifts over to the very next open cashier clockwise — customers in the other lanes aren't even touched.",
+          ) +
+          rpCard(
+            "what",
+            "What happens on the ring",
+            "Starting back from 4 servers, <b>C crashes</b>. Its 6 keys (<b>41 to 60</b>, red dots) fall forward to the next live server clockwise: <b>D</b>. Servers A and B keep their exact same keys.",
+          ) +
+          rpCard(
+            "bad",
+            "The hidden trap (cascading crash)",
+            "With only <b>1 point per server</b>, D suddenly owns <b>50% of the entire ring</b> (its load <b>doubles</b>!). If D gets overwhelmed and crashes too, A collapses next. Virtual nodes in <b>Step 7</b> fix this completely.",
+          ),
       ],
       show: ["ring"],
       rings: {
@@ -397,7 +510,7 @@ export const consistentHashingLesson: Lesson = {
       },
       metrics: { nodes: ["4 → 3"], moved: ["6 of 20 (expect ~25%)", "warn"], spread: ["2×", "bad"] },
       changed: ["− Server C", "~ D now holds C's keys as well"],
-      note: { type: "tip", title: "Detail", text: "Tap Full screen to read the ring labels at full size." },
+      note: { type: "tip", title: "Remember", text: "Good news: only 1/N of keys moved. Bad news: one neighbor caught all of them." },
       learned: 3,
     }),
     base({
@@ -405,9 +518,23 @@ export const consistentHashingLesson: Lesson = {
       tag: "PROBLEM",
       title: "One point per server is not even",
       text: [
-        "Until now the four servers were placed evenly by hand. Real hashes land at random. Here is one seeded run: A at 16, B at 30, C at 63, D at 70.",
-        "Each server owns the stretch behind its point: <b>A 46%, B 14%, C 33%, D 7%</b>. The busiest server holds about <b>6.6×</b> the quietest. The amber dots are A's keys.",
-        "So consistent hashing does not give an even load by itself, and it does nothing for one very hot key.",
+        rpPill("Step 6 · Random Clustering Problem", "bad") +
+          rpFlow("Random hashes (A=16, B=30, C=63, D=70)", "A gets 46% vs D gets 7% (6.6× gap!)", "bad") +
+          rpCard(
+            "tip",
+            "Think of it like…",
+            "Dropping <b>4 pins blindly</b> onto a pizza and cutting from each pin to the next. Odds are, one person gets almost <b>half the pizza</b> while another gets a tiny sliver!",
+          ) +
+          rpCard(
+            "what",
+            "Why this breaks in real systems",
+            "Earlier we placed servers neatly by hand. Real hash functions place servers randomly. In this seeded run, <b>A owns 46%</b> (amber dots), <b>C owns 33%</b>, <b>B owns 14%</b>, and <b>D owns just 7%</b> — the busiest machine works <b>6.6× harder</b> than the quietest!",
+          ) +
+          rpCard(
+            "bad",
+            "Common interview trap",
+            "Never say <i>“Consistent hashing automatically balances load.”</i> Without virtual nodes, arcs are uneven — and remember, hashing spreads <b>distinct keys</b>, not traffic to one viral celebrity key (<b>hot key</b>).",
+          ),
       ],
       show: ["ring"],
       rings: {
@@ -446,8 +573,8 @@ export const consistentHashingLesson: Lesson = {
       metrics: { nodes: ["4"], moved: ["?", "warn"], spread: ["6.6×", "bad"] },
       note: {
         type: "warn",
-        title: "A common wrong answer",
-        text: '"Consistent hashing balances load." Not by itself: the arcs are random sizes, and a hot key stays hot. Tap Full screen for detail.',
+        title: "Hot keys stay hot",
+        text: "Even on a perfectly balanced ring, one viral key (like a celebrity post) still hits one server.",
       },
       learned: 4,
     }),
@@ -456,9 +583,23 @@ export const consistentHashingLesson: Lesson = {
       tag: "SOLUTION",
       title: "Virtual nodes: many points per server",
       text: [
-        "Instead of one point, give every physical server <b>many points</b> (virtual nodes) placed round the ring. Here each of the four servers has 3. I laid these out by hand, interleaved, so every label stays readable; real random points need many more per server (see the next step).",
-        "Many small arcs average out. In this illustrative layout the shares are A 24%, B 20%, C 29%, D 27%: busiest ÷ quietest is about <b>1.5×</b>, not 6.6×.",
-        "A bigger machine just gets <b>more points</b>: weight = number of points. A dead server's points sit between many different neighbours, so its load spreads over many survivors.",
+        rpPill("Step 7 · The Fix (Virtual Nodes)", "ok") +
+          rpFlow("1 server → 3 (or 100!) ring points", "Spread shrinks from 6.6× → ~1.5× (or 1.1×)", "ok") +
+          rpCard(
+            "tip",
+            "Think of it like…",
+            "Instead of cutting a pizza with just <b>4 random slices</b>, cut it into <b>120 tiny slices</b> and hand slices to each person in rotation. Now everyone ends up with almost the exact same amount of pizza!",
+          ) +
+          rpCard(
+            "what",
+            "What Virtual Nodes (vnodes) fix",
+            "Give each physical server <b>many hashed labels</b> (like <code>A#1, A#2, A#3</code>) around the ring. Here each server gets <b>3 interleaved points</b>, shrinking the busiest ÷ quietest gap from <b>6.6× down to ~1.5×</b> (A 24%, B 20%, C 29%, D 27%).",
+          ) +
+          rpCard(
+            "good",
+            "Two bonus superpowers",
+            "• <b>Fair crash recovery:</b> when C dies, its many small arcs sit next to A, B, and D — so every survivor shares the extra load.<br/>• <b>Weights for free:</b> give a 2× stronger server <b>2× more virtual nodes</b> so it automatically handles 2× the keys.",
+          ),
       ],
       show: ["ring"],
       rings: {
@@ -484,31 +625,167 @@ export const consistentHashingLesson: Lesson = {
       changed: ["~ 1 point per server → 3", "+ Bigger machine = more points"],
       note: {
         type: "tip",
-        title: "Layout is illustrative",
-        text: "The points here are spread evenly with a little jitter so every label stays readable. The next step uses truly random points. Tap Full screen for detail.",
+        title: "Illustrative vs real",
+        text: "These 3 points per server are spaced neatly so labels stay readable. See Step 8 for truly random runs (1, 10, 100 points).",
       },
       learned: 5,
     }),
     base({
       short: "How many?",
       tag: "SOLUTION",
-      title: "How many points, and a failed server",
-      text: [
-        "More points means a smaller gap between the busiest and quietest server. Step through: 1, 10, then 100 points per server on the same four servers, from seeded runs.",
-        "Then server C dies. With one point its load all falls on one neighbour; with 100 points it is shared among all survivors.",
-        "The cost: more points mean a bigger ring to store and keep in sync on every client, and a server shares keys with more peers. Cassandra 4.0 defaults to 16 tokens per node, a compromise.",
-      ],
-      sim: POINTS_SIM,
-      metrics: { nodes: ["4"], moved: ["—"], spread: ["1.1×", "good"] },
+      title: "mod N vs ring, and how many virtual nodes?",
+      text: ["Step through mod N (4→5 servers) and seeded runs of 1, 10, and 100 virtual nodes per server — plus node crashes and 2× weighting."],
+      scene: {
+        kind: "consistent-hashing-tuning",
+        fill: true,
+        expand: true,
+        promoteMoment: true,
+        sectionLabel: "Numbers & Tuning",
+        moments: [
+          {
+            label: "1 · Why mod N Fails (4 → 5 Servers)",
+            html: true,
+            text:
+              rpPill("Naive Modulo Rule · Big Miss Storm", "bad") +
+              rpFlow("hash(key) % 4 → % 5", "8,062 of 10,000 keys (~80%) move!", "bad") +
+              rpCard(
+                "tip",
+                "Think of it like…",
+                "Numbering students into <b>4 teams</b> by dividing their roll number by 4, then suddenly switching to <b>dividing by 5</b>. Almost every student gets reassigned to a brand-new team at once!",
+              ) +
+              rpCard(
+                "what",
+                "What the 8 sample keys show",
+                "A key only stays put when <code>h mod (modulo) 4 == h mod 5</code> — which happens for just 4 out of every 20 hash values. In our seeded run, <b>6 of the first 8 keys move</b>, and over 10,000 keys <b>8,062 move (~81%)</b>! For a cache, every moved key is a cache miss hitting your DB (Database).",
+              ) +
+              rpCard(
+                "good",
+                "Why the hash ring wins",
+                "Going from 4 → 5 servers on a consistent hash ring moves only about <b>1/5 (20%)</b> of keys — roughly 4× less pain!",
+              ),
+          },
+          {
+            label: "2 · 1 Point Per Server (6.6× Uneven)",
+            html: true,
+            text:
+              rpPill("Too Few Points · Heavy Imbalance", "bad") +
+              rpFlow("1 pt each (seeded run)", "A: 46% · B: 14% · C: 33% · D: 7% (6.6×)", "bad") +
+              rpCard(
+                "tip",
+                "Think of it like…",
+                "Only <b>4 random cuts</b> on a cake — pure luck decides who gets the giant wedge and who gets crumbs.",
+              ) +
+              rpCard(
+                "what",
+                "What this chart proves",
+                "Server <b>A carries 46%</b> of traffic while <b>D carries just 7%</b>. You bought 4 equal servers, yet A runs hot and might crash while D sits nearly idle.",
+              ),
+          },
+          {
+            label: "3 · 10 Points Per Server (2.5× Gap)",
+            html: true,
+            text:
+              rpPill("Getting Better · Still Lumpy", "warn") +
+              rpFlow("10 random pts each", "A: 23% · B: 27% · C: 35% · D: 14% (2.5×)", "warn") +
+              rpCard(
+                "tip",
+                "Think of it like…",
+                "Cutting the cake into <b>40 smaller pieces</b> instead of 4. Luck starts averaging out, though C still gets a noticeably bigger pile than D.",
+              ) +
+              rpCard(
+                "what",
+                "Why teams usually go higher",
+                "The busiest-to-quietest gap drops from <b>6.6× → 2.5×</b>, which is a huge improvement — yet a 2.5× spike on C can still leave money on the table during peak traffic.",
+              ),
+          },
+          {
+            label: "4 · 100 Points Per Server (1.1× Balance)",
+            html: true,
+            text:
+              rpPill("Production Sweet Spot", "ok") +
+              rpFlow("100 random pts each", "A: 23% · B: 24% · C: 25% · D: 27% (1.1×)", "ok") +
+              rpCard(
+                "tip",
+                "Think of it like…",
+                "Tossing <b>400 confetti dots</b> across the circle — every server collects almost an exact quarter (<b>25%</b>) of the ring!",
+              ) +
+              rpCard(
+                "why",
+                "The trade-off to mention in interviews",
+                "More virtual nodes = smoother balance, <b>but</b> a larger ring table to store and sync across clients, plus more peer connections per node. That is why <b>Cassandra 4.0 defaults to 16 tokens</b> per node while memcached clients often use ~100–200.",
+              ),
+          },
+          {
+            label: "5 · Server C Dies (1 Point Each)",
+            html: true,
+            text:
+              rpPill("Crash Danger · Cascading Load", "bad") +
+              rpFlow("C (33%) dies with 1 pt", "D jumps from 7% → 40% alone!", "bad") +
+              rpCard(
+                "tip",
+                "Think of it like…",
+                "One delivery driver gets a flat tire and hands <b>their entire van</b> to the single driver right behind them.",
+              ) +
+              rpCard(
+                "what",
+                "Why 1 point hurts during failure",
+                "All of C's <b>33%</b> slice slams straight onto clockwise neighbor <b>D</b> (jumping from <b>7% to 40%</b> — nearly a 6× spike!).",
+              ),
+          },
+          {
+            label: "6 · Server C Dies (100 Points Each)",
+            html: true,
+            text:
+              rpPill("Graceful Crash Recovery", "ok") +
+              rpFlow("C dies with 100 pts", "A: 32% · B: 33% · D: 35% (1.1×)", "ok") +
+              rpCard(
+                "tip",
+                "Think of it like…",
+                "When one driver stops, their packages are split neatly into <b>three small bags</b> for A, B, and D — nobody collapses!",
+              ) +
+              rpCard(
+                "good",
+                "Why survivors stay healthy",
+                "Because C's 100 tiny arcs sit next to A, B, and D all around the ring, every survivor gains roughly <b>+8 to +9%</b> evenly.",
+              ),
+          },
+          {
+            label: "7 · Weighted Server (D Has 200 Points)",
+            html: true,
+            text:
+              rpPill("Mixed Hardware Sizes", "ok") +
+              rpFlow("A,B,C = 100 pts · D = 200 pts", "D handles 42% (~2× the others)", "ok") +
+              rpCard(
+                "tip",
+                "Think of it like…",
+                "Giving a <b>double-sized truck</b> twice as many raffle tickets on the schedule — it naturally picks up twice as many deliveries!",
+              ) +
+              rpCard(
+                "what",
+                "How weights work effortlessly",
+                "No special routing math needed: simply give a machine with 2× RAM (Random Access Memory) or CPU (Central Processing Unit) <b>2× the virtual nodes</b>. D owns <b>42%</b> while A, B, and C sit around <b>19–20%</b>.",
+              ),
+          },
+        ],
+      },
       learned: 5,
     }),
     base({
-      short: "In the wild",
+      short: "Real Systems",
       tag: "TECHNIQUE",
-      title: "Where you will see it",
+      title: "Where Consistent Hashing Is Used",
       text: [
-        "Three places an interviewer may ask about. Press <b>Next</b> to go row by row. The trade-offs appear after the third point.",
-        "All three use the same idea: hash servers and keys onto a ring and pick the next point clockwise.",
+        rpPill("Real-World Production Uses", "info") +
+          rpCard(
+            "tip",
+            "Think of it like…",
+            "One simple ring recipe powering three totally different layers: <b>databases</b> (Dynamo/Cassandra), <b>caches</b> (memcached ketama), and <b>LBs (Load Balancers)</b> (Envoy ring hash).",
+          ) +
+          rpCard(
+            "what",
+            "How to step through",
+            "Press <b>Next</b> to reveal each row side-by-side: what gets spread, how many virtual nodes/points real systems use, and the clever twist each one adds. Trade-offs appear right after row 3.",
+          ),
       ],
       board: {
         mode: "columns",
@@ -557,7 +834,14 @@ export const consistentHashingLesson: Lesson = {
       short: "Say it",
       tag: "RECAP",
       title: "The answer in 60 seconds",
-      text: ["Five points the interviewer is listening for. Say each one before you turn the card."],
+      text: [
+        rpPill("Interview Cheatsheet", "ok") +
+          rpCard(
+            "tip",
+            "How to practice",
+            "Say each of these <b>5 core points</b> out loud before tapping the card to flip and verify your answer. Mentioning virtual nodes, replica placement, and hot keys gives you senior-level polish.",
+          ),
+      ],
       board: {
         mode: "flip",
         prompt: "Tap each card to turn it over",

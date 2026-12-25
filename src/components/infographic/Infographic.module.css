@@ -43,10 +43,12 @@
 
 /* panel shell */
 .panel {
-  background: var(--paper);
-  border: 1.5px solid var(--ink);
-  border-radius: 18px;
-  box-shadow: 4px 4px 0 rgba(42, 38, 34, 0.12);
+  background: #fff;
+  background-image: radial-gradient(rgba(42, 38, 34, 0.05) 1px, transparent 1px);
+  background-size: 20px 20px;
+  border: 1.8px solid #2a2622;
+  border-radius: 16px;
+  box-shadow: 3px 4px 0 rgba(42, 38, 34, 0.14);
   padding: 30px 34px;
   position: relative;
   overflow: hidden;

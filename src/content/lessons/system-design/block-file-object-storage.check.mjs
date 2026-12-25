@@ -1,4 +1,4 @@
-// Checks for the upgraded Block, File & Object Storage lesson (6-step gold standard).
+// Checks for the core-concepts-first Block, File & Object Storage lesson (6-step gold standard).
 // Run: node --no-warnings --import ./src/components/motion/test/ts-resolve.mjs src/content/lessons/system-design/block-file-object-storage.check.mjs
 import assert from "node:assert/strict";
 import { blockFileObjectLesson as L } from "./block-file-object-storage.ts";
@@ -10,40 +10,63 @@ const ok = (name, fn) => {
   console.log("ok -", name);
 };
 
-const nodes = new Set(L.nodes.map((x) => x.id));
-
-ok("6 distinct steps, Three storages first, Interview answer last", () => {
-  assert.equal(L.steps.length, 6);
-  assert.equal(L.steps[0].scene?.kind, "storage-types");
-  assert.equal(L.steps[1].short, "Presigned Upload");
-  assert.equal(L.steps[2].scene?.kind, "storage-multipart");
-  assert.equal(L.steps[3].scene?.kind, "storage-durability");
-  assert.equal(L.steps[4].scene?.kind, "storage-choose");
-  assert.equal(L.steps[5].scene?.kind, "interview-answer");
+ok("lesson metadata preserves slug and sets noLegend: true", () => {
+  assert.equal(L.slug, "block-file-object-storage");
+  assert.equal(L.noLegend, true);
 });
 
-ok("all shown nodes exist, no '3D' jargon in titles", () => {
+ok("6 core-concepts-first steps with exact shorts, tags, scene kinds, sectionLabels, and moment counts", () => {
+  assert.equal(L.steps.length, 6);
+  const expected = [
+    { short: "3 Types", tag: "PROBLEM", kind: "storage-types", sectionLabel: "3 storage types", moments: 3 },
+    { short: "Block Storage", tag: "TECHNIQUE", kind: "storage-block", sectionLabel: "Block storage", moments: 4 },
+    { short: "File Storage", tag: "TECHNIQUE", kind: "storage-file", sectionLabel: "File storage", moments: 4 },
+    { short: "Object Storage", tag: "TECHNIQUE", kind: "storage-object", sectionLabel: "Object storage", moments: 5 },
+    { short: "Choose", tag: "SOLUTION", kind: "storage-choose", sectionLabel: "When to pick which", moments: 4 },
+    { short: "Interview", tag: "RECAP", kind: "storage-interview", sectionLabel: "Interview whiteboard", moments: 5 },
+  ];
+
+  expected.forEach((exp, i) => {
+    const s = L.steps[i];
+    assert.equal(s.short, exp.short, `step ${i + 1} short`);
+    assert.equal(s.tag, exp.tag, `step ${i + 1} tag`);
+    assert.equal(s.scene?.kind, exp.kind, `step ${i + 1} scene.kind`);
+    assert.equal(s.scene?.fill, true, `step ${i + 1} fill`);
+    assert.equal(s.scene?.expand, true, `step ${i + 1} expand`);
+    assert.equal(s.scene?.promoteMoment, true, `step ${i + 1} promoteMoment`);
+    assert.equal(s.scene?.sectionLabel, exp.sectionLabel, `step ${i + 1} sectionLabel`);
+    assert.equal(s.scene?.moments?.length, exp.moments, `step ${i + 1} moments.length`);
+  });
+});
+
+ok("Steps 2–4 include flowOverview with exact chain strips", () => {
+  assert.deepEqual(L.steps[1].flowOverview?.chain, ["DB write", "Block [B2]", "SSD flush", "Snapshot backup"]);
+  assert.deepEqual(L.steps[2].flowOverview?.chain, ["App A/B/C", "Shared folder", "File lock", "Saved PDF"]);
+  assert.deepEqual(L.steps[3].flowOverview?.chain, ["Browser", "Presigned pass", "Chunk upload", "S3 bucket (3+ copies)"]);
+  for (const idx of [1, 2, 3]) {
+    assert.ok((L.steps[idx].flowOverview?.items?.length ?? 0) >= 4, `step ${idx + 1} flowOverview items`);
+  }
+});
+
+ok("clean copy hygiene: no '3D' jargon, no invalid rpPill tone='good', empty show/metrics", () => {
+  const fullJson = JSON.stringify(L);
+  assert.ok(!/\b3D\b/.test(fullJson), "found '3D' meta-jargon");
+  assert.ok(!/class="rp-pill" data-tone="good"/.test(fullJson), "found invalid rpPill tone='good'");
   for (const s of L.steps) {
-    assert.ok(!/\b3D\b/.test(s.title), s.title);
-    for (const id of s.show) assert.ok(nodes.has(id), id);
-    for (const fl of s.flows ?? []) assert.ok(nodes.has(fl.from) && nodes.has(fl.to));
-    for (const f of s.focus ?? []) {
-      for (const fl of f.view.flows ?? []) assert.ok(nodes.has(fl.from) && nodes.has(fl.to));
-    }
+    assert.deepEqual(s.show, [], `${s.short} show should be []`);
+    assert.deepEqual(s.metrics, {}, `${s.short} metrics should be {}`);
     assert.ok(s.text.length >= 1 && s.text.length <= 4, s.short);
   }
 });
 
-ok("autoPlay only on Step 2; no stray top-left metrics", () => {
-  assert.equal(L.steps[1].autoPlay, true);
-  assert.equal(L.steps[0].autoPlay, undefined);
-  for (const s of L.steps) assert.equal(Object.keys(s.metrics ?? {}).length, 0, s.short);
-});
-
-ok("Interview answer covers presigned URL, multipart, cleanup, and erasure coding", () => {
-  const blob = JSON.stringify(L.steps[5].scene.answer).toLowerCase();
-  for (const k of ["presigned", "multipart", "erasure coding", "abortincompletemultipartupload"]) {
-    assert.ok(blob.includes(k), k);
+ok("Step 6 Interview moments explicitly reference Block, File, and Object storage", () => {
+  const moments = L.steps[5].scene?.moments ?? [];
+  assert.equal(moments.length, 5);
+  for (const m of moments) {
+    const combined = `${m.label} ${m.text}`.toLowerCase();
+    assert.ok(combined.includes("block"), `missing 'block' in ${m.label}`);
+    assert.ok(combined.includes("file"), `missing 'file' in ${m.label}`);
+    assert.ok(combined.includes("object"), `missing 'object' in ${m.label}`);
   }
 });
 

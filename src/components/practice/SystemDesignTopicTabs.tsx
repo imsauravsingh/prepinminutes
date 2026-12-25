@@ -4,12 +4,15 @@ import { useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { BookOpen, Mic } from "lucide-react";
 import { LessonPlayer } from "@/components/lessons/LessonPlayer";
+import { LessonCompleteCard, type NextTopicOption } from "@/components/lessons/LessonCompleteCard";
 import { getLesson } from "@/content/lessons";
 import { SystemDesignWorkspace } from "./SystemDesignWorkspace";
 import { backendApi } from "@/lib/api-client";
 import { INTERVIEWS_ENABLED } from "@/lib/features";
 import { todayKey } from "@/hooks/usePrepDashboard";
 import { setStoredCandidateOverlay } from "@/hooks/useCurriculum";
+import { useAreaDetail } from "@/hooks/useAreaDetail";
+import { getUpcomingTopics } from "@/lib/upcomingTopics";
 import { LessonComingSoon } from "@/components/practice/LessonComingSoon";
 
 type Tab = "learn" | "interview";
@@ -21,6 +24,20 @@ export function SystemDesignTopicTabs() {
   // Links without a topic ("Continue to System Design") open the load balancing lesson while interviews are off.
   const topicSlug = params?.get("topic") || params?.get("topicSlug") || (INTERVIEWS_ENABLED ? null : "load-balancers-traffic");
   const lesson = getLesson(topicSlug);
+  const { detail, practiced } = useAreaDetail("system-design");
+  const orderedTopics = detail?.navSections?.flatMap((sec) =>
+    sec.categories.flatMap((cat) =>
+      cat.topics.map((t) => ({ slug: t.slug, title: t.title, ready: t.ready })),
+    ),
+  );
+  const nextTopics: NextTopicOption[] = lesson
+    ? getUpcomingTopics({
+        currentSlug: lesson.slug,
+        orderedTopics,
+        doneSlugs: practiced,
+        hrefFor: (slug) => `/prepare/system-design/topic?topic=${encodeURIComponent(slug)}`,
+      })
+    : [];
   const requested = params?.get("tab");
   const tab: Tab = !INTERVIEWS_ENABLED
     ? "learn"
@@ -38,25 +55,31 @@ export function SystemDesignTopicTabs() {
     if (openedSlug) backendApi.markTopicStarted(openedSlug).catch((err) => console.warn("Could not mark the topic started:", err));
   }, [openedSlug]);
 
-  // Finishing the lesson marks the topic done, so the plan and dashboard move on to the next one.
-  const [saving, setSaving] = useState<"idle" | "saving" | "failed">("idle");
-  const finish = async (slug: string) => {
-    if (saving === "saving") return;
-    setSaving("saving");
+  // Finishing the lesson immediately saves completion and shows the in-page celebration right where the diagram sits.
+  const [saveState, setSaveState] = useState<"idle" | "saving" | "saved" | "failed">("idle");
+  const [completedSlug, setCompletedSlug] = useState<string | null>(null);
+  useEffect(() => {
+    setCompletedSlug(null);
+    setSaveState("idle");
+  }, [openedSlug]);
+  const persistDone = async (slug: string) => {
+    setSaveState("saving");
     try {
       await backendApi.markTopicDone(slug, todayKey());
       setStoredCandidateOverlay(slug, { status: "Practiced", readiness: 100 });
+      setSaveState("saved");
     } catch (err) {
       console.warn("Could not mark the topic done:", err);
-      // Say so once and let them retry; a second failure doesn't keep them here.
-      if (saving !== "failed") return setSaving("failed");
+      setSaveState("failed");
     }
-    setSaving("idle");
-    if (INTERVIEWS_ENABLED) setTab("interview");
-    else router.push("/prepare/system-design");
+  };
+  const finish = async (slug: string) => {
+    if (saveState === "saving") return;
+    setCompletedSlug(slug);
+    await persistDone(slug);
   };
   const finishLabel =
-    saving === "saving" ? "Saving…" : saving === "failed" ? "Not saved. Try again" : INTERVIEWS_ENABLED ? undefined : "Finish lesson";
+    saveState === "saving" ? "Saving…" : saveState === "failed" ? "Not saved. Try again" : "Finish lesson";
 
   const tabs: { id: Tab; label: string; icon: typeof BookOpen }[] = [
     { id: "learn", label: "Learn", icon: BookOpen },
@@ -92,6 +115,18 @@ export function SystemDesignTopicTabs() {
               crumb="System Design / Lesson"
               onFinish={() => finish(lesson.slug)}
               finishLabel={finishLabel}
+              completed={completedSlug === lesson.slug}
+              onDismissComplete={() => setCompletedSlug(null)}
+              completeContent={
+                <LessonCompleteCard
+                  embedded
+                  lesson={lesson}
+                  nextTopics={nextTopics}
+                  saveState={saveState === "failed" ? "failed" : saveState === "saving" ? "saving" : "saved"}
+                  onRetrySave={() => persistDone(lesson.slug)}
+                  onStartInterview={INTERVIEWS_ENABLED ? () => setTab("interview") : undefined}
+                />
+              }
             />
           ) : !INTERVIEWS_ENABLED ? (
             <LessonComingSoon />

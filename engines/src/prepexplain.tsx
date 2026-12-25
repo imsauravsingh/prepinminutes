@@ -1,7 +1,7 @@
 import { enginePage, pick, player } from "./shared/page";
 import { tradeoffsTechnologySelectionLesson as tradeoffs } from "@/content/lessons/system-design/tradeoffs-technology-selection";
 import { tcpUdpLesson } from "@/content/lessons/system-design/networking-protocols";
-import { circuitBreakerLesson } from "@/content/lessons/system-design/circuit-breaker-bulkhead";
+import { CIRCUIT_BREAKER_DEMO } from "@/content/lessons/system-design/circuit-breaker-bulkhead";
 
 // every lesson today pairs its cards with pictures, so the pictures are dropped to show the cards alone
 const picked = pick(tradeoffs, "Explain cards", (s) => s.explain);
@@ -18,9 +18,9 @@ step.overview: { title, context, options?, stages: [{ label, summary }], compari
   files: ["src/components/lessons/PrepExplain.tsx"],
   demos: [
     player("Explain cards", "Press Next to open each card.", cardsOnly),
-    player("Overview page", "The first page of a lesson.", pick(circuitBreakerLesson, "Overview", (s) => s.overview)),
+    player("Overview page", "The first page of a lesson.", pick(CIRCUIT_BREAKER_DEMO, "Overview", (s) => s.overview)),
     player("Overview with infographic", "Two workflow tabs, then infographic panels.", pick(tcpUdpLesson, "Workflows", (s) => s.overview)),
     player("Cards beside pictures", "Cards as the second tab next to diagrams: open \"Worked example\".",
-      pick(circuitBreakerLesson, "With pictures", (s) => s.explain && s.exchanges)),
+      pick(CIRCUIT_BREAKER_DEMO, "With pictures", (s) => s.explain && s.exchanges)),
   ],
 });

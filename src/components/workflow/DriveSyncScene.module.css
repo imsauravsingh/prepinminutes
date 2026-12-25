@@ -1,0 +1,1630 @@
+/* Bespoke white-stage comic-card styling for Cloud Storage (Drive) scenes. */
+
+.wrap {
+  position: relative;
+  z-index: 4;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 2px 4px 5px 2px;
+  box-sizing: border-box;
+  color: #2a2622;
+}
+
+/* ---------- End goal / Big picture banner ---------- */
+.goalBanner {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  padding: 9px 12px;
+  border-radius: 12px;
+  border: 1.5px solid #e2d6c6;
+  border-left: 4px solid #2a2622;
+  background: #fff;
+  font-size: 12.5px;
+  line-height: 1.42;
+  color: #2a2622;
+}
+
+.goalTag {
+  flex-shrink: 0;
+  font-size: 10px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1.3px solid #2a2622;
+  background: #fff3d6;
+  color: #6b4910;
+  margin-top: 1px;
+}
+
+/* ---------- Open white drafting-dot stage ---------- */
+.openStage {
+  position: relative;
+  width: 100%;
+  box-sizing: border-box;
+  background: #fff;
+  border: 1.5px solid #e2d6c6;
+  border-radius: 16px;
+  padding: 13px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  background-image: radial-gradient(rgba(42, 38, 34, 0.08) 1px, transparent 1px);
+  background-size: 20px 20px;
+}
+
+.stageTopBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: nowrap;
+}
+
+.stageTitleWrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.stageTitle {
+  font-size: 13px;
+  font-weight: 800;
+  color: #2a2622;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.stageBadge {
+  font-size: 10px;
+  font-weight: 800;
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1.2px solid #9bbbe8;
+  background: #dfebf9;
+  color: #1e3568;
+  white-space: nowrap;
+}
+
+.stageBadge[data-tone="client"] {
+  border-color: #9bbbe8;
+  background: #dfebf9;
+  color: #1e3568;
+}
+
+.stageBadge[data-tone="server"] {
+  border-color: #9ec57f;
+  background: #e2f2d7;
+  color: #244019;
+}
+
+.stageBadge[data-tone="warn"] {
+  border-color: #e2c179;
+  background: #fff3d6;
+  color: #6b4910;
+}
+
+.stageBadge[data-tone="bad"] {
+  border-color: #e09a8e;
+  background: #fce0dc;
+  color: #a8402f;
+}
+
+.stageBadge[data-tone="db"] {
+  border-color: #c5afe8;
+  background: #f2eaf9;
+  color: #4f3285;
+}
+
+.stageBadge[data-tone="cache"] {
+  border-color: #e3a8bc;
+  background: #fde9ef;
+  color: #7b2541;
+}
+
+/* Single-line Step by step | See all steps toggle */
+.modeToggle {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  white-space: nowrap;
+  padding: 2px;
+  border-radius: 999px;
+  border: 1.4px solid #d6cfc4;
+  background: #f7f4ee;
+  gap: 2px;
+}
+
+.modeBtn {
+  border: none;
+  background: transparent;
+  color: #5b534a;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 999px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 140ms ease, color 140ms ease;
+}
+
+.modeBtn[aria-pressed="true"] {
+  background: #fff;
+  color: #2a2622;
+  box-shadow: 0 1px 0 #d6cfc4;
+}
+
+.svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+/* ---------- Clay icons ---------- */
+.clayIcon {
+  width: 70px;
+  height: 70px;
+  object-fit: contain;
+  mix-blend-mode: multiply;
+  display: block;
+  margin: 2px auto;
+}
+
+/* ---------- Card grids (>=30px open bottom channel!) ---------- */
+.grid2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin-bottom: 30px;
+}
+
+.grid4 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 30px;
+}
+
+.shapeCard {
+  border: 2px solid #d6cfc4;
+  border-radius: 14px;
+  background: #fff;
+  padding: 11px 11px 10px;
+  cursor: pointer;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  transition: border-color 150ms ease, box-shadow 150ms ease, background-color 150ms ease;
+}
+
+.shapeCard:hover {
+  border-color: #2a2622;
+}
+
+.shapeCard[data-active="true"] {
+  border-color: #2a2622;
+  box-shadow: 3px 4px 0 #2a2622;
+  background: #fbfdf9;
+}
+
+.shapeHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.shapeHead b {
+  font-size: 13px;
+  color: #2a2622;
+}
+
+.shapeBadge {
+  font-size: 9.5px;
+  font-weight: 800;
+  text-transform: uppercase;
+  padding: 2px 7px;
+  border-radius: 999px;
+  border: 1.2px solid #2a2622;
+  background: #fff3d6;
+  color: #6b4910;
+  white-space: nowrap;
+}
+
+.shapeBadge[data-tone="client"] {
+  background: #dfebf9;
+  color: #1e3568;
+}
+
+.shapeBadge[data-tone="warn"] {
+  background: #fff3d6;
+  color: #6b4910;
+}
+
+.shapeBadge[data-tone="db"] {
+  background: #f2eaf9;
+  color: #4f3285;
+}
+
+.shapeBadge[data-tone="server"] {
+  background: #e2f2d7;
+  color: #244019;
+}
+
+.shapeBadge[data-tone="cache"] {
+  background: #fde9ef;
+  color: #7b2541;
+}
+
+.shapeBadge[data-tone="bad"] {
+  background: #fce0dc;
+  color: #a8402f;
+}
+
+.shapeCard[data-active="true"] .shapeBadge {
+  background: #e2f2d7;
+  color: #244019;
+}
+
+.shapeMeta {
+  font-size: 11.5px;
+  color: #5b534a;
+  line-height: 1.38;
+}
+
+/* ---------- At a glance detail card ---------- */
+.detailCard {
+  border: 2px solid #2a2622;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 3px 4px 0 #2a2622;
+  padding: 13px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  background-image: radial-gradient(rgba(42, 38, 34, 0.06) 1px, transparent 1px);
+  background-size: 18px 18px;
+}
+
+.detailHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-bottom: 8px;
+  border-bottom: 1.4px dashed #d6cfc4;
+}
+
+.detailTitle {
+  font-size: 13.5px;
+  font-weight: 800;
+  color: #2a2622;
+}
+
+.detailPill {
+  font-size: 10px;
+  font-weight: 800;
+  text-transform: uppercase;
+  padding: 2px 9px;
+  border-radius: 999px;
+  border: 1.3px solid #2a2622;
+  background: #dfebf9;
+  color: #1e3568;
+}
+
+.detailPill[data-tone="server"] {
+  background: #e2f2d7;
+  color: #244019;
+}
+
+.detailPill[data-tone="warn"] {
+  background: #fff3d6;
+  color: #6b4910;
+}
+
+.detailPill[data-tone="db"] {
+  background: #f2eaf9;
+  color: #4f3285;
+}
+
+.pointerGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.pointerItem {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: 1.4px solid #e2d6c6;
+  background: #fff;
+}
+
+.pointerItem small {
+  font-size: 9.5px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #6f665c;
+}
+
+.pointerItem span {
+  font-size: 12px;
+  line-height: 1.38;
+  font-weight: 600;
+  color: #2a2622;
+}
+
+.proConRow {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.proBox,
+.conBox {
+  padding: 8px 10px;
+  border-radius: 10px;
+  font-size: 11.8px;
+  line-height: 1.4;
+  border: 1.4px solid;
+}
+
+.proBox {
+  background: #f5fbf0;
+  border-color: #9ec57f;
+  color: #244019;
+}
+
+.conBox {
+  background: #fdf3f1;
+  border-color: #e09a8e;
+  color: #7c271b;
+}
+
+/* ---------- Footer pills, note, and dot legend ---------- */
+.footerBar {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 8px;
+  border-top: 1.2px dashed #e2d6c6;
+}
+
+.pillRowSingle {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 4px;
+  overflow-x: auto;
+  padding-bottom: 2px;
+  scrollbar-width: none;
+}
+
+.pillRowSingle::-webkit-scrollbar {
+  display: none;
+}
+
+.pillCompact {
+  border: 1.4px solid #cdbfab;
+  background: #fff;
+  color: #2a2622;
+  border-radius: 999px;
+  padding: 4px 7px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  flex-shrink: 0;
+  cursor: pointer;
+  transition: background-color 140ms ease, border-color 140ms ease, box-shadow 140ms ease;
+}
+
+.pillCompact:hover {
+  border-color: #2a2622;
+}
+
+.pillCompact[aria-pressed="true"] {
+  border-color: #2a2622;
+  box-shadow: 2px 2px 0 #2a2622;
+  background: #e2f2d7;
+  color: #244019;
+}
+
+.stepNote {
+  font-size: 12px;
+  line-height: 1.42;
+  font-weight: 600;
+  color: #2a2622;
+  background: #fbfaf7;
+  border: 1.2px solid #e2d6c6;
+  border-radius: 10px;
+  padding: 8px 10px;
+}
+
+.legendRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  font-size: 11px;
+  font-weight: 600;
+  color: #6f665c;
+}
+
+.legendItem {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.legendDot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  border: 1.2px solid #2a2622;
+}
+
+/* ---------- See all steps storyboard ---------- */
+.storyboardGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.storyCard {
+  border: 1.5px solid #e2d6c6;
+  border-radius: 12px;
+  background: #fff;
+  padding: 10px 11px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  justify-content: space-between;
+}
+
+.storyCard[data-active="true"] {
+  border-color: #2a2622;
+  box-shadow: 2px 3px 0 #2a2622;
+  background: #fbfdf9;
+}
+
+.storyHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.storyHead b {
+  font-size: 12.5px;
+  color: #2a2622;
+}
+
+.storyState {
+  font-size: 10px;
+  font-weight: 800;
+  padding: 2px 7px;
+  border-radius: 999px;
+  border: 1.2px solid #d6cfc4;
+  background: #f7f4ee;
+  color: #4f473f;
+  white-space: nowrap;
+}
+
+.storyState[data-tone="ok"] {
+  background: #e2f2d7;
+  border-color: #9ec57f;
+  color: #244019;
+}
+
+.storyState[data-tone="warn"] {
+  background: #fff3d6;
+  border-color: #e2c179;
+  color: #6b4910;
+}
+
+.storyState[data-tone="bad"] {
+  background: #fce0dc;
+  border-color: #e09a8e;
+  color: #a8402f;
+}
+
+.storyState[data-tone="info"] {
+  background: #dfebf9;
+  border-color: #9bbbe8;
+  color: #1e3568;
+}
+
+.storyState[data-tone="db"] {
+  background: #f2eaf9;
+  border-color: #c5afe8;
+  color: #4f3285;
+}
+
+.storyState[data-tone="cache"] {
+  background: #fde9ef;
+  border-color: #e3a8bc;
+  color: #7b2541;
+}
+
+.storyText {
+  font-size: 11.8px;
+  line-height: 1.42;
+  color: #4f473f;
+  margin: 0;
+}
+
+.playStepBtn {
+  align-self: flex-start;
+  border: 1.3px solid #2a2622;
+  background: #fff;
+  color: #2a2622;
+  border-radius: 999px;
+  padding: 3px 10px;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.playStepBtn:hover {
+  background: #e2f2d7;
+  color: #244019;
+}
+
+/* ---------- Interview Whiteboard extras ---------- */
+.sayBar {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 9px 11px;
+  border-radius: 12px;
+  border: 1.5px solid #9ec57f;
+  background: #f5fbf0;
+  font-size: 12px;
+  line-height: 1.42;
+  color: #244019;
+}
+
+.sayTag {
+  flex-shrink: 0;
+  font-size: 10px;
+  font-weight: 800;
+  text-transform: uppercase;
+  padding: 2px 7px;
+  border-radius: 999px;
+  border: 1.2px solid #244019;
+  background: #e2f2d7;
+  color: #244019;
+}
+
+.qaGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.qaCard {
+  border: 1.5px solid #e2d6c6;
+  border-radius: 12px;
+  background: #fff;
+  padding: 9px 11px;
+  text-align: left;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  transition: border-color 140ms ease, box-shadow 140ms ease;
+}
+
+.qaCard:hover {
+  border-color: #2a2622;
+}
+
+.qaCard[data-active="true"] {
+  border-color: #2a2622;
+  box-shadow: 2px 3px 0 #2a2622;
+  background: #fbfdf9;
+}
+
+.qaCard b {
+  font-size: 12px;
+  color: #2a2622;
+}
+
+.qaCard span {
+  font-size: 11.3px;
+  line-height: 1.38;
+  color: #5b534a;
+}
+
+.pitchCard {
+  border: 2px solid #2a2622;
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 3px 4px 0 #2a2622;
+  padding: 12px 13px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.pitchHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.pitchHead b {
+  font-size: 12.5px;
+  color: #2a2622;
+}
+
+.copyBtn {
+  border: 1.3px solid #2a2622;
+  background: #fff3d6;
+  color: #6b4910;
+  border-radius: 999px;
+  padding: 4px 10px;
+  font-size: 11px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.copyBtn[data-copied="true"] {
+  background: #e2f2d7;
+  color: #244019;
+}
+
+.pitchText {
+  margin: 0;
+  font-size: 12.2px;
+  line-height: 1.48;
+  color: #2a2622;
+}
+
+.memoryRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.memoryPill {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1.3px solid #e2d6c6;
+  background: #fbfaf7;
+  color: #2a2622;
+}
+
+.storyStrip {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.storyStepBox {
+  border: 1.4px solid #e2d6c6;
+  border-radius: 11px;
+  background: #fff;
+  padding: 8px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.storyStepBox small {
+  font-size: 9.5px;
+  font-weight: 800;
+  text-transform: uppercase;
+  color: #6f665c;
+}
+
+.storyStepBox span {
+  font-size: 11.8px;
+  font-weight: 700;
+  color: #2a2622;
+  line-height: 1.35;
+}
+
+/* ---------- Step 1: Dual-Device Cloud Sync View (Laptop ↔ Bridge ↔ Phone) ---------- */
+.dualDeviceGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.24fr) 74px minmax(0, 0.94fr);
+  gap: 8px;
+  align-items: stretch;
+  margin-bottom: 4px;
+}
+
+/* LEFT: Sleek Laptop Mockup */
+.laptopDevice {
+  display: flex;
+  flex-direction: column;
+  cursor: pointer;
+  border-radius: 16px 16px 12px 12px;
+  transition: transform 0.16s ease;
+}
+
+.laptopLid {
+  flex: 1;
+  border: 2.2px solid #2a2622;
+  border-bottom: none;
+  border-radius: 16px 16px 4px 4px;
+  background: #2a2622;
+  padding: 6px 7px 6px;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 3px 0 0 #2a2622;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.laptopCam {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: #4e4943;
+  margin: 0 auto 5px;
+}
+
+.laptopScreen {
+  flex: 1;
+  background: #fff;
+  border-radius: 9px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.laptopBase {
+  height: 12px;
+  background: #ebe4d7;
+  border: 2.2px solid #2a2622;
+  border-radius: 3px 3px 12px 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 3px 4px 0 #2a2622;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.laptopThumbNotch {
+  width: 44px;
+  height: 3.5px;
+  border-radius: 999px;
+  background: #c7bdb0;
+}
+
+.laptopDevice[data-focus="true"] .laptopLid {
+  border-color: #1e3568;
+  box-shadow: 3px 0 0 #1e3568;
+}
+
+.laptopDevice[data-focus="true"] .laptopBase {
+  border-color: #1e3568;
+  box-shadow: 3px 4px 0 #1e3568;
+}
+
+.deviceTopBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 6px 9px;
+  background: #faf6ef;
+  border-bottom: 1.3px solid #e7ddd0;
+}
+
+.deviceTitleGroup {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.folderChip {
+  font-size: 9.5px;
+  font-weight: 800;
+  padding: 2px 7px;
+  border-radius: 999px;
+  border: 1.1px solid #d5cab9;
+  background: #fff;
+  color: #2a2622;
+  white-space: nowrap;
+}
+
+.deviceTitle {
+  font-size: 10.6px;
+  font-weight: 800;
+  color: #2a2622;
+  white-space: nowrap;
+}
+
+.liveStatusPill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 9.2px;
+  font-weight: 800;
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1.1px solid #2a2622;
+  background: #dfebf9;
+  color: #1e3568;
+  white-space: nowrap;
+}
+
+.liveStatusPill[data-tone="bad"] {
+  border-color: #a8402f;
+  background: #fce0dc;
+  color: #7c271b;
+}
+
+.liveStatusPill[data-tone="warn"] {
+  border-color: #b7852b;
+  background: #fff3d6;
+  color: #6b4910;
+}
+
+.liveStatusPill[data-tone="sync"] {
+  border-color: #1e3568;
+  background: #dfebf9;
+  color: #1e3568;
+}
+
+.liveStatusPill[data-tone="ok"] {
+  border-color: #244019;
+  background: #e2f2d7;
+  color: #244019;
+}
+
+.statusDot {
+  width: 6.5px;
+  height: 6.5px;
+  border-radius: 999px;
+  background: currentColor;
+  display: inline-block;
+}
+
+@keyframes pulseDot {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.4;
+    transform: scale(1.35);
+  }
+}
+
+.statusDot[data-pulse="true"] {
+  animation: pulseDot 1s ease-in-out infinite;
+}
+
+.laptopBody {
+  flex: 1;
+  padding: 9px 10px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  background: #fff;
+}
+
+/* Pastel File List inside Laptop */
+.fileList {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.fileRow {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 8px;
+  border-radius: 10px;
+  border: 1.3px solid #e2d6c6;
+  background: #fbfaf7;
+  cursor: pointer;
+  text-align: left;
+  transition: border-color 140ms ease, background-color 140ms ease, box-shadow 140ms ease;
+}
+
+.fileRow:hover {
+  border-color: #2a2622;
+}
+
+.fileRow[aria-pressed="true"] {
+  border-color: #2a2622;
+  background: #fff;
+  box-shadow: 2px 2px 0 #2a2622;
+}
+
+.fileBadge {
+  flex-shrink: 0;
+  font-size: 8.8px;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  padding: 3px 6px;
+  border-radius: 7px;
+  border: 1.2px solid #2a2622;
+}
+
+.fileBadge[data-tone="pdf"],
+.fileBadgeSmall[data-tone="pdf"] {
+  background: #fce0dc;
+  border-color: #a8402f;
+  color: #7c271b;
+}
+
+.fileBadge[data-tone="xls"],
+.fileBadgeSmall[data-tone="xls"] {
+  background: #e2f2d7;
+  border-color: #244019;
+  color: #244019;
+}
+
+.fileBadge[data-tone="jpg"],
+.fileBadgeSmall[data-tone="jpg"] {
+  background: #dfebf9;
+  border-color: #1e3568;
+  color: #1e3568;
+}
+
+.fileInfo {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+}
+
+.fileInfo b {
+  font-size: 11px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  color: #2a2622;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.fileInfo small {
+  font-size: 9.2px;
+  font-weight: 700;
+  color: #6f665c;
+  white-space: nowrap;
+}
+
+.fileStateTag {
+  flex-shrink: 0;
+  font-size: 8.8px;
+  font-weight: 800;
+  padding: 1.5px 6px;
+  border-radius: 999px;
+  border: 1.1px solid #d5cab9;
+  background: #f5f0e7;
+  color: #5b534a;
+  white-space: nowrap;
+}
+
+.fileStateTag[data-tone="bad"] {
+  border-color: #a8402f;
+  background: #fce0dc;
+  color: #7c271b;
+}
+
+.fileStateTag[data-tone="warn"] {
+  border-color: #b7852b;
+  background: #fff3d6;
+  color: #6b4910;
+}
+
+.fileStateTag[data-tone="sync"] {
+  border-color: #1e3568;
+  background: #dfebf9;
+  color: #1e3568;
+}
+
+.fileStateTag[data-tone="ok"] {
+  border-color: #244019;
+  background: #e2f2d7;
+  color: #244019;
+}
+
+/* Step 0 Email Pain Callout */
+.painCallout {
+  border: 1.5px solid #a8402f;
+  border-radius: 10px;
+  background: #fdf3f1;
+  padding: 7px 9px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.painCalloutHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 10.2px;
+  font-weight: 800;
+  color: #7c271b;
+}
+
+.painSizePill {
+  flex-shrink: 0;
+  font-size: 8.8px;
+  font-weight: 800;
+  padding: 1.5px 6px;
+  border-radius: 999px;
+  border: 1px solid #a8402f;
+  background: #fce0dc;
+  color: #7c271b;
+}
+
+.painCalloutText {
+  margin: 0;
+  font-size: 9.8px;
+  line-height: 1.38;
+  color: #5b322b;
+}
+
+/* Steps 1-3 Edit Banner + 4-Piece Strip */
+.editBanner {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  padding: 6px 8px;
+  border-radius: 9px;
+  border: 1.3px solid #d7cbba;
+  background: #fbf9f5;
+}
+
+.editBannerTag {
+  font-size: 9px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: #6f665c;
+}
+
+.editBannerLine {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 10.1px;
+  font-weight: 700;
+  color: #244019;
+}
+
+.sliceStrip {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 5px;
+}
+
+.sliceCell {
+  border: 1.3px solid #d5cab9;
+  border-radius: 8px;
+  background: #fbfaf7;
+  padding: 5px 4px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5px;
+  transition: background-color 150ms ease, border-color 150ms ease, opacity 150ms ease;
+}
+
+.sliceCell b {
+  font-size: 9.2px;
+  color: #2a2622;
+}
+
+.sliceCell span {
+  font-size: 8.3px;
+  font-weight: 700;
+  color: #6f665c;
+}
+
+.sliceCell[data-state="edited"] {
+  background: #fff3d6;
+  border-color: #b7852b;
+  box-shadow: 0 0 0 2px rgba(183, 133, 43, 0.22);
+}
+
+.sliceCell[data-state="edited"] b,
+.sliceCell[data-state="edited"] span {
+  color: #6b4910;
+}
+
+.sliceCell[data-state="uploading"],
+.sliceCell[data-state="synced"] {
+  background: #e2f2d7;
+  border-color: #244019;
+  box-shadow: 0 0 0 2px rgba(36, 64, 25, 0.2);
+}
+
+.sliceCell[data-state="uploading"] b,
+.sliceCell[data-state="uploading"] span,
+.sliceCell[data-state="synced"] b,
+.sliceCell[data-state="synced"] span {
+  color: #244019;
+}
+
+.sliceCell[data-state="skipped"] {
+  opacity: 0.48;
+}
+
+.deviceCtaBtn {
+  margin-top: auto;
+  width: 100%;
+  padding: 7px 10px;
+  border-radius: 10px;
+  border: 1.6px solid #2a2622;
+  background: #2a2622;
+  color: #fff;
+  font-size: 10.8px;
+  font-weight: 800;
+  cursor: pointer;
+  text-align: center;
+  box-shadow: 1.5px 2px 0 rgba(42, 38, 34, 0.25);
+}
+
+.deviceCtaBtn:active {
+  transform: translate(1px, 1px);
+}
+
+.deviceCtaBtn[data-tone="warn"] {
+  background: #fff3d6;
+  color: #6b4910;
+}
+
+.deviceCtaBtn[data-tone="ok"] {
+  background: #e2f2d7;
+  color: #244019;
+}
+
+/* MIDDLE: Animated Tiny-Piece Sync Bridge */
+.syncBridge {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  color: #4f473f;
+}
+
+.bridgePill {
+  font-size: 8.4px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  text-align: center;
+  line-height: 1.2;
+  padding: 2.5px 6px;
+  border-radius: 999px;
+  border: 1.2px solid #d5cab9;
+  background: #fff;
+  color: #4f473f;
+}
+
+.bridgePill[data-tone="bad"] {
+  border-color: #a8402f;
+  background: #fce0dc;
+  color: #7c271b;
+}
+
+.bridgePill[data-tone="warn"] {
+  border-color: #b7852b;
+  background: #fff3d6;
+  color: #6b4910;
+}
+
+.bridgePill[data-tone="ok"] {
+  border-color: #244019;
+  background: #e2f2d7;
+  color: #244019;
+}
+
+.bridgeSvg {
+  display: block;
+  overflow: visible;
+}
+
+.bridgeSub {
+  font-size: 8.4px;
+  font-weight: 800;
+  text-align: center;
+  padding: 2px 6px;
+  border-radius: 999px;
+  border: 1.1px solid #e2d6c6;
+  background: #faf6ef;
+  color: #5b534a;
+  white-space: nowrap;
+}
+
+/* RIGHT: Sleek Smartphone Mockup */
+.phoneDevice {
+  border: 2.2px solid #2a2622;
+  border-radius: 24px;
+  background: #2a2622;
+  padding: 7px;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 3px 4px 0 #2a2622;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease;
+  cursor: pointer;
+}
+
+.phoneDevice[data-focus="true"] {
+  border-color: #244019;
+  box-shadow: 3px 4px 0 #244019;
+}
+
+.phoneNotch {
+  width: 54px;
+  height: 5px;
+  border-radius: 999px;
+  background: #4f4a44;
+  margin: 1px auto 6px;
+}
+
+.phoneScreen {
+  flex: 1;
+  background: #fff;
+  border-radius: 17px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.phoneStatusBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  padding: 5px 9px;
+  font-size: 9.4px;
+  font-weight: 800;
+  color: #2a2622;
+  background: #faf6ef;
+  border-bottom: 1.2px solid #e7ddd0;
+}
+
+.offlineBadge {
+  font-size: 8.6px;
+  font-weight: 800;
+  padding: 1.5px 6px;
+  border-radius: 999px;
+  border: 1.1px solid #2a2622;
+  background: #dfebf9;
+  color: #1e3568;
+  white-space: nowrap;
+}
+
+.offlineBadge[data-tone="bad"] {
+  border-color: #a8402f;
+  background: #fce0dc;
+  color: #7c271b;
+}
+
+.offlineBadge[data-tone="warn"] {
+  border-color: #b7852b;
+  background: #fff3d6;
+  color: #6b4910;
+}
+
+.offlineBadge[data-tone="sync"] {
+  border-color: #1e3568;
+  background: #dfebf9;
+  color: #1e3568;
+}
+
+.offlineBadge[data-tone="ok"] {
+  border-color: #244019;
+  background: #e2f2d7;
+  color: #244019;
+}
+
+.phoneBody {
+  flex: 1;
+  padding: 8px 9px 9px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  background: #fff;
+}
+
+.phoneFolderHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 10.4px;
+  color: #2a2622;
+}
+
+.phoneFolderHead span {
+  font-size: 9.2px;
+  font-weight: 700;
+  color: #6f665c;
+}
+
+.phoneFileList {
+  display: flex;
+  flex-direction: column;
+  gap: 4.5px;
+}
+
+.phoneFileRow {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 6px;
+  border-radius: 9px;
+  border: 1.2px solid #e2d6c6;
+  background: #fbfaf7;
+  cursor: pointer;
+  text-align: left;
+  transition: border-color 140ms ease, background-color 140ms ease, box-shadow 140ms ease;
+}
+
+.phoneFileRow[data-active="true"] {
+  border-color: #2a2622;
+  background: #fff;
+}
+
+.phoneFileRow[data-synced="true"] {
+  border-color: #244019;
+  background: #f5fbf0;
+  box-shadow: 1.5px 2px 0 #244019;
+}
+
+.fileBadgeSmall {
+  flex-shrink: 0;
+  font-size: 7.8px;
+  font-weight: 800;
+  padding: 2px 4.5px;
+  border-radius: 5px;
+  border: 1px solid #2a2622;
+}
+
+.phoneFileName {
+  flex: 1;
+  min-width: 0;
+  font-size: 9.8px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-weight: 700;
+  color: #2a2622;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.phoneSyncPill {
+  flex-shrink: 0;
+  font-size: 8.3px;
+  font-weight: 800;
+  padding: 1.5px 5.5px;
+  border-radius: 999px;
+  border: 1px solid #d5cab9;
+  background: #f5f0e7;
+  color: #5b534a;
+  white-space: nowrap;
+}
+
+.phoneSyncPill[data-tone="ok"] {
+  background: #e2f2d7;
+  border-color: #244019;
+  color: #244019;
+}
+
+.phoneSyncPill[data-tone="warn"] {
+  background: #fff3d6;
+  border-color: #b7852b;
+  color: #6b4910;
+}
+
+.phoneSyncPill[data-tone="sync"] {
+  background: #dfebf9;
+  border-color: #1e3568;
+  color: #1e3568;
+}
+
+.phoneSyncPill[data-tone="bad"] {
+  background: #fce0dc;
+  border-color: #a8402f;
+  color: #7c271b;
+}
+
+.phoneStatusBox {
+  margin-top: auto;
+  border: 1.4px solid #d5cab9;
+  border-radius: 10px;
+  background: #faf7f2;
+  padding: 7px 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-size: 9.4px;
+  line-height: 1.35;
+  color: #4f473f;
+}
+
+.phoneStatusBox b {
+  font-size: 9.8px;
+  color: #2a2622;
+}
+
+.phoneStatusBox[data-tone="bad"] {
+  border-color: #a8402f;
+  background: #fdf3f1;
+  color: #5b322b;
+}
+
+.phoneStatusBox[data-tone="bad"] b {
+  color: #7c271b;
+}
+
+.phoneStatusBox[data-tone="warn"] {
+  border-color: #b7852b;
+  background: #fff8e6;
+  color: #6b4910;
+}
+
+.phoneStatusBox[data-tone="sync"] {
+  border-color: #1e3568;
+  background: #eef5fd;
+  color: #1e3568;
+}
+
+.phoneStatusBox[data-tone="ok"] {
+  border-color: #244019;
+  background: #f5fbf0;
+  color: #244019;
+}
+
+.phoneReadyRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+}
+
+.tapHint {
+  font-size: 8.3px;
+  font-weight: 800;
+  padding: 1px 5px;
+  border-radius: 999px;
+  border: 1px solid #244019;
+  background: #e2f2d7;
+  color: #244019;
+}
+
+.phonePreviewLine {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 9px;
+  font-weight: 700;
+  color: #244019;
+}
+
+/* Compact footer strip: Benefits + Real Apps */
+.introFooterRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  gap: 10px;
+}
+
+.introMiniStrip {
+  border: 1.4px solid #e2d6c6;
+  border-radius: 12px;
+  background: #fbfaf7;
+  padding: 8px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.introMiniStrip small {
+  font-size: 9.5px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #6f665c;
+}
+
+.introPillGroup {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.introBenefitPill {
+  font-size: 10.4px;
+  font-weight: 700;
+  padding: 2.5px 8px;
+  border-radius: 999px;
+  border: 1.2px solid #2a2622;
+  background: #fff3d6;
+  color: #6b4910;
+}
+
+.introAppPill {
+  font-size: 10.4px;
+  font-weight: 800;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  padding: 2.5px 8px;
+  border-radius: 999px;
+  border: 1.2px solid #9bbbe8;
+  background: #dfebf9;
+  color: #1e3568;
+}
+
+.storyPills {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: nowrap;
+}
+
+.introBridge {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  border: 1.5px solid #2a2622;
+  background: #fff3d6;
+  font-size: 11.4px;
+  font-weight: 700;
+  color: #6b4910;
+}
+
+@media (max-width: 720px) {
+  .stageTopBar {
+    flex-wrap: wrap;
+  }
+  .grid2,
+  .grid4,
+  .pointerGrid,
+  .proConRow,
+  .storyboardGrid,
+  .qaGrid,
+  .storyStrip,
+  .dualDeviceGrid,
+  .introFooterRow {
+    grid-template-columns: 1fr;
+  }
+  .syncBridge {
+    flex-direction: row;
+    padding: 4px 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .modeBtn,
+  .shapeCard,
+  .pillCompact,
+  .qaCard {
+    transition: none;
+  }
+  .svg circle,
+  .statusDot {
+    animation: none;
+  }
+}

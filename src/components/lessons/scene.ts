@@ -86,6 +86,11 @@ export const ICONS: Record<string, string[]> = {
   clock: ["M12 3a9 9 0 1 0 0 18 9 9 0 1 0 0-18z", "M12 7v5l3 2"],
   layers: ["M12 3l9 5-9 5-9-5z", "M3 13l9 5 9-5"],
   route: ["M6 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM18 9a2 2 0 1 0 0-4 2 2 0 0 0 0 4z", "M8 17h6a3 3 0 0 0 0-6h-4a3 3 0 0 1 0-6h6"],
+  car: [
+    "M5 11l1.6-4.5A2 2 0 0 1 8.5 5h7a2 2 0 0 1 1.9 1.5L19 11",
+    "M3 11h18v6H3z",
+    "M6.5 17a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3zM17.5 17a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3z",
+  ],
 };
 
 interface Face {
@@ -326,6 +331,80 @@ function shapeCrowd(g: Element, x: number, y: number, s: number): Shape {
       el("circle", { cx: px, cy: py - 21 * k, r: 5 * k, fill: "#fff8ee", stroke: INK, "stroke-width": 1.4 }, people);
     }
   base.topY -= 34 * s;
+  return base;
+}
+function shapePeople(g: Element, x: number, y: number, s: number): Shape {
+  const W = 86 * s;
+  const H = 50 * s;
+  const base = shapePrism(g, x, boxTop(x, y - 12 * s, W, H), 12 * s, 12 * s);
+  base.faces.forEach((f) => f.el.setAttribute("data-plat", "1"));
+  const people = el("g", {}, g);
+  // 5 neatly spaced isometric riders (back 2 + front 3) so they read clearly instead of a noisy 16-dot clump.
+  const spots: Array<[number, number, string]> = [
+    [-0.28, -0.34, "#d3c3f0"],
+    [0.24, -0.32, "#f3d48a"],
+    [-0.44, 0.14, "#a6c0f0"],
+    [0.02, 0.2, "#b9dea0"],
+    [0.44, 0.08, "#f2b27e"],
+  ];
+  for (const [u, w, fill] of spots) {
+    const px = x + (u * W) / 2 - (w * W) / 2;
+    const py = y - 12 * s + (u * H) / 2 + (w * H) / 2;
+    const k = 1.45 * s;
+    el(
+      "rect",
+      {
+        x: px - 5.5 * k,
+        y: py - 16 * k,
+        width: 11 * k,
+        height: 16 * k,
+        rx: 5.5 * k,
+        fill,
+        stroke: INK,
+        "stroke-width": 1.5,
+      },
+      people,
+    );
+    el("circle", { cx: px, cy: py - 21.5 * k, r: 5.4 * k, fill: "#fff8ee", stroke: INK, "stroke-width": 1.5 }, people);
+  }
+  base.topY -= 36 * s;
+  return base;
+}
+function shapeCars(g: Element, x: number, y: number, s: number): Shape {
+  const W = 94 * s;
+  const H = 54 * s;
+  const base = shapePrism(g, x, boxTop(x, y - 12 * s, W, H), 12 * s, 12 * s);
+  base.faces.forEach((f) => f.el.setAttribute("data-plat", "1"));
+  const fleet = el("g", {}, g);
+  // 3 crisp isometric pastel cabs arranged cleanly on the platform (back-center + front-left + front-right).
+  const spots: Array<[number, number, string]> = [
+    [-0.1, -0.44, "#fff3d6"],
+    [-0.44, 0.14, "#dfebf9"],
+    [0.36, 0.06, "#e2f2d7"],
+  ];
+  for (const [u, w, bodyFill] of spots) {
+    const cx = x + (u * W) / 2 - (w * W) / 2;
+    const cy = y - 12 * s + (u * H) / 2 + (w * H) / 2;
+    const car = el("g", { transform: `translate(${cx},${cy}) scale(${s})` }, fleet);
+    // ground contact shadow
+    el("ellipse", { cx: 0, cy: 3, rx: 16, ry: 6, fill: "rgba(42,38,34,0.16)" }, car);
+    // chassis
+    el("rect", { x: -15, y: -10, width: 30, height: 12, rx: 4.5, fill: bodyFill, stroke: INK, "stroke-width": 1.6 }, car);
+    // cabin roof
+    el("path", { d: "M-9.5,-10 L-6.2,-17.5 Q-5.5,-19 -3.5,-19 L4.5,-19 Q6.5,-19 7.2,-17.5 L10,-10 Z", fill: bodyFill, stroke: INK, "stroke-width": 1.5, "stroke-linejoin": "round" }, car);
+    // windshield
+    el("path", { d: "M-6.8,-10.8 L-4.5,-16 L4.8,-16 L7,-10.8 Z", fill: "#b9cdf7", stroke: INK, "stroke-width": 1 }, car);
+    // subtle taxi/cab roof beacon
+    el("rect", { x: -2.5, y: -21.5, width: 5, height: 2.8, rx: 1.2, fill: "#f2b27e", stroke: INK, "stroke-width": 1 }, car);
+    // headlights
+    el("circle", { cx: 12.2, cy: -5, r: 1.6, fill: "#fff8ee", stroke: INK, "stroke-width": 0.9 }, car);
+    // wheels
+    el("circle", { cx: -8.5, cy: 2.2, r: 3.6, fill: "#3c3732", stroke: INK, "stroke-width": 1 }, car);
+    el("circle", { cx: -8.5, cy: 2.2, r: 1.3, fill: "#e6dfd5" }, car);
+    el("circle", { cx: 8.5, cy: 2.2, r: 3.6, fill: "#3c3732", stroke: INK, "stroke-width": 1 }, car);
+    el("circle", { cx: 8.5, cy: 2.2, r: 1.3, fill: "#e6dfd5" }, car);
+  }
+  base.topY -= 26 * s;
   return base;
 }
 function shapeLaptop(g: Element, x: number, y: number, s: number): Shape {
@@ -945,6 +1024,14 @@ export class LessonScene {
       shp = shapeCrowd(body, x, y, s);
       onTop = false;
       r = 72 * s;
+    } else if (n.shape === "people") {
+      shp = shapePeople(body, x, y, s);
+      onTop = false;
+      r = 70 * s;
+    } else if (n.shape === "cars") {
+      shp = shapeCars(body, x, y, s);
+      onTop = false;
+      r = 74 * s;
     } else if (n.shape === "laptop") {
       shp = shapeLaptop(body, x, y, s);
       onTop = false;

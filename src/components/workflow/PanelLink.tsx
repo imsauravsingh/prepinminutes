@@ -47,22 +47,25 @@ export function PanelLink({
         const c = getComputedStyle(n);
         return c.visibility === "visible" && Number(c.opacity) > 0.3;
       });
-      const spot = last ? seen.at(-1) : all[0];
+      const spot = last ? seen.at(-1) : (seen[0] ?? all[0]);
       const panel = host.querySelector<HTMLElement>("[data-comic-panel]");
       if (!spot || !panel || Number(spot.getAttribute("opacity") ?? 1) < 0.3) return setLine(null);
       const area = host.getBoundingClientRect();
       const a = spot.getBoundingClientRect();
       const b = panel.getBoundingClientRect();
+      if ((a.width === 0 && a.height === 0) || (b.width === 0 && b.height === 0)) return setLine(null);
       const side = b.left >= a.right - 4; // the panel is beside the picture; on a narrow box it is below it
       const inSvg = !!(spot as SVGElement).ownerSVGElement;
       const under = !inSvg && spot.hasAttribute("data-point-under");
+      const overAttr = !inSvg && (over || spot.hasAttribute("data-point-over"));
+      const overLift = Number(spot.getAttribute("data-point-over")) || 10;
       const frame = (spot as SVGElement).ownerSVGElement?.getBoundingClientRect();
       // Parts in the lower half leave downwards, the rest upwards, so the line never crosses a box.
       const low = !!frame && (a.top + a.bottom) / 2 > (frame.top + frame.bottom) / 2;
       const dot =
         side && !inSvg && under
           ? { x: (a.left + a.right) / 2, y: a.bottom }
-          : side && !inSvg && over
+          : side && !inSvg && overAttr
             ? { x: (a.left + a.right) / 2, y: a.top }
             : side && !inSvg
               ? { x: a.right, y: (a.top + a.bottom) / 2 }
@@ -97,10 +100,11 @@ export function PanelLink({
         const dotTop = { x: (a.left + a.right) / 2, y: a.top };
         next.dot = rel(dotTop);
         next.via = { y: rel({ x: 0, y: run }).y, x: next.join.x - 14 };
-      } else if (side && over && !inSvg) next.via = { y: next.dot.y - 10, x: next.join.x - 14 };
+      } else if (side && overAttr && !inSvg) next.via = { y: next.dot.y - overLift, x: next.join.x - 14 };
       else if (side && !inSvg) next.join = { x: next.join.x, y: next.dot.y };
       else if (side) {
-        const run = frame ? (low ? frame.bottom - 12 : frame.top + 12) : a.top - 30;
+        // Route horizontally completely outside the SVG frame (never cutting across inner boxes, pills, or labels).
+        const run = frame ? (low ? frame.bottom + 8 : frame.top - 8) : a.top - 30;
         const y = rel({ x: 0, y: run }).y;
         next.via = { y: low ? Math.max(y, next.dot.y + 8) : Math.min(y, next.dot.y - 8), x: next.join.x - 14 };
       }

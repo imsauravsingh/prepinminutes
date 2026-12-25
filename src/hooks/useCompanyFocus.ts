@@ -12,6 +12,32 @@ import { backendApi, type CompanyFocusResponse } from "@/lib/api-client";
 export type CompanyFocus = CompanyFocusResponse;
 
 const CACHE_PREFIX = "pim_company_focus_";
+const FOCUS_FRESH_MS = 10 * 60 * 1000;
+const focusMemory = new Map<string, { data: CompanyFocus; fetchedAt: number }>();
+const focusInflight = new Map<string, Promise<CompanyFocus | null>>();
+
+function fetchCompanyFocusShared(key: string): Promise<CompanyFocus | null> {
+  const existing = focusInflight.get(key);
+  if (existing) return existing;
+  const cacheKey = `${CACHE_PREFIX}${key.toLowerCase()}`;
+  const req = backendApi
+    .getCompanyFocus(key.split(","))
+    .then((res) => {
+      const valid = validFocus(res);
+      if (!valid) return null;
+      focusMemory.set(key, { data: valid, fetchedAt: Date.now() });
+      try {
+        localStorage.setItem(cacheKey, JSON.stringify(valid));
+      } catch {}
+      return valid;
+    })
+    .catch(() => null)
+    .finally(() => {
+      focusInflight.delete(key);
+    });
+  focusInflight.set(key, req);
+  return req;
+}
 
 /** "Google", "Google and Amazon", "Google, Amazon and Stripe". */
 export function joinNames(names: string[]) {
@@ -41,8 +67,9 @@ function readCachedFocus(key: string): CompanyFocus | null {
 
 export function useCompanyFocus(names: string[]) {
   const key = names.join(",");
-  // Saved answer for these companies, read straight away so pages don't wait (refreshed below).
-  const [initial] = useState(() => readCachedFocus(key));
+  const mem = key ? focusMemory.get(key) : undefined;
+  // Saved answer for these companies, read straight away so pages don't wait.
+  const [initial] = useState(() => mem?.data ?? readCachedFocus(key));
   const [focus, setFocus] = useState<CompanyFocus | null>(initial);
   const [loadedKey, setLoadedKey] = useState<string | null>(initial ? key : null);
 
@@ -50,7 +77,19 @@ export function useCompanyFocus(names: string[]) {
     if (!key) return;
     let alive = true;
     const cacheKey = `${CACHE_PREFIX}${key.toLowerCase()}`;
-    // Show the saved answer straight away, then refresh it in the background.
+    const memEntry = focusMemory.get(key);
+    if (memEntry && Date.now() - memEntry.fetchedAt < FOCUS_FRESH_MS) {
+      Promise.resolve().then(() => {
+        if (!alive) return;
+        setFocus(memEntry.data);
+        setLoadedKey(key);
+      });
+      return () => {
+        alive = false;
+      };
+    }
+
+    // Show the saved answer straight away, then refresh once in the background (deduplicated).
     let hadCache = false;
     try {
       const raw = localStorage.getItem(cacheKey);
@@ -65,22 +104,11 @@ export function useCompanyFocus(names: string[]) {
         });
       }
     } catch {}
-    backendApi
-      .getCompanyFocus(key.split(","))
-      .then((res) => {
+    fetchCompanyFocusShared(key)
+      .then((valid) => {
         if (!alive) return;
-        const valid = validFocus(res);
-        if (!valid) {
-          if (!hadCache) setFocus(null);
-          return;
-        }
-        setFocus(valid);
-        try {
-          localStorage.setItem(cacheKey, JSON.stringify(valid));
-        } catch {}
-      })
-      .catch(() => {
-        if (alive && !hadCache) setFocus(null);
+        if (valid) setFocus(valid);
+        else if (!hadCache) setFocus(null);
       })
       .finally(() => alive && setLoadedKey(key));
     return () => {

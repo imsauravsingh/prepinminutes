@@ -1,12 +1,18 @@
-import type { ExchangeDiagram, Lesson, LessonStep } from "@/components/lessons/types";
+import type { Lesson, LessonStep } from "@/components/lessons/types";
 import type { LiveSim, TraceSim } from "@/components/sim/types";
 
 /*
- * SLA, SLO, SLI, Tail Latency & Error Budgets. The candidate leaves able to separate SLI, SLO and SLA, pick SLIs users feel and say
- * where to measure them, explain why the mean hides the tail and why percentiles cannot be averaged, compute fan-out tail
- * amplification and the cost of hedging, do error budget maths, alert on burn rate over two windows, and state the policy at zero budget.
- * Engines per step (owner's pattern): 1 overview · 2 exchanges + columns · 3 exchanges + explain · 4 PrepSim trace ·
- * 5 simChapters (trace, live) · 6 PrepSim trace · 7 PrepCompare · 8 exchanges + explain recap.
+ * SLA, SLO, SLI, Tail Latency & Error Budgets.
+ * Core-concepts-first 6-step fresher-friendly blueprint:
+ *   1 SLI, SLO & SLA · Side-by-side overview of SLI (Measure), SLO (Target), and SLA (Contract)
+ *   2 Good SLIs      · Availability (4xx excluded), Latency & Freshness, Throughput (QPS), and Where to Measure
+ *   3 Tail Latency   · Mean lies (p99), Merging histograms across hosts, Fan-out (1 − 0.99^N), and Request Hedging
+ *   4 Error Budgets  · Budget math (99.9%–99.999%), Dual-window burn-rate alerts, Blip vs outage, and Freeze policy
+ *   5 Choose         · Real budget decisions (80% left, 0% left, 1× slow burn, 99.99% SLA ask)
+ *   6 Interview      · Interactive whiteboard Q&As covering SLI/SLO/SLA, p99 vs Mean, Error Budgets, and Fan-out/Hedging
+ *
+ * Preserved exports:
+ *   REQUESTS, HOST_A, HOST_B, PERCENTILE_SIM, TAIL_TRACE, HEDGE_SIM, BUDGET, BUDGET_SIM.
  * All numbers are illustrative.
  */
 const base = (s: Omit<LessonStep, "show" | "metrics"> & Partial<Pick<LessonStep, "show" | "metrics">>): LessonStep => ({
@@ -15,9 +21,18 @@ const base = (s: Omit<LessonStep, "show" | "metrics"> & Partial<Pick<LessonStep,
   ...s,
 });
 
-/** Step 4. 100 checkout requests: 98 at 100 ms, 2 at 3,000 ms. Two hosts with the histograms below. Percentiles use nearest rank. */
+const rpCard = (kind: "what" | "why" | "good" | "bad" | "tip", label: string, body: string) =>
+  `<div class="rp-card" data-kind="${kind}"><small>${label}</small>${body}</div>`;
+const rpFlow = (left: string, right: string, tone: "ok" | "bad" | "warn" | "info" = "info") =>
+  `<div class="rp-flow"><code>${left}</code><span aria-hidden="true">→</span><code${
+    tone === "ok" || tone === "bad" || tone === "warn" ? ` class="rp-out-${tone}"` : ""
+  }>${right}</code></div>`;
+const rpPill = (text: string, tone: "ok" | "bad" | "warn" | "info" = "info") =>
+  `<span class="rp-pill" data-tone="${tone}">${text}</span>`;
+
+/** Preserved data: 100 checkout requests (98 at 100 ms, 2 at 3,000 ms). Percentiles use nearest rank. */
 export const REQUESTS = { fast: { ms: 100, n: 98 }, slow: { ms: 3000, n: 2 } };
-/** Each host as [latency in ms, request count] buckets. Host A has 900 requests (p99 400 ms), host B 100 (p99 2,000 ms). */
+/** Preserved data: [latency in ms, request count] buckets. Host A has 900 requests (p99 400 ms), Host B 100 (p99 2,000 ms). */
 export const HOST_A: [number, number][] = [
   [100, 800],
   [400, 91],
@@ -89,7 +104,7 @@ export const PERCENTILE_SIM: TraceSim = {
   ],
 };
 
-/** Step 5, chapter 1. Share of pages that hit at least one slow call: 1 - 0.99^N. */
+/** Preserved sim: share of pages that hit at least one slow call: 1 - 0.99^N. */
 export const TAIL_TRACE: TraceSim = {
   v: 1,
   kind: "trace",
@@ -127,7 +142,7 @@ export const TAIL_TRACE: TraceSim = {
   ],
 };
 
-/** Step 5, chapter 2. Per 100 calls: hedging off = 99 fast + 1 slow. On = 95 fast, 4.99 hedged (fast copy wins), 0.01 both copies slow. */
+/** Preserved sim: per 100 calls, hedging off = 99 fast + 1 slow. On = 95 fast, 4.99 hedged (fast copy wins), 0.01 both slow. */
 export const HEDGE_SIM: LiveSim = {
   v: 1,
   kind: "live",
@@ -170,7 +185,7 @@ export const HEDGE_SIM: LiveSim = {
   ],
 };
 
-/** Step 6. 30 days = 720 h, 10,000,000 requests. Budget = (1 - SLO) × requests. */
+/** Preserved data: 30 days = 720 h, 10,000,000 requests. Budget = (1 - SLO) × requests. */
 export const BUDGET = { requests: 10_000_000, days: 30 };
 
 export const BUDGET_SIM: TraceSim = {
@@ -235,498 +250,689 @@ export const BUDGET_SIM: TraceSim = {
   ],
 };
 
-/** Message diagrams reused across steps. */
-const exchanges = {
-  sli: {
-    name: "Measure one SLI",
-    caller: "Monitoring",
-    service: "Checkout request log",
-    messages: [
-      { direction: "send", label: "Count valid POST /checkout: 10,000,000 in 30 days" },
-      { direction: "receive", label: "Good = non-5xx in under 300 ms: 9,990,000, so SLI = 99.9%" },
-    ],
-    takeaway: "An SLI is good events over valid events. The SLO is the target for it; the SLA is the contract behind it.",
-  },
-  sla: {
-    name: "SLO against SLA",
-    caller: "Customer contract",
-    service: "Checkout team",
-    messages: [
-      { direction: "send", label: "SLA: 99.5% monthly, credits if missed" },
-      { direction: "receive", label: "Internal SLO: 99.9%, so the team reacts before any credit is owed" },
-    ],
-    takeaway: "Keep the SLO stricter than the SLA. Breach the SLO and you fix things; breach the SLA and you pay.",
-  },
-  client: {
-    name: "Measure at the client",
-    caller: "Browser",
-    service: "Checkout",
-    messages: [
-      { direction: "send", label: "POST /checkout, timer starts" },
-      { direction: "receive", label: "Reply after network and retries: this is what the user felt" },
-    ],
-    takeaway: "Closest to the user, so it sees network and retries. Noisier, and needs a client SDK.",
-  },
-  lb: {
-    name: "Measure at the load balancer",
-    caller: "Load balancer",
-    service: "Checkout",
-    messages: [
-      { direction: "send", label: "Forward request, timer running" },
-      { direction: "receive", label: "Reply or 502 when no server answers" },
-    ],
-    takeaway: "A good default: it sees every request, including those a server never received.",
-  },
-  server: {
-    name: "Measure at the server",
-    caller: "Checkout server",
-    service: "Server metrics",
-    messages: [
-      { direction: "send", label: "Handler finishes, record duration" },
-      { direction: "receive", label: "Sees only requests it accepted, not queue time or drops" },
-    ],
-    takeaway: "Easy and detailed, but it misses queueing before the handler and requests it dropped.",
-  },
-} satisfies Record<string, ExchangeDiagram>;
-
-const recapDiagrams: ExchangeDiagram[] = [
-  {
-    name: "Final design: measure, merge, alert",
-    wide: true,
-    topology: {
-      width: 600,
-      height: 220,
-      nodes: [
-        [60, 60, "Client"],
-        [230, 60, "Load balancer", "measures the SLI"],
-        [400, 60, "Checkout"],
-        [400, 170, "100 backends", "1% slow each"],
-        [230, 170, "SLI pipeline", "histograms"],
-      ],
-      edges: [
-        [0, 1, "checkout"],
-        [1, 2, "request"],
-        [2, 3, "100 calls"],
-        [1, 4, "log", true],
-      ],
-      description:
-        "Checkout calls 100 backends per page. The load balancer logs every request to the SLI pipeline, which merges histograms and computes good over valid events.",
-    },
-    takeaway: "Measure where every request is seen, merge histograms, and compare the SLI with the SLO.",
-  },
-  {
-    name: "Hedged fan-out",
-    topology: {
-      nodes: [
-        [65, 35, "Checkout"],
-        [282, 35, "Backend A", "slow copy"],
-        [65, 140, "Backend B", "duplicate"],
-      ],
-      edges: [
-        [0, 1, "call"],
-        [0, 2, "hedge"],
-      ],
-      description:
-        "Checkout calls Backend A. If A has not answered by the p95 time, it sends a duplicate to Backend B and takes the first reply.",
-    },
-    takeaway: "Hedging costs about 5% extra load. Only hedge reads that are safe to repeat.",
-  },
-  {
-    name: "Burn-rate alert",
-    topology: {
-      nodes: [
-        [65, 35, "Error rate"],
-        [282, 35, "Alert rule"],
-        [282, 140, "Page"],
-      ],
-      edges: [
-        [0, 1, "both windows"],
-        [1, 2, "both high"],
-      ],
-      description:
-        "The rule reads the error rate over a long and a short window. It pages only when both show the same high burn rate.",
-    },
-    takeaway: "Long window for significance, short window to clear fast. 14.4x over 1 h and 6x over 6 h both page.",
-  },
-];
-
-const OVERVIEW = base({
-  short: "Start here",
-  tag: "PROBLEM",
-  title: "Checkout feels slow, the dashboard looks fine",
-  overview: {
-    title: "Which number tells you checkout is hurting users?",
-    context:
-      "Some customers say checkout hangs, yet the dashboard shows a healthy average. Ask what users feel, what the number hides, and what you will do when it goes wrong. Every number here is illustrative.",
-    options: [
-      {
-        name: "Average latency",
-        interaction: "Add up all request times and divide.",
-        useWhen: "A rough trend line over time.",
-        poorFit: "Judging user pain: a few slow requests barely move it.",
-        example: "98 requests at 100 ms and 2 at 3,000 ms average 158 ms.",
-        benefit: "Cheap and easy to graph.",
-        cost: "It hides the slowest users.",
-        limitation: "Cannot show who waited 3,000 ms.",
-      },
-      {
-        name: "Maximum latency",
-        interaction: "Take the single slowest request.",
-        useWhen: "Hunting one extreme outlier.",
-        poorFit: "A target: one freak request ruins it.",
-        example: "One request stuck for 30 s sets the max.",
-        benefit: "Never misses the worst case.",
-        cost: "Dominated by noise.",
-        limitation: "Says nothing about how many users suffered.",
-      },
-      {
-        name: "p99 latency",
-        interaction: "Sort the requests and read the 99th percentile.",
-        useWhen: "Setting a latency target users can feel.",
-        poorFit: "Combining hosts by averaging their p99s.",
-        example: "In the same 100 requests, p99 is 3,000 ms.",
-        benefit: "Shows the slow tail a user can hit.",
-        cost: "Needs histograms to merge across hosts.",
-        limitation: "Cannot be averaged between hosts.",
-      },
-      {
-        name: "Error rate",
-        interaction: "Share of valid requests that fail.",
-        useWhen: "Judging availability.",
-        poorFit: "Slow but successful requests.",
-        example: "10,000 failed of 10,000,000 is 0.1%.",
-        benefit: "Simple and maps to a budget.",
-        cost: "Blind to slowness.",
-        limitation: "A reply after 3,000 ms still counts as success.",
-      },
-    ],
-    stages: [
-      { label: "SLI", summary: "Good events over valid events, as users feel them." },
-      { label: "SLO", summary: "A target and a window, such as 99.9% over 30 days." },
-      { label: "Alert", summary: "Page on burn rate over two windows." },
-      { label: "Policy", summary: "What changes when the budget runs out." },
-    ],
-    comparisons: [
-      {
-        label: "Mean against tail",
-        question: "Does the number show the slowest users?",
-        cases: [
-          {
-            situation: "The dashboard says the mean is 158 ms.",
-            choice: "Do not trust it alone",
-            path: ["Mean 158 ms", "Look at p99", "p99 is 3,000 ms"],
-            benefit: "Shows the tail the mean hid.",
-            cost: "Needs percentile or histogram metrics.",
-          },
-          {
-            situation: "Checkout returns 500 for 1 request in 1,000.",
-            choice: "Track an error-rate SLI",
-            path: ["Count failures", "Divide by valid", "Compare with SLO"],
-            benefit: "Maps straight onto an error budget.",
-            cost: "Needs a clear rule for what counts as valid.",
-          },
-        ],
-        exercise: {
-          prompt: "Average latency is 158 ms, so why are users complaining?",
-          choices: [
-            {
-              label: "A small share of requests take 3,000 ms",
-              consequence: "Correct. The mean averages them away. p99 shows 3,000 ms and points at the tail.",
-            },
-            {
-              label: "Their network is slow",
-              consequence: "Possible, but that does not explain why the dashboard hides it. Check the percentiles first.",
-            },
-            {
-              label: "The mean must be wrong",
-              consequence: "The mean is correct: 158 ms. It simply answers a different question from the one users ask.",
-            },
-          ],
-        },
-      },
-    ],
-  },
-  text: [
-    "98 requests take 100 ms and 2 take 3,000 ms. The <b>mean is 158 ms</b> and looks fine, but the <b>p99 is 3,000 ms</b>. Choose what you measure first, then a target and an alert.",
-    "The path: pick an <b>SLI</b>, set an <b>SLO</b>, alert on <b>burn rate</b>, and agree a <b>policy</b> for when the budget is gone.",
-  ],
-  metrics: { target: ["—"], tail: ["Mean 158 ms"], budget: ["—"] },
-  learned: 0,
-});
-
 export const latencyThroughputSlosLesson: Lesson = {
   slug: "latency-throughput-slos",
   title: "SLA, SLO, SLI, Tail Latency & Error Budgets",
-  subtitle: "Pick numbers users feel, set a target, read the tail, spend an error budget and alert on how fast it burns.",
+  subtitle: "Measure what users feel, read the slow tail instead of averages, spend error budgets wisely, and alert on burn rate.",
   level: "Intermediate",
   minutes: 14,
-  nodes: [
-    { id: "checkout", label: "Checkout", shape: "hex", color: "client", icon: "server", u: 0, v: 5, size: 1.0 },
-    { id: "backends", label: "100 backends", shape: "hex", color: "server", icon: "server", u: 6, v: 5, size: 0.85 },
-  ],
-  links: [{ a: "checkout", b: "backends" }],
-  metricsSpec: [
-    { id: "target", label: "Target", icon: "gauge" },
-    { id: "tail", label: "Tail", icon: "timer" },
-    { id: "budget", label: "Budget", icon: "alert" },
-  ],
+  noLegend: true,
+  nodes: [],
+  links: [],
+  metricsSpec: [],
   learn: [
-    "Separate SLI, SLO and SLA and pick SLIs users feel",
-    "Say why the mean hides the tail and why percentiles cannot be averaged",
-    "Compute tail amplification under fan-out and name the fixes with their cost",
-    "Do error budget maths in time and in requests",
-    "Alert on burn rate over two windows and state the policy at zero budget",
-    "Choose a response for a given budget situation",
+    "Separate SLI (Service Level Indicator), SLO (Service Level Objective), and SLA (Service Level Agreement)",
+    "Pick user-facing SLIs for availability, latency, freshness, and throughput — QPS (Queries Per Second) / RPS (Requests Per Second)",
+    "Explain why average latency lies and why you merge histograms instead of averaging p99 (99th percentile) values",
+    "Compute fan-out tail amplification (1 − 0.99^N) and hedge safe reads at ~5% extra load",
+    "Calculate monthly error budgets (43.2 min, 4.32 min, ~26 s) and dual-window burn-rate alerts",
+    "Choose the right release or paging action for any remaining error budget",
   ],
   steps: [
-    OVERVIEW,
     base({
-      short: "SLI, SLO, SLA",
-      tag: "TECHNIQUE",
-      title: "Measure it, aim at it, promise it",
-      exchanges: [exchanges.sli, exchanges.sla],
-      board: {
-        mode: "columns",
-        prompt: "Three words, four questions each",
-        columns: [
-          { id: "sli", label: "SLI" },
-          { id: "slo", label: "SLO" },
-          { id: "sla", label: "SLA" },
-        ],
-        cards: [
-          { id: "sli1", text: "Good events ÷ valid events", col: "sli" },
-          { id: "sli2", text: "Engineering measures it", col: "sli" },
-          { id: "sli3", text: "Nothing, it is a number", col: "sli" },
-          { id: "sli4", text: "A raw measurement, no target", col: "sli" },
-          { id: "slo1", text: "Target plus window: 99.9% in 30 days", col: "slo" },
-          { id: "slo2", text: "Product and engineering agree it", col: "slo" },
-          { id: "slo3", text: "Budget burns, risky releases slow", col: "slo" },
-          { id: "slo4", text: "Stricter than the SLA", col: "slo" },
-          { id: "sla1", text: "Customer contract: 99.5% plus penalty", col: "sla" },
-          { id: "sla2", text: "Business and legal own it", col: "sla" },
-          { id: "sla3", text: "Credits or refunds are owed", col: "sla" },
-          { id: "sla4", text: "Looser than the SLO", col: "sla" },
-        ],
-        compare: {
-          rows: ["Definition", "Owner", "If missed", "How tight"],
-          reveal: true,
-          guided: true,
-          notes: [
-            "Checkout SLI: valid POST /checkout that return non-5xx in under 300 ms, divided by all valid POST /checkout.",
-            "Different teams own different parts. Engineers measure, product chooses the target, the business signs the contract.",
-            "Missing the SLO is an internal signal. Missing the SLA costs money.",
-            "Aim tighter than you promise, so you react before a customer is owed anything.",
-          ],
-          summary: {
-            title: "Say the difference",
-            points: [
-              "SLI: what you measure. SLO: the target for it. SLA: the contract if you miss.",
-              "The SLA is looser than the SLO so you have room to react.",
-              "Checkout example: SLO 99.9% over 30 days, SLA 99.5% with credits.",
-            ],
+      short: "SLI, SLO & SLA",
+      tag: "PROBLEM",
+      title: "Measure it, aim at it, promise it: SLI vs SLO vs SLA",
+      scene: {
+        kind: "slo-pillars",
+        fill: true,
+        expand: true,
+        promoteMoment: true,
+        sectionLabel: "SLI, SLO & SLA",
+        moments: [
+          {
+            label: "1 · SLI (Measure)",
+            html: true,
+            text:
+              rpPill("Raw measurement · No target", "info") +
+              rpFlow("Good requests ÷ Valid requests", "e.g. 9,990,000 ÷ 10,000,000 = 99.9%", "ok") +
+              rpCard(
+                "tip",
+                "Think of it like…",
+                "The <b>speedometer on your car dashboard</b> — it simply reads out how fast you are going right now, without telling you whether you are breaking the speed limit!",
+              ) +
+              rpCard(
+                "what",
+                "What an SLI is",
+                "A <b>Service Level Indicator (SLI)</b> is a real number engineering measures from user traffic: <code>good events ÷ valid events</code>. For checkout, it might be the share of valid <code>POST /checkout</code> requests that return non-<code>5xx</code> (no Server Errors) in under 300 ms.",
+              ) +
+              rpCard(
+                "why",
+                "Why it comes first",
+                "If you measure CPU (Central Processing Unit) instead of what shoppers actually feel, your dashboard can stay green while customers stare at a spinning wheel.",
+              ),
           },
-        },
+          {
+            label: "2 · SLO (Target)",
+            html: true,
+            text:
+              rpPill("Internal goal + time window", "ok") +
+              rpFlow("Checkout SLI target", "99.9% over 30 days", "ok") +
+              rpCard(
+                "tip",
+                "Think of it like…",
+                "Your <b>personal alarm set for 7:45 AM</b> so you reach an 8:30 AM flight with plenty of buffer — if you miss it, nobody fines you, but you immediately speed up!",
+              ) +
+              rpCard(
+                "what",
+                "What an SLO is",
+                "A <b>Service Level Objective (SLO)</b> pairs an <b>SLI (Service Level Indicator)</b> with a clear target and rolling window — such as <b>99.9% over 30 days</b>. Product and engineering agree on it together.",
+              ) +
+              rpCard(
+                "good",
+                "Big win",
+                "Keep your internal <b>SLO (Service Level Objective)</b> <b>stricter than your external SLA (Service Level Agreement)</b> (for example, 99.9% SLO vs 99.5% SLA) so your team reacts long before any customer contract is broken.",
+              ),
+          },
+          {
+            label: "3 · SLA (Contract)",
+            html: true,
+            text:
+              rpPill("Customer promise · Costs money", "bad") +
+              rpFlow("Miss 99.5% monthly SLA", "Refunds or service credits owed", "bad") +
+              rpCard(
+                "tip",
+                "Think of it like…",
+                "A <b>pizza shop's “30 minutes or it's free” guarantee</b> — it is looser than the kitchen's internal 20-minute goal, because breaking this promise costs real cash!",
+              ) +
+              rpCard(
+                "what",
+                "What an SLA is",
+                "A <b>Service Level Agreement (SLA)</b> is a legal contract owned by business and legal teams. It sets a looser floor — like <b>99.5% monthly</b> — with credits or refunds if you drop below it.",
+              ) +
+              rpCard(
+                "bad",
+                "Common fresher trap",
+                "Never set your <b>SLA (Service Level Agreement)</b> equal to your <b>SLO (Service Level Objective)</b>! If both are 99.9%, the very first minute you slip on your internal goal you already owe customers money.",
+              ),
+          },
+        ],
       },
-      text: [
-        "An <b>SLI</b> is a measurement: good events divided by valid events. An <b>SLO</b> is a target for it plus a time window. An <b>SLA</b> is the customer contract with a penalty, and it is <b>looser</b> than the SLO.",
-        "Open <b>Comparison table</b> and reveal each row. Checkout example: 99.9% of valid POST /checkout return non-5xx in under 300 ms over 30 days; the SLA is 99.5% with credits.",
-      ],
+      text: ["Click each pillar to see how SLI (Service Level Indicator), SLO (Service Level Objective), and SLA (Service Level Agreement) fit together."],
       learned: 1,
-      metrics: { target: ["99.9% / 30 d"], tail: ["—"], budget: ["—"] },
     }),
+
     base({
-      short: "Pick SLIs",
+      short: "Good SLIs",
       tag: "TECHNIQUE",
-      title: "What do users feel, and where do you measure it?",
-      exchanges: [exchanges.client, exchanges.lb, exchanges.server],
-      explain: [
-        {
-          label: "Availability",
-          question: "Which requests count as good for checkout?",
-          example: "10,000,000 valid POST /checkout in 30 days; some return 200, some 503, some 400.",
-          reasoning:
-            "Good = a non-5xx reply. Count 4xx from bad user input as valid but not failures, otherwise a typo burns your budget. 9,990,000 non-5xx of 10,000,000 gives 99.9% availability. Step 2 combined this with the 300 ms rule into one SLI; here they are scored as separate SLIs.",
-        },
-        {
-          label: "Latency",
-          question: "How do you turn speed into a good/valid ratio?",
-          example: "A reply in 280 ms and one in 3,000 ms are both non-5xx.",
-          reasoning:
-            "Use a threshold: a request is good if it finishes in under 300 ms. Then the SLI is the share under 300 ms, which is the same shape as availability and works with an error budget.",
-        },
-        {
-          label: "Freshness",
-          question: "Is a fast, successful checkout good if the order is missing?",
-          example: "The user pays, then opens order history and the order is not there.",
-          reasoning:
-            "No. Add a freshness SLI: the share of orders visible in history within 5 seconds. Users feel stale data even when every call returned 200.",
-        },
-        {
-          label: "Where to measure",
-          question: "Client, load balancer or server?",
-          example: "The server sees only requests it accepted. A dropped request never reaches its metrics.",
-          reasoning:
-            "Open Message diagram for all three. The client sees network time and retries, closest to the user but noisy. The server misses queueing and drops. The load balancer is a practical default: it sees every request, and you add client data for the full picture.",
-        },
-      ],
-      text: [
-        "Pick SLIs that <b>users feel</b>: availability, latency under a threshold, and freshness. Each is good events over valid events.",
-        "Open <b>Worked example</b> and read the four cards. The <b>measurement point</b> matters because each point misses something.",
-      ],
-      learned: 1,
-      metrics: { target: ["3 SLIs"], tail: ["Under 300 ms"], budget: ["—"] },
-    }),
-    base({
-      short: "Tail",
-      tag: "TECHNIQUE",
-      title: "Why the mean hides the tail",
-      sim: PERCENTILE_SIM,
-      text: [
-        "Follow one set of checkout requests through <b>8 frames</b>. Press the arrow to step through them. Frames 1 to 4 compare the mean (158 ms) with p50, p95 and p99. Frames 5 to 8 compare two hosts.",
-        "Watch frames 6 and 7. Averaging per-host p99 values gives a wrong answer, and so does a traffic-weighted average. You need the <b>histograms</b>, or raw counts, to merge. Numbers are illustrative.",
-      ],
+      title: "Pick metrics users actually feel — and measure them in the right place",
+      scene: {
+        kind: "slo-metrics",
+        fill: true,
+        expand: true,
+        promoteMoment: true,
+        sectionLabel: "Good SLIs & throughput",
+        moments: [
+          {
+            label: "1 · Availability",
+            html: true,
+            text:
+              rpPill("Exclude 4xx (Client Errors)!", "ok") +
+              rpFlow("9,990,000 non-5xx (Server Errors) ÷ 10,000,000 valid", "99.9% availability", "ok") +
+              rpCard(
+                "tip",
+                "Think of it like…",
+                "Grading a <b>coffee shop on whether the espresso machine works</b> — if a customer asks for a hamburger (a client typo), that shouldn't count as the coffee shop being broken!",
+              ) +
+              rpCard(
+                "what",
+                "How to count good vs valid",
+                "Count <code>5xx</code> (<b>Server Errors</b>) as failures, and count <code>4xx</code> (<b>Client Errors</b>, like bad user input) as valid non-failures (or exclude malformed traffic) so a typo or bot never burns your error budget.",
+              ) +
+              rpCard(
+                "bad",
+                "Watch out",
+                "Availability alone is blind to slowness — a checkout page that returns <code>200 OK</code> after 3,000 ms still counts as “available” unless you also track latency.",
+              ),
+          },
+          {
+            label: "2 · Latency & Freshness",
+            html: true,
+            text:
+              rpPill("Threshold ratios · User pain", "info") +
+              rpFlow("Reply &lt; 300 ms · Order visible &lt; 5 s", "Same good ÷ valid shape", "ok") +
+              rpCard(
+                "tip",
+                "Think of it like…",
+                "Not just getting your burger (availability), but getting it <b>hot in under 5 minutes</b> (<i>latency</i>) and seeing your receipt appear on the pickup screen right away (<i>freshness</i>)!",
+              ) +
+              rpCard(
+                "what",
+                "Turn speed & data age into SLIs",
+                "Pick a clear user threshold: <b>Latency SLI (Service Level Indicator)</b> = share of valid checkouts finishing in <b>under 300 ms</b>. <b>Freshness SLI</b> = share of paid orders visible in order history <b>within 5 seconds</b>.",
+              ) +
+              rpCard(
+                "good",
+                "Big win",
+                "Expressing latency and freshness as <code>good ÷ valid</code> ratios means they plug straight into the exact same error-budget math as availability.",
+              ),
+          },
+          {
+            label: "3 · Throughput (QPS)",
+            html: true,
+            text:
+              rpPill("Capacity · QPS / RPS", "warn") +
+              rpFlow("Traffic nears max QPS", "Queues grow → Tail latency spikes!", "bad") +
+              rpCard(
+                "tip",
+                "Think of it like…",
+                "A <b>highway's cars-per-hour vs your trip time</b> — <i>throughput</i> (<code>QPS</code>, Queries Per Second, or <code>RPS</code>, Requests Per Second) is how many cars cross the tollbooth each second, while <i>latency</i> is how long one car waits!",
+              ) +
+              rpCard(
+                "what",
+                "How throughput connects to latency",
+                "<b>Throughput</b> measures volume — <b>RPS (Requests Per Second)</b> or <b>QPS (Queries Per Second)</b>. Usually you don't set an <b>SLO (Service Level Objective)</b> on QPS (you don't control how many shoppers arrive), but you track it alongside latency because pushing near 100% capacity causes queues to back up and <b>p99 (99th percentile, the slowest 1% of requests)</b> to explode.",
+              ) +
+              rpCard(
+                "why",
+                "Why interviewers ask both",
+                "A system can have high throughput (10,000 QPS) with terrible latency (batching everything), or low latency at 5 QPS that melts at 500 QPS. Always state latency <i>at</i> a target QPS.",
+              ),
+          },
+          {
+            label: "4 · Where to Measure",
+            html: true,
+            text:
+              rpPill("Load Balancer = default", "ok") +
+              rpFlow("Browser (noisy) · LB (Load Balancer) · Server (misses drops)", "Start at Load Balancer", "ok") +
+              rpCard(
+                "tip",
+                "Think of it like…",
+                "Timing a restaurant from the <b>front host stand (Load Balancer)</b> instead of only timing the kitchen stove (Server) — the stove never sees customers who walked out because the waiting line was full!",
+              ) +
+              rpCard(
+                "what",
+                "Compare the 3 measurement points",
+                "<b>Server logs</b> are easy, but miss queue waits and dropped connections. <b>Browser / client SDKs (Software Development Kits)</b> capture real network time and retries, but are noisy and harder to ship. The <b>Load Balancer (LB)</b> is the practical default because it sees every request, including <code>502</code> (<b>Bad Gateway</b> — backend crash) drops.",
+              ) +
+              rpCard(
+                "good",
+                "Best practice",
+                "Measure your primary <b>SLO (Service Level Objective)</b> at the <b>Load Balancer (LB)</b>, and pair it with client-side metrics — <b>Real User Monitoring (RUM)</b> — to spot mobile network or <b>DNS (Domain Name System)</b> issues.",
+              ),
+          },
+        ],
+      },
+      flowOverview: {
+        buttonLabel: "View full flow",
+        title: "End-to-End SLI Measurement Flow",
+        subtitle: "How every user request is observed at the Load Balancer (LB), classified as good or bad, and compared against your SLO (Service Level Objective).",
+        chain: ["User request", "Measure at LB", "Count good ÷ valid", "Check vs SLO"],
+        items: [
+          { badge: "Client", label: "Shopper sends POST /checkout", detail: "The timer starts as soon as the request hits your edge.", tone: "info" },
+          { badge: "LB", label: "Load Balancer (LB) records status & time", detail: "Sees every request, including timeouts and 502 (Bad Gateway) errors when backends crash.", tone: "ok" },
+          { badge: "Ratio", label: "Count good ÷ valid events", detail: "Good = non-5xx (no Server Errors) under 300 ms; 4xx (Client Errors) like typos are excluded from failures.", tone: "info" },
+          { badge: "SLO", label: "Compare rolling 30-day ratio vs 99.9% SLO (Service Level Objective)", detail: "Remaining gap feeds your error budget and burn-rate alerts.", tone: "ok" },
+        ],
+      },
+      text: ["Step through 1→4 to see which SLIs (Service Level Indicators) users feel, how throughput — QPS (Queries Per Second) — affects latency, and where to place your stopwatch."],
       learned: 2,
-      metrics: { target: ["p99 3,000 ms"], tail: ["Mean 158 ms"], budget: ["—"] },
-      note: {
-        type: "warn",
-        title: "Do not average percentiles",
-        text: "A fleet p99 comes from merged histograms. A mean of per-host p99 values means nothing.",
+    }),
+
+    base({
+      short: "Tail Latency",
+      tag: "TECHNIQUE",
+      title: "Why averages hide slow users, and how fan-out multiplies the tail",
+      scene: {
+        kind: "slo-tail",
+        fill: true,
+        expand: true,
+        promoteMoment: true,
+        sectionLabel: "Tail latency & hedging",
+        moments: [
+          {
+            label: "1 · Mean Lies",
+            html: true,
+            text:
+              rpPill("Use p99 (99th percentile), not average", "bad") +
+              rpFlow("98 × 100 ms + 2 × 3,000 ms", "Mean 158 ms · p50/p95 100 ms · p99 3,000 ms", "bad") +
+              rpCard(
+                "tip",
+                "Think of it like…",
+                "If <b>98 people in a café have $100 and 2 billionaires walk in</b>, the “average” person looks rich — even though nobody in the room actually has that average amount!",
+              ) +
+              rpCard(
+                "what",
+                "Why percentiles beat the mean",
+                "Sort 100 checkout requests from fastest to slowest: 98 take <b>100 ms</b> and 2 take <b>3,000 ms</b>. A <b>percentile</b> is the speed a share of requests beat: <b>p50 (50th percentile / median)</b> and <b>p95 (95th percentile)</b> are both <b>100 ms</b>, and the <b>mean is 158 ms</b> — all look green! Only <b>p99 (99th percentile)</b> jumps to <b>3,000 ms</b> and exposes the tail that unhappy shoppers actually felt.",
+              ) +
+              rpCard(
+                "why",
+                "Why not just use Max?",
+                "The single slowest request (max) is dominated by one freak network hiccup. <code>p95</code> (95th percentile) and <code>p99</code> (99th percentile) ignore freak noise while still catching real pain.",
+              ),
+          },
+          {
+            label: "2 · Merge Histograms",
+            html: true,
+            text:
+              rpPill("Never average percentiles!", "warn") +
+              rpFlow("Host A (900@400) + Host B (100@2,000)", "Naive 1,200 · Weighted 560 · True merged 600 ms", "ok") +
+              rpCard(
+                "tip",
+                "Think of it like…",
+                "Finding the <b>tallest 1% of students across two schools</b> — you cannot average School A's top height with School B's top height; you must pour both height tally charts into one combined chart first!",
+              ) +
+              rpCard(
+                "what",
+                "How to compute fleet p99",
+                "A <b>histogram</b> is a tally of how many requests fell into each speed bucket (like 0–100 ms, 100–400 ms, 400–600 ms). Host A served <b>900</b> requests (p99, 99th percentile = <b>400 ms</b>) and Host B served <b>100</b> (p99 = <b>2,000 ms</b>). Averaging gives <b>1,200 ms</b> (wrong), and traffic-weighting gives <b>560 ms</b> (still wrong!). Merging both hosts' <b>histogram buckets</b> into 1,000 requests gives the true 990th value: <b>600 ms</b>.",
+              ) +
+              rpCard(
+                "good",
+                "Rule to remember",
+                "Every host stores counts per latency bucket (a <i>histogram</i>), and your metrics pipeline adds bucket counts across hosts before reading <code>p99</code> (99th percentile).",
+              ),
+          },
+          {
+            label: "3 · Fan-out (1−0.99^N)",
+            html: true,
+            text:
+              rpPill("Tail amplification", "bad") +
+              rpFlow("1 − 0.99^N (1% slow each)", "N=1 → 1% · N=10 → 9.6% · N=100 → 63.4% slow!", "bad") +
+              rpCard(
+                "tip",
+                "Think of it like…",
+                "<b>Waiting for 100 friends to all arrive before starting dinner</b> — even if each friend is 99% punctual, the odds that <i>at least one</i> gets stuck in traffic jump to <b>63.4%</b>!",
+              ) +
+              rpCard(
+                "what",
+                "The fan-out math",
+                "When one page waits on <b>N</b> parallel backend calls, the page is only fast if <i>all N</i> are fast: <code>1 − 0.99^N</code>. At <code>N = 1</code>, <b>1%</b> of pages are slow; at <code>N = 10</code>, <b>9.6%</b>; at <code>N = 100</code>, <b>63.4%</b> of pages are slow even though every backend hits 99%!",
+              ) +
+              rpCard(
+                "what",
+                "First two defenses",
+                "Add strict <b>timeouts</b> (return a partial/cached widget instead of hanging the whole page) and make <b>fewer calls</b> per page by batching or caching.",
+              ),
+          },
+          {
+            label: "4 · Request Hedging",
+            html: true,
+            text:
+              rpPill("~5% extra load · Safe reads only", "ok") +
+              rpFlow("Still waiting at p95?", "Send duplicate → 0.01% slow (~1% over 100 calls)", "ok") +
+              rpCard(
+                "tip",
+                "Think of it like…",
+                "If your <b>first elevator hasn't arrived after 10 seconds</b>, pressing the button for the second bank and taking whichever door opens first — you only press it on the slowest 5% of waits!",
+              ) +
+              rpCard(
+                "what",
+                "How hedging tames the tail",
+                "Wait until the <code>p95</code> (<b>95th percentile</b>) time (about 100 ms). Only the slowest <b>~5%</b> of calls (<code>4.99%</code> hedged + <code>0.01%</code> both slow) send a duplicate to another <b>replica</b> (another copy of the server) and keep the first reply. Both copies are slow just <code>0.01 × 0.01 = 0.01%</code> of the time, cutting 100-call slow pages from <b>63.4%</b> down to <code>1 − 0.9999¹⁰⁰ ≈ 1%</code>!",
+              ) +
+              rpCard(
+                "bad",
+                "Strict safety rule",
+                "Hedge <b>idempotent reads only</b> (repeating them changes nothing). <b>Never</b> hedge a payment charge or order creation — and note hedging won't help if all replicas share the same overloaded database.",
+              ),
+          },
+        ],
       },
-    }),
-    base({
-      short: "Fan-out",
-      tag: "TECHNIQUE",
-      title: "A hundred calls make the tail the common case",
-      simChapters: [
-        {
-          label: "The maths",
-          instruction:
-            "Step through 4 frames and watch the Slow pages value: 1 call, 10 calls, 100 calls, then 100 hedged calls. Press the arrow.",
-          sim: TAIL_TRACE,
-        },
-        {
-          label: "Hedging",
-          instruction:
-            "Turn on the Hedge after p95 switch. Watch the counters Calls sent a duplicate: extra load (%) and Slow calls (%).",
-          sim: HEDGE_SIM,
-        },
-      ],
-      text: [
-        "A page that waits on <b>N calls</b> is slow if any one is slow. With each call 99% fast, <b>1 − 0.99^N</b> is 1%, 9.6% and <b>63.4%</b> for 1, 10 and 100 calls.",
-        "<b>Hedging</b> sends a duplicate when a call is slow past p95 and keeps the first reply. It costs about <b>5% extra load</b> and cuts slow pages to about 1%. Hedge only idempotent reads, never a payment charge.",
-        "Other fixes: set <b>timeouts</b> so one slow call cannot hold the page (the cost is a failed or partial page when the timeout fires), and make <b>fewer calls</b> per page (the cost is redesigning the page or caching). These figures assume each call is slow independently; if slow calls share a cause such as one overloaded backend, the real numbers are worse and a duplicate may be slow too.",
-      ],
+      flowOverview: {
+        buttonLabel: "View full flow",
+        title: "From Raw Buckets to Hedged Tail Latency",
+        subtitle: "How systems aggregate true fleet p99 from histograms and cut fan-out tail spikes with request hedging.",
+        chain: ["Collect buckets", "Merge histograms", "Spot p99 tail", "Hedge slow reads"],
+        items: [
+          { badge: "Buckets", label: "Each host counts latency buckets", detail: "Record counts in fixed ms ranges instead of pre-computing averages.", tone: "info" },
+          { badge: "Merge", label: "Sum bucket counts across the fleet", detail: "Host A + Host B merge cleanly to the true 600 ms fleet p99.", tone: "ok" },
+          { badge: "Spot", label: "Track p99 and fan-out impact", detail: "Catch the 3,000 ms tail and 63.4% fan-out amplification early.", tone: "warn" },
+          { badge: "Hedge", label: "Duplicate slow reads after p95", detail: "Adds ~5% load, drops single-call tail to 0.01% for idempotent reads.", tone: "ok" },
+        ],
+      },
+      text: ["Step through 1→4 to see why averages lie, why histograms merge cleanly, how 100-call fan-out hits 63.4%, and how hedging fixes it."],
       learned: 3,
-      metrics: { target: ["99% per call"], tail: ["63.4% slow pages"], budget: ["5% extra load"] },
     }),
+
     base({
-      short: "Budget",
+      short: "Error Budgets",
       tag: "TECHNIQUE",
-      title: "Spend the error budget, and alert on how fast",
-      sim: BUDGET_SIM,
-      text: [
-        "Walk the month in <b>8 frames</b>. Press the arrow. Frames 1 to 3 show the budget at 99.9%, 99.99% and 99.999%. Each extra nine allows 10 times less failure.",
-        "Frames 4 to 7 are <b>burn-rate alerts</b>. 14.4x over 1 h burns 2% and 6x over 6 h burns 5%. Each needs a <b>short window</b> too (5 min and 30 min) at the same rate, so the alert fires only while the problem is still happening and clears soon after it ends.",
-        "Frame 8: at 0% left, <b>freeze risky releases</b> and fix reliability first. Numbers are illustrative.",
-      ],
-      learned: 5,
-      metrics: { target: ["99.9%"], tail: ["—"], budget: ["10,000 failures"] },
+      title: "Turn reliability into a spendable budget — and page on burn rate",
+      scene: {
+        kind: "slo-budget",
+        fill: true,
+        expand: true,
+        promoteMoment: true,
+        sectionLabel: "Error budgets & alerts",
+        moments: [
+          {
+            label: "1 · Budget Math",
+            html: true,
+            text:
+              rpPill("100% − SLO (Service Level Objective) = Allowed failure", "info") +
+              rpFlow("10M reqs / 30 days", "99.9%: 43.2m · 99.99%: 4.32m · 99.999%: ~26s", "warn") +
+              rpCard(
+                "tip",
+                "Think of it like…",
+                "A <b>monthly “cheat-day” allowance on a budget</b> — instead of demanding an impossible 100% perfection, you agree upfront how many mistakes are okay so the team can still ship new features!",
+              ) +
+              rpCard(
+                "what",
+                "Count it in requests AND minutes",
+                "Over <b>10,000,000 requests in 30 days</b> (720 hours): a <b>99.9% SLO (Service Level Objective)</b> allows <code>10,000</code> failures (<b>43.2 min</b>); <b>99.99%</b> allows <code>1,000</code> (<b>4.32 min</b>); <b>99.999%</b> allows <code>100</code> (<b>~26 s</b>). Every extra nine cuts allowed failure by 10× and multiplies engineering cost.",
+              ) +
+              rpCard(
+                "why",
+                "Why 100% is the wrong target",
+                "Users on mobile Wi-Fi can't even tell the difference between 99.99% and 100%, so chasing extra nines wastes money you could spend building features.",
+              ),
+          },
+          {
+            label: "2 · Burn Rate Alerts",
+            html: true,
+            text:
+              rpPill("Dual-window paging", "bad") +
+              rpFlow("14.4× (1h + 5m) or 6× (6h + 30m)", "Burns 2% or 5% → Page on-call!", "bad") +
+              rpCard(
+                "tip",
+                "Think of it like…",
+                "A <b>car fuel gauge warning when you're guzzling gas 14× faster than normal</b> — you don't wait until the tank hits empty on the highway, and you don't panic over one uphill rev!",
+              ) +
+              rpCard(
+                "what",
+                "How burn rate works",
+                "A <b>1× burn rate</b> spends your 30-day budget in exactly 30 days. At <b>14.4×</b>, you burn a 30-day budget in ~2 days, so <b>1 hour = 2%</b> (200 failures): page fast if both <b>1 h</b> <i>AND</i> <b>5 min</b> stay at 14.4×. Also page on medium leaks: <b>6× over 6 h</b> (burns 5% = 500 failures) <i>AND</i> <b>30 min</b> still at 6×.",
+              ) +
+              rpCard(
+                "good",
+                "Why two windows?",
+                "The <b>long window</b> proves the outage is big enough to wake a human; the <b>short window</b> confirms it is still broken right now and clears the page within minutes once your fix lands.",
+              ),
+          },
+          {
+            label: "3 · Blip vs Real Outage",
+            html: true,
+            text:
+              rpPill("Zero 3 AM false alarms", "ok") +
+              rpFlow("5-min blip at 14.4×", "Only 1.2× over 1h (0.17% budget) → No page", "ok") +
+              rpCard(
+                "tip",
+                "Think of it like…",
+                "A <b>smoke detector that ignores a 5-second burst of toaster steam</b> instead of calling the fire truck at 3 AM — it only rings when smoke stays thick!",
+              ) +
+              rpCard(
+                "what",
+                "Do the blip math",
+                "A <b>5-minute blip</b> at 14.4× burns just <code>0.17%</code> of your monthly budget. Averaged across the 1-hour window, that is only <code>14.4 × (5 ÷ 60) = 1.2×</code> — well below <code>14.4×</code>, so on-call sleeps peacefully!",
+              ) +
+              rpCard(
+                "why",
+                "Why this beats static thresholds",
+                "Simple “alert if error rate > 0.1%” rules fire on every brief deploy blip, causing alert fatigue until engineers ignore real outages.",
+              ),
+          },
+          {
+            label: "4 · Freeze Policy",
+            html: true,
+            text:
+              rpPill("0% budget → Reliability first", "warn") +
+              rpFlow("Budget hits 0%", "Freeze risky releases · Ship fixes only", "warn") +
+              rpCard(
+                "tip",
+                "Think of it like…",
+                "<b>Pausing restaurant shopping when your monthly dining budget hits $0</b> — you cook at home until next month's allowance refills!",
+              ) +
+              rpCard(
+                "what",
+                "What happens at zero budget",
+                "When all 10,000 allowed failures are spent, the pre-agreed <b>error budget policy</b> kicks in: <b>freeze risky feature launches</b> and spend sprint time on reliability fixes, tests, and rollbacks until the 30-day window rolls forward and budget returns.",
+              ) +
+              rpCard(
+                "good",
+                "Cultural superpower",
+                "It removes arguments between Product (“ship faster!”) and <b>SRE (Site Reliability Engineering)</b> (“stop deploying!”) — both sides agreed on the exact rule in advance.",
+              ),
+          },
+        ],
+      },
+      flowOverview: {
+        buttonLabel: "View full flow",
+        title: "Error Budget & Burn-Rate Alerting Loop",
+        subtitle: "How your SLO sets a monthly failure allowance, alerts only on sustained burn, and governs release speed.",
+        chain: ["100% − SLO = budget", "Watch burn rate", "Dual-window alert", "Freeze or ship"],
+        items: [
+          { badge: "Budget", label: "Compute 100% − SLO allowance", detail: "99.9% over 10M reqs / 30d = 10,000 failures (43.2 min).", tone: "info" },
+          { badge: "Burn", label: "Measure how fast budget is spent", detail: "1× finishes in 30 days; 14.4× finishes in ~2 days.", tone: "warn" },
+          { badge: "Alert", label: "Check long + short windows together", detail: "14.4× (1h + 5m) and 6× (6h + 30m) catch outages while ignoring 5m blips.", tone: "bad" },
+          { badge: "Policy", label: "Ship features or freeze at 0%", detail: "Budget left = ship via canary; 0% left = reliability fixes only.", tone: "ok" },
+        ],
+      },
+      text: ["Step through 1→4 to master error budget math, dual-window burn-rate alerts, why 5-minute blips don't page, and the zero-budget freeze policy."],
+      learned: 4,
     }),
+
     base({
       short: "Choose",
       tag: "SOLUTION",
-      title: "What do you do with the budget you have left?",
-      compare: {
-        subject: "Checkout, SLO 99.9% over 30 days",
-        question: "How much budget is left, and how fast is it burning?",
-        cases: [
+      title: "What do you do with the error budget you have left?",
+      scene: {
+        kind: "slo-choose",
+        fill: true,
+        expand: true,
+        promoteMoment: true,
+        sectionLabel: "When to act",
+        moments: [
           {
-            title: "Launch with budget left",
-            signal: "80% of budget left on day 12",
-            bestFit: "Ship it behind a canary",
-            situation: "A new checkout feature is ready, and 8,000 of the 10,000 failures are still unspent.",
-            rationale: "There is room to take risk. Accept some chance of using budget, and use a canary to limit the damage.",
-            reconsider: "If the canary burns faster than 6x, roll it back.",
+            label: "1 · 80% left (day 12)",
+            html: true,
+            text:
+              rpPill("Ship behind a canary", "ok") +
+              rpFlow("8,000 of 10,000 failures unspent", "Roll out to 5% traffic first", "ok") +
+              rpCard(
+                "tip",
+                "Think of it like…",
+                "Having <b>plenty of travel budget left mid-month</b> — you can try a new restaurant, just order one appetizer first before buying dinner for the whole table!",
+              ) +
+              rpCard(
+                "good",
+                "Why this wins",
+                "With <b>80% budget left on day 12</b>, you have healthy room to take calculated product risk. Shipping behind a <b>canary</b> (a tiny slice of users) limits the <b>blast radius</b> (how many users get hit) if a bug slips through.",
+              ) +
+              rpCard(
+                "what",
+                "When to pull the plug",
+                "If the canary's burn rate spikes past <b>6×</b>, auto-rollback immediately before it eats the month's budget.",
+              ),
           },
           {
-            title: "Budget exhausted",
-            signal: "0% left on day 20",
-            bestFit: "Freeze risky releases",
-            situation: "Incidents used all 10,000 failures with 10 days left.",
-            rationale:
-              "Further failures breach the SLO. Accept slower features while the team fixes reliability and ships only fixes.",
-            reconsider: "If the window rolls and budget returns, resume normal releases.",
+            label: "2 · 0% left (day 20)",
+            html: true,
+            text:
+              rpPill("Freeze risky releases", "bad") +
+              rpFlow("10,000 failures spent · 10 days left", "Reliability fixes only until budget returns", "bad") +
+              rpCard(
+                "tip",
+                "Think of it like…",
+                "<b>Hitting your monthly spending limit on the 20th</b> — no new gadgets until payday; only pay for essential repairs!",
+              ) +
+              rpCard(
+                "good",
+                "Why this wins",
+                "Further outages will breach your 99.9% <b>SLO (Service Level Objective)</b> and creep toward your 99.5% <b>SLA (Service Level Agreement)</b> penalty. Pausing risky feature launches protects users while the team hardens tests, timeouts, and monitoring.",
+              ) +
+              rpCard(
+                "what",
+                "When to resume",
+                "As the rolling 30-day window moves past earlier incidents and budget turns positive again, resume normal canary releases.",
+              ),
           },
           {
-            title: "Slow burn",
-            signal: "1x for 3 days",
-            bestFit: "A ticket, not a page",
-            situation: "Errors run at exactly the budget rate: 3 of 30 days is 10% of the budget gone.",
-            rationale: "It is not urgent tonight, but at this rate the budget is gone on day 30. Accept a fix in work hours.",
-            reconsider: "If the rate rises toward 6x, it becomes a page.",
+            label: "3 · 1× burn for 3d",
+            html: true,
+            text:
+              rpPill("File a ticket · No page", "warn") +
+              rpFlow("3 of 30 days = 10% budget gone", "Fix in normal work hours", "info") +
+              rpCard(
+                "tip",
+                "Think of it like…",
+                "A <b>slowly dripping bathroom faucet</b> — you definitely call a plumber on Monday morning so the bill doesn't pile up, but you don't wake them up at 3 AM!",
+              ) +
+              rpCard(
+                "good",
+                "Why this wins",
+                "At a steady <b>1× burn rate</b>, 3 days uses 10% of the budget. Left alone it will exhaust the budget on day 30, so it deserves a tracked engineering ticket — not a midnight page.",
+              ) +
+              rpCard(
+                "what",
+                "When to escalate",
+                "If the slow leak accelerates toward <b>6× over 6 h</b>, the burn-rate rule automatically upgrades it to a page.",
+              ),
           },
           {
-            title: "Partner wants 99.99%",
-            signal: "SLA request: 4.32 min per month",
-            bestFit: "Negotiate or price it",
-            situation: "A large partner asks for a 99.99% SLA on checkout, ten times less failure than today.",
-            rationale:
-              "Your SLO must be stricter than any SLA, so the internal target is above 99.99%. Accept the cost of redundancy, or decline.",
-            reconsider: "If the partner pays for dedicated capacity and the cost fits, agree with a looser window.",
-            exchange: exchanges.sla,
+            label: "4 · 99.99% SLA ask",
+            html: true,
+            text:
+              rpPill("Negotiate or price it", "warn") +
+              rpFlow("99.99% SLA (4.32 min/mo)", "Needs >99.99% SLO · 10× tighter!", "bad") +
+              rpCard(
+                "tip",
+                "Think of it like…",
+                "A customer asking for <b>24/7 private helicopter delivery</b> — you can offer it, but only after checking whether the ticket price covers two helicopters and standby pilots!",
+              ) +
+              rpCard(
+                "good",
+                "Why this wins",
+                "Because your internal <b>SLO (Service Level Objective)</b> must be stricter than any <b>SLA (Service Level Agreement)</b>, promising a 99.99% SLA (just <b>4.32 min/month</b>) forces an internal target above 99.99% — 10× less failure allowance than today.",
+              ) +
+              rpCard(
+                "what",
+                "How to respond",
+                "Price in <b>multi-region redundancy</b> (running full backup copies in another city) and <b>automated failover</b> (switching traffic automatically when one fails) if the partner will pay for dedicated capacity — otherwise negotiate back to <b>99.5%–99.9%</b>.",
+              ),
           },
         ],
       },
-      text: [
-        "The budget turns reliability into a spend decision. Select each situation and say the cost you accept.",
-        "The same signal can mean different things: how much is left and how fast it is burning decide the action.",
-      ],
-      learned: 6,
-      metrics: { target: ["Fit the budget"], tail: ["—"], budget: ["Name the cost"] },
+      text: ["Click each situation to see whether to ship a canary, freeze releases, file a ticket, or push back on an expensive SLA."],
+      learned: 5,
     }),
+
     base({
-      short: "Interview answer",
+      short: "Interview",
       tag: "RECAP",
-      title: "A short answer that shows your reasoning",
-      exchanges: recapDiagrams,
-      explain: [
-        {
-          label: "Evidence",
-          question: "What did the numbers show?",
-          example:
-            "Mean 158 ms but p99 3,000 ms; 100 calls at 99% each gave 63.4% slow pages; 99.9% gave a budget of 10,000 failures (illustrative).",
-          reasoning:
-            "The mean hides the tail, fan-out multiplies it, and a budget turns the target into something you can spend and alert on.",
-        },
-        {
-          label: "Decision",
-          question: "What would you set for checkout?",
-          example: "Availability, latency under 300 ms and freshness within 5 s.",
-          reasoning:
-            "SLO 99.9% over 30 days measured at the load balancer, SLA 99.5%. Alert on 14.4x over 1 h and 6x over 6 h, each with a short window. At 0% budget, freeze risky releases.",
-        },
-        {
-          label: "Change the choice",
-          question: "What if the target moves to 99.99%?",
-          example: "The budget drops from 10,000 failures (43.2 min) to 1,000 (4.32 min).",
-          reasoning:
-            "Each extra nine costs redundancy and effort for 10 times less failure. Ask whether users would notice, and keep the SLO stricter than any SLA.",
-        },
-        {
-          label: "Interview answer",
-          question: "How would you say it in 30 seconds?",
-          example:
-            "“An SLI is good events over valid events, an SLO is a target and window, and an SLA is a looser contract with a penalty. I use percentiles, not the mean, and merge histograms, not percentiles.”",
-          reasoning:
-            "Add: “A fan-out of 100 at 99% makes 63.4% of pages slow; I use timeouts, fewer calls and hedge idempotent reads for about 5% extra load. 99.9% gives 43.2 minutes a month; I page on burn rate over two windows and freeze risky releases at zero budget.” Next: Rate Limiter, Throttling & Admission Control, Fault Tolerance, High Availability & Failover.",
-        },
-      ],
-      text: [
-        "“An SLI is good events over valid events, an SLO is a target and a window, and an SLA is a looser contract. I look at the p99, not the mean, and I merge histograms rather than averaging percentiles.”",
-        "“With 100 calls at 99% each, 63.4% of pages are slow, so I use timeouts, fewer calls and hedging for idempotent reads. 99.9% over 30 days is 43.2 minutes; I alert on burn rate with two windows and freeze risky releases at zero budget.”",
-      ],
+      title: "How to explain SLIs, SLOs, Tail Latency & Error Budgets in an interview",
+      scene: {
+        kind: "slo-interview",
+        fill: true,
+        expand: true,
+        promoteMoment: true,
+        sectionLabel: "Interview whiteboard",
+        moments: [
+          {
+            label: "Full flow",
+            html: true,
+            text:
+              rpPill("30-second answer", "ok") +
+              rpFlow("SLI → SLO (99.9%) > SLA (99.5%)", "p99 histograms + Hedge + Burn-rate alerts", "ok") +
+              rpCard(
+                "tip",
+                "Think of it like…",
+                "A <b>speedometer</b> — SLI (Service Level Indicator), a <b>personal arrival goal</b> — SLO (Service Level Objective), and a <b>money-back promise</b> — SLA (Service Level Agreement) — backed by watching the slowest 1% of trips and a monthly allowance for traffic jams!",
+              ) +
+              rpCard(
+                "what",
+                "Say this in simple words",
+                "<i>“An <b>SLI (Service Level Indicator)</b> is good events divided by valid events (measured at the Load Balancer, excluding 4xx Client Errors), an <b>SLO (Service Level Objective)</b> is our internal target and window (like 99.9% over 30 days), and an <b>SLA (Service Level Agreement)</b> is a looser customer contract (like 99.5% with credits). I track <b>p99 (99th percentile)</b> from merged histograms instead of averages, tame 100-call fan-out with timeouts and hedging on idempotent reads (~5% load), and alert on dual-window <b>burn rates</b> (14.4×/1h+5m and 6×/6h+30m), freezing risky releases at 0% error budget.”</i>",
+              ) +
+              rpCard(
+                "why",
+                "Why interviewers love this",
+                "Connects metrics, tail math, fan-out fixes, and on-call policy in one crisp, practical 30-second story. Next: Rate Limiter, Throttling & Admission Control, Fault Tolerance, High Availability & Failover.",
+              ),
+          },
+          {
+            label: "Q1 · SLI vs SLO vs SLA",
+            html: true,
+            text:
+              rpPill("Core definitions", "info") +
+              rpFlow("SLI (99.9%) → SLO (99.9%/30d) → SLA (99.5%)", "SLO always stricter than SLA", "ok") +
+              rpCard(
+                "tip",
+                "Think of it like…",
+                "<b>Actual delivery time</b> (SLI), the <b>kitchen's 20-minute goal</b> (SLO), and the <b>“30 minutes or free” refund rule</b> (SLA)!",
+              ) +
+              rpCard(
+                "what",
+                "Say this in simple words",
+                "<i>“<b>SLI (Service Level Indicator)</b> is the raw ratio of good over valid events users feel — availability (excluding 4xx Client Errors), latency under 300 ms, and freshness within 5 s, plus throughput — <b>QPS (Queries Per Second)</b> — for capacity context. <b>SLO (Service Level Objective)</b> is the internal goal like 99.9% over 30 days. <b>SLA (Service Level Agreement)</b> is the looser legal contract like 99.5% with credits, so we catch trouble internally before owing refunds.”</i>",
+              ) +
+              rpCard(
+                "why",
+                "Why interviewers ask this",
+                "Instantly checks whether you know the difference between an engineering metric, an operational goal, and a legal liability. <b>Likely follow-up:</b> “What if a critical dependency only has a 99% SLO?” — you cannot promise 99.9% unless you decouple it with caching, queues, or a fallback.",
+              ),
+          },
+          {
+            label: "Q2 · Why p99 > Mean",
+            html: true,
+            text:
+              rpPill("Tail latency & histograms", "warn") +
+              rpFlow("Mean 158 ms vs p99 3,000 ms", "Merge histogram buckets (600 ms)", "ok") +
+              rpCard(
+                "tip",
+                "Think of it like…",
+                "<b>Two billionaires walking into a café</b> skew the average wealth — and you can't average two schools' 99th-percentile heights without combining their height charts first!",
+              ) +
+              rpCard(
+                "what",
+                "Say this in simple words",
+                "<i>“With 98 requests at 100 ms and 2 at 3,000 ms, the <b>mean is 158 ms</b> and looks fine while <b>p99 (99th percentile) is 3,000 ms</b>. Across hosts, I never average per-host p99s (Host A's 400 ms and Host B's 2,000 ms average to 1,200 ms or 560 ms weighted, both wrong) — I collect <b>histogram buckets</b> on each host and merge them to get the true <b>600 ms</b> fleet p99.”</i>",
+              ) +
+              rpCard(
+                "bad",
+                "Common fresher trap",
+                "Saying “I'll just take a weighted average of each server's p99” — a percentile is a rank position, never an averageable number!",
+              ),
+          },
+          {
+            label: "Q3 · Error Budget",
+            html: true,
+            text:
+              rpPill("Budget math & burn rate", "info") +
+              rpFlow("99.9% = 43.2 min / 10k fails", "14.4× (1h+5m) & 6× (6h+30m) → Freeze at 0%", "ok") +
+              rpCard(
+                "tip",
+                "Think of it like…",
+                "A <b>monthly spending cap with a fast-burn alarm</b> — ignore a 5-minute toaster blip (1.2× over 1 h), wake someone up if the house is burning, and pause splurges at $0!",
+              ) +
+              rpCard(
+                "what",
+                "Say this in simple words",
+                "<i>“A <b>99.9% SLO (Service Level Objective)</b> over 10M requests / 30 days gives <b>10,000 allowed failures (43.2 min)</b>; 99.99% drops that 10× to 4.32 min. I page on dual-window burn rates — <b>14.4× over 1 h + 5 min</b> (2% burned) and <b>6× over 6 h + 30 min</b> (5% burned) — so 5-minute blips don't wake anyone and alerts clear fast. At <b>0% budget</b>, we freeze risky feature releases and ship reliability fixes only.”</i>",
+              ) +
+              rpCard(
+                "why",
+                "Why interviewers ask this",
+                "Shows you can connect reliability math to real team decisions and sane on-call alerting. <b>Likely follow-up:</b> “Why not just alert when budget hits 0%?” — by 0% the outage already hurt users all month; burn-rate alerts wake you after 2%–5% so you fix the leak with 95%+ budget still intact.",
+              ),
+          },
+          {
+            label: "Q4 · Fan-out & Hedge",
+            html: true,
+            text:
+              rpPill("1 − 0.99^N & safe hedging", "bad") +
+              rpFlow("100 calls → 63.4% slow", "Hedge at p95 (~5% load) → ~1% slow", "ok") +
+              rpCard(
+                "tip",
+                "Think of it like…",
+                "<b>Waiting for 100 friends at dinner</b> (63.4% chance one is late), and calling a backup cab only for the slowest 5% of rides — as long as ordering two rides doesn't double-charge your card!",
+              ) +
+              rpCard(
+                "what",
+                "Say this in simple words",
+                "<i>“With 100 parallel calls each 99% fast, <b>1 − 0.99¹⁰⁰ = 63.4%</b> of pages hit a slow call. I fix it with strict <b>timeouts</b>, <b>fewer calls</b> (caching/batching), and <b>request hedging</b> after <b>p95 (95th percentile)</b>: sending a duplicate on the slowest ~5% adds ~5% load and cuts single-call tail to 0.01% (~1% slow pages). I only hedge <b>idempotent reads</b>, never payment writes.”</i>",
+              ) +
+              rpCard(
+                "bad",
+                "Common fresher trap",
+                "Hedging non-idempotent writes (double-charging customers!) or forgetting that hedging fails when every replica is stuck behind the same overloaded database.",
+              ),
+          },
+        ],
+      },
+      text: ["Practice the 30-second pitch and all 4 interview follow-ups covering SLI/SLO/SLA, p99 vs Mean, Error Budgets, and Fan-out/Hedging."],
       learned: 6,
-      metrics: { target: ["SLO below SLA"], tail: ["Use p99"], budget: ["Page on burn"] },
     }),
   ],
 };

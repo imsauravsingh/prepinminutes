@@ -21,7 +21,7 @@
   font-size: 13px;
   line-height: 1.6;
 }
-.root button {
+:where(.root button) {
   font: inherit;
   color: inherit;
   cursor: pointer;
@@ -2343,8 +2343,8 @@ button.bCard:hover {
 }
 .subPanel .subFact {
   display: grid;
-  grid-template-columns: 64px minmax(0, 1fr);
-  gap: 8px;
+  grid-template-columns: 84px minmax(0, 1fr);
+  gap: 10px;
   align-items: baseline;
   padding: 6px 0;
   border-top: 1px solid var(--line-2);
@@ -2482,7 +2482,12 @@ button.bCard:hover {
   background: #fff;
   font-size: 12.8px;
   line-height: 1.48;
+  overflow-wrap: anywhere;
   animation: pimCardIn 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.promotedBody :global(.rp-card code) {
+  overflow-wrap: anywhere;
+  word-break: break-word;
 }
 .promotedBody :global(.rp-card:nth-child(4)) {
   animation-delay: 55ms;
@@ -2798,10 +2803,10 @@ button.bCard:hover {
 .drillMain {
   flex: 1;
   min-width: 0;
-  border: 1.5px solid var(--line);
-  border-radius: 10px;
+  border: 1.5px solid #e2d6c6;
+  border-radius: 14px;
   overflow: clip;
-  background: var(--card);
+  background: #fff;
 }
 .drillBox {
   position: relative;
@@ -2812,10 +2817,10 @@ button.bCard:hover {
   .drillBody {
     flex-direction: column;
     gap: 0;
-    border: 1.5px solid var(--line);
-    border-radius: 10px;
+    border: 1.5px solid #e2d6c6;
+    border-radius: 14px;
     overflow: clip;
-    background: var(--card);
+    background: #fff;
   }
   .drillMain {
     display: contents;
@@ -2833,7 +2838,7 @@ button.bCard:hover {
     position: sticky;
     top: 0;
     z-index: 5;
-    background: var(--card);
+    background: #fff;
   }
 }
 
