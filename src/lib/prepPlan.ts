@@ -45,6 +45,53 @@ export type AreaTopic = {
   problems: CurriculumProblem[];
 };
 
+export type AtomicStudyItem = {
+  /** Unique key per atomic item (topic slug, or "<topicSlug>::<problemSlug>" for DSA problems). */
+  key: string;
+  /** Parent curriculum_topics.slug for DB foreign-key lookup. */
+  parentSlug: string;
+  title: string;
+  subtitle: string;
+  durationMin: number;
+  href: string;
+  source: AreaTopic;
+};
+
+const DIFF_LABEL: Record<string, string> = { EASY: "Easy", MEDIUM: "Medium", HARD: "Hard" };
+const DIFF_MIN: Record<string, number> = { EASY: 15, MEDIUM: 25, HARD: 35 };
+
+/**
+ * Expands a curriculum topic into atomic daily study items (NO category labels).
+ * - Topics with coding problems (e.g. DSA "Arrays & Hashing Basics") expand to individual problems
+ *   in exact learning order: "Two Sum", "Contains Duplicate", "Majority Element", "Move Zeroes", ...
+ * - Concept/design topics (e.g. "Big-O & Complexity", "Intro to System Design") stay as 1 item.
+ */
+export function expandTopicToStudyItems(t: AreaTopic, areaName: string): AtomicStudyItem[] {
+  if (t.problems && t.problems.length > 0) {
+    const sep = t.href.includes("?") ? "&" : "?";
+    return t.problems.map((p) => ({
+      key: `${t.slug}::${p.slug}`,
+      parentSlug: t.slug,
+      title: p.title,
+      subtitle: DIFF_LABEL[p.difficulty] ? `${areaName} · ${DIFF_LABEL[p.difficulty]}` : areaName,
+      durationMin: DIFF_MIN[p.difficulty] ?? 20,
+      href: `${t.href}${sep}problem=${p.slug}`,
+      source: t,
+    }));
+  }
+  return [
+    {
+      key: t.slug,
+      parentSlug: t.slug,
+      title: t.title,
+      subtitle: areaName,
+      durationMin: t.durationMin,
+      href: t.href,
+      source: t,
+    },
+  ];
+}
+
 export type AreaCategory = {
   slug: string;
   name: string;

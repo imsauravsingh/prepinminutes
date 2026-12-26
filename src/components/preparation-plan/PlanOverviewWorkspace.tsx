@@ -7,6 +7,7 @@ import {
   BadgeCheck,
   CalendarCheck2,
   CalendarDays,
+  ChevronDown,
   ChevronRight,
   LayoutGrid,
   RotateCcw,
@@ -372,6 +373,21 @@ function WeekPanel({
 }) {
   const done = w.status === "done";
   const [listMode, setListMode] = useState<"all" | "daily">("daily");
+  const [openGroups, setOpenGroups] = useState<Record<string, boolean>>({});
+  const toggleGroup = (key: string) => setOpenGroups((prev) => ({ ...prev, [key]: !prev[key] }));
+  const groupDayTopics = (list: WeekTopic[]) => {
+    const map = new Map<string, { key: string; name: string; areaSlug: string; areaName: string; totalMin: number; done: number; topics: WeekTopic[] }>();
+    for (const t of list) {
+      const cat = t.category || t.areaName;
+      const k = `${t.areaSlug}|${cat}`;
+      const g = map.get(k) ?? { key: k, name: cat, areaSlug: t.areaSlug, areaName: t.areaName, totalMin: 0, done: 0, topics: [] };
+      g.topics.push(t);
+      g.totalMin += t.durationMin;
+      if (t.status === "done") g.done++;
+      map.set(k, g);
+    }
+    return [...map.values()];
+  };
   const areas = Array.from(new Set(w.topics.map((t) => t.areaName)));
   const companies = Array.from(new Set(w.topics.flatMap((t) => t.companies ?? [])));
   const families = w.groups.slice(0, 3).map((g) => g.name);
@@ -456,16 +472,136 @@ function WeekPanel({
         </div>
         {w.topics.length ? (
           listMode === "daily" && w.days.length > 0 ? (
-            <div className="max-h-[320px] divide-y divide-[#f3ede5] overflow-y-auto">
-              {w.days.map((day) => (
-                <div key={day.label} className="px-4 py-2.5">
-                  <p className="mb-1.5 text-[11.5px] font-bold uppercase tracking-wide text-brand">{day.label}</p>
-                  {day.topics.length > 0 ? (
-                    <ul className="flex flex-col gap-1.5">
-                      {day.topics.map((t) => {
+            <div className="max-h-[420px] divide-y divide-[#f3ede5] overflow-y-auto">
+              {w.days.map((day) => {
+                const cats = groupDayTopics(day.topics);
+                return (
+                  <div key={day.label} className="px-4 py-2.5">
+                    <div className="mb-1.5 flex items-center justify-between gap-2">
+                      <p className="text-[11.5px] font-bold uppercase tracking-wide text-brand">{day.label}</p>
+                      {day.topics.length > 0 ? (
+                        <span className="text-[11px] font-semibold text-ink-muted">
+                          {cats.length} {cats.length === 1 ? "category" : "categories"} · {day.topics.length} {day.topics.length === 1 ? "topic" : "topics"}
+                        </span>
+                      ) : day.reserve ? (
+                        <span className="rounded-full bg-[#eef6ff] px-2 py-0.5 text-[10px] font-bold text-[#1d4ed8]">
+                          Revision Day
+                        </span>
+                      ) : null}
+                    </div>
+                    {cats.length > 0 ? (
+                      <ul className="flex flex-col gap-1.5">
+                        {cats.map((g) => {
+                          const [bg, fg] = tag(g.areaSlug);
+                          const gKey = `${day.label}|${g.key}`;
+                          const isOpen = Boolean(openGroups[gKey]);
+                          return (
+                            <li key={gKey} className="rounded-xl border border-[#f0e8de] bg-[#fcfaf7]">
+                              <button
+                                type="button"
+                                onClick={() => toggleGroup(gKey)}
+                                aria-expanded={isOpen}
+                                className="flex w-full items-center gap-2 px-3 py-2 text-left transition-colors hover:bg-[#f7f1e8]"
+                              >
+                                <ChevronDown
+                                  className={`size-4 shrink-0 text-ink-muted transition-transform ${isOpen ? "rotate-180" : ""}`}
+                                  aria-hidden="true"
+                                />
+                                <span className="min-w-0 flex-1 truncate text-[13px] font-bold text-ink">{g.name}</span>
+                                <span
+                                  className="hidden shrink-0 rounded-full px-2 py-0.5 text-[10.5px] font-semibold sm:inline"
+                                  style={{ background: bg, color: fg }}
+                                >
+                                  {g.areaName}
+                                </span>
+                                <span className="shrink-0 text-[11px] font-semibold tabular-nums text-ink-muted">
+                                  {g.done > 0 ? `${g.done}/` : ""}{g.topics.length} · {g.totalMin}m
+                                </span>
+                              </button>
+                              {isOpen && (
+                                <ul className="flex flex-col gap-1 border-t border-[#efe6da] px-3 py-2">
+                                  {g.topics.map((t) => {
+                                    const tDone = t.status === "done";
+                                    return (
+                                      <li key={`${gKey}-${t.slug}`} className="flex items-center gap-2.5 py-0.5">
+                                        {tDone ? (
+                                          <span className="flex size-4 shrink-0 items-center justify-center rounded bg-emerald-500" aria-label="Done">
+                                            <Check className="size-3 text-white" strokeWidth={3} />
+                                          </span>
+                                        ) : (
+                                          <span className="size-4 shrink-0 rounded border-2 border-[#d9d3cb]" aria-label="Not done" />
+                                        )}
+                                        <span className={`min-w-0 flex-1 truncate text-[12.5px] font-semibold ${tDone ? "text-ink-muted" : "text-ink"}`}>
+                                          {t.title}
+                                        </span>
+                                        {t.isLive === false && !tDone && (
+                                          <span className="shrink-0 rounded-full bg-[#fff6e0] px-2 py-0.5 text-[10px] font-bold text-[#b7791f]">
+                                            In Progress
+                                          </span>
+                                        )}
+                                        <span className="shrink-0 text-[11px] tabular-nums text-ink-muted">{t.durationMin}m</span>
+                                        <Link
+                                          href={t.href}
+                                          aria-label={`${tDone ? "Review" : "Open"} ${t.title}`}
+                                          className="flex size-6 shrink-0 items-center justify-center rounded-full bg-brand text-white hover:bg-[#f2582f]"
+                                        >
+                                          <Play className="size-3 fill-white" aria-hidden="true" />
+                                        </Link>
+                                      </li>
+                                    );
+                                  })}
+                                </ul>
+                              )}
+                            </li>
+                          );
+                        })}
+                      </ul>
+                    ) : (
+                      <p className="text-[12px] text-ink-muted">
+                        {day.reserve
+                          ? "Revision & recap weak areas (finish early? jump straight to the next topic)."
+                          : "Catch-up / review day"}
+                      </p>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          ) : (
+          <ul className="max-h-[420px] divide-y divide-[#f3ede5] overflow-y-auto">
+            {groupDayTopics(w.topics).map((g) => {
+              const [bg, fg] = tag(g.areaSlug);
+              const gKey = `all|${w.number}|${g.key}`;
+              const isOpen = Boolean(openGroups[gKey]);
+              return (
+                <li key={gKey}>
+                  <button
+                    type="button"
+                    onClick={() => toggleGroup(gKey)}
+                    aria-expanded={isOpen}
+                    className="flex w-full items-center gap-2.5 px-4 py-2.5 text-left transition-colors hover:bg-[#fcfaf7]"
+                  >
+                    <ChevronDown
+                      className={`size-4 shrink-0 text-ink-muted transition-transform ${isOpen ? "rotate-180" : ""}`}
+                      aria-hidden="true"
+                    />
+                    <span className="min-w-0 flex-1 truncate text-[13.5px] font-bold text-ink">{g.name}</span>
+                    <span
+                      className="hidden shrink-0 rounded-full px-2.5 py-0.5 text-[11px] font-semibold sm:inline"
+                      style={{ background: bg, color: fg }}
+                    >
+                      {g.areaName}
+                    </span>
+                    <span className="shrink-0 text-[12px] font-semibold tabular-nums text-ink-muted">
+                      {g.done}/{g.topics.length} · {g.totalMin}m
+                    </span>
+                  </button>
+                  {isOpen && (
+                    <ul className="flex flex-col gap-1 border-t border-[#f3ede5] bg-[#fcfaf7] px-6 py-2">
+                      {g.topics.map((t) => {
                         const tDone = t.status === "done";
                         return (
-                          <li key={`${day.label}-${t.slug}`} className="flex items-center gap-2.5">
+                          <li key={t.slug} className="flex items-center gap-3 py-1">
                             {tDone ? (
                               <span className="flex size-4 shrink-0 items-center justify-center rounded bg-emerald-500" aria-label="Done">
                                 <Check className="size-3 text-white" strokeWidth={3} />
@@ -473,17 +609,20 @@ function WeekPanel({
                             ) : (
                               <span className="size-4 shrink-0 rounded border-2 border-[#d9d3cb]" aria-label="Not done" />
                             )}
-                            <span className={`min-w-0 flex-1 truncate text-[13px] font-semibold ${tDone ? "text-ink-muted" : "text-ink"}`}>
+                            <span className={`min-w-0 flex-1 text-[13px] font-semibold leading-snug ${tDone ? "text-ink-muted" : "text-ink"}`}>
                               {t.title}
                             </span>
                             {t.isLive === false && !tDone && (
-                              <span className="shrink-0 rounded-full bg-[#fff6e0] px-2 py-0.5 text-[10px] font-bold text-[#b7791f]">
+                              <span className="hidden shrink-0 rounded-full bg-[#fff6e0] px-2 py-0.5 text-[10px] font-bold text-[#b7791f] sm:inline">
                                 In Progress
                               </span>
                             )}
+                            <span className="hidden w-12 shrink-0 items-center justify-end gap-1 text-[11.5px] tabular-nums text-ink-muted sm:inline-flex">
+                              {t.durationMin}m
+                            </span>
                             <Link
                               href={t.href}
-                              aria-label={`${tDone ? "Review" : "Open"} ${t.title}`}
+                              aria-label={`${tDone ? "Review" : "Start"} ${t.title}`}
                               className="flex size-6 shrink-0 items-center justify-center rounded-full bg-brand text-white hover:bg-[#f2582f]"
                             >
                               <Play className="size-3 fill-white" aria-hidden="true" />
@@ -492,56 +631,7 @@ function WeekPanel({
                         );
                       })}
                     </ul>
-                  ) : (
-                    <p className="text-[12px] text-ink-muted">{day.reserve ? "Revision & recap weak areas" : "Catch-up / review day"}</p>
                   )}
-                </div>
-              ))}
-            </div>
-          ) : (
-          <ul className="max-h-[320px] overflow-y-auto">
-            {w.topics.map((t) => {
-              const [bg, fg] = tag(t.areaSlug);
-              const tDone = t.status === "done";
-              return (
-                <li key={t.slug} className="flex items-center gap-3 border-b border-[#f6f1eb] px-4 py-2.5 last:border-b-0">
-                  {tDone ? (
-                    <span
-                      className="flex size-5 shrink-0 items-center justify-center rounded-md bg-emerald-500"
-                      aria-label="Done"
-                    >
-                      <Check className="size-3.5 text-white" strokeWidth={3} />
-                    </span>
-                  ) : (
-                    <span className="size-5 shrink-0 rounded-md border-2 border-[#d9d3cb]" aria-label="Not done" />
-                  )}
-                  <span
-                    className={`min-w-0 flex-1 text-[13.5px] font-semibold leading-snug ${tDone ? "text-ink-muted" : "text-ink"}`}
-                  >
-                    {t.title}
-                  </span>
-                  {t.isLive === false && !tDone && (
-                    <span className="hidden shrink-0 rounded-full bg-[#fff6e0] px-2 py-0.5 text-[10.5px] font-bold text-[#b7791f] sm:inline">
-                      In Progress
-                    </span>
-                  )}
-                  <span
-                    className="hidden shrink-0 rounded-full px-2.5 py-0.5 text-[11.5px] font-semibold sm:inline"
-                    style={{ background: bg, color: fg }}
-                  >
-                    {t.areaName}
-                  </span>
-                  <span className="hidden w-14 shrink-0 items-center justify-end gap-1 text-[12px] text-ink-muted sm:inline-flex">
-                    <Clock className="size-3.5" aria-hidden="true" />
-                    {t.durationMin}m
-                  </span>
-                  <Link
-                    href={t.href}
-                    aria-label={`${tDone ? "Review" : "Start"} ${t.title}`}
-                    className="flex size-7 shrink-0 items-center justify-center rounded-full bg-brand text-white shadow-[0_4px_10px_rgba(255,108,71,0.3)] hover:bg-[#f2582f]"
-                  >
-                    <Play className="size-3.5 fill-white" aria-hidden="true" />
-                  </Link>
                 </li>
               );
             })}

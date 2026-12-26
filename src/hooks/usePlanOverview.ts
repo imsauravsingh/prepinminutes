@@ -11,6 +11,7 @@ import {
   areaShares,
   buildAreaPlan,
   candidateAreaSlugs,
+  expandTopicToStudyItems,
   levelLabel,
   planTiming,
   planWeightsBySlug,
@@ -99,9 +100,9 @@ function shortFamily(name: string) {
 }
 
 function nameWeek(topics: WeekTopic[], isFirst: boolean) {
-  const byFamily = new Map<string, number>();
-  for (const t of topics) byFamily.set(t.category, (byFamily.get(t.category) ?? 0) + t.durationMin);
-  const top = [...byFamily.entries()].sort((a, b) => b[1] - a[1]).map(([n]) => n);
+  const byArea = new Map<string, number>();
+  for (const t of topics) byArea.set(t.areaName, (byArea.get(t.areaName) ?? 0) + t.durationMin);
+  const top = [...byArea.entries()].sort((a, b) => b[1] - a[1]).map(([n]) => n);
   if (!top.length) return isFirst ? "Getting started" : "Catch-up and buffer";
   if (top.length === 1) return top[0];
   return `${shortFamily(top[0])} & ${shortFamily(top[1])}`;
@@ -299,13 +300,22 @@ export function usePlanOverview() {
         }>).filter((m) => m && typeof m === "object")
       : [];
 
-    if (backendMilestones.length > 0 && totalDays > 0) {
+    const topicBySlug = new Map<string, WeekTopic>();
+    for (const a of areas) {
+      for (const t of a.ranked) topicBySlug.set(t.slug, tag(a, t));
+    }
+    const hasRealBackendTopics =
+      backendMilestones.length > 0 &&
+      backendMilestones.some((m) => {
+        const rec = Array.isArray(m.recommendedTopics) ? m.recommendedTopics : [];
+        if (rec.some((sl) => topicBySlug.has(String(sl)))) return true;
+        const daily = Array.isArray((m as any).dailySchedule) ? ((m as any).dailySchedule as Array<{ topicSlugs?: string[] }>) : [];
+        return daily.some((ds) => Array.isArray(ds?.topicSlugs) && ds.topicSlugs.some((sl) => topicBySlug.has(String(sl))));
+      });
+
+    if (hasRealBackendTopics && totalDays > 0) {
       const elapsed = Math.min(timing.elapsedDays, totalDays - 1);
       const startDate = new Date(new Date().setHours(0, 0, 0, 0) - elapsed * DAY);
-      const topicBySlug = new Map<string, WeekTopic>();
-      for (const a of areas) {
-        for (const t of a.ranked) topicBySlug.set(t.slug, tag(a, t));
-      }
       const seenSlugs = new Set<string>();
       const sortedMilestones = backendMilestones
         .slice()
@@ -370,9 +380,11 @@ export function usePlanOverview() {
         });
       });
     } else if (totalDays > 0) {
-      const elapsed = Math.min(timing.elapsedDays, totalDays - 1);
-      const startDate = new Date(new Date().setHours(0, 0, 0, 0) - elapsed * DAY);
+      // If the saved plan window has already expired (elapsed >= reserveStart) while topics remain,
+      // restart the visible week schedule cleanly from Week 1 Day 1 so My Plan is never blank.
       const reserveStart = totalDays - timing.reserveDays;
+      const elapsed = timing.elapsedDays >= reserveStart && mustDone < mustTotal ? 0 : Math.min(timing.elapsedDays, totalDays - 1);
+      const startDate = new Date(new Date().setHours(0, 0, 0, 0) - elapsed * DAY);
       const dayOf = (iso: string) => Math.floor((new Date(iso).getTime() - startDate.getTime()) / DAY);
 
       // Finished topics → the week they were finished in (undated ones count as this week).
@@ -383,16 +395,31 @@ export function usePlanOverview() {
         doneByWeek.set(w, [...(doneByWeek.get(w) ?? []), t]);
       }
 
-      // Remaining Must do topics, areas interleaved by share (area furthest behind its share goes next).
-      const queues = areas.map((a) => ({ a, left: a.ranked.filter((t) => t.bucket === "must" && t.status !== "done"), used: 0 }));
+      // Remaining Must do atomic items (expands DSA topics into individual problems like Two Sum,
+      // Contains Duplicate, Majority Element, Move Zeroes), interleaved by area share.
+      const queues = areas.map((a) => ({
+        a,
+        left: a.ranked
+          .filter((t) => t.bucket === "must" && t.status !== "done")
+          .flatMap((t) => expandTopicToStudyItems(t, a.name)),
+        used: 0,
+      }));
       const nextTopic = (): WeekTopic | null => {
         const open = queues.filter((q) => q.left.length);
         if (!open.length) return null;
         open.sort((x, y) => x.used / Math.max(x.a.sharePct, 1) - y.used / Math.max(y.a.sharePct, 1));
         const q = open[0];
-        const t = q.left.shift()!;
-        q.used += t.durationMin;
-        return tag(q.a, t);
+        const item = q.left.shift()!;
+        q.used += item.durationMin;
+        return {
+          ...tag(q.a, item.source),
+          slug: item.key,
+          title: item.title,
+          durationMin: item.durationMin,
+          href: item.href,
+          // Keep the real DB curriculum category for clean category-wise grouping inside My Plan.
+          category: item.source.category,
+        };
       };
       let carry: WeekTopic | null = nextTopic();
 
@@ -414,7 +441,8 @@ export function usePlanOverview() {
         const studyDays: number[] = [];
         let reserveDays = 0;
         for (let d = startDay; d < endDay; d++) {
-          if (d >= reserveStart) reserveDays++;
+          const isWeeklyRevision = endDay - startDay === 7 && d === startDay + 6;
+          if (d >= reserveStart || isWeeklyRevision) reserveDays++;
           else if (d >= elapsed) studyDays.push(d);
         }
         const done = doneByWeek.get(i) ?? [];
@@ -463,7 +491,7 @@ export function usePlanOverview() {
           days.push({
             label: d === elapsed ? `Today · ${fmtDay(date)}` : date.toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" }),
             topics: [...finished, ...(dayTopics.get(d) ?? [])],
-            reserve: d >= reserveStart,
+            reserve: d >= reserveStart || (endDay - startDay === 7 && d === startDay + 6),
           });
         }
 
