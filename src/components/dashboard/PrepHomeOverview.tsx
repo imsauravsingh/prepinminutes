@@ -559,41 +559,6 @@ export function PrepHomeOverview({
           </div>
         </section>
 
-        {/* Next up: the first unfinished task of today */}
-            {nextTask && (
-              <div className={`${card} overflow-hidden`}>
-                <div className="bg-gradient-to-br from-[#eef5ff] to-[#f7faff] p-5">
-                  <h2 className={cardTitle}>
-                    <Target className="size-5 text-brand" aria-hidden="true" /> Next Up for You
-                  </h2>
-                  <div className="mt-3 flex items-center gap-3">
-                    <div className="min-w-0 flex-1">
-                      <p className="font-display text-base font-extrabold leading-snug text-ink">{nextTask.title}</p>
-                      <p className={`mt-1 line-clamp-2 ${cardSub}`}>{nextTask.subtitle}</p>
-                    </div>
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src="/icons/dashboard/3d/next-up-server.webp"
-                      alt=""
-                      aria-hidden="true"
-                      className="size-20 shrink-0 drop-shadow-[0_10px_14px_rgba(59,130,246,0.25)]"
-                    />
-                  </div>
-                </div>
-                <div className="flex items-center justify-between gap-3 px-5 py-3.5">
-                  <span className="flex items-center gap-1.5 text-sm font-semibold text-ink">
-                    <Clock className="size-4 text-ink-muted" aria-hidden="true" /> {nextTask.duration}
-                  </span>
-                  <Link
-                    href={nextTask.href}
-                    className="inline-flex items-center gap-1 rounded-full bg-[#fff1ec] px-4 py-2 text-sm font-bold text-brand shadow-2xs transition-colors hover:bg-brand hover:text-white"
-                  >
-                    {nextTask.badge ? "Continue" : "Start Now"} <ArrowRight className="size-4" aria-hidden="true" />
-                  </Link>
-                </div>
-              </div>
-            )}
-
         <section className={`${card} p-5`}>
           <div className="flex items-center justify-between gap-2">
             <h2 className={cardTitle}>
@@ -603,12 +568,12 @@ export function PrepHomeOverview({
               {finished}/{total} Today
             </span>
           </div>
-          <p className={`mt-1 ${cardSub}`}>Small steps today keep your streak going.</p>
+          <p className={`mt-1 ${cardSub}`}>Ordered by interview sequence · small steps keep your streak going.</p>
           <ul className="mt-2 flex flex-col">
             {today.map((t) => {
               const checked = doneToday.includes(taskKey(t));
               return (
-                <li key={taskKey(t)} className="flex items-center gap-3 py-2">
+                <li key={taskKey(t)} className="flex items-center gap-3 py-1.5">
                   <button
                     type="button"
                     role="checkbox"
@@ -637,6 +602,41 @@ export function PrepHomeOverview({
             })}
           </ul>
         </section>
+
+        {/* Next up: first unfinished task of today in interview sequence */}
+        {nextTask && (
+          <div className={`${card} overflow-hidden`}>
+            <div className="bg-gradient-to-br from-[#eef5ff] to-[#f7faff] p-5">
+              <h2 className={cardTitle}>
+                <Target className="size-5 text-brand" aria-hidden="true" /> Next Up for You
+              </h2>
+              <div className="mt-3 flex items-center gap-3">
+                <div className="min-w-0 flex-1">
+                  <p className="font-display text-base font-extrabold leading-snug text-ink">{nextTask.title}</p>
+                  <p className={`mt-1 line-clamp-2 ${cardSub}`}>{nextTask.subtitle}</p>
+                </div>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src="/icons/dashboard/3d/next-up-server.webp"
+                  alt=""
+                  aria-hidden="true"
+                  className="size-20 shrink-0 drop-shadow-[0_10px_14px_rgba(59,130,246,0.25)]"
+                />
+              </div>
+            </div>
+            <div className="flex items-center justify-between gap-3 px-5 py-3.5">
+              <span className="flex items-center gap-1.5 text-sm font-semibold text-ink">
+                <Clock className="size-4 text-ink-muted" aria-hidden="true" /> {nextTask.duration}
+              </span>
+              <Link
+                href={nextTask.href}
+                className="inline-flex items-center gap-1 rounded-full bg-[#fff1ec] px-4 py-2 text-sm font-bold text-brand shadow-2xs transition-colors hover:bg-brand hover:text-white"
+              >
+                {nextTask.badge ? "Continue" : "Start Now"} <ArrowRight className="size-4" aria-hidden="true" />
+              </Link>
+            </div>
+          </div>
+        )}
       </aside>
     </div>
   );

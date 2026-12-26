@@ -16,7 +16,7 @@ import { SHORT_NAME } from "@/lib/areaNames";
 import { READY_LESSON_SLUGS } from "@/content/lessons/ready";
 import { ALL_AREAS_ENABLED } from "@/lib/features";
 import { isAreaOpen, openAreas } from "@/lib/launch";
-import { areaShares, buildAreaPlan, expandTopicToStudyItems, planTiming } from "@/lib/prepPlan";
+import { areaShares, buildAreaPlan, expandTopicToStudyItems, interviewStageOrder, planTiming } from "@/lib/prepPlan";
 
 /**
  * Builds the "Start preparing" dashboard from real data:
@@ -449,7 +449,13 @@ export function usePrepDashboard({ profile, activePlan, roleDomainKeys, ready }:
       }
       if (!added) break;
     }
-    return tasks;
+    const targetRoleStr = String(profile?.targetRole ?? activePlan?.targetRole ?? "");
+    const sortByInterviewSeq = (list: DashboardTask[]) =>
+      list
+        .map((item, idx) => ({ item, idx, stage: interviewStageOrder(item.domainSlug, experience, targetRoleStr) }))
+        .sort((a, b) => a.stage - b.stage || a.idx - b.idx)
+        .map((x) => x.item);
+    return sortByInterviewSeq(tasks);
     // Practiced changes shouldn't reshuffle today's list mid-day (it's frozen below).
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [areas.length, slugsKey, minutesPerDay, focus, loading, progressLoaded]);
@@ -470,8 +476,13 @@ export function usePrepDashboard({ profile, activePlan, roleDomainKeys, ready }:
       );
       if (!hasStaleContainer) {
         const open = serverToday.filter((r) => ALL_AREAS_ENABLED || READY_LESSON_SLUGS.has(r.id));
-        // eslint-disable-next-line react-hooks/set-state-in-effect -- adopt today's saved list
-        setTodayTasks(open.length ? open.map(rowToTask) : freshTasks);
+        const roleStr = String(profile?.targetRole ?? activePlan?.targetRole ?? "");
+        const orderedSaved = (open.length ? open.map(rowToTask) : freshTasks)
+          .map((item, idx) => ({ item, idx, stage: interviewStageOrder(item.domainSlug, experience, roleStr) }))
+          .sort((a, b) => a.stage - b.stage || a.idx - b.idx)
+          .map((x) => x.item);
+        // eslint-disable-next-line react-hooks/set-state-in-effect -- adopt today's saved list in interview sequence
+        setTodayTasks(orderedSaved);
         return;
       }
       if (loading || !freshTasks.length) return;

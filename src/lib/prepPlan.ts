@@ -155,6 +155,40 @@ export function activeTrendScore(trend?: string | null, trendExpiresAt?: string 
   return 0;
 }
 
+/**
+ * Seniority-aware interview round sequence for ordering Daily Preparation & each day in My Plan.
+ * Lower number = studied earlier in the day:
+ *   - Fresher / Entry / Mid (0-5 yrs): DSA (R1) -> Core Stack / DB / LLD (R2) -> System Design (R3) -> AI (R4) -> Behavioral (Final)
+ *   - Senior / Staff / Architect (5+ yrs): System Design (R1) -> Core Stack / DB / LLD (R2) -> DSA (R3) -> AI (R4) -> Behavioral (Final)
+ *   - Engineering Manager: Behavioral (R1) -> System Design (R2) -> AI (R3)
+ */
+export function interviewStageOrder(domainSlug: string, experience: string, targetRole = ""): number {
+  const d = (domainSlug || "").toLowerCase();
+  const r = (targetRole || "").toLowerCase();
+  const years = yearsOf(experience);
+  const isFresher = /fresher|student/i.test(experience) || years === 0;
+  const isSenior = !isFresher && years >= 5;
+
+  if (/engineering manager/.test(r)) {
+    if (d === "behavioral-leadership") return 1;
+    if (d === "system-design") return 2;
+    if (d === "ai-system-design") return 3;
+    return 4;
+  }
+  if (isSenior) {
+    if (d === "system-design") return 1;
+    if (d === "behavioral-leadership") return 5;
+    if (d === "ai-system-design") return 4;
+    if (d === "dsa") return 3;
+    return 2;
+  }
+  if (d === "dsa") return 1;
+  if (d === "system-design") return 3;
+  if (d === "ai-system-design") return 4;
+  if (d === "behavioral-leadership") return 5;
+  return 2;
+}
+
 /** Daily pace threshold above which we show a "Core first" pacing note. */
 export const OVER_COMMIT_MIN_PER_DAY = 90;
 
