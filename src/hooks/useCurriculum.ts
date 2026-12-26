@@ -15,7 +15,7 @@ import { getPracticeSessionUrl } from "@/lib/practice-router";
 
 // Storage Keys
 export const DOMAINS_CACHE_KEY = "pim_curriculum_cache_v42_domains";
-export const HIERARCHY_CACHE_PREFIX = "pim_curriculum_cache_v44_hierarchy_";
+export const HIERARCHY_CACHE_PREFIX = "pim_curriculum_cache_v45_hierarchy_";
 export const CANDIDATE_OVERLAYS_KEY = "pim_candidate_topic_overlays";
 export const TOPIC_PROGRESS_EVENT = "pim:topic-progress-updated";
 

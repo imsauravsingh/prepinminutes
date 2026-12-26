@@ -289,14 +289,25 @@ function SectionList({
       sessionStorage.setItem(modeStorageKey, next);
     } catch {}
   };
-  const priorityTopics = detail.categories
-    .flatMap((c) => c.topics)
-    .filter((t) => t.bucket === "must")
-    .sort((a, b) => (a.status === "done" ? 1 : 0) - (b.status === "done" ? 1 : 0));
-  const maybeTopics = detail.categories
-    .flatMap((c) => c.topics)
-    .filter((t) => t.bucket === "maybe")
-    .sort((a, b) => (a.status === "done" ? 1 : 0) - (b.status === "done" ? 1 : 0));
+  // Must do first is a strict filtered view of the exact hierarchy groups from All:
+  // preserves section.order -> category.order -> topic.sortOrder ASC with ZERO hardcoded names
+  // and ZERO re-sorting or pushing completed topics to the bottom.
+  const priorityTopics = detail.categories.flatMap((c) => c.topics).filter((t) => t.bucket === "must");
+  const maybeTopics = detail.categories.flatMap((c) => c.topics).filter((t) => t.bucket === "maybe");
+  const visibleGroups =
+    SHOW_PRIORITY_FILTER && navMode === "priority"
+      ? groups
+          .map((g) => ({
+            ...g,
+            categories: g.categories
+              .map((c) => ({
+                ...c,
+                rows: c.rows.filter((r) => r.topic?.bucket === "must"),
+              }))
+              .filter((c) => c.rows.length > 0),
+          }))
+          .filter((g) => g.categories.some((c) => c.rows.length > 0))
+      : groups;
   const [showMaybe, setShowMaybe] = useState(false);
   const [openSlug, setOpenSlug] = useState<string | null>(() => {
     const currentGroup = currentTopic
@@ -309,7 +320,7 @@ function SectionList({
         if (saved && groups.some((x) => x.slug === saved)) return saved;
       } catch {}
     }
-    return null;
+    return groups[0]?.slug ?? null;
   });
   const toggleSection = (slug: string) => {
     const next = openSlug === slug ? null : slug;
@@ -355,84 +366,16 @@ function SectionList({
         </div>
       )}
 
-      {SHOW_PRIORITY_FILTER && navMode === "priority" && (priorityTopics.length > 0 || maybeTopics.length > 0) ? (
-        <div className="flex flex-col gap-1 px-0.5 pb-1">
-          <div className="flex items-center justify-between px-2 pt-1 text-[10.5px] font-bold uppercase tracking-wider text-ink-muted">
-            <span>Must do first</span>
-            <span className="text-emerald-700">
-              {priorityTopics.filter((t) => t.status === "done").length}/{priorityTopics.length}
-            </span>
-          </div>
-          <ul className="flex flex-col gap-0.5">
-            {priorityTopics.map((t) => {
-              const active = t.slug === currentTopic;
-              return (
-                <li key={t.slug}>
-                  <Link
-                    href={t.href}
-                    onClick={onNavigate}
-                    className={`flex items-center gap-2 rounded-xl px-2.5 py-1.5 text-[12.5px] leading-snug transition-colors ${
-                      active ? "bg-brand/10 font-semibold text-ink" : "text-ink hover:bg-white/80"
-                    }`}
-                  >
-                    <span
-                      className={`flex size-4 shrink-0 items-center justify-center rounded-full border ${
-                        t.status === "done"
-                          ? "border-emerald-500 bg-emerald-500 text-white"
-                          : "border-[#d8cec2] bg-white"
-                      }`}
-                    >
-                      {t.status === "done" && <Check className="size-2.5" strokeWidth={3} aria-hidden="true" />}
-                    </span>
-                    <span className="line-clamp-2 flex-1">{t.title}</span>
-                    <span className="shrink-0 text-[10.5px] text-ink-muted">{t.durationMin}m</span>
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
-          {maybeTopics.length > 0 && (
-            <div className="mt-1 border-t border-white/60 pt-1">
-              <button
-                type="button"
-                onClick={() => setShowMaybe((v) => !v)}
-                className="flex w-full items-center justify-between rounded-xl px-2 py-1.5 text-[11.5px] font-semibold text-ink-muted hover:bg-white/70 hover:text-ink"
-              >
-                <span>If time allows ({maybeTopics.length})</span>
-                {showMaybe ? <ChevronDown className="size-3.5" /> : <ChevronRight className="size-3.5" />}
-              </button>
-              {showMaybe && (
-                <ul className="mt-0.5 flex flex-col gap-0.5">
-                  {maybeTopics.map((t) => (
-                    <li key={t.slug}>
-                      <Link
-                        href={t.href}
-                        onClick={onNavigate}
-                        className={`flex items-center gap-2 rounded-xl px-2.5 py-1.5 text-[12px] leading-snug transition-colors ${
-                          t.slug === currentTopic ? "bg-brand/10 font-semibold text-ink" : "text-ink-muted hover:bg-white/80 hover:text-ink"
-                        }`}
-                      >
-                        <span
-                          className={`flex size-3.5 shrink-0 items-center justify-center rounded-full border ${
-                            t.status === "done"
-                              ? "border-emerald-500 bg-emerald-500 text-white"
-                              : "border-[#d8cec2] bg-white"
-                          }`}
-                        >
-                          {t.status === "done" && <Check className="size-2" strokeWidth={3} aria-hidden="true" />}
-                        </span>
-                        <span className="line-clamp-1 flex-1">{t.title}</span>
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </div>
-          )}
+      {SHOW_PRIORITY_FILTER && navMode === "priority" && (
+        <div className="flex items-center justify-between px-2 pt-1 text-[10.5px] font-bold uppercase tracking-wider text-ink-muted">
+          <span>Must do first</span>
+          <span className="text-emerald-700">
+            {priorityTopics.filter((t) => t.status === "done").length}/{priorityTopics.length}
+          </span>
         </div>
-      ) : (
-        <>
-          {SHOW_PROBLEM_FILTER && hasProblems && (
+      )}
+
+      {SHOW_PROBLEM_FILTER && hasProblems && (
         <div
           role="group"
           aria-label="Problem filter"
@@ -458,7 +401,7 @@ function SectionList({
         </div>
       )}
       <ul className="flex flex-col gap-1">
-        {groups.map((g) => {
+        {visibleGroups.map((g) => {
           const topics = g.categories.flatMap((c) => c.rows);
           const done = topics.filter((t) => t.topic?.status === "done").length;
           const pct = topics.length ? Math.round((done / topics.length) * 100) : 0;
@@ -530,7 +473,43 @@ function SectionList({
           );
         })}
       </ul>
-        </>
+      {SHOW_PRIORITY_FILTER && navMode === "priority" && maybeTopics.length > 0 && (
+        <div className="mt-1 border-t border-white/60 px-0.5 pt-1">
+          <button
+            type="button"
+            onClick={() => setShowMaybe((v) => !v)}
+            className="flex w-full items-center justify-between rounded-xl px-2 py-1.5 text-[11.5px] font-semibold text-ink-muted hover:bg-white/70 hover:text-ink"
+          >
+            <span>If time allows ({maybeTopics.length})</span>
+            {showMaybe ? <ChevronDown className="size-3.5" /> : <ChevronRight className="size-3.5" />}
+          </button>
+          {showMaybe && (
+            <ul className="mt-0.5 flex flex-col gap-0.5">
+              {maybeTopics.map((t) => (
+                <li key={t.slug}>
+                  <Link
+                    href={t.href}
+                    onClick={onNavigate}
+                    className={`flex items-center gap-2 rounded-xl px-2.5 py-1.5 text-[12px] leading-snug transition-colors ${
+                      t.slug === currentTopic ? "bg-brand/10 font-semibold text-ink" : "text-ink-muted hover:bg-white/80 hover:text-ink"
+                    }`}
+                  >
+                    <span
+                      className={`flex size-3.5 shrink-0 items-center justify-center rounded-full border ${
+                        t.status === "done"
+                          ? "border-emerald-500 bg-emerald-500 text-white"
+                          : "border-[#d8cec2] bg-white"
+                      }`}
+                    >
+                      {t.status === "done" && <Check className="size-2" strokeWidth={3} aria-hidden="true" />}
+                    </span>
+                    <span className="line-clamp-1 flex-1">{t.title}</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
       )}
     </>
   );
