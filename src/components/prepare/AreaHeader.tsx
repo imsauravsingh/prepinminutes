@@ -5,6 +5,7 @@ import { useState } from "react";
 import { ArrowLeft } from "lucide-react";
 import { areaIcon } from "@/components/dashboard/PrepHomeOverview";
 import type { AreaDetail } from "@/hooks/useAreaDetail";
+import { OVER_COMMIT_MIN_PER_DAY, reserveDaysFor } from "@/lib/prepPlan";
 
 /** Bump when the artwork changes so browsers fetch the new file. */
 const HERO_ART_VERSION = 1;
@@ -28,6 +29,14 @@ export function AreaHeader({
   const [showArt, setShowArt] = useState(true);
   const icon = areaIcon(slug);
   const pct = total ? Math.round((done / total) * 100) : 0;
+  const studyDays =
+    detail.daysRemaining !== null && detail.daysRemaining > 0
+      ? Math.max(1, detail.daysRemaining - reserveDaysFor(detail.daysRemaining))
+      : null;
+  const dailyPace =
+    studyDays !== null && detail.mustMinutesLeft > 0 ? Math.ceil(detail.mustMinutesLeft / studyDays) : null;
+  const hoursLeft = detail.mustMinutesLeft > 0 ? (detail.mustMinutesLeft / 60).toFixed(1) : null;
+  const isOverCommitted = dailyPace !== null && dailyPace > OVER_COMMIT_MIN_PER_DAY;
   const subtitle =
     detail.daysRemaining !== null
       ? `A time-budgeted plan tailored to your experience${detail.company?.matched.length ? ", target company," : ""} and ${detail.daysRemaining} days left.`
@@ -65,6 +74,11 @@ export function AreaHeader({
               <span className="font-bold text-ink">
                 {done} of {total} topics ({pct}%)
               </span>
+              {hoursLeft !== null && dailyPace !== null && detail.daysRemaining !== null && (
+                <span className="font-semibold text-ink-muted">
+                  ~{hoursLeft}h left · ~{dailyPace} min/day for {detail.daysRemaining}d
+                </span>
+              )}
               {detail.weightPct > 0 && detail.weightPct < 100 && (
                 <span className="text-ink-muted">
                   {detail.name} is {detail.weightPct}% of your overall plan
@@ -72,6 +86,11 @@ export function AreaHeader({
                 </span>
               )}
             </div>
+            {isOverCommitted && (
+              <div className="rounded-xl border border-amber-300/80 bg-amber-50/90 px-3 py-1.5 text-[12px] font-medium text-amber-900">
+                <strong>Core first:</strong> Current pace is ~{dailyPace} min/day ({OVER_COMMIT_MIN_PER_DAY}+ min/day target). Focus on P0 Fundamentals first, then add P1/P2 as time permits.
+              </div>
+            )}
           </div>
         </div>
         {showArt && (

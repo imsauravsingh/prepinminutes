@@ -9,7 +9,7 @@
  * saved, so we learn what to add next.
  */
 
-export const CODING_LANGUAGES = ["Java", "Python", "NodeJs", "TypeScript", "Go", "C++"];
+export const CODING_LANGUAGES = ["Java", "Python", "JavaScript / TS", "Go", "C++"];
 
 export type TechGroup = {
   key: string;
@@ -83,36 +83,30 @@ export const TECH_GROUPS: Record<string, TechGroup> = {
   },
   aiml: {
     key: "aiml",
-    title: "AI / ML",
+    title: "AI / GenAI",
     exclusive: false,
     techs: [
       { name: "PyTorch" },
-      { name: "TensorFlow" },
       { name: "LangChain" },
       { name: "Hugging Face" },
-      { name: "scikit-learn" },
+      { name: "RAG / Vector DBs" },
+      { name: "LLM Serving (vLLM)" },
     ],
-  },
-  qa: {
-    key: "qa",
-    title: "Testing",
-    exclusive: false,
-    techs: [{ name: "Selenium" }, { name: "Cypress" }, { name: "Playwright" }, { name: "Postman / API testing" }],
   },
 };
 
-/** Which technology groups to show for a role (matched on the role name). */
+/** Which technology groups to show for a role (aligned with the 23 DB curriculum domains). */
 export function techGroupsForRole(role: string): TechGroup[] {
   const r = role.toLowerCase();
-  // Backend stacks aren't asked; Frontend only for Frontend / Fullstack roles.
   const keys: string[] = [];
-  if (/fullstack|full stack|frontend|front end|\bui\b/.test(r)) keys.push("frontend");
+  if (/engineering manager/.test(r)) return [];
+  if (/fullstack|full stack/.test(r)) keys.push("frontend", "backend");
+  else if (/frontend|front end|\bui\b/.test(r)) keys.push("frontend");
   else if (/mobile|ios|android/.test(r)) keys.push("mobile");
-  else if (/data engineer|business intelligence|data analyst|analytics/.test(r)) keys.push("data");
+  else if (/data engineer|big data|etl/.test(r)) keys.push("data");
   else if (/devops|sre|cloud|platform|infrastructure/.test(r)) keys.push("devops");
-  else if (/machine learning|\bml\b|\bai\b|data scientist/.test(r)) keys.push("aiml");
-  else if (/qa|test|automation/.test(r)) keys.push("qa");
-  // SDE, Backend, architect and other roles: no technology question.
+  else if (/genai|machine learning|\bml\b|\bai\b/.test(r)) keys.push("aiml");
+  else if (/backend|back end|sde|software engineer|architect/.test(r)) keys.push("backend");
   return keys.map((k) => TECH_GROUPS[k]);
 }
 
@@ -121,8 +115,7 @@ export function defaultCodingLanguage(role: string, technologies: string[] = [])
   const r = role.toLowerCase();
   const t = technologies.join(" ").toLowerCase();
   if (/spring|java/.test(t)) return "Java";
-  if (/node|react|next|angular|vue/.test(t) || /frontend|fullstack/.test(r))
-    return /typescript|angular|next/.test(t) ? "TypeScript" : "NodeJs";
+  if (/node|react|next|angular|vue/.test(t) || /frontend|fullstack/.test(r)) return "JavaScript / TS";
   if (/\bgo\b/.test(t)) return "Go";
   if (/data|machine learning|\bml\b|\bai\b|scientist|analyst/.test(r)) return "Python";
   return "Java";
@@ -163,7 +156,7 @@ export function deprioritisedCategory(technologies: string[]): (categoryName: st
  * (their coding language or a technology they work with), never because of their role.
  */
 const LANGUAGE_DOMAINS: { slug: string; codingLanguages: string[]; technologies: string[] }[] = [
-  { slug: "nodejs", codingLanguages: ["nodejs"], technologies: ["node.js"] },
+  { slug: "nodejs", codingLanguages: ["nodejs", "javascript / ts"], technologies: ["node.js"] },
   { slug: "java", codingLanguages: ["java"], technologies: ["spring boot"] },
   { slug: "python", codingLanguages: ["python"], technologies: ["django / fastapi"] },
   { slug: "go", codingLanguages: ["go"], technologies: ["go"] },
@@ -171,10 +164,10 @@ const LANGUAGE_DOMAINS: { slug: string; codingLanguages: string[]; technologies:
   { slug: "csharp", codingLanguages: ["c#"], technologies: [".net"] },
   {
     slug: "javascript",
-    codingLanguages: ["typescript", "nodejs"],
+    codingLanguages: ["typescript", "nodejs", "javascript / ts", "javascript"],
     technologies: ["react", "next.js", "angular", "vue / nuxt", "node.js"],
   },
-  { slug: "typescript", codingLanguages: ["typescript"], technologies: ["angular"] },
+  { slug: "typescript", codingLanguages: ["typescript", "javascript / ts"], technologies: ["angular"] },
   { slug: "react", codingLanguages: [], technologies: ["react", "next.js"] },
   { slug: "nextjs", codingLanguages: [], technologies: ["next.js"] },
   { slug: "angular", codingLanguages: [], technologies: ["angular"] },

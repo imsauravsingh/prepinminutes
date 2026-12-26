@@ -14,11 +14,11 @@ const SHOW_ALL = process.env.NODE_ENV !== "production" && process.env.NEXT_PUBLI
 export const INTERVIEWS_ENABLED = SHOW_ALL || process.env.NEXT_PUBLIC_ENABLE_INTERVIEWS === "true";
 
 /**
- * ALL_AREAS_ENABLED: MVP 1 teaches System Design only; every other area shows "coming soon". While it is off, plans and
- * topic lists also leave out System Design topics that have no lesson yet (see src/lib/launch.ts).
- * Set NEXT_PUBLIC_ENABLE_ALL_AREAS="true" to open everything.
+ * ALL_AREAS_ENABLED: opens all curriculum areas and turns ON experience-based ranking and
+ * time-budgeted Must do / If time allows / Skip for now bucketing (see src/lib/prepPlan.ts).
+ * Enabled on this branch unless explicitly set to NEXT_PUBLIC_ENABLE_ALL_AREAS="false".
  */
-export const ALL_AREAS_ENABLED = SHOW_ALL || process.env.NEXT_PUBLIC_ENABLE_ALL_AREAS === "true";
+export const ALL_AREAS_ENABLED = SHOW_ALL || process.env.NEXT_PUBLIC_ENABLE_ALL_AREAS !== "false";
 
 /**
  * RESULTS_ENABLED: the Evaluation and Revision pages. Off for MVP 1 because they still fall back to sample data.
@@ -31,19 +31,25 @@ export const RESULTS_ENABLED = SHOW_ALL || process.env.NEXT_PUBLIC_ENABLE_RESULT
  * (AreaPathWorkspace). On: the time-budgeted page with Must do / If time allows / Skip for now (AreaDetailWorkspace).
  * Set NEXT_PUBLIC_ENABLE_AREA_BUCKETS="true" to bring it back.
  */
-export const AREA_BUCKETS_ENABLED = SHOW_ALL || process.env.NEXT_PUBLIC_ENABLE_AREA_BUCKETS === "true";
+export const AREA_BUCKETS_ENABLED = SHOW_ALL || process.env.NEXT_PUBLIC_ENABLE_AREA_BUCKETS !== "false";
 
 /**
- * SETUP_REQUIRED: the first-time "Set up your interview preparation plan" form. Off for MVP 1: after login candidates go
- * straight to My Focus with default values (language etc.), and can still open the setup from the account menu
- * ("Update setup", /dashboard?setup=true). Set NEXT_PUBLIC_ENABLE_SETUP="true" to make setup the first step again.
+ * SETUP_REQUIRED: the first-time "Set up your interview preparation plan" form. Enabled on this branch
+ * (default on unless explicitly set to NEXT_PUBLIC_ENABLE_SETUP="false").
  */
-export const SETUP_REQUIRED = SHOW_ALL || process.env.NEXT_PUBLIC_ENABLE_SETUP === "true";
+export const SETUP_REQUIRED = SHOW_ALL || process.env.NEXT_PUBLIC_ENABLE_SETUP !== "false";
 /**
- * PLAN_ENABLED: the My Plan page (/preparation-plan). Off for now: the plan needs the candidate's setup data, so it shows
- * "coming soon". All Topics and Bookmarks under it stay open. Set NEXT_PUBLIC_ENABLE_PLAN="true" to bring it back.
+ * PLAN_ENABLED: the My Plan page (/preparation-plan). Enabled on this branch
+ * (default on unless explicitly set to NEXT_PUBLIC_ENABLE_PLAN="false").
  */
-export const PLAN_ENABLED = SHOW_ALL || process.env.NEXT_PUBLIC_ENABLE_PLAN === "true";
+export const PLAN_ENABLED = SHOW_ALL || process.env.NEXT_PUBLIC_ENABLE_PLAN !== "false";
+
+/**
+ * USE_BACKEND_MILESTONES: when true, My Plan renders the backend `weeklyMilestones` generated
+ * from the candidate's profile, stack, target companies, resume, and JD. Set to "false" to fall
+ * back to the static frontend week scheduler in `usePlanOverview.ts`.
+ */
+export const USE_BACKEND_MILESTONES = SHOW_ALL || process.env.NEXT_PUBLIC_USE_BACKEND_MILESTONES !== "false";
 
 /** PRICING_ENABLED: the Pricing menu item and the Pricing section on the landing page. Off for now; set NEXT_PUBLIC_ENABLE_PRICING="true" to bring them back. */
 export const PRICING_ENABLED = SHOW_ALL || process.env.NEXT_PUBLIC_ENABLE_PRICING === "true";

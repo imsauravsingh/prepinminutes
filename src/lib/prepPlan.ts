@@ -20,7 +20,7 @@ import { KEY_TO_SLUG, WEIGHT_TO_SLUG, daysSince, priorityAllowed } from "@/hooks
 import { ALL_AREAS_ENABLED } from "@/lib/features";
 import { launchHierarchy, openAreas } from "@/lib/launch";
 import { getPracticeSessionUrl } from "@/lib/practice-router";
-import { chosenStackCategory, deprioritisedCategory, withLanguageDomains } from "@/lib/techStack";
+import { deprioritisedCategory, withLanguageDomains } from "@/lib/techStack";
 import type { CurriculumHierarchyResponse, CurriculumProblem } from "@/types/curriculum";
 
 export type TopicStatus = "done" | "in-progress" | "not-started";
@@ -72,7 +72,6 @@ type Row = Record<string, unknown> | null;
 
 /** "If time allows" covers roughly this much extra time beyond the budget. */
 const MAYBE_EXTRA = 0.75;
-const PRIORITY_RANK: Record<string, number> = { P0: 0, P1: 1, P2: 2 };
 
 export function yearsOf(experience: string) {
   const e = experience.toLowerCase();
@@ -82,17 +81,35 @@ export function yearsOf(experience: string) {
 
 export function levelLabel(years: number) {
   if (years === 0) return "fresher";
-  if (years < 3) return "junior engineer";
-  if (years < 6) return "mid-level engineer";
-  return "senior engineer";
+  if (years < 2) return "entry / junior engineer";
+  if (years < 5) return "mid-level engineer";
+  if (years < 8) return "senior engineer";
+  if (years < 12) return "staff / lead engineer";
+  return "principal / architect";
 }
 
 /** Difficulty that's a poor fit for this level gets pushed down the ranking. */
 export function difficultyPenalty(years: number, difficulty: string) {
-  if (years < 3) return difficulty === "ADVANCED" || difficulty === "EXPERT" ? 1 : 0;
-  if (years < 6) return difficulty === "EXPERT" ? 1 : 0;
+  if (years < 2) return difficulty === "ADVANCED" || difficulty === "EXPERT" ? 1 : 0;
+  if (years < 5) return difficulty === "EXPERT" ? 1 : 0;
   return 0;
 }
+
+/** Active market trend score (0 when missing, neutral, or expired). */
+export function activeTrendScore(trend?: string | null, trendExpiresAt?: string | null): number {
+  if (!trend) return 0;
+  if (trendExpiresAt) {
+    const exp = Date.parse(trendExpiresAt);
+    if (!Number.isNaN(exp) && exp <= Date.now()) return 0;
+  }
+  const upper = trend.toUpperCase();
+  if (upper === "SURGING") return 2;
+  if (upper === "RISING" || upper === "HOT") return 1;
+  return 0;
+}
+
+/** Daily pace threshold above which we show a "Core first" pacing note. */
+export const OVER_COMMIT_MIN_PER_DAY = 90;
 
 /** Plan weights from plan generation, keyed by curriculum area slug. */
 export function planWeightsBySlug(plan: Row): Record<string, number> {
@@ -169,10 +186,13 @@ export function planTiming(profile: Row, plan: Row) {
   const totalWeeks = Number(plan?.timelineWeeks ?? profile?.timelineWeeks ?? 0) || 0;
   const elapsedDays = daysSince(plan?.createdAt);
   const daysRemaining = totalWeeks ? Math.max(0, totalWeeks * 7 - elapsedDays) : null;
-  const reserveDays = daysRemaining !== null ? reserveDaysFor(daysRemaining) : 0;
-  const studyDays = daysRemaining !== null ? Math.max(0, daysRemaining - reserveDays) : 0;
+  const budgetDays =
+    daysRemaining === null ? null : daysRemaining > 0 ? daysRemaining : totalWeeks * 7;
+  const reserveDays = budgetDays !== null ? reserveDaysFor(budgetDays) : 0;
+  const studyDays = budgetDays !== null ? Math.max(0, budgetDays - reserveDays) : 0;
+  // Must do is now deadline + role + seniority driven (no longer truncated by weeklyGoalHours).
   const weeklyHours = Number(profile?.weeklyGoalHours ?? 0) || 0;
-  const totalMinutes = daysRemaining !== null && weeklyHours > 0 ? Math.round((weeklyHours * 60 * studyDays) / 7) : null;
+  const totalMinutes: number | null = null;
   return { totalWeeks, elapsedDays, daysRemaining, reserveDays, studyDays, weeklyHours, totalMinutes };
 }
 
@@ -200,12 +220,28 @@ export function buildAreaPlan({
 }): AreaPlan {
   const hierarchy = launchHierarchy(fullHierarchy);
   const otherStack = deprioritisedCategory(technologies);
-  const ownStack = chosenStackCategory(technologies);
   const allowed = priorityAllowed(experience);
   const years = yearsOf(experience);
+  const isFresher = /fresher|student/i.test(experience) || years === 0;
+  const isEntry = !isFresher && years < 2;
   const matched = focus?.matched.length ? focus : null;
+  // 13 of 23 domains (all languages & databases) have zero P0-tagged topics in DB.
+  // When a domain has no P0 topics, allow BEGINNER topics as eligible foundations so
+  // Freshers/Entry-Level never get wiped down to 0 topics and vanish from My Focus.
+  const domainHasP0 = hierarchy.categories.some((c) => c.topics.some((t) => String(t.priority) === "P0"));
+  const isEligiblePriority = (priority: string, difficulty: string) =>
+    allowed(priority) ||
+    (!domainHasP0 && difficulty === "BEGINNER") ||
+    (slug === "system-design" && difficulty === "BEGINNER");
 
-  type Raw = AreaTopic & { order: number; eligible: boolean; penalty: number; boost: number; stack: boolean };
+  type Raw = AreaTopic & {
+    order: number;
+    eligible: boolean;
+    penalty: number;
+    boost: number;
+    trendScore: number;
+    frequency: number;
+  };
   // Section first (categories restart their numbering in each section), then the category's own order.
   const cats = hierarchy.categories
     .slice()
@@ -220,6 +256,8 @@ export function buildAreaPlan({
       const asked = matched?.topics[t.slug];
       // Company topics are boosted only when they suit the candidate's level.
       const boost = asked && penalty === 0 ? asked.frequency : 0;
+      const trendScore = activeTrendScore(t.trend, t.trendExpiresAt);
+      const frequency = Number(t.frequency) || 0;
       return {
         slug: t.slug,
         title: t.title,
@@ -234,35 +272,48 @@ export function buildAreaPlan({
         companies: asked ? asked.companies : null,
         problems: t.problems ?? [],
         order: order++,
-        eligible: !otherStack(c.name) && (allowed(priority) || boost > 0),
-        stack: ownStack(c.name),
+        eligible: !otherStack(c.name) && (isEligiblePriority(priority, String(t.difficulty ?? "")) || boost > 0),
         penalty,
         boost,
+        trendScore,
+        frequency,
       };
     }),
   );
 
-  // MVP 1 (no AI): every lesson is Must do, in curriculum order, so the plan can split them evenly over the weeks.
-  const rankedRaw = (ALL_AREAS_ENABLED ? raw.slice() : raw.slice().sort((a, b) => a.order - b.order)).sort(
-    ALL_AREAS_ENABLED ? (a, b) =>
-      Number(!a.eligible) - Number(!b.eligible) ||
-      b.boost - a.boost ||
-      (PRIORITY_RANK[a.priority] ?? 3) - (PRIORITY_RANK[b.priority] ?? 3) ||
-      // At equal priority, the candidate's own stack (e.g. Spring Boot → Java & JVM) comes first.
-      Number(b.stack) - Number(a.stack) ||
-      a.penalty - b.penalty ||
-      a.order - b.order : () => 0,
-  );
+  // Entry / Junior (<2 yrs) approved rule: strictly P0 + top 40% of INTERMEDIATE P1 topics
+  // (keeping Fresher strictly P0 and never pulling EXPERT topics downward).
+  if (isEntry) {
+    const intP1 = raw
+      .filter((r) => !r.eligible && r.priority === "P1" && r.difficulty === "INTERMEDIATE" && !otherStack(r.category))
+      .sort((a, b) => b.boost - a.boost || b.trendScore - a.trendScore || b.frequency - a.frequency || a.order - b.order);
+    const takeCount = Math.max(intP1.length ? 1 : 0, Math.ceil(intP1.length * 0.4));
+    for (const pick of intP1.slice(0, takeCount)) {
+      pick.eligible = true;
+    }
+  }
+
+  // Keep the exact domain hierarchy order returned by the API (section.order -> category.order -> topic.sortOrder ASC).
+  // Priority/eligibility decides WHICH topics are included in Must do first; trend is a display badge and never
+  // re-sorts sections, categories, or topics across the curriculum sequence.
+  const rankedRaw = raw.slice().sort((a, b) => a.order - b.order);
 
   // Finished topics always count as Must do (time already spent); the rest fill the budget in rank order.
+  // Guarantee at least 1 foundational eligible topic per domain so tight budgets never hide an entire domain.
   let left = minutesAvailable ?? Infinity;
   let maybeLeft = minutesAvailable !== null ? minutesAvailable * MAYBE_EXTRA : 0;
+  let mustCount = 0;
   for (const t of rankedRaw) {
-    if (t.status === "done" || !ALL_AREAS_ENABLED) t.bucket = "must";
-    else if (minutesAvailable === null) t.bucket = t.eligible ? "must" : "skip";
-    else if (t.eligible && t.durationMin <= left) {
+    if (t.status === "done" || !ALL_AREAS_ENABLED) {
       t.bucket = "must";
-      left -= t.durationMin;
+      mustCount++;
+    } else if (minutesAvailable === null) {
+      t.bucket = t.eligible ? "must" : "skip";
+      if (t.bucket === "must") mustCount++;
+    } else if (t.eligible && (t.durationMin <= left || mustCount === 0)) {
+      t.bucket = "must";
+      mustCount++;
+      left = Math.max(0, left - t.durationMin);
     } else if (t.durationMin <= maybeLeft) {
       t.bucket = "maybe";
       maybeLeft -= t.durationMin;

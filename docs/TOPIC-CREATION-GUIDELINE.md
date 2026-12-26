@@ -38,6 +38,23 @@ Never force every topic into 6 identical templates, and never jump into advanced
 | **Choose** | `SOLUTION` | Bespoke topic-specific decision scene | 4 clickable real-world scenario cards + animated winning architecture lane + *"Why pick this?"* / *"When to switch later"* cards (never reuse a generic static table). |
 | **Interview** | `RECAP` | Interactive fresher-first interview whiteboard | 3-branch whiteboard SVG + **5 single-line tabs** (`Full flow`, `Q1..Q4`) synced 1-to-1 with right panel + `Say while pointing:` bar + clickable Q&A cards + speakable **30-second pitch** with Copy button + 6 memory pills + 3-step story + *Say this / Avoid this*. |
 
+### Domain Intro Topics (`Intro to <Domain>`, e.g., `Intro to System Design`)
+Every domain's opening introduction lesson follows this **compact 2-page structure** (never a 4–6 step technical box dump):
+- **Length:** Exactly **2 pages** (`What Is It` · `Roadmap`, ~3–4 min read), **no** premature `Watch It Grow` / architecture diagram step before the learner knows the building blocks.
+- **Page 1 — `What Is It` (`PROBLEM`, 3 clickable story moments):**
+  - Introduce the domain using one **pure everyday analogy** (zero domain acronyms or component boxes the learner hasn't studied yet — e.g., for System Design: `1 Friend` → `500 Friends` → `Real Café Teamwork` roles with zero `LB`, `DB`, `Cache`, `Queue`, `DNS`, or `HTTP` boxes).
+  - Include a bottom single-line takeaway banner + active narrator bar (`data-point-now=""` for a straight zero-overlap horizontal `PanelLink`).
+- **Page 2 — `Roadmap` (`SOLUTION`, sequential `roadmap.sh`-style tree):**
+  - Do **not** draw clients/routers/node diagrams or list dozens of flat topics in one wall.
+  - Group **all real DB topics in that domain** into **5–7 logical categories** along a **vertical center spine (`01 ↓ 02 ↓ ...`)** with downward arrowheads and **balanced left/right dashed leaf branches** (all leaf pills single-line, zero wrapping).
+  - Use PrepInMinutes' pastel halftone fills (`butter`, `sky`, `mint`, `peach`, `lavender`) with `#2a2622` ink borders, exact topic counts summing to the domain's real topic total, and a **`Boosts:`** line on every center milestone node.
+  - Clicking **any milestone node or leaf pill** highlights that category (`#ffcf5b`/`#ffda6a`) and syncs both the bottom `STEP XX` narrator bar and the right `<aside>` (`Topics in this category` with full forms + `What this boosts`).
+  - Include a bottom copyable **1-line interview answer** (`Copy answer` → `Copied ✓`).
+- **Strict Copy Hygiene (no meta-labels):**
+  - Never print audience, format, or prompt instructions inside candidate-facing UI copy (no `"comic-book guide"`, `"for freshers"`, `"(plain English)"`, `"no jargon"`, `"starter guide"`, `"no memorizing"`, or `"2-page"` labels). Keep `subtitle`, `YOU'LL LEARN` (3 short bullets), and card text focused purely on the topic.
+- **Right-Corner Sync & Dev Preview Cache:**
+  - `DevLessonClient.tsx` and dev-mode `SystemDesignTopicTabs.tsx` pass `{ bypassCache: true }` to `fetchLesson()` so local edits reflect immediately (production keeps the 5-min TTL + ETag `304`).
+
 ### Practice Lessons: Interactive `What Is It?` Step 1 + `System Diagram` Before `Full Architecture`
 - **Step 1 (`What Is It?`, `PROBLEM`) — Real Interactive End-User App Demo (zero jargon, device-authentic form factor):**
   - Before introducing backend concepts (`Core Design`, `Read/Write`, `QPS`, databases), start every Practice lesson with a **real human-centered app mockup** whose **form factor matches the real product** — **do NOT reuse the same generic desktop browser chrome everywhere**. Pick the authentic experience for the topic:

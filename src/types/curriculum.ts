@@ -3,9 +3,9 @@
  * Mirrors backend edge contracts defined in src/server/graph/types.ts
  */
 
-export type PriorityLevel = "P0" | "P1";
+export type PriorityLevel = "P0" | "P1" | "P2";
 export type DifficultyLevel = "BEGINNER" | "INTERMEDIATE" | "ADVANCED" | "EXPERT";
-export type TrendDirection = "SURGING" | "HOT" | "STABLE" | "COOLING";
+export type TrendDirection = "SURGING" | "RISING" | "STABLE" | "FALLING";
 
 export interface DomainCatalogItem {
   slug: string;
@@ -37,7 +37,9 @@ export interface CurriculumTopicSummary {
   difficulty: DifficultyLevel;
   durationMin: number;
   frequency: number;
+  weight?: number | null;
   trend: TrendDirection;
+  trendExpiresAt?: string | null;
   rubricAtomsCount: number;
   questionsCount: number;
   practiceHref: string;

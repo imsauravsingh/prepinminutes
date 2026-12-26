@@ -1,0 +1,696 @@
+/* 2-page zero-jargon interactive comic guide for "Intro to System Design". */
+
+.wrap {
+  position: relative;
+  z-index: 4;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 2px 6px 6px 2px;
+  box-sizing: border-box;
+  color: #2a2622;
+}
+
+/* ---------- Main comic sheet (white drafting-dot stage) ---------- */
+.page {
+  position: relative;
+  width: 100%;
+  box-sizing: border-box;
+  background: #fff;
+  border: 2.5px solid #2a2622;
+  border-radius: 16px;
+  box-shadow: 4px 5px 0 #2a2622;
+  padding: 10px 13px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  background-image: radial-gradient(rgba(42, 38, 34, 0.08) 1.1px, transparent 1.1px);
+  background-size: 16px 16px;
+}
+
+/* ---------- Top strip header ---------- */
+.headerBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding-bottom: 7px;
+  border-bottom: 2px dashed rgba(42, 38, 34, 0.2);
+}
+
+.headerLeft {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+  flex-wrap: wrap;
+}
+
+.issueTag {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 9px;
+  border-radius: 999px;
+  border: 2px solid #2a2622;
+  background: #2a2622;
+  color: #ffda6a;
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.pageTitle {
+  font-size: 15.5px;
+  font-weight: 900;
+  color: #2a2622;
+  letter-spacing: -0.015em;
+}
+
+.pageHint {
+  font-size: 11px;
+  font-weight: 700;
+  color: #5c5349;
+  background: #fff;
+  border: 1.5px solid #d9cdbc;
+  border-radius: 999px;
+  padding: 2px 9px;
+  white-space: nowrap;
+}
+
+/* ---------- 3-panel comic row ---------- */
+.grid3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  align-items: stretch;
+}
+
+@media (max-width: 780px) {
+  .grid3 {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ---------- Interactive comic panel ---------- */
+.panel {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 7px;
+  text-align: left;
+  padding: 9px 10px 8px;
+  border-radius: 13px;
+  border: 2.2px solid #2a2622;
+  background: #fff;
+  cursor: pointer;
+  font: inherit;
+  color: inherit;
+  box-shadow: 2px 2px 0 rgba(42, 38, 34, 0.16);
+  opacity: 0.68;
+  transition: transform 0.16s ease, box-shadow 0.16s ease, opacity 0.16s ease;
+  box-sizing: border-box;
+}
+
+.panel:hover {
+  opacity: 0.94;
+  transform: translateY(-1px);
+  box-shadow: 3px 4px 0 #2a2622;
+}
+
+.panel:focus-visible {
+  outline: 2.5px solid #3a6fb5;
+  outline-offset: 2px;
+}
+
+.panelActive {
+  opacity: 1;
+  transform: translateY(-2px);
+  box-shadow: 4px 5px 0 #2a2622;
+}
+
+.panelDone {
+  opacity: 0.9;
+}
+
+/* Halftone pastel comic tints */
+.toneMint {
+  background:
+    radial-gradient(rgba(61, 139, 85, 0.13) 1px, transparent 1px) 0 0 / 10px 10px,
+    #e9f6e0;
+}
+.tonePeach {
+  background:
+    radial-gradient(rgba(212, 85, 64, 0.13) 1px, transparent 1px) 0 0 / 10px 10px,
+    #ffeadd;
+}
+.toneSky {
+  background:
+    radial-gradient(rgba(58, 111, 181, 0.13) 1px, transparent 1px) 0 0 / 10px 10px,
+    #e4effb;
+}
+.toneButter {
+  background:
+    radial-gradient(rgba(154, 103, 20, 0.13) 1px, transparent 1px) 0 0 / 10px 10px,
+    #fff4d8;
+}
+.toneLavender {
+  background:
+    radial-gradient(rgba(111, 83, 166, 0.13) 1px, transparent 1px) 0 0 / 10px 10px,
+    #f3ecfa;
+}
+
+/* ---------- Panel top bar ---------- */
+.panelTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.panelNum {
+  display: inline-flex;
+  align-items: center;
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  padding: 2px 8px;
+  border-radius: 6px;
+  border: 1.8px solid #2a2622;
+  background: #fff;
+  color: #2a2622;
+}
+
+.panelNumActive {
+  background: #ffda6a;
+}
+
+.sfx {
+  display: inline-block;
+  padding: 2px 7px;
+  border-radius: 6px;
+  border: 1.8px solid #2a2622;
+  font-size: 9.8px;
+  font-weight: 900;
+  letter-spacing: 0.05em;
+  transform: rotate(-3deg);
+  box-shadow: 1.5px 2px 0 #2a2622;
+  white-space: nowrap;
+}
+
+.sfxOk { background: #b9f09f; color: #1c4a26; }
+.sfxBoom { background: #ffb5a6; color: #6e1c11; }
+.sfxAha { background: #ffe478; color: #5d3f08; }
+.sfxInfo { background: #b9dcff; color: #163b69; }
+.sfxViolet { background: #e0c9ff; color: #3c2069; }
+
+/* ---------- Speech bubble ---------- */
+.bubble {
+  position: relative;
+  background: #fff;
+  border: 2px solid #2a2622;
+  border-radius: 12px;
+  padding: 7px 9px;
+  font-size: 11.4px;
+  font-weight: 700;
+  line-height: 1.35;
+  color: #2a2622;
+  box-shadow: 2px 2px 0 rgba(42, 38, 34, 0.12);
+}
+
+.bubble::after {
+  content: "";
+  position: absolute;
+  bottom: -7px;
+  left: 24px;
+  width: 11px;
+  height: 11px;
+  background: #fff;
+  border-right: 2px solid #2a2622;
+  border-bottom: 2px solid #2a2622;
+  transform: rotate(45deg);
+}
+
+.bubbleCenter::after {
+  left: 50%;
+  margin-left: -5.5px;
+}
+
+.bubbleNoTail::after {
+  display: none;
+}
+
+/* ---------- Illustration frame ---------- */
+.artBox {
+  width: 100%;
+  height: 112px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.8);
+  border: 1.8px solid rgba(42, 38, 34, 0.22);
+  overflow: hidden;
+  padding: 4px;
+  box-sizing: border-box;
+}
+
+.artSvg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* ---------- Before / After clean mini rows inside Page 2 cards ---------- */
+.miniList {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+  padding: 2px;
+}
+
+.miniRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  background: #fff;
+  border: 1.6px solid #2a2622;
+  border-radius: 8px;
+  padding: 5px 7px;
+  font-size: 10.3px;
+  font-weight: 800;
+  color: #2a2622;
+}
+
+.miniTag {
+  font-size: 9px;
+  font-weight: 900;
+  text-transform: uppercase;
+  padding: 1.5px 5px;
+  border-radius: 5px;
+  border: 1.4px solid #2a2622;
+  white-space: nowrap;
+}
+
+.miniTagOk { background: #b9f09f; color: #1c4a26; }
+.miniTagWarn { background: #ffe478; color: #5d3f08; }
+.miniTagSky { background: #b9dcff; color: #163b69; }
+
+.miniQRow {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  background: #fff;
+  border: 1.6px solid #2a2622;
+  border-radius: 8px;
+  padding: 5px 7px;
+  font-size: 10.2px;
+  font-weight: 800;
+  line-height: 1.28;
+  color: #2a2622;
+}
+
+.miniQNum {
+  flex-shrink: 0;
+  width: 17px;
+  height: 17px;
+  border-radius: 999px;
+  border: 1.6px solid #2a2622;
+  background: #ffda6a;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 9.5px;
+  font-weight: 900;
+}
+
+/* ---------- Panel caption box ---------- */
+.caption {
+  padding: 6px 8px;
+  border-radius: 8px;
+  border: 1.8px solid #2a2622;
+  background: #fffbe8;
+  font-size: 10.9px;
+  font-weight: 700;
+  line-height: 1.32;
+  color: #2a2622;
+}
+
+.captionStrong {
+  display: block;
+  font-size: 11.4px;
+  font-weight: 900;
+  margin-bottom: 1px;
+}
+
+/* ---------- Active story narrator strip (PanelLink anchor!) ---------- */
+.narrator {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 11px;
+  border-radius: 11px;
+  border: 2px solid #2a2622;
+  background: #fff3d6;
+  box-shadow: 2px 3px 0 #2a2622;
+  font-size: 11.8px;
+  font-weight: 700;
+  line-height: 1.34;
+  color: #2a2622;
+}
+
+.narratorPill {
+  flex-shrink: 0;
+  font-size: 9.8px;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  padding: 3px 8px;
+  border-radius: 6px;
+  border: 1.8px solid #2a2622;
+  background: #2a2622;
+  color: #ffda6a;
+  white-space: nowrap;
+}
+
+/* ---------- Sequential Tree Roadmap (roadmap.sh-style in PrepInMinutes palette) ---------- */
+.treeWrap {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  padding: 2px 2px 4px;
+}
+
+.treeRow {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 226px minmax(0, 1fr);
+  align-items: center;
+  gap: 0;
+  min-height: 54px;
+}
+
+.treeRowSpaced {
+  padding-top: 10px;
+}
+
+/* Vertical center spine between consecutive milestone nodes */
+.treeSpine {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  z-index: 2;
+}
+
+.treeSpine::before {
+  content: "";
+  position: absolute;
+  top: -12px;
+  left: 50%;
+  width: 2.5px;
+  height: 12px;
+  margin-left: -1.25px;
+  background: #2a2622;
+}
+
+.treeSpineFirst::before {
+  display: none;
+}
+
+.treeArrow {
+  position: absolute;
+  top: -7px;
+  left: 50%;
+  margin-left: -5px;
+  width: 0;
+  height: 0;
+  border-left: 5px solid transparent;
+  border-right: 5px solid transparent;
+  border-top: 6px solid #2a2622;
+}
+
+.treeSpineFirst .treeArrow {
+  display: none;
+}
+
+/* Left & right leaf branches attached via dashed ink connectors */
+.branchSide {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  align-items: center;
+  min-width: 0;
+}
+
+.branchLeft {
+  justify-content: flex-end;
+  padding-right: 14px;
+}
+
+.branchRight {
+  justify-content: flex-start;
+  padding-left: 14px;
+}
+
+.branchLeft::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  top: 50%;
+  width: 14px;
+  border-top: 2px dashed rgba(42, 38, 34, 0.55);
+}
+
+.branchRight::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: 14px;
+  border-top: 2px dashed rgba(42, 38, 34, 0.55);
+}
+
+.branchActive::after,
+.branchActive::before {
+  border-top: 2px solid #2a2622;
+}
+
+/* Leaf topic pills */
+.leafPill {
+  font: inherit;
+  font-size: 9.2px;
+  font-weight: 800;
+  line-height: 1.2;
+  padding: 2.5px 6px;
+  border-radius: 6px;
+  border: 1.5px solid #2a2622;
+  background: #fff;
+  color: #2a2622;
+  cursor: pointer;
+  white-space: nowrap;
+  box-shadow: 1.5px 1.5px 0 rgba(42, 38, 34, 0.14);
+  transition: transform 0.12s ease, background 0.12s ease, opacity 0.12s ease;
+  opacity: 0.82;
+}
+
+.leafPill:hover {
+  opacity: 1;
+  transform: translateY(-1px);
+  background: #fffbe8;
+}
+
+.leafPillActive {
+  opacity: 1;
+  background: #ffda6a;
+  box-shadow: 2px 2px 0 #2a2622;
+}
+
+/* Center category milestone node */
+.treeNode {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  text-align: left;
+  padding: 6px 9px;
+  border-radius: 10px;
+  border: 2px solid #2a2622;
+  cursor: pointer;
+  font: inherit;
+  color: #2a2622;
+  box-shadow: 2px 2.5px 0 rgba(42, 38, 34, 0.22);
+  opacity: 0.88;
+  transition: transform 0.14s ease, box-shadow 0.14s ease, opacity 0.14s ease;
+  box-sizing: border-box;
+}
+
+.treeNode:hover {
+  opacity: 1;
+  transform: translateY(-1px);
+  box-shadow: 3px 3.5px 0 #2a2622;
+}
+
+.treeNode:focus-visible {
+  outline: 2.5px solid #3a6fb5;
+  outline-offset: 2px;
+}
+
+.treeNodeActive {
+  opacity: 1;
+  transform: translateY(-1px);
+  box-shadow: 3.5px 4px 0 #2a2622;
+  outline: 2px solid #2a2622;
+  outline-offset: 1px;
+}
+
+.treeNodeTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.treeNodeTitle {
+  font-size: 11px;
+  font-weight: 900;
+  line-height: 1.18;
+  color: #2a2622;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.treeNodeBoost {
+  font-size: 9px;
+  font-weight: 700;
+  line-height: 1.2;
+  color: #4b433b;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.treeLegend {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  font-size: 9.8px;
+  font-weight: 800;
+  color: #5c5349;
+}
+
+.treeLegendItem {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.legendSwatch {
+  width: 11px;
+  height: 11px;
+  border-radius: 3px;
+  border: 1.5px solid #2a2622;
+  background: #ffda6a;
+}
+
+.legendLine {
+  width: 14px;
+  border-top: 2px dashed rgba(42, 38, 34, 0.7);
+}
+
+@media (max-width: 780px) {
+  .treeRow {
+    grid-template-columns: 1fr;
+    gap: 6px;
+    padding: 8px 0;
+  }
+  .treeSpine::before,
+  .treeArrow,
+  .branchLeft::after,
+  .branchRight::before {
+    display: none;
+  }
+  .branchLeft,
+  .branchRight {
+    justify-content: flex-start;
+    padding: 0;
+  }
+}
+
+/* ---------- Bonus takeaway / copyable answer strip ---------- */
+.takeawayBox {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 7px 11px;
+  border-radius: 11px;
+  border: 2px dashed #2a2622;
+  background: #f9f6f0;
+}
+
+.takeawayBody {
+  min-width: 0;
+  flex: 1;
+}
+
+.takeawayLabel {
+  display: inline-block;
+  font-size: 9.3px;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #5c5349;
+  margin-bottom: 2px;
+}
+
+.takeawayQuote {
+  margin: 0;
+  font-size: 11.7px;
+  font-weight: 700;
+  line-height: 1.36;
+  color: #2a2622;
+}
+
+.copyBtn {
+  flex-shrink: 0;
+  padding: 6px 11px;
+  border-radius: 8px;
+  border: 2px solid #2a2622;
+  background: #ffda6a;
+  color: #2a2622;
+  font: inherit;
+  font-size: 11px;
+  font-weight: 900;
+  cursor: pointer;
+  box-shadow: 2px 2px 0 #2a2622;
+  transition: transform 0.12s ease, background 0.12s ease;
+  white-space: nowrap;
+}
+
+.copyBtn:hover {
+  transform: translateY(-1px);
+  background: #ffe48d;
+}
+
+.copyBtnDone {
+  background: #b9f09f;
+}
+
+@media (max-width: 640px) {
+  .takeawayBox {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}

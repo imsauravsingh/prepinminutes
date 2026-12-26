@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Check, ChevronDown, ChevronRight, Home, Star } from "lucide-react";
 import { categoryIcon } from "@/components/prepare/categoryIcon";
@@ -47,6 +47,27 @@ export function AreaNav({
     const cat = currentTopic ? detail.categories.find((c) => c.topics.some((t) => t.slug === currentTopic)) : null;
     return cat ? { [cat.slug]: true } : {};
   });
+  // Must do | All toggle for non-sectioned domains too — defaults to "must" to match profiling.
+  const catModeKey = `pim.nav.mode.v2.${detail.slug}`;
+  const [catMode, setCatMode] = useState<"must" | "all">("must");
+  useEffect(() => {
+    try {
+      const saved = sessionStorage.getItem(catModeKey);
+      if (saved === "all" || saved === "must") setCatMode(saved);
+    } catch {}
+  }, [catModeKey]);
+  const switchCatMode = (next: "must" | "all") => {
+    setCatMode(next);
+    try {
+      sessionStorage.setItem(catModeKey, next);
+    } catch {}
+  };
+  const visibleCategories =
+    catMode === "must"
+      ? detail.categories
+          .map((c) => ({ ...c, topics: c.topics.filter((t) => t.bucket === "must") }))
+          .filter((c) => c.topics.length > 0)
+      : detail.categories;
   const overviewCls = "mb-1 flex items-center gap-2.5 rounded-full px-4 py-2.5 text-[14px] font-semibold transition-colors";
 
   return (
@@ -87,8 +108,35 @@ export function AreaNav({
         {detail.sections.length > 0 ? (
           <SectionList detail={detail} currentTopic={currentTopic} onNavigate={onNavigate} />
         ) : (
-          <ul className="flex flex-col gap-0.5">
-            {detail.categories.map((c) => {
+          <>
+            <div
+              role="group"
+              aria-label="Topic menu view"
+              className="mb-1.5 mt-1 grid grid-cols-2 gap-1 rounded-full bg-[#f4ede6] p-1 text-[11.5px] font-semibold"
+            >
+              <button
+                type="button"
+                aria-pressed={catMode === "must"}
+                onClick={() => switchCatMode("must")}
+                className={`rounded-full px-2.5 py-1.5 transition-colors ${
+                  catMode === "must" ? "bg-white text-ink shadow-sm" : "text-ink-muted hover:text-ink"
+                }`}
+              >
+                Must do ({detail.counts.must})
+              </button>
+              <button
+                type="button"
+                aria-pressed={catMode === "all"}
+                onClick={() => switchCatMode("all")}
+                className={`rounded-full px-2.5 py-1.5 transition-colors ${
+                  catMode === "all" ? "bg-white text-ink shadow-sm" : "text-ink-muted hover:text-ink"
+                }`}
+              >
+                All
+              </button>
+            </div>
+            <ul className="flex flex-col gap-0.5">
+              {visibleCategories.map((c) => {
               const Icon = categoryIcon(c.name);
               const open = expanded[c.slug] === true;
               const done = c.topics.filter((t) => t.status === "done").length;
@@ -136,8 +184,9 @@ export function AreaNav({
                   )}
                 </li>
               );
-            })}
-          </ul>
+              })}
+            </ul>
+          </>
         )}
       </nav>
     </aside>
@@ -224,24 +273,41 @@ function SectionList({
         }))
         .filter((g) => g.categories.some((c) => c.rows.length > 0));
   const sectionStorageKey = `pim.nav.openSection.${detail.slug}`;
-  // My Priority toggle hidden for now; flip to true to bring back "My Priority | All Topics".
-  const SHOW_PRIORITY_FILTER = false;
-  const modeStorageKey = `pim.nav.mode.${detail.slug}`;
-  const [navMode, setNavMode] = useState<"priority" | "all">("all");
+  // Default sidebar view shows Must do topics from profiling; switch to All to browse every topic.
+  const SHOW_PRIORITY_FILTER = true;
+  const modeStorageKey = `pim.nav.mode.v2.${detail.slug}`;
+  const [navMode, setNavMode] = useState<"priority" | "all">("priority");
+  useEffect(() => {
+    try {
+      const saved = sessionStorage.getItem(modeStorageKey);
+      if (saved === "all" || saved === "priority") setNavMode(saved);
+    } catch {}
+  }, [modeStorageKey]);
   const switchMode = (next: "priority" | "all") => {
     setNavMode(next);
     try {
       sessionStorage.setItem(modeStorageKey, next);
     } catch {}
   };
-  const priorityTopics = detail.categories
-    .flatMap((c) => c.topics)
-    .filter((t) => t.bucket === "must")
-    .sort((a, b) => (a.status === "done" ? 1 : 0) - (b.status === "done" ? 1 : 0));
-  const maybeTopics = detail.categories
-    .flatMap((c) => c.topics)
-    .filter((t) => t.bucket === "maybe")
-    .sort((a, b) => (a.status === "done" ? 1 : 0) - (b.status === "done" ? 1 : 0));
+  // Must do first is a strict filtered view of the exact hierarchy groups from All:
+  // preserves section.order -> category.order -> topic.sortOrder ASC with ZERO hardcoded names
+  // and ZERO re-sorting or pushing completed topics to the bottom.
+  const priorityTopics = detail.categories.flatMap((c) => c.topics).filter((t) => t.bucket === "must");
+  const maybeTopics = detail.categories.flatMap((c) => c.topics).filter((t) => t.bucket === "maybe");
+  const visibleGroups =
+    SHOW_PRIORITY_FILTER && navMode === "priority"
+      ? groups
+          .map((g) => ({
+            ...g,
+            categories: g.categories
+              .map((c) => ({
+                ...c,
+                rows: c.rows.filter((r) => r.topic?.bucket === "must"),
+              }))
+              .filter((c) => c.rows.length > 0),
+          }))
+          .filter((g) => g.categories.some((c) => c.rows.length > 0))
+      : groups;
   const [showMaybe, setShowMaybe] = useState(false);
   const [openSlug, setOpenSlug] = useState<string | null>(() => {
     const currentGroup = currentTopic
@@ -254,7 +320,7 @@ function SectionList({
         if (saved && groups.some((x) => x.slug === saved)) return saved;
       } catch {}
     }
-    return null;
+    return groups[0]?.slug ?? null;
   });
   const toggleSection = (slug: string) => {
     const next = openSlug === slug ? null : slug;
@@ -285,7 +351,7 @@ function SectionList({
               navMode === "priority" ? "bg-white text-ink shadow-sm" : "text-ink-muted hover:text-ink"
             }`}
           >
-            My Priority
+            Must do ({priorityTopics.length})
           </button>
           <button
             type="button"
@@ -295,89 +361,21 @@ function SectionList({
               navMode === "all" ? "bg-white text-ink shadow-sm" : "text-ink-muted hover:text-ink"
             }`}
           >
-            All Topics
+            All
           </button>
         </div>
       )}
 
-      {SHOW_PRIORITY_FILTER && navMode === "priority" && (priorityTopics.length > 0 || maybeTopics.length > 0) ? (
-        <div className="flex flex-col gap-1 px-0.5 pb-1">
-          <div className="flex items-center justify-between px-2 pt-1 text-[10.5px] font-bold uppercase tracking-wider text-ink-muted">
-            <span>Must do first</span>
-            <span className="text-emerald-700">
-              {priorityTopics.filter((t) => t.status === "done").length}/{priorityTopics.length}
-            </span>
-          </div>
-          <ul className="flex flex-col gap-0.5">
-            {priorityTopics.map((t) => {
-              const active = t.slug === currentTopic;
-              return (
-                <li key={t.slug}>
-                  <Link
-                    href={t.href}
-                    onClick={onNavigate}
-                    className={`flex items-center gap-2 rounded-xl px-2.5 py-1.5 text-[12.5px] leading-snug transition-colors ${
-                      active ? "bg-brand/10 font-semibold text-ink" : "text-ink hover:bg-white/80"
-                    }`}
-                  >
-                    <span
-                      className={`flex size-4 shrink-0 items-center justify-center rounded-full border ${
-                        t.status === "done"
-                          ? "border-emerald-500 bg-emerald-500 text-white"
-                          : "border-[#d8cec2] bg-white"
-                      }`}
-                    >
-                      {t.status === "done" && <Check className="size-2.5" strokeWidth={3} aria-hidden="true" />}
-                    </span>
-                    <span className="line-clamp-2 flex-1">{t.title}</span>
-                    <span className="shrink-0 text-[10.5px] text-ink-muted">{t.durationMin}m</span>
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
-          {maybeTopics.length > 0 && (
-            <div className="mt-1 border-t border-white/60 pt-1">
-              <button
-                type="button"
-                onClick={() => setShowMaybe((v) => !v)}
-                className="flex w-full items-center justify-between rounded-xl px-2 py-1.5 text-[11.5px] font-semibold text-ink-muted hover:bg-white/70 hover:text-ink"
-              >
-                <span>If time allows ({maybeTopics.length})</span>
-                {showMaybe ? <ChevronDown className="size-3.5" /> : <ChevronRight className="size-3.5" />}
-              </button>
-              {showMaybe && (
-                <ul className="mt-0.5 flex flex-col gap-0.5">
-                  {maybeTopics.map((t) => (
-                    <li key={t.slug}>
-                      <Link
-                        href={t.href}
-                        onClick={onNavigate}
-                        className={`flex items-center gap-2 rounded-xl px-2.5 py-1.5 text-[12px] leading-snug transition-colors ${
-                          t.slug === currentTopic ? "bg-brand/10 font-semibold text-ink" : "text-ink-muted hover:bg-white/80 hover:text-ink"
-                        }`}
-                      >
-                        <span
-                          className={`flex size-3.5 shrink-0 items-center justify-center rounded-full border ${
-                            t.status === "done"
-                              ? "border-emerald-500 bg-emerald-500 text-white"
-                              : "border-[#d8cec2] bg-white"
-                          }`}
-                        >
-                          {t.status === "done" && <Check className="size-2" strokeWidth={3} aria-hidden="true" />}
-                        </span>
-                        <span className="line-clamp-1 flex-1">{t.title}</span>
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </div>
-          )}
+      {SHOW_PRIORITY_FILTER && navMode === "priority" && (
+        <div className="flex items-center justify-between px-2 pt-1 text-[10.5px] font-bold uppercase tracking-wider text-ink-muted">
+          <span>Must do first</span>
+          <span className="text-emerald-700">
+            {priorityTopics.filter((t) => t.status === "done").length}/{priorityTopics.length}
+          </span>
         </div>
-      ) : (
-        <>
-          {SHOW_PROBLEM_FILTER && hasProblems && (
+      )}
+
+      {SHOW_PROBLEM_FILTER && hasProblems && (
         <div
           role="group"
           aria-label="Problem filter"
@@ -403,7 +401,7 @@ function SectionList({
         </div>
       )}
       <ul className="flex flex-col gap-1">
-        {groups.map((g) => {
+        {visibleGroups.map((g) => {
           const topics = g.categories.flatMap((c) => c.rows);
           const done = topics.filter((t) => t.topic?.status === "done").length;
           const pct = topics.length ? Math.round((done / topics.length) * 100) : 0;
@@ -475,7 +473,43 @@ function SectionList({
           );
         })}
       </ul>
-        </>
+      {SHOW_PRIORITY_FILTER && navMode === "priority" && maybeTopics.length > 0 && (
+        <div className="mt-1 border-t border-white/60 px-0.5 pt-1">
+          <button
+            type="button"
+            onClick={() => setShowMaybe((v) => !v)}
+            className="flex w-full items-center justify-between rounded-xl px-2 py-1.5 text-[11.5px] font-semibold text-ink-muted hover:bg-white/70 hover:text-ink"
+          >
+            <span>If time allows ({maybeTopics.length})</span>
+            {showMaybe ? <ChevronDown className="size-3.5" /> : <ChevronRight className="size-3.5" />}
+          </button>
+          {showMaybe && (
+            <ul className="mt-0.5 flex flex-col gap-0.5">
+              {maybeTopics.map((t) => (
+                <li key={t.slug}>
+                  <Link
+                    href={t.href}
+                    onClick={onNavigate}
+                    className={`flex items-center gap-2 rounded-xl px-2.5 py-1.5 text-[12px] leading-snug transition-colors ${
+                      t.slug === currentTopic ? "bg-brand/10 font-semibold text-ink" : "text-ink-muted hover:bg-white/80 hover:text-ink"
+                    }`}
+                  >
+                    <span
+                      className={`flex size-3.5 shrink-0 items-center justify-center rounded-full border ${
+                        t.status === "done"
+                          ? "border-emerald-500 bg-emerald-500 text-white"
+                          : "border-[#d8cec2] bg-white"
+                      }`}
+                    >
+                      {t.status === "done" && <Check className="size-2" strokeWidth={3} aria-hidden="true" />}
+                    </span>
+                    <span className="line-clamp-1 flex-1">{t.title}</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
       )}
     </>
   );
