@@ -267,6 +267,7 @@ export function evaluateCandidateProfileDomains({
         "system-design",
         "lld",
         "databases",
+        "ai-system-design",
         "behavioral",
       ],
       personaLabel: "Fresher SDE / Campus Graduate",
@@ -274,7 +275,7 @@ export function evaluateCandidateProfileDomains({
         "DSA (Data Structures & Algorithms) core problem solving",
         "System Design Fundamentals (Client–Server, Scaling, Load Balancers, Caching)",
         "Low-Level Design (OOP & Clean Code Modeling)",
-        "Databases (SQL vs NoSQL, Indexing, ACID) + STAR project defense",
+        "Databases (SQL vs NoSQL, Indexing, ACID) + AI/LLM Foundations (~2.5 hrs) + STAR project defense",
       ],
     };
   }
@@ -325,6 +326,7 @@ export function evaluateCandidateProfileDomains({
         "backend-engineering",
         "databases",
         "system-design",
+        "ai-system-design",
         "lld",
         "dsa",
         "behavioral",
@@ -333,7 +335,7 @@ export function evaluateCandidateProfileDomains({
       reasons: [
         "Dual-stack depth: Frontend Architecture + Backend Engineering",
         "Databases (SQL, NoSQL, Indexing & Transactions)",
-        "System Design (HLD) & Low-Level Design (LLD)",
+        "System Design (HLD), Low-Level Design (LLD) & Practical AI/LLM Systems",
         "DSA & STAR Behavioral rounds",
       ],
     };
@@ -423,13 +425,14 @@ export function evaluateCandidateProfileDomains({
         "data-engineering",
         "databases",
         "system-design",
+        "ai-system-design",
         "dsa",
         "behavioral",
       ],
       personaLabel: isSenior ? "Senior Data Engineer" : "Data Engineer",
       reasons: [
         "Data Engineering (Spark, Kafka, Flink, Lakehouse, Warehouses, Airflow/dbt)",
-        "Databases & Dimensional Modeling",
+        "Databases, Dimensional Modeling & AI/RAG Data Pipelines",
         "System Design, DSA & STAR Behavioral rounds",
       ],
     };
@@ -441,6 +444,7 @@ export function evaluateCandidateProfileDomains({
       "backend-engineering",
       "databases",
       "system-design",
+      "ai-system-design",
       "lld",
       "dsa",
       "behavioral",
@@ -452,7 +456,7 @@ export function evaluateCandidateProfileDomains({
       `Evaluated for ${targetCompany} ${roleLower.includes("sde") ? "SDE" : "Backend"} Loop:`,
       "Backend Engineering & Runtime Architecture",
       "Databases (SQL vs NoSQL, Indexing, ACID, Replication & Sharding)",
-      "System Design (HLD) & Low-Level Design (LLD)",
+      "System Design (HLD), Low-Level Design (LLD) & Practical AI/LLM Systems",
       "DSA & STAR Behavioral rounds",
     ],
   };

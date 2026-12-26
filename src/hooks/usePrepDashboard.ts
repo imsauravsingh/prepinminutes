@@ -321,6 +321,7 @@ export function usePrepDashboard({ profile, activePlan, roleDomainKeys, ready }:
           minutesAvailable: minutes,
           focus: matched,
           technologies,
+          role: String(profile?.targetRole ?? activePlan?.targetRole ?? ""),
         });
         const mustTopics = areaPlan.ranked.filter((t) => t.bucket === "must");
         const topics: PlanTopic[] = mustTopics.map((t) => ({

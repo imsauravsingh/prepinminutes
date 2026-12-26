@@ -261,6 +261,7 @@ export function usePlanOverview() {
           minutesAvailable: minutes,
           focus: matched,
           technologies: Array.isArray(profile?.languages) ? (profile.languages as unknown[]).map(String) : [],
+          role: String(profile?.targetRole ?? plan?.targetRole ?? ""),
         });
         return { ...a, slug, name: SHORT_NAME[slug] ?? hierarchies[slug].domainName, description: hierarchies[slug].description ?? "", sharePct: Math.round((share[slug] ?? 0) * 100), minutes };
       })

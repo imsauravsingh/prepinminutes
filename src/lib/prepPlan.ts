@@ -206,6 +206,7 @@ export function buildAreaPlan({
   minutesAvailable,
   focus,
   technologies = [],
+  role = "",
 }: {
   slug: string;
   hierarchy: CurriculumHierarchyResponse;
@@ -217,6 +218,8 @@ export function buildAreaPlan({
   focus: CompanyFocus | null;
   /** Technologies from setup; categories of stacks they don't use drop out of Must do. */
   technologies?: string[];
+  /** Candidate target role (used to scope non-AI Freshers to BEGINNER P0 in ai-system-design). */
+  role?: string;
 }): AreaPlan {
   const hierarchy = launchHierarchy(fullHierarchy);
   const otherStack = deprioritisedCategory(technologies);
@@ -224,15 +227,23 @@ export function buildAreaPlan({
   const years = yearsOf(experience);
   const isFresher = /fresher|student/i.test(experience) || years === 0;
   const isEntry = !isFresher && years < 2;
+  const isAiRole = /\b(ai|ml|machine learning|genai|llm)\b/i.test(role);
+  // Non-AI Freshers get the lightweight 10-topic BEGINNER P0 AI literacy track (~2.5 hrs) —
+  // never HNSW indexing, GPU serving, or ADVANCED agentic MCP loops.
+  const restrictAiToBeginner = slug === "ai-system-design" && isFresher && !isAiRole;
   const matched = focus?.matched.length ? focus : null;
   // 13 of 23 domains (all languages & databases) have zero P0-tagged topics in DB.
   // When a domain has no P0 topics, allow BEGINNER topics as eligible foundations so
   // Freshers/Entry-Level never get wiped down to 0 topics and vanish from My Focus.
   const domainHasP0 = hierarchy.categories.some((c) => c.topics.some((t) => String(t.priority) === "P0"));
-  const isEligiblePriority = (priority: string, difficulty: string) =>
-    allowed(priority) ||
-    (!domainHasP0 && difficulty === "BEGINNER") ||
-    (slug === "system-design" && difficulty === "BEGINNER");
+  const isEligiblePriority = (priority: string, difficulty: string) => {
+    if (restrictAiToBeginner) return priority === "P0" && difficulty === "BEGINNER";
+    return (
+      allowed(priority) ||
+      (!domainHasP0 && difficulty === "BEGINNER") ||
+      (slug === "system-design" && difficulty === "BEGINNER")
+    );
+  };
 
   type Raw = AreaTopic & {
     order: number;
@@ -272,7 +283,11 @@ export function buildAreaPlan({
         companies: asked ? asked.companies : null,
         problems: t.problems ?? [],
         order: order++,
-        eligible: !otherStack(c.name) && (isEligiblePriority(priority, String(t.difficulty ?? "")) || boost > 0),
+        eligible:
+          !otherStack(c.name) &&
+          (restrictAiToBeginner
+            ? isEligiblePriority(priority, String(t.difficulty ?? ""))
+            : isEligiblePriority(priority, String(t.difficulty ?? "")) || boost > 0),
         penalty,
         boost,
         trendScore,

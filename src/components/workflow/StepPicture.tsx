@@ -521,6 +521,10 @@ import {
   IntroRoadmapScene,
 } from "./IntroSdComicScene";
 import {
+  AiIntroComicWhatScene,
+  AiIntroRoadmapScene,
+} from "./AiIntroComicScene";
+import {
   CsChooseScene,
   CsInterviewScene,
   CsLatencyScene,
@@ -2845,7 +2849,9 @@ export type StepScene =
         | "intro-sd-choose"
         | "intro-sd-interview"
         | "intro-comic-what"
-        | "intro-roadmap";
+        | "intro-roadmap"
+        | "ai-intro-comic-what"
+        | "ai-intro-roadmap";
       fill?: boolean;
       expand?: boolean;
       promoteMoment?: boolean;
@@ -3386,6 +3392,8 @@ export function StepPicture({ scene, at, onPick }: { scene: StepScene; at: numbe
   if (scene.kind === "intro-sd-interview") return <IntroSdInterviewScene at={i} onPick={onPick} />;
   if (scene.kind === "intro-comic-what") return <IntroComicWhatScene at={i} onPick={onPick} />;
   if (scene.kind === "intro-roadmap") return <IntroRoadmapScene at={i} onPick={onPick} />;
+  if (scene.kind === "ai-intro-comic-what") return <AiIntroComicWhatScene at={i} onPick={onPick} />;
+  if (scene.kind === "ai-intro-roadmap") return <AiIntroRoadmapScene at={i} onPick={onPick} />;
   if (scene.kind === "cs-pillars") return <CsPillarsScene at={i} onPick={onPick} />;
   if (scene.kind === "cs-lifecycle") return <CsLifecycleScene at={i} onPick={onPick} />;
   if (scene.kind === "cs-latency") return <CsLatencyScene at={i} onPick={onPick} />;
