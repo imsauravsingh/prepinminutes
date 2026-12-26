@@ -11,6 +11,7 @@ import {
   areaShares,
   buildAreaPlan,
   candidateAreaSlugs,
+  expandTopicToStudyItems,
   levelLabel,
   planTiming,
   planWeightsBySlug,
@@ -56,6 +57,10 @@ export type PlanWeek = {
   pct: number;
   /** Days in this week kept for mocks and revision. */
   reserveDays: number;
+  /** Concise domain-share & trending summary explaining why this week contains these topics. */
+  whyThisWeek?: string;
+  /** Count of active SURGING/RISING 2026 topics included in this week. */
+  trendingCount?: number;
   /** Day-by-day split for the detail panel. */
   days: { label: string; topics: WeekTopic[]; reserve: boolean }[];
 };
@@ -99,9 +104,9 @@ function shortFamily(name: string) {
 }
 
 function nameWeek(topics: WeekTopic[], isFirst: boolean) {
-  const byFamily = new Map<string, number>();
-  for (const t of topics) byFamily.set(t.category, (byFamily.get(t.category) ?? 0) + t.durationMin);
-  const top = [...byFamily.entries()].sort((a, b) => b[1] - a[1]).map(([n]) => n);
+  const byArea = new Map<string, number>();
+  for (const t of topics) byArea.set(t.areaName, (byArea.get(t.areaName) ?? 0) + t.durationMin);
+  const top = [...byArea.entries()].sort((a, b) => b[1] - a[1]).map(([n]) => n);
   if (!top.length) return isFirst ? "Getting started" : "Catch-up and buffer";
   if (top.length === 1) return top[0];
   return `${shortFamily(top[0])} & ${shortFamily(top[1])}`;
@@ -261,6 +266,7 @@ export function usePlanOverview() {
           minutesAvailable: minutes,
           focus: matched,
           technologies: Array.isArray(profile?.languages) ? (profile.languages as unknown[]).map(String) : [],
+          role: String(profile?.targetRole ?? plan?.targetRole ?? ""),
         });
         return { ...a, slug, name: SHORT_NAME[slug] ?? hierarchies[slug].domainName, description: hierarchies[slug].description ?? "", sharePct: Math.round((share[slug] ?? 0) * 100), minutes };
       })
@@ -298,17 +304,68 @@ export function usePlanOverview() {
         }>).filter((m) => m && typeof m === "object")
       : [];
 
-    if (backendMilestones.length > 0 && totalDays > 0) {
+    const topicBySlug = new Map<string, WeekTopic>();
+    for (const a of areas) {
+      for (const t of a.ranked) topicBySlug.set(t.slug, tag(a, t));
+    }
+    const hasRealBackendTopics =
+      backendMilestones.length > 0 &&
+      backendMilestones.some((m) => {
+        const rec = Array.isArray(m.recommendedTopics) ? m.recommendedTopics : [];
+        if (rec.some((sl) => topicBySlug.has(String(sl)))) return true;
+        const daily = Array.isArray((m as any).dailySchedule) ? ((m as any).dailySchedule as Array<{ topicSlugs?: string[] }>) : [];
+        return daily.some((ds) => Array.isArray(ds?.topicSlugs) && ds.topicSlugs.some((sl) => topicBySlug.has(String(sl))));
+      });
+
+    // Helper to build a concise "Why this week?" line (area shares + trending count).
+    const summarizeWhy = (list: WeekTopic[], backendTrending?: number): { whyThisWeek: string; trendingCount: number } => {
+      const byArea = new Map<string, number>();
+      for (const t of list) byArea.set(t.areaName, (byArea.get(t.areaName) ?? 0) + t.durationMin);
+      const total = [...byArea.values()].reduce((s, n) => s + n, 0) || 1;
+      const top = [...byArea.entries()]
+        .sort((a, b) => b[1] - a[1])
+        .slice(0, 3)
+        .map(([name, min]) => `${name} ${Math.round((min / total) * 100)}%`)
+        .join(" · ");
+      const trendingCount = Number.isFinite(backendTrending) ? Number(backendTrending) : 0;
+      const trendSuffix = trendingCount > 0 ? ` · ${trendingCount} trending 2026 topic${trendingCount === 1 ? "" : "s"}` : "";
+      return {
+        whyThisWeek: top ? `${top}${trendSuffix}` : "Revision & weak-area recap across your plan",
+        trendingCount,
+      };
+    };
+
+    if (hasRealBackendTopics && totalDays > 0) {
       const elapsed = Math.min(timing.elapsedDays, totalDays - 1);
       const startDate = new Date(new Date().setHours(0, 0, 0, 0) - elapsed * DAY);
-      const topicBySlug = new Map<string, WeekTopic>();
-      for (const a of areas) {
-        for (const t of a.ranked) topicBySlug.set(t.slug, tag(a, t));
-      }
       const seenSlugs = new Set<string>();
       const sortedMilestones = backendMilestones
         .slice()
         .sort((a, b) => Number(a.weekNumber ?? 0) - Number(b.weekNumber ?? 0));
+
+      // Per-week fallback queue: if ANY non-revision week has 0 matching slugs (e.g., an older plan
+      // referenced a domain not loaded in domainWeights), fill it cleanly instead of rendering blank.
+      const fallbackQueue = areas.map((a) => ({
+        a,
+        left: a.ranked.filter((t) => t.bucket === "must").slice(),
+        used: 0,
+      }));
+      const pullFallback = (count: number): WeekTopic[] => {
+        const picked: WeekTopic[] = [];
+        for (let k = 0; k < count; k++) {
+          const open = fallbackQueue.filter((q) => q.left.length > 0);
+          if (!open.length) break;
+          open.sort((x, y) => x.used / Math.max(x.a.sharePct, 1) - y.used / Math.max(y.a.sharePct, 1));
+          const q = open[0];
+          const t = q.left.shift()!;
+          q.used += t.durationMin;
+          if (!seenSlugs.has(t.slug)) {
+            seenSlugs.add(t.slug);
+            picked.push(tag(q.a, t));
+          }
+        }
+        return picked;
+      };
 
       sortedMilestones.forEach((m, i) => {
         const startDay = i * 7;
@@ -318,7 +375,7 @@ export function usePlanOverview() {
         const from = new Date(startDate.getTime() + startDay * DAY);
         const to = new Date(startDate.getTime() + Math.max(0, endDay - 1) * DAY);
         const recSlugs = Array.isArray(m.recommendedTopics) ? m.recommendedTopics.map(String) : [];
-        const topics: WeekTopic[] = [];
+        let topics: WeekTopic[] = [];
         for (const slug of recSlugs) {
           if (seenSlugs.has(slug)) continue;
           const found = topicBySlug.get(slug);
@@ -326,52 +383,83 @@ export function usePlanOverview() {
           seenSlugs.add(slug);
           topics.push(found);
         }
-        const done = topics.filter((t) => t.status === "done").length;
-        const isRevisionWeek = i === sortedMilestones.length - 1 && topics.length === 0;
-        const reserveDays = isRevisionWeek ? Math.min(daysInWeek, Math.max(1, timing.reserveDays)) : 0;
-        const plannedMin = topics.length
-          ? topics.reduce((sum, t) => sum + t.durationMin, 0)
+        const rawDaily = Array.isArray((m as any).dailySchedule)
+          ? ((m as any).dailySchedule as Array<{ label?: string; topicSlugs?: string[]; reserve?: boolean }>)
+          : [];
+        const isRevisionWeek = i === sortedMilestones.length - 1 && recSlugs.length === 0;
+        // Per-week guard: NEVER leave a non-revision week blank!
+        if (topics.length === 0 && !isRevisionWeek) {
+          topics = pullFallback(6);
+        }
+        const expandWeekTopic = (t: WeekTopic): WeekTopic[] =>
+          expandTopicToStudyItems(t, t.areaName).map((item) => ({
+            ...t,
+            slug: item.key,
+            title: item.title,
+            durationMin: item.durationMin,
+            href: item.href,
+            // Preserve the real DB curriculum category for collapsible category-wise day cards.
+            category: t.category,
+          }));
+        const expandedTopics = topics.flatMap(expandWeekTopic);
+        const done = expandedTopics.filter((t) => t.status === "done").length;
+        const reserveDays = isRevisionWeek ? Math.min(daysInWeek, Math.max(1, timing.reserveDays)) : daysInWeek === 7 ? 1 : 0;
+        const plannedMin = expandedTopics.length
+          ? expandedTopics.reduce((sum, t) => sum + t.durationMin, 0)
           : Math.round((Number(m.targetHours) || timing.weeklyHours) * 60);
 
-        const rawDaily = Array.isArray((m as any).dailySchedule) ? ((m as any).dailySchedule as Array<{ label?: string; topicSlugs?: string[] }>) : [];
-        const days = rawDaily.length > 0
-          ? rawDaily.map((ds, di) => ({
-              label: String(ds.label || `Day ${startDay + di + 1}`),
-              topics: (Array.isArray(ds.topicSlugs) ? ds.topicSlugs : [])
+        const days = rawDaily.length > 0 && topics.some((t) => rawDaily.some((ds) => (ds.topicSlugs ?? []).includes(t.slug)))
+          ? rawDaily.map((ds, di) => {
+              const dayItems = (Array.isArray(ds.topicSlugs) ? ds.topicSlugs : [])
                 .map((slug) => topicBySlug.get(String(slug)))
-                .filter((x): x is WeekTopic => Boolean(x)),
-              reserve: isRevisionWeek,
-            }))
+                .filter((x): x is WeekTopic => Boolean(x))
+                .flatMap(expandWeekTopic);
+              return {
+                label: String(ds.label || `Day ${startDay + di + 1}`),
+                topics: dayItems,
+                reserve: Boolean(ds.reserve) || (di === 6 && dayItems.length === 0) || isRevisionWeek,
+              };
+            })
           : (() => {
-              const dayBucket: WeekTopic[][] = Array.from({ length: Math.min(5, daysInWeek) }, () => []);
-              topics.forEach((t, ti) => dayBucket[ti % dayBucket.length].push(t));
-              return dayBucket.map((list, di) => ({
+              const studyCount = Math.min(6, Math.max(1, daysInWeek - (daysInWeek === 7 ? 1 : 0)));
+              const dayBucket: WeekTopic[][] = Array.from({ length: studyCount }, () => []);
+              expandedTopics.forEach((t, ti) => dayBucket[ti % dayBucket.length].push(t));
+              const out = dayBucket.map((list, di) => ({
                 label: `Day ${startDay + di + 1}`,
                 topics: list,
                 reserve: isRevisionWeek,
               }));
+              if (daysInWeek === 7) {
+                out.push({ label: `Day ${startDay + 7}`, topics: [], reserve: true });
+              }
+              return out;
             })();
 
+        const meta = summarizeWhy(expandedTopics, Number((m as any).trendingCount));
         weeks.push({
           index: i,
           number: Number(m.weekNumber) || i + 1,
-          name: String(m.title || nameWeek(topics, i === 0)),
+          name: String(m.title || nameWeek(expandedTopics, i === 0)),
           daysLabel: daysInWeek > 1 ? `Days ${startDay + 1} – ${endDay}` : `Day ${endDay}`,
           range: daysInWeek > 1 ? `${fmtDay(from)} – ${fmtDay(to)}` : fmtDay(from),
           status,
           plannedMin,
-          topics,
-          groups: groupTopics(topics),
+          topics: expandedTopics,
+          groups: groupTopics(expandedTopics),
           done,
-          pct: topics.length ? Math.round((done / topics.length) * 100) : status === "done" ? 100 : 0,
+          pct: expandedTopics.length ? Math.round((done / expandedTopics.length) * 100) : status === "done" ? 100 : 0,
           reserveDays,
+          whyThisWeek: String((m as any).whyThisWeek || meta.whyThisWeek),
+          trendingCount: meta.trendingCount,
           days,
         });
       });
     } else if (totalDays > 0) {
-      const elapsed = Math.min(timing.elapsedDays, totalDays - 1);
-      const startDate = new Date(new Date().setHours(0, 0, 0, 0) - elapsed * DAY);
+      // If the saved plan window has already expired (elapsed >= reserveStart) while topics remain,
+      // restart the visible week schedule cleanly from Week 1 Day 1 so My Plan is never blank.
       const reserveStart = totalDays - timing.reserveDays;
+      const elapsed = timing.elapsedDays >= reserveStart && mustDone < mustTotal ? 0 : Math.min(timing.elapsedDays, totalDays - 1);
+      const startDate = new Date(new Date().setHours(0, 0, 0, 0) - elapsed * DAY);
       const dayOf = (iso: string) => Math.floor((new Date(iso).getTime() - startDate.getTime()) / DAY);
 
       // Finished topics → the week they were finished in (undated ones count as this week).
@@ -382,16 +470,31 @@ export function usePlanOverview() {
         doneByWeek.set(w, [...(doneByWeek.get(w) ?? []), t]);
       }
 
-      // Remaining Must do topics, areas interleaved by share (area furthest behind its share goes next).
-      const queues = areas.map((a) => ({ a, left: a.ranked.filter((t) => t.bucket === "must" && t.status !== "done"), used: 0 }));
+      // Remaining Must do atomic items (expands DSA topics into individual problems like Two Sum,
+      // Contains Duplicate, Majority Element, Move Zeroes), interleaved by area share.
+      const queues = areas.map((a) => ({
+        a,
+        left: a.ranked
+          .filter((t) => t.bucket === "must" && t.status !== "done")
+          .flatMap((t) => expandTopicToStudyItems(t, a.name)),
+        used: 0,
+      }));
       const nextTopic = (): WeekTopic | null => {
         const open = queues.filter((q) => q.left.length);
         if (!open.length) return null;
         open.sort((x, y) => x.used / Math.max(x.a.sharePct, 1) - y.used / Math.max(y.a.sharePct, 1));
         const q = open[0];
-        const t = q.left.shift()!;
-        q.used += t.durationMin;
-        return tag(q.a, t);
+        const item = q.left.shift()!;
+        q.used += item.durationMin;
+        return {
+          ...tag(q.a, item.source),
+          slug: item.key,
+          title: item.title,
+          durationMin: item.durationMin,
+          href: item.href,
+          // Keep the real DB curriculum category for clean category-wise grouping inside My Plan.
+          category: item.source.category,
+        };
       };
       let carry: WeekTopic | null = nextTopic();
 
@@ -413,7 +516,8 @@ export function usePlanOverview() {
         const studyDays: number[] = [];
         let reserveDays = 0;
         for (let d = startDay; d < endDay; d++) {
-          if (d >= reserveStart) reserveDays++;
+          const isWeeklyRevision = endDay - startDay === 7 && d === startDay + 6;
+          if (d >= reserveStart || isWeeklyRevision) reserveDays++;
           else if (d >= elapsed) studyDays.push(d);
         }
         const done = doneByWeek.get(i) ?? [];
@@ -462,10 +566,11 @@ export function usePlanOverview() {
           days.push({
             label: d === elapsed ? `Today · ${fmtDay(date)}` : date.toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" }),
             topics: [...finished, ...(dayTopics.get(d) ?? [])],
-            reserve: d >= reserveStart,
+            reserve: d >= reserveStart || (endDay - startDay === 7 && d === startDay + 6),
           });
         }
 
+        const meta = summarizeWhy(topics);
         weeks.push({
           index: i,
           number: i + 1,
@@ -488,6 +593,8 @@ export function usePlanOverview() {
           done: done.length,
           pct: topics.length ? Math.round((done.length / topics.length) * 100) : status === "done" ? 100 : 0,
           reserveDays,
+          whyThisWeek: meta.whyThisWeek,
+          trendingCount: meta.trendingCount,
           days,
         });
       }

@@ -45,6 +45,53 @@ export type AreaTopic = {
   problems: CurriculumProblem[];
 };
 
+export type AtomicStudyItem = {
+  /** Unique key per atomic item (topic slug, or "<topicSlug>::<problemSlug>" for DSA problems). */
+  key: string;
+  /** Parent curriculum_topics.slug for DB foreign-key lookup. */
+  parentSlug: string;
+  title: string;
+  subtitle: string;
+  durationMin: number;
+  href: string;
+  source: AreaTopic;
+};
+
+const DIFF_LABEL: Record<string, string> = { EASY: "Easy", MEDIUM: "Medium", HARD: "Hard" };
+const DIFF_MIN: Record<string, number> = { EASY: 15, MEDIUM: 25, HARD: 35 };
+
+/**
+ * Expands a curriculum topic into atomic daily study items (NO category labels).
+ * - Topics with coding problems (e.g. DSA "Arrays & Hashing Basics") expand to individual problems
+ *   in exact learning order: "Two Sum", "Contains Duplicate", "Majority Element", "Move Zeroes", ...
+ * - Concept/design topics (e.g. "Big-O & Complexity", "Intro to System Design") stay as 1 item.
+ */
+export function expandTopicToStudyItems(t: AreaTopic, areaName: string): AtomicStudyItem[] {
+  if (t.problems && t.problems.length > 0) {
+    const sep = t.href.includes("?") ? "&" : "?";
+    return t.problems.map((p) => ({
+      key: `${t.slug}::${p.slug}`,
+      parentSlug: t.slug,
+      title: p.title,
+      subtitle: DIFF_LABEL[p.difficulty] ? `${areaName} · ${DIFF_LABEL[p.difficulty]}` : areaName,
+      durationMin: DIFF_MIN[p.difficulty] ?? 20,
+      href: `${t.href}${sep}problem=${p.slug}`,
+      source: t,
+    }));
+  }
+  return [
+    {
+      key: t.slug,
+      parentSlug: t.slug,
+      title: t.title,
+      subtitle: areaName,
+      durationMin: t.durationMin,
+      href: t.href,
+      source: t,
+    },
+  ];
+}
+
 export type AreaCategory = {
   slug: string;
   name: string;
@@ -106,6 +153,40 @@ export function activeTrendScore(trend?: string | null, trendExpiresAt?: string 
   if (upper === "SURGING") return 2;
   if (upper === "RISING" || upper === "HOT") return 1;
   return 0;
+}
+
+/**
+ * Seniority-aware interview round sequence for ordering Daily Preparation & each day in My Plan.
+ * Lower number = studied earlier in the day:
+ *   - Fresher / Entry / Mid (0-5 yrs): DSA (R1) -> Core Stack / DB / LLD (R2) -> System Design (R3) -> AI (R4) -> Behavioral (Final)
+ *   - Senior / Staff / Architect (5+ yrs): System Design (R1) -> Core Stack / DB / LLD (R2) -> DSA (R3) -> AI (R4) -> Behavioral (Final)
+ *   - Engineering Manager: Behavioral (R1) -> System Design (R2) -> AI (R3)
+ */
+export function interviewStageOrder(domainSlug: string, experience: string, targetRole = ""): number {
+  const d = (domainSlug || "").toLowerCase();
+  const r = (targetRole || "").toLowerCase();
+  const years = yearsOf(experience);
+  const isFresher = /fresher|student/i.test(experience) || years === 0;
+  const isSenior = !isFresher && years >= 5;
+
+  if (/engineering manager/.test(r)) {
+    if (d === "behavioral-leadership") return 1;
+    if (d === "system-design") return 2;
+    if (d === "ai-system-design") return 3;
+    return 4;
+  }
+  if (isSenior) {
+    if (d === "system-design") return 1;
+    if (d === "behavioral-leadership") return 5;
+    if (d === "ai-system-design") return 4;
+    if (d === "dsa") return 3;
+    return 2;
+  }
+  if (d === "dsa") return 1;
+  if (d === "system-design") return 3;
+  if (d === "ai-system-design") return 4;
+  if (d === "behavioral-leadership") return 5;
+  return 2;
 }
 
 /** Daily pace threshold above which we show a "Core first" pacing note. */
@@ -206,6 +287,7 @@ export function buildAreaPlan({
   minutesAvailable,
   focus,
   technologies = [],
+  role = "",
 }: {
   slug: string;
   hierarchy: CurriculumHierarchyResponse;
@@ -217,6 +299,8 @@ export function buildAreaPlan({
   focus: CompanyFocus | null;
   /** Technologies from setup; categories of stacks they don't use drop out of Must do. */
   technologies?: string[];
+  /** Candidate target role (used to scope non-AI Freshers to BEGINNER P0 in ai-system-design). */
+  role?: string;
 }): AreaPlan {
   const hierarchy = launchHierarchy(fullHierarchy);
   const otherStack = deprioritisedCategory(technologies);
@@ -224,15 +308,23 @@ export function buildAreaPlan({
   const years = yearsOf(experience);
   const isFresher = /fresher|student/i.test(experience) || years === 0;
   const isEntry = !isFresher && years < 2;
+  const isAiRole = /\b(ai|ml|machine learning|genai|llm)\b/i.test(role);
+  // Non-AI Freshers get the lightweight 10-topic BEGINNER P0 AI literacy track (~2.5 hrs) —
+  // never HNSW indexing, GPU serving, or ADVANCED agentic MCP loops.
+  const restrictAiToBeginner = slug === "ai-system-design" && isFresher && !isAiRole;
   const matched = focus?.matched.length ? focus : null;
   // 13 of 23 domains (all languages & databases) have zero P0-tagged topics in DB.
   // When a domain has no P0 topics, allow BEGINNER topics as eligible foundations so
   // Freshers/Entry-Level never get wiped down to 0 topics and vanish from My Focus.
   const domainHasP0 = hierarchy.categories.some((c) => c.topics.some((t) => String(t.priority) === "P0"));
-  const isEligiblePriority = (priority: string, difficulty: string) =>
-    allowed(priority) ||
-    (!domainHasP0 && difficulty === "BEGINNER") ||
-    (slug === "system-design" && difficulty === "BEGINNER");
+  const isEligiblePriority = (priority: string, difficulty: string) => {
+    if (restrictAiToBeginner) return priority === "P0" && difficulty === "BEGINNER";
+    return (
+      allowed(priority) ||
+      (!domainHasP0 && difficulty === "BEGINNER") ||
+      (slug === "system-design" && difficulty === "BEGINNER")
+    );
+  };
 
   type Raw = AreaTopic & {
     order: number;
@@ -272,7 +364,11 @@ export function buildAreaPlan({
         companies: asked ? asked.companies : null,
         problems: t.problems ?? [],
         order: order++,
-        eligible: !otherStack(c.name) && (isEligiblePriority(priority, String(t.difficulty ?? "")) || boost > 0),
+        eligible:
+          !otherStack(c.name) &&
+          (restrictAiToBeginner
+            ? isEligiblePriority(priority, String(t.difficulty ?? ""))
+            : isEligiblePriority(priority, String(t.difficulty ?? "")) || boost > 0),
         penalty,
         boost,
         trendScore,

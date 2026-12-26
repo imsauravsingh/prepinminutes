@@ -9,13 +9,15 @@
  * saved, so we learn what to add next.
  */
 
-export const CODING_LANGUAGES = ["Java", "Python", "JavaScript / TS", "Go", "C++"];
+export const CODING_LANGUAGES = ["Java", "Python", "JavaScript / TS", "Go", "C++", "PHP", "C#"];
 
 export type TechGroup = {
   key: string;
   title: string;
   /** Picking any tech here de-prioritises the group's other categories. */
   exclusive: boolean;
+  /** Whether the user must pick at least one chip in this group (e.g. Frontend framework for Frontend role). */
+  required?: boolean;
   techs: { name: string; categories?: RegExp }[];
 };
 
@@ -37,9 +39,10 @@ export const TECH_GROUPS: Record<string, TechGroup> = {
     exclusive: true,
     techs: [
       { name: "Spring Boot", categories: /Java & JVM/i },
-      { name: "Node.js", categories: /Node\.js/i },
+      { name: "Node.js / Express", categories: /Node\.js/i },
       { name: "Django / FastAPI", categories: /Python Ecosystem/i },
       { name: "Go", categories: /Go \(Golang\)/i },
+      { name: "Gin / Fiber", categories: /Go \(Golang\)/i },
       { name: "Laravel (PHP)", categories: /PHP/i },
       { name: ".NET" },
     ],
@@ -95,19 +98,76 @@ export const TECH_GROUPS: Record<string, TechGroup> = {
   },
 };
 
-/** Which technology groups to show for a role (aligned with the 23 DB curriculum domains). */
-export function techGroupsForRole(role: string): TechGroup[] {
+/** Optional backend framework chip(s) matching the candidate's single chosen coding language. */
+const BACKEND_FRAMEWORKS_BY_LANGUAGE: Record<string, { name: string; categories?: RegExp }[]> = {
+  java: [{ name: "Spring Boot", categories: /Java & JVM/i }],
+  python: [{ name: "Django / FastAPI", categories: /Python Ecosystem/i }],
+  "javascript / ts": [{ name: "Node.js / Express", categories: /Node\.js/i }],
+  javascript: [{ name: "Node.js / Express", categories: /Node\.js/i }],
+  typescript: [{ name: "Node.js / Express", categories: /Node\.js/i }],
+  nodejs: [{ name: "Node.js / Express", categories: /Node\.js/i }],
+  go: [{ name: "Gin / Fiber", categories: /Go \(Golang\)/i }],
+  php: [{ name: "Laravel (PHP)", categories: /PHP/i }],
+  "c#": [{ name: ".NET" }],
+  csharp: [{ name: ".NET" }],
+};
+
+/** Returns true when `name` is one of the backend framework chips (used to drop stale chips on language switch). */
+export function isBackendFrameworkChip(name: string): boolean {
+  const n = name.toLowerCase();
+  return (
+    n === "node.js" ||
+    Object.values(BACKEND_FRAMEWORKS_BY_LANGUAGE)
+      .flat()
+      .some((t) => t.name.toLowerCase() === n)
+  );
+}
+
+/** Allowed backend framework chip names for the currently selected coding language. */
+export function backendFrameworksForLanguage(codingLanguage?: string | null): { name: string; categories?: RegExp }[] {
+  const key = (codingLanguage ?? "").trim().toLowerCase();
+  return BACKEND_FRAMEWORKS_BY_LANGUAGE[key] ?? [];
+}
+
+/**
+ * Which technology groups to show for a role (aligned with the 23 DB curriculum domains).
+ * Avoids duplicating `Preferred coding language`: SDE / Backend / Fullstack only see the
+ * optional framework matching their chosen language instead of 6 competing backend ecosystems.
+ */
+export function techGroupsForRole(role: string, codingLanguage?: string | null): TechGroup[] {
   const r = role.toLowerCase();
-  const keys: string[] = [];
+  const groups: TechGroup[] = [];
   if (/engineering manager/.test(r)) return [];
-  if (/fullstack|full stack/.test(r)) keys.push("frontend", "backend");
-  else if (/frontend|front end|\bui\b/.test(r)) keys.push("frontend");
-  else if (/mobile|ios|android/.test(r)) keys.push("mobile");
-  else if (/data engineer|big data|etl/.test(r)) keys.push("data");
-  else if (/devops|sre|cloud|platform|infrastructure/.test(r)) keys.push("devops");
-  else if (/genai|machine learning|\bml\b|\bai\b/.test(r)) keys.push("aiml");
-  else if (/backend|back end|sde|software engineer|architect/.test(r)) keys.push("backend");
-  return keys.map((k) => TECH_GROUPS[k]);
+
+  const filteredBackend = (): TechGroup | null => {
+    const fw = backendFrameworksForLanguage(codingLanguage);
+    if (!fw.length) return null;
+    return {
+      key: "backend",
+      title: "Backend framework",
+      exclusive: true,
+      techs: fw,
+    };
+  };
+
+  if (/fullstack|full stack/.test(r)) {
+    groups.push({ ...TECH_GROUPS.frontend, required: false });
+    const bk = filteredBackend();
+    if (bk) groups.push(bk);
+    return groups;
+  }
+  if (/frontend|front end|\bui\b/.test(r)) {
+    return [{ ...TECH_GROUPS.frontend, required: true }];
+  }
+  if (/mobile|ios|android/.test(r)) return [TECH_GROUPS.mobile];
+  if (/data engineer|big data|etl/.test(r)) return [TECH_GROUPS.data];
+  if (/devops|sre|cloud|platform|infrastructure/.test(r)) return [TECH_GROUPS.devops];
+  if (/genai|machine learning|\bml\b|\bai\b/.test(r)) return [TECH_GROUPS.aiml];
+  if (/backend|back end|sde|software engineer|architect/.test(r)) {
+    const bk = filteredBackend();
+    return bk ? [bk] : [];
+  }
+  return [];
 }
 
 /** Sensible default coding language for a role (the candidate can change it). */
@@ -152,35 +212,52 @@ export function deprioritisedCategory(technologies: string[]): (categoryName: st
 }
 
 /**
- * Language domains shown only when the candidate chose that language in setup
- * (their coding language or a technology they work with), never because of their role.
+ * Language & framework domains derived from the candidate's setup.
+ * Enforces STRICT single-language selection from `codingLanguage` so a candidate never gets
+ * bloated with multiple competing language domains (e.g., java + nodejs + go).
  */
-const LANGUAGE_DOMAINS: { slug: string; codingLanguages: string[]; technologies: string[] }[] = [
-  { slug: "nodejs", codingLanguages: ["nodejs", "javascript / ts"], technologies: ["node.js"] },
-  { slug: "java", codingLanguages: ["java"], technologies: ["spring boot"] },
-  { slug: "python", codingLanguages: ["python"], technologies: ["django / fastapi"] },
-  { slug: "go", codingLanguages: ["go"], technologies: ["go"] },
-  { slug: "php", codingLanguages: ["php"], technologies: ["laravel (php)"] },
-  { slug: "csharp", codingLanguages: ["c#"], technologies: [".net"] },
-  {
-    slug: "javascript",
-    codingLanguages: ["typescript", "nodejs", "javascript / ts", "javascript"],
-    technologies: ["react", "next.js", "angular", "vue / nuxt", "node.js"],
-  },
-  { slug: "typescript", codingLanguages: ["typescript", "javascript / ts"], technologies: ["angular"] },
-  { slug: "react", codingLanguages: [], technologies: ["react", "next.js"] },
-  { slug: "nextjs", codingLanguages: [], technologies: ["next.js"] },
-  { slug: "angular", codingLanguages: [], technologies: ["angular"] },
-  { slug: "vue", codingLanguages: [], technologies: ["vue / nuxt"] },
+const PRIMARY_LANGUAGE_DOMAIN: Record<string, string> = {
+  java: "java",
+  python: "python",
+  go: "go",
+  php: "php",
+  "c#": "csharp",
+  csharp: "csharp",
+  "javascript / ts": "javascript",
+  javascript: "javascript",
+  typescript: "typescript",
+  nodejs: "nodejs",
+};
+
+const FRAMEWORK_DOMAINS: { slug: string; technologies: string[] }[] = [
+  { slug: "react", technologies: ["react", "next.js"] },
+  { slug: "nextjs", technologies: ["next.js"] },
+  { slug: "angular", technologies: ["angular"] },
+  { slug: "vue", technologies: ["vue / nuxt"] },
 ];
 
-/** Language domain slugs the candidate chose in setup. */
+/** Single primary language domain + any explicitly chosen frontend framework domain(s). */
 export function chosenLanguageDomains(profile: Record<string, unknown> | null | undefined): string[] {
-  const coding = String(profile?.codingLanguage ?? "").toLowerCase();
+  const coding = String(profile?.codingLanguage ?? "").trim().toLowerCase();
   const techs = new Set(Array.isArray(profile?.languages) ? profile.languages.map((t) => String(t).toLowerCase()) : []);
-  return LANGUAGE_DOMAINS.filter((d) => d.codingLanguages.includes(coding) || d.technologies.some((t) => techs.has(t))).map(
-    (d) => d.slug,
-  );
+  const out: string[] = [];
+
+  const primary = PRIMARY_LANGUAGE_DOMAIN[coding];
+  if (primary) {
+    // If JS/TS candidate explicitly picked Node.js / Express, focus nodejs; otherwise javascript.
+    if (primary === "javascript" && (techs.has("node.js / express") || techs.has("node.js"))) {
+      out.push("nodejs");
+    } else {
+      out.push(primary);
+    }
+  }
+
+  for (const fw of FRAMEWORK_DOMAINS) {
+    if (fw.technologies.some((t) => techs.has(t)) && !out.includes(fw.slug)) {
+      out.push(fw.slug);
+    }
+  }
+  return out;
 }
 
 /** Adds the chosen language domains to a candidate's areas, right after Backend (or at the end). */

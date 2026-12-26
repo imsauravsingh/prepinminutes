@@ -16,7 +16,7 @@ import { SHORT_NAME } from "@/lib/areaNames";
 import { READY_LESSON_SLUGS } from "@/content/lessons/ready";
 import { ALL_AREAS_ENABLED } from "@/lib/features";
 import { isAreaOpen, openAreas } from "@/lib/launch";
-import { areaShares, buildAreaPlan, planTiming } from "@/lib/prepPlan";
+import { areaShares, buildAreaPlan, expandTopicToStudyItems, interviewStageOrder, planTiming } from "@/lib/prepPlan";
 
 /**
  * Builds the "Start preparing" dashboard from real data:
@@ -83,6 +83,7 @@ export type PlanTopic = {
   durationMin: number;
   priority: string;
   href: string;
+  problems?: CurriculumTopicSummary["problems"];
 };
 
 export type DashboardArea = {
@@ -114,17 +115,28 @@ export type DashboardTask = {
   durationMin: number;
   href: string;
   domainSlug: string;
+  /** Topic slug for DB linkage (parent topic when task is a DSA problem). */
+  parentSlug?: string;
   /** Saved row id (daily_plan_tasks) once stored. */
   taskId?: string;
   isCompleted?: boolean;
 };
+
+/** Strip legacy "Area · Category" subtitles while keeping "Area · Easy/Medium/Hard". */
+function cleanTaskSubtitle(subtitle: string): string {
+  const parts = String(subtitle || "").split(" · ");
+  if (parts.length <= 1) return subtitle;
+  const tail = parts[parts.length - 1];
+  if (/^(Easy|Medium|Hard)$/i.test(tail)) return subtitle;
+  return parts[0];
+}
 
 function rowToTask(r: DashboardTaskRow): DashboardTask {
   return {
     id: r.id,
     taskId: r.taskId,
     title: r.title,
-    subtitle: r.subtitle,
+    subtitle: cleanTaskSubtitle(r.subtitle),
     duration: r.duration,
     durationMin: r.durationMin,
     href: r.href,
@@ -321,6 +333,7 @@ export function usePrepDashboard({ profile, activePlan, roleDomainKeys, ready }:
           minutesAvailable: minutes,
           focus: matched,
           technologies,
+          role: String(profile?.targetRole ?? activePlan?.targetRole ?? ""),
         });
         const mustTopics = areaPlan.ranked.filter((t) => t.bucket === "must");
         const topics: PlanTopic[] = mustTopics.map((t) => ({
@@ -331,6 +344,7 @@ export function usePrepDashboard({ profile, activePlan, roleDomainKeys, ready }:
           durationMin: t.durationMin,
           priority: t.priority,
           href: t.href,
+          problems: t.problems,
         }));
         const done = areaPlan.mustDone;
         const total = areaPlan.counts.must;
@@ -392,29 +406,56 @@ export function usePrepDashboard({ profile, activePlan, roleDomainKeys, ready }:
           : 0;
       return fb - fa || b.weight - a.weight;
     });
-    const queues = ordered.map((a) => a.topics.filter((t) => !practiced.has(t.slug)));
+    const queues = ordered.map((a) =>
+      a.topics
+        .filter((t) => !practiced.has(t.slug))
+        .flatMap((t) => {
+          const src = {
+            slug: t.slug,
+            title: t.title,
+            category: t.category,
+            durationMin: t.durationMin,
+            priority: t.priority,
+            difficulty: "",
+            href: t.href,
+            bucket: "must" as const,
+            status: "not-started" as const,
+            score: null,
+            companies: null,
+            problems: t.problems ?? [],
+          };
+          return expandTopicToStudyItems(src, a.name);
+        }),
+    );
     const tasks: DashboardTask[] = [];
     let used = 0;
-    for (let round = 0; tasks.length < 4 && used < minutesPerDay; round++) {
+    for (let round = 0; tasks.length < 5 && used < minutesPerDay; round++) {
       let added = false;
-      for (let i = 0; i < queues.length && tasks.length < 4 && used < minutesPerDay; i++) {
-        const t = queues[i][round];
-        if (!t) continue;
+      for (let i = 0; i < queues.length && tasks.length < 5 && used < minutesPerDay; i++) {
+        const item = queues[i][round];
+        if (!item) continue;
         tasks.push({
-          id: t.slug,
-          title: t.title,
-          subtitle: `${ordered[i].name} · ${t.category}`,
-          duration: `${t.durationMin} min`,
-          durationMin: t.durationMin,
-          href: t.href,
-          domainSlug: t.domainSlug,
+          id: item.key,
+          parentSlug: item.parentSlug,
+          title: item.title,
+          subtitle: item.subtitle,
+          duration: `${item.durationMin} min`,
+          durationMin: item.durationMin,
+          href: item.href,
+          domainSlug: ordered[i].slug,
         });
-        used += t.durationMin;
+        used += item.durationMin;
         added = true;
       }
       if (!added) break;
     }
-    return tasks;
+    const targetRoleStr = String(profile?.targetRole ?? activePlan?.targetRole ?? "");
+    const sortByInterviewSeq = (list: DashboardTask[]) =>
+      list
+        .map((item, idx) => ({ item, idx, stage: interviewStageOrder(item.domainSlug, experience, targetRoleStr) }))
+        .sort((a, b) => a.stage - b.stage || a.idx - b.idx)
+        .map((x) => x.item);
+    return sortByInterviewSeq(tasks);
     // Practiced changes shouldn't reshuffle today's list mid-day (it's frozen below).
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [areas.length, slugsKey, minutesPerDay, focus, loading, progressLoaded]);
@@ -425,10 +466,28 @@ export function usePrepDashboard({ profile, activePlan, roleDomainKeys, ready }:
   useEffect(() => {
     if (!ready || !progressLoaded) return;
     if (serverToday && serverToday.length) {
-      // Lists saved before the launch can hold topics that aren't open yet.
-      const open = serverToday.filter((r) => ALL_AREAS_ENABLED || READY_LESSON_SLUGS.has(r.id));
-      // eslint-disable-next-line react-hooks/set-state-in-effect -- adopt today's saved list
-      setTodayTasks(open.length ? open.map(rowToTask) : freshTasks);
+      // Lists saved before the launch can hold topics that aren't open yet, or stale container rows
+      // (e.g. DSA "Two Pointers" saved before atomic problem expansion without "?problem=").
+      const containerSlugs = new Set(
+        areas.flatMap((a) => a.topics.filter((t) => (t.problems?.length ?? 0) > 0).map((t) => t.slug)),
+      );
+      const hasStaleContainer = serverToday.some(
+        (r) => !r.isCompleted && containerSlugs.has(r.id) && !/[?&]problem=/.test(r.href || ""),
+      );
+      if (!hasStaleContainer) {
+        const open = serverToday.filter((r) => ALL_AREAS_ENABLED || READY_LESSON_SLUGS.has(r.id));
+        const roleStr = String(profile?.targetRole ?? activePlan?.targetRole ?? "");
+        const orderedSaved = (open.length ? open.map(rowToTask) : freshTasks)
+          .map((item, idx) => ({ item, idx, stage: interviewStageOrder(item.domainSlug, experience, roleStr) }))
+          .sort((a, b) => a.stage - b.stage || a.idx - b.idx)
+          .map((x) => x.item);
+        // eslint-disable-next-line react-hooks/set-state-in-effect -- adopt today's saved list in interview sequence
+        setTodayTasks(orderedSaved);
+        return;
+      }
+      if (loading || !freshTasks.length) return;
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- upgrade stale container rows to atomic problems
+      setTodayTasks(freshTasks);
       return;
     }
     if (loading || !freshTasks.length || savingRef.current) return;
@@ -438,7 +497,7 @@ export function usePrepDashboard({ profile, activePlan, roleDomainKeys, ready }:
       .saveDashboardToday({
         date: todayKey(),
         tasks: freshTasks.map((t) => ({
-          topicSlug: t.id,
+          topicSlug: t.parentSlug ?? t.id,
           domainSlug: t.domainSlug,
           title: t.title,
           subtitle: t.subtitle,
