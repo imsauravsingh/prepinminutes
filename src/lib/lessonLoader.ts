@@ -20,8 +20,8 @@ interface CacheEntry {
   cachedAt: number;
 }
 
-const STORAGE_PREFIX = "pim_lesson_cache_v1:";
-const REVALIDATE_MS = 5 * 60 * 1000; // 5 minutes before background ETag check
+const STORAGE_PREFIX = "pim_lesson_cache_v2:";
+const REVALIDATE_MS = process.env.NODE_ENV === "production" ? 5 * 60 * 1000 : 0; // Always revalidate in dev; 5 min TTL in prod
 const memCache = new Map<string, CacheEntry>();
 const inFlight = new Map<string, Promise<Lesson | null>>();
 
@@ -57,28 +57,33 @@ export function getCachedLesson(slug: string | null | undefined): Lesson | null 
 }
 
 /** Fetch a lesson from the dynamic API (`lesson:live:{slug}`), revalidating with ETag. */
-export async function fetchLesson(slug: string | null | undefined): Promise<{
+export async function fetchLesson(
+  slug: string | null | undefined,
+  opts?: { bypassCache?: boolean },
+): Promise<{
   lesson: Lesson | null;
   source: "cache" | "api" | "static" | "missing";
   version: number | null;
 }> {
   if (!slug) return { lesson: null, source: "missing", version: null };
 
+  const bypass = Boolean(opts?.bypassCache);
   const existing = memCache.get(slug) ?? readStored(slug);
-  if (existing && Date.now() - existing.cachedAt < REVALIDATE_MS) {
+  if (!bypass && REVALIDATE_MS > 0 && existing && Date.now() - existing.cachedAt < REVALIDATE_MS) {
     memCache.set(slug, existing);
     return { lesson: existing.lesson, source: "cache", version: existing.version };
   }
 
-  let promise = inFlight.get(slug);
+  let promise = bypass ? undefined : inFlight.get(slug);
   if (!promise) {
     promise = (async () => {
       try {
         const headers: Record<string, string> = {};
-        if (existing?.etag) headers["If-None-Match"] = existing.etag;
+        if (!bypass && existing?.etag) headers["If-None-Match"] = existing.etag;
         const res = await fetch(`${API_BASE_URL}/api/curriculum/topic/${encodeURIComponent(slug)}/lesson`, {
           method: "GET",
           headers,
+          ...(bypass ? { cache: "no-store" as const } : {}),
         });
         if (res.status === 304 && existing) {
           const fresh = { ...existing, cachedAt: Date.now() };

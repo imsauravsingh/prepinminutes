@@ -291,9 +291,9 @@ export interface Topic {
   readiness: number;
   duration: number; // in minutes
   status: StatusType;
-  priority: PriorityType | "P0" | "P1";
+  priority: PriorityType | "P0" | "P1" | "P2";
   difficulty?: "BEGINNER" | "INTERMEDIATE" | "ADVANCED" | "EXPERT";
-  trend?: "SURGING" | "HOT" | "STABLE" | "COOLING";
+  trend?: "SURGING" | "RISING" | "STABLE" | "FALLING";
   rubricAtomsCount?: number;
   questionsCount?: number;
   isStarred?: boolean;
@@ -1205,10 +1205,10 @@ export function ChooseTopicWorkspace() {
                   <span>Surging</span>
                 </span>
               )}
-              {topic.trend === "HOT" && (
-                <span className="inline-flex items-center gap-0.5 text-[10px] font-bold text-red-600 bg-red-500/10 px-1.5 py-0.5 rounded-full">
-                  <TrendingUp className="size-2.5 text-red-500" />
-                  <span>Hot</span>
+              {topic.trend === "RISING" && (
+                <span className="inline-flex items-center gap-0.5 text-[10px] font-bold text-emerald-700 bg-emerald-500/10 px-1.5 py-0.5 rounded-full">
+                  <TrendingUp className="size-2.5 text-emerald-600" />
+                  <span>Rising</span>
                 </span>
               )}
 

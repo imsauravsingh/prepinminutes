@@ -2427,4 +2427,39 @@ export const backendApi = {
     });
     return handleResponse(res);
   },
+
+  async getTopicQuickCheck(slug: string): Promise<{
+    slug: string;
+    title: string;
+    passScore: number;
+    total: number;
+    questions: { id: string; question: string; options: string[] }[];
+  }> {
+    const res = await fetch(`${API_BASE_URL}/api/curriculum/topic/${encodeURIComponent(slug)}/quick-check`, {
+      method: "GET",
+      headers: buildHeaders(),
+    });
+    return handleResponse(res);
+  },
+
+  async submitTopicQuickCheck(
+    slug: string,
+    answers: number[],
+  ): Promise<{
+    success: boolean;
+    slug: string;
+    passed: boolean;
+    saved: boolean;
+    score: number;
+    total: number;
+    passScore: number;
+    results: { id: string; correct: boolean; selectedIndex: number; correctIndex: number; explanation: string }[];
+  }> {
+    const res = await fetch(`${API_BASE_URL}/api/curriculum/topic/${encodeURIComponent(slug)}/quick-check`, {
+      method: "POST",
+      headers: buildHeaders(),
+      body: JSON.stringify({ answers }),
+    });
+    return handleResponse(res);
+  },
 };

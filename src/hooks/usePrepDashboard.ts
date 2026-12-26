@@ -15,8 +15,8 @@ import { withLanguageDomains } from "@/lib/techStack";
 import { SHORT_NAME } from "@/lib/areaNames";
 import { READY_LESSON_SLUGS } from "@/content/lessons/ready";
 import { ALL_AREAS_ENABLED } from "@/lib/features";
-import { isAreaOpen, launchHierarchy, openAreas } from "@/lib/launch";
-import { countTopics } from "@/lib/learningPath";
+import { isAreaOpen, openAreas } from "@/lib/launch";
+import { areaShares, buildAreaPlan, planTiming } from "@/lib/prepPlan";
 
 /**
  * Builds the "Start preparing" dashboard from real data:
@@ -90,9 +90,14 @@ export type DashboardArea = {
   name: string;
   description: string;
   weight: number;
+  /** This area's share of the candidate's overall plan, 0–100. */
+  weightPct: number;
   topics: PlanTopic[];
   done: number;
+  /** Topics planned (Must do) for the candidate's current timeline. */
   total: number;
+  /** All topics already added in the database for this domain. */
+  domainTotal: number;
   progress: number;
   nextHref: string;
   /** Topics here a target company asks often (0 when no target company is set). */
@@ -163,12 +168,12 @@ export function readJSON<T>(key: string): T | null {
 
 /** Topics a candidate at this level should cover: P0 always, P1 from mid-level, P2 for senior. */
 export function priorityAllowed(experience: string) {
-  // Works for every stored format: "6-8 years", "8+ years", "6-9", "10+", "STUDENT_FRESHER", "0 years (Fresher)".
+  // Shared 6-tier scale: 0 (Fresher), <2 (Entry/Junior), 2-5 (Mid), 5-8 (Senior), 8-12 (Staff/Lead), 12+ (Principal/Architect).
   const e = experience.toLowerCase();
   const years = Number(e.match(/\d+/)?.[0] ?? 0);
   const fresher = e.includes("fresher") || e.includes("student");
-  const senior = !fresher && years >= 6;
-  const mid = !fresher && years >= 3;
+  const senior = !fresher && years >= 5;
+  const mid = !fresher && years >= 2;
   return (p: string) => p === "P0" || (mid && p === "P1") || (senior && p === "P2");
 }
 
@@ -260,6 +265,7 @@ export function usePrepDashboard({ profile, activePlan, roleDomainKeys, ready }:
   const [weekProgress, setWeekProgress] = useState<Record<string, { total: number; done: number }>>({});
   const [streakDays, setStreakDays] = useState(0);
   const [startedSlugs, setStartedSlugs] = useState<Set<string>>(new Set());
+  const [progressMap, setProgressMap] = useState<Record<string, { status: string; score: number | null }>>({});
   const [progressLoaded, setProgressLoaded] = useState(false);
 
   useEffect(() => {
@@ -274,6 +280,9 @@ export function usePrepDashboard({ profile, activePlan, roleDomainKeys, ready }:
         setWeekProgress(res.week ?? {});
         setStreakDays(res.streakDays ?? 0);
         setStartedSlugs(new Set((res.topicProgress ?? []).filter((t) => t.status === "IN_PROGRESS").map((t) => t.slug)));
+        setProgressMap(
+          Object.fromEntries((res.topicProgress ?? []).map((r) => [r.slug, { status: r.status, score: r.score }])),
+        );
         // Mirror into the shared overlay for the curriculum pages.
         const overlays = getStoredCandidateOverlays();
         for (const slug of res.practicedTopicSlugs) {
@@ -287,72 +296,63 @@ export function usePrepDashboard({ profile, activePlan, roleDomainKeys, ready }:
     };
   }, [ready]);
 
-  // 4. Areas with the topics this candidate needs.
-  //    With a target company set in setup, topics it asks often (and that suit the
-  //    candidate's level) are included and move to the front, so they reach today's tasks first.
+  // 4. Areas with the EXACT Must do topics & counts from buildAreaPlan() (single source of truth
+  //    shared with Area pages and My Plan — never shows raw 87/576 counts against Must do lists!).
   const experience = String(profile?.experienceLevel ?? "");
   const companyNames = useMemo(() => targetCompanyNames(profile), [profile]);
   const { focus: companyFocus } = useCompanyFocus(companyNames);
   const areas: DashboardArea[] = useMemo(() => {
-    const allowed = priorityAllowed(experience);
-    const years = /fresher|student/i.test(experience) ? 0 : Number(experience.match(/\d+/)?.[0] ?? 0);
-    const fitsLevel = (difficulty: string) =>
-      years < 3 ? difficulty !== "ADVANCED" && difficulty !== "EXPERT" : years < 6 ? difficulty !== "EXPERT" : true;
-    const asked = companyFocus?.matched.length ? companyFocus.topics : {};
-    const boostOf = (t: CurriculumTopicSummary) =>
-      asked[t.slug] && fitsLevel(String(t.difficulty ?? "")) ? asked[t.slug].frequency : 0;
-    return slugs
-      .filter((slug) => hierarchies[slug])
+    const matched = companyFocus?.matched.length ? companyFocus : null;
+    const loadedSlugs = slugs.filter((slug) => hierarchies[slug]);
+    const { share } = areaShares(loadedSlugs, weights, matched);
+    const timing = planTiming(profile, activePlan);
+    const technologies = Array.isArray(profile?.languages) ? (profile.languages as unknown[]).map(String) : [];
+
+    return loadedSlugs
       .map((slug) => {
-        const h = launchHierarchy(hierarchies[slug]);
-        const topics: PlanTopic[] = h.categories
-          .slice()
-          .sort((a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0))
-          .flatMap((c) =>
-            c.topics
-              .filter((t: CurriculumTopicSummary) => allowed(String(t.priority)) || boostOf(t) > 0)
-              .map((t) => ({
-                boost: boostOf(t),
-                slug: t.slug,
-                title: t.title,
-                category: c.name,
-                domainSlug: slug,
-                durationMin: Number(t.durationMin) || 15,
-                priority: String(t.priority),
-                href: t.practiceHref || getPracticeSessionUrl(slug, t.slug),
-              })),
-          )
-          // Stable: company topics first (most asked first), the rest keep curriculum order.
-          .sort((a, b) => b.boost - a.boost)
-          .map((t) => ({
-            slug: t.slug,
-            title: t.title,
-            category: t.category,
-            domainSlug: t.domainSlug,
-            durationMin: t.durationMin,
-            priority: t.priority,
-            href: t.href,
-          }));
-        const companyTopics = h.categories.reduce((n, c) => n + c.topics.filter((t) => boostOf(t) > 0).length, 0);
-        // Counts cover every topic in the area, also those without a lesson yet.
-        const { done, total } = countTopics(hierarchies[slug], practiced);
-        const next = topics.find((t) => !practiced.has(t.slug)) ?? topics[0];
+        const h = hierarchies[slug];
+        const minutes = timing.totalMinutes !== null ? Math.round(timing.totalMinutes * (share[slug] ?? 0)) : null;
+        const areaPlan = buildAreaPlan({
+          slug,
+          hierarchy: h,
+          experience,
+          practiced,
+          progress: progressMap,
+          minutesAvailable: minutes,
+          focus: matched,
+          technologies,
+        });
+        const mustTopics = areaPlan.ranked.filter((t) => t.bucket === "must");
+        const topics: PlanTopic[] = mustTopics.map((t) => ({
+          slug: t.slug,
+          title: t.title,
+          category: t.category,
+          domainSlug: slug,
+          durationMin: t.durationMin,
+          priority: t.priority,
+          href: t.href,
+        }));
+        const done = areaPlan.mustDone;
+        const total = areaPlan.counts.must;
+        const domainTotal = areaPlan.ranked.length;
+        const next = areaPlan.next ?? topics[0];
         return {
           slug,
           name: SHORT_NAME[slug] ?? h.domainName,
           description: h.description ?? "",
           weight: weights[slug] ?? 0,
+          weightPct: Math.round((share[slug] ?? 0) * 100),
           topics,
           done,
           total,
+          domainTotal,
           progress: total ? Math.round((done / total) * 100) : 0,
-          nextHref: next?.href ?? "/practice",
-          companyTopics,
+          nextHref: next?.href ?? `/prepare/${slug}`,
+          companyTopics: areaPlan.companyTopicCount,
           companyNames: companyFocus?.matched.map((m) => m.name) ?? [],
         };
-      })
-      .filter((a) => a.topics.length > 0);
-  }, [slugs, hierarchies, practiced, experience, weights, companyFocus]);
+      });
+  }, [slugs, hierarchies, practiced, progressMap, experience, weights, companyFocus, profile, activePlan]);
 
   // 5. Plan timing: current week, milestone, days left.
   const totalWeeks = Number(activePlan?.timelineWeeks ?? profile?.timelineWeeks ?? 4) || 4;
@@ -375,9 +375,8 @@ export function usePrepDashboard({ profile, activePlan, roleDomainKeys, ready }:
       }
     : null;
 
-  // 6. Today's tasks: sized to the candidate's daily time, this week's focus first.
-  const weeklyHours = Number(profile?.weeklyGoalHours ?? 5) || 5;
-  const minutesPerDay = Math.max(15, Math.round((weeklyHours * 60) / 5));
+  // 6. Today's tasks: steady daily pacing (60 min/day) independent of weeklyGoalHours.
+  const minutesPerDay = 60;
   const focus = String(m?.focusDomain ?? "").toLowerCase();
 
   const freshTasks = useMemo(() => {

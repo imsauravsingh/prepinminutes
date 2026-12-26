@@ -2,9 +2,10 @@
 
 import { useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { BookOpen, Mic } from "lucide-react";
+import { BookOpen, Mic, ShieldCheck } from "lucide-react";
 import { LessonPlayer } from "@/components/lessons/LessonPlayer";
 import { LessonCompleteCard, type NextTopicOption } from "@/components/lessons/LessonCompleteCard";
+import { MarkCompleteQuizModal } from "@/components/lessons/MarkCompleteQuizModal";
 import { getLesson } from "@/content/lessons";
 import { getCachedLesson, fetchLesson, prefetchLesson } from "@/lib/lessonLoader";
 import { SystemDesignWorkspace } from "./SystemDesignWorkspace";
@@ -33,7 +34,7 @@ export function SystemDesignTopicTabs() {
     setLesson(initial);
     setLessonLoading(Boolean(topicSlug && !initial));
     if (!topicSlug) return;
-    fetchLesson(topicSlug).then((res) => {
+    fetchLesson(topicSlug, process.env.NODE_ENV === "production" ? undefined : { bypassCache: true }).then((res) => {
       if (!active) return;
       if (res.lesson) setLesson(res.lesson);
       setLessonLoading(false);
@@ -80,6 +81,7 @@ export function SystemDesignTopicTabs() {
   // Finishing the lesson immediately saves completion and shows the in-page celebration right where the diagram sits.
   const [saveState, setSaveState] = useState<"idle" | "saving" | "saved" | "failed">("idle");
   const [completedSlug, setCompletedSlug] = useState<string | null>(null);
+  const [quizOpen, setQuizOpen] = useState(false);
   useEffect(() => {
     setCompletedSlug(null);
     setSaveState("idle");
@@ -131,25 +133,50 @@ export function SystemDesignTopicTabs() {
       {tab === "learn" ? (
         <div className="p-4 sm:p-6 lg:p-7">
           {lesson ? (
-            <LessonPlayer
-              key={lesson.slug}
-              lesson={lesson}
-              crumb="System Design / Lesson"
-              onFinish={() => finish(lesson.slug)}
-              finishLabel={finishLabel}
-              completed={completedSlug === lesson.slug}
-              onDismissComplete={() => setCompletedSlug(null)}
-              completeContent={
-                <LessonCompleteCard
-                  embedded
-                  lesson={lesson}
-                  nextTopics={nextTopics}
-                  saveState={saveState === "failed" ? "failed" : saveState === "saving" ? "saving" : "saved"}
-                  onRetrySave={() => persistDone(lesson.slug)}
-                  onStartInterview={INTERVIEWS_ENABLED ? () => setTab("interview") : undefined}
-                />
-              }
-            />
+            <>
+              {completedSlug !== lesson.slug && (
+                <div className="mb-3 flex flex-wrap items-center justify-end gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setQuizOpen(true)}
+                    className="inline-flex items-center gap-1.5 rounded-full border border-[#e2d6c6] bg-white px-3.5 py-1.5 text-[12.5px] font-semibold text-ink hover:border-brand/50 hover:bg-[#fff7f3]"
+                  >
+                    <ShieldCheck className="size-3.5 text-brand" aria-hidden="true" />
+                    Mark complete (3-question check)
+                  </button>
+                </div>
+              )}
+              <LessonPlayer
+                key={lesson.slug}
+                lesson={lesson}
+                crumb="System Design / Lesson"
+                onFinish={() => finish(lesson.slug)}
+                finishLabel={finishLabel}
+                completed={completedSlug === lesson.slug}
+                onDismissComplete={() => setCompletedSlug(null)}
+                completeContent={
+                  <LessonCompleteCard
+                    embedded
+                    lesson={lesson}
+                    nextTopics={nextTopics}
+                    saveState={saveState === "failed" ? "failed" : saveState === "saving" ? "saving" : "saved"}
+                    onRetrySave={() => persistDone(lesson.slug)}
+                    onStartInterview={INTERVIEWS_ENABLED ? () => setTab("interview") : undefined}
+                  />
+                }
+              />
+              <MarkCompleteQuizModal
+                slug={lesson.slug}
+                topicTitle={lesson.title}
+                open={quizOpen}
+                onClose={() => setQuizOpen(false)}
+                onPassed={() => {
+                  setStoredCandidateOverlay(lesson.slug, { status: "Practiced", readiness: 100 });
+                  setCompletedSlug(lesson.slug);
+                  setSaveState("saved");
+                }}
+              />
+            </>
           ) : lessonLoading ? (
             <div className="mx-auto mt-10 max-w-4xl rounded-2xl border border-[#ede6db] bg-white p-8">
               <div className="h-5 w-48 animate-pulse rounded bg-[#f1ebe2]" />

@@ -5,6 +5,7 @@ import type { CurriculumHierarchyResponse } from "@/types/curriculum";
  * Used by the left menu and the learning path page.
  */
 export const MENU_LABELS: Record<string, string> = {
+  "intro-system-design": "Intro to System Design",
   "requirements-engineering": "Functional vs Non-Functional",
   "back-of-envelope-estimation": "Capacity Estimation",
   "client-server-request-lifecycle": "Client–Server Basics",

@@ -24,7 +24,7 @@ export function DevLessonClient({
     let active = true;
     const cached = initialLesson ?? getCachedLesson(slug);
     if (cached) setLesson(cached);
-    fetchLesson(slug).then((res) => {
+    fetchLesson(slug, { bypassCache: true }).then((res) => {
       if (!active) return;
       if (res.lesson) setLesson(res.lesson);
       setSource(res.source);

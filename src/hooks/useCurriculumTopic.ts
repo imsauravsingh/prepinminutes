@@ -85,7 +85,7 @@ export function generateDefaultTopicData(topicSlug: string): TopicDetailResponse
     durationMin: 20,
     frequency: 0.85,
     weight: 0.85,
-    trend: "HOT",
+    trend: "RISING",
     description: `Core interview topics covering ${cleanTitle} concepts and real-world trade-offs.`,
     rubricAtoms: defaultQuestion.rubricAtoms,
   };
