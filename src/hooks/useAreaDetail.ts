@@ -399,6 +399,7 @@ export function useAreaDetail(slug: string) {
       minutesAvailable,
       focus: matched,
       technologies: Array.isArray(profile?.languages) ? (profile.languages as unknown[]).map(String) : [],
+      role: String(profile?.targetRole ?? plan?.targetRole ?? ""),
     });
 
     // This week's focus (from the plan's weekly milestones).

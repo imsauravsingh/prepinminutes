@@ -34,7 +34,13 @@ import {
   ArrowRight,
 } from "lucide-react";
 import { backendApi, ApiError } from "@/lib/api-client";
-import { CODING_LANGUAGES, defaultCodingLanguage, techGroupsForRole } from "@/lib/techStack";
+import {
+  CODING_LANGUAGES,
+  backendFrameworksForLanguage,
+  defaultCodingLanguage,
+  isBackendFrameworkChip,
+  techGroupsForRole,
+} from "@/lib/techStack";
 import { safeProfile, writeSnapshot } from "@/lib/clientSnapshot";
 
 export const TARGET_ROLE_CATEGORIES = [
@@ -316,11 +322,20 @@ export function OnboardingFormCard() {
   const timelineWeeks = TIMELINE_OPTIONS.find((t) => t.value === timeline)?.weeks ?? 4;
   const isTightPlan = !isFlexibleTimeline && timelineWeeks <= 2;
   const roleName = selectedRoleOption === "custom" ? customRole : selectedRoleOption;
-  const techGroups = techGroupsForRole(roleName);
-  const offeredTechs = new Set(techGroups.flatMap((g) => g.techs.map((t) => t.name)));
   // Until the candidate picks one, suggest a coding language from their role and stack.
   const effectiveCodingLanguage = codingLanguage ?? defaultCodingLanguage(roleName, languages);
+  const techGroups = techGroupsForRole(roleName, effectiveCodingLanguage);
+  const hasRequiredFrontend = techGroups.some((g) => g.key === "frontend" && g.required);
+  const offeredTechs = new Set(techGroups.flatMap((g) => g.techs.map((t) => t.name)));
   const MAX_PER_GROUP = 3;
+
+  const selectCodingLanguage = (lang: string) => {
+    setCodingLanguage(lang);
+    setOtherLangOpen(false);
+    // Drop any stale backend framework chip from a previously selected language to prevent conflicts.
+    const allowed = new Set(backendFrameworksForLanguage(lang).map((t) => t.name.toLowerCase()));
+    setLanguages((prev) => prev.filter((item) => !isBackendFrameworkChip(item) || allowed.has(item.toLowerCase())));
+  };
   const roleInMoreList = selectedRoleOption !== "custom" && !POPULAR_ROLES.includes(selectedRoleOption);
 
   // 1. Pre-fill with existing candidate profile data & platform config
@@ -510,6 +525,15 @@ export function OnboardingFormCard() {
     if (!finalTargetRole) {
       setErrorMessage("Please select or enter your target role.");
       return;
+    }
+
+    if (hasRequiredFrontend) {
+      const feGroup = techGroups.find((g) => g.key === "frontend");
+      const pickedFe = feGroup?.techs.some((t) => languages.includes(t.name));
+      if (!pickedFe) {
+        setErrorMessage("Please select your Frontend framework (e.g. React, Next.js, Angular, or Vue).");
+        return;
+      }
     }
 
     setIsSubmitting(true);
@@ -757,8 +781,7 @@ export function OnboardingFormCard() {
               Preferred coding language <span className="text-brand">*</span>
             </span>
             <p className="mt-0.5 text-[13px] text-ink-muted">
-              The one language you&rsquo;ll write DSA and coding rounds in.
-              {isFresher ? " Not sure? Python, Java or C++ are the most common." : ""}
+              Your main language for coding, DSA, and language-specific interview prep.
             </p>
           </div>
           <div role="radiogroup" aria-label="Preferred coding language" className="flex flex-wrap gap-2">
@@ -766,10 +789,7 @@ export function OnboardingFormCard() {
               <Chip
                 key={lang}
                 selected={!otherLangOpen && effectiveCodingLanguage === lang}
-                onClick={() => {
-                  setCodingLanguage(lang);
-                  setOtherLangOpen(false);
-                }}
+                onClick={() => selectCodingLanguage(lang)}
                 disabled={isSubmitting}
               >
                 {lang}
@@ -800,8 +820,7 @@ export function OnboardingFormCard() {
                 const v = otherLangDraft.trim().slice(0, 40);
                 if (!v) return;
                 const known = CODING_LANGUAGES.find((l) => l.toLowerCase() === v.toLowerCase());
-                setCodingLanguage(known ?? v);
-                setOtherLangOpen(false);
+                selectCodingLanguage(known ?? v);
               }}
               className="flex max-w-md items-center gap-2 rounded-2xl border border-[#fde3d6] bg-[#fffaf7] p-2"
             >
@@ -825,20 +844,34 @@ export function OnboardingFormCard() {
           )}
         </div>
 
-        {/* Technologies: only for roles that have a relevant list. */}
+        {/* Framework & stack: filtered by chosen language (never duplicates Backend language picker). */}
         {techGroups.length > 0 && (
         <div className="flex flex-col gap-2.5">
           <div>
-            <span className={sectionLabel}>Your primary stack <span className="text-[12.5px] font-medium text-ink-muted">(optional)</span></span>
+            <span className={sectionLabel}>
+              {hasRequiredFrontend ? (
+                <>Frontend framework <span className="text-brand">*</span></>
+              ) : (
+                <>Framework &amp; stack <span className="text-[12.5px] font-medium text-ink-muted">(optional)</span></>
+              )}
+            </span>
             <p className="mt-0.5 text-[13px] text-ink-muted">
-              Pick up to {MAX_PER_GROUP} per group. Leave blank and we&rsquo;ll cover the common defaults for your role.
+              {hasRequiredFrontend
+                ? "Pick the framework you focus on for your Frontend interviews."
+                : techGroups.length === 1 && techGroups[0].key === "backend"
+                  ? `Optional framework matching ${effectiveCodingLanguage}. Leave blank if you prefer core language fundamentals.`
+                  : `Pick up to ${MAX_PER_GROUP} per group. Leave blank and we\u2019ll cover the common defaults for your role.`}
             </p>
           </div>
           {techGroups.map((g) => {
             const pickedHere = g.techs.filter((t) => languages.includes(t.name)).length;
             return (
               <div key={g.key} className="flex flex-col gap-1.5">
-                {techGroups.length > 1 && <span className="text-[12px] font-bold uppercase tracking-wide text-ink-muted">{g.title}</span>}
+                {techGroups.length > 1 && (
+                  <span className="text-[12px] font-bold uppercase tracking-wide text-ink-muted">
+                    {g.title}{g.required ? " *" : " (optional)"}
+                  </span>
+                )}
                 <div role="group" aria-label={`${g.title} technologies`} className="flex flex-wrap gap-2">
                   {g.techs.map((t) => {
                     const selected = languages.includes(t.name);
