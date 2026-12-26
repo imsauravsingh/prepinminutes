@@ -414,18 +414,32 @@ function WeekPanel({
 
   return (
     <section className={`rise-in ${card} flex min-w-0 flex-col gap-4 p-4 sm:p-6`} style={enter(140)}>
-      <div className="flex items-center justify-between gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <span className="inline-flex items-center gap-2 rounded-full bg-[#fff1ea] px-3.5 py-1.5 font-display text-[16px] font-extrabold text-brand">
           <CalendarDays className="size-4" aria-hidden="true" />
           Week {w.number}
         </span>
-        <span
-          className={`inline-flex items-center gap-1.5 rounded-full border bg-white px-3 py-1 text-[12.5px] font-semibold ${statusChip.cls}`}
-        >
-          <statusChip.icon className="size-3.5" aria-hidden="true" />
-          {statusChip.label}
-        </span>
+        <div className="flex items-center gap-2">
+          {(w.trendingCount ?? 0) > 0 && (
+            <span className="inline-flex items-center gap-1 rounded-full bg-[#fff2e5] px-2.5 py-1 text-[11.5px] font-bold text-[#c2410c]">
+              <Sparkles className="size-3" aria-hidden="true" />
+              {w.trendingCount} Trending
+            </span>
+          )}
+          <span
+            className={`inline-flex items-center gap-1.5 rounded-full border bg-white px-3 py-1 text-[12.5px] font-semibold ${statusChip.cls}`}
+          >
+            <statusChip.icon className="size-3.5" aria-hidden="true" />
+            {statusChip.label}
+          </span>
+        </div>
       </div>
+
+      {w.whyThisWeek && (
+        <div className="rounded-xl border border-[#efe6da] bg-[#fcfaf7] px-3 py-2 text-[12px] text-ink-muted">
+          <span className="font-bold text-ink">Why this week?</span> {w.whyThisWeek}
+        </div>
+      )}
 
       <div>
         <h2 className="font-display text-[22px] font-extrabold leading-tight text-ink sm:text-[24px]">
